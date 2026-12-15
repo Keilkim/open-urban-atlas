@@ -17,7 +17,7 @@ def check(browser, name):
     page.fill('#query', 'no-such-atlas-entry')
     click('#clearSearch')
     approved = page.evaluate('Object.keys(AtlasApproved).length')
-    assert page.locator('#tiles .tile').count() == 122 + approved
+    assert page.locator('#tiles .tile').count() == 122 + 6 + approved
     assert page.evaluate("document.activeElement.id") == 'query'
     page.keyboard.press('Escape')
     assert page.evaluate("document.activeElement.id") == 'canvas'
@@ -35,7 +35,8 @@ def check(browser, name):
     click('#categoryButton')
     click('#choiceList [data-value="transit"]')
     assert page.inner_text('#categoryButton') == '대중교통'
-    assert page.locator('#tiles .tile:not([data-code^="transit."])').count() == 0
+    assert page.locator('#tiles .tile').evaluate_all(
+        'tiles=>tiles.length>0 && tiles.every(t=>t.dataset.code.startsWith("transit.") || AtlasKits.items[t.dataset.code]?.category==="transit")')
     page.fill('#query','no-match')
     click('#clearSearch')
     assert page.inner_text('#categoryButton') == '전체 분류'

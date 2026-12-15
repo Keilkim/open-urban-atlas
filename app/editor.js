@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id), A=window.ATLAS, R=window.Recipes, Ink=window.AtlasInks
 const {icon}=window.AtlasInterface
 const groups={road:'도로',sidewalk:'보도',curb:'연석',crossing:'횡단보도',drainage:'배수',traffic_control:'교통 제어',street_furniture:'가로시설',transit:'대중교통',utility:'설비',landscape:'조경',building:'건물',vehicle:'차량',people:'인물',signage:'간판과 안내',micro_detail:'표면 세부'}
-const group=code=>code.split('.')[0],clone=o=>JSON.parse(JSON.stringify(o)),canvas=$('canvas')
+const group=code=>window.AtlasKits.items[code]?.category||code.split('.')[0],clone=o=>JSON.parse(JSON.stringify(o)),canvas=$('canvas')
 const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 const G=window.AtlasGround,Snap=window.AtlasSnap,P=window.AtlasPalette
@@ -136,7 +136,7 @@ function arrange(objects,view,preview=false,others=scene.objects){
  const layout=preview?null:G.context(neighbors)
  return objects.flatMap(item=>{
   const root=G.attach(item,layout)
-  return (preview===true?R:G).expand(root).parts.map(o=>location(o,view,root,preview))
+  return (preview===true&&!A.items[root.code]?.layout?R:G).expand(root).parts.map(o=>location(o,view,root,preview))
  }).sort((a,b)=>a.ground-b.ground||a.depth-b.depth)
 }
 function bounds(list){
@@ -214,11 +214,12 @@ window.scenePreview=(code,view=45,rotation=0,options={})=>{
  const [x,y,w,h]=bounds(placed),pad=Math.max(w,h)*.025
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x-pad,y-pad,w+2*pad,h+2*pad].join(' ')+'" aria-hidden="true">'+compose(placed)+'</svg>'
 }
+let conflicts=[],conflictIndex=0,focusConflict=null
 function detectConflict(list) {
  list=list.flatMap(p=>p.code===zebra||p.code===ramp?[p]:p.mesh?p.checks:[p])
  const blockers=list.filter(p=>['drainage.inlet','street_furniture.bollard','drainage.trench'].includes(p.code))
- if(!blockers.length)return 0
- let hits=0
+ if(!blockers.length)return []
+ const hits=new Set()
  for(const spot of list){
    if(!['curb.ramp','crossing.zebra','sidewalk.tactile.dot','sidewalk.tactile.line'].includes(spot.code))continue
    for(const blocker of blockers){
@@ -230,11 +231,25 @@ function detectConflict(list) {
      const bx=spot.diagonal?(bw+bd)*Math.SQRT1_2:odd?bd:bw
      const by=spot.diagonal?bx:odd?bw:bd
      if(2*Math.abs(across)<(spot.options.widthMm||sw)+bx&&2*Math.abs(along)<(spot.options.depthMm||spot.options.roadWidthMm||sd)+by){
-       hits++;break
+       hits.add(blocker)
      }
    }
  }
- return hits
+ return [...hits]
+}
+$('warning').onclick=()=>{
+ if(action||!conflicts.length)return
+ const blocker=conflicts[conflictIndex++%conflicts.length]
+ setTool('pointer')
+ propertiesHidden=true
+ selected=blocker.owner
+ focusConflict=blocker
+ const [x,y]=project(blocker.position,scene.view)
+ scale=Math.max(scale,Math.min(base*12,.08))
+ offset=[canvas.clientWidth/2-x*scale,canvas.clientHeight*.55-y*scale]
+ setTransform();mark();inspect()
+ const next=conflicts.length>1?' · 경고를 다시 누르면 다음 위치로 이동합니다.':''
+ tip(name(blocker.code)+' 겹침 · 이동으로 위치를 바꾸세요.'+next)
 }
 function setTransform(){
  peek.clear()
@@ -284,6 +299,7 @@ function readout(e,text,blocked=false){
  node.style.top=clamp(e.clientY-b.top-44,5,b.height-42)+'px'
 }
 const spans=item=>H.spans(item,drawing(item.code),variant(item))
+function compactTools(){return canvas.clientWidth<=720||matchMedia('(pointer: coarse)').matches}
 function selectionHint(item){
  if(item.code==='road.straight'){
   const info=roadInfo(item.instanceId)
@@ -292,7 +308,8 @@ function selectionHint(item){
  if(item.code===ramp)return '턱낮춤 · 높은 턱을 따라 이동 · 양 끝으로 폭 조절'
  const grips=spans(item)
  const guide=grips.map(g=>['초록','파랑','주황'][g.axis]+' '+g.label)
- return [name(item.code)+' '+item.rotation+'°',...(guide.length?guide:['끌어서 이동']),'R 회전'].join(' · ')
+ if(P.components(item.code))return name(item.code)+' · 조합을 분리하면 하나씩 옮길 수 있어요.'
+ return [name(item.code)+' '+item.rotation+'°',...(guide.length?guide:['끌어서 이동']),...(compactTools()?[]:['R 회전'])].join(' · ')
 }
 function mark(){
  const sub=selected?parts.filter(p=>p.owner===selected):[]
@@ -312,7 +329,9 @@ function mark(){
   return '<g transform="translate('+p.join(' ')+') scale('+1/scale+')" class="bankLabel" data-bank="'+name+'" pointer-events="all">'+
    '<circle r="10" fill="#124d46" stroke="#fff" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+name+'</text></g>'
  }).join('')||''
- $('highlight').innerHTML=border+labels+axes.map(info=>H.draw(local?.target||target,info,scene.view,scale,project,grips,placeGrip)).join('')
+ const focus=focusConflict?.owner===selected&&parts.includes(focusConflict)?focusConflict:null
+ const ring=focus?'<circle data-conflict cx="'+focus.x+'" cy="'+focus.y+'" r="'+20/scale+'" stroke="#ca4b19" stroke-width="'+2/scale+'" fill="none"/>':''
+ $('highlight').innerHTML=border+ring+labels+axes.map(info=>H.draw(local?.target||target,info,scene.view,scale,project,grips,placeGrip)).join('')
  if(workspace.classList.contains('manipulating'))return
  bar.classList.toggle('partial',!!piece)
  $('partTools').hidden=!piece
@@ -320,7 +339,7 @@ function mark(){
  $('turnObject').hidden=target.code===ramp
  const mode=$('groundMode'),o=target.options
  const link=target.code===R.crossing?G.attach(target,G.context(scene.objects)):null
- const split=target.code===paving&&o.repeat>1?'칸 분리':target.code===R.junction?'부분 편집':
+ const split=P.components(target.code)?'조합 분리':target.code===paving&&o.repeat>1?'칸 분리':target.code===R.junction?'부분 편집':
   link&&(G.landing(link,1)||G.landing(link,-1))?'턱 분리':''
  $('splitGround').hidden=!split
  $('splitGround').textContent=split
@@ -441,9 +460,11 @@ function render(refit=false){
  illuminate()
  environment.sync()
  $('degrees').textContent=scene.view+'°';P.update(scene.view)
- const hits=detectConflict(parts)
- $('warning').hidden=!hits
- $('warning').textContent=hits?'보행 구간 '+hits+'곳이 배수구 또는 볼라드와 겹칩니다. 위치를 조정하세요.':''
+ conflicts=detectConflict(parts)
+ focusConflict=null;conflictIndex=0
+ $('warning').hidden=!conflicts.length
+ $('warning').textContent=conflicts.length?'보행 구간과 겹친 시설 '+conflicts.length+'개 · 위치 보기 →':''
+ $('startHere').hidden=!!scene.objects.length||tool!=='pointer'
  $('summary').textContent=scene.objects.length+'개 배치 · '+parts.length+'개 부품'
  $('sceneTitle').textContent=scene.sceneId==='SC-KR-DEMO-01'?'서울 사거리':'도시 작업본'
  $('undo').disabled=!history.length;$('redo').disabled=!future.length
@@ -472,19 +493,31 @@ function usedCodes(){
  }
  return codes
 }
-let lastView,lastId,lastSeed,lastUsage,lastDrawings
+let lastView,lastId,lastSeed,lastUsage,lastDrawings,kitsOnly=false,browsingKits=false
 function palette(usage){
  lastDrawings=scene.drawings
  lastView=scene.view;lastId=prospectiveId();lastSeed=scene.seed
  const q=$('query').value.toLowerCase().trim(),cat=$('category').value,type=$('motionFilter').value
  lastUsage=usedOnly?(usage instanceof Set?usage:usedCodes()):null
- const codes=Object.keys(scene.drawings||{}).reverse().concat(paletteOrder).filter(c=>(!cat||group(c)===cat)&&(!lastUsage||lastUsage.has(c))&&
-  (!type||P.dynamic(c)===(type==='dynamic'))&&[groundNames[c]||'',aliases[c]||'',name(c),c,groups[group(c)],Lots.aliases(c)].some(t=>t.toLowerCase().replaceAll(' ','').includes(q.replaceAll(' ',''))))
+ const scores=new Map()
+ const codes=Object.keys(scene.drawings||{}).reverse().concat(paletteOrder).filter(c=>{
+  if(kitsOnly&&!A.items[c]?.recipeId||cat&&group(c)!==cat||lastUsage&&!lastUsage.has(c))return false
+  if(type&&P.dynamic(c)!==(type==='dynamic'))return false
+  const rank=P.rank(c,q,groundNames[c]||name(c),[name(c),aliases[c],c,groups[group(c)],Lots.aliases(c)])
+  scores.set(c,rank)
+  return rank>=0
+ })
+ const priority=c=>scores.get(c)*2+(kitsOnly&&!P.components(c)?1:0)
+ if(q||kitsOnly)codes.sort((a,b)=>priority(a)-priority(b))
+ $('kitFilter').setAttribute('aria-pressed',String(kitsOnly))
+ $('kitFilter').title=kitsOnly?'조합 필터 해제':'여러 시설을 한 번에 놓는 조합만 보기'
+ $('query').placeholder=kitsOnly&&!browsingKits?'조합 안에서 검색':'에셋 검색'
  tileObserver?.disconnect()
  $('tiles').innerHTML=codes.map(code=>{
   const thumb=(approved.has(code)?'<small>공용</small>':drawing(code)?'<small>내 도면</small>':A.items[code].views?'':'<small>조합</small>')+'<svg data-pending aria-hidden="true"></svg>'
   const label=esc(groundNames[code]||Lots.types[Lots.choice(code,q)]?.name||name(code))
-  return '<button type="button" aria-pressed="'+(pick===code)+'" class="tile '+(pick===code?'active':'')+'" data-code="'+code+'" title="'+label+' 배치">'+thumb+'<span>'+label+'</span>'+P.badge(code)+'</button>'
+  const contents=P.components(code)
+  return '<button type="button" aria-pressed="'+(pick===code)+'" class="tile '+(pick===code?'active':'')+'" data-code="'+code+'" title="'+(contents?esc(contents)+' · ':'')+label+' 배치">'+thumb+'<span>'+label+'</span>'+P.badge(code)+'</button>'
  }).join('')
  window.AtlasInterface.results(codes.length,!!(cat||type||usedOnly))
  const tiles=$('tiles').querySelectorAll('.tile')
@@ -518,7 +551,7 @@ function refreshTile(code){
  tile.outerHTML=window.scenePreview(code,scene.view,code===pick?turn:0,options)
 }
 function setTool(mode,code=null,variant=null){
- lastFacing=null
+ lastFacing=null;focusConflict=null
  stopAim()
  hoverPoint=null
  $('inspector').classList.remove('onLeft')
@@ -542,6 +575,11 @@ function setTool(mode,code=null,variant=null){
  $('snapGuide').replaceChildren()
  if(previous)refreshTile(previous)
  if(type||drawing(code)){refreshTile(code);makeRoom(draft)}
+ if(A.items[code]?.layout){
+  const [widthMm,depthMm,heightMm]=A.items[code].design.dimensions
+  makeRoom({widthMm,depthMm,heightMm})
+ }
+ $('startHere').hidden=!!scene.objects.length||tool!=='pointer'
  canvas.dataset.tool=tool
  for(const k of ['pointer','pan'])$(k).setAttribute('aria-pressed',String(tool===k))
  $('inspector').hidden=true;$('paint').setAttribute('aria-pressed','false');$('ghost').replaceChildren()
@@ -558,6 +596,11 @@ function setTool(mode,code=null,variant=null){
  if(snap&&!type&&Front.supports({code,options:draft}))tip('가까운 도로나 보도에 방향 맞춤 · R로 직접 회전')
  if(code===zebra)tip('횡단보도 줄무늬만 놓습니다. 차도 위에서는 도로 폭과 방향에 맞춥니다.')
  if(type)tip('클릭으로 한 채 배치 · 모서리부터 드래그하면 대지에 맞춰 생성')
+ if(code&&compactTools()){
+  if(code==='road.straight')tip('누른 채 직각으로 꺾으면 도로가 이어집니다.')
+  else if(code!==paving&&code!==ramp&&!type)tip(name(code)+' · 놓을 곳을 누른 뒤 완료를 누르세요.')
+ }
+ if(P.components(code))tip('한 번에 놓고 선택한 뒤 ‘조합 분리’로 각각 편집할 수 있어요.')
  if(code)inspect()
  $('toolNotice').textContent=$('hint').textContent
 }
@@ -599,7 +642,12 @@ function restore(from,to){
  setTool('pointer')
  const previous=from.pop(),latest=snapshot()
  if(previous.grid){latest.grid=gridSettings();applyGrid(previous.grid)}
- to.push(latest);scene=unpack(previous);render(true)
+ // Camera position belongs to the workspace, except when replacing a whole file.
+ const view=scene.view
+ if(previous.replaced)latest.replaced=true
+ to.push(latest);scene=unpack(previous)
+ if(!previous.replaced)scene.view=view
+ render(!!previous.replaced)
 }
 function freshId(){
  do {counter++}while(obj('i-'+counter))
@@ -737,7 +785,7 @@ function inspect(){
   const active=G.attach(object,G.context(scene.objects))
   const describe=s=>{
    const side=s<0?active.landings?.negative:active.landings?.positive
-   return !side?'보도 없음':G.landing(active,s)?side.height+' → 0 mm':side.height+' mm 유지'
+   return !side?'보도 없음':side.manual?'기존 턱낮춤 사용':G.landing(active,s)?side.height+' → 0 mm':side.height+' mm 유지'
   }
   extra+='<small class="landingStatus">A　'+describe(-1)+'<br>B　'+describe(1)+'</small>'
  }
@@ -756,8 +804,9 @@ function inspect(){
   extra+='<div id="supportInfo">'+(s?s.label+' · 바닥 '+s.z+' mm':'설치면 높이 자동 맞춤')+'</div>'+
    '<details class="exactSize"><summary>설치 높이 조정</summary><label class="row">추가 높이 <input id="lift" type="number" min="0" max="1000" step="5" value="'+(options.liftMm||0)+'"> mm</label></details>'
  }
+ const composition=P.components(code)
  const unused=model&&!object&&!scene.objects.some(o=>o.code===code)
- node.innerHTML='<div class="row"><h2>'+esc(options.site?'대지 바닥':Lots.types[options.buildingType]?.name||name(code))+'</h2><button id="exitInspect" class="sq" aria-label="닫기">'+icon('close')+'</button></div><small>'+(model?'내 도면 · 장면 JSON에 포함':code)+'</small>'+
+ node.innerHTML='<div class="row"><h2>'+esc(options.site?'대지 바닥':Lots.types[options.buildingType]?.name||name(code))+'</h2><button id="exitInspect" class="sq" aria-label="닫기">'+icon('close')+'</button></div><small>'+(model?'내 도면 · 장면 JSON에 포함':esc(composition||code))+'</small>'+
   '<div class="row"><span id="poseAngle">'+pose+'</span><button id="rotate" title="'+rotateTitle+'">'+(autoActive?'직접 회전':'90° 회전')+'</button></div>'+extra+
   (object?'<div class="row"><button id="copy">복제</button><button id="remove" class="delete">삭제</button></div>':'<button id="exitPick" class="wide">배치 끝내기</button>')+
   (object?'<button id="objectPaint" class="wide">'+icon('paint')+'채움과 선'+(object.ink?' · 개별 설정':'')+'</button>':'')+
@@ -909,13 +958,19 @@ function inspect(){
  $('remove').onclick=()=>remove(selected)
  $('copy').onclick=()=>{
   if(code===ramp)return
-  const copy=clone(object);copy.instanceId=freshId();copy.position[0]+=1200;copy.position[1]-=900
-  if(model||/^building\.(villa|apartment|commercial|office|school|industrial|house)$/.test(copy.code)){
-   const [a,b,u,v]=Rules.bounds(copy),w=u-a,d=v-b,[x,y,z]=object.position
-   for(const [dx,dy] of [[w+600,0],[0,d+600],[-w-600,0],[0,-d-600]]){
-    copy.position=[x+dx,y+dy,z]
-    if(!Rules.check(scene.objects,null,copy))break
-   }
+  if(!model&&!Lots.choice(code)){
+   peek.clear();clearObstacle()
+   aim={origin:{...clone(object),instanceId:prospectiveId()},targets:scene.objects,duplicate:true}
+   workspace.classList.add('aiming')
+   $('cancelMoveLabel').textContent='복제 취소'
+   tip('복사본을 놓을 곳을 누르세요. 원본은 그대로 남습니다.')
+   return
+  }
+  const copy=clone(object);copy.instanceId=freshId()
+  const [a,b,u,v]=Rules.bounds(copy),w=u-a,d=v-b,[x,y,z]=object.position
+  for(const [dx,dy] of [[w+600,0],[0,d+600],[-w-600,0],[0,-d-600]]){
+   copy.position=[x+dx,y+dy,z]
+   if(!Rules.check(scene.objects,null,copy))break
   }
   if(obstacle(Rules.check(scene.objects,null,copy)))return
   change(()=>{updateHeight(copy);scene.objects.push(copy);G.settle(scene.objects,null,copy);selected=copy.instanceId});inspect()
@@ -973,7 +1028,7 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
   Align.show(result,project,scene.view,scale)
   if(s&&$('supportInfo'))$('supportInfo').textContent=s.label+' · 바닥 '+s.z+' mm'
   const message=result.label||(s?s.label+' · 설치 '+entry.position[2]+' mm':step?step+' mm 격자':'자유 배치')
-  tip(message+' · '+entry.position[0]+', '+entry.position[1]+' mm')
+  tip(event.pointerType==='touch'?name(item.code)+' · '+message:message+' · '+entry.position[0]+', '+entry.position[1]+' mm')
  }
  return entry
 }
@@ -990,12 +1045,39 @@ function underPointer(e){
  }
  return snapTo(candidate,point,e)
 }
-function addAt(entry){
- if(obstacle(Rules.check(scene.objects,null,entry)))return false
+// Repeated taps on a fixture should reopen it. Floor brushes and building
+// footprints have their own collision rules and drag behaviour.
+function placementIssue(entry,copy=false){
+ const {code,position:[x,y,z]}=entry
+ if(copy||G.mounted(code)&&!drawing(code)&&!Lots.choice(code)){
+  for(const o of scene.objects){
+   if(o.code!==code)continue
+   const [a,b,h]=o.position
+   if(x===a&&y===b&&(z===h||code==='transit.bus_stop.assembly'||code==='kit.metro'))
+    return {existing:o.instanceId,blockerId:o.instanceId,message:copy?'같은 시설이 있습니다. 다른 위치를 고르세요.':'같은 위치에 있습니다. 누르면 기존 시설을 선택합니다.'}
+   if(copy&&P.components(code)&&z===h){
+    const [l,t,r,d]=Rules.bounds(o),[u,v,w,f]=Rules.bounds(entry)
+    if(l<w&&r>u&&t<f&&d>v)return {blockerId:o.instanceId,message:'기존 조합과 겹칩니다. 조금 더 옆으로 옮기세요.'}
+   }
+  }
+ }
+ return Rules.check(scene.objects,null,entry)
+}
+function insert(entry){
+ const m=A.items[entry.code]
  entry.instanceId=freshId()
- if(!drawing(pick)){entry.version=A.items[pick].version;entry.sha256=A.items[pick].sha256}
+ if(m){entry.version=m.version;entry.sha256=m.sha256}
  scene.objects.push(entry)
  G.settle(scene.objects,null,entry)
+ return entry.instanceId
+}
+function addAt(entry){
+ const issue=placementIssue(entry)
+ if(obstacle(issue)){
+  action.existing=issue.existing
+  return false
+ }
+ insert(entry)
  action.last=entry
  action.changed=true
  return true
@@ -1053,13 +1135,16 @@ function dragLot(e){
 function stopAim(){
  Align.clear()
  if(!aim)return
+ const duplicate=aim.duplicate
  aim=null
+ $('cancelMoveLabel').textContent='이동 취소'
  workspace.classList.remove('aiming')
  $('readout').hidden=true
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
  clearObstacle()
- tip('이동을 취소했습니다.')
+ tip(duplicate?'복제를 취소했습니다.':'이동을 취소했습니다.')
 }
+$('finishPick').onclick=()=>setTool('pointer')
 $('pickSettings').onclick=()=>{pickHidden=false;inspect()}
 for(const id of ['pavingHeight','flatHeight'])$(id).onclick=()=>{
  if(pick!==paving||action)return
@@ -1091,18 +1176,18 @@ $('moveHere').onclick=()=>{
  peek.clear();clearObstacle()
  aim=linked(obj(),scene.objects)
  workspace.classList.add('aiming')
- tip('놓을 곳을 클릭하세요. Esc 또는 우클릭으로 취소합니다.')
+ tip(compactTools()?'옮길 위치를 누르세요.':'놓을 곳을 클릭하세요. Esc 또는 우클릭으로 취소합니다.')
 }
 $('cancelMove').onclick=stopAim
 function aimAt(e,commit){
- const {origin,targets,ids}=aim
+ const {origin,targets,ids,duplicate}=aim
  let entry=snapTo(origin,plane(e,origin.position[2]),e,true,targets)
- if(G.mounted(origin.code)&&entry.position[2]!==origin.position[2])
+ if(entry&&G.mounted(origin.code)&&entry.position[2]!==origin.position[2])
   entry=snapTo(origin,plane(e,entry.position[2]),e,true,targets)
  if(!entry){$('ghost').replaceChildren();readout(e,'높은 턱을 선택하세요',true);return}
  if(!aim.entry||!samePose(aim.entry,entry)){
   aim.entry=entry
-  aim.plan=planEdit(scene.objects,origin,entry,ids)
+  aim.plan=duplicate?placementIssue(entry,true)||{changes:[entry]}:planEdit(scene.objects,origin,entry,ids)
  }
  const plan=aim.plan
  if(obstacle(plan.message?plan:null)){
@@ -1112,15 +1197,16 @@ function aimAt(e,commit){
  }
  if(commit){
   stopAim()
-  if(!samePose(entry,origin))change(()=>applyPlan(plan))
+  if(duplicate)change(()=>{selected=insert(entry)})
+  else if(!samePose(entry,origin))change(()=>applyPlan(plan))
   inspect();mark()
-  tip('이동했습니다. 실행 취소로 되돌릴 수 있습니다.')
+  tip(duplicate?'복사본을 놓았습니다.':'이동했습니다. 실행 취소로 되돌릴 수 있습니다.')
  }else{
   if(aim.preview!==plan||!$('ghost').firstChild){
    $('ghost').innerHTML=compose(arrange(plan.changes,scene.view,false,targets))
    aim.preview=plan
   }
-  readout(e,plan.changes.length>1?plan.changes.length+'개 함께 이동':'클릭하여 놓기')
+  readout(e,plan.changes.length>1?plan.changes.length+'개 함께 이동':duplicate?'클릭하여 복제':'클릭하여 놓기')
  }
 }
 function rotateOnce(){
@@ -1217,6 +1303,23 @@ function choosePart(value){
 $('splitGround').onclick=()=>{
  const item=obj()
  if(!item||action)return
+ if(P.components(item.code)){
+  const children=G.expand(item).parts.map(part=>{
+   const {code,position,rotation}=part,m=A.items[code]
+   const options={...part.options}
+   if(item.options.liftMm&&position[2]===item.position[2])options.liftMm=item.options.liftMm
+   const child={...R.create(freshId(),code,position[0],position[1],rotation,position[2],options),version:m.version,sha256:m.sha256}
+   if(item.ink)child.ink=clone(item.ink)
+   return child
+  })
+  change(()=>{
+   scene.objects.splice(scene.objects.indexOf(item),1,...children)
+   selected=children[0].instanceId
+  })
+  inspect()
+  tip(children.length+'개로 분리했습니다. 각각 옮기거나 실행 취소로 다시 묶을 수 있습니다.')
+  return
+ }
  if(item.code===paving){splitPaving(item);return}
  if(item.code===R.junction){choosePart({kind:'walk',i:0,side:1});return}
  const old=unpack(snapshot())
@@ -1531,21 +1634,46 @@ function startPainting(e){
   sitePreview(e)
  }else paintPath([null])
 }
-// A press on the paving card can also continue directly onto the canvas.
+// A paving stroke starts on entry. Fixtures preview until the mouse is
+// released, so dragging a card across the scene won't paint a row of copies.
 // Touch swipes in the palette still scroll the list.
 let palettePress=null
 $('tiles').addEventListener('pointerdown',e=>{
- if(e.button!==0||action||e.pointerType==='touch'||e.target.closest('.tile')?.dataset.code!==paving)return
+ const code=e.target.closest('.tile')?.dataset.code
+ if(!code||e.button!==0||action||e.pointerType==='touch')return
+ if(code!==paving&&(!G.mounted(code)||Lots.choice(code)))return
  e.preventDefault()
- palettePress=e.pointerId
+ e.target.closest('.tile').focus({preventScroll:true})
+ palettePress={pointer:e.pointerId,code}
 })
 window.addEventListener('pointermove',e=>{
- if(palettePress!==e.pointerId||!e.buttons||!canvas.contains(e.target))return
- palettePress=null
- if(pick!==paving)setTool('place',paving)
- canvas.onpointerdown(e)
+ if(palettePress?.pointer!==e.pointerId||palettePress.entered||!e.buttons)return
+ if(!canvas.contains(e.target)&&!$('startHere').contains(e.target))return
+ const {code}=palettePress
+ if(pick!==code)setTool('place',code)
+ if(code===paving){
+  palettePress=null
+  canvas.onpointerdown(e)
+ }else{
+  palettePress.entered=true
+  pickHidden=true;inspect()
+ }
 },true)
-for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{palettePress=null},true)
+function dropTile(e){
+ if(palettePress?.pointer!==e.pointerId)return
+ const {entered,code}=palettePress
+ palettePress=null
+ if(!entered||pick!==code||action)return
+ if(e.type==='pointercancel'||!canvas.contains(e.target)){setTool('pointer');return}
+ const entry=underPointer(e)
+ setTool('pointer')
+ const issue=placementIssue(entry)
+ if(issue?.existing)selected=issue.existing
+ else if(obstacle(issue))return
+ else change(()=>{selected=insert(entry)})
+ inspect();mark();tip(selectionHint(obj()))
+}
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,dropTile,true)
 canvas.onpointerdown=e=>{
  if(e.button===2||action)return
  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;pendingMove=null}
@@ -1561,7 +1689,7 @@ canvas.onpointerdown=e=>{
  const handle=e.target.closest('[data-grip]')
  const mode=tool==='pan'||e.button===1?'pan':pick?(draft.buildingType?'lot':'place'):handle?'resize':id?'move':'pan'
  peek.clear()
- action={mode,start:[e.clientX,e.clientY],old:unpack(snapshot()),offset:[...offset],pointer:e.pointerId}
+ action={mode,start:[e.clientX,e.clientY],old:unpack(snapshot()),offset:[...offset],pointer:e.pointerId,selection:{selected,piece,hint:$('hint').textContent}}
  canvas.setPointerCapture(e.pointerId)
  if(mode==='move'){
   selected=id;piece=Pieces.hit(obj(),e.target)
@@ -1620,7 +1748,7 @@ function flushMove(){
      $('ghost').innerHTML=compose(arrange([next],scene.view));lastGhost=key
     }
     const brush=pick===paving&&!(draft.repeat>1)
-    const issue=brush?Paver.extend(Paver.start(scene.objects,next),next.position).issue:Rules.check(scene.objects,null,next)
+    const issue=brush?Paver.extend(Paver.start(scene.objects,next),next.position).issue:placementIssue(next)
     const blocked=obstacle(issue)
     if(brush&&blocked){
      $('ghost').replaceChildren()
@@ -1725,6 +1853,11 @@ canvas.onpointerup=e=>{
   endGesture()
   return
  }
+ if(action.mode==='place'&&!action.changed&&action.existing&&!action.moved){
+  setTool('pointer');selected=action.existing;inspect()
+  tip('같은 위치에 있는 '+name(obj().code)+' 선택 · 끌어서 이동')
+  endGesture();return
+ }
  if(action.invalid){scene=action.old;endGesture();render();inspect();return}
  if(action.mode==='turn'&&!action.moved)turnDrag(e,true)
  if(action.mode==='lot'){
@@ -1740,9 +1873,11 @@ canvas.onpointerup=e=>{
    }
  }else if(action.changed){
    checkpoint(action.old)
-   if(action.mode==='run'&&action.moved){setTool('pointer');selected=action.last.instanceId}
+   if((action.mode==='run'&&action.moved)||(action.mode==='place'&&P.components(pick))){
+    setTool('pointer');selected=action.last.instanceId
+   }
    render()
-   if(action.mode!=='place'||drawing(pick))inspect()
+   if(action.mode!=='place'||drawing(pick)||selected)inspect()
    if(selected){
     if(obj().options.buildingType||drawing(obj().code))revealBuilding(selected)
     tip(piece?Pieces.geometry(obj(),piece).hint:selectionHint(obj()))
@@ -1762,6 +1897,17 @@ canvas.onpointercancel=()=>{
  }
  stopAim();clearObstacle();peek.clear()
 }
+window.AtlasTouchView.attach(canvas,{
+ cancel(){
+  const previous=action?.selection
+  if(previous)({selected,piece}=previous)
+  canvas.onpointercancel()
+  tip(previous?.hint||'두 손가락으로 화면을 확대하거나 이동할 수 있어요.')
+ },
+ get(){return {scale,base,offset}},
+ set(next,position){scale=next;offset=position;setTransform();mark()},
+ defer(event){return !!aim||!!(piece&&event.target.closest('[data-bank]'))}
+})
 canvas.onpointerleave=()=>{
  peek.clear();hoverPoint=null
  if(!action){Align.clear();clearObstacle();pendingMove=null;$('readout').hidden=true;$('ghost').replaceChildren();$('snapGuide').replaceChildren()}
@@ -1867,6 +2013,7 @@ function applyGrid(grid){
 function replaceScene(next){
  setTool('pointer')
  const before=snapshot()
+ before.replaced=true
  if(next.grid){before.grid=gridSettings();applyGrid(next.grid)}
  scene=next;remember(before);render(true)
 }
@@ -1911,8 +2058,7 @@ function applyDrawing(model,code=null,object=null,options={},direction=0){
   }
   if(!object){
    setTool('pointer')
-   $('query').value=$('category').value=$('motionFilter').value=''
-   usedOnly=false;$('used').setAttribute('aria-pressed','false')
+   resetFilters()
   }
   change(()=>{
    scene.drawings={...scene.drawings,[id]:model}
@@ -1937,14 +2083,38 @@ function applyDrawing(model,code=null,object=null,options={},direction=0){
   }
 }
 $('newDrawing').onclick=()=>editDrawing()
-$('query').oninput=palette;$('category').onchange=palette
-$('clearSearch').onclick=()=>{
+function resetFilters(){
  $('query').value=$('category').value=$('motionFilter').value=''
- usedOnly=false;$('used').setAttribute('aria-pressed','false')
- palette()
- $('query').focus()
+ browsingKits=kitsOnly=usedOnly=false;$('used').setAttribute('aria-pressed','false')
 }
-$('used').onclick=()=>{usedOnly=!usedOnly;$('used').setAttribute('aria-pressed',usedOnly);palette()}
+function searchChanged(){
+ if(pick||aim)setTool('pointer')
+ palette()
+ $('tiles').scrollTo(0,0)
+}
+$('query').oninput=()=>{
+ // The empty scene shortcut is a tour. Only explicit filters persist across searches.
+ if(browsingKits)browsingKits=kitsOnly=false
+ searchChanged()
+}
+$('query').onkeydown=e=>{
+ if(e.key!=='Enter'||e.isComposing||e.keyCode===229||!$('query').value.trim())return
+ const tile=$('tiles').querySelector('.tile')
+ if(!tile)return
+ e.preventDefault()
+ if(pick!==tile.dataset.code)tile.click()
+ canvas.focus({preventScroll:true})
+}
+$('category').onchange=searchChanged
+$('clearSearch').onclick=()=>{resetFilters();searchChanged();$('query').focus()}
+$('kitFilter').onclick=()=>{browsingKits=false;kitsOnly=!kitsOnly;searchChanged()}
+$('startRoad').onclick=()=>setTool('place','road.straight')
+$('startKits').onclick=()=>{
+ resetFilters();browsingKits=kitsOnly=true;searchChanged()
+ $('tiles').querySelector('.tile')?.focus({preventScroll:true})
+ tip('조합을 고르고 장면에서 놓을 곳을 누르세요.')
+}
+$('used').onclick=()=>{usedOnly=!usedOnly;$('used').setAttribute('aria-pressed',usedOnly);searchChanged()}
 $('tiles').onclick=e=>{
  const c=e.target.closest('[data-code]')?.dataset.code
  if(approved.has(c)){
@@ -1964,7 +2134,7 @@ function setView(angle){
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
  scene.view=angle;render(true);zoom(ratio);mark()
 }
-P.init(setView,palette)
+P.init(setView,searchChanged)
 function setSnap(enabled){
  snap=enabled
  $('snap').setAttribute('aria-pressed',snap)
@@ -2030,6 +2200,7 @@ document.addEventListener('keydown',e=>{
  }
  if(modal)return
  if(e.key==='Escape'){
+  palettePress=null
   if(aim)stopAim()
   else if(action)canvas.onpointercancel()
   else if(piece)choosePart(null)

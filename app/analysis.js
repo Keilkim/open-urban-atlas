@@ -7,7 +7,6 @@ const road='road.straight',walk='sidewalk.paving',eps=10
 const near=(a,b)=>Math.abs(a-b)<=eps
 const axis=o=>o.rotation%180===0?0:1
 const height=o=>o.position[2]
-const surfaces=new Set(['transit.bus_stop.assembly','transit.bus_stop.platform','transit.subway_stairs','transit.subway_elevator'])
 const logicalTypes={left:'curb.transition.left',low:'curb.straight.low',right:'curb.transition.right',
  ramp:'curb.ramp',bars:'crossing.zebra',landing:'sidewalk.paving'}
 function logicalCode(id){
@@ -110,10 +109,10 @@ function build(scene){
  }
  // Match the editor's foundation rule, including stacked platforms. A
  // projection onto a different floor is not evidence of actual support.
- const terrain=objects.filter(o=>!surfaces.has(o.code))
+ const terrain=objects.filter(o=>!G.hasPlatform(o))
  for(const o of objects)if(G.mounted(o.code)){
   const bank=layout.entries?.get(o.instanceId)
-  const base=G.foundation(surfaces.has(o.code)?terrain:objects,o,bank,layout)
+  const base=G.foundation(G.hasPlatform(o)?terrain:objects,o,bank,layout)
   const id=base.id||bank?.id
   if(id&&Math.abs(height(o)-(o.options.liftMm||0)-base.z)<=1){
    if(!nodes.has(id))throw Error('설치면을 찾을 수 없습니다 '+id)

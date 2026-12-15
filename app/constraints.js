@@ -110,7 +110,7 @@ function check(objects,before,after){
 }
 
 const branch=o=>fail(o,label(o)+'와 연결된 구간입니다. 분기나 폭이 다른 구간을 분리한 뒤 차도 폭을 바꾸세요.')
-const movable=code=>/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
+const movable=code=>!!global.AtlasKits?.items[code]||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
   ['traffic_control.sign','signage.wayfinding','utility.pole','utility.cabinet','utility.hydrant','transit.taxi_stand'].includes(code)
 
 function planWidth(objects,before,after){

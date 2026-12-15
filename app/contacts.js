@@ -72,6 +72,45 @@ function cut(tile,u,v,normal,center,half){
   }
 }
 
+// Compare the openings along the same continuous kerb, in crossing coordinates.
+// A manual ramp is authoritative even when its centre is a grid step off.
+function matchRamps(root,side,edge,half,bank,ramps){
+  const {u,v,sign}=frame(root),outward=side*sign[v],near=[]
+  for(const {ramp,pad} of ramps){
+    const axis=frame(ramp),p=ramp.position
+    if(axis.u!==u||axis.sign[v]!==-outward||Math.abs(p[v]-edge-outward*1050)>EPS||
+       Math.abs(z(ramp)-z(root))>EPS||pad.height+z(ramp)!==bank.height+z(root))continue
+    const x=(p[u]-root.position[u])*sign[u],dir=axis.sign[u]*sign[u]
+    const radius=(ramp.options?.widthMm||1800)/2
+    const a=Math.max(-radius,pad.start)*dir,b=Math.min(radius,pad.end)*dir
+    const lo=Math.max(bank.start,x+Math.min(a,b)),hi=Math.min(bank.end,x+Math.max(a,b))
+    if(hi<=lo)continue
+    near.push({lo,hi,pad,x,dir})
+    const left=Math.max(-half,lo),right=Math.min(half,hi)
+    if(right>left&&(!bank.opening||right-left>bank.opening.hi-bank.opening.lo)){
+      bank.manual=true
+      bank.opening={lo:left,hi:right}
+    }
+  }
+  // Advance a mast outwards past consecutive cuts, independent of scene order.
+  if(!near.some(({lo,hi})=>lo<half+2900&&hi> -half-2900))return
+  bank.manualSpans=near.map(({lo,hi})=>({lo,hi})).sort((a,b)=>side*(a.lo-b.lo))
+  if(bank.manual||root.options?.lowering==='off')return
+  // Separate openings may share a short gap. Split the two shoulders at
+  // its midpoint, using each ramp's local axis for both rendering and Z.
+  function limit(surface,direction,point){
+    if(direction<0)surface.leftLimit=Math.max(surface.leftLimit??surface.start,point)
+    else surface.rightLimit=Math.min(surface.rightLimit??surface.end,point)
+  }
+  for(const {lo,hi,x,dir,pad} of near){
+    const direction=lo>=half?1:-1,end=direction>0?lo:hi
+    if(Math.abs(end)-half>=2*TRANSITION)continue
+    const mid=(end+direction*half)/2
+    limit(bank,direction,mid)
+    limit(pad,-direction*dir,(mid-x)*dir)
+  }
+}
+
 function landing(root,tiles,side,manualRamps=[]){
   const {u,v,sign}=frame(root),o=root.options||{},p=root.position
   // Ramp +Y is the low end, 300 mm behind the road edge. Its landing
@@ -108,16 +147,16 @@ function landing(root,tiles,side,manualRamps=[]){
     }else end=Math.max(end,row.to)
   }
   const height=hit.tile.top-z(root)
-  const manual=manualRamps.some(r=>frame(r).u===u&&frame(r).sign[v]===-outward&&
-    Math.abs(r.position[u]-p[u])<=EPS&&Math.abs(r.position[v]-edge-outward*1050)<=EPS&&Math.abs(z(r)-z(root))<=EPS)
-  if(height>0&&!manual&&o.lowering!=='off'){
+  const bank={height,depth:hit.depth,id:hit.tile.id,start,end}
+  if(height>0&&manualRamps.length)matchRamps(root,side,edge,half,bank,manualRamps)
+  if(height>0&&!bank.manual&&o.lowering!=='off'){
     for(let i=first;i<spans.length&&spans[i].from<=end;i++){
       const row=spans[i],tile=row.tile
       if(tile.top!==hit.tile.top||Math.abs(row.depth-2*tile.half[v])>EPS)continue
       cut(tile,u,v,-outward,p[u],half)
     }
   }
-  return {height,depth:hit.depth,id:hit.tile.id,start,end,...(manual?{manual:true}:{})}
+  return bank
 }
 
 // Two low ends sharing the same pavement corner carve one continuous slope.
@@ -172,13 +211,15 @@ function resolve(objects){
     merge(tile.contacts)
     paving.set(tile.id,tile.contacts)
   }
-  for(const cross of walks)crossings.set(cross.instanceId,{
-    negative:landing(cross,tiles,-1,slopes),positive:landing(cross,tiles,1,slopes)
-  })
+  const manualRamps=[]
   for(const slope of slopes){
     const pad=landing(slope,tiles,-1)
     if(pad)ramps.set(slope.instanceId,pad)
+    if(pad?.height>0&&pad.depth>=1800)manualRamps.push({ramp:slope,pad})
   }
+  for(const cross of walks)crossings.set(cross.instanceId,{
+    negative:landing(cross,tiles,-1,manualRamps),positive:landing(cross,tiles,1,manualRamps)
+  })
   if(slopes.length>1)joinEnds(slopes,ramps)
   for(const contacts of paving.values())for(const edge of contacts)merge(edge.cuts)
   return {paving,crossings,ramps,roads}

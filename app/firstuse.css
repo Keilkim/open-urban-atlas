@@ -1,0 +1,32 @@
+#kitFilter{font-size:12px;padding:6px;gap:3px;border:1px solid var(--edge)}
+#kitFilter[aria-pressed=true]{border-color:#a7c9f0}
+#kitFilter .icon{width:15px}
+#pickTools #finishPick{color:var(--accent);font-weight:650;padding-inline:10px}
+#startHere{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ max-width:calc(100% - 32px);width:360px;padding:20px 12px;text-align:center;
+ border-radius:20px;background:var(--surface);border:1px solid var(--edge);box-shadow:var(--shadow)
+}
+#startHere h2{font-size:18px;margin:0}
+#startHere p{margin:6px auto 14px;color:var(--muted);font-size:13px;text-wrap:balance;word-break:keep-all}
+#startHere div{display:flex;gap:8px;justify-content:center}
+#startHere button{min-height:38px;background:var(--tint);color:var(--accent)}
+#startHere #startRoad{background:var(--accent);color:white}
+#workspace:has(#startHere:not([hidden])) #hint{display:none}
+#warning{pointer-events:auto;white-space:normal}
+#warning:hover{background:#ffe6ac}
+#workspace:has(#pickTools:not([hidden])) #warning{top:126px}
+@media(max-width:720px){
+ #kitFilter{height:36px}
+ .libraryTitle{gap:4px}
+ #newDrawing{font-size:0;gap:0;width:36px;height:36px}
+ #newDrawing .icon{width:20px;height:20px}
+ #workspace:has(#pickTools:not([hidden])) #warning{top:98px}
+ #warning{max-width:calc(100% - 16px);font-size:11px}
+}
+@media(max-height:530px){
+ #startHere{padding:9px}
+ #startHere p{display:none}
+ #startHere h2{margin-bottom:6px;font-size:14px}
+}
+#kitFilter[aria-pressed=true]::after{content:"×";font-size:14px;line-height:1}

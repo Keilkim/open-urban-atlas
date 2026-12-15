@@ -53,7 +53,7 @@ function decode(input){
    if(Avenue.isTree(o.code))Object.assign(opt,Avenue.read(o.code,params))
    Object.assign(opt,Lots.read(o.code,params))
    if(params.directionLocked===true&&(Front.supports({code:o.code,options:opt})||o.code==='road.straight'))opt.directionLocked=true
-   total+=m.recipeId?R.expand({...o,options:opt}).parts.length:opt.guard?2:opt.repeat||1
+   total+=m.recipeId?(m.layout?.length??R.expand({...o,options:opt}).parts.length):opt.guard?2:opt.repeat||1
    if(total>10000)throw Error('장면에 부품이 너무 많습니다.')
    const item=R.create(o.instanceId,o.code,...o.position.slice(0,2),o.rotation,o.position[2],opt)
    if(!custom)Object.assign(item,{version:m.version,sha256:m.sha256})

@@ -6,9 +6,10 @@ const road='road.straight',walk='sidewalk.paving',junction='road.intersection.fo
 const entrances=new Set(['transit.subway_entrance','transit.subway_stairs','transit.subway_elevator'])
 const strips=new Set(['transit.subway_vent','landscape.green_strip','street_furniture.fence','transit.bus_stop.platform'])
 // The open side of the shelter and the seat of the bench face local +Y.
-const facesStreet=new Set(['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench'])
+const roadFacing=new Set(['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench'])
 const crossings=new Set(['crossing.assembly','crossing.zebra','curb.ramp','sidewalk.tactile.dot','sidewalk.tactile.line'])
-const supports=item=>!!item?.options?.buildingType||entrances.has(item?.code)||strips.has(item?.code)||facesStreet.has(item?.code)
+const facesStreet=code=>roadFacing.has(code)||!!root.AtlasKits?.items[code]
+const supports=item=>!!item?.options?.buildingType||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
 const turn=(angle,delta=0)=>(angle+delta+360)%360
 const axis=o=>o.rotation%180?1:0
 const eps=10
@@ -121,7 +122,7 @@ function orient(item,objects,options={}){
  if(!supports(item)||(options.locked??item.options?.directionLocked))return null
  const building=!!item.options?.buildingType,entrance=entrances.has(item.code)
  const previous=options.previous??item.rotation??0,p=item.position
- const facing=facesStreet.has(item.code)
+ const facing=facesStreet(item.code)
  const footprint=item.code==='transit.bus_stop.assembly'?'transit.bus_stop.platform':item.code
  const size=building?item.options.widthMm:root.ATLAS.items[footprint].design.dimensions[entrance?1:0]
  const reach=options.reach??350

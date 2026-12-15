@@ -19,7 +19,49 @@
     return special.get(code) || (window.ATLAS.items[code]?.stretchPolicy?.mode === 'tile' ? '길이 조절' : '');
   }
 
+  const bus = 'transit.bus_stop.assembly';
+  const extras = {
+    [bus]: '버스 승강장 버스 쉘터 버스 쉼터 버스 정거장',
+    'transit.bus_stop.shelter': '버스 쉘터 승강장 차양막 버스 쉼터',
+    'street_furniture.shade': '차양막 파라솔 그늘 쉼터',
+    'curb.ramp': '보도 턱 낮춤 경사로',
+    'traffic_control.signal.assembly': '횡단보도 신호등 보행자 신호등',
+    'crossing.assembly': '횡단보도 신호등 건널목',
+    'street_furniture.bench': '의자',
+    'street_furniture.bike_rack': '자전거 주차 따릉이',
+    'road.intersection.four_way': '교차로'
+  };
+  const compact = text => text.toLowerCase().replace(/\s+/g,'')
+    .replace(/그룹|묶음|세트/g,'조합').replaceAll('블럭','블록')
+    .replace(/도시철도|지하철역|전철역/g,'지하철').replaceAll('정거장','정류장');
+
+  // Order exact labels first so Enter always selects the visible first match.
+  function rank(code, query, label, terms) {
+    if (!query) return 0;
+    const item = window.ATLAS.items[code];
+    const q = compact(query);
+    if (compact(label) === q) return 0;
+    // Keep 지하철역 출입시설 ahead of broader matches such as 지하철 환기구.
+    if (label.toLowerCase().replace(/\s+/g,'').startsWith(query.toLowerCase().replace(/\s+/g,''))) return 1;
+    const fields = [label,...terms,item?.aliases,item?.description,extras[code]].filter(Boolean).map(compact);
+    if (item?.recipeId) fields.push('조합');
+    if (fields.some(v=>v.includes(q))) return 2;
+    const words = query.toLowerCase().split(/\s+/).map(compact);
+    if (q.includes('조합') && item?.recipeId) {
+      const term = q.replace('조합','');
+      if (fields.some(v=>v.includes(term))) return 3;
+    }
+    return words.every(w=>fields.some(v=>v.includes(w))) ? 3 : -1;
+  }
+  function components(code) {
+    if (code === bus) return '승강장 · 지붕 · 정류장 표지 · 도착 안내';
+    return window.ATLAS.items[code]?.layout ? window.ATLAS.items[code].description : '';
+  }
   function badge(code) {
+    if (components(code)) {
+      const count = window.ATLAS.items[code].layout?.length || 4;
+      return '<span class="paletteBadge">' + count + '개 · 분리 가능</span>';
+    }
     const label = adjustment(code);
     return '<span class="paletteBadge' + (label ? ' adjustable' : '') + '">' + (label || '고정형') + '</span>';
   }
@@ -60,5 +102,5 @@
     update(45);
   }
 
-  window.AtlasPalette = {init, update, badge, dynamic: code => Boolean(adjustment(code))};
+  window.AtlasPalette = {init, update, badge, rank, components, dynamic: code => Boolean(adjustment(code))};
 })();

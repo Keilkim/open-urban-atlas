@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="app/interface.css">
   <link rel="stylesheet" href="app/network.css">
   <link rel="stylesheet" href="app/lightpanel.css">
+  <link rel="stylesheet" href="app/firstuse.css">
 </head>
 <body>
 <header class="topbar">
@@ -43,10 +44,11 @@
       </div>
       <div class="libraryTitle">
         <h2>에셋 <span id="results"></span></h2>
+        <button id="kitFilter" aria-label="조합" data-icon="layers" aria-pressed="false" aria-controls="tiles" title="여러 시설을 한 번에 놓는 조합만 보기">조합</button>
         <button id="newDrawing" data-icon="drawing" aria-haspopup="dialog" title="이미지로 도면과 4방향 에셋 만들기">이미지로 만들기</button>
       </div>
       <div class="find">
-        <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="에셋 검색" aria-label="에셋 검색" aria-keyshortcuts="/" autocomplete="off"><kbd>/</kbd></label>
+        <label class="search"><span data-icon="search"></span><input type="search" id="query" enterkeyhint="go" placeholder="에셋 검색" aria-label="에셋 검색" aria-keyshortcuts="/" autocomplete="off"><kbd>/</kbd></label>
         <button id="filterToggle" data-icon="settings" aria-expanded="false" aria-controls="filters">필터</button>
       </div>
       <div class="filters" id="filters">
@@ -66,6 +68,12 @@
       <g id="world"><g id="draw"></g><g id="highlight" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
       <rect id="gridRect" width="100%" height="100%" fill="url(#grid)" opacity=".65" pointer-events="none"/>
     </svg>
+    <section id="startHere" hidden aria-label="새 장면 시작">
+      <h2>첫 거리를 그려 보세요</h2>
+      <p>도로를 끌어 그리거나 여러 시설을 한 번에 놓을 수 있어요.</p>
+      <div><button id="startRoad" data-icon="road">도로 그리기</button>
+        <button id="startKits" data-icon="layers">조합 둘러보기</button></div>
+    </section>
     <div class="floating tools" role="group" aria-label="편집 도구">
       <button id="pointer" data-icon="pointer" title="선택 및 이동">선택</button>
       <button id="pan" data-icon="pan" title="화면 이동">이동</button>
@@ -93,9 +101,10 @@
       <button id="pavingHeight" hidden title="단차가 있는 바닥 그리기"></button>
       <button id="flatHeight" hidden title="차도와 높이가 같은 바닥 그리기">평면</button>
       <button id="turnPick" data-icon="next" title="배치할 물체 회전 · R">회전</button>
+      <button id="finishPick" title="배치 끝내고 선택으로 돌아가기">완료</button>
     </div>
     <output id="readout" aria-live="off" hidden></output>
-    <button id="cancelMove" data-icon="close">이동 취소</button>
+    <button id="cancelMove" data-icon="close"><span id="cancelMoveLabel">이동 취소</span></button>
     <div id="hint">물체를 선택하거나 왼쪽에서 에셋을 고르세요.</div>
     <div class="floating zoom">
       <button id="decrease" data-icon="minus" class="sq" aria-label="축소"></button>
@@ -105,7 +114,7 @@
     </div>
     <span id="toolNotice" class="srOnly" role="status"></span>
     <div id="artIssue" role="status" hidden>일부 그림을 불러오지 못했습니다. <button id="retryArt">다시 시도</button></div>
-    <div id="warning" role="status" hidden></div>
+    <button id="warning" aria-live="polite" hidden></button>
     <div id="obstacle" role="status" hidden></div>
     <div class="floating footTools">
       <button id="gridBtn" data-icon="grid" class="sq" title="격자 표시" aria-label="격자 표시"></button>
@@ -163,7 +172,8 @@
   <p><b>보도블록</b>　왼쪽 보도블록을 누르고 빈 바닥에서 끌어 보세요. 모서리를 돌아도 한 칸씩 이어집니다. 이미 깐 칸은 건너뜁니다. 선택을 누르면 한 칸씩 옮기거나 지울 수 있습니다. 예전 긴 보도는 칸 분리로 나눕니다.</p>
   <p><b>횡단보도와 턱낮춤</b>　팔레트의 횡단보도 단품은 흰 줄만 놓습니다. 턱이 있는 경계를 클릭하면 한 곳을, 끌면 시작점부터 끝점까지 낮춥니다. 사거리 모서리를 돌아 끌 수 있습니다. 빨간 곳에는 놓을 수 없습니다. 횡단보도 조합에서 자동으로 생긴 경사면을 끌면 분리됩니다.</p>
   <p><b>사거리 부분 편집</b>　횡단보도 하나를 잡고 도로를 따라 옮기세요. A나 B로 한쪽 턱을 골라 폭과 위치를 따로 바꿀 수 있습니다. 주황 손잡이는 선택한 모서리의 높이만 바꿉니다. 전체로 돌아가려면 Esc를 누르세요.</p>
-  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택을 누르면 배치가 끝납니다.</p>
+  <p><b>검색과 조합</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택됩니다. ‘조합’에서 여러 시설을 함께 놓고 ‘조합 분리’가 있는 항목은 하나씩 편집할 수 있습니다. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
+  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택이나 완료를 누르면 배치가 끝납니다.</p>
   <p><b>건물</b>　건물 형태를 고르고 클릭하거나 대지의 모서리에서 맞은편까지 끌어 보세요. 초록 손잡이는 정면 폭, 파랑은 깊이, 지붕 위 주황은 층수를 조절합니다. 기존 건물과 겹치면 멈춥니다.</p>
   <p><b>앞 바닥</b>　골목 포장·주차 마당·차량 진입부·지하주차장은 대지 안에 생깁니다. 드래그할 때는 이 공간까지 포함하세요. 보도는 별도로 놓습니다. 건물 도구에서 ‘건물 앞 거리 예제 열기’를 눌러 네 가지를 비교하세요.</p>
   <p><b>진입부 단면 비교</b>　지하주차장이나 차량 진입부가 있는 건물을 클릭하세요. 물체 옆의 속성을 열고 진입부 단면 비교에서 차량과 보행자 각각의 이동 경로를 살피고, 보도를 유지할지 끊을지 선택할 수 있습니다.</p>
@@ -177,7 +187,7 @@
   <p><b>스냅과 높이</b>　왼쪽 아래에서 격자 간격을 정하세요. Alt 키를 누르면 자유롭게 움직입니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
   <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
   <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
-  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 장면 전체를 다른 방향에서 보려면 오른쪽 위 ‘장면 시점’을 열고 방향을 고르세요. 장면을 비워도 실행 취소가 됩니다.</p>
+  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 터치 화면에서는 두 손가락으로 확대하거나 이동하세요. 장면 전체를 다른 방향에서 보려면 오른쪽 위 ‘장면 시점’을 열고 방향을 고르세요. 장면을 비워도 실행 취소가 됩니다.</p>
   <p><b>자료 관리</b>　에셋 관리에서 분류와 소스를 확인하고, 사진 라벨링에서 개인 기기의 실제 사진을 구분하세요. 라벨·세트·장면은 각각 저장합니다.</p>
   <p>도형은 실측 이전의 설계 시안입니다. 새로고침 전 작업본을 내려받으세요.</p>
 </dialog>
@@ -275,7 +285,7 @@
     <button id="drawingPlace" class="mainAction">장면에 배치</button>
   </div>
 </dialog>
-<script src="app/catalog.js"></script><script src="app/views.js"></script><script src="app/recipes.js"></script>
+<script src="app/catalog.js"></script><script src="app/views.js"></script><script src="app/recipes.js"></script><script src="app/kits.js"></script>
 <script src="app/avenue.js"></script><script src="app/shelterparts.js"></script><script src="app/shelter.js"></script>
 <script src="app/outlines.js"></script><script src="app/artwork.js"></script><script src="app/inks.js"></script><script src="app/inkpanel.js"></script>
 <script src="app/striping.js"></script><script src="app/contacts.js"></script><script src="app/palette.js"></script><script src="app/ground.js"></script><script src="app/slabs.js"></script><script src="app/junction.js"></script><script src="app/snapping.js"></script>
@@ -288,6 +298,6 @@
 <script src="app/suncast.js"></script><script src="app/daylight.js"></script><script src="app/lightpanel.js"></script>
 <script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
 <script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
-<script src="app/interface.js"></script><script src="app/editor.js"></script>
+<script src="app/interface.js"></script><script src="app/touchview.js"></script><script src="app/editor.js"></script>
 </body>
 </html>

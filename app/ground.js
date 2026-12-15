@@ -7,8 +7,9 @@ const curb=['curb.straight.high','curb.straight.low','curb.transition.left','cur
 const slabs=[road,paving,...curb], base=[J,C,zebra,...slabs]
 const platform='transit.bus_stop.platform',stop='transit.bus_stop.assembly'
 const lift='transit.subway_elevator',stairs='transit.subway_stairs'
-const hasPlatform=o=>o.code===platform||o.code===stop||o.code===lift||o.code===stairs
-const surfaces=[...base,'road.island','crossing.raised_deck',platform,stop,lift,stairs,'sidewalk.driveway','sidewalk.border']
+const metro='kit.metro',platforms=[platform,stop,lift,stairs,metro]
+const hasPlatform=o=>platforms.includes(o.code)
+const surfaces=[...base,'road.island','crossing.raised_deck',...platforms,'sidewalk.driveway','sidewalk.border']
 const choices={
  roadWidthMm:[6000,7200,8400,9600,13200,19200],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
  cornerRadiusMm:[1200,1800,2400],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none']
@@ -207,7 +208,7 @@ function level(q,g){
  return profile(inset(x,y,g),Math.max(x,y),x-y,g)
 }
 function mounted(c){
- if(c.startsWith('drawing.'))return true
+ if(c.startsWith('drawing.')||global.AtlasKits?.items[c])return true
  return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
   c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
 }
@@ -316,7 +317,7 @@ function landing(root,sign){
  const width=root.options.widthMm||(root.ramp?1800:3000)
  const lo=Math.max(a.start,-width/2),hi=Math.min(a.end,width/2)
  if(hi<=lo||a.depth<1800)return null
- return {...a,lo,hi,left:Math.max(a.start,lo-1200),right:Math.min(a.end,hi+1200)}
+ return {...a,lo,hi,left:Math.max(a.leftLimit??a.start,lo-1200),right:Math.min(a.rightLimit??a.end,hi+1200)}
 }
 function support(root,point){
  const c=root.code,o=root.options||{}
@@ -336,6 +337,16 @@ function support(root,point){
  const [X,Y]=rot([point[0]-root.position[0],point[1]-root.position[1]],360-root.rotation)
  const x=Math.abs(X),y=Math.abs(Y),z=root.position[2],H=o.walkHeightMm??150
  const surface=(height,label,priority)=>({z:Math.round(z+height),label,priority,id:root.instanceId})
+ if(c===metro){
+  // Only the two entrances support people. Keep the open gap at pavement height.
+  const [w,d]=global.AtlasKits.items[c].design.dimensions
+  if(x>w/2||y>d/2)return
+  for(const part of global.AtlasKits.expand(root).parts){
+   const hit=support(part,point)
+   if(hit)return {...hit,id:root.instanceId}
+  }
+  return
+ }
  if(c===lift){
   // Only the ramp and door landing are walking surfaces.
   if(x>1000||Y< -1550||Y>4050)return
@@ -427,6 +438,25 @@ function settleMany(objects,changes){
  if(!edited.length)return
  const layout=context(objects)
  const touched=[]
+ // Moving a narrow manual ramp can restore a wider automatic one, including
+ // anchors outside the manual footprint. A nearby crossing can also trim a wing.
+ for(const change of edited){
+  if(change.code!==C&&change.code!=='curb.ramp')continue
+  const other=change.code===C?'curb.ramp':C
+  for(const obj of objects){
+   if(obj.code!==other)continue
+   const cross=obj.code===C?obj:change,ramp=obj.code===C?change:obj
+   const [x,y]=rot([ramp.position[0]-cross.position[0],ramp.position[1]-cross.position[1]],-cross.rotation)
+   const widthMm=cross.options.widthMm||3000
+   if(Math.abs(x)>widthMm/2+(ramp.options.widthMm||1800)/2+2400||
+      Math.abs(Math.abs(y)-(cross.options.roadWidthMm||7200)/2-1050)>10||
+      (ramp.rotation-cross.rotation+360)%360!==(y>0?180:0)||Math.abs(ramp.position[2]-cross.position[2])>10)continue
+   if(obj===ramp){touched.push(ramp);continue}
+   // Restrict the refresh to this bank, preserving manual heights on the other.
+   const position=rot([0,y],cross.rotation).map((n,i)=>n+cross.position[i])
+   touched.push({...ramp,position,options:{widthMm}})
+  }
+ }
  if(layout.entries&&edited.some(o=>[road,paving,C,'curb.ramp'].includes(o.code))){
   for(const obj of objects)if(obj.options?.buildingType){
    const edge=layout.entries?.get(obj.instanceId)
@@ -499,6 +529,7 @@ function unit(root,code,id,x,y,r,z,options={}){
 // Retain the pack's stable child IDs for fittings, with fresh positions for each approach.
 // A single continuous mesh replaces overlapping road, slab and curb drawings.
 function expand(root){
+ if(global.AtlasKits?.items[root.code])return global.AtlasKits.expand(root)
  if(root.covered&&root.code===paving)return {parts:[],relations:[]}
  const A=global.AtlasAvenue
  if(A&&root.code===A.strip&&root.options.repeat>1){
@@ -575,15 +606,22 @@ function expand(root){
    }
    if(regular){
     if(sideSurface)link('adjacent',bars,sideSurface.id)
-    if(fits(0,300,3000)){
-     const line=slot('line','sidewalk.tactile.line',0,h+2700)
-     for(let j=0;j<w/600;j++){
-      const u=-w/2+300+600*j
+    // Centre tactile guidance on the usable opening, including offset manual cuts.
+    const opening=sideSurface?.opening
+    const offset=opening?-s*(opening.lo+opening.hi)/2:0
+    const count=Math.floor((opening?opening.hi-opening.lo:w)/600)
+    if(count&&fits(-s*offset,300,3000)){
+     const line=slot('line','sidewalk.tactile.line',offset,h+2700)
+     for(let j=0;j<count;j++){
+      const u=offset-count*300+300+600*j
       if(fits(-s*u,300,2400))link('guides-to',slot('dot'+j,'sidewalk.tactile.dot',u,h+2100),line)
      }
     }
-    const drain=slot('inlet','drainage.inlet',-w/2-850,h-420,0)
-    link('adjacent',drain,meetsBars?id('left'):bars)
+    const drainX=s*(w/2+850)
+    if(!sideSurface?.manualSpans?.some(({lo,hi})=>lo<drainX+385&&hi>drainX-385)){
+     const drain=slot('inlet','drainage.inlet',-w/2-850,h-420,0)
+     link('adjacent',drain,meetsBars?id('left'):bars)
+    }
    }
    if(root.options.signals!==false&&(regular||(corner?.diagonalEnabled??diagonal))){
     // On a scramble, keep both masts outside the two adjacent slopes.
@@ -591,6 +629,10 @@ function expand(root){
     let x=regular?center+direction*(w/2+1450):h+3600
     if(hasSlope&&Math.abs(x-rampCenter)<rampWidth/2+1450){
      x=rampCenter+(regular?direction:1)*(rampWidth/2+1450)
+    }
+    // Keep the mast base clear of the existing ramp and its transition.
+    for(const {lo,hi} of sideSurface?.manualSpans||[]){
+     if(x>lo-1450&&x<hi+1450)x=direction>0?hi+1450:lo-1450
     }
     if(!fits(x,190,968))continue
     const poleZ=g.cornerCuts?Math.round(level(rot([x,s*(h+780)],angle),g)):top(x)
@@ -610,5 +652,5 @@ function expand(root){
  }
  return {parts,relations}
 }
-global.AtlasGround={context,attach,landing,choices,allowed,defaults,fields,read,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,support,surface,foundation,settle,settleMany,expand,base}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,fields,read,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
 })(globalThis)

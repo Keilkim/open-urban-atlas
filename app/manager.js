@@ -334,15 +334,17 @@
       }
     },{root:list,rootMargin:'100px'}):null;
     function showList(keep=false){
-      const query=searchTerm(q.value);
+      const query=q.value.trim(),compact=searchTerm(query);
       const results=rows.filter(r=>{
-        const g=r.code.split('.')[0];
+        const g=items[r.code]?.category||r.code.split('.')[0];
         if(group.value && g!==group.value)return false;
         const item=currentItem(r.code);
         if(stage.value && !(stage.value===r.priority || (stage.value==='asset' && r.kind==='asset') || (stage.value==='recipe' && r.kind==='recipe') ||
             (stage.value==='dynamic'&&window.AtlasPalette.dynamic(r.code)) || (stage.value==='fixed'&&!window.AtlasPalette.dynamic(r.code)) ||
             (stage.value==='made' && item) || (stage.value==='plan' && !item)))return false;
-        return [r.name_ko,r.code,groups[g],item?.assetId,item?.recipeId,window.AtlasLots.aliases(r.code),window.AtlasAvenue.aliases[r.code]].some(t=>t && searchTerm(t).includes(query));
+        const terms=[r.code,groups[g],item?.assetId,item?.recipeId,window.AtlasLots.aliases(r.code),window.AtlasAvenue.aliases[r.code]];
+        return window.AtlasPalette.rank(r.code,query,r.name_ko,terms)>=0 ||
+          [r.name_ko,...terms].some(t=>t && searchTerm(t).includes(compact));
       });
       $('#ouam-total').textContent=`분류 ${results.length} / ${rows.length}`;
       if(!keep)list.scrollTop=0;
@@ -393,7 +395,7 @@
     function showDetails(){
       const t=types.get(selected), item=currentItem(selected), plan=plans.get(selected);
       const label=item ? (item.verification==='concept'?'창작 초안':'미검증 초안'):'미제작';
-      const suggestions=[...(related[selected]||related[selected.split('.')[0]]||[]),
+      const suggestions=[...(related[selected]||related[item?.category||selected.split('.')[0]]||[]),
         ...(t.photo_protocol==='concept_only'?[]:['F01']),'A02'];
       const ids=plan?[...new Set([...split(plan.survey_ids),...split(plan.reference_ids),plan.evidence_id_type,
         plan.production_id,item?.productionId])].filter(id=>refs.has(id)):suggestions.filter(id=>refs.has(id));
@@ -423,7 +425,7 @@
           <div class="ouam-views" role="group" aria-label="시점">${angles.map(a=>`<button data-m="view" data-angle="${a}">${a}°</button>`).join('')}</div>
         </div>`:''}
         <div class="ouam-actions">
-          <button data-m="labels">${icon('label')} 라벨링</button>
+          ${t.kind==='asset'&&t.photo_protocol!=='concept_only'?`<button data-m="labels">${icon('label')} 라벨링</button>`:''}
           <button data-m="toggle"></button>
           <button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${icon('pick')} 캔버스에 배치</button>
         </div>
@@ -434,7 +436,7 @@
         ${item?.design?.dimensions?`<div class="ouam-muted">설계 크기　${escape(item.design.dimensions.join(' × '))} mm</div>`:''}
         ${dependencies.length?`<div class="ouam-info"><h3>연결한 부품과 조합 ${dependencies.length}종</h3>
           ${dependencies.map(code=>`<button class="ouam-link" data-m="part" data-code="${escape(code)}">${escape(types.get(code).name_ko)}</button>`).join('')}</div>`:''}
-        <div class="ouam-info"><h3>필수 속성</h3>${attrs}</div>
+        ${attrs?`<div class="ouam-info"><h3>필수 속성</h3>${attrs}</div>`:''}
         <div class="ouam-info"><h3>촬영 구도</h3>${escape(shots[t.photo_protocol])}</div>
         ${plan?`<div class="ouam-info"><h3>제작과 확인</h3><div>${escape(plan.make)}</div><div class="ouam-muted">${escape(plan.check)}</div>
           ${item?.productionId?`<div class="ouam-muted">초안 제작 ${escape(item.productionId)} · 계획 ${escape(plan.production_id)}</div>`:''}</div>`:''}
