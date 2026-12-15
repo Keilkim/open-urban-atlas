@@ -19,6 +19,9 @@
  user-select:none;-webkit-user-select:none;border-radius:15px;background:#f3f6fc
 }
 #sunKnob{cursor:grab;filter:drop-shadow(0px 2px 4px #161c4738)}
+#sunRing,#sunFoot{cursor:grab}
+#sunArc,#sunDrop{pointer-events:none}
+#sunPad:active :is(#sunRing,#sunFoot){cursor:grabbing}
 #sunPad:active,#sunPad:active #sunKnob{cursor:grabbing}
 #lightTip{margin:8px 0 11px;color:var(--muted);text-align:center;font-size:12px}
 #lightingDetails{border-top:1px solid var(--edge);padding-top:3px}

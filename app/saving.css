@@ -2,6 +2,21 @@
 #saveStatus[data-state=saved],#saveStatus[data-state=pending]{color:#21644f;background:#eaf6f1}
 #saveStatus[data-state=error]{background:#ffedd7;color:#953900}
 #saveStatus:enabled:hover{box-shadow:inset 0 0 0 1px currentColor}
+#saveStatus[data-state=example]{background:transparent;color:var(--muted);min-width:0}
+#exampleNote{
+ padding:7px 13px;border-radius:14px;background:#f1f7fffa;color:#155598;
+ box-shadow:inset 0 0 0 1px #1674d71a,0 2px 9px #062b5810;font-weight:530
+}
+#exampleNote strong{font-weight:730;color:#034d9f}
+#blank.suggested{color:#064fa5;font-weight:650;background:#edf5ff;animation:suggestBlank 3.6s ease-in-out infinite}
+@keyframes suggestBlank{
+ 0%,100%{background-color:#edf5ff;box-shadow:0 0 0 0 #1684ff00}
+ 48%{background-color:#cfe6ff;box-shadow:0 0 0 4px #1684ff14,0 0 14px #1684ff22}
+}
+#blank.suggested:is(:hover,:focus-visible){animation:none;background:#d8eaff}
+@media(max-width:720px){
+ #exampleNote{font-size:11px;padding:5px 8px}
+}
 #startHere #startStorage{margin:0 auto 14px;padding-bottom:14px;border-bottom:1px solid var(--edge)}
 #startHere #startLocal{background:transparent;color:var(--muted)}
 #offerFolder{color:var(--accent);background:var(--tint);margin:6px 14px 12px;min-height:36px}

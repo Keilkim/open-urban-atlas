@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','contacts','striping','lots','forecourt','access','ground',
- 'constraints','snapping','assembly','avenue','cornercuts','analysis','handles'])require('../app/'+name)
+ 'constraints','snapping','assembly','avenue','cornercuts','buildings','mounts','analysis','handles'])require('../app/'+name)
 
 const road='road.straight'
 for(const turn of [0,90,180,270]){

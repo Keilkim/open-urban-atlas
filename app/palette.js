@@ -64,6 +64,8 @@
   }
   function badge(code) {
     const avenue=window.AtlasAvenue;
+    const mount=window.AtlasMounts?.label(code)
+    if (mount) return '<span class="paletteBadge">' + mount + '에 설치</span>';
     if (window.AtlasModules.supports(code)) return '<span class="paletteBadge">'+window.AtlasModules.badge(code)+'</span>';
     if (code==='sidewalk.paving') return '<span class="paletteBadge">3 × 3 m · 이어 깔기</span>';
     if (code===avenue.young) return '<span class="paletteBadge">지주·보호판 포함</span>';

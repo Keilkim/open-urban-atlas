@@ -142,11 +142,20 @@ def check(browser, source):
         press('Control+z')
         assert placements()==row
 
-        # Starting with an empty guard gives one editable planted tree too.
+        # New guards need a tree. A legacy empty guard still accepts one.
         click('#blank')
         choose('가로수 보호대','landscape.tree_guard')
         mouse.click(*pt(0,0))
+        assert page.is_visible('#obstacle') and '가로수' in page.inner_text('#obstacle')
+        legacy=save()
+        assert not legacy['objects']
+        legacy['objects']=[page.evaluate("""()=>{
+          const code='landscape.tree_guard',{version,sha256}=ATLAS.items[code]
+          return {...Recipes.create('guard',code,0,0),version,sha256}
+        }""")]
+        restore(legacy)
         original=placements()
+        assert original==legacy['objects']
         choose('수목 지지대','landscape.sapling')
         mouse.click(*pt(50,0))
         planted=save()

@@ -214,7 +214,7 @@ def run(browser, entry):
             expected = json.loads(example_path.read_text())
             click('#blank')
             page.set_input_files('#sceneFile', example_path)
-            page.wait_for_function("document.getElementById('hint').textContent.includes('열었습니다')")
+            page.locator('#hint').filter(has_text='열었습니다').wait_for(state='attached')
             for key in ('style', 'objects', 'ink'):
                 assert scene()[key] == expected[key], (example, key)
             for angle in (135, 225, 315, 45):
@@ -241,7 +241,7 @@ def run(browser, entry):
         page.set_input_files('#sceneFile', {
             'name': 'invalid.json', 'mimeType': 'application/json', 'buffer': json.dumps(malformed).encode()
         })
-        page.wait_for_function("document.getElementById('hint').textContent.includes('16진수')")
+        page.locator('#hint').filter(has_text='16진수').wait_for(state='attached')
         assert scene()['objects'] == expected['objects']
         page.set_viewport_size({'width': 390, 'height': 844})
         assert page.evaluate("""() => {

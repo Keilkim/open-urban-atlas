@@ -11,7 +11,7 @@
 
   // Divide a shared edge into disjoint runs before painting. The shoulder
   // of a crossing can continue across the seam between two road modules.
-  function edgeRuns(contacts, axis, sign, half, height,gaps) {
+  function edgeRuns(contacts, axis, sign, half, height,gaps,shared) {
     const spans=[], holes=[], limits=new Set([-half, half]);
     function span(target, {from,to}, pad, baseZ) {
       const a=Math.max(-half,Math.min(from,to)-pad);
@@ -21,6 +21,7 @@
       target.push({a,b,baseZ});
     }
     if(axis==='y')for(const gap of gaps)span(holes,gap,0);
+    for(const edge of shared)if(edge.axis===axis&&edge.sign===sign)span(holes,edge,0);
     for (const c of contacts) {
       if(c.axis!==axis || c.sign!==sign) continue;
       span(spans,c,0,c.baseZ??0);
@@ -60,8 +61,9 @@
     const parts = [];
     const joins=item.joins, trims=joins?.trims||[];
     const gaps=[...(item.gaps||[]),...(joins?.edges||[])];
-    const curves=item.curves,corner=root.AtlasSideCorners;
-    let clipping=!!curves?.length;
+    const curves=item.curves||[],corner=root.AtlasSideCorners;
+    const {panels,shared=[]}=item.mask||{};
+    let clipping=!!(curves.length||panels);
     function openRuns(cuts){
       const runs=[];
       let a=-x;
@@ -79,7 +81,7 @@
     // for the top surface, paving joints and vertical sides.
     function point(u,v,z=0){return clipping?[u,v,z]:project(u,v,z)}
     function clipped(vertices){
-      return corner.clip(vertices,curves).map(p=>project(...p));
+      return corner.fragments(vertices,panels,curves).map(part=>part.map(p=>project(...p)));
     }
     function project(u, v, z = 0) {
       const [a,b] = [[u,v],[-v,u],[-u,-v],[v,-u]][view];
@@ -89,15 +91,16 @@
       return X+' '+Y;
     }
     function face(vertices, color, shade=1, kind='') {
-      if(clipping)vertices=clipped(vertices);
-      if(vertices.length<3)return;
       if(!ink.fill && shade<1)
         color=color.replace(/[0-9a-f]{2}/gi,v=>Math.round(parseInt(v,16)*shade).toString(16).padStart(2,'0'));
-      parts.push('<polygon points="'+vertices.join(' ')+'" fill="'+color+'"'+
-        (kind?' data-ground="'+kind+'"':'')+'/>');
+      for(const poly of clipping?clipped(vertices):[vertices]){
+        if(poly.length<3)continue;
+        parts.push('<polygon points="'+poly.join(' ')+'" fill="'+color+'"'+
+          (kind?' data-ground="'+kind+'"':'')+'/>');
+      }
     }
     function lines(segments, color, width, role) {
-      if(clipping)segments=segments.map(clipped).filter(s=>s.length>=2);
+      if(clipping)segments=segments.flatMap(clipped).filter(s=>s.length>=2);
       if (!width || !segments.length) return;
       const d = segments.map(s=>'M'+s.join('L')).join('');
       parts.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+
@@ -172,6 +175,23 @@
         for(let u=-x+step; u<x; u+=pitch)
           if(!gaps.some(c=>u>=c.from&&u<=c.to))joints.push([point(u,v,z),point(u,v+row,next)]);
       }
+      // Continue the brick bond across equal-height tiles. One owner draws
+      // the light joint, and neither owner outlines the internal boundary.
+      for(const {axis,sign,from,to,draw,stagger} of shared)if(draw){
+        if(axis==='y'){
+          for(const [a,b] of runs){
+            const lo=Math.max(from,a),hi=Math.min(to,b);
+            if(hi>lo)joints.push([point(lo,sign*y,rise),point(hi,sign*y,rise)]);
+          }
+        }else if(!gaps.some(c=>sign*x>=c.from&&sign*x<=c.to)){
+          const seam=(a,b)=>joints.push([point(sign*x,a,rise),point(sign*x,b,rise)]);
+          if(!stagger)seam(from,to);
+          else for(let v=-y;v<y;v+=2*row){
+            const a=Math.max(from,v),b=Math.min(to,v+row);
+            if(b>a)seam(a,b);
+          }
+        }
+      }
       if (inside && !ink.fill && inner===style.innerStroke && ink.mode!=='mono')
         lines(joints,style.sharedSeam,inside*.57,'sharedSeam');
       else detail(joints,.44);
@@ -184,8 +204,8 @@
           if(!alongX&&gaps.some(c=>sign*x>=c.from&&sign*x<=c.to))continue;
           const visible=sign===(alongX ? (view===0 || view===3 ? 1 : -1) : (view<2 ? 1 : -1));
           const at=(u,inset=0,z=rise)=>alongX?point(u,sign*(y-inset),z):point(sign*(x-inset),u,z);
-          const runs=edgeRuns(contacts,axis,sign,half,rise,gaps);
-          for(const c of curves||[]){
+          const runs=edgeRuns(contacts,axis,sign,half,rise,gaps,shared);
+          for(const c of curves){
             if(Math.abs((alongX?c.y:c.x)-sign*(alongX?y:x))>.01)continue;
             const origin=alongX?c.x:c.y,end=origin+(alongX?c.sx:c.sy)*c.r;
             const lo=Math.min(origin,end),hi=Math.max(origin,end);

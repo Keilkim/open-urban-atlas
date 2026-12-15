@@ -60,6 +60,10 @@ function decode(input){
      opt.repeat=clamp(params.repeat,1,12)
    }
    Object.assign(opt,G.read(o.code,params))
+   if(Object.hasOwn(params,'mount')){
+    opt.mount=globalThis.AtlasMounts.read(o.code,params.mount)
+    delete opt.liftMm
+   }
    if(opt.lengthMm)delete opt.repeat
    if(Avenue.isTree(o.code))Object.assign(opt,Avenue.read(o.code,params))
    Object.assign(opt,Lots.read(o.code,params))
@@ -71,6 +75,7 @@ function decode(input){
    if(Object.hasOwn(o,'ink'))item.ink=Ink.readInk(o.ink)
    return item
  })
+ if(result.objects.some(o=>o.options.mount))globalThis.AtlasMounts.follow(result.objects,true)
  return result
 }
 return {checkFile,decode}

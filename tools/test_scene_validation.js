@@ -6,7 +6,7 @@ globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
  'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow','extrude',
- 'facility','daylight','scene'])require('../app/'+name)
+ 'facility','daylight','buildings','mounts','scene'])require('../app/'+name)
 
 const {checkFile,decode}=AtlasScene
 for(const [name,limit] of [['street.json',15_000_000],['매점.FACILITY.JSON',AtlasFacility.maxBytes]]){

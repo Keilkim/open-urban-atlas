@@ -36,6 +36,26 @@
       result.push({x:n((i+.5)*dx-w/2),y:n((j+.42)*dy-d/2),w:bw,d:bd})
     return result
   }
+  // Both drawing and host-aware placement use the same terrace equipment.
+  function roofFeatures({x,y,w,d},type){
+    const site=type==='complex'
+    const tower=type==='apartment'||site,plant=type==='office'||type==='officetel'
+    const cw=Math.min(tower?3980:4520,w*.32),cd=Math.min(3650,d*.34)
+    const count=tower?Math.max(1,n(w/21400)):1
+    const features=[]
+    for(let i=0;i<count;i++){
+      const cx=tower?x+w*((i+.5)/count-.5):x-w*.19,cy=y-d*.125
+      features.push({x:cx,y:cy,w:cw,d:cd,h:plant?1940:1480})
+    }
+    if(!site||w>18000){
+      const sw=Math.min(plant?3650:2420,w*.26),sd=Math.min(1560,d*.21)
+      const rows=plant&&d>=8500?2:1
+      for(let i=0;i<rows;i++)features.push({
+        x:x+w*(count>1?0:.23),y:y+d*.18-i*(sd+350),w:sw,d:sd,h:plant?860:610,vent:true
+      })
+    }
+    return features
+  }
   function draw(item,angle,style,ink){
     const g=spec(item.options),view=[45,135,225,315].indexOf(angle)
     if(!g||view<0)return null
@@ -418,21 +438,7 @@
       const {x,y,w,d}=b
       path(ring(x,y,w-405,d-405,top),roof,.82,'terrace')
       path(ring(x,y,w-790,d-790,top),roof,.57,'parapet')
-      const tower=type==='apartment'||site,plant=type==='office'||type==='officetel'
-      const cw=Math.min(tower?3980:4520,w*.32),cd=Math.min(3650,d*.34)
-      const count=tower?Math.max(1,n(w/21400)):1
-      const features=[]
-      for(let i=0;i<count;i++){
-        const cx=tower?x+w*((i+.5)/count-.5):x-w*.19,cy=y-d*.125
-        features.push({x:cx,y:cy,w:cw,d:cd,h:plant?1940:1480})
-      }
-      if(!site||w>18000){
-        const sw=Math.min(plant?3650:2420,w*.26),sd=Math.min(1560,d*.21)
-        const rows=plant&&d>=8500?2:1
-        for(let i=0;i<rows;i++)features.push({
-          x:x+w*(count>1?0:.23),y:y+d*.18-i*(sd+350),w:sw,d:sd,h:plant?860:610,vent:true
-        })
-      }
+      const features=roofFeatures(b,type)
       for(const q of features.sort(order)){
         const exposed=Math.min((w-q.w)/2+(q.x-x)*sx,(d-q.d)/2+(q.y-y)*sy)<q.h
         prism(q.x,q.y,q.w,q.d,top,q.h,q.vent?steel:wall,q.vent?'air-unit':'roof-core',exposed,trim)
@@ -530,5 +536,5 @@
       box:[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2]
     }
   }
-  root.AtlasBuildings={draw,blocks,height,spec}
+  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures}
 })(globalThis)

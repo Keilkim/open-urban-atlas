@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','avenue','buildings','lots','suncast'])require('../app/'+name)
+for(const name of ['catalog','avenue','buildings','lots','mounts','suncast'])require('../app/'+name)
 const {draw}=AtlasSunCast
 const views=[45,135,225,315],sun=[[0,0],[1,0],[0,-1],[-1.35,-.8],[.55,1.26]]
 const unit=(code,rotation=0,options={})=>({...Recipes.create('id',code,1615,-2600,rotation,150,options),ground:5})
@@ -51,10 +51,20 @@ for(const view of views)for(const rot of [0,90,180,270])for(const [u,v] of sun){
  assert.deepEqual(draw([custom],view,u,v).box,expected(custom,view,u,v,[{x:0,y:0,w:1050,d:1900}],4225,245))
  const head=Recipes.expand(unit('traffic_control.signal.assembly',rot)).parts.find(p=>p.code.endsWith('.head'))
  assert.deepEqual(draw([{...head,ground:5}],view,u,v).box,expected(head,view,u,v,[{x:0,y:0,w:444,d:475}],880,2920))
+ const pole=unit('traffic_control.signal.pole',rot)
+ const fitted={...head,owner:'extra',instanceId:'extra',ground:5,options:{mount:{id:pole.instanceId}}}
+ assert.deepEqual(draw([pole,fitted],view,u,v),draw([pole,{...head,ground:5}],view,u,v))
  const parts=Object.entries(ATLAS.items).filter(([,m])=>m.design?.dimensions?.[2]>200).map(([c])=>unit(c,rot))
  validate(draw(parts,view,u,v))
 }
 const tree=unit('landscape.tree')
+const a=unit('utility.pole'),b={...a,instanceId:'far',position:[21615,0,350]}
+const span=unit('utility.wire',0,{mount:{id:a.instanceId,end:b.instanceId}})
+for(const view of views){
+ const line=draw([span,{...a,ground:0},{...b,ground:0}],view,.6,-.4)
+ validate(line)
+ assert.ok(line.box[2]>14000 && line.box[3]>7500)
+}
 const size=(p,i=2)=>draw([p],45,1,.5,()=>i).box[2]
 assert.ok(size(tree,0)<size(tree,3))
 assert.ok(Math.abs(size({...tree,options:{heightMm:9412}})-size(tree)*2)<=2)

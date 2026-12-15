@@ -110,7 +110,7 @@ function build(scene){
  // Match the editor's foundation rule, including stacked platforms. A
  // projection onto a different floor is not evidence of actual support.
  const terrain=objects.filter(o=>!G.hasPlatform(o))
- for(const o of objects)if(G.mounted(o.code)){
+ for(const o of objects)if(G.mounted(o.code)&&!o.options?.mount){
   const bank=layout.entries?.get(o.instanceId)
   const base=G.foundation(G.hasPlatform(o)?terrain:objects,o,bank,layout)
   const id=base.id||bank?.id

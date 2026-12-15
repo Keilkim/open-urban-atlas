@@ -114,8 +114,11 @@ function segments(state){
   if(legs.length===1&&!aHit&&!bHit){
    b=a+dir*STEP*Math.round(Math.abs(state.raw[u]-a)/STEP)
   }
-  const from=i>0?legs[i-1].n-dir*half:aHit?aHit.line-dir*aHit.cap:a-dir*STEP/2
-  const to=i<legs.length-1?legs[i+1].n+dir*half:bHit?bHit.line+dir*bHit.cap:b+dir*STEP/2
+  // A short turn on a wide road still needs an arm outside the shared
+  // square. A fixed module cap could bury it and leave its stripes inside.
+  const cap=legs.length>1?half:STEP/2
+  const from=i>0?legs[i-1].n-dir*half:aHit?aHit.line-dir*aHit.cap:a-dir*cap
+  const to=i<legs.length-1?legs[i+1].n+dir*half:bHit?bHit.line+dir*bHit.cap:b+dir*cap
   const run={u,n,lo:Math.min(from,to),hi:Math.max(from,to),o:{...first,rotation}}
   if(snap)for(const r of existing){
    if(!collinear(run,r))continue

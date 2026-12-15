@@ -101,7 +101,7 @@ function show(result,project,view,scale){
   const ids=new Set(result.ids||[])
   if(result.targetId!=null)ids.add(result.targetId)
   if(ids.size)for(const node of root.document.querySelectorAll('#draw .unit[data-id]')){
-    if(!ids.has(node.dataset.id))continue
+    if(!ids.has(node.dataset.id)||result.partId&&node.atlasPart!==result.partId)continue
     const factor=Number(node.getAttribute('transform')?.match(/scale\(([\d.]+)/)?.[1])||1
     const px=1/(scale*factor)
     lit.set(node,node.getAttribute('filter'))

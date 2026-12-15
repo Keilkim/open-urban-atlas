@@ -27,17 +27,17 @@ function spans(item,model,variant){
  const axes=[]
  if(code===R.junction||code===R.crossing||code==='crossing.zebra'){
   const g=G.settings(item)
-  axes.push({axis:0,key:'widthMm',label:'횡단 폭',length:g.w,pivot:g.center,step:600,min:2400,max:4200,centered:code===R.junction})
+  axes.push({axis:0,key:'widthMm',label:'횡단 폭',length:g.w,pivot:g.center,step:600,min:R.widths[0],max:R.widths.at(-1),centered:code===R.junction})
  }else if(code==='curb.ramp'){
-  axes.push({axis:0,key:'widthMm',label:'낮춤 폭',length:o.widthMm||1800,step:300,min:600,max:86400})
+  axes.push({axis:0,key:'widthMm',label:'낮춤 폭',length:o.widthMm||1800,...G.rampWidth})
  }else if(code==='road.straight'&&o.lengthMm!=null){
-  axes.push({axis:0,key:'lengthMm',label:'길이',length:o.lengthMm,step:100,min:100,max:86400})
+  axes.push({axis:0,key:'lengthMm',label:'길이',length:o.lengthMm,...G.roadLength})
  }else if(root.AtlasModulePath?.supports(code)&&!(o.repeat>1)){
   // A new tactile path consists of independent cells, including corner dots.
   return axes
  }else if(root.ATLAS.items[code]?.stretchPolicy?.mode==='tile'){
-  const step=root.ATLAS.items[code].design.dimensions[0]
-  axes.push({axis:0,key:'repeat',label:'길이',length:(o.repeat||1)*step,step,min:step,max:step*12})
+  const {stepMm:step,min,max}=root.ATLAS.items[code].stretchPolicy
+  axes.push({axis:0,key:'repeat',label:'길이',length:(o.repeat||1)*step,step,min:step*min,max:step*max})
  }
  if(code==='road.straight'||code===R.junction){
   axes.push({axis:1,key:'roadWidthMm',label:'차도 폭',length:o.roadWidthMm??G.defaults.roadWidthMm,centered:true,
@@ -74,11 +74,22 @@ function endpoints(item,info,view,scale,project){
  }
  return {ends,angle}
 }
+// A repeated tactile strip becomes a fixed-size cell at one unit. Keep
+// measuring the original grip until release, even if it has disappeared.
+function measure(item,info){
+ const value=item.options[info.key]
+ const length=info.key==='repeat'?(value||1)*info.step:
+  info.key==='floors'?Buildings.height(item.options):value??info.length
+ return {...info,length}
+}
 function label(item,info){
- if(info.key==='repeat')return (item.options.repeat||1)+'칸 · '+info.length/1000+' m'
- if(info.key==='floors')return item.options.floors+'층'
- if(info.key==='walkHeightMm')return info.length?'보도 '+info.length+' mm':'평면 보도'
- return info.label+' '+Number((info.length/1000).toFixed(3))+' m'
+ const value=info.key==='floors'?item.options.floors:info.length
+ const min=info.values?.[0]??info.min,max=info.values?.at(-1)??info.max
+ const limit=value===min?' · 최소':value===max?' · 최대':''
+ if(info.key==='repeat')return (item.options.repeat||1)+'칸 · '+value/1000+' m'+limit
+ if(info.key==='floors')return value+'층'+limit
+ if(info.key==='walkHeightMm')return (value?'보도 '+value+' mm':'평면 보도')+limit
+ return info.label+' '+Number((value/1000).toFixed(3))+' m'+limit
 }
 function draw(item,info,view,scale,project,grips,placeGrip){
  const {axis,extra,key}=info
@@ -109,8 +120,12 @@ function resized(item,info,side,travel,dy){
  else if(key==='floors')value=clamp(item.options.floors+Math.round(travel/step),min,max)
  else if(values)value=values.reduce((a,b)=>Math.abs(b-wanted)<Math.abs(a-wanted)?b:a)
  else{
-  // A joint can end between grid lines. Quantize the change, not its initial length.
-  const snapped=key==='lengthMm'?length+Math.round(side*travel/step)*step:Math.round(wanted/step)*step
+  // A drawn lot or road joint can end between grid lines. Quantize the
+  // displacement, and preserve a seeded tree height until it really changes.
+  const ticks=Math.round((wanted-length)/step)
+  if(!ticks&&key==='heightMm')return {...item,position:[...item.position],options:{...item.options}}
+  const base=key==='heightMm'?Math.round(length/step)*step:length
+  const snapped=base+ticks*step
   const span=clamp(snapped,min,max)
   value=key==='repeat'?span/step:span
   if(!centered&&axis!==2)shift=side*(span-length)/2
@@ -121,5 +136,5 @@ function resized(item,info,side,travel,dy){
  if(key==='lengthMm')delete options.repeat
  return {...item,position,options}
 }
-root.AtlasHandles={spans,draw,delta,resized,label}
+root.AtlasHandles={spans,draw,delta,resized,measure,label}
 })(globalThis)

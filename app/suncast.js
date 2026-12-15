@@ -13,7 +13,8 @@ function circle(n){
 const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.countdown':2490,
  'traffic_control.signal.button':970,'traffic_control.signal.audible':1630}
 function draw(list,view,dx,dy,variant=()=>0){
- const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,ATLAS}=globalThis
+ const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,AtlasMounts:M,ATLAS}=globalThis
+ const hosts=list.some(p=>p.options?.mount)?new Map(list.map(p=>[p.instanceId,p])):null
  const paths=[]
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
  let u,v,ax,ay,bx,by,X,Y
@@ -158,9 +159,33 @@ function draw(list,view,dx,dy,variant=()=>0){
    for(const x of [-650,650])box(x,0,90,460,410)
   }else box(0,0,w,d,h)
  }
+ // Project a sagging wire onto the plane between its two bases. A stock
+ // rectangular footprint would leave a floating slab beside the poles.
+ function cable(a,b){
+  const [vx,vy]=R.rot([dx,dy],view-45)
+  ax=iso;ay=.5;bx=-iso;by=.5;X=Y=u=v=0
+  const base=p=>p.position[2]-(p.options.liftMm||0)
+  for(const [start,end] of M.wireSpans(a,b)){
+   let last
+   for(let i=0;i<=12;i++){
+    const t=i/12,mix=(x,y)=>x+(y-x)*t
+    const [x,y,z]=R.rot(start.map((n,j)=>mix(n,end[j])),view-45)
+    const ground=mix(base(a),base(b)),h=z-ground-4*t*(1-t)*M.wireSag
+    const next=[x+h*vx-ground,y+h*vy-ground,0]
+    if(last)rod(last,next,46)
+    last=next
+   }
+  }
+ }
  if(Number.isFinite(dx)&&Number.isFinite(dy))for(const p of list){
   if(p.ground<5||p.mesh||p.code==='crossing.raised_deck'||p.code==='landscape.grass')continue
   const {code,position,options:o={}}=p
+  const host=o.mount&&hosts.get(o.mount.id)
+  if(host&&code===M.wire){
+   const other=hosts.get(o.mount.end)
+   if(other)cable(host,other)
+   continue
+  }
   const [w,d,h]=ATLAS.items[code]?.design?.dimensions||[]
   const tree=A.isTree(code),width=o.widthMm||w,depth=o.depthMm||d,height=tree?h:o.heightMm||h
   if(![width,depth,height].every(n=>Number.isFinite(n)&&n>0))continue
@@ -168,7 +193,8 @@ function draw(list,view,dx,dy,variant=()=>0){
   const a=(view+p.rotation)%360,sx=a<180?1:-1,sy=a===45||a===315?1:-1
   ax=iso*sy*scale;ay=sx*.5*scale;bx=-iso*sx*scale;by=sy*.5*scale
   ;[u,v]=R.rot([dx,dy],-p.rotation)
-  const lift=p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
+  const lift=host?position[2]-host.position[2]+(host.options.liftMm||0):
+   p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
   const [x,y,z]=R.rot(position,view-45)
   X=iso*(x-y)+(ax*u+bx*v)*lift/scale
   Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale
