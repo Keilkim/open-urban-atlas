@@ -74,7 +74,7 @@ function plan(objects,layout){
   }
  }
  if(network){
-  const junctions=new Set(network.nodes.filter(n=>n.kind!=='bend'&&n.ids.every(id=>enabled(byId.get(id)))).map(n=>n.ids.join('/')))
+  const junctions=new Set(network.nodes.filter(n=>!n.scramble&&n.kind!=='bend'&&n.ids.every(id=>enabled(byId.get(id)))).map(n=>n.ids.join('/')))
   for(const corner of network.corners)if(junctions.has(corner.ids.join('/')))add(corner)
  }
  return list

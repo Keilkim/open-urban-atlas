@@ -80,6 +80,7 @@ function resolve(objects){
  }
  // Keep the original paving in the scene. Moving or removing an intersecting
  // road reveals its hidden portion again, including partially cut strips.
+ root.AtlasIntersections?.decorate(objects,roads,byId,nodes,corners)
  const paving=root.AtlasSideCorners?.layout(objects,roads,corners)??{covered:new Set(),curves:new Map()}
  return {byId,corners,nodes,...paving}
 }
@@ -89,10 +90,10 @@ function resolve(objects){
 // edge and centre lines. A junction leaves its centre clear.
 function draw(item,half,paint){
  const {point,face,outline,detail,fill,white,yellow,edges,centers}=paint
- for(const {kind,mid,cross,r,along,sign} of item.joins.arcs){
+ for(const {kind,mid,cross,r,along,sign,scramble} of item.joins.arcs){
   const bend=kind==='bend'
-  const arc=(u,v=u)=>Array.from({length:17},(_,i)=>{
-   const a=Math.PI*i/64
+  const arc=(u,v=u,end=Math.PI/4)=>Array.from({length:17},(_,i)=>{
+   const a=end*i/16
    return point(mid+along*(cross+r-(r+u)*Math.sin(a)),sign*(half+r-(r+v)*Math.cos(a)))
   })
   const rim=arc(0)
@@ -100,7 +101,10 @@ function draw(item,half,paint){
   face(rim.concat([...far].reverse()),fill,1,kind==='bend'?'road-bend':'road-return')
   outline(bend?[rim,far]:[rim])
   const stripe=(u,v,w,color,tag)=>{
-   const a=arc(u-w,v-w),b=arc(u+w,v+w)
+   // Leave the diagonal entrance free of white edge paint.
+   const end=Math.PI/4-(scramble?Math.asin(Math.min(1,1550/(r+u-w))):0)
+   if(end<=0)return
+   const a=arc(u-w,v-w,end),b=arc(u+w,v+w,end)
    face(a.concat([...b].reverse()),color,1,tag)
    detail([a,b],.34)
   }

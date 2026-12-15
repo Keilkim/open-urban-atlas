@@ -165,7 +165,7 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 }
 @media(max-width:840px){#inspector:not([hidden]){z-index:4}}
 
-#objectTools.partial>button{display:none}
+#objectTools.partial>.actionRow>button{display:none}
 #partTools{display:flex;align-items:center;gap:2px}
 #partTools span{font-size:12px;font-weight:700;padding:4px 8px;white-space:nowrap}
 #splitGround,#restorePart{color:#116957;background:#e8f6ef}

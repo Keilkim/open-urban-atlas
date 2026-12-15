@@ -263,3 +263,16 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
  button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
  #choiceList .highlight{outline:2px solid currentColor;outline-offset:-2px}
 }
+
+/* Keep the same crossing choices in the placement and selection toolbars. */
+#objectTools,#pickTools{flex-direction:column}
+.actionRow,.junctionTools,.crossModes{display:flex;align-items:center;gap:inherit}
+.junctionTools{align-self:stretch;justify-content:center;gap:4px;border-top:1px solid var(--edge);padding:5px 1px 1px;margin-top:2px}
+.junctionTools span{font-size:12px;padding:4px;color:var(--muted)}
+.crossModes{padding:2px;background:#e9edf2;border-radius:10px;gap:0}
+:is(#objectTools,#pickTools) .junctionTools button{min-height:34px;padding:6px 9px;font-weight:640;letter-spacing:-.025em}
+.junctionTools [data-lower]{background:var(--tint);color:var(--accent)}
+.junctionTools button[aria-pressed=true]{color:white;background:var(--accent)}
+@media(max-width:560px){
+ :is(#objectTools,#pickTools) .junctionTools button{padding:6px;font-size:12px}
+}

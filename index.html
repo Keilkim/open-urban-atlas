@@ -85,6 +85,7 @@
     <section id="lightPanel" class="popup" aria-label="환경" hidden></section>
     <div id="inspector" hidden></div>
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
+      <div class="actionRow">
       <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
       <button id="turnObject" data-icon="next" title="선택한 물체 회전 · R 또는 중심을 둘러 끌기">회전</button>
       <button id="addDetail" data-icon="plus" aria-controls="tiles" aria-expanded="false" hidden>추가</button>
@@ -93,13 +94,18 @@
       <select id="restorePart" aria-label="숨긴 부분 복원" hidden></select>
       <div id="partTools" hidden></div>
       <button id="toggleProperties" data-icon="settings" aria-label="선택 속성" title="선택 속성 접기 또는 펼치기">속성</button>
+      </div>
+      <div class="junctionTools" role="group" aria-label="교차로 편집" id="junctionTools" hidden></div>
     </div>
     <div id="pickTools" class="floating" hidden>
+      <div class="actionRow">
       <button id="pickSettings" data-icon="settings" title="배치 설정" aria-label="배치 설정"><span id="pickName">배치 설정</span></button>
       <button id="pavingHeight" hidden title="단차가 있는 바닥 그리기"></button>
       <button id="flatHeight" hidden title="차도와 높이가 같은 바닥 그리기">평면</button>
       <button id="turnPick" data-icon="next" title="배치할 물체 회전 · R">회전</button>
       <button id="finishPick" title="배치 끝내고 선택으로 돌아가기">완료</button>
+      </div>
+      <div class="junctionTools" role="group" aria-label="사거리 배치 설정" id="pickJunction" hidden></div>
     </div>
     <output id="readout" aria-live="off" hidden></output>
     <button id="cancelMove" data-icon="close"><span id="cancelMoveLabel">이동 취소</span></button>
@@ -190,6 +196,8 @@
   <p><b>보도블록</b>　왼쪽 보도블록을 누르고 빈 바닥에서 끌어 보세요. 모서리를 돌아도 한 칸씩 이어집니다. 이미 깐 칸은 건너뜁니다. 선택을 누르면 한 칸씩 옮기거나 지울 수 있습니다. 예전 긴 보도는 칸 분리로 나눕니다.</p>
   <p><b>턱낮춤</b>　보도와 차도 사이에 연석이 자동으로 생깁니다. 턱낮춤을 고르고 높은 턱을 누르거나 경계를 따라 끌어 보세요. 사거리 모서리까지 이어서 낮출 수 있습니다. 빨간 곳에는 설치할 수 없습니다. 낮춘 구간은 양 끝 손잡이로 폭을 바꾸세요.</p>
   <p><b>길에 추가하기</b>　차도나 보도를 선택하고 ‘추가’를 누르세요. 차선, 버스전용차로, 점자블록처럼 설치할 수 있는 항목이 나옵니다. 원하는 그림을 고른 뒤 설치할 곳을 누르세요. 검색으로도 찾을 수 있습니다.</p>
+  <p><b>교차로 턱낮춤</b>　교차로 가운데를 누르면 ‘전체 턱낮춤’, 모서리를 누르면 ‘이 코너 턱낮춤’을 고를 수 있습니다. 보도를 나중에 깔아도 낮아집니다. 턱을 복원하면 직접 그린 낮춤은 남습니다.</p>
+  <p><b>스크램블</b>　사거리를 놓기 전이나 놓은 뒤 가운데에서 고르세요. 대각선 횡단보도가 생기고 네 코너가 낮아집니다. ‘일반’을 누르면 이전 턱낮춤으로 돌아갑니다.</p>
   <p><b>사거리 부분 편집</b>　횡단보도나 턱낮춤을 직접 클릭해 위치와 폭을 조절하세요. 보도를 클릭하면 주황 손잡이로 높이를 바꿀 수 있습니다. Esc를 누르면 사거리 전체가 선택됩니다. 개별로 숨긴 곳은 ‘숨긴 부분 복원’에서 다시 표시하세요.</p>
   <p><b>검색과 조합</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택됩니다. ‘세트’에서 여러 시설을 함께 놓고 ‘조합 분리’가 있는 항목은 하나씩 편집할 수 있습니다. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
   <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택이나 완료를 누르면 배치가 끝납니다.</p>
@@ -322,6 +330,7 @@
 <script src="app/driveway.js"></script><script src="app/section.js"></script>
 <script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/approved.js"></script><script src="app/drawing.js"></script>
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
+<script src="app/intersections.js"></script><script src="app/scramble.js"></script><script src="app/curbpanel.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
 <script src="app/suncast.js"></script><script src="app/daylight.js"></script><script src="app/lightpanel.js"></script>
 <script src="app/mounts.js"></script><script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>

@@ -65,6 +65,10 @@ function read(code,params){
   output[key]=params[key]
  }
  if(code===road){
+  if(Object.hasOwn(params,'intersections')){
+   const rows=global.AtlasIntersections.read(params.intersections)
+   if(rows.length)output.intersections=rows
+  }
   if(Object.hasOwn(params,'lengthMm')){
    const n=params.lengthMm
    if(!Number.isInteger(n)||n<roadLength.min||n>roadLength.max)throw Error('차도 길이를 확인하세요.')
@@ -78,6 +82,12 @@ function read(code,params){
  if([C,J].includes(code)&&params.turnArrows===false)output.turnArrows=false
  if([road,J].includes(code)&&typeof params.centerLines==='boolean')output.centerLines=params.centerLines
  if(code===J&&Object.hasOwn(params,'arms'))output.arms=readArms(params.arms)
+ if(code===J&&output.crossingMode==='scramble'&&Object.hasOwn(params,'scrambleCorners'))
+  output.scrambleCorners=global.AtlasCornerCuts.readFull(params.scrambleCorners)
+ if(code===J&&Object.hasOwn(params,'fullCorners')){
+  const corners=global.AtlasCornerCuts.readFull(params.fullCorners)
+  if(corners.length)output.fullCorners=corners
+ }
  if(code===J&&Object.hasOwn(params,'cuts'))
   output.cuts=global.AtlasCornerCuts.read(params.cuts,settings({code,options:output}))
  if([road,J].includes(code)&&params.trafficIslands===false)output.trafficIslands=false
@@ -114,7 +124,11 @@ function settings(root){
  const center=root.code===J?h+Math.max(6000,crossingClearance(r)+w/2):0
  const g={h,w,H:o.walkHeightMm,lower:o.lowering!=='off'&&o.walkHeightMm>0,corner,r,diagonal,regular,center,end:h+15000,dw:S.diagonalWidth(w)}
  if(root.code===J&&o.arms)g.arms=[0,1,2,3].map(i=>armValues(root,g,i))
- if(root.code===J&&o.cuts?.length)g.cornerCuts=global.AtlasCornerCuts.read(o.cuts,g)
+ const full=o.crossingMode==='scramble'?o.scrambleCorners??o.fullCorners:o.fullCorners
+ if(root.code===J&&(o.cuts?.length||full?.length)){
+  g.fullCorners=full
+  g.cornerCuts=global.AtlasCornerCuts.read(o.cuts||[],g,full)
+ }
  return g
 }
 function armValues(item,g,i){
@@ -168,9 +182,12 @@ function editArm(item,i,patch){
 // Corner-local +x is the first arm. Corner-local +y is its neighbour.
 function sector(g,i){
  if(g.cornerCuts)g={...g,cornerCuts:null,cuts:g.cornerCuts.filter(c=>c.i===i)}
+ // One continuous slope replaces the separate landing meshes in this
+ // sector. Leave the crossing paint, tactile landings and other sectors alone.
+ if(g.fullCorners?.includes(i))g={...g,full:true,lower:false}
  if(!g.arms)return g
  const a=g.arms[i],b=g.arms[(i+1)%4],H=a.walkHeightMm
- return {...g,arms:null,H,lower:H>0,diagonal:a.diagonalEnabled&&a.lowerD,
+ return {...g,arms:null,H,lower:H>0&&!g.full,diagonal:a.diagonalEnabled&&a.lowerD,
   sides:[{center:a.centerB,w:a.widthBMm,lower:a.activeB},
          {center:b.centerA,w:b.widthAMm,lower:b.activeA}]}
 }
@@ -410,6 +427,8 @@ function support(root,point){
  if(c===paving&&root.curves){
   const zone=global.AtlasSideCorners.level([X,Y],root.curves)
   if(zone==='road')return surface(0,'차도',1)
+  const level=global.AtlasSideCorners.height?.([X,Y],root.curves,H)
+  if(level!=null)return surface(level,'낮춤 구간',4)
   if(zone==='curb'&&H>0)return surface(H,'경계석',2)
  }
  if(c===paving)return surface(H,o.site?'대지':'보도',2)
@@ -534,21 +553,22 @@ function settleSurfaces(objects,changes){
  }
  // Re-evaluate only anchors on a return that appeared, moved or disappeared.
  let corners=[]
- if(layout.network&&edited.some(o=>o.code===road)){
-  const current=new Set(objects.filter(o=>o.code===road))
+ const changesCorner=o=>o.code===road||o.code===C||o.code===zebra
+ if(layout.network&&edited.some(changesCorner)){
+  const current=new Set(objects.filter(changesCorner))
   const previous=new Map([...current].map(o=>[o.instanceId,o]))
   for(const o of edited)if(current.has(o))previous.delete(o.instanceId)
-  for(const o of edited)if(o.code===road&&!current.has(o))previous.set(o.instanceId,o)
+  for(const o of edited)if(changesCorner(o)&&!current.has(o))previous.set(o.instanceId,o)
   const old=global.AtlasRoadJoins.resolve([...previous.values()]).corners
   const diff=new Map()
   for(const c of old.concat(layout.network.corners)){
-   const key=[c.x,c.y,c.sx,c.sy,c.r,c.z].join('/')
+   const key=[c.x,c.y,c.sx,c.sy,c.r,c.z,c.lowered,c.extendX,c.extendY].join('/')
    if(!diff.delete(key))diff.set(key,c)
   }
   corners=[...diff.values()]
  }
  const changed=point=>edited.some(o=>affected(o,point))||touched.some(o=>affected(o,point))||
-  corners.length&&global.AtlasSideCorners.level(point,corners)
+  corners.length&&(global.AtlasSideCorners.level(point,corners)||global.AtlasSideCorners.height?.(point,corners,150)!=null)
  // Set the platform bases before their passengers, independent of scene order.
  // A grade change under the centre can move the entire slab past a tile edge.
  if(objects.some(hasPlatform)){
@@ -640,11 +660,12 @@ function expand(root){
   if(regular)terrain.checks.push(make('bars','crossing.zebra',center,0,0,0,{widthMm:w,depthMm:h*2}))
   for(const s of [-1,1]){
    const side=s===1?'B-':'A-',turn=s===1?180:0
-   const pad=landing(root,s),corner=g.arms?.[(s<0?i+3:i)%4]
+   const pad=landing(root,s),sectorId=(s<0?i+3:i)%4,corner=g.arms?.[sectorId]
    const height=corner?.walkHeightMm??H
-   const hasSlope=junction?(arm?(s<0?arm.activeA:arm.activeB):g.lower&&regular):!!pad
-   const rampWidth=arm?(s<0?arm.widthAMm:arm.widthBMm):w
-   const rampCenter=arm?(s<0?arm.centerA:arm.centerB):center
+   const full=height>0&&g.fullCorners?.includes(sectorId)
+   const hasSlope=junction?(full&&regular||(arm?(s<0?arm.activeA:arm.activeB):g.lower&&regular)):!!pad
+   const rampWidth=arm&&!(full&&regular)?(s<0?arm.widthAMm:arm.widthBMm):w
+   const rampCenter=arm&&!(full&&regular)?(s<0?arm.centerA:arm.centerB):center
    const meetsBars=hasSlope&&regular&&2*Math.abs(rampCenter-center)<w+rampWidth
    const sideSurface=s<0?root.landings?.negative:root.landings?.positive
    if(!junction&&!sideSurface)continue
@@ -678,11 +699,12 @@ function expand(root){
    }
    if(root.options.signals!==false&&(regular||(corner?.diagonalEnabled??diagonal))){
     // On a scramble, keep both masts outside the two adjacent slopes.
-    const direction=(corner?.diagonalEnabled??diagonal)&&regular?1:s,orientation=direction===1?180:0
+    const direction=full||(corner?.diagonalEnabled??diagonal)&&regular?1:s,orientation=direction===1?180:0
     let x=regular?center+direction*(w/2+1450):h+Math.max(3600,g.r)
     if(hasSlope&&Math.abs(x-rampCenter)<rampWidth/2+1450){
      x=rampCenter+(regular?direction:1)*(rampWidth/2+1450)
     }
+    if(full)x=Math.max(x,global.AtlasCornerCuts.reach(g,i,s<0?'A':'B')+1450)
     // Keep the mast base clear of the existing ramp and its transition.
     for(const {lo,hi} of sideSurface?.manualSpans||[]){
      if(x>lo-1450&&x<hi+1450)x=direction>0?hi+1450:lo-1450
@@ -697,7 +719,8 @@ function expand(root){
   if(diagonal){
    const edge=S.entry(h,g.r,g.corner)
    const diagId=root.instanceId+'/diag-'+i
-   if(arm?arm.lowerD||arm.walkHeightMm===0:g.lower||H===0)link('pedestrian-access',diagId+'/landing',diagId+'/bars')
+   if(g.fullCorners?.includes(i)||(arm?arm.lowerD||arm.walkHeightMm===0:g.lower||H===0))
+    link('pedestrian-access',diagId+'/landing',diagId+'/bars')
    // Collision checks use the same 45-degree strip as the painted bars.
    terrain.checks.push({...make('diagonal','crossing.zebra',edge/2,edge/2),diagonal:true,
     options:{widthMm:g.dw,depthMm:Math.SQRT2*edge}})

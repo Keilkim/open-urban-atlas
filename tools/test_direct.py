@@ -53,9 +53,10 @@ def run(browser, entry, screenshots=None):
         for _ in range(4):
             click('#turnObject')
         assert objects()==initial,'Four turns must restore the complete intersection'
-        for expected in ['일반 횡단','대각 횡단','스크램블']:
-            click('#groundMode')
-            assert page.inner_text('#groundMode')==expected
+        for mode in ['standard','diagonal','scramble']:
+            selector = f'#junctionTools [data-cross-mode="{mode}"]'
+            click(selector)
+            assert page.get_attribute(selector,'aria-pressed')=='true'
         click('#blank')
         page.evaluate("pickAsset('curb.ramp')")
         page.keyboard.press('r')

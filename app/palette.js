@@ -9,7 +9,7 @@
     ['curb.ramp', '경계 따라 끌기'],
     ['crossing.zebra', '노면만 · 폭 조절'],
     ['crossing.assembly', '신호·턱 연동'],
-    ['road.intersection.four_way', '폭·코너 조절']
+    ['road.intersection.four_way', '스크램블·턱낮춤']
   ]);
 
   function adjustment(code) {
@@ -33,7 +33,7 @@
     'sidewalk.tactile.dot': '점형 경고블록 점자 경고 블럭',
     'drainage.trench': '배수로 트렌치 배수 트렌치',
     'street_furniture.bike_rack': '자전거 주차 따릉이',
-    'road.intersection.four_way': '교차로'
+    'road.intersection.four_way': '교차로 스크램블 대각선 횡단보도 코너 턱낮춤'
   };
   const compact = text => text.toLowerCase().replace(/\s+/g,'')
     .replace(/그룹|묶음|세트/g,'조합').replaceAll('블럭','블록')

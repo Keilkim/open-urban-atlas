@@ -93,12 +93,27 @@ def check(browser, source):
         draw((0,-14400),(0,0))
         tee=capture()['objects']
         assert len(tee)==2 and count('road-return')==4,tee
+        assert p.is_visible('#junctionTools [data-lower=all]')
+        assert p.is_hidden('#junctionTools [data-cross-mode=scramble]')
+        click('#junctionTools [data-lower=all]')
+        assert p.locator('#highlight [data-corner]').count()==2
+        click('#undo')
+        assert capture()['objects']==tee
         brush('road.straight')
         draw((0,0),(0,14400))
         cross=capture()['objects']
         assert len(cross)==2 and count('road-return')==8,cross
         assert cross[1]['instanceId']==tee[1]['instanceId']
         assert p.evaluate('objects=>AtlasAnalysis.build({...ATLAS.scene,objects}).edges.some(e=>e.type==="connected")',cross)
+        click('#junctionTools [data-cross-mode=scramble]')
+        assert count('scramble')==1 and p.locator('#highlight [data-corner]').count()==4
+        marked=capture()['objects']
+        assert p.evaluate('''objects=>{
+          const graph=AtlasAnalysis.build({...ATLAS.scene,objects})
+          return graph.edges.filter(e=>e.type==='over-road'&&e.a.endsWith('/scramble')).length===2
+        }''',marked)
+        click('#undo')
+        assert capture()['objects']==cross and not count('scramble')
         brush('road.straight')
         draw((0,-14400),(0,14400))
         assert capture()['objects']==cross

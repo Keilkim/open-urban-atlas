@@ -97,6 +97,10 @@ function build(scene){
   if(attached.entry?.ramp&&attached.entry.roadId)
    link(attached.entry.ramp.instanceId,attached.entry.roadId,'adjacent','geometry')
  }
+ for(const {owner,instanceId,position,ids} of globalThis.AtlasScramble?.plan(objects,layout)||[]){
+  physical({instanceId,position,code:globalThis.Recipes.crossing,rotation:0,options:{crossingMode:'scramble'}},owner,'part')
+  for(const id of ids)link(instanceId,id,'over-road','generated')
+ }
  // Generated islands are children, like the pieces in a crossing. Keep
  // them out of the editable object count and expose both approach links.
  for(const island of globalThis.AtlasIslands?.plan(objects,layout)||[]){

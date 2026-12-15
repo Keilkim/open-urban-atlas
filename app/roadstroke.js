@@ -204,6 +204,8 @@ function plan(state){
    position[1-u]=n
    delete options.lengthMm
    delete options.repeat
+   // Transfer settings by the actual intersection after assigning road IDs.
+   delete options.intersections
    if(span%STEP===0)options.repeat=span/STEP
    else options.lengthMm=span
    const instanceId=at===lo&&originals.length?source.instanceId:roads.length?'':first.instanceId

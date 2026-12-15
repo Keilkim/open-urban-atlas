@@ -65,6 +65,8 @@
     const gaps=[...(item.gaps||[]),...(joins?.edges||[])];
     const curves=item.curves||[],corner=root.AtlasSideCorners;
     const {panels,shared=[]}=item.mask||{};
+    const lowered=paving&&rise?curves.filter(c=>c.lowered):[];
+    let limits=panels;
     let clipping=!!(curves.length||panels);
     function openRuns(cuts){
       const runs=[];
@@ -82,8 +84,12 @@
     // Clip in plan space, then project. The same clipping plane is used
     // for the top surface, paving joints and vertical sides.
     function point(u,v,z=0){return clipping?[u,v,z]:project(u,v,z)}
-    function clipped(vertices){
-      return corner.fragments(vertices,panels,curves).map(part=>part.map(p=>project(...p)));
+    function clipped(vertices,kind){
+      return corner.fragments(vertices,limits,curves).map(part=>{
+        const surface=lowered.length?corner.drape(part,lowered,rise):part;
+        if(kind==='curb-face'&&surface.every(p=>p[2]===0))return [];
+        return surface.map(p=>project(...p));
+      });
     }
     function project(u, v, z = 0) {
       const [a,b] = [[u,v],[-v,u],[-u,-v],[v,-u]][view];
@@ -95,7 +101,7 @@
     function face(vertices, color, shade=1, kind='') {
       if(!ink.fill && shade<1)
         color=color.replace(/[0-9a-f]{2}/gi,v=>Math.round(parseInt(v,16)*shade).toString(16).padStart(2,'0'));
-      for(const poly of clipping?clipped(vertices):[vertices]){
+      for(const poly of clipping?clipped(vertices,kind):[vertices]){
         if(poly.length<3)continue;
         parts.push('<polygon points="'+poly.join(' ')+'" fill="'+color+'"'+
           (kind?' data-ground="'+kind+'"':'')+'/>');
@@ -229,6 +235,22 @@
         // Contact coordinates are already local to this pavement, including
         // the road elevation. Only the side facing the viewer is exposed.
         const curbColor = ink.fill || style.curbFill;
+        const exposed=lowered.length?(panels||[[-x,-y,x,y]]).flatMap(([l,t,r,b])=>
+          runs.map(([a,c])=>[Math.max(l,a),t,Math.min(r,c),b]).filter(p=>p[0]<p[2])):null;
+        if(lowered.length){
+          // The apron spans multiple pavers. Clip in plan to this tile's
+          // exposed pavement, then drape its surface and contour joints.
+          limits=exposed;
+          const pairs=chain=>chain.slice(1).map((p,i)=>[chain[i],p])
+            .filter(([a,b])=>a[0]!==b[0]||a[1]!==b[1]);
+          for(const c of lowered){
+            const slope=corner.apron(c,rise);
+            face(slope.top,curbColor,1,'corner-slope');
+            detail(pairs(slope.rear),.84);
+            detail(slope.joints.flatMap(pairs),.44);
+          }
+          limits=panels;
+        }
         for(const axis of ['x','y']) for(const sign of [-1,1]) {
           const alongX=axis==='y', half=alongX?x:y;
           if(!alongX&&gaps.some(c=>sign*x>=c.from&&sign*x<=c.to))continue;
@@ -267,18 +289,18 @@
         if(clipping){
           clipping=false;
           const vx=view<2?1:-1,vy=view===0||view===3?1:-1;
-          for(const run of corner.curbs(curves,x,y)){
+          for(const run of corner.curbs(curves,x,y,exposed)){
             if(run.z>=rise)continue;
-            const top=p=>point(...p,rise),floor=p=>point(...p,run.z);
+            const top=p=>point(...p,run.lowered?run.z:rise),floor=p=>point(...p,run.z);
             const {rim,back,sx,sy}=run;
-            for(let i=1;i<rim.length;i++){
+            for(let i=1;!run.lowered&&i<rim.length;i++){
               const a=rim[i-1],b=rim[i];
               // The outward normal to the arc faces the road.
               if(sx*vx*Math.abs(b[1]-a[1])+sy*vy*Math.abs(b[0]-a[0])>=0)continue;
               face([top(a),top(b),floor(b),floor(a)],curbColor,original?.76:.89,'curved-curb-face');
               outline([[floor(a),floor(b)]]);
             }
-            face(run.top.map(top),curbColor,1,'curved-curb');
+            face(run.top.map(top),curbColor,1,run.lowered?'lowered-curb':'curved-curb');
             if(rim.length>1)lines([rim.map(top)],outer,outside*.85,'outerStroke');
             if(back.length>1)detail([back.map(top)],.84);
           }

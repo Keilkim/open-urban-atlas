@@ -21,10 +21,10 @@ function prepare(objects,skipId){
  for(const {o,b} of tiles){
   if(layout.network?.covered.has(o.instanceId))continue
   const top=o.position[2]+(o.options.walkHeightMm??150)
-  function add(u,sign,lo,hi,z){
+  function add(u,sign,lo,hi,z,extensions=[]){
    if(top<=z||hi<=lo)return
    const v=1-u,line=b[v+(sign>0?2:0)],rotation=direction(u,sign)
-   let parts=[{u,v,line,sign,lo,hi,z,top,rotation,id:o.instanceId,origin:o.position[u]}]
+   let parts=[{u,v,line,sign,lo,hi,z,top,rotation,id:o.instanceId,origin:o.position[u],extensions}]
    // A lone raised sidewalk also has exposed lips. Never use an internal
    // joint, even when an adjacent tile covers only part of the edge.
    if(bare)for(const other of tiles){
@@ -46,10 +46,21 @@ function prepare(objects,skipId){
    const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*(o.options.walkWidthMm||3000)/2]
    const edge=[point(c.from),point(c.to)]
    const spans=panels||curves?root.AtlasSideCorners.fragments(edge,panels,curves||[]):[edge]
+   // Use this tile's local returns: a raised tile on another level can
+   // touch the same road in plan without inheriting its lowered corner.
+   const extensions=[]
+   for(const k of curves||[]){
+    const reach=localX?k.extendY:k.extendX
+    if(!k.lowered||!reach||k.z!==c.baseZ||(localX?k.sx:k.sy)!==-c.sign||
+       Math.abs((localX?k.x:k.y)-edge[0][localX?0:1])>EPS)continue
+    const along=dir*(localX?k.sy:k.sx)
+    const a=o.position[u]+dir*(localX?k.y:k.x)+along*k.r,b=a+along*reach
+    extensions.push({lo:Math.min(a,b),hi:Math.max(a,b)})
+   }
    for(const span of spans)if(span.length===2){
     // A tangent such as 9600.00000000001 must not cost a 300 mm module.
     const [a,d]=span.map(p=>o.position[u]+dir*Math.round(p[localX?1:0]*1e6)/1e6)
-    add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ)
+    add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ,extensions)
    }
   }
  }
@@ -76,7 +87,8 @@ function prepare(objects,skipId){
    fixed.push({...o,position:o.position.map((n,i)=>n+shift[i]),rotation:(o.rotation+(side===1?180:0))%360})
   }
  }
- const free=[]
+ const free=[],lowered=[]
+ const current=skipId&&objects.find(o=>o.code===RAMP&&o.instanceId===skipId)
  for(const e of edges){
   function covers(o){
    return o.rotation===e.rotation&&Math.abs(o.position[e.v]+e.sign*INSET-e.line)<=EPS&&Math.abs(o.position[2]-e.z)<=EPS
@@ -86,19 +98,45 @@ function prepare(objects,skipId){
    const a=o.position[e.u],w=(o.options.widthMm||3000)/2
    parts=runs(parts,a-w,a+w)
   }
+  const span=o=>{
+   const a=o.position[e.u],w=(o.options.widthMm||1800)/2
+   return {lo:a-w,hi:a+w,o}
+  }
+  const occupied=manual.filter(covers).map(span)
+  const own=current&&covers(current)&&span(current)
+  // The curved part has already been clipped from the pavement. Reserve
+  // just the flat extension on its own bank, leaving the raised end usable.
+  for(const s of e.spans)for(const range of s.extensions){
+   let lo=Math.max(s.lo,range.lo),hi=Math.min(s.hi,range.hi)
+   if(hi<=lo)continue
+   // Never merge away part of an old manual cut covered by this mode.
+   // When validating that same cut, keep its original footprint editable.
+   for(const old of occupied)if(old.lo<hi&&old.hi>lo){
+    lo=Math.min(lo,old.lo)
+    hi=Math.max(hi,old.hi)
+   }
+   const blocks=own?runs([{lo,hi}],own.lo,own.hi):[{lo,hi}]
+   for(const {lo,hi} of blocks){
+    parts=runs(parts,lo,hi)
+    lowered.push({u:e.u,v:e.v,line:e.line,sign:e.sign,lo,hi})
+   }
+  }
   for(const p of parts)if(p.hi-p.lo>=600){
-   p.occupied=manual.filter(covers).map(o=>{
-    const a=o.position[p.u],w=(o.options.widthMm||1800)/2
-    return {lo:a-w,hi:a+w,o}
-   }).filter(r=>r.lo>=p.lo-EPS&&r.hi<=p.hi+EPS)
+   p.occupied=occupied.filter(r=>r.lo>=p.lo-EPS&&r.hi<=p.hi+EPS)
    free.push(p)
   }
  }
- return {edges:free,junctions,bare}
+ return {edges:free,junctions,bare,lowered}
 }
 function hit(state,p,reach,step=100,start=null,{straightOnly=false,includeOccupied=false}={}){
  let best=null,occupied=null
  const rounded=s=>root.AtlasSnap.grid(s,step)
+ // Don't snap a click inside an automatic landing to the next raised
+ // section just because the pointer is within the usual snap distance.
+ if(!start)for(const e of state.lowered){
+  const d=(e.line-p[e.v])*e.sign
+  if(d>=-reach&&d<=INSET+Math.min(220,reach)&&inside(e,p[e.u]))return includeOccupied?{occupied:true}:null
+ }
  for(const e of state.edges){
   if(start?.junction)break
   const d=(e.line-p[e.v])*e.sign,gap=Math.max(0,e.lo-p[e.u],p[e.u]-e.hi)

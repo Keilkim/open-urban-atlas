@@ -158,6 +158,10 @@ function arrange(objects,view,preview=false,others=scene.objects){
   const host=objects.find(o=>o.instanceId===island.owner)
   if(host)list.push({...window.AtlasIslands.draw(island,project,view,scene.style,Ink.effective(scene,'road.island',host.ink)),islandRoads:island.ids})
  }
+ if(layout)for(const entry of window.AtlasScramble.plan(neighbors,layout)){
+  const host=objects.find(o=>o.instanceId===entry.owner)
+  if(host)list.push(window.AtlasScramble.draw(entry,project,view,scene.style,Ink.effective(scene,zebra,host.ink)))
+ }
  return list.sort((a,b)=>a.ground-b.ground||a.depth-b.depth)
 }
 function bounds(list){
@@ -298,7 +302,21 @@ function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
  setTransform();mark()
 }
 const Pieces=window.AtlasParts,Paver=window.AtlasPaving
-let piece=null
+const Inter=window.AtlasIntersections,CurbPanel=window.AtlasCurbPanel
+let piece=null,junctionRef=null
+function pickIntersection(e,item){
+ if(!item||!['road.straight',paving].includes(item.code))return null
+ const z=item.position[2],rise=item.code===paving?item.options.walkHeightMm??G.defaults.walkHeightMm:0
+ const [x,y]=plane(e,z+rise)
+ const ref=Inter.hit(item,[x,y,z],G.context(scene.objects).network,scene.objects)
+ return ref?{...ref,target:item.instanceId}:null
+}
+function junctionSelection(item){
+ return CurbPanel.context(item,piece,junctionRef,junctionRef&&G.context(scene.objects).network)
+}
+function junctionDraft(){
+ return R.create('preview',R.junction,0,0,turn,0,draft)
+}
 const H=window.AtlasHandles,Assembly=window.AtlasAssembly,workspace=$('workspace')
 let aim=null,propertiesHidden=true,pickHidden=false,hoverPoint=null
 const fixedTools=[...workspace.querySelectorAll('.tools,.view,.zoom,.footTools')]
@@ -306,10 +324,19 @@ let exclusions=[]
 function measureTools(){
  exclusions=fixedTools.map(n=>[n.offsetLeft-16,n.offsetTop-16,n.offsetLeft+n.offsetWidth+16,n.offsetTop+n.offsetHeight+16])
 }
-function placeGrip([x,y],axis){
+function placeGrip([x,y],axis,taps){
  const u=x*scale+offset[0]
  let v=y*scale+offset[1]
- if(axis===2)v=Math.max(16,v)
+ if(axis===2){
+  // On small screens the height grip for the near pavement can sit
+  // exactly over the centre of the crossing. Keep its axis vertical.
+  for(const [a,b] of taps){
+   if(Math.abs(u-a*scale-offset[0])<18&&Math.abs(v-b*scale-offset[1])<18){
+    v=b*scale+offset[1]-19
+   }
+  }
+  v=Math.max(16,v)
+ }
  for(const [left,top,right,bottom] of exclusions){
   if(u>left&&u<right&&v>=Math.max(0,top)&&v<bottom)v=top<125?bottom:top
  }
@@ -331,7 +358,9 @@ function spans(item){
 }
 function compactTools(){return canvas.clientWidth<=720||matchMedia('(pointer: coarse)').matches}
 function selectionHint(item){
+ if(item.code===R.junction)return '가운데에서 횡단 방식과 전체 턱낮춤을 고르세요. 모서리를 누르면 한 곳만 바꿀 수 있어요.'
  if(item.options.mount)return name(item.code)+' · '+Mount.label(item.code)+'에 연결됨 · 끌어서 옮기기'
+ if(junctionRef?.target===item.instanceId&&junctionRef.corner!=null)return '이 코너만 낮추거나 교차로의 모든 코너를 함께 바꿀 수 있어요.'
  if(item.code==='road.straight'){
   const info=roadInfo(item.instanceId)
   if(info)return info+' · 파란 손잡이로 차도 폭 조절'
@@ -348,6 +377,7 @@ function mark(){
  if(detailShelf&&!pick&&detailShelf.id!==selected)closeDetails()
  bar.hidden=!sub.length
  if(!sub.length){$('highlight').replaceChildren();return}
+ const junction=junctionSelection(target)
  const local=piece?Pieces.geometry(target,piece):null
  const points3=local?.points.map(q=>project(q,scene.view))
  const [x,y,w,h]=points3?bounds(points3.map(q=>({box:[...q,0,0]}))):bounds(sub),pad=5/scale
@@ -357,12 +387,15 @@ function mark(){
   (target.options.buildingType||drawing(target.code)?footprint(target):'')
  const focus=focusConflict?.owner===selected&&parts.includes(focusConflict)?focusConflict:null
  const ring=focus?'<circle data-conflict cx="'+focus.x+'" cy="'+focus.y+'" r="'+20/scale+'" stroke="#ca4b19" stroke-width="'+2/scale+'" fill="none"/>':''
- $('highlight').innerHTML=border+ring+axes.map(info=>H.draw(local?.target||target,info,scene.view,scale,project,grips,placeGrip)).join('')
+ const taps=CurbPanel.targets(target,junction).map(p=>project(p,scene.view)).sort((a,b)=>b[1]-a[1])
+ const place=(p,axis)=>placeGrip(p,axis,taps)
+ $('highlight').innerHTML=border+ring+CurbPanel.trace(junction,q=>project(q,scene.view),scale)+axes.map(info=>H.draw(local?.target||target,info,scene.view,scale,project,grips,place)).join('')
  if(workspace.classList.contains('manipulating'))return
  bar.classList.toggle('partial',!!piece)
  const add=$('addDetail')
  add.hidden=!!piece||!Shelves.additions(sub.find(p=>p.instanceId===selected)||target).length
  add.setAttribute('aria-expanded',String(!!detailShelf))
+ CurbPanel.show($('junctionTools'),junction)
  $('partTools').hidden=!piece
  if(piece)$('partTools').innerHTML=local.controls
  $('turnObject').hidden=!!target.options.mount||target.code===ramp
@@ -385,8 +418,7 @@ function mark(){
  }
  const width=target.code==='road.straight'?o.roadWidthMm??7200:target.code===paving&&!o.site?o.walkWidthMm??3000:null
  const status=width?'폭 '+width/1000+' m':Lots.choice(target.code)&&!o.buildingType?'크기 편집':Lots.vehicle(o)?(o.passage==='cut'?'차도 연결':'보도 유지'):
-   target.code===R.crossing?(o.lowering==='off'?'턱 유지':'자동 낮춤'):
-   target.code===R.junction?({standard:'일반 횡단',diagonal:'대각 횡단',scramble:'스크램블'})[o.crossingMode||'standard']:''
+   target.code===R.crossing?(o.lowering==='off'?'턱 유지':'자동 낮춤'):''
  mode.hidden=!status
  mode.textContent=status
  mode.title=width?'폭 조절 · 파란 손잡이를 끌어도 됩니다':status==='크기 편집'?'손잡이로 조절할 수 있는 건물로 전환':'클릭해 '+(Lots.vehicle(o)?'차량 진입 방식':target.code===R.crossing?'턱낮춤 방식':'횡단 방식')+' 바꾸기'
@@ -403,7 +435,7 @@ function mark(){
  // On short phone canvases the band immediately below the toolbar can
  // be the only space left above the highest grip of a large building.
  const minY=W<560?56:76,maxY=Math.max(minY,V-(W<560?56:66)-bh)
- const points=grips.map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
+ const points=grips.concat(taps).map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
  const candidates=[[cx-bw/2,top-bh-23],[cx-bw/2,bottom+23],
   [cx-bw-w*scale/2-16,cy-bh/2],[cx+w*scale/2+16,cy-bh/2],
   [minX,minY],[maxX,minY],[minX,maxY],[maxX,maxY]]
@@ -648,7 +680,7 @@ function setTool(mode,code=null,variant=null){
  $('inspector').classList.remove('onLeft')
  clearObstacle();peek.clear()
  const previous=pick
- piece=null
+ piece=null;junctionRef=null
  tool=mode;pick=code;turn=0;selected=null;draft={}
  if(code)saving.offer()
  pickHidden=true
@@ -691,6 +723,7 @@ function setTool(mode,code=null,variant=null){
   if(code==='road.straight')tip('누른 채 직각으로 꺾으면 도로가 이어집니다.')
   else if(code!==paving&&code!==ramp&&!type)tip(name(code)+' · 놓을 곳을 누른 뒤 완료를 누르세요.')
  }
+ if(code===R.junction)tip('횡단 방식과 턱낮춤을 고른 뒤 놓으세요. 나중에 코너 하나만 바꿀 수도 있어요.')
  if(Modules.supports(code))tip(Modules.label(code)+' · '+Modules.guide(code))
  if(code===Avenue.young)tip('나무와 목재 지주 4개, 보호판이 함께 놓입니다.')
  if(Avenue.accessory(code))tip(treeHint)
@@ -810,7 +843,12 @@ function applyEdit(before,after){
 function remove(id){
  if(!obj(id))return
  const old=obj(id),count=scene.objects.length
- change(()=>{scene.objects=scene.objects.filter(x=>x.instanceId!==id);G.settle(scene.objects,old,null)})
+ change(()=>{
+  const previous=scene.objects
+  scene.objects=previous.filter(x=>x.instanceId!==id)
+  G.settle(scene.objects,old,null)
+  if(old.code==='road.straight')Inter.rebind(previous,scene.objects,[old])
+ })
  const fittings=count-scene.objects.length-1
  setTool('pointer')
  tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+'삭제했습니다. 실행 취소로 복원할 수 있습니다.')
@@ -824,7 +862,7 @@ function updateHeight(item){
 }
 const controls={
  roadWidthMm:['roadWidth','차도 폭'],walkHeightMm:['walkHeight','보도 높이'],cornerRadiusMm:['cornerRadius','코너 반경'],
- cornerStyle:['cornerStyle','코너 모양'],crossingMode:['crossingMode','횡단 방식'],widthMm:['rampWidth','낮춤 폭'],lowering:['lowering','턱낮춤'],edgeLines:['edgeLines','가장자리 흰선']
+ cornerStyle:['cornerStyle','코너 모양'],crossingMode:['crossingMode','횡단 방식'],widthMm:['rampWidth','낮춤 폭'],lowering:['lowering','횡단부 자동 낮춤'],edgeLines:['edgeLines','가장자리 흰선']
 }
 const optionLabel={0:'평면 · 0 mm',auto:'단차가 있을 때',off:'낮추지 않음',both:'양쪽',left:'왼쪽만',right:'오른쪽만',none:'없음',round:'라운드',bevel:'사선 모따기',square:'직각',standard:'일반 횡단',diagonal:'대각선만',scramble:'스크램블 · 전체'}
 const hasAutoDirection=item=>item.code==='road.straight'||Rows.supports(item.code)||Front.supports(item)
@@ -946,6 +984,7 @@ function inspect(){
  if(openLift)$('lift')?.closest('details')?.setAttribute('open','')
  node.hidden=object?propertiesHidden:pickHidden
  $('pickTools').hidden=!!object||!pickHidden
+ CurbPanel.show($('pickJunction'),!object&&code===R.junction?CurbPanel.context(junctionDraft()):null)
  if(!object)$('pickName').textContent=code==='road.straight'?'차도 폭 '+(options.roadWidthMm??7200)/1000+' m':options.site?'대지 바닥':Lots.types[options.buildingType]?.name||groundNames[code]||name(code)
  $('pavingHeight').hidden=$('flatHeight').hidden=code!==paving
  const locked=code===ramp||!!mountLabel&&!(Mount.walk(code)&&!object)
@@ -1083,7 +1122,8 @@ function inspect(){
  for(const key of fields)$(controls[key][0]).onchange=e=>edit(()=>{
   if(key==='cornerRadiusMm'&&e.target.value==='auto'){delete options[key];return}
   if(code===paving&&!object&&key==='walkHeightMm'){groundHeight=Number(e.target.value);if(groundHeight)preferredRise=groundHeight}
-  options[key]=['cornerStyle','crossingMode','lowering','edgeLines'].includes(key)?e.target.value:Number(e.target.value)
+  if(key==='crossingMode'){CurbPanel.modeChange(options,e.target.value);return}
+  options[key]=['cornerStyle','lowering','edgeLines'].includes(key)?e.target.value:Number(e.target.value)
  })
  if($('trafficIslands'))$('trafficIslands').onchange=e=>edit(()=>{
   if(e.target.checked)delete options.trafficIslands
@@ -1130,6 +1170,7 @@ function inspect(){
   if(!model&&!Lots.choice(code)){
    peek.clear();clearObstacle()
    aim={origin:{...clone(object),instanceId:prospectiveId()},targets:scene.objects,duplicate:true}
+   delete aim.origin.options.intersections
    workspace.classList.add('aiming')
    $('cancelMoveLabel').textContent='복제 취소'
    tip('복사본을 놓을 곳을 누르세요. 원본은 그대로 남습니다.')
@@ -1456,6 +1497,46 @@ $('toggleProperties').onclick=()=>{
  propertiesHidden=!propertiesHidden
  inspect();mark()
 }
+function setJunction(e){
+ const button=e.target.closest('button')
+ if(!button||action||aim)return
+ const placing=e.currentTarget===$('pickJunction')
+ const item=placing?junctionDraft():obj()
+ const state=placing?CurbPanel.context(item):junctionSelection(item)
+ const {crossMode,lower}=button.dataset
+ if(!state||crossMode===state.mode)return
+ const host=state.node?obj(state.node.ids[0]):item
+ const next=CurbPanel.apply(host,state,button.dataset)
+ if(placing){
+  draft=next.options
+  refreshTile(pick)
+  $('ghost').replaceChildren()
+ }else{
+  if(!applyEdit(host,next))return
+  // A merged apron replaces the old ramp mesh. Leave the corner
+  // selected so a second tap can reverse this exact change.
+  if(piece&&crossMode)piece=null
+  else if(piece&&state.local!=null)piece={kind:'paving',i:state.local,side:1}
+ }
+ inspect();mark()
+ if(!e.detail){
+  const selector=crossMode?'[data-cross-mode="'+crossMode+'"]':'[data-lower="'+lower+'"]'
+  e.currentTarget.querySelector(selector)?.focus({preventScroll:true})
+ }
+ const enabled=button.getAttribute('aria-pressed')!=='true'
+ const message=crossMode==='scramble'?'스크램블 · 모든 코너 턱낮춤':
+  crossMode?button.textContent+' 횡단':enabled?button.textContent:'기존 턱낮춤으로 복원'
+ if(placing){tip(message+' · 놓을 곳을 누르세요.');return}
+ if(state.node&&enabled&&(lower||crossMode==='scramble')){
+  const arcs=junctionSelection(obj()).arcs.filter(c=>c.lowered&&(lower!=='corner'||Inter.sector(c)===state.local))
+  if(arcs.length&&!scene.objects.some(o=>o.code===paving&&o.options.walkHeightMm!==0&&window.AtlasSideCorners.local(o,arcs).length)){
+   tip(message+' · 이곳에 턱이 있는 보도를 깔면 자동으로 낮아져요.')
+   return
+  }
+ }
+ tip(message+' · 모서리를 누르면 한 곳만 바꿀 수 있어요.')
+}
+$('junctionTools').onclick=$('pickJunction').onclick=setJunction
 $('groundMode').onclick=()=>{
  const item=obj()
  if(!item||action)return
@@ -1474,10 +1555,7 @@ $('groundMode').onclick=()=>{
  const next=clone(item),o=next.options
  if(Lots.vehicle(o))o.passage=o.passage==='cut'?'over':'cut'
  else if(item.code===R.crossing)o.lowering=o.lowering==='off'?'auto':'off'
- else{
-  const modes=G.allowed(item.code,'crossingMode')
-  o.crossingMode=modes[(modes.indexOf(o.crossingMode||'standard')+1)%modes.length]
- }
+ else return
  applyEdit(item,next);inspect()
 }
 $('moveHere').onclick=()=>{
@@ -1979,6 +2057,10 @@ function paintRoad(e){
  action.last=action.changed?roads.at(-1):null
  action.roads=roads
  scene.objects=action.changed?retained.concat(roads):old.objects
+ if(action.changed){
+  Inter.rebind(old.objects,scene.objects,action.removed)
+  action.roads=scene.objects.slice(retained.length)
+ }
  render()
  if(obstacle(issue)){readout(e,'배치할 공간을 확인하세요',true);return}
  const length=roads.reduce((n,r)=>n+(r.options.lengthMm||7200*(r.options.repeat||1)),0)
@@ -1997,6 +2079,7 @@ function finishRoad(e){
   scene.objects=action.old.objects
   setTool('pointer')
   selected=action.existing
+  junctionRef=pickIntersection(e,obj())
   render();inspect()
   tip(selectionHint(obj()))
  }else if(action.changed){
@@ -2009,7 +2092,11 @@ function finishRoad(e){
    const id=action.last.instanceId
    setTool('pointer')
    selected=id
-   tip(selectionHint(obj()))
+   const [x,y]=plane(e,obj().position[2])
+   const distance=n=>Math.hypot(x-n.x,y-n.y)
+   const node=G.context(scene.objects).network.nodes.filter(n=>n.ids.includes(id)).sort((a,b)=>distance(a)-distance(b))[0]
+   if(node)junctionRef={ids:node.ids,corner:null,target:id}
+   tip(node?'이 교차로의 턱낮춤을 고르세요. 보도를 깔면 낮춘 구간이 나타나요.':selectionHint(obj()))
   }else tip('놓은 차도를 다시 누르면 폭을 조절할 수 있어요.')
   render()
   inspect()
@@ -2091,10 +2178,11 @@ canvas.onpointerdown=e=>{
  const handle=e.target.closest('[data-grip]')
  const mode=tool==='pan'||e.button===1?'pan':pick?(draft.buildingType?'lot':'place'):handle?'resize':id?'move':'pan'
  peek.clear()
- action={mode,start:[e.clientX,e.clientY],old:unpack(snapshot()),offset:[...offset],pointer:e.pointerId,selection:{selected,piece,hint:$('hint').textContent}}
+ action={mode,start:[e.clientX,e.clientY],old:unpack(snapshot()),offset:[...offset],pointer:e.pointerId,selection:{selected,piece,junctionRef,hint:$('hint').textContent}}
  canvas.setPointerCapture(e.pointerId)
  if(mode==='move'){
   selected=id;piece=Pieces.hit(obj(),e.target)
+  junctionRef=pickIntersection(e,obj())
  }
  if((mode==='resize'||mode==='move')&&piece){
    beginPart(e,handle)
@@ -2263,14 +2351,14 @@ canvas.onpointerup=e=>{
    $('undo').disabled=false;$('redo').disabled=true
    tip('보도블록 '+action.count+'칸 배치 · 계속 끌거나 선택으로 개별 편집')
   }else if(!action.moved&&action.existing){
-   setTool('pointer');selected=action.existing;inspect()
+   setTool('pointer');selected=action.existing;junctionRef=pickIntersection(e,obj());inspect()
    tip(selectionHint(obj()))
   }
   endGesture()
   return
  }
  if(action.mode==='place'&&!action.changed&&action.existing&&!action.moved){
-  setTool('pointer');selected=action.existing;inspect()
+  setTool('pointer');selected=action.existing;junctionRef=pickIntersection(e,obj());inspect()
   tip('같은 위치에 있는 '+name(obj().code)+' 선택 · 끌어서 이동')
   endGesture();return
  }
@@ -2289,10 +2377,11 @@ canvas.onpointerup=e=>{
  }else if(action.changed){
    if(action.mode==='move'&&obj())selected=connectPlant(obj()).instanceId
    checkpoint(action.old)
-   if(action.mode==='attach'||(action.mode==='run'&&action.moved)||(action.mode==='place'&&P.components(pick))){
+   const placedJunction=pick===R.junction&&['place','run'].includes(action.mode)
+   if(placedJunction||action.mode==='attach'||(action.mode==='run'&&action.moved)||(action.mode==='place'&&P.components(pick))){
     setTool('pointer');selected=action.last.instanceId
    }
-   render()
+   render(placedJunction&&scene.objects.length===1)
    if(action.mode!=='place'||drawing(pick)||selected)inspect()
    if(selected){
     if(obj().options.buildingType||drawing(obj().code))revealBuilding(selected)
@@ -2316,7 +2405,7 @@ canvas.onpointercancel=()=>{
 window.AtlasTouchView.attach(canvas,{
  cancel(){
   const previous=action?.selection
-  if(previous)({selected,piece}=previous)
+  if(previous)({selected,piece,junctionRef}=previous)
   canvas.onpointercancel()
   tip(previous?.hint||'두 손가락으로 화면을 확대하거나 이동할 수 있어요.')
  },
@@ -2338,6 +2427,17 @@ canvas.oncontextmenu=e=>{
  if(action){canvas.onpointercancel();return}
  if(pick){setTool('pointer');return}
  const id=e.target.closest('.unit')?.dataset.id
+ if(id&&e.target.closest('[data-ground="scramble"]')){
+  const ref=pickIntersection(e,obj(id))
+  const state=CurbPanel.context(obj(id),null,ref,G.context(scene.objects).network)
+  if(state?.node?.scramble){
+   const host=obj(state.node.ids[0])
+   if(applyEdit(host,Inter.edit(host,state.node,[],false,'standard'))){
+    inspect();tip('스크램블을 해제하고 기존 턱낮춤을 복원했습니다.')
+   }
+  }
+  return
+ }
  if(id){
   const local=Pieces.hit(obj(id),e.target)
   if(local){selected=id;piece=local;removePart();inspect();mark()}

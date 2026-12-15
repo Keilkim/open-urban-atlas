@@ -186,12 +186,13 @@ function draw(root,angle,style,ink){
   }
   const edge=(s,w=0)=>Array.from({length:11},(_,j)=>pt(s+w*(1-j/10),300+150*j))
   for(const {lo,hi} of local.cuts){
+   const kind=local.full&&lo<=0&&hi>=0?'corner':'manual'
    for(const [s,w] of [[lo,-C.wing],[hi,C.wing]]){
     if(Math.abs(s)===end)continue
-    path([...row(s+w,s,300),...edge(s),...edge(s,w).reverse()],tone(walk,.965),inner,I*.58,true,'manual-wing')
+    path([...row(s+w,s,300),...edge(s),...edge(s,w).reverse()],tone(walk,.965),inner,I*.58,true,kind+'-wing')
    }
    path([...row(lo,hi,300),...edge(hi),...row(hi,lo,1800),...edge(lo).reverse()],
-    curb,inner,I*.84,true,'manual-slope')
+    curb,inner,I*.84,true,kind+'-slope')
    const seam=ink.fill?inner:style.sharedSeam
    for(let d=600;d<1800;d+=300)line(row(lo,hi,d),I*.42,seam)
    for(let s=lo+600;s<hi;s+=600)line(edge(s),I*.42,seam)

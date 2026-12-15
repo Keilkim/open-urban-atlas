@@ -1,0 +1,136 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "street",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "lengthMm": 40000,
+        "intersections": [
+          {
+            "roadId": "branch",
+            "scramble": true
+          }
+        ]
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "branch",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "lengthMm": 40000
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "walk-1",
+      "code": "sidewalk.paving",
+      "position": [
+        8100,
+        8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3,
+        "walkWidthMm": 9000
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk-2",
+      "code": "sidewalk.paving",
+      "position": [
+        8100,
+        -8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3,
+        "walkWidthMm": 9000
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk-3",
+      "code": "sidewalk.paving",
+      "position": [
+        -8100,
+        8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3,
+        "walkWidthMm": 9000
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk-4",
+      "code": "sidewalk.paving",
+      "position": [
+        -8100,
+        -8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3,
+        "walkWidthMm": 9000
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#344854",
+    "innerStroke": "#455b65",
+    "sharedSeam": "#a7b4b8",
+    "buildingFill": "#f8e6c6",
+    "windowFill": "#83c8cf",
+    "roofFill": "#bdcfce",
+    "roadFill": "#657580",
+    "laneMarking": "#fffdf1",
+    "sidewalkFill": "#e4e4db",
+    "curbFill": "#becacb",
+    "tactileFill": "#ffbf26",
+    "metalFill": "#859ca3",
+    "glassFill": "#a2dde2",
+    "vegetationFill": "#6cb681",
+    "shadowFill": "#243947"
+  },
+  "strokeScale": 1,
+  "grid": {
+    "stepMm": 100,
+    "snap": true,
+    "visible": false
+  },
+  "relations": []
+}
