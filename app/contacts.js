@@ -33,7 +33,7 @@ function merge(rows){
 
 function addRoad(road,tiles,walks,roads){
   const {u,v,sign}=frame(road),o=road.options||{},p=road.position
-  const half=width(o),length=3600*repeat(o)
+  const half=width(o),length=(o.lengthMm??7200*repeat(o))/2
   for(const tile of tiles){
     const d=p[v]-tile.p[v]
     if(Math.abs(Math.abs(d)-half-tile.half[v])>EPS)continue

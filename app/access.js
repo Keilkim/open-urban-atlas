@@ -4,6 +4,7 @@
 'use strict'
 const road='road.straight',walk='sidewalk.paving'
 const R=root.Recipes
+const halfSpan=o=>o.code===road?(o.options.lengthMm??7200*(o.options.repeat||1))/2:1500*(o.options.repeat||1)
 const front=o=>o.depthMm/2+(o.frontDepthMm||0)
 const local=(b,p)=>R.rot([p[0]-b.position[0],p[1]-b.position[1]],-b.rotation)
 const world=(b,x,y,z)=>R.rot([x,y,0],b.rotation).map((n,i)=>i===2?z:n+b.position[i])
@@ -14,7 +15,7 @@ function contact(b,objects,tolerance=10,auto=false){
  for(const p of objects){
   const alley=p.code===road&&p.options.roadWidthMm<6000
   if(p.options?.site||(p.code!==walk&&!alley)||!sameAxis(b,p)&&!(p.code===walk&&!(p.options.repeat>1)))continue
-  const [x,y]=local(b,p.position),half=(alley?3600:1500)*(p.options.repeat||1)
+  const [x,y]=local(b,p.position),half=halfSpan(p)
   if(Math.abs(x)>half+10)continue
   for(const sign of auto?[1,-1]:[1]){
    const delta=y-sign*(d+(alley?p.options.roadWidthMm/2:1500))
@@ -45,7 +46,7 @@ function connection(b,objects,occupied){
  const street=objects.find(t=>{
   if(t.code!==road||!sameAxis(b,t))return false
   const [x,y]=local(b,t.position)
-  return Math.abs(x)<=3600*(t.options.repeat||1)&&Math.abs(y-edge-(t.options.roadWidthMm||7200)/2)<=10
+  return Math.abs(x)<=halfSpan(t)&&Math.abs(y-edge-(t.options.roadWidthMm||7200)/2)<=10
  })
  if(!street)return {...base,status:'연결된 직선 차도 없음'}
  base.roadId=street.instanceId
@@ -76,7 +77,7 @@ function connection(b,objects,occupied){
     const distance=paved?edge-1500:edge+(tile.options.roadWidthMm||7200)/2
     if(Math.abs(y-distance)>10)continue
     if(paved?tile.position[2]+(tile.options.walkHeightMm??150)!==height:tile.position[2]!==base.roadZ)continue
-    const half=(paved?1500:3600)*(tile.options.repeat||1)
+    const half=halfSpan(tile)
     const a=Math.max(-gate/2,x-half),z=Math.min(gate/2,x+half)
     if(z<=a)continue
     const same=tile.rotation===b.rotation

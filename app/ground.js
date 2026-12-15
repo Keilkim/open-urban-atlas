@@ -58,6 +58,17 @@ function read(code,params){
   if(!allowed(code,key).includes(params[key]))throw Error('도로와 보도 설정값을 확인하세요.')
   output[key]=params[key]
  }
+ if(code===road){
+  if(Object.hasOwn(params,'lengthMm')){
+   const n=params.lengthMm
+   if(!Number.isInteger(n)||n<100||n>86400)throw Error('차도 길이를 확인하세요.')
+   output.lengthMm=n
+  }
+  if(Object.hasOwn(params,'roadClass')){
+   if(!['local','collector','minor','major'].includes(params.roadClass))throw Error('도로 기능을 확인하세요.')
+   output.roadClass=params.roadClass
+  }
+ }
  if([road,J].includes(code)&&typeof params.centerLines==='boolean')output.centerLines=params.centerLines
  if(code===J&&Object.hasOwn(params,'arms'))output.arms=readArms(params.arms)
  if(code===J&&Object.hasOwn(params,'cuts'))
@@ -207,6 +218,16 @@ function context(objects){
  const key=JSON.stringify(footprint.map(o=>[o.instanceId,o.code,o.position,o.rotation,o.options]))
  if(key!==lastPlan){
   lastContacts=(global.AtlasAccess||global.AtlasContacts).resolve(footprint)
+  if(global.AtlasRoadJoins){
+   lastContacts.network=global.AtlasRoadJoins.resolve(footprint)
+   const {corners}=lastContacts.network
+   const tiles=new Map()
+   if(corners.length)for(const tile of footprint)if(tile.code===paving&&!tile.options.site){
+    const local=global.AtlasSideCorners.local(tile,corners)
+    if(local.length)tiles.set(tile.instanceId,local)
+   }
+   lastContacts.curves=tiles
+  }
   lastPlan=key
  }
  return lastContacts
@@ -218,8 +239,8 @@ function attach(root,layout){
   const entry=layout.entries?.get(id)
   return {...root,entry,approachDropMm:entry?.ramp?.through?root.position[2]-entry.roadZ:0}
  }
- if(root.code===road)return {...root,contacts:layout.roads?.get(id)||[],gaps:layout.gaps?.get(id)}
- if(root.code===paving)return {...root,contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
+ if(root.code===road)return {...root,joins:layout.network?.byId.get(id),contacts:layout.roads?.get(id)||[],gaps:layout.gaps?.get(id)}
+ if(root.code===paving)return {...root,covered:layout.network?.covered.has(id),curves:layout.curves?.get(id),contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
  if(root.code===C)return {...root,landings:layout.crossings.get(id)||{}}
  if(root.code==='curb.ramp')return {...root,ramp:layout.ramps.get(id)}
  return root
@@ -282,8 +303,17 @@ function support(root,point){
  const item=global.ATLAS.items[c===stop?platform:c]
  const dims=item.design.dimensions
  const width=c==='curb.ramp'?o.widthMm||1800:dims[0]
- if(x>width*(o.repeat||1)/2||y>(c===road?o.roadWidthMm||7200:dims[1])/2)return
- if(c===road)return surface(0,'차도',1)
+ const length=c===road&&o.lengthMm||width*(o.repeat||1)
+ if(x>length/2||y>(c===road?o.roadWidthMm||7200:dims[1])/2)return
+ if(c===road){
+  if(root.joins&&global.AtlasRoadJoins.outside(root.joins,X,Y,(o.roadWidthMm||7200)/2))return
+  return surface(0,'차도',1)
+ }
+ if(c===paving&&root.curves){
+  const zone=global.AtlasSideCorners.level([X,Y],root.curves)
+  if(zone==='road')return surface(0,'차도',1)
+  if(zone==='curb'&&H>0)return surface(H,'경계석',2)
+ }
  if(c===paving)return surface(H,o.site?'대지':'보도',2)
  if(c==='curb.ramp')return surface(H*clamp((750-Y)/1500),'경사로',5)
  if(c.startsWith('curb.transition.'))return surface(H*(.5+(c.endsWith('left')?-X:X)/1200),'전이 연석',4)
@@ -293,12 +323,20 @@ function support(root,point){
 function surface(objects,point,skip,layout=context(objects)){
  let best={z:0,priority:0,label:'기준면'}
  for(const root of objects){
-  if(root.instanceId===skip)continue
-  const s=support((root.code===C||root.code==='curb.ramp'||root.options?.buildingType)?attach(root,layout):root,point)
+  if(root.instanceId===skip||layout.network?.covered.has(root.instanceId))continue
+  const shaped=root.code===C||root.code==='curb.ramp'||root.options?.buildingType||
+   root.code===road&&layout.network?.byId.has(root.instanceId)||root.code===paving&&layout.curves?.has(root.instanceId)
+  const s=support(shaped?attach(root,layout):root,point)
   if(!s||s.priority<best.priority)continue
   // At a shared corner each ramp removes material from the same pavement.
   const sharedCut=s.label==='낮춤 구간'&&best.label===s.label
   if(s.priority>best.priority||(sharedCut?s.z<=best.z:s.z>=best.z))best=s
+ }
+ if(!best.priority&&layout.network?.corners.length){
+  for(const c of layout.network.corners){
+   if(c.ids.includes(skip))continue
+   if(global.AtlasSideCorners.level(point,[c])==='road')return {z:c.z,priority:1,label:'차도',id:c.ids[0]}
+  }
  }
  return best
 }
@@ -335,7 +373,7 @@ function settleMany(objects,changes){
    if(bankChanged||edited.some(o=>{
     if(o.instanceId===edge?.roadId)return true
     const [x,y]=A.local(obj,o.position)
-    const half=o.code===road?3600*(o.options.repeat||1):o.code===paving?1500*(o.options.repeat||1):4500
+    const half=o.code===road?(o.options.lengthMm||7200*(o.options.repeat||1))/2:o.code===paving?1500*(o.options.repeat||1):4500
     return Math.abs(x)<half+obj.options.widthMm/2&&y>=f-10&&y<=f+8000
    }))touched.push(obj)
   }
@@ -356,7 +394,23 @@ function settleMany(objects,changes){
   }
   return support(o,point)
  }
- const changed=point=>edited.some(o=>affected(o,point))||touched.some(o=>affected(o,point))
+ // Re-evaluate only anchors on a return that appeared, moved or disappeared.
+ let corners=[]
+ if(layout.network&&edited.some(o=>o.code===road)){
+  const current=new Set(objects.filter(o=>o.code===road))
+  const previous=new Map([...current].map(o=>[o.instanceId,o]))
+  for(const o of edited)if(current.has(o))previous.delete(o.instanceId)
+  for(const o of edited)if(o.code===road&&!current.has(o))previous.set(o.instanceId,o)
+  const old=global.AtlasRoadJoins.resolve([...previous.values()]).corners
+  const diff=new Map()
+  for(const c of old.concat(layout.network.corners)){
+   const key=[c.x,c.y,c.sx,c.sy,c.r,c.z].join('/')
+   if(!diff.delete(key))diff.set(key,c)
+  }
+  corners=[...diff.values()]
+ }
+ const changed=point=>edited.some(o=>affected(o,point))||touched.some(o=>affected(o,point))||
+  corners.length&&global.AtlasSideCorners.level(point,corners)
  // Set the platform bases before their passengers, independent of scene order.
  // A grade change under the centre can move the entire slab past a tile edge.
  if(objects.some(hasPlatform)){
@@ -380,6 +434,7 @@ function unit(root,code,id,x,y,r,z,options={}){
 // Retain the pack's stable child IDs for fittings, with fresh positions for each approach.
 // A single continuous mesh replaces overlapping road, slab and curb drawings.
 function expand(root){
+ if(root.covered&&root.code===paving)return {parts:[],relations:[]}
  const A=global.AtlasAvenue
  if(A&&root.code===A.strip&&root.options.repeat>1){
   const count=root.options.repeat,step=global.ATLAS.items[A.strip].stretchPolicy.stepMm

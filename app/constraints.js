@@ -27,7 +27,7 @@ function rect([x,y],w,d){
 function bounds(o){
   const opt=o.options||{},m=meta(o)
   let [w,d]=m?.design?.dimensions||[0,0]
-  if(o.code===ROAD){w=7200*repeat(o);d=width(o)}
+  if(o.code===ROAD){w=opt.lengthMm??7200*repeat(o);d=width(o)}
   else if(o.code===JUNCTION){w=d=width(o)+30000}
   else if(o.code===PAVING){w=3000*repeat(o);d=3000}
   else if(crossing(o)){w=opt.widthMm||3000;d=width(o)}

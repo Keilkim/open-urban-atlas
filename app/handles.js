@@ -30,6 +30,8 @@ function spans(item,model,variant){
   axes.push({axis:0,key:'widthMm',label:'횡단 폭',length:g.w,pivot:g.center,step:600,min:2400,max:4200,centered:code===R.junction})
  }else if(code==='curb.ramp'){
   axes.push({axis:0,key:'widthMm',label:'낮춤 폭',length:o.widthMm||1800,step:300,min:600,max:86400})
+ }else if(code==='road.straight'&&o.lengthMm!=null){
+  axes.push({axis:0,key:'lengthMm',label:'길이',length:o.lengthMm,step:100,min:100,max:86400})
  }else if(root.ATLAS.items[code]?.stretchPolicy?.mode==='tile'){
   const step=root.ATLAS.items[code].design.dimensions[0]
   axes.push({axis:0,key:'repeat',label:'길이',length:(o.repeat||1)*step,step,min:step,max:step*12})
@@ -103,13 +105,17 @@ function resized(item,info,side,travel,dy){
  else if(key==='floors')value=clamp(item.options.floors+Math.round(travel/step),min,max)
  else if(values)value=values.reduce((a,b)=>Math.abs(b-wanted)<Math.abs(a-wanted)?b:a)
  else{
-  const span=clamp(Math.round(wanted/step)*step,min,max)
+  // A joint can end between grid lines. Quantize the change, not its initial length.
+  const snapped=key==='lengthMm'?length+Math.round(side*travel/step)*step:Math.round(wanted/step)*step
+  const span=clamp(snapped,min,max)
   value=key==='repeat'?span/step:span
   if(!centered&&axis!==2)shift=side*(span-length)/2
  }
  const offset=R.rot([shift,0,0],item.rotation+axis*90)
  const position=item.position.map((v,i)=>v+offset[i])
- return {...item,position,options:{...item.options,[key]:value}}
+ const options={...item.options,[key]:value}
+ if(key==='lengthMm')delete options.repeat
+ return {...item,position,options}
 }
 root.AtlasHandles={spans,draw,delta,resized,label}
 })(globalThis)

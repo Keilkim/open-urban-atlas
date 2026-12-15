@@ -34,6 +34,7 @@ function localSize(o){
   if(code.startsWith('drawing.'))return [opt.widthMm,opt.depthMm]
   const width=roadWidth(o)
   if(code===JUNCTION)return [width+30000,width+30000]
+  if(code===ROAD&&opt.lengthMm!=null)return [opt.lengthMm,width]
   if(isCrossing(code))return [opt.widthMm||3000,width]
   if(code===RAMP)return [opt.widthMm||1800,1500]
   const m=global.ATLAS?.items?.[code]

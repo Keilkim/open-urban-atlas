@@ -34,7 +34,7 @@
     <div class="libraryHead">
       <h2>거리 그리기</h2>
       <div id="streetTools" role="group" aria-label="거리 그리기">
-        <button data-brush="road.straight" data-icon="road" title="끄는 방향으로 직선 차도 그리기">도로</button>
+        <button data-brush="road.straight" data-icon="road" title="도로를 이어 그리고 꺾어서 코너 만들기">도로</button>
         <button data-brush="sidewalk.paving" data-icon="walk" title="보행로를 한 칸씩 이어 깔기">보도</button>
         <button data-brush="site" data-icon="site" title="건물을 올릴 대지 바닥을 직사각형으로 그리기">대지</button>
         <button data-brush="curb.ramp" data-icon="ramp" title="높은 턱을 클릭하거나 경계를 따라 끌어 낮추기">턱낮춤</button>
@@ -152,12 +152,13 @@
   <p><b>이미지로 만들기</b>　정면 사진이나 그림을 열어 윤곽선을 고치고 폭·높이·깊이를 입력하세요. 늘릴 구간을 정하면 양끝의 길이가 유지됩니다. 네 방향을 확인한 뒤 장면에 배치하세요. 원본 이미지는 기기에서만 처리하고, 도면은 장면 JSON에 저장합니다.</p>
   <p><b>연결 분석</b>　물체를 선택한 뒤 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
   <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다.</p>
-  <p><b>거리 그리기</b>　도로를 끌면 가로·세로 중 가까운 축을 따라 늘어납니다. 보도나 대지를 선택하고 턱 높이 또는 평면을 고르세요. 대지는 끌어 채운 사각형 위에 건물을 올릴 수 있습니다.</p>
+  <p><b>거리 그리기</b>　도로를 그리다가 버튼을 누른 채 직각으로 꺾으세요. 같은 높이의 차도가 만나면 코너나 교차로가 됩니다. R로 방향을 고정하면 직선으로만 그립니다. 보도나 대지를 선택하고 턱 높이 또는 평면을 고르세요. 대지는 끌어 채운 사각형 위에 건물을 올릴 수 있습니다.</p>
+  <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 교차로에는 두 도로 중 큰 기준을 사용합니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
   <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
   <p><b>보도블록</b>　왼쪽 보도블록을 누르고 빈 바닥에서 끌어 보세요. 모서리를 돌아도 한 칸씩 이어집니다. 이미 깐 칸은 건너뜁니다. 선택을 누르면 한 칸씩 옮기거나 지울 수 있습니다. 예전 긴 보도는 칸 분리로 나눕니다.</p>
   <p><b>횡단보도와 턱낮춤</b>　팔레트의 횡단보도 단품은 흰 줄만 놓습니다. 턱이 있는 경계를 클릭하면 한 곳을, 끌면 시작점부터 끝점까지 낮춥니다. 사거리 모서리를 돌아 끌 수 있습니다. 빨간 곳에는 놓을 수 없습니다. 횡단보도 조합에서 자동으로 생긴 경사면을 끌면 분리됩니다.</p>
   <p><b>사거리 부분 편집</b>　횡단보도 하나를 잡고 도로를 따라 옮기세요. A나 B로 한쪽 턱을 골라 폭과 위치를 따로 바꿀 수 있습니다. 주황 손잡이는 선택한 모서리의 높이만 바꿉니다. 전체로 돌아가려면 Esc를 누르세요.</p>
-  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 직선 차도와 연석은 끄는 만큼 한 구간으로 늘어납니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택을 누르면 배치가 끝납니다.</p>
+  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택을 누르면 배치가 끝납니다.</p>
   <p><b>건물</b>　건물 형태를 고르고 클릭하거나 대지의 모서리에서 맞은편까지 끌어 보세요. 초록 손잡이는 정면 폭, 파랑은 깊이, 지붕 위 주황은 층수를 조절합니다. 기존 건물과 겹치면 멈춥니다.</p>
   <p><b>앞 바닥</b>　골목 포장·주차 마당·차량 진입부·지하주차장은 대지 안에 생깁니다. 드래그할 때는 이 공간까지 포함하세요. 보도는 별도로 놓습니다. 건물 도구에서 ‘건물 앞 거리 예제 열기’를 눌러 네 가지를 비교하세요.</p>
   <p><b>진입부 단면 비교</b>　지하주차장이나 차량 진입부가 있는 건물을 클릭하세요. 물체 옆의 속성을 열고 진입부 단면 비교에서 차량과 보행자 각각의 이동 경로를 살피고, 보도를 유지할지 끊을지 선택할 수 있습니다.</p>
@@ -280,6 +281,7 @@
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
 <script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
-<script src="app/choices.js"></script><script src="app/interface.js"></script><script src="app/editor.js"></script>
+<script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
+<script src="app/interface.js"></script><script src="app/editor.js"></script>
 </body>
 </html>

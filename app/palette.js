@@ -3,7 +3,7 @@
   'use strict';
   const angles = [45, 135, 225, 315];
   const special = new Map([
-    ['road.straight', '길이·폭 조절'],
+    ['road.straight', '끌어서 코너 연결'],
     ['sidewalk.paving', '드래그 연속 배치'],
     ['curb.straight.high', '길이·높이 조절'],
     ['curb.ramp', '경계 따라 끌기'],

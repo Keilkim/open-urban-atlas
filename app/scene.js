@@ -48,6 +48,7 @@ function decode(input){
      opt.repeat=clamp(params.repeat,1,12)
    }
    Object.assign(opt,G.read(o.code,params))
+   if(opt.lengthMm)delete opt.repeat
    if(Avenue.isTree(o.code))Object.assign(opt,Avenue.read(o.code,params))
    Object.assign(opt,Lots.read(o.code,params))
    if(params.directionLocked===true&&(Front.supports({code:o.code,options:opt})||o.code==='road.straight'))opt.directionLocked=true

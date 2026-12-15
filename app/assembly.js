@@ -85,6 +85,7 @@ function crossesLot(xy,pivot,boxes){
 function plan(objects,before,after,memberIds){
   const rules=root.AtlasConstraints
   if(!before||!linked(before)||before.code!==after.code||before.instanceId!==after.instanceId||
+    before.options?.lengthMm!==after.options?.lengthMm||
     (before.options?.repeat||1)!==(after.options?.repeat||1)||
     (!memberIds&&before.rotation===after.rotation&&before.position.every((n,i)=>n===after.position[i]))){
     return rules.check(objects,before,after)||{changes:[after]}

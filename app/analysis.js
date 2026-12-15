@@ -15,8 +15,23 @@ function logicalCode(id){
  return Object.hasOwn(logicalTypes,suffix)?logicalTypes[suffix]:'mesh.segment'
 }
 
-// Only a shared edge with positive length counts. A corner or proximity
-// alone is not a connection. Walking access is supplied by the recipe only.
+// Centerlines may cross inside the asphalt or a stem can stop at the
+// edge of the through road. Two square end tiles touching side by side
+// without a through arm still count only as neighbours.
+function roadsConnect(a,p,b,q){
+ const u=axis(a),v=1-u
+ const meets=i=>Math.min(p[i+2],q[i+2])+eps>=Math.max(p[i],q[i])
+ if(!meets(u)||!meets(v))return false
+ if(axis(b)===u)return near(a.position[v],b.position[v])
+ const onA=b.position[u]>=p[u]-eps&&b.position[u]<=p[u+2]+eps
+ const onB=a.position[v]>=q[v]-eps&&a.position[v]<=q[v+2]+eps
+ const throughA=p[u]<q[u]-eps||p[u+2]>q[u+2]+eps
+ const throughB=q[v]<p[v]-eps||q[v+2]>p[v+2]+eps
+ return onA&&onB||onA&&throughA||onB&&throughB
+}
+
+// Sidewalks require a shared edge of positive length. Walking access
+// is supplied by the recipe only.
 function contacts(objects,link){
  const tiles=objects.filter(o=>o.code===walk||o.code===road)
  const rows=tiles.map(o=>({o,b:globalThis.AtlasConstraints.bounds(o)})).sort((l,r)=>l.b[0]-r.b[0])
@@ -24,15 +39,18 @@ function contacts(objects,link){
   const {o:a,b:p}=rows[i]
   for(let j=i+1;j<rows.length&&rows[j].b[0]<=p[2]+eps;j++){
    const {o:b,b:q}=rows[j]
+   if(!near(height(a),height(b)))continue
+   if(a.code===road&&b.code===road&&roadsConnect(a,p,b,q)){
+    const [first,second]=[a.instanceId,b.instanceId].sort()
+    link(first,second,'connected','geometry')
+    continue
+   }
    for(const u of [0,1]){
     const v=1-u
     if(!near(p[u+2],q[u])&&!near(q[u+2],p[u]))continue
     if(Math.min(p[v+2],q[v+2])<=Math.max(p[v],q[v]))continue
-    if(!near(height(a),height(b)))continue
-    const bothRoad=a.code===road&&b.code===road
-    const linedUp=axis(a)===u&&axis(b)===u&&near(p[v],q[v])&&near(p[v+2],q[v+2])
     const [first,second]=[a.instanceId,b.instanceId].sort()
-    link(first,second,bothRoad&&linedUp?'connected':'adjacent','geometry')
+    link(first,second,'adjacent','geometry')
    }
   }
  }

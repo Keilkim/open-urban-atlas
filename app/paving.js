@@ -72,7 +72,36 @@ function strip(state,x,y,repeat){
  return tile
 }
 
+// An inside return can pass through the second row of 3 m tiles. When
+// painting along the two straight legs, include the intervening lip cells
+// and skip cells that the rounded asphalt would cover completely.
 function stamp(state,x,y,tiles){
+ const [a,b,z]=state.origin,X=a+x*STEP,Y=b+y*STEP
+ for(const c of state.corners||[]){
+  const u=(X-c.x)*c.sx,v=(Y-c.y)*c.sy
+  if(c.z!==z||u<0||v<0||u>=c.r+HALF||v>=c.r+HALF||c.r<=2*STEP)continue
+  if(u===HALF||v===HALF){
+   const alongX=u>v
+   const d=Math.max(u,v)
+   // Bound the full 300 mm curb strip over this cell, including
+   // the short chord that can cross a tile seam between samples.
+   const diagonal=c.r*(1-Math.SQRT1_2)
+   const along=Math.max(diagonal,d-HALF)
+   const depth=c.r-Math.sqrt(Math.max(0,(c.r-300)**2-(c.r-along)**2))
+   if(d+HALF>=diagonal)for(let j=1;j*STEP<depth;j++){
+    const issue=cell(state,x+(alongX?0:c.sx*j),y+(alongX?c.sy*j:0),tiles)
+    if(issue)return issue
+   }
+  }
+  if(Math.hypot(Math.max(0,c.r-u-HALF),Math.max(0,c.r-v-HALF))>=c.r){
+   state.visited.add(x+','+y)
+   return
+  }
+ }
+ return cell(state,x,y,tiles)
+}
+
+function cell(state,x,y,tiles){
  const key=x+','+y
  if(state.visited.has(key))return
  const [a,b]=state.origin,X=a+x*STEP,Y=b+y*STEP
