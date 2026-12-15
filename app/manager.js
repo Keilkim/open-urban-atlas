@@ -427,7 +427,7 @@
         <div class="ouam-actions">
           ${t.kind==='asset'&&t.photo_protocol!=='concept_only'?`<button data-m="labels">${icon('label')} 라벨링</button>`:''}
           <button data-m="toggle"></button>
-          <button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${icon('pick')} 캔버스에 배치</button>
+          <button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${icon('pick')} ${selected===window.AtlasAvenue.support?'어린 가로수로 배치':'캔버스에 배치'}</button>
         </div>
         ${item?.views?`<div class="ouam-group"><button data-m="download-view" class="ouam-link">현재 시점 원본 SVG 저장</button>
           <button data-m="download-meta" class="ouam-link">원본 정보 JSON</button></div>

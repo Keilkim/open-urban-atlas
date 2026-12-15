@@ -16,8 +16,8 @@ function start(objects,first){
  // scene reader's separate limit on expanded parts.
  let partsLeft=10000
  for(const o of objects){
-  if(site)partsLeft-=root.ATLAS?.items?.[o.code]?.recipeId?root.Recipes.expand(o).parts.length:
-    o.options?.guard?2:o.options?.repeat||1
+  if(site)partsLeft-=root.ATLAS?.items?.[o.code]?.recipeId?(root.ATLAS.items[o.code].layout?.length??root.Recipes.expand(o).parts.length):
+    (o.options?.repeat||1)+Number(!!o.options?.guard)+Number(!!o.options?.grate)
   const paving=o.code===PAVING,building=rules.isBuilding(o)
   if(site&&building)continue
   const boundary=site&&(o.code==='sidewalk.border'||o.code.startsWith('curb.')||o.code.startsWith('crossing.'))

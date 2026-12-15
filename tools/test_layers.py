@@ -79,6 +79,7 @@ def check(browser, source):
         codes=set(p.evaluate('ATLAS.taxonomy.map(row=>row.code)'))
         trees={'landscape.'+name for name in ('tree','zelkova','ginkgo','plane','cherry','sapling','green_strip')}
         approved = set(p.evaluate("Object.keys(AtlasApproved).map((_,i)=>'community.'+i)"))
+        codes.remove('landscape.tree_support')  # Retained for older files only.
         codes.update(approved)
         dynamic_count=22+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(codes))]:

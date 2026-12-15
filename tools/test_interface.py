@@ -17,7 +17,7 @@ def check(browser, name):
     page.fill('#query', 'no-such-atlas-entry')
     click('#clearSearch')
     approved = page.evaluate('Object.keys(AtlasApproved).length')
-    assert page.locator('#tiles .tile').count() == 122 + 6 + approved
+    assert page.locator('#tiles .tile').count() == 122 + 6 - 1 + approved  # Standalone braces are only for older files.
     assert page.evaluate("document.activeElement.id") == 'query'
     page.keyboard.press('Escape')
     assert page.evaluate("document.activeElement.id") == 'canvas'

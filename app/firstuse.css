@@ -30,3 +30,11 @@
  #startHere h2{margin-bottom:6px;font-size:14px}
 }
 #kitFilter[aria-pressed=true]::after{content:"×";font-size:14px;line-height:1}
+#gridLegend{position:absolute;bottom:78px;left:var(--inset);padding:4px 9px;background:var(--surface);border-radius:8px;color:var(--muted);font-size:11px;pointer-events:none}
+#inspector:not(.inkPanel)>.row:first-child{position:sticky;top:0;z-index:1;background:var(--paper);box-shadow:0 -12px 0 var(--paper)}
+@media(max-width:720px){
+ #inspector.onLeft{left:9px;right:auto}
+ #gridLegend{bottom:56px}
+ #workspace:has(#gridLegend:not([hidden])) #hint{bottom:85px}
+ #tiles .paletteBadge{font-size:10px}
+}

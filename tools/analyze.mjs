@@ -8,7 +8,7 @@ globalThis.window=globalThis
 const require=createRequire(import.meta.url)
 globalThis.Recipes=require('../app/recipes.js')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners','lots','forecourt','access','ground',
- 'constraints','cornercuts','frontage','extrude','facility','daylight','scene','analysis'])require('../app/'+name+'.js')
+ 'constraints','cornercuts','frontage','modulerow','extrude','facility','daylight','scene','analysis'])require('../app/'+name+'.js')
 
 function main(files){
  const json=files[0]==='--json'

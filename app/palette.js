@@ -28,6 +28,10 @@
     'traffic_control.signal.assembly': '횡단보도 신호등 보행자 신호등',
     'crossing.assembly': '횡단보도 신호등 건널목',
     'street_furniture.bench': '의자',
+    'street_furniture.fence': '울타리 안전펜스 안전휀스 보호휀스 보행자 난간',
+    'sidewalk.tactile.line': '유도 블록 선형 유도블럭 시각장애인 보행 유도 점자 길',
+    'sidewalk.tactile.dot': '점형 경고블록 점자 경고 블럭',
+    'drainage.trench': '배수로 트렌치 배수 트렌치',
     'street_furniture.bike_rack': '자전거 주차 따릉이',
     'road.intersection.four_way': '교차로'
   };
@@ -43,6 +47,7 @@
     if (compact(label) === q) return 0;
     // Keep 지하철역 출입시설 ahead of broader matches such as 지하철 환기구.
     if (label.toLowerCase().replace(/\s+/g,'').startsWith(query.toLowerCase().replace(/\s+/g,''))) return 1;
+    if (compact(label).includes(q)) return 1.5;
     const fields = [label,...terms,item?.aliases,item?.description,extras[code]].filter(Boolean).map(compact);
     if (item?.recipeId) fields.push('조합');
     if (fields.some(v=>v.includes(q))) return 2;
@@ -58,6 +63,11 @@
     return window.ATLAS.items[code]?.layout ? window.ATLAS.items[code].description : '';
   }
   function badge(code) {
+    const avenue=window.AtlasAvenue;
+    if (window.AtlasModules.supports(code)) return '<span class="paletteBadge">'+window.AtlasModules.badge(code)+'</span>';
+    if (code==='sidewalk.paving') return '<span class="paletteBadge">3 × 3 m · 이어 깔기</span>';
+    if (code===avenue.young) return '<span class="paletteBadge">지주·보호판 포함</span>';
+    if (avenue.accessory(code)) return '<span class="paletteBadge">나무 위에 놓아 연결</span>';
     if (components(code)) {
       const count = window.ATLAS.items[code].layout?.length || 4;
       return '<span class="paletteBadge">' + count + '개 · 분리 가능</span>';

@@ -4,6 +4,34 @@ window.AtlasAvenue=(()=>{
 'use strict'
 const trees=['landscape.tree','landscape.zelkova','landscape.ginkgo','landscape.plane','landscape.cherry','landscape.sapling']
 const isTree=code=>trees.includes(code)
+const young='landscape.sapling',support='landscape.tree_support',grate='landscape.tree_grate'
+const hasPlate=code=>code===young||code==='landscape.ginkgo'
+// Old files may have a separate brace. All new placements use the existing
+// drawing of a young tree with four timber braces, straps and a steel grate.
+const placeCode=code=>code===support?young:code
+const accessory=code=>code===guard?'guard':code===grate?'grate':null
+function installation(entry,objects,reach=0){
+ const key=accessory(entry.code)
+ if(!key)return
+ const [x,y,z]=entry.position
+ let tree,best=reach
+ for(const o of objects){
+  if(!isTree(o.code)||Math.abs(z-o.position[2])>250)continue
+  const d=Math.hypot(x-o.position[0],y-o.position[1])
+  if(d<=best){best=d;tree=o}
+ }
+ if(tree)return {tree,key,included:!!tree.options[key]||key==='grate'&&hasPlate(tree.code)}
+}
+// In the reverse order, snap the trunk to an existing empty guard or plate.
+// Keep individually painted and vertically offset props independent.
+function bases(entry,objects,reach=0){
+ if(!isTree(entry.code))return []
+ const [x,y,z]=entry.position
+ const distance=o=>Math.hypot(x-o.position[0],y-o.position[1])
+ return objects.filter(o=>(accessory(o.code)||o.code===support&&entry.code===young)&&
+  !o.ink&&!o.options?.liftMm&&Math.abs(z-o.position[2])<=250&&distance(o)<=reach)
+  .sort((a,b)=>distance(a)-distance(b))
+}
 const guard='landscape.tree_guard',strip='landscape.green_strip',shade='street_furniture.shade'
 const stairs='transit.subway_stairs',lift='transit.subway_elevator',vent='transit.subway_vent'
 const aliases={
@@ -12,7 +40,7 @@ const aliases={
  'landscape.ginkgo':'가로수 수목 큰 나무 은행 단풍 가을 교목',
  'landscape.plane':'가로수 수목 큰 나무 큰 가로수 플라타너스 양버짐나무 전정',
  'landscape.cherry':'가로수 수목 벚나무 벚꽃 봄 꽃나무',
- 'landscape.sapling':'나무 작은 가로수 작은 나무 묘목 유목 어린 나무 나무 지주목 목재 지주대 나무 막대 지지대 수목 보호판 가로수 보호대',
+ 'landscape.sapling':'수목 지지대 지지목 지주대 지주목 나무 지지대 어린나무 새끼 나무 나무 작은 가로수 작은 나무 묘목 유목 어린 나무 나무 지주목 목재 지주대 나무 막대 지지대 수목 보호판 가로수 보호대',
  'landscape.tree_grate':'가로수 보호판 가로수 덮개 가로수 보호대 수목 보호틀',
  'landscape.tree_support':'가로수 지지대 가로수 지주목 나무 지주대 나무 막대',
  [guard]:'나무 보호대 수목 보호대 철제 보호 울타리 보호 펜스',
@@ -44,6 +72,7 @@ function read(code,params){
   out.heightMm=h
  }
  if(params.guard===true)out.guard=true
+ if(params.grate===true&&!hasPlate(code))out.grate=true
  return out
 }
 function controls(item,variant){
@@ -51,7 +80,8 @@ function controls(item,variant){
  return '<label class="row">수목 종류<select id="treeKind">'+trees.map(c=>'<option value="'+c+'" '+(c===item.code?'selected':'')+'>'+window.ATLAS.items[c].nameKo+'</option>').join('')+'</select></label>'+
   '<label class="row">높이 (m)<input id="treeHeight" class="lotNumber" type="number" min="'+min/1000+'" max="'+max/1000+'" step="0.1" value="'+(length/1000).toFixed(1)+'"></label>'+
   '<label class="row">금속 보호대<input type="checkbox" id="treeGuard" '+(item.options?.guard?'checked':'')+'></label>'+
-  '<small>'+(item.code==='landscape.sapling'?'목재 지주와 보호판 포함<br>':'')+'주황 손잡이로 10 cm씩 조절</small>'
+  (hasPlate(item.code)?'':'<label class="row">수목 보호판<input type="checkbox" id="treeGrate" '+(item.options?.grate?'checked':'')+'></label>')+
+  '<small>'+(item.code===young?'목재 지주 4개와 보호판 포함<br>':hasPlate(item.code)?'보호판 포함<br>':'')+'주황 손잡이로 10 cm씩 조절</small>'
 }
 function example(){
  const A=window.ATLAS,R=window.Recipes,objects=[]
@@ -87,5 +117,5 @@ function example(){
  return {...A.scene,...window.AtlasInks.preset('original'),sceneId:'SC-LOCAL',view:45,objects,
   grid:{stepMm:100,visible:false,snap:true}}
 }
-return {codes,trees,isTree,guard,strip,shade,lift,stairs,vent,aliases,base,height,span,read,controls,example}
+return {codes,trees,isTree,young,support,grate,hasPlate,placeCode,accessory,installation,bases,guard,strip,shade,lift,stairs,vent,aliases,base,height,span,read,controls,example}
 })()

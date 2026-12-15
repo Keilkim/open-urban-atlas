@@ -32,6 +32,9 @@ function spans(item,model,variant){
   axes.push({axis:0,key:'widthMm',label:'낮춤 폭',length:o.widthMm||1800,step:300,min:600,max:86400})
  }else if(code==='road.straight'&&o.lengthMm!=null){
   axes.push({axis:0,key:'lengthMm',label:'길이',length:o.lengthMm,step:100,min:100,max:86400})
+ }else if(root.AtlasModulePath?.supports(code)&&!(o.repeat>1)){
+  // A new tactile path consists of independent cells, including corner dots.
+  return axes
  }else if(root.ATLAS.items[code]?.stretchPolicy?.mode==='tile'){
   const step=root.ATLAS.items[code].design.dimensions[0]
   axes.push({axis:0,key:'repeat',label:'길이',length:(o.repeat||1)*step,step,min:step,max:step*12})
@@ -72,6 +75,7 @@ function endpoints(item,info,view,scale,project){
  return {ends,angle}
 }
 function label(item,info){
+ if(info.key==='repeat')return (item.options.repeat||1)+'칸 · '+info.length/1000+' m'
  if(info.key==='floors')return item.options.floors+'층'
  if(info.key==='walkHeightMm')return info.length?'보도 '+info.length+' mm':'평면 보도'
  return info.label+' '+Number((info.length/1000).toFixed(3))+' m'

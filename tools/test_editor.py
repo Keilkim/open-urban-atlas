@@ -29,7 +29,8 @@ def run(browser, folder):
     views=kinds.count('asset')*4
     recipes=kinds.count('recipe')
     approved=page.evaluate("Object.keys(AtlasApproved).length")
-    assert page.locator('#tiles .tile').count()==len(kinds)+approved
+    assert page.locator('#tiles .tile').count()==len(kinds)-1+approved
+    assert not page.locator('#tiles [data-code="landscape.tree_support"]').count()
     assert page.locator('#tiles [data-code^="community."]').count()==approved
     assert page.evaluate("""async ()=>{
       const urls=Object.values(ATLAS.items).flatMap(m=>Object.values(m.views||{}).map(v=>v.url))

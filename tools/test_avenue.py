@@ -32,12 +32,16 @@ def check(browser, entry):
         if not page.is_visible('#inspector'):
             page.click('#pickSettings')
 
-    def place(x=0, y=0):
+    def place(x=0, y=0, *, blocked=False):
         point = page.locator('#world').evaluate("""(n,[x,y])=>{
             const pos=new DOMPoint((x-y)*.8660254,(x+y)/2).matrixTransform(n.getScreenCTM())
             return [pos.x,pos.y]
         }""", [x, y])
         page.mouse.click(*point)
+        if blocked:
+            assert page.is_visible('#obstacle') and '겹칩니다' in page.inner_text('#obstacle')
+            assert page.locator('#draw .unit').count() == 3
+            return
         page.click('#pointer')
 
     def export(kind):
@@ -123,12 +127,15 @@ def check(browser, entry):
 
         page.click('#blank')
         search(STRIP, {STRIP})
-        for angle, xy in [(0, (-3000, -2000)), (90, (4000, 2400))]:
+        for angle, xy in [(0, (-3000, -2000)), (90, (8400, 2400))]:
             pick(STRIP)
             page.click('#widen')
             page.click('#widen')
             if angle:
                 page.click('#rotate')
+                # The first 18 m strip extends to x=6000. A perpendicular
+                # strip at x=4000 crosses it. Retry outside its footprint.
+                place(4000, 2400, blocked=True)
             place(*xy)
         planted = json.loads(export('json'))
         assert len(planted['objects']) == 2

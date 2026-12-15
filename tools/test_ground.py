@@ -110,7 +110,7 @@ def run(browser, entry):
         page.wait_for_selector(JUNCTION)
         kinds = page.evaluate("ATLAS.taxonomy.map(row => row.kind)")
         approved = page.evaluate("Object.keys(AtlasApproved).length")
-        assert page.locator('#tiles .tile > svg').count() == len(kinds) + approved
+        assert page.locator('#tiles .tile > svg').count() == len(kinds) - 1 + approved
         assert page.locator('#tiles .tile img').count() == 0
         # A custom scene color must appear on the palette, the ghost and the newly placed art.
         click('#paint')

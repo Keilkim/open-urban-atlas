@@ -537,10 +537,15 @@ function expand(root){
   const parts=Array.from({length:count},(_,i)=>unit(root,A.strip,'repeat'+i,(i-(count-1)/2)*step,0,0,0))
   return {parts,relations:[]}
  }
- if(A?.isTree(root.code)&&root.options?.guard){
-  const guard=unit(root,A.guard,'guard',0,0,0,0)
-  return {parts:[{...root,owner:root.instanceId},guard],
-    relations:[{type:'attached',a:guard.instanceId,b:root.instanceId,basis:'generated'}]}
+ if(A?.isTree(root.code)&&(root.options?.guard||root.options?.grate)){
+  const parts=[{...root,owner:root.instanceId}],relations=[]
+  for(const key of ['grate','guard']){
+   if(!root.options[key]||key==='grate'&&A.hasPlate(root.code))continue
+   const part=unit(root,A[key],key,0,0,0,0)
+   parts.push(part)
+   relations.push({type:'attached',a:part.instanceId,b:root.instanceId,basis:'generated'})
+  }
+  return {parts,relations}
  }
  if(root.options?.buildingType&&root.entry?.id){
   const parts=[{...root,owner:root.instanceId}],relations=[{type:'adjacent',a:root.instanceId,b:root.entry.id,basis:'generated'}]

@@ -1,0 +1,169 @@
+"""Exercise real palette, pointer and keyboard input for fixed-size street fixtures."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(browser, source):
+    page = browser.new_page(viewport=dict(width=1366, height=850), accept_downloads=True)
+    page.set_default_timeout(10000)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    click, mouse, press = page.click, page.mouse, page.keyboard.press
+
+    def pt(x,y,z=0):
+        return page.locator('#world').evaluate("""(a,[x,y,z])=>{
+          const [u,v]=Recipes.rot([x,y],parseInt(document.getElementById('degrees').textContent)-45)
+          const p=new DOMPoint((u-v)*.8660254,(u+v)/2-z).matrixTransform(a.getScreenCTM())
+          return [p.x,p.y]
+        }""", [x,y,z])
+
+    def choose(q,code):
+        page.fill('#query',q)
+        press('Enter')
+        assert page.get_attribute('.tile.active','data-code')==code,q
+
+    def drag(a,*points):
+        mouse.move(*a)
+        mouse.down()
+        for b in points:
+            mouse.move(*b,steps=10)
+        mouse.up()
+
+    def save():
+        click('#save')
+        with page.expect_download() as d:
+            click('#jsonOut')
+        return json.loads(d.value.path().read_text())
+
+    def placements():
+        return save()['objects']
+
+    def restore(doc):
+        click('#blank')
+        page.set_input_files('#sceneFile',dict(name='fixtures.json',mimeType='application/json',
+                                               buffer=json.dumps(doc).encode()))
+        page.wait_for_selector('#draw .unit', state='attached')
+        assert placements()==doc['objects']
+
+    try:
+        page.goto(source if source.startswith('http') else (ROOT/source).as_uri(),timeout=40000)
+        click('#blank')
+        click('#gridBtn')
+        assert page.is_visible('#gridLegend')
+        choose('펜스','street_furniture.fence')
+        drag((1000,300),(550,560))
+        fences=placements()
+        assert len(fences)==6 and {o['rotation'] for o in fences}=={90},fences
+        assert len({o['position'][0] for o in fences})==1
+        assert [o['position'][1]-fences[0]['position'][1] for o in fences]==[i*3600 for i in range(6)]
+        press('Control+z')
+        assert not placements()
+        press('Control+y')
+        assert placements()==fences
+
+        # A new end snaps to the row centreline, even after switching snap size.
+        click('#blank')
+        choose('펜스','street_furniture.fence')
+        drag(pt(-3600,0),pt(0,0))
+        click('#snapStepButton')
+        click('#choiceList [data-value="1200"]')
+        mouse.click(*pt(3600,175))
+        fences=placements()
+        assert [o['position'] for o in fences]==[[-3600,0,0],[0,0,0],[3600,0,0]],fences
+        drag(pt(3600,0),pt(-3600,0))
+        assert placements()==fences
+        click('#pointer')
+        mouse.click(*pt(0,0,300))
+        for command in ('#moveHere','#copy'):
+            if command=='#copy':
+                click('#toggleProperties')
+            click(command)
+            mouse.click(*pt(3600,0))
+            assert page.is_visible('#obstacle') and page.is_visible('#cancelMove'),command
+            press('Escape')
+            assert placements()==fences
+
+        click('#blank')
+        click('[data-brush="sidewalk.paving"]')
+        drag(pt(-12000,0),pt(12000,0))
+        paving=placements()
+        assert len(paving)==9
+        choose('선형 점자블록','sidewalk.tactile.line')
+        mouse.move(*pt(-13200,0,150))
+        page.wait_for_selector('#snapGuide [data-module="600"]',state='attached')
+        drag(pt(-13200,0,150),pt(13200,0,150))
+        path=save()
+        blocks=path['objects'][9:]
+        assert [o['position'] for o in blocks]==[[x,0,150] for x in range(-13200,13201,600)]
+        assert all(o['rotation']==90 and o['code'].endswith('.line') for o in blocks)
+        press('Control+z')
+        assert placements()==paving
+        press('Control+y')
+        assert placements()==path['objects']
+        restore(path)
+
+        for view,step in [(45,100),(135,300),(225,600),(315,1200)]:
+            click('#blank')
+            click('#chooseView')
+            click(f'#paletteDirections [data-angle="{view}"]')
+            click('#snapStepButton')
+            click(f'#choiceList [data-value="{step}"]')
+            choose('유도블록','sidewalk.tactile.line')
+            drag(pt(0,0),pt(3600,0),pt(3600,2400),pt(3600,1200))
+            cells=placements()
+            assert len(cells)==9,(view,cells)
+            assert [(o['code'].split('.')[-1],o['rotation']) for o in cells]==(
+                [('line',90)]*6+[('dot',0)]+[('line',0)]*2)
+            assert cells[-1]['position']==[3600,1200,0]
+            mouse.move(*pt(-3600,0))
+            mouse.down()
+            mouse.move(*pt(-3600,3600),steps=5)
+            press('Escape')
+            mouse.up()
+            assert placements()==cells
+            press('Control+z')
+            assert not placements()
+
+        click('#blank')
+        click('#chooseView')
+        click('#paletteDirections [data-angle="45"]')
+        choose('트렌치','drainage.trench')
+        drag(pt(0,-3600),pt(0,3600))
+        row=placements()
+        assert len(row)==1 and row[0]['options']['repeat']==5 and row[0]['rotation']==90,row
+        click('#pointer')
+        mouse.click(*pt(0,0))
+        click('#splitGround')
+        assert [o['position'] for o in placements()]==[[0,y,0] for y in range(-3600,3601,1800)]
+        press('Control+z')
+        assert placements()==row
+
+        # Starting with an empty guard gives one editable planted tree too.
+        click('#blank')
+        choose('가로수 보호대','landscape.tree_guard')
+        mouse.click(*pt(0,0))
+        original=placements()
+        choose('수목 지지대','landscape.sapling')
+        mouse.click(*pt(50,0))
+        planted=save()
+        tree,=planted['objects']
+        assert tree['code']=='landscape.sapling' and tree['options']['guard']
+        press('Control+z')
+        assert placements()==original
+        restore(planted)
+        assert not errors,errors
+        print('PASS',source,'· 6 fences, end joins, 45 blocks, bends and reverse in four views, undo, split, tree and guard')
+    finally:
+        page.close()
+
+
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(channel='chrome')
+        for source in sys.argv[1:] or ['index.html','Open-Urban-Atlas.html']:
+            check(b,source)
+        b.close()
