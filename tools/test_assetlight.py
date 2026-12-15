@@ -11,13 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def spot(page, x, y):
-    outline = page.locator('#drawingStage > polygon')
-    outline.wait_for(state='visible')
-    return outline.evaluate("""(el,[x,y])=>{
-      const box=el.getBBox()
-      const p=new DOMPoint(box.x+x*box.width,box.y+y*box.height).matrixTransform(
-          document.getElementById('drawingStage').getScreenCTM())
-      return [p.x,p.y]
+    # A resize redraws the elevation and replaces the polygon. Resolve it
+    # inside the stable stage in the same frame used to read the coordinates.
+    page.locator('#drawingStage > polygon').wait_for(state='visible')
+    return page.locator('#drawingStage').evaluate("""(stage,[x,y])=>{
+      const box=stage.querySelector(':scope > polygon').getBoundingClientRect()
+      return [box.x+x*box.width,box.y+y*box.height]
     }""", [x, y])
 
 
