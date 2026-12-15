@@ -165,17 +165,17 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 #objectTools.partial>button{display:none}
 #partTools{display:flex;align-items:center;gap:2px}
 #partTools span{font-size:12px;font-weight:700;padding:4px 8px;white-space:nowrap}
-#partTools button:first-child,#splitGround{color:#116957;background:#e8f6ef}
-#partTools button[data-choice=parent]{color:#506861;border-left:1px solid var(--edge);border-radius:0 6px 6px 0}
+#splitGround,#restorePart{color:#116957;background:#e8f6ef}
+#restorePart{font-size:12px;font-weight:600;border:0;border-radius:7px;max-width:108px;height:32px;padding:4px}
 #canvas[data-tool=pointer] [data-part]{cursor:pointer}
 #canvas[data-tool=pointer] [data-part=walk]{cursor:grab}
 #canvas[data-tool=pointer] [data-part=paving]{cursor:ns-resize}
 #tiles [data-code="sidewalk.paving"]{user-select:none;cursor:crosshair}
 @media(max-width:720px){
  #objectTools button,#partTools span{padding:5px;font-size:11px}
+ #restorePart{font-size:11px;max-width:95px;padding:2px}
  #objectTools:not(.partial) #toggleProperties{font-size:0;gap:0}
 }
-#highlight .bankLabel{cursor:pointer;user-select:none}#highlight .bankLabel:hover circle{fill:#197a67}
 #pavingHeight[hidden]{display:none}
 #pavingHeight{background:#e7f4ee;color:#15584e}
 #pickTools:has(#pavingHeight:not([hidden])) #turnPick{display:none}

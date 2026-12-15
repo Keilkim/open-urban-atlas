@@ -96,6 +96,22 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 웹 빌드는 필요한 그림을 HTTP로 요청하므로 `dist/index.html`을 직접 더블클릭하면 그림을 읽을 수 없습니다. 정적 서버에는 `dist/`의 내용만 올립니다. Vercel의 [업로드 제외 설정](https://vercel.com/docs/deployments/vercel-ignore)은 [.vercelignore](.vercelignore)에 따로 두었습니다.
 
+### 공개되는 내용과 개인 작업
+
+- **공개 도형**　브라우저에 전달한 코드, 에셋 이름과 SVG 좌표는 [Chrome 개발자 도구](https://developer.chrome.com/docs/devtools/dom)에서 볼 수 있습니다. 비공개 도면, 실사 사진과 키는 공개 저장소나 공용 에셋에 포함하지 마세요. 기여 요청에 첨부한 파일은 승인 전에도 공개됩니다.
+- **개인 작업**　사진과 장면은 이 기기에서 처리합니다. 웹판은 그림을 열 때 같은 사이트에서 해당 도형 파일을 요청하므로 호스팅 서비스에 요청 기록이 남을 수 있습니다. 오프라인에서 작업할 때는 `Open-Urban-Atlas.html`을 사용하세요. 복구본과 JSON에는 앱 자체 암호화가 없습니다. 같은 브라우저 프로필을 공유하면 최근 작업도 공유됩니다.
+- **파일 열기**　장면·작업 세트·라벨링 JSON은 15 MB, 시설물 파일은 64 KiB, 정면 사진과 라벨링 사진은 한 장에 20 MB까지 읽습니다. 작업 세트와 라벨링 JSON을 다른 사람에게 보낼 때는 이름, 메모와 사진 식별 정보도 확인하세요.
+- **빌드 검사**　웹판은 [무결성 검사](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)로 JS·CSS·도형 파일이 빌드할 때 기록한 값과 일치하는지 확인합니다. 오프라인판은 빌드에 포함된 스크립트의 해시만 허용하고 네트워크 연결을 제한합니다. 두 검사 모두 기준이 되는 HTML을 신뢰할 수 있어야 합니다. 빌드의 비밀값 패턴 검사는 모든 개인 정보를 식별할 수 없습니다.
+
+두 버전을 빌드한 후 다음 명령으로 로컬 보안 검사를 실행할 수 있습니다. 브라우저 검사에는 Python Playwright와 Chrome이 필요합니다.
+
+```sh
+node tools/test_build_guard.mjs
+node tools/test_scene_validation.js
+python3 -B tools/test_web_security.py
+python3 -B tools/test_portable_security.py
+```
+
 ## 구조와 검증
 
 | 파일 | 역할 |

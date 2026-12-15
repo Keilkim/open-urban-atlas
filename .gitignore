@@ -25,6 +25,18 @@ __pycache__/
 # Personal scene exports. Keep the bundled regression fixtures.
 urban-atlas.json
 urban-atlas-????????-??????-*.json
+urban-atlas.svg
+urban-atlas.png
+urban-atlas-analysis.json
+urban-atlas-analysis.sql
+atlas-labels.json
+atlas-worksets.json
+/labels.csv
+/observations.csv
+/SET-*.csv
+/*-plan.svg
+/*-4views.svg
+/*.glb
 /scenes/*
 !/scenes/kiosk.json
 !/scenes/layers.json

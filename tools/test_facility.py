@@ -78,7 +78,7 @@ def review(page, root, raw):
     for folder in ('tools','contributions'):
         (root / folder).mkdir()
     shutil.copytree(ROOT / 'app', root / 'app')
-    for relative in ['index.html','tools/portable.py','tools/build-web.mjs','tools/review-facility.mjs']:
+    for relative in ['index.html','vercel.json','tools/portable.py','tools/build-web.mjs','tools/review-facility.mjs']:
         shutil.copy2(ROOT / relative, root / relative)
     # Keep the fixture independent of future catalogue additions.
     (root / 'app/approved.js').write_text('window.AtlasApproved={};\n')

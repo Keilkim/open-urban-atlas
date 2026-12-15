@@ -21,7 +21,13 @@ const isRoad=c=>c===ROAD||c===JUNCTION
 const isCrossing=c=>c===CROSSING||c===ZEBRA
 const isKerb=c=>Object.hasOwn(kerbs,c)
 const edgeModule=c=>isKerb(c)||c===PAVING||c===BORDER
-const grid=(n,step)=>Math.round(n/step)*step||0
+// Leave space between grid lines even when the grid is very fine.
+function grid(n,step){
+  if(!(step>0))return n
+  const line=Math.round(n/step)*step||0
+  return Math.abs(line-n)<=Math.min(step*.1,45)?line:n
+}
+const gridPoint=([x,y,z=0],step)=>[grid(x,step),grid(y,step),z]
 const labelWidth=w=>(w/1000)+' m'
 const point=([x,y],r,u,v,z)=>{
   const [a,b]=axis(r)
@@ -69,14 +75,9 @@ function size(o){
 function resolve(candidate,objects,step=100,reach=600){
   const {position:[x,y,z=0],rotation=0,code}=candidate
   const options={...candidate.options}
-  const result={position:[x,y,z],rotation,options,label:''}
-  if(code===RAMP){
-    const placed=global.AtlasCurbBrush?.snap(candidate,objects,step,reach)
-    if(placed)return placed
-    result.blocked=true
-  }
+  const result={position:gridPoint(candidate.position,step),rotation,options,label:''}
   if(!(step>0))return result
-  result.position=[grid(x,step),grid(y,step),z]
+  if(code===RAMP)return (reach>0&&global.AtlasCurbBrush?.snap(candidate,objects,step,reach))||result
   if(code===global.AtlasAvenue?.guard){
     let dist=Math.min(reach,650)
     for(const tree of objects)if(global.AtlasAvenue.isTree(tree.code)){
@@ -195,7 +196,7 @@ function resolve(candidate,objects,step=100,reach=600){
   return best||result
 }
 
-const api={resolve,size}
+const api={resolve,size,grid,gridPoint}
 global.AtlasSnap=api
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 })(typeof window!=='undefined'?window:globalThis)

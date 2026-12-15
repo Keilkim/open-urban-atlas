@@ -526,6 +526,7 @@
       const file=upload.files[0]; upload.value='';
       if(!file)return;
       try{
+        if(file.size>15_000_000)throw new Error('15 MB 이하의 작업 세트 JSON을 선택하세요.');
         const next=validateLibrary(JSON.parse((await file.text()).replace(/^\uFEFF/,'')),types);
         if(next.sets.some(s=>s.members.some(m=>!currentItem(m.categoryCode))))throw new Error('미제작 분류가 포함된 세트는 복원할 수 없습니다.');
         if(!dialog.open)return;

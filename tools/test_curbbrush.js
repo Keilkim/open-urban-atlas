@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const file of ['catalog','inks','constraints','lots','access','contacts','striping','ground','slabs','junction','cornercuts','curbbrush'])require('../app/'+file)
+for(const file of ['catalog','inks','constraints','lots','access','contacts','striping','ground','slabs','junction','cornercuts','snapping','curbbrush'])require('../app/'+file)
 const B=AtlasCurbBrush,G=AtlasGround,C=AtlasCornerCuts
 const road='road.straight',paving='sidewalk.paving',ramp='curb.ramp',angles=[0,90,180,270]
 const obj=(id,code,x,y,opt={},angle=0,z=0)=>R.create(id,code,x,y,angle,z,opt)
@@ -24,7 +24,7 @@ for(const angle of angles){
   const orig=JSON.stringify(items),state=B.prepare(items)
   assert.equal(state.edges.length,1)
   const pick=(x,d=0)=>B.hit(state,at(x,edge+side*d),100)
-  const h=pick(342),stroke=click(h),{entry}=stroke.parts[0]
+  const h=pick(308),stroke=click(h),{entry}=stroke.parts[0]
   assert.deepEqual(entry,place('',ramp,300,edge+side*1050,{widthMm:1800,walkHeightMm:200},side>0?180:0,50))
   assert.deepEqual(stroke.ids,['p'])
   assert.equal(stroke.length,1800)
@@ -85,7 +85,7 @@ for(const angle of angles){
   const state=B.prepare([j]),g=G.settings(j)
   const pos=(s,k=i)=>at(...R.rot(C.point(g,s,0),90*k))
   const mid=B.hit(state,pos(0),1),a=B.hit(state,pos(-3500),1),b=B.hit(state,pos(4200),1,100,a)
-  assert.equal(B.hit(state,pos(0),10,100,null,true),null)
+  assert.equal(B.hit(state,pos(0),10,100,null,{straightOnly:true}),null)
   assert.equal(B.hit(state,pos(0,i+1),10,100,a),null)
   assert.equal(B.plan(a,B.hit(state,pos(0,i+1),10)),null)
   const plan=B.plan(a,b)
@@ -184,7 +184,8 @@ const street=obj('r',road,0,0,{repeat:2}),left=obj('l',paving,-1500,5100),right=
 const lane=[street,left,right],at=(s,x)=>B.hit(s,[x,3600],20),span=B.prepare(lane)
 assert.deepEqual(B.plan(at(span,-1800),at(span,1800)).ids,['l','p'])
 assert.equal(B.hit(span,[127,3600],20,0).station,127)
-assert.equal(B.hit(span,[127,3600],20,200).station,200)
+assert.equal(B.hit(span,[127,3600],20,200).station,127)
+assert.equal(B.hit(span,[189,3600],20,200).station,200)
 const long=[obj('road',road,0,0,{repeat:12}),...[-36000,0,36000].map((x,i)=>obj('strip'+i,paving,x,5100,{repeat:12}))]
 const full=B.prepare(long),whole=B.plan(at(full,43200),at(full,-43200))
 assert.equal(whole.length,86400)
@@ -210,6 +211,7 @@ assert.ok(at(B.prepare([...lane,{...crossing,options:{lowering:'off'}}]),0))
 const existing=(id,x)=>obj(id,ramp,x,4650,{widthMm:1800},180)
 const old=existing('old',0),state=B.prepare([...lane,old])
 assert.equal(at(state,0),null)
+assert.ok(B.hit(state,[0,3600],20,100,null,{includeOccupied:true}).occupied)
 assert.ok(!B.valid([...lane,old],existing('other',500)))
 const start=at(state,1800),finish=B.hit(state,[0,3600],50,100,start)
 assert.equal(B.plan(start,finish,1800,false),null)

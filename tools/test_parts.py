@@ -60,35 +60,50 @@ def run(browser,entry,screenshots=None):
     def choice(key):
         click(f'#partTools [data-choice="{key}"]')
 
+    def choices(*keys):
+        assert p.is_visible('#partTools') and p.is_hidden('#restorePart')
+        assert not p.locator('#highlight [data-bank]').count()
+        assert p.locator('#partTools button').evaluate_all('buttons=>buttons.map(b=>b.dataset.choice)')==list(keys)
+
     def screenshot(name):
         if screenshots:
             p.screenshot(path=screenshots/(name+'.png'))
 
     try:
         mouse.click(*part('walk'))
-        assert p.is_visible('#partTools')
+        choices('enabled')
         screenshot('crossing-edit')
         drag(grip('widthMm'),300)
         assert arms()=={'0':{'widthMm':3600}},arms()
         drag(part('walk'),1200)
         assert arms()=={'0':{'widthMm':3600,'setbackMm':7200}},arms()
-        choice('chooseA')
+        mouse.click(*part('ramp',0,-1))
+        choices('slope')
+        assert '횡단' not in p.inner_text('#partTools')
         drag(grip('widthAMm'),-300)
         assert arms()['0']['widthAMm']==3000
-        drag(part('ramp',0,-1),1200)
-        assert arms()['0']['setbackAMm']==8400 and arms()['0']['setbackMm']==7200
-        choice('walk')
+        drag(part('ramp',0,-1),1250)
+        moved=arms()['0']
+        assert abs(moved['setbackAMm']-8450)<5 and moved['setbackMm']==7200,moved
+        choices('slope','follow')
+        mouse.click(*part('walk'))
         choice('enabled')
         assert p.locator('#draw [data-part=ramp][data-arm="0"][data-side="-1"]').count()==1
         choice('enabled')
-        click('#highlight [data-bank=A]')
+        mouse.click(*part('ramp',0,-1))
         choice('follow')
         assert 'setbackAMm' not in arms()['0']
         choice('slope')
         assert p.locator('#draw [data-part=ramp][data-arm="0"]').count()==1
         assert p.locator('#draw [data-part=ramp]').count()==7
-        choice('parent')
+        p.keyboard.press('Escape')
+        assert p.is_hidden('#partTools') and p.is_visible('#restorePart')
+        p.select_option('#restorePart',label='1번 A 턱낮춤')
+        assert p.locator('#draw [data-part=ramp]').count()==8
+        click('#undo')
+        assert p.locator('#draw [data-part=ramp]').count()==7
         mouse.click(*part('paving',2))
+        choices('height')
         drag(grip('walkHeightMm'),pixels=44)
         state=save()
         assert state['objects'][0]['options']['arms']['2']['walkHeightMm']==0
@@ -100,7 +115,11 @@ def run(browser,entry,screenshots=None):
         choice('enabled')
         assert p.locator('#draw [data-part=walk]').count()==4
         click('#pointer')
+        mouse.click(*part('diagonalRamp',0))
+        choices('lowerD')
+        assert '횡단' not in p.inner_text('#partTools')
         mouse.click(*part('diagonal',0))
+        choices('diagonalEnabled')
         choice('diagonalEnabled')
         assert p.locator('#draw [data-part=diagonal]').count()==1
         state=save()
@@ -113,7 +132,7 @@ def run(browser,entry,screenshots=None):
         p.wait_for_selector('[data-id=layer-4]')
         base=save()['objects']
         mouse.click(*point(-3300,-4650,75))
-        assert p.is_visible('[data-choice=detach]')
+        choices('detach')
         drag(grip('widthMm'),600)
         split=save()['objects']
         assert len(split)==len(base)+1 and split[-1]['code']=='curb.ramp'

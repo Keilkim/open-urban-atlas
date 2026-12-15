@@ -58,8 +58,20 @@ def run(browser, entry, screenshots=None):
             assert page.inner_text('#groundMode')==expected
         click('#blank')
         page.evaluate("pickAsset('curb.ramp')")
-        drag(point(0,0),point(-1200,0))
-        assert not objects(), 'A ramp cannot be placed on empty ground'
+        page.keyboard.press('r')
+        drag(point(0,0),point(-1237,246))
+        free,=objects()
+        assert free['code']=='curb.ramp' and free['position']==[-1237,246,0] and free['rotation']==90,free
+        assert page.locator('#draw [data-ground="slope"]').count()==1
+        click('#pointer')
+        mouse.click(*point(-1237,246,75))
+        click('#turnObject')
+        assert objects()[0]['rotation']==180
+        click('#toggleProperties')
+        page.select_option('#rampWidth','2400')
+        assert objects()[0]['options']['widthMm']==2400
+        click('#toggleProperties')
+        click('#blank')
         click('#streetTools [data-brush="road.straight"]')
         mouse.click(*point(0,0))
         click('#streetTools [data-brush="sidewalk.paving"]')
