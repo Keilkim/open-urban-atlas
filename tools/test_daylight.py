@@ -38,7 +38,7 @@ def check(browser, source):
 
     try:
         page.goto(source if source.startswith('http') else (ROOT / source).as_uri(), timeout=35000)
-        page.wait_for_function("!document.documentElement.hasAttribute('data-art-loading')")
+        page.wait_for_selector('html[data-art-loading]', state='detached')
         assert page.locator('[data-shadow]').count() == 0
         click('#chooseView')
         open_panel()
