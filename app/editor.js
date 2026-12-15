@@ -569,6 +569,7 @@ function setTool(mode,code=null,variant=null){
  const previous=pick
  piece=null
  tool=mode;pick=code;turn=0;selected=null;draft={}
+ if(code)saving.offer()
  pickHidden=canvas.clientWidth<840||[paving,zebra,ramp].includes(code)
  $('pickTools').hidden=!code||!pickHidden
  if(code===paving){
@@ -640,6 +641,7 @@ function remember(before,compare=true){
  history.push(before)
  if(history.length>100)history.shift()
  future.length=0
+ if(compare&&!before.replaced)saving.changed()
 }
 function checkpoint(previous){
  // The paint panel checkpoints once before the first live change. Pointer
@@ -657,9 +659,12 @@ function restore(from,to){
  if(previous.grid){latest.grid=gridSettings();applyGrid(previous.grid)}
  // Camera position belongs to the workspace, except when replacing a whole file.
  const view=scene.view
- if(previous.replaced)latest.replaced=true
+ if(previous.replaced){
+  latest.replaced=true
+  latest.work=saving.switchTo(previous.work)
+ }
  to.push(latest);scene=unpack(previous)
- if(!previous.replaced)scene.view=view
+ if(!previous.replaced){scene.view=view;saving.changed()}
  render(!!previous.replaced)
 }
 function freshId(){
@@ -1014,7 +1019,7 @@ function styles(local=false){
  }
  $('paint').setAttribute('aria-pressed','true')
  window.drawInkPanel({
-  node:$('inspector'),scene,object,local,checkpoint,render,change,close,styles,
+  node:$('inspector'),scene,object,local,checkpoint,render:()=>{render();saving.changed()},change,close,styles,
   title:object?esc(name(object.code)):'',closeIcon:icon('close')
  })
 }
@@ -2151,12 +2156,16 @@ function applyGrid(grid){
   $('gridRect').style.display=grid.visible?'':'none'
   $('gridBtn').setAttribute('aria-pressed',grid.visible)
 }
-function replaceScene(next){
+function replaceScene(next,work=saving.project(),startup=false){
+ if(action)return
  setTool('pointer')
  const before=snapshot()
  before.replaced=true
+ before.work=saving.switchTo(work)
  if(next.grid){before.grid=gridSettings();applyGrid(next.grid)}
- scene=next;remember(before);render(true)
+ scene=next
+ if(!startup)remember(before)
+ render(true)
 }
 $('sceneFile').onchange=async e=>{
  const f=e.target.files[0];e.target.value=''
@@ -2168,7 +2177,9 @@ $('sceneFile').onchange=async e=>{
     editDrawing(null,null,{},window.AtlasFacility.parse(text))
     return
    }
-   const next=window.AtlasScene.decode(input);replaceScene(next);tip('작업본을 열었습니다.')
+   const next=window.AtlasScene.decode(input)
+   replaceScene(next,saving.project(f.name.replace(/\.json$/i,'')))
+   tip('작업본을 열었습니다. 편집해도 원본 파일은 유지됩니다.')
  }catch(err){tip(err instanceof SyntaxError?'장면 JSON을 확인하세요.':err.message)}
 }
 function editDrawing(code=null,object=null,options={},file=null){
@@ -2273,11 +2284,12 @@ function setView(angle){
  if(scene.view===angle)return
  const ratio=scale/base
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
- scene.view=angle;render(true);zoom(ratio);mark()
+ scene.view=angle;render(true);zoom(ratio);mark();saving.changed()
 }
 P.init(setView,searchChanged)
 function setSnap(enabled){
  snap=enabled
+ saving.changed()
  $('snap').setAttribute('aria-pressed',snap)
  setTransform()
  if(pick&&$('autoFace')){
@@ -2294,13 +2306,16 @@ $('gridRect').style.display='none'
 $('gridBtn').setAttribute('aria-pressed','false')
 $('gridBtn').onclick=()=>{
  const r=$('gridRect')
- const visible=r.style.display==='none';r.style.display=visible?'':'none';$('gridBtn').setAttribute('aria-pressed',visible);setTransform()
+ const visible=r.style.display==='none';r.style.display=visible?'':'none';$('gridBtn').setAttribute('aria-pressed',visible);setTransform();saving.changed()
 }
 $('paint').onclick=()=>{
  if($('paint').getAttribute('aria-pressed')==='true')$('exitInspect').click()
  else styles()
 }
-$('blank').onclick=()=>replaceScene({...scene,sceneId:'SC-LOCAL',objects:[]})
+$('blank').onclick=()=>{
+ const {drawings,relations,...settings}=scene
+ replaceScene({...settings,sceneId:'SC-LOCAL',objects:[]})
+}
 $('reset').onclick=()=>replaceScene(example())
 $('analyze').onclick=()=>{
  if(action)return
@@ -2318,7 +2333,6 @@ $('analyze').onclick=()=>{
 $('manage').onclick=()=>window.openManager(obj()?.code||pick||'')
 $('label').onclick=()=>window.openLabels(obj()?.code||pick||'')
 $('help').onclick=()=>$('helpMenu').showModal()
-$('save').onclick=()=>$('saveMenu').showModal()
 $('load').onclick=()=>$('sceneFile').click()
 $('jsonOut').onclick=()=>{download(new Blob([JSON.stringify(documentData(),null,2)],{type:'application/json'}),'urban-atlas.json');$('saveMenu').close()}
 for(const type of ['png','svg'])$(type+'Out').onclick=()=>{$('saveMenu').close();saveImage(type==='png')}
@@ -2361,7 +2375,16 @@ const environment=window.AtlasLightPanel.attach({
   $('redo').disabled=!future.length
  }
 })
+const saving=window.AtlasSaving.attach({
+ capture:()=>({data:documentData(),label:scene.objects.length?name(scene.objects[0].code)+' 작업본':'도시 작업본'}),
+ ready:()=>!action,
+ open(data,work,startup){
+  replaceScene(data,work,startup)
+  tip('이 브라우저에 저장한 작업을 열었습니다. 폴더에 저장하려면 저장 위치를 지정하세요.')
+ }
+})
 render(true);setTool('pointer')
+saving.init()
 new ResizeObserver(()=>{
  measureTools()
  if(canvas.clientWidth<840){

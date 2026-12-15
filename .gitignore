@@ -23,6 +23,8 @@ __pycache__/
 /deep-research-report.md
 
 # Personal scene exports. Keep the bundled regression fixtures.
+urban-atlas.json
+urban-atlas-????????-??????-*.json
 /scenes/*
 !/scenes/kiosk.json
 !/scenes/layers.json

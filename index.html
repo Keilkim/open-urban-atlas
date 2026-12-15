@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="app/network.css">
   <link rel="stylesheet" href="app/lightpanel.css">
   <link rel="stylesheet" href="app/firstuse.css">
+  <link rel="stylesheet" href="app/saving.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 15 20 5l18 10v11L20 36 2 26Z" fill="#1769CE"/><path d="m2 15 18 10 18-10L20 5Z" fill="#65AEFF"/><path d="M20 25v11L2 26V15Z" fill="#164383"/><path d="m8 12 12 6.6 12-6.6M20 25V14" fill="none" stroke="white" stroke-width="2"/><path fill="#FFC95D" d="m14 8 6-3.5L26 8v7l-6 3.5-6-3.5z"/></svg>Open Urban Atlas</div>
   <div class="fileTitle"><strong id="sceneTitle">서울 사거리</strong><span id="summary"></span></div>
   <nav aria-label="장면과 파일">
+    <button id="saveStatus" data-state="idle" aria-haspopup="dialog" title="자동 저장 위치와 최근 작업">저장 위치</button>
     <button id="more" class="sq" data-icon="more" aria-label="추가 도구" aria-expanded="false" aria-controls="secondary"></button>
     <div id="secondary">
       <button id="reset" data-icon="reset" title="서울 사거리 예제 열기">예제 열기</button>
@@ -28,7 +30,7 @@
     <span class="rule"></span>
     <button id="blank" data-icon="new" title="빈 장면 만들기">새 장면</button>
     <button id="load" data-icon="open" title="장면 또는 시설물 JSON 열기">열기</button><input type="file" hidden id="sceneFile" accept=".json,application/json">
-    <button id="save" class="mainAction" data-icon="save" aria-haspopup="dialog">저장</button>
+    <button id="save" class="mainAction" data-icon="save" aria-haspopup="dialog" aria-keyshortcuts="Control+s Meta+s" title="저장 위치와 내보내기">저장</button>
   </nav>
 </header>
 <div class="appShell">
@@ -59,6 +61,7 @@
     </div>
     <div id="tiles"></div>
     <div id="emptyResults" hidden><p>조건에 맞는 에셋이 없습니다.</p><button id="clearSearch">검색 조건 지우기</button></div>
+    <button id="offerFolder" hidden data-icon="open">자동 저장할 폴더 지정</button>
     <div class="libraryFoot"><span data-icon="info"></span><span id="assetSummary"></span></div>
   </aside>
   <main id="workspace">
@@ -70,7 +73,9 @@
     </svg>
     <section id="startHere" hidden aria-label="새 장면 시작">
       <h2>첫 거리를 그려 보세요</h2>
-      <p>도로를 끌어 그리거나 여러 시설을 한 번에 놓을 수 있어요.</p>
+      <p id="startMessage">그리기 전에 자동 저장할 폴더를 선택하세요.</p>
+      <div id="startStorage"><button id="startFolder" data-icon="open">폴더 지정</button>
+        <button id="startLocal">이 브라우저에만 저장</button></div>
       <div><button id="startRoad" data-icon="road">도로 그리기</button>
         <button id="startKits" data-icon="layers">조합 둘러보기</button></div>
     </section>
@@ -154,14 +159,28 @@
   </footer>
   <div id="networkError" role="alert" hidden></div>
 </dialog>
-<dialog id="saveMenu"><div class="dialogHead"><h2>작업본 내보내기</h2><button class="sq" data-close data-icon="close" aria-label="닫기"></button></div>
-  <p>장면은 자동으로 저장되지 않습니다. 다음에 이어서 편집하려면 JSON을 이 기기에 저장하세요. 이미지에는 선택 표시와 격자가 포함되지 않습니다.</p>
-  <button id="jsonOut" class="mainAction">장면 JSON 저장</button>
-  <button id="svgOut">벡터 SVG 저장</button>
-  <button id="pngOut">고해상도 PNG 저장</button>
-  <small>모든 파일은 이 기기에서 생성됩니다. 실존 시설 검증 전인 작업본입니다.</small>
+<dialog id="saveMenu" aria-labelledby="saveTitle">
+  <div class="dialogHead"><h2 id="saveTitle">저장과 내보내기</h2><button class="sq" data-close data-icon="close" aria-label="닫기"></button></div>
+  <section class="saveLocation">
+    <h3 id="saveWhere">자동 저장</h3>
+    <p id="saveDetail" role="status"></p>
+    <p id="saveProblem" role="alert" hidden></p>
+    <div><button id="chooseFolder" class="mainAction" data-icon="open">폴더 지정</button><button id="browserOnly">브라우저에만 저장</button></div>
+  </section>
+  <button id="browseDrafts" data-icon="undo">이 브라우저의 최근 작업</button>
+  <h3>내보내기</h3>
+  <button id="jsonOut" data-icon="save">장면 JSON 다운로드 <span>다시 편집</span></button>
+  <div class="saveImages"><button id="svgOut">벡터 SVG</button><button id="pngOut">고해상도 PNG</button></div>
+  <small>장면은 서버로 전송되지 않습니다. 같은 브라우저 프로필에서는 복구본이 공유됩니다. 다른 기기에서는 JSON을 열어 이어서 편집하세요.</small>
+</dialog>
+<dialog id="draftMenu" aria-labelledby="draftTitle">
+  <div class="dialogHead"><h2 id="draftTitle">최근 작업</h2><button class="sq" data-close data-icon="close" aria-label="닫기"></button></div>
+  <p>같은 브라우저 프로필을 쓰는 사람도 열 수 있습니다. 사이트 데이터를 지우면 복구본이 사라집니다. 폴더에 저장한 파일은 유지됩니다.</p>
+  <p id="draftMessage" role="status"></p>
+  <div id="draftList"></div>
 </dialog>
 <dialog id="helpMenu"><div class="dialogHead"><h2>도시 편집기 사용법</h2><button data-icon="close" class="sq" data-close aria-label="닫기"></button></div>
+  <p><b>자동 저장</b>　그리기 전에 폴더를 지정하면 편집을 마칠 때마다 새 작업 파일 한 개가 갱신됩니다. 원본과 다른 탭의 파일을 보호하기 위해 새 장면을 만들거나 다시 열면 폴더를 다시 선택합니다. 저장 메뉴에서 이 브라우저의 최근 작업을 열 수 있습니다. Ctrl 또는 ⌘와 S를 함께 누르면 저장 메뉴가 열립니다.</p>
   <p><b>이미지로 만들기</b>　정면 사진이나 그림을 열어 윤곽선을 고치고 폭·높이·깊이를 입력하세요. 늘릴 구간을 정하면 양끝의 길이가 유지됩니다. 네 방향을 확인한 뒤 장면에 배치하세요. 원본 이미지는 기기에서만 처리하고, 도면은 장면 JSON에 저장합니다.</p>
   <p><b>연결 분석</b>　물체를 선택한 뒤 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
   <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다.</p>
@@ -300,6 +319,7 @@
 <script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
 <script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
 <script src="app/modulepath.js"></script><script src="app/modulerow.js"></script><script src="app/modules.js"></script>
+<script src="app/drafts.js"></script><script src="app/folder.js"></script><script src="app/saving.js"></script>
 <script src="app/interface.js"></script><script src="app/touchview.js"></script><script src="app/editor.js"></script>
 </body>
 </html>
