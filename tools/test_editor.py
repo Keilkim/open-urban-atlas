@@ -49,7 +49,8 @@ def run(browser, folder):
     }""")==recipes
     n=count()
     for v in [135,225,315,45]:
-        click('#next')
+        click('#chooseView')
+        click(f'#paletteDirections [data-angle="{v}"]')
         assert page.inner_text('#degrees')==str(v)+'°' and count()==n
     svg=export('svg')
     assert ElementTree.parse(svg).getroot().tag.endswith('svg')

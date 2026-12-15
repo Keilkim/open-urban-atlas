@@ -201,7 +201,8 @@ def check(browser, source):
         p.click('#redo')
         projections = set()
         for angle in (135, 225, 315, 45):
-            p.click('#next')
+            p.click('#chooseView')
+            p.click(f'#paletteDirections [data-angle="{angle}"]')
             assert p.inner_text('#degrees') == str(angle)+'°'
             projections.add(p.inner_html('#draw .unit'))
         assert len(projections) == 4

@@ -166,7 +166,8 @@ def check(browser, entry):
                         throw Error('Missing '+code+' view '+angle)
                 }
             }""", angle)
-            page.click('#next')
+            page.click('#chooseView')
+            page.click(f'#paletteDirections [data-angle="{(angle + 90) % 360}"]')
         svg = ET.fromstring(export('svg'))
         ids = {el.get('id') for el in svg.iter() if el.get('id')}
         assert all(u.get('href')[1:] in ids for u in svg.iter() if u.tag.endswith('}use'))
@@ -174,7 +175,8 @@ def check(browser, entry):
         png = export('png')
         assert png.startswith(b'\x89PNG\r\n\x1a\n') and max(struct.unpack_from('>II', png, 16)) == 3600
         # Opening the starter scene must also round-trip the user's grid.
-        page.select_option('#snapStep', '600')
+        page.click('#snapStepButton')
+        page.click('#choiceList [data-value="600"]')
         page.click('#gridBtn')
         previous = json.loads(export('json'))
         search('그늘막', {SHADE})
@@ -195,9 +197,10 @@ def check(browser, entry):
         walker = next(o for o in example['objects'] if o['instanceId']=='passer-4')
         walker['position'] = [4700,-7750,-450]
         reopen(example)
-        for _ in range(4):
+        for angle in (135, 225, 315, 45):
+            page.click('#chooseView')
+            page.click(f'#paletteDirections [data-angle="{angle}"]')
             assert page.locator('#draw [data-id="passer-4"] clipPath').count() == 1
-            page.click('#next')
         svg = ET.fromstring(export('svg'))
         assert any(e.get('id') == 'stair-cut-passer-4' for e in svg.iter())
         assert not errors, errors

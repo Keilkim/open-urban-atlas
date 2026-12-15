@@ -547,6 +547,7 @@ function setTool(mode,code=null,variant=null){
  if(code===paving)tip(draft.site?'턱 높이를 고르고 대지의 맞은편 모서리까지 끄세요.':'턱 높이를 고르고 클릭하거나 끌어 보도를 이어 까세요.')
  if(code==='road.straight')tip('끌어서 방향과 길이 설정 · R로 방향 고정')
  if(code===ramp)tip('높은 턱을 클릭하거나 경계를 따라 끌어 낮추세요. 빨간 곳은 배치할 수 없습니다.')
+ if(snap&&!type&&Front.supports({code,options:draft}))tip('가까운 도로나 보도에 방향 맞춤 · R로 직접 회전')
  if(code===zebra)tip('횡단보도 줄무늬만 놓습니다. 차도 위에서는 도로 폭과 방향에 맞춥니다.')
  if(type)tip('클릭으로 한 채 배치 · 모서리부터 드래그하면 대지에 맞춰 생성')
  if(code)inspect()
@@ -672,6 +673,7 @@ const controls={
  cornerStyle:['cornerStyle','코너 모양'],crossingMode:['crossingMode','횡단 방식'],widthMm:['rampWidth','낮춤 폭'],lowering:['lowering','턱낮춤'],edgeLines:['edgeLines','가장자리 흰선']
 }
 const optionLabel={0:'평면 · 0 mm',auto:'단차가 있을 때',off:'낮추지 않음',both:'양쪽',left:'왼쪽만',right:'오른쪽만',none:'없음',round:'라운드',bevel:'사선 모따기',square:'직각',standard:'일반 횡단',diagonal:'대각선만',scramble:'스크램블 · 전체'}
+const hasAutoDirection=item=>item.code==='road.straight'||Front.supports(item)
 function inspect(){
  const object=obj(),code=object?.code||pick,node=$('inspector')
  if(!code||piece){node.hidden=true;return}
@@ -691,8 +693,11 @@ function inspect(){
   return '<label class="row">'+name+'<select id="'+id+'" '+(disabled?'disabled':'')+'>'+choices.map(n=>
    '<option value="'+n+'" '+(n===value?'selected':'')+'>'+(optionLabel[n]||(n<1000?n+' mm':n/1000+' m'))+'</option>').join('')+'</select></label>'
  }).join('')
- const automatic=Front.supports({code,options})||code==='road.straight'
- if(automatic)extra='<label class="row">'+(code==='road.straight'?'끌기 방향 따르기':'도로 방향에 맞춤')+'<input type="checkbox" id="autoFace" '+(options.directionLocked?'':'checked')+'></label>'+extra
+ const automatic=hasAutoDirection({code,options})
+ const autoActive=automatic&&!options.directionLocked&&(snap||code==='road.straight')
+ const pose=object?'방향 '+object.rotation+'°':autoActive?'방향 자동':'배치 방향 '+turn+'°'
+ const rotateTitle=automatic?'직접 회전하면 자동 맞춤이 꺼집니다':'물체를 90° 회전합니다'
+ if(automatic)extra='<label class="row">'+(code==='road.straight'?'끌기 방향 따르기':'스냅 시 도로에 맞춤')+'<input type="checkbox" id="autoFace" '+(options.directionLocked?'':'checked')+'></label>'+extra
  if(code===R.junction&&object?.options.cuts?.length)extra+='<button id="clearAllCuts" class="wide">직접 그린 턱낮춤 모두 지우기</button>'
  if(Lots.choice(code))extra+=Lots.controls(options,!!object)
  if(Avenue.isTree(code))extra+=Avenue.controls({code,options},variant(object||{instanceId:prospectiveId()}))
@@ -733,14 +738,14 @@ function inspect(){
  }
  const unused=model&&!object&&!scene.objects.some(o=>o.code===code)
  node.innerHTML='<div class="row"><h2>'+esc(options.site?'대지 바닥':Lots.types[options.buildingType]?.name||name(code))+'</h2><button id="exitInspect" class="sq" aria-label="닫기">'+icon('close')+'</button></div><small>'+(model?'내 도면 · 장면 JSON에 포함':code)+'</small>'+
-  '<div class="row"><span id="poseAngle">'+(object?'방향':'배치 방향')+' '+(object?.rotation??turn)+'°</span><button id="rotate">90° 회전</button></div>'+extra+
+  '<div class="row"><span id="poseAngle">'+pose+'</span><button id="rotate" title="'+rotateTitle+'">'+(autoActive?'직접 회전':'90° 회전')+'</button></div>'+extra+
   (object?'<div class="row"><button id="copy">복제</button><button id="remove" class="delete">삭제</button></div>':'<button id="exitPick" class="wide">배치 끝내기</button>')+
   (object?'<button id="objectPaint" class="wide">'+icon('paint')+'채움과 선'+(object.ink?' · 개별 설정':'')+'</button>':'')+
   (unused?'<button id="removeDrawing" class="wide delete">팔레트에서 삭제</button>':model?'':'<button id="itemInfo" class="wide">분류 및 제작 정보</button>')
  node.hidden=object?propertiesHidden:pickHidden
  $('pickTools').hidden=!!object||!pickHidden
  $('pavingHeight').hidden=$('flatHeight').hidden=code!==paving
- $('turnPick').hidden=code===ramp
+ $('turnPick').hidden=code===ramp||!!options.site
  $('rotate').parentElement.hidden=code===ramp||!object&&options.site
  if(code===ramp&&object)$('copy').hidden=true
  if(code===paving){
@@ -932,7 +937,7 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
  if(guide){
   if(pick&&Front.supports(item)){
    lastFacing=entry.rotation
-   if($('poseAngle'))$('poseAngle').textContent='배치 방향 '+entry.rotation+'°'
+   if($('poseAngle'))$('poseAngle').textContent=(item.options.directionLocked?'배치 방향 ':step?'자동 ':'방향 ')+entry.rotation+'°'
   }
   $('snapGuide').replaceChildren()
   Align.show(result,project,scene.view,scale)
@@ -1100,7 +1105,7 @@ function rotateOnce(){
  if(!item)return
  if(item.code===ramp)return
  const next={...item,options:{...item.options},rotation:(item.rotation+90)%360,position:[...item.position]}
- if(Front.supports(next))next.options.directionLocked=true
+ if(hasAutoDirection(next))next.options.directionLocked=true
  updateHeight(next)
  if(applyEdit(item,next))tip(selectionHint(next))
  inspect()
@@ -1124,7 +1129,7 @@ function turnDrag(e,click=false){
  const steps=click?1:Math.round((Math.atan2(dy,dx)-angle)/(Math.PI/2))
  const next=clone(origin)
  next.rotation=(origin.rotation+steps*90+360)%360
- if(next.rotation!==origin.rotation&&Front.supports(next))next.options.directionLocked=true
+ if(next.rotation!==origin.rotation&&hasAutoDirection(next))next.options.directionLocked=true
  updateHeight(next)
  previewEdit(next,e,'회전 '+next.rotation+'°')
  if(!click){
@@ -1741,6 +1746,7 @@ async function saveImage(png){
 }
 function applyGrid(grid){
   $('snapStep').value=String(grid.stepMm)
+  window.AtlasInterface.syncStep()
   snap=grid.snap
   $('snap').setAttribute('aria-pressed',snap)
   $('gridRect').style.display=grid.visible?'':'none'
@@ -1847,10 +1853,17 @@ function setView(angle){
  scene.view=angle;render(true);zoom(ratio);mark()
 }
 P.init(setView,palette)
-for(const [id,d] of [['prev',270],['next',90]])$(id).onclick=()=>setView((scene.view+d)%360)
-$('snap').onclick=()=>{Align.clear();$('snap').setAttribute('aria-pressed',snap=!snap);tip(snap?$('snapStep').value+' mm 격자와 접합점에 맞춥니다.':'자유롭게 이동합니다.')}
+function setSnap(enabled){
+ snap=enabled
+ $('snap').setAttribute('aria-pressed',snap)
+ if(pick&&$('autoFace')){
+  lastFacing=null
+  inspect()
+ }
+}
+$('snap').onclick=()=>{Align.clear();setSnap(!snap);tip(snap?$('snapStep').value+' mm 격자와 접합점에 맞춥니다.':'자유롭게 이동합니다.')}
 $('snapStep').onchange=()=>{
- snap=true;$('snap').setAttribute('aria-pressed','true');setTransform()
+ setSnap(true);setTransform()
  tip($('snapStep').value+' mm 간격 · 가까운 도로와 보도는 경계에 맞춥니다.')
 }
 $('gridRect').style.display='none'

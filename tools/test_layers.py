@@ -64,10 +64,7 @@ def check(browser, source):
         # Check the displayed vector in screen coordinates, where Y grows down.
         for angle,direction in [(135,[-1,-1]),(225,[-1,1]),(315,[1,1]),(45,[1,-1])]:
             selector=f'#paletteDirections [data-angle="{angle}"]'
-            click(selector)
-            assert p.get_attribute(selector,'aria-pressed')=='true'
-            assert p.locator('#paletteDirections [aria-pressed="true"]').count()==1
-            assert p.inner_text('#degrees')==str(angle)+'°'
+            click('#chooseView')
             vector=p.locator(selector+' svg path').evaluate("""path=>{
               const m=path.getScreenCTM()
               const a=path.getPointAtLength(0).matrixTransform(m)
@@ -75,13 +72,18 @@ def check(browser, source):
               return [Math.sign(b.x-a.x),Math.sign(b.y-a.y)]
             }""")
             assert vector==direction, (angle,vector)
+            click(selector)
+            assert p.get_attribute(selector,'aria-pressed')=='true'
+            assert p.locator('#paletteDirections [aria-pressed="true"]').count()==1
+            assert p.inner_text('#degrees')==str(angle)+'°'
         codes=set(p.evaluate('ATLAS.taxonomy.map(row=>row.code)'))
         trees={'landscape.'+name for name in ('tree','zelkova','ginkgo','plane','cherry','sapling','green_strip')}
         approved = set(p.evaluate("Object.keys(AtlasApproved).map((_,i)=>'community.'+i)"))
         codes.update(approved)
         dynamic_count=22+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(codes))]:
-            p.select_option('#motionFilter',value=value)
+            click('#motionFilterButton')
+            click(f'#choiceList [data-value="{value}"]')
             assert p.locator('.tile .paletteBadge').count()==n
             visible=set(p.locator('#tiles .tile').evaluate_all('tiles=>tiles.map(tile=>tile.dataset.code)'))
             assert len(visible)==n
@@ -137,6 +139,7 @@ def check(browser, source):
         click('#blank')
         place('road.straight',0,0)
         for angle,side in [(45,1),(135,-1),(225,1),(315,-1)]:
+            click('#chooseView')
             click(f'#paletteDirections [data-angle="{angle}"]')
             select(0,0)
             drag(side*7200,side)

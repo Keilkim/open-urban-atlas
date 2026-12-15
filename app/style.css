@@ -52,8 +52,7 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
  .inkPanel summary{font-size:12px}
 }
 
-#snapStep,#inspector select,#lift{font-size:12px;font-weight:600;border:1px solid var(--edge);border-radius:7px;background:white;padding:6px;color:var(--ink)}
-#snapStep{border:none;width:84px;height:32px;padding:4px}
+#inspector select,#lift{font-size:12px;font-weight:600;border:1px solid var(--edge);border-radius:7px;background:white;padding:6px;color:var(--ink)}
 #inspector select{min-width:112px;max-width:132px;height:33px}
 #inspector select:disabled{opacity:.45}
 #lift{width:78px;margin-left:auto}
@@ -64,7 +63,6 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 
 @media(max-width:720px){
  #inspector select{min-width:95px;max-width:113px}
- #snapStep{width:69px;font-size:11px;padding:2px}
 
  #workspace:has(#inspector:not([hidden])) #hint{display:none}
 }

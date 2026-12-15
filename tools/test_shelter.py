@@ -74,7 +74,8 @@ def check(browser, entry):
             objects = load(rotation, mode, assembly)
             for view in (135, 225, 315, 45):
                 verify((view+rotation) % 360, assembly)
-                page.click('#next')
+                page.click('#chooseView')
+                page.click(f'#paletteDirections [data-angle="{(view + 90) % 360}"]')
             data = json.loads(export('json'))
             assert data['objects'] == objects and data['view'] == 135
             if assembly:

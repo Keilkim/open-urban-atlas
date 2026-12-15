@@ -181,7 +181,8 @@ def run(browser, entry):
         # Rotation must not rewrite any local corner or crossing settings.
         before = scene()
         for view in [135, 225, 315, 45]:
-            click('#next')
+            click('#chooseView')
+            click(f'#paletteDirections [data-angle="{view}"]')
             assert page.inner_text('#degrees') == f'{view}°'
             assert page.locator(JUNCTION).count() > 0
             assert page.evaluate("""() => Array.from(document.querySelectorAll('#draw use')).every(n =>
@@ -189,7 +190,8 @@ def run(browser, entry):
         assert scene()['objects'] == before['objects']
 
         for step in [100, 300, 600, 1200]:
-            page.select_option('#snapStep', value=str(step))
+            click('#snapStepButton')
+            click(f'#choiceList [data-value="{step}"]')
             assert page.input_value('#snapStep') == str(step)
         assert page.get_attribute('#snap', 'aria-pressed') == 'true'
         click('#snap')
@@ -215,7 +217,8 @@ def run(browser, entry):
         assert_exports()
         # Draw an independent wide road, then align a crossing away from its centreline.
         click('#blank')
-        page.select_option('#snapStep', value='300')
+        click('#snapStepButton')
+        click('#choiceList [data-value="300"]')
         page.evaluate("window.pickAsset('road.straight')")
         choose('roadWidth', 8400)
         world_click(0, 0)

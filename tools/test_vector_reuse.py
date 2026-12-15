@@ -90,7 +90,8 @@ def check(browser, entry):
                 finally{URL.revokeObjectURL(before);URL.revokeObjectURL(after)}
             }""", [svg, base64.b64encode(png).decode()])
             assert len(set(hashes)) == 1, (view, hashes)
-            page.click('#next')
+            page.click('#chooseView')
+            page.click(f'#paletteDirections [data-angle="{(view + 90) % 360}"]')
         assert not errors, errors
         print('PASS ·', entry, '· four views, custom ink, dimensions, passenger order, identical SVG and PNG pixels')
     finally:

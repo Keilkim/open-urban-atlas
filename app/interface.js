@@ -19,7 +19,7 @@ const icons={
  save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',search:'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 1 0 15 0ZM16 16l5 5',
  pointer:'M4 3l16 9-7 2-3 7Z',pan:'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7-3 0-5-2l-5-7q-1-3 2-2l3 3Z',
  undo:'M9 5l-6 6 6 6M3 11h10q7 0 8 8',redo:'M15 5l6 6-6 6M21 11H11q-7 0-8 8',
- prev:'M3 4v6h6M3 10a9 9 0 1 1 2 8',next:'M21 4v6h-6m6 0a9 9 0 1 0-2 8',
+ cube:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',next:'M21 4v6h-6m6 0a9 9 0 1 0-2 8',
  paint:'M14 21a9 9 0 1 1 7-9q0 3-4 3h-3q-2 0 0 3t0 3ZM8 8h.1M12 6h.1M16 9h.1M6 12h.1',
  reset:'M3 11l9-8 9 8M6 9v12h12V9m-8 12v-7h4v7',
  new:'M4 4h16v16H4zM7 12h10m-5-5v10',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
@@ -29,8 +29,7 @@ const icons={
 const icon=name=>'<svg aria-hidden="true" class="icon" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 
-// Collapse only when space is limited. The same buttons, focus and selected
-// angle are retained whether the panel is inline or floating.
+// Camera changes always require an explicit choice, even on wide screens.
 function disclosure(id,query,action){
  const toggle=$(id),panel=$(toggle.getAttribute('aria-controls'))
  const compact=matchMedia(query)
@@ -57,6 +56,13 @@ function disclosure(id,query,action){
   for(const name of ['pointerdown','focusin'])document.addEventListener(name,event=>{
    if(!panel.contains(event.target)&&!toggle.contains(event.target))close(false)
   })
+ }else{
+  // The mobile filter row changes the height of the drawing. Collapse it only
+  // after a new button has received the click, never between down and up.
+  document.addEventListener('click',event=>{
+   if(!compact.matches||panel.contains(event.target)||toggle.contains(event.target))return
+   if(event.target.closest('button'))close(false)
+  })
  }
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.key!=='Escape'||event.isComposing||document.querySelector('dialog[open]'))return
@@ -69,8 +75,10 @@ function disclosure(id,query,action){
  show(false)
 }
 disclosure('more','(max-width: 1080px)','menu')
-disclosure('chooseView','(max-width: 1020px)','view')
+disclosure('chooseView','all','view')
 disclosure('filterToggle','(max-width: 720px)')
+const filters=['category','motionFilter'].map(id=>window.AtlasChoices.attach($(id)))
+const syncStep=window.AtlasChoices.attach($('snapStep'))
 const query=$('query')
 document.addEventListener('keydown',event=>{
  if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||document.querySelector('dialog[open]'))return
@@ -84,10 +92,11 @@ document.addEventListener('keydown',event=>{
  query.focus()
 })
 function results(count,filtered){
+ for(const sync of filters)sync()
  $('results').textContent=count
  $('filterToggle').classList.toggle('filtered',filtered)
  $('filterToggle').setAttribute('aria-label',filtered?'필터 적용 중':'필터')
  $('emptyResults').hidden=!!count
 }
-return {icon,results}
+return {icon,results,syncStep}
 })()

@@ -99,7 +99,8 @@ def review(page, root, raw):
         page.goto((root / entry).as_uri())
         page.click('#blank')
         assert not scene(page).get('drawings')
-        page.select_option('#category','community')
+        page.click('#categoryButton')
+        page.click('#choiceList [data-value="community"]')
         tile = page.locator('#tiles .tile')
         assert tile.count() == 1 and tile.locator('b').count() == 0
         tile.locator('svg:not([data-pending])').wait_for()
@@ -109,7 +110,8 @@ def review(page, root, raw):
         saved = scene(page)
         assert saved['objects'][0]['code'] == 'drawing.1'
         assert saved['drawings']['drawing.1'] == json.loads(raw)['drawing']
-        page.select_option('#category','community')
+        page.click('#categoryButton')
+        page.click('#choiceList [data-value="community"]')
         page.locator('#tiles .tile').click()
         assert scene(page) == saved
     # Check the bundled web editor too, including filters and angle updates.
@@ -121,11 +123,14 @@ def review(page, root, raw):
             page.goto(f'http://127.0.0.1:{http.server_port}/')
             page.wait_for_load_state('networkidle')
             page.fill('#query','동네 매점')
-            page.select_option('#motionFilter','fixed')
+            page.click('#motionFilterButton')
+            page.click('#choiceList [data-value="fixed"]')
             assert page.locator('#tiles .tile').count() == 0
-            page.select_option('#motionFilter','dynamic')
+            page.click('#motionFilterButton')
+            page.click('#choiceList [data-value="dynamic"]')
             tile = page.locator('#tiles [data-code^="community."]')
             for angle in [45,135,225,315]:
+                page.click('#chooseView')
                 page.click(f'#paletteDirections [data-angle="{angle}"]')
                 tile.locator('svg:not([data-pending])').wait_for()
                 assert tile.locator('svg').inner_html()

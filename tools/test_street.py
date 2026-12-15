@@ -74,11 +74,13 @@ def run(browser, source):
         assert b'data-aligned' not in svg and b'ff187d' not in svg
         for angle,dx,dy,rotation in [(45,0,7200,90),(135,-7200,0,180),(225,0,-7200,270),(315,7200,0,0)]:
             click('#blank')
+            click('#chooseView')
             click(f'#paletteDirections [data-angle="{angle}"]')
             brush('road.straight')
             drag((-dx,-dy),(dx,dy))
             r,=objects()
             assert (r['rotation'],r['options']['repeat'],r['position'])==(rotation,3,[0,0,0]),r
+        click('#chooseView')
         click('#paletteDirections [data-angle="45"]')
         click('#blank')
         brush('road.straight')

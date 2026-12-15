@@ -113,6 +113,7 @@ def check(browser, source):
         click('#undo')
         assert slopes()==2 and scene()==data
         for angle in (135,225,315,45):
+            click('#chooseView')
             click(f'#paletteDirections [data-angle="{angle}"]')
             assert slopes()==2 and p.locator('#draw [data-ground=driveway]').count()==1
             assert p.evaluate("""() => Array.from(document.querySelectorAll('#draw use')).every(u =>

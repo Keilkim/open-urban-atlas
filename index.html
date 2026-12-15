@@ -73,15 +73,13 @@
       <button id="redo" class="sq" data-icon="redo" aria-label="다시 실행" title="다시 실행 · Ctrl+Y / ⌘Y 또는 Ctrl+Shift+Z / ⌘⇧Z"></button>
     </div>
     <div class="floating view">
-      <button id="prev" class="sq" data-icon="prev" title="이전 시점 · −90°" aria-label="이전 시점"></button>
-      <button id="chooseView" title="장면 시점 선택" aria-expanded="false" aria-controls="paletteDirections"><span id="degrees">45°</span></button>
-      <div id="paletteDirections"></div>
-      <button id="next" class="sq" data-icon="next" title="다음 시점 · +90°" aria-label="다음 시점"></button>
+      <button id="chooseView" data-icon="cube" title="장면 전체를 보는 방향" aria-expanded="false" aria-controls="paletteDirections">장면 시점<span id="degrees" class="srOnly">45°</span></button>
+      <div id="paletteDirections" class="popup" hidden></div>
     </div>
     <div id="inspector" hidden></div>
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
       <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
-      <button id="turnObject" data-icon="next" title="클릭 또는 R로 90° 회전 · 물체 중심을 둘러 끌기">회전</button>
+      <button id="turnObject" data-icon="next" title="선택한 물체 회전 · R 또는 중심을 둘러 끌기">회전</button>
       <button id="groundMode" hidden></button>
       <button id="splitGround" hidden></button>
       <div id="partTools" hidden></div>
@@ -91,7 +89,7 @@
       <button id="pickSettings" data-icon="settings">배치 설정</button>
       <button id="pavingHeight" hidden title="단차가 있는 바닥 그리기"></button>
       <button id="flatHeight" hidden title="차도와 높이가 같은 바닥 그리기">평면</button>
-      <button id="turnPick" data-icon="next" title="배치 방향 회전 · R">회전</button>
+      <button id="turnPick" data-icon="next" title="배치할 물체 회전 · R">회전</button>
     </div>
     <output id="readout" aria-live="off" hidden></output>
     <button id="cancelMove" data-icon="close">이동 취소</button>
@@ -167,13 +165,13 @@
   <p><b>도로 확장</b>　직선 차도의 폭을 바꾸면 연결된 보도와 횡단보도가 따라갑니다. 건물이나 다른 분기가 막고 있으면 변경 전 상태를 유지합니다.</p>
   <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 평소 우클릭은 삭제입니다.</p>
   <p><b>실행 취소와 다시 실행</b>　장면과 도면에서 각각 100단계까지 Ctrl+Z로 되돌리고 Ctrl+Y 또는 Ctrl+Shift+Z로 다시 실행합니다. Mac에서는 Ctrl 대신 ⌘를 쓰세요. 되돌린 뒤 새로 편집하면 다시 실행 기록이 지워집니다.</p>
-  <p><b>크기와 방향</b>　분류 옆에서 조절형만 고를 수 있습니다. 네 방향 버튼으로 시점을 전환하고, 선택한 물체의 양 끝 손잡이를 끌어 크기를 조절하세요.</p>
+  <p><b>크기와 방향</b>　에셋의 ‘전체 유형’에서 조절형만 볼 수 있습니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
   <p><b>도로와 보도</b>　직선 도로의 초록 손잡이는 길이, 파랑은 차도 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
   <p><b>턱낮춤</b>　보도와 직선 차도를 붙인 뒤 횡단보도 조합을 놓으면 높은 쪽만 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 횡단보도 없이 턱만 낮출 때는 연석 경사로를 경계에 붙이고 손잡이로 폭을 조절하세요.</p>
   <p><b>스냅과 높이</b>　왼쪽 아래에서 격자 간격을 정하세요. Alt 키를 누르면 자유롭게 움직입니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
   <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
   <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
-  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 시점 전환은 오른쪽 위 화살표로 할 수 있습니다. 장면을 비워도 실행 취소가 됩니다.</p>
+  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 장면 전체를 다른 방향에서 보려면 오른쪽 위 ‘장면 시점’을 열고 방향을 고르세요. 장면을 비워도 실행 취소가 됩니다.</p>
   <p><b>자료 관리</b>　에셋 관리에서 분류와 소스를 확인하고, 사진 라벨링에서 개인 기기의 실제 사진을 구분하세요. 라벨·세트·장면은 각각 저장합니다.</p>
   <p>도형은 실측 이전의 설계 시안입니다. 새로고침 전 작업본을 내려받으세요.</p>
 </dialog>
@@ -282,6 +280,6 @@
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
 <script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
-<script src="app/interface.js"></script><script src="app/editor.js"></script>
+<script src="app/choices.js"></script><script src="app/interface.js"></script><script src="app/editor.js"></script>
 </body>
 </html>

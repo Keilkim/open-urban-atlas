@@ -217,8 +217,9 @@ def run(browser, entry):
             page.wait_for_function("document.getElementById('hint').textContent.includes('열었습니다')")
             for key in ('style', 'objects', 'ink'):
                 assert scene()[key] == expected[key], (example, key)
-            for _ in range(4):
-                click('#next')
+            for angle in (135, 225, 315, 45):
+                click('#chooseView')
+                click(f'#paletteDirections [data-angle="{angle}"]')
                 assert page.evaluate("""() => Array.from(document.querySelectorAll('#draw use')).every(u =>
                     document.getElementById(u.getAttribute('href').slice(1)))""")
             assert scene()['objects'] == expected['objects']

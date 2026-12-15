@@ -92,6 +92,7 @@ def run(browser, entry):
         # Camera changes and asset rotation are independent of the brush path.
         for angle in (135, 225, 315, 45):
             click('#blank')
+            click('#chooseView')
             click(f'#paletteDirections [data-angle="{angle}"]')
             click(CARD)
             page.keyboard.press('r')
