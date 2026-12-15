@@ -113,10 +113,12 @@ def check(browser, source):
         assert p.inner_html('#drawingViews') != rectangle and p.is_enabled('#drawingDelete')
         p.click('#drawingUndo')
         assert p.inner_html('#drawingViews') == rectangle
+        p.click('#drawingOptions summary')
         p.select_option('#drawingStretch','y')
         assert p.locator('#drawingStage [data-band]').count() == 2
         p.uncheck('#drawingDetails')
         p.click('#drawingPlace')
+        p.click('#pickSettings')
         p.click('#rotate')
         if not p.is_visible('#lift'):
             p.click('#inspector .exactSize:has(#lift) > summary')
@@ -124,9 +126,11 @@ def check(browser, source):
         p.locator('#lift').blur()
         p.click('#editDrawing')
         assert p.is_enabled('#drawingDetails') and not p.is_checked('#drawingDetails')
+        p.click('#drawingOptions summary')
         p.check('#drawingDetails')
         p.click('#drawingPlace')
         assert p.input_value('#lift') == '150' and '90°' in p.inner_text('#inspector .row span')
+        p.click('#pickSettings')
         p.click('#removeDrawing')
         assert not p.locator(TILE).count()
         p.click('#undo')
@@ -143,7 +147,20 @@ def check(browser, source):
         assert p.input_value('#snapStep') == '100'
         check_stage()
         original = upload()
+        assert p.is_hidden('#drawingWidth')
+        for axis in ('Width','Height','Depth'):
+            field = '#drawing'+axis
+            start = p.input_value(field)
+            before = p.inner_html('#drawingViews')
+            slider = p.locator(field+'Scale').bounding_box()
+            line = slider['y'] + slider['height']/2
+            drag([slider['x']+10,line], [slider['x']+slider['width']*.73,line])
+            assert p.input_value(field) != start and int(p.input_value(field)) % 10 == 0
+            assert p.inner_html('#drawingViews') != before
+            p.keyboard.press('Control+z')
+            assert p.input_value(field) == start and p.inner_html('#drawingViews') == before
         p.fill('#drawingName', TITLE)
+        p.click('#drawingOptions summary')
         for field, value in [('Width', 347), ('Height', 257), ('Depth', 116)]:
             control = p.locator('#drawing'+field)
             control.fill(str(value))
@@ -248,6 +265,7 @@ def check(browser, source):
         p.click('#editDrawing')
         assert p.input_value('#drawingHeight') == '260'
         assert p.input_value('#drawingWidth') == '420'
+        p.click('#drawingOptions summary')
         p.fill('#drawingHeight', '330')
         p.locator('#drawingHeight').blur()
         p.click('#drawingPlace')

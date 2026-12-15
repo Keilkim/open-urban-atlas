@@ -22,10 +22,24 @@ function controls(model,options){
   '<button class="wide" id="editDrawing">도면 편집 · 시설물 저장</button></section>'
 }
 const angles=[45,135,225,315]
+let placingLights=false,lightCursor=null
+const glow=id=>'<defs><radialGradient id="'+id+'"><stop stop-color="#fffad9"/><stop offset=".28" stop-color="#ffd671" stop-opacity=".75"/><stop offset="1" stop-color="#ffad43" stop-opacity="0"/></radialGradient></defs>'
 function views(o){
  return angles.map(a=>{
   const {html,box}=E.draw(o,a)
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box.join(' ')+'" aria-label="'+a+'°">'+html+'</svg>'
+  const id='draftGlow'+a
+  let lamps='',floor=''
+  if(o.lights)for(const {source:[x,y],pool:[u,v],front,core,radius} of AtlasDaylight.drawingLights(o,a)){
+   if(placingLights)floor+='<ellipse cx="'+u+'" cy="'+v+'" rx="'+radius+'" ry="'+radius*.577+'" fill="url(#'+id+')" opacity=".7"/>'
+   if(!front)continue
+   if(placingLights)lamps+='<circle cx="'+x+'" cy="'+y+'" r="'+core*8+'" fill="url(#'+id+')"/>'
+   lamps+='<circle cx="'+x+'" cy="'+y+'" r="'+core+'" fill="'+(placingLights?'#fffce4':'#ffc24d')+'"/>'
+  }
+  const [x,y,w,h]=box,pad=placingLights?Math.min(w,h)*.15:0
+  const bounds=[x-pad,y-pad,w+2*pad,h+2*pad]
+  const body=placingLights?glow(id)+'<rect x="'+bounds[0]+'" y="'+bounds[1]+'" width="'+bounds[2]+'" height="'+bounds[3]+'" fill="#182740"/>'+
+   floor+html.replace(/#[a-f0-9]{6}/gi,AtlasDaylight.nightColor):html
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bounds.join(' ')+'" aria-label="'+a+'°">'+body+lamps+'</svg>'
  })
 }
 function sheet(o){
@@ -73,6 +87,14 @@ function sync(){
  for(const [key,id] of Object.entries(dimensions)){
   $(id).min=minSize(o,key)/10
   $(id).value=o[key]/10
+  const slider=$(id+'Scale')
+  slider.min=$(id).min
+  // Keep the scale stable while dragging. Exact inputs support larger structures.
+  const high=key==='depthMm'?400:800
+  slider.max=Math.min(max/10,Math.max(high,+slider.max,Math.ceil(o[key]/1000)*100))
+  slider.disabled=cropping
+  slider.value=o[key]/10
+  showSize(id)
  }
  $('Stretch').value=s?.axis||''
  $('Band').hidden=!s
@@ -87,29 +109,41 @@ function sync(){
  $('Details').checked=!!o.details.length&&!o.hideDetails
  $('Details').disabled=!o.details.length
  $('Color').value=o.color
- $('TraceTools').hidden=$('OpacityRow').hidden=$('Crop').hidden=!source
+ $('TraceTools').hidden=$('OpacityRow').hidden=!source
  $('Crop').setAttribute('aria-pressed',String(cropping))
  $('Crop').textContent=cropping?'영역 지정 취소':'영역 지정'
- $('Mode').textContent=cropping?'원본':'정면도'
+ $('Mode').textContent=cropping?'원본':placingLights?'밤 미리보기':'정면도'
+ $('Lights').disabled=cropping
+ $('Lights').setAttribute('aria-pressed',String(placingLights))
+ $('Lights').setAttribute('aria-label',placingLights?'불빛 놓기 완료':'불빛 놓기')
+ $('Lights').lastChild.textContent=placingLights?'불빛 완료':'불빛'
+ $('Rect').hidden=$('Delete').hidden=placingLights
+ $('Crop').hidden=placingLights||!source
+ dialog.classList.toggle('lighting',placingLights)
+ stage.setAttribute('aria-label',placingLights?'불빛 위치 편집 · 방향키로 이동, Enter로 켜고 끄기':'정면 윤곽과 치수 편집')
  stage.classList.toggle('cropping',cropping)
  for(const id of ['Place','Rect','Glb','Svg','Plan','Trace','Facility'])$(id).disabled=cropping
  render()
 }
-function render(){
+function render(o=model()){
  $('Undo').disabled=!undo.length
  $('Redo').disabled=!redo.length
  $('Delete').disabled=cropping||selected<0||state.o.profile.length<=3
- $('Help').textContent=cropping?'물체를 둘러싸도록 대각선으로 끌면 해당 영역의 윤곽을 다시 찾습니다.':
-  '점을 끌어 수정하고 선을 눌러 점을 추가하세요. '+(state.o.stretch?'노란 선은 늘릴 구간의 경계입니다.':'Alt를 누른 채 끌면 자유롭게 움직입니다.')
- $('Views').innerHTML=views(model()).map((svg,i)=>'<figure>'+svg+'<figcaption>'+angles[i]+'°</figcaption></figure>').join('')
- drawStage()
+ $('Help').textContent=placingLights?'밝힐 곳을 콕 누르세요. 끌면 옮기고, 다시 누르면 꺼져요.':
+  cropping?'물체를 둘러싸도록 대각선으로 끌면 해당 영역의 윤곽을 다시 찾습니다.':
+  (state.o.stretch?'노란 선 사이만 늘어나요.':'점을 끌어 모양을 바꾸고, 선을 눌러 점을 추가하세요.')
+ $('Views').innerHTML=views(o).map((svg,i)=>'<figure>'+svg+'<figcaption>'+angles[i]+'°</figcaption></figure>').join('')
+ drawBoard(o)
 }
 const box=(x,y,w,h,attrs)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+attrs+'/>'
 const line=(x,y,X,Y,attrs)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" '+attrs+'/>'
 const text=(x,y,value,attr='')=>'<text x="'+x+'" y="'+y+'" fill="#23594e" text-anchor="middle" '+attr+'>'+value+'</text>'
 function drawStage(){
- if(!state||!stage.clientWidth)return
- const W=stage.clientWidth,H=stage.clientHeight,o=model()
+ if(state)drawBoard(model())
+}
+function drawBoard(o){
+ if(!stage.clientWidth)return
+ const W=stage.clientWidth,H=stage.clientHeight
  const w=cropping?source.pixels.width:o.widthMm,h=cropping?source.pixels.height:o.heightMm
  const k=Math.min((W-(cropping?24:96))/w,(H-(cropping?24:88))/h)
  const left=(W-w*k)/2+(cropping?0:13),top=(H-h*k)/2-(cropping?0:10)
@@ -153,7 +187,27 @@ function drawStage(){
     image(-(x+a*(vertical?0:start))*sx,-(y+b*(vertical?start:0))*sy,sx,sy,Number($('Opacity').value)/100)+'</svg>'
   }
  }
+ if(placingLights){
+  content+=box(0,0,W,H,'fill="#0a1932" opacity=".58"')+glow('draftBulb')+
+   '<polygon points="'+outline+'" fill="none" stroke="#cde5ff" stroke-width="1.5" stroke-linejoin="round"/>'
+  for(const [i,point] of (o.lights||[]).entries()){
+   const [x,y]=coords(point)
+   content+='<g data-bulb="'+i+'" transform="translate('+x+' '+y+')">'+
+    '<circle r="50" fill="url(#draftBulb)" pointer-events="none"/><circle r="14" fill="transparent"/>'+
+    '<circle r="8" fill="#ffbf45" stroke="#fff9d6" stroke-width="2"/><circle r="4" fill="#ffffef"/></g>'
+  }
+  if(lightCursor){
+   const [x,y]=coords(lightCursor)
+   content+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="none" stroke="white" stroke-width="2" stroke-dasharray="3 3"/>'
+  }
+  stage.innerHTML=content
+  return
+ }
  content+='<path d="'+grid+'" stroke="white" opacity=".2" fill="none"/>'
+ for(const p of o.lights||[]){
+  const [x,y]=coords(p)
+  content+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#ffd668" stroke="#88561f" stroke-width="1.5"/>'
+ }
  const ruler='stroke="#477e73" stroke-width="1.1"'
  content+=line(left,bottom+15,right,bottom+15,ruler)+line(left-16,top,left-16,bottom,ruler)
  for(const x of [left,right])content+=line(x,bottom+8,x,bottom+20,ruler)
@@ -187,10 +241,11 @@ function drawStage(){
 
 // All pointer calculations use physical distances. Invert the middle scaling
 // before writing a vertex back to the normalized, reusable elevation.
-function local(e){
+function local(e,clip=true){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(stage.getScreenCTM().inverse())
  const {left,top,k,w,h}=frame
- return [clamp((p.x-left)/k,0,w),clamp((p.y-top)/k,0,h)]
+ const x=(p.x-left)/k,y=(p.y-top)/k
+ return clip?[clamp(x,0,w),clamp(y,0,h)]:[x,y]
 }
 function normalized(point){
  const o=state.o,s=o.stretch
@@ -214,9 +269,10 @@ function fitOutline(){
  const o=state.o,p=o.profile
  const xs=p.map(a=>a[0]),ys=p.map(a=>a[1])
  const l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-t
- if(w===1&&h===1)return
+ if(w===1&&h===1){fitLights();return}
  const fit=([x,y])=>[clamp((x-l)/w,0,1),clamp((y-t)/h,0,1)]
  o.profile=p.map(fit)
+ fitLights(([x,y])=>[(x-l)/w,(y-t)/h])
  o.details=o.details.flatMap(a=>{
   const [x,y]=fit([a.x,a.y]),[r,b]=fit([a.x+a.w,a.y+a.h])
   return r>x&&b>y?[{x,y,w:r-x,h:b-y,color:a.color}]:[]
@@ -235,9 +291,86 @@ function movePoint(index,point,add=false){
  render()
  return true
 }
+// Re-register bulbs with the same crop as the painted face. A trimmed
+// portion (including any bulbs on it) can be restored with a single undo.
+function fitLights(map=p=>p){
+ const o=state.o
+ if(!o.lights)return
+ const kept=o.lights.map(map).filter(p=>Facility.onFace(o.profile,p))
+ if(kept.length!==o.lights.length)warn('윤곽 밖의 불빛이 지워졌어요. 실행 취소로 되돌릴 수 있어요.')
+ if(kept.length)o.lights=kept
+ else delete o.lights
+}
+function nearby(point,skip=-1){
+ let best=-1,r=16
+ for(const [i,anchor] of (state.o.lights||[]).entries()){
+  const [x,y]=E.map(state.o,anchor),dist=Math.hypot(x-point[0],y-point[1])*frame.k
+  if(i!==skip&&dist<r){best=i;r=dist}
+ }
+ return best
+}
+function setLight(point,index){
+ const o=state.o,p=normalized(point)
+ if(point[0]<0||point[0]>o.widthMm||point[1]<0||point[1]>o.heightMm||!Facility.onFace(o.profile,p)){
+  warn('물체 위에 불빛을 놓아 주세요.')
+  return false
+ }
+ if(index>=Facility.maxLights){warn('불빛은 '+Facility.maxLights+'개까지 놓을 수 있어요.');return false}
+ if(nearby(point,index)>=0){warn('다른 불빛에서 조금 더 떨어진 곳에 놓아 주세요.');return false}
+ warn()
+ o.lights??=[]
+ o.lights[index]=p
+ return true
+}
+function removeLight(index){
+ const o=state.o
+ o.lights.splice(index,1)
+ if(!o.lights.length)delete o.lights
+ warn()
+}
+$('Lights').onclick=()=>{
+ if(drag)return
+ placingLights=!placingLights
+ selected=-1;lightCursor=null;warn();sync()
+ if(placingLights)stage.focus({preventScroll:true})
+}
+function lightPress(e){
+ const start=local(e,false),existing=nearby(start)
+ const index=existing<0?state.o.lights?.length||0:existing
+ const previous=copy(state)
+ if(existing<0&&!setLight(start,index))return
+ drag={id:e.pointerId,index,start,previous,remove:existing>=0}
+ lightCursor=null
+ stage.setPointerCapture(e.pointerId)
+ stage.focus({preventScroll:true})
+ render()
+}
+function moveLight(e){
+ const {start,index}=drag,p=local(e,false)
+ if(drag.remove&&Math.hypot(p[0]-start[0],p[1]-start[1])*frame.k<5)return true
+ drag.remove=false
+ return setLight(p,index)
+}
+function lightKey(e,v){
+ const o=state.o
+ lightCursor??=o.lights?.[0]||[.5,.5]
+ const p=E.map(o,lightCursor)
+ if(v){
+  e.preventDefault()
+  lightCursor=normalized(p.map((n,i)=>clamp(n+v[i]*step,0,i?o.heightMm:o.widthMm)))
+  drawStage()
+ }else if(['Enter',' ','Backspace','Delete'].includes(e.key)){
+  e.preventDefault()
+  if(e.repeat)return
+  const index=nearby(p)
+  if(index>=0)edit(()=>removeLight(index))
+  else if(e.key==='Enter'||e.key===' ')edit(()=>setLight(p,o.lights?.length||0))
+ }
+}
 stage.onpointerdown=e=>{
  if(e.button!==0||drag)return
  warn()
+ if(placingLights){lightPress(e);return}
  const {point,edge,band}=e.target.closest('[data-point],[data-edge],[data-band]')?.dataset||{}
  drag={id:e.pointerId,previous:copy(state),start:local(e),band}
  stage.setPointerCapture(e.pointerId)
@@ -252,6 +385,7 @@ stage.onpointerdown=e=>{
 }
 stage.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
+ if(placingLights){if(moveLight(e))render();return}
  const p=local(e)
  if(cropping){
   const [x,y]=drag.start,[u,v]=p
@@ -266,6 +400,11 @@ stage.onpointermove=e=>{
 stage.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return
  const {previous,crop}=drag
+ if(placingLights){
+  if(!moveLight(e))state=previous
+  else if(drag.remove)removeLight(drag.index)
+  drag=null;remember(previous);sync();return
+ }
  drag=null
  if(cropping){
   if(!crop||crop[2]*frame.w<2||crop[3]*frame.h<2){
@@ -280,8 +419,9 @@ stage.onpointercancel=()=>{
 }
 stage.onkeydown=e=>{
  if(cropping)return
- if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('Delete').click();return}
  const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+ if(placingLights){if(!drag)lightKey(e,v);return}
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('Delete').click();return}
  if(v){
   e.preventDefault()
   if(selected<0){selected=0;render();return}
@@ -295,7 +435,7 @@ $('Rect').onclick=()=>edit(()=>{state.o.profile=rectangle();selected=-1;warn()})
 $('Delete').onclick=()=>{
  const profile=state.o.profile.filter((_,i)=>i!==selected)
  if(!E.valid(profile)){warn('윤곽이 교차해 삭제할 수 없습니다. 점을 옮겨 보세요.');return}
- edit(()=>{state.o.profile=profile;fitOutline();selected=-1;warn()})
+ edit(()=>{warn();state.o.profile=profile;fitOutline();selected=-1})
 }
 $('Undo').onclick=()=>restore(undo,redo)
 $('Redo').onclick=()=>restore(redo,undo)
@@ -303,7 +443,24 @@ $('Name').onchange=()=>edit(()=>state.o.nameKo=$('Name').value)
 $('Opacity').oninput=drawStage
 $('Details').onchange=()=>edit(()=>state.o.hideDetails=!$('Details').checked)
 $('Color').onchange=()=>edit(()=>state.o.color=$('Color').value)
+function showSize(id){
+ const slider=$(id+'Scale'),text=slider.value+' cm'
+ $(id+'Size').textContent=text
+ slider.setAttribute('aria-valuetext',text)
+}
 for(const [key,id] of Object.entries(dimensions)){
+ const slider=$(id+'Scale')
+ // Preview the current thumb position without mutating the saved model.
+ // A completed gesture goes through the same validation and history as typed dimensions.
+ slider.oninput=()=>{
+  showSize(id)
+  render({...model(),[key]:+slider.value*10})
+ }
+ slider.onchange=()=>{
+  $(id).value=slider.value
+  $(id).onchange()
+ }
+ slider.onpointercancel=sync
  $(id).onchange=()=>{
   const o=state.o,min=minSize(o,key)
   const n=snap(+$(id).value*10)
@@ -333,6 +490,11 @@ function trace(manual=null){
  const previous=state
  Object.assign(o,{profile:E.valid(profile)?profile:rectangle(),color,details})
  state={crop,manual,o,sized:!!state?.sized}
+ warn()
+ if(o.lights){
+  const [l,t,w,h]=previous.crop
+  fitLights(([x,y])=>[(l+w*x-crop[0])/crop[2],(t+h*y-crop[1])/crop[3]])
+ }
  fitOutline()
  if(!state.sized&&!o.stretch){
   const w=image.width*state.crop[2],h=image.height*state.crop[3]
@@ -341,11 +503,12 @@ function trace(manual=null){
  }
  remember(previous)
  cropping=false;drag=null;selected=-1
- setReady(true);warn();sync()
+ setReady(true);sync()
 }
 function fromCanvas(canvas,title){
  const {width,height}=canvas
  source={pixels:canvas.getContext('2d').getImageData(0,0,width,height),url:canvas.toDataURL('image/png'),title}
+ placingLights=false;lightCursor=null
  state=null;undo.length=redo.length=0;$('Opacity').value=48;$('Tolerance').value=32
  trace()
  dialog.scrollTop=0
@@ -417,6 +580,7 @@ $('Facility').onclick=()=>output(o=>{
 $('Place').onclick=()=>output(o=>{commit(o);dialog.close()},true)
 dialog.onclose=()=>{
  job++;source=state=commit=save=drag=null;undo.length=redo.length=0
+ dialog.classList.remove('lighting')
  stage.replaceChildren();$('Views').replaceChildren();$('Name').value=''
 }
 new ResizeObserver(drawStage).observe(stage)
@@ -425,9 +589,10 @@ function loadModel(model){
  warn();setReady(true);sync()
 }
 function open(onApply,download,initial=null,button='장면에 배치'){
- commit=onApply;save=download
+ commit=onApply;save=download;placingLights=false;lightCursor=null
  state=source=drag=null;undo.length=redo.length=0;selected=-1;cropping=false
- $('Contribute').open=false
+ $('Options').open=$('Contribute').open=false
+ for(const id of Object.values(dimensions))$(id+'Scale').max=''
  warn();setReady(!!initial)
  $('Place').textContent=button
  dialog.showModal()

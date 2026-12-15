@@ -53,8 +53,9 @@ def run(browser, source):
         assert p.locator('#tiles .tile').count() == 15
         assert 'landscape.zelkova' in search('나무')
         click('#kitFilter')
-        assert search('벤치') and 'street_furniture.bench' not in search('벤치')
-        click('#kitFilter')
+        assert p.input_value('#query') == ''
+        assert p.locator('#tiles .tile').count() == 15
+        assert p.locator('#tiles [data-code="street_furniture.bench"]').count() == 0
         assert 'street_furniture.bench' in search('벤치')
         for query in ('그룹', '세트', '묶음', '조합'):
             assert len(search(query)) == 15
@@ -143,6 +144,7 @@ def run(browser, source):
         p.set_viewport_size(dict(width=1400,height=900))
         click('#blank')
         click('#startRoad')
+        click('#tiles [data-code="road.straight"]')
         drag(point(-7200,0),point(7200,0))
         click('[data-brush="sidewalk.paving"]')
         for y in (5100,-5100):

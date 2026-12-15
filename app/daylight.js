@@ -60,6 +60,11 @@ function materials(list){
  return result
 }
 const lampColor=e=>e.color||three('#ffae56','#fff3c3','#9ad9ff',e.tint/100)
+function nightColor(c){
+ const channels=rgb(c)
+ const lum=channels[0]*.27+channels[1]*.62+channels[2]*.11
+ return hex(channels.map((x,i)=>[6,13,28][i]+[.22,.29,.39][i]*(x*.65+lum*.35)))
+}
 function colors(scene,list){
  const {time,tint,windows,lamps}=scene.environment,t=time/100,s=scene.style
  const light=lampColor(scene.environment)
@@ -68,10 +73,8 @@ function colors(scene,list){
  const fills={},strokes={},rooms=[]
  function tone(c){
   const channels=rgb(c)
-  const lum=channels[0]*.27+channels[1]*.62+channels[2]*.11
   const amber=hex(channels.map((x,i)=>x*[.94,.72,.63][i]+[18,13,23][i]))
-  const blue=hex(channels.map((x,i)=>[6,13,28][i]+[.22,.29,.39][i]*(x*.65+lum*.35)))
-  return three(c,amber,blue,t)
+  return three(c,amber,nightColor(c),t)
  }
  for(const c of new Set([...Object.values(s),...materials(list)])){
   if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))fills[c]=strokes[c]=tone(c)
@@ -110,6 +113,21 @@ function stylesheet(c){
 const gradient=(id,color,hot)=>'<radialGradient id="'+id+'">'+
  '<stop stop-color="'+(hot?'#fffef5':color)+'"/><stop offset=".18" stop-color="'+color+'" stop-opacity=".76"/>'+
  '<stop offset=".6" stop-color="'+color+'" stop-opacity=".25"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></radialGradient>'
+// Use the same front plane as AtlasExtrude. A lamp behind the solid casts
+// light on the pavement but its bright centre cannot shine through the back.
+function drawingLights(o,angle){
+ const front=angle===45||angle===315
+ const core=Math.min(145,Math.min(o.widthMm,o.heightMm)*.042)
+ const project=(x,y,z)=>{
+  const [a,b]=Recipes.rot([x,y],angle-45)
+  return [(a-b)*.8660254,(a+b)/2-z]
+ }
+ return (o.lights||[]).map(point=>{
+  const [u,v]=AtlasExtrude.map(o,point),x=u-o.widthMm/2,y=o.depthMm/2,h=o.heightMm-v
+  const radius=Math.min(3400,core*4+h*.82)
+  return {front,core,radius,source:project(x,y,h),pool:project(x,y+radius*.25,0)}
+ })
+}
 function lighting(scene,list,project,variant){
  const e=scene.environment
  if(!e)return null
@@ -143,6 +161,20 @@ function lighting(scene,list,project,variant){
    halos.set(p.instanceId,'<g transform="translate('+x+' '+y+')" opacity="'+e.lamps/100+'">'+
     '<circle r="'+r+'" fill="url(#lampGlow)"/><ellipse rx="335" ry="138" fill="#fff9df"/></g>')
    boxes.push([x-r,y-r,r*2,r*2])
+  }
+  const model=scene.drawings?.[p.code]
+  if(e.lamps&&model?.lights?.length){
+   let glow=''
+   for(const light of drawingLights({...model,...p.options},p.angle)){
+    const {front,core,radius,source:[sx,sy],pool:[gx,gy]}=light
+    pool([p.x+gx,p.y+gy],radius,'lightPool',e.lamps*.006)
+    if(!front)continue
+    const x=p.x+sx,y=p.y+sy,r=core*9
+    boxes.push([x-r,y-r,r*2,r*2])
+    glow+='<g data-facility-light="" transform="translate('+x+' '+y+')" opacity="'+e.lamps/100+'">'+
+     '<circle r="'+r+'" fill="url(#lampGlow)"/><circle r="'+core+'" fill="rgb(255,251,227)"/></g>'
+   }
+   if(glow)halos.set(p.instanceId,glow)
   }
   if(e.windows&&p.options.buildingType){
    const {type,w,d}=AtlasBuildings.spec(p.options)
@@ -186,5 +218,5 @@ function apron(item,angle){
    '" rx="'+(shops?3000:2000)+'" ry="'+(shops?1732:1155)+'" fill="var(--spill,none)" opacity="var(--bounce,0)"/>'
  }).join('')
 }
-return {presets,read,pad,sun,lighting,apply,bake,apron,lampColor}
+return {presets,read,pad,sun,lighting,apply,bake,apron,lampColor,drawingLights,nightColor}
 })()

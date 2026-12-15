@@ -66,6 +66,7 @@ def check(browser, source):
         assert count() == 102 and p.is_disabled('#redo')
 
         # Modal dialogs and text fields must not consume a scene step.
+        click('#more')
         click('#help')
         press('Control+z')
         press('Escape')
@@ -119,6 +120,7 @@ def check(browser, source):
         click('#drawingRedo')
         assert p.locator('#drawingStage [data-point]').count() == 4
         click('#drawingUndo')
+        click('#drawingOptions summary')
         p.fill('#drawingDepth','250')
         p.locator('#drawingDepth').blur()
         assert p.is_disabled('#drawingRedo')

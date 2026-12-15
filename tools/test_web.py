@@ -113,6 +113,7 @@ def check(page, base):
     assert [status for url, status in responses if url == fault] == [503, 200]
 
     # The original preview must resolve to the local SVG blob for each view.
+    page.click('#more')
     page.click('#manage')
     page.click('[data-m="preview"][data-preview="original"]')
     wait_for_art()

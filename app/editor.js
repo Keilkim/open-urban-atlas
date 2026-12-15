@@ -493,7 +493,9 @@ const aliases={...Avenue.aliases,[paving]:'보도블럭 인도 보행로 보행�
 const paletteOrder=[paving,'road.straight',zebra,ramp,R.crossing,R.junction,'building.commercial','building.villa','vehicle.bus','transit.bus_stop.shelter','landscape.tree','vehicle.taxi','people.walking','vehicle.car',...Avenue.codes,'transit.subway_entrance','landscape.tree_grate']
 paletteOrder.push(...approved.keys())
 for(const key of Object.keys(A.items))if(!paletteOrder.includes(key)&&key!==Avenue.support)paletteOrder.push(key)
-for(const [key,value] of Object.entries(groups))$('category').add(new Option(value,key))
+const Shelves=window.AtlasShelves
+Shelves.init($('categories'),showShelf)
+$('communityFilter').hidden=!approved.size
 function usedCodes(){
  const codes=new Set(scene.objects.map(item=>Avenue.placeCode(item.code)))
  for(const part of parts){
@@ -502,33 +504,41 @@ function usedCodes(){
  }
  return codes
 }
-let lastView,lastId,lastSeed,lastUsage,lastDrawings,kitsOnly=false,browsingKits=false
+let lastView,lastId,lastSeed,lastUsage,lastDrawings,shelf='all',collection=''
 function palette(usage){
  lastDrawings=scene.drawings
  lastView=scene.view;lastId=prospectiveId();lastSeed=scene.seed
- const q=$('query').value.toLowerCase().trim(),cat=$('category').value,type=$('motionFilter').value
+ const q=$('query').value.toLowerCase().trim(),type=$('motionFilter').value
  lastUsage=usedOnly?(usage instanceof Set?usage:usedCodes()):null
  const scores=new Map()
  const codes=Object.keys(scene.drawings||{}).reverse().concat(paletteOrder).filter(c=>{
-  if(kitsOnly&&!A.items[c]?.recipeId||cat&&group(c)!==cat||lastUsage&&!lastUsage.has(c))return false
+  if(!Shelves.matches(shelf,c,group(c))||lastUsage&&!lastUsage.has(c))return false
+  if(collection&&group(c)!==collection)return false
   if(type&&P.dynamic(c)!==(type==='dynamic'))return false
   const rank=P.rank(c,q,groundNames[c]||name(c),[name(c),aliases[c],c,groups[group(c)],Lots.aliases(c)])
   scores.set(c,rank)
   return rank>=0
  })
- const priority=c=>scores.get(c)*2+(kitsOnly&&!P.components(c)?1:0)
- if(q||kitsOnly)codes.sort((a,b)=>priority(a)-priority(b))
- $('kitFilter').setAttribute('aria-pressed',String(kitsOnly))
- $('kitFilter').title=kitsOnly?'조합 필터 해제':'여러 시설을 한 번에 놓는 조합만 보기'
- $('query').placeholder=kitsOnly&&!browsingKits?'조합 안에서 검색':'에셋 검색'
+ const priority=c=>q?scores.get(c):Shelves.order(shelf,c)
+ codes.sort((a,b)=>priority(a)-priority(b))
+ Shelves.sync($('categories'),shelf)
+ $('used').setAttribute('aria-pressed',String(usedOnly))
+ $('mine').setAttribute('aria-pressed',String(collection==='drawing'))
+ $('communityFilter').setAttribute('aria-pressed',String(collection==='community'))
  tileObserver?.disconnect()
- $('tiles').innerHTML=codes.map(code=>{
-  const thumb=(approved.has(code)?'<small>공용</small>':drawing(code)?'<small>내 도면</small>':A.items[code].views?'':'<small>조합</small>')+'<svg data-pending aria-hidden="true"></svg>'
+ const cards=codes.map(code=>{
+  const thumb=(approved.has(code)?'<small>공용</small>':drawing(code)?'<small>내 도면</small>':A.items[code].views||shelf==='kits'?'':'<small>세트</small>')+'<svg data-pending aria-hidden="true"></svg>'
   const label=esc(groundNames[code]||Lots.types[Lots.choice(code,q)]?.name||name(code))
   const contents=P.components(code)
-  return '<button type="button" aria-pressed="'+(pick===code)+'" class="tile '+(pick===code?'active':'')+'" data-code="'+code+'" title="'+(contents?esc(contents)+' · ':'')+label+' 배치">'+thumb+'<span>'+label+'</span>'+P.badge(code)+'</button>'
- }).join('')
- window.AtlasInterface.results(codes.length,!!(cat||type||usedOnly))
+  const title=code===ramp?esc($('streetTools').dataset.rampHint):(contents?esc(contents)+' · ':'')+label+' 배치'
+  const active=pick===code&&!draft.site
+  const attrs=code==='building.villa'?' id="build"':[paving,ramp,'road.straight'].includes(code)?' data-brush="'+code+'"':''
+  return '<button type="button"'+attrs+' aria-pressed="'+active+'" class="tile '+(active?'active':'')+'" data-code="'+code+'" title="'+title+'">'+thumb+'<span>'+label+'</span>'+P.badge(code)+'</button>'
+ })
+ if(['all','road','building'].includes(shelf)&&!collection&&!usedOnly&&!type&&(!q||'대지 바닥'.includes(q)))
+  cards.splice(q?0:shelf==='building'?1:shelf==='road'?4:10,0,Shelves.siteCard(!!draft.site))
+ $('tiles').innerHTML=cards.join('')
+ window.AtlasInterface.results(cards.length,!!(collection||type||usedOnly))
  const tiles=$('tiles').querySelectorAll('.tile')
  for(const tile of tiles){
   if(tileObserver)tileObserver.observe(tile)
@@ -554,8 +564,7 @@ function refreshTile(code){
  }
  if(!drawing(code)&&!Object.hasOwn(A.items,code))return
  const type=Lots.choice(code,$('query').value)
- const options=code===pick?draft:type?Lots.preset(type):drawing(code)?Drawing.sizes(drawing(code)):{}
- if(code===paving)tile.parentNode.querySelector('span').textContent=options.site?'대지 바닥':'보도블록'
+ const options=code===pick&&!draft.site?draft:type?Lots.preset(type):drawing(code)?Drawing.sizes(drawing(code)):{}
  if(type)tile.parentNode.querySelector('span').textContent=Lots.types[options.buildingType||type].name
  tile.outerHTML=window.scenePreview(code,scene.view,code===pick?turn:0,options)
 }
@@ -570,17 +579,15 @@ function setTool(mode,code=null,variant=null){
  piece=null
  tool=mode;pick=code;turn=0;selected=null;draft={}
  if(code)saving.offer()
- pickHidden=canvas.clientWidth<840||[paving,zebra,ramp].includes(code)
+ pickHidden=true
  $('pickTools').hidden=!code||!pickHidden
  if(code===paving){
   if(variant==='site')draft.site=true
   draft.walkHeightMm=groundHeight
  }
  const type=variant==='site'?null:variant||Lots.choice(code,$('query').value)
- for(const b of $('streetTools').querySelectorAll('[data-brush]'))b.setAttribute('aria-pressed',String(b.dataset.brush===(draft.site?'site':code)))
  if(type)draft=Lots.preset(type)
  if(drawing(code))draft=Drawing.sizes(drawing(code))
- $('build').setAttribute('aria-pressed',String(!!type))
  if(code===zebra)draft={widthMm:3000}
  if(code===R.crossing||code===R.junction)draft={widthMm:3000,signals:true}
  $('snapGuide').replaceChildren()
@@ -595,11 +602,12 @@ function setTool(mode,code=null,variant=null){
  for(const k of ['pointer','pan'])$(k).setAttribute('aria-pressed',String(tool===k))
  $('inspector').hidden=true;$('paint').setAttribute('aria-pressed','false');$('ghost').replaceChildren()
  mark()
- document.querySelectorAll('.tile').forEach(b=>{
-  b.classList.toggle('active',b.dataset.code===pick)
-  b.setAttribute('aria-pressed',String(b.dataset.code===pick))
- })
- tip(mode==='place'?name(code)+' 배치 · 클릭하거나 끌기 · 선택으로 종료':mode==='pan'?'화면을 끌어 이동하세요.':'물체를 선택하거나 팔레트에서 에셋을 고르세요.')
+ for(const b of $('tiles').children){
+  const active=draft.site?b.dataset.brush==='site':!!pick&&b.dataset.code===pick
+  b.classList.toggle('active',active)
+  b.setAttribute('aria-pressed',String(active))
+ }
+ tip(mode==='place'?name(code)+' · 놓을 곳을 누르세요.':mode==='pan'?'화면을 끌어 이동하세요.':'종류를 고르고 놓고 싶은 그림을 누르세요.')
  if(code===paving&&previous!==paving)refreshTile(paving)
  if(code===paving)tip(draft.site?'턱 높이를 고르고 대지의 맞은편 모서리까지 끄세요.':'턱 높이를 고르고 클릭하거나 끌어 보도를 이어 까세요.')
  if(code==='road.straight')tip('드래그 중 직각으로 꺾어 연결 · R로 직선 고정 · Esc 취소')
@@ -617,12 +625,6 @@ function setTool(mode,code=null,variant=null){
  if(P.components(code))tip('한 번에 놓고 선택한 뒤 ‘조합 분리’로 각각 편집할 수 있어요.')
  if(code)inspect()
  $('toolNotice').textContent=$('hint').textContent
-}
-$('streetTools').onclick=e=>{
- const brush=e.target.closest('button')?.dataset.brush
- if(!brush||action)return
- if(brush==='site')setTool('place',paving,'site')
- else setTool('place',brush)
 }
 window.pickAsset=code=>{if(typeof code==='string'&&(Object.hasOwn(A.items,code)||Object.hasOwn(scene.drawings||{},code)))setTool('place',code)}
 // Drawing templates are replaced on edit. Share that library across snapshots
@@ -751,6 +753,7 @@ const hasAutoDirection=item=>item.code==='road.straight'||Rows.supports(item.cod
 function inspect(){
  const object=obj(),code=object?.code||pick,node=$('inspector')
  if(!code||piece){node.hidden=true;return}
+ node.dataset.code=code
  const panelKey=object?.instanceId||code
  if(node.dataset.editing!==panelKey){node.scrollTop=0;node.dataset.editing=panelKey}
  node.classList.remove('inkPanel')
@@ -826,7 +829,7 @@ function inspect(){
   extra+='<div id="supportInfo">'+(s?s.label+' · 바닥 '+s.z+' mm':'설치면 높이 자동 맞춤')+'</div>'+
    '<details class="exactSize"><summary>설치 높이 조정</summary><label class="row">추가 높이 <input id="lift" type="number" min="0" max="1000" step="5" value="'+(options.liftMm||0)+'"> mm</label></details>'
  }
- const composition=P.components(code)||(Modules.supports(code)?'규격 단위 배치':Avenue.isTree(code)?'가로수':null)
+ const composition=P.components(code)||(Modules.supports(code)?'규격 단위 배치':Avenue.isTree(code)?'가로수':groups[group(code)])
  const unused=model&&!object&&!scene.objects.some(o=>o.code===code)
  node.innerHTML='<div class="row"><h2>'+esc(options.site?'대지 바닥':Lots.types[options.buildingType]?.name||name(code))+'</h2><button id="exitInspect" class="sq" aria-label="닫기">'+icon('close')+'</button></div><small>'+(model?'내 도면 · 장면 JSON에 포함':esc(composition||code))+'</small>'+
   '<div class="row"><span id="poseAngle">'+pose+'</span><button id="rotate" title="'+rotateTitle+'">'+(autoActive?'직접 회전':'90° 회전')+'</button></div>'+extra+
@@ -835,6 +838,7 @@ function inspect(){
   (unused?'<button id="removeDrawing" class="wide delete">팔레트에서 삭제</button>':model?'':'<button id="itemInfo" class="wide">분류 및 제작 정보</button>')
  node.hidden=object?propertiesHidden:pickHidden
  $('pickTools').hidden=!!object||!pickHidden
+ if(!object)$('pickName').textContent=options.site?'대지 바닥':Lots.types[options.buildingType]?.name||groundNames[code]||name(code)
  $('pavingHeight').hidden=$('flatHeight').hidden=code!==paving
  $('turnPick').hidden=code===ramp||!!options.site
  $('rotate').parentElement.hidden=code===ramp||!object&&options.site
@@ -1775,24 +1779,26 @@ function startPainting(e){
   sitePreview(e)
  }else paintPath([null])
 }
-// A paving stroke starts on entry. Fixtures preview until the mouse is
+// Road and paving strokes start on entry. Fixtures preview until the mouse is
 // released, so dragging a card across the scene won't paint a row of copies.
 // Touch swipes in the palette still scroll the list.
 let palettePress=null
 $('tiles').addEventListener('pointerdown',e=>{
- const code=e.target.closest('.tile')?.dataset.code
+ const card=e.target.closest('button'),site=card?.dataset.brush==='site'
+ const code=site?paving:card?.dataset.code
  if(!code||e.button!==0||action||e.pointerType==='touch')return
- if(code!==paving&&(!G.mounted(code)||Lots.choice(code)))return
+ const stroke=code===paving||code==='road.straight'
+ if(!stroke&&(!G.mounted(code)||Lots.choice(code)))return
  e.preventDefault()
- e.target.closest('.tile').focus({preventScroll:true})
- palettePress={pointer:e.pointerId,code}
+ card.focus({preventScroll:true})
+ palettePress={pointer:e.pointerId,code,site,stroke}
 })
 window.addEventListener('pointermove',e=>{
  if(palettePress?.pointer!==e.pointerId||palettePress.entered||!e.buttons)return
  if(!canvas.contains(e.target)&&!$('startHere').contains(e.target))return
- const {code}=palettePress
- if(pick!==code)setTool('place',code)
- if(code===paving){
+ const {code,site,stroke}=palettePress
+ if(pick!==code||!!draft.site!==site)setTool('place',code,site?'site':null)
+ if(stroke){
   palettePress=null
   canvas.onpointerdown(e)
  }else{
@@ -1816,7 +1822,8 @@ function dropTile(e){
 }
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,dropTile,true)
 canvas.onpointerdown=e=>{
- if(e.button===2||action)return
+ // Dismissing a floating menu on the map must not also place a card.
+ if(e.button===2||action||!$('secondary').hidden||!$('paletteDirections').hidden||!$('lightPanel').hidden)return
  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;pendingMove=null}
  if(aim){if(e.button===0)aimAt(e,true);return}
  clearObstacle()
@@ -2162,6 +2169,7 @@ function replaceScene(next,work=saving.project(),startup=false){
  const before=snapshot()
  before.replaced=true
  before.work=saving.switchTo(work)
+ shelfOffsets.clear();resetFilters();lastView=null;$('tiles').scrollTo(0,0)
  if(next.grid){before.grid=gridSettings();applyGrid(next.grid)}
  scene=next
  if(!startup)remember(before)
@@ -2236,46 +2244,62 @@ function applyDrawing(model,code=null,object=null,options={},direction=0){
 }
 $('newDrawing').onclick=()=>editDrawing()
 function resetFilters(){
- $('query').value=$('category').value=$('motionFilter').value=''
- browsingKits=kitsOnly=usedOnly=false;$('used').setAttribute('aria-pressed','false')
+ $('query').value=$('motionFilter').value=collection=''
+ shelf='all';usedOnly=false
 }
 function searchChanged(){
  if(pick||aim)setTool('pointer')
  palette()
  $('tiles').scrollTo(0,0)
 }
+const shelfOffsets=new Map()
+function showShelf(key){
+ if(action)return
+ const list=$('tiles')
+ if(!$('query').value&&!$('motionFilter').value&&!collection&&!usedOnly)
+  shelfOffsets.set(shelf,[list.scrollLeft,list.scrollTop])
+ const offset=key!==shelf&&shelfOffsets.get(key)
+ setTool('pointer')
+ resetFilters()
+ shelf=key
+ searchChanged()
+ if(offset)list.scrollTo(...offset)
+ if(!scene.objects.length)$('startHere').hidden=true
+ tip('아래 그림을 고른 뒤 놓을 곳을 누르세요.')
+}
 $('query').oninput=()=>{
- // The empty scene shortcut is a tour. Only explicit filters persist across searches.
- if(browsingKits)browsingKits=kitsOnly=false
+ shelf='all'
  searchChanged()
 }
 $('query').onkeydown=e=>{
  if(e.key!=='Enter'||e.isComposing||e.keyCode===229||!$('query').value.trim())return
- const tile=$('tiles').querySelector('.tile')
+ const tile=$('tiles').querySelector('button')
  if(!tile)return
  e.preventDefault()
  if(pick!==tile.dataset.code)tile.click()
  canvas.focus({preventScroll:true})
 }
-$('category').onchange=searchChanged
-$('clearSearch').onclick=()=>{resetFilters();searchChanged();$('query').focus()}
-$('kitFilter').onclick=()=>{browsingKits=false;kitsOnly=!kitsOnly;searchChanged()}
-$('startRoad').onclick=()=>setTool('place','road.straight')
-$('startKits').onclick=()=>{
- resetFilters();browsingKits=kitsOnly=true;searchChanged()
- $('tiles').querySelector('.tile')?.focus({preventScroll:true})
- tip('조합을 고르고 장면에서 놓을 곳을 누르세요.')
-}
-$('used').onclick=()=>{usedOnly=!usedOnly;$('used').setAttribute('aria-pressed',usedOnly);searchChanged()}
+$('clearSearch').onclick=()=>showShelf('all')
+$('startRoad').onclick=()=>showShelf('road')
+$('startKits').onclick=()=>showShelf('kits')
+$('used').onclick=()=>{usedOnly=!usedOnly;searchChanged()}
+for(const [id,type] of [['mine','drawing'],['communityFilter','community']])
+ $(id).onclick=()=>{
+  const next=collection===type?'':type
+  resetFilters();collection=next;searchChanged()
+ }
 $('tiles').onclick=e=>{
- const c=e.target.closest('[data-code]')?.dataset.code
+ if(action)return
+ const button=e.target.closest('button')
+ if(!button)return
+ if(button.dataset.brush==='site'){draft.site?setTool('pointer'):setTool('place',paving,'site');return}
+ const c=button.dataset.code
  if(approved.has(c)){
   try{applyDrawing(Drawing.read(approved.get(c)))}catch(error){tip(error.message)}
- }else if(c)pick===c?setTool('pointer'):window.pickAsset(c)
+ }else if(c)pick===c&&!draft.site?setTool('pointer'):window.pickAsset(c)
 }
 $('pointer').onclick=()=>setTool('pointer')
 $('pan').onclick=()=>setTool('pan')
-$('build').onclick=()=>draft.buildingType?setTool('pointer'):setTool('place','building.villa','piloti')
 $('undo').onclick=()=>restore(history,future);$('redo').onclick=()=>restore(future,history)
 $('increase').onclick=()=>zoom(1.25);$('decrease').onclick=()=>zoom(.8)
 $('zoomPct').onclick=()=>zoom(base/scale);$('fit').onclick=()=>{fit();mark()}
@@ -2338,7 +2362,8 @@ $('jsonOut').onclick=()=>{download(new Blob([JSON.stringify(documentData(),null,
 for(const type of ['png','svg'])$(type+'Out').onclick=()=>{$('saveMenu').close();saveImage(type==='png')}
 document.querySelectorAll('button[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.isComposing||e.target.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(e.defaultPrevented||e.isComposing||e.target.isContentEditable)return
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&!e.target.closest('.drawingScale'))return
  const modal=document.querySelector('dialog[open]')
  if((e.ctrlKey||e.metaKey)&&!e.altKey){
   // Prefer the typed shortcut, with physical-key fallback for Korean input.

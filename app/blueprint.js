@@ -44,6 +44,10 @@ window.AtlasBlueprint=function(o){
   rect(u,v,r-u,b-v,a.color)
  }
  parts.push('</g><polygon points="'+points+'" fill="none" stroke="#183c36" stroke-linejoin="round" stroke-width="2"/>')
+ for(const anchor of o.lights||[]){
+  const [u,v]=xy(E.map(o,anchor))
+  parts.push('<circle cx="'+u+'" cy="'+v+'" r="4" fill="#ffcb54" stroke="#815109"/>')
+ }
  measure(x,y+h*k+19,w*k,fmt(w))
  measure(x-20,y+h*k,h*k,fmt(h),true)
  heading(775,154,'02   입체도')

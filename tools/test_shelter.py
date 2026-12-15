@@ -95,7 +95,7 @@ def check(browser, entry):
             page.keyboard.up('Shift')
             if not page.is_visible('#inspector'):
                 page.click('#toggleProperties')
-            assert page.locator('#inspector > small').first.inner_text() == 'people.walking'
+            assert page.get_attribute('#inspector','data-code') == 'people.walking'
             page.click('#pointer')
 
             svg = ET.fromstring(export('svg'))

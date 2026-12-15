@@ -4,7 +4,7 @@ globalThis.AtlasFacility=(()=>{
 'use strict'
 const E=globalThis.AtlasExtrude
 const copy=value=>JSON.parse(JSON.stringify(value))
-const step=100,max=120000
+const step=100,max=120000,maxLights=12
 const dimensions={widthMm:'Width',heightMm:'Height',depthMm:'Depth'}
 const axisKey=a=>a==='x'?'widthMm':'heightMm'
 const isSize=n=>Number.isInteger(n)&&n>=step&&n<=max&&n%step===0
@@ -23,6 +23,20 @@ function sizes(o,params=o){
  }
  return out
 }
+// Light anchors live on the original front outline, before stretch and resize.
+// The outline can be concave. Its edges are valid places to hang a lamp.
+function onFace(profile,[x,y]){
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1||y<0||y>1)return false
+ let inside=false
+ for(let i=0;i<profile.length;i++){
+  const [a,b]=profile[i],[u,v]=profile[(i+1)%profile.length]
+  const dx=u-a,dy=v-b
+  const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
+  if(Math.hypot(x-a-dx*t,y-b-dy*t)<1e-8)return true
+  if((b>y)!==(v>y)&&x<a+dx*(y-b)/dy)inside=!inside
+ }
+ return inside
+}
 function read(raw){
  check(raw&&typeof raw.nameKo==='string'&&raw.nameKo.trim()&&raw.nameKo.length<=40&&
   !/[\u0000-\u001f\ufffe\uffff]/.test(raw.nameKo)&&E.valid(raw.profile))
@@ -38,6 +52,15 @@ function read(raw){
  })
  const o={nameKo:raw.nameKo.trim(),profile:copy(raw.profile),color:hex(raw.color),details}
  if(raw.hideDetails===true)o.hideDetails=true
+ if(Object.hasOwn(raw,'lights')){
+  check(Array.isArray(raw.lights)&&raw.lights.length<=maxLights)
+  const seen=new Set()
+  for(const p of raw.lights){
+   check(Array.isArray(p)&&p.length===2&&onFace(o.profile,p)&&!seen.has(p.join()))
+   seen.add(p.join())
+  }
+  if(raw.lights.length)o.lights=copy(raw.lights)
+ }
  if(raw.stretch){
   const {axis,startMm,endMm,baseMm}=raw.stretch
   check(['x','y'].includes(axis)&&isSize(baseMm)&&isSize(endMm)&&endMm<=baseMm&&
@@ -71,12 +94,12 @@ function parse(text){
  if(file?.format!==format||file.schemaVersion!==1)throw Error('지원하지 않는 시설물 형식입니다.')
  fields(file,['format','schemaVersion','drawing'])
  const d=file.drawing
- fields(d,['nameKo','profile','color','details','hideDetails','stretch',...Object.keys(dimensions)])
+ fields(d,['nameKo','profile','color','details','hideDetails','lights','stretch',...Object.keys(dimensions)])
  const model=read(d)
  if(Object.hasOwn(d,'hideDetails'))check(typeof d.hideDetails==='boolean')
  if(Object.hasOwn(d,'stretch'))fields(d.stretch,['axis','startMm','endMm','baseMm'])
  for(const detail of d.details)fields(detail,['x','y','w','h','color'])
  return model
 }
-return {format,maxBytes,parse,serialize,read,library,sizes,minSize,axisKey,dimensions,step,max}
+return {format,maxBytes,parse,serialize,read,library,sizes,minSize,axisKey,dimensions,step,max,maxLights,onFace}
 })()

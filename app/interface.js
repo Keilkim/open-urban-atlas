@@ -58,7 +58,7 @@ function disclosure(id,query,action){
    if(!panel.contains(event.target)&&!toggle.contains(event.target))close(false)
   })
  }else{
-  // The mobile filter row changes the height of the drawing. Collapse it only
+  // The filter row shifts cards. Collapse it only
   // after a new button has received the click, never between down and up.
   document.addEventListener('click',event=>{
    if(!compact.matches||panel.contains(event.target)||toggle.contains(event.target))return
@@ -75,10 +75,10 @@ function disclosure(id,query,action){
  compact.addEventListener('change',()=>show(false))
  show(false)
 }
-disclosure('more','(max-width: 1080px)','menu')
+disclosure('more','all','menu')
 disclosure('chooseView','all','view')
-disclosure('filterToggle','(max-width: 720px)')
-const filters=['category','motionFilter'].map(id=>window.AtlasChoices.attach($(id)))
+disclosure('filterToggle','all')
+const syncMotion=window.AtlasChoices.attach($('motionFilter'))
 const syncStep=window.AtlasChoices.attach($('snapStep'))
 const query=$('query')
 document.addEventListener('keydown',event=>{
@@ -93,8 +93,8 @@ document.addEventListener('keydown',event=>{
  query.focus()
 })
 function results(count,filtered){
- for(const sync of filters)sync()
- $('results').textContent=count
+ syncMotion()
+ $('results').textContent=count+'개'
  $('filterToggle').classList.toggle('filtered',filtered)
  $('filterToggle').setAttribute('aria-label',filtered?'필터 적용 중':'필터')
  $('emptyResults').hidden=!!count

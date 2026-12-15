@@ -29,6 +29,7 @@ def run(browser, url):
 
     page.goto(url)
     before=save()
+    page.click('#more')
     page.click('#analyze')
     assert page.inner_text('#objectCount')=='47'
     assert page.locator('#networkDetail .networkPeer').count()==44
@@ -42,6 +43,7 @@ def run(browser, url):
     assert save()==before
     page.set_input_files('#sceneFile',ROOT/'scenes/station.json')
     page.wait_for_function("document.getElementById('summary').textContent.startsWith('32개')")
+    page.click('#more')
     page.click('#analyze')
     expected=json.loads(subprocess.check_output(['node','tools/analyze.mjs','--json','scenes/station.json'],cwd=ROOT))
     graph=json.loads(get('#analysisJson'))[0]['graph']
@@ -55,6 +57,7 @@ def run(browser, url):
     target=page.inner_text('#networkDetail > small').split(' · ')[0]
     page.click('#networkLocate')
     assert page.is_visible('#objectTools')
+    page.click('#more')
     page.click('#analyze')
     assert page.inner_text('#networkDetail > small').startswith(target+' · ')
     page.keyboard.press('Escape')

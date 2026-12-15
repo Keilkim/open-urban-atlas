@@ -71,7 +71,7 @@ def run(browser,source):
             if not page.is_visible('#inspector'):
                 page.click('#toggleProperties')
             page.wait_for_selector('#inspector #remove')
-            actual = page.locator('#inspector > small').first.inner_text()
+            actual = page.get_attribute('#inspector','data-code')
             assert actual == expected, (actual, expected)
             page.click('#pointer')
 

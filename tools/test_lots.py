@@ -83,6 +83,7 @@ def check(browser, source):
         click('#build')
         drag(pt(-1200,-900),pt(1200,900))
         assert p.is_visible('#obstacle') and len(scene())==0
+        click('#pickSettings')
         click('#frontExample')
         assert slopes()==2
         assert p.locator('#draw [data-ground=driveway]').count()==1

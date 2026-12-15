@@ -80,3 +80,37 @@
 .facilityShare details{font-size:12px;margin-top:9px}
 .facilityShare summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
 #drawingDialog .facilityShare p{color:var(--muted);overflow-wrap:anywhere}
+#drawingDialog #drawingLights{color:#895006;background:#fff7e6;border-color:#ffe1aa}
+#drawingDialog #drawingLights[aria-pressed=true]{color:#512a06;background:#ffd36a;border-color:#f8bc3d}
+#drawingDialog.lighting .drawingBoard{background:#111e35;color:#f4f7ff}
+#drawingDialog.lighting #drawingStage{background:#1b3050;box-shadow:0 0 0 1px #476286;cursor:crosshair}
+#drawingDialog.lighting #drawingHelp,#drawingDialog.lighting figcaption{color:#d3e3fb}
+#drawingDialog.lighting #drawingStage [data-bulb]{cursor:grab}
+#drawingDialog.lighting #drawingStage [data-bulb]:active{cursor:grabbing}
+#drawingDialog.lighting #drawingViews figure{background:#182740;box-shadow:0 0 0 1px #395477}
+#drawingDialog.lighting .drawingBar .sq{background:#263d59;border-color:#46617f}
+#drawingDialog.lighting .drawingBar .sq:enabled:hover{background:#425e7a}
+@media(max-width:410px){
+ #drawingDialog:not(.lighting) .drawingBar b{display:none}
+ #drawingDialog .drawingBar #drawingUndo{margin-left:auto}
+ #drawingDialog .drawingBar .sq{width:29px}
+}
+@media(max-width:410px) and (max-height:640px){
+ #drawingDialog.lighting #drawingStage{height:192px}
+ #drawingDialog.lighting #drawingViews svg{height:48px}
+}
+
+.drawingSpecs .drawingScale label{display:grid;grid-template-columns:2.3em 1fr 5.6em;gap:5px;align-items:center;min-height:42px}
+.drawingSpecs .drawingScale input{width:100%;min-width:0;height:34px;cursor:pointer;accent-color:var(--accent)}
+.drawingScale span{font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+#drawingOptions summary{color:var(--accent);cursor:pointer;padding:10px 0 0;font-size:13px;font-weight:600}
+#drawingOptions .row{justify-content:space-between;gap:6px}
+#drawingDialog.lighting #drawingOptions{display:none}
+
+/* Feedback stays over the board so a warning doesn't move the next tap. */
+#drawingDialog.lighting #drawingError{position:absolute;z-index:2;top:106px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;margin:0;pointer-events:none;box-shadow:var(--shadow);font-size:12px}
+@media(max-width:720px){
+ .drawingSpecs{display:flex;flex-direction:column}
+ .drawingSpecs .drawingScale{order:-1;border:0;padding:0;margin:0 0 8px}
+ .drawingSpecs .drawingScale label{min-height:38px}
+}

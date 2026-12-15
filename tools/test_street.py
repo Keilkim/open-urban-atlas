@@ -152,6 +152,7 @@ def run(browser, source):
         reopen(data())
         click('#blank')
         pick('road.intersection.four_way')
+        click('#pickSettings')
         p.select_option('#lowering','off')
         mouse.click(*pt(0,0))
         click('#fit')

@@ -134,6 +134,7 @@ def run(browser, entry):
         page.mouse.click(612, 570)
         click('#pointer')
         assert shape('#draw [data-id="i-201"]') == projected
+        click('#more')
         click('#manage')
         assert page.locator('.ouam-thumb > svg').count() == len(kinds)
         click('.ouam [data-preview="original"]')
@@ -141,6 +142,7 @@ def run(browser, entry):
         click('.ouam [data-preview="scene"]')
         assert shape('.ouam-entry[data-code="building.commercial"]') == projected
         page.keyboard.press('Escape')
+        click('#more')
         click('#reset')
         select_junction()
         for control, (_, choices) in OPTIONS.items():
@@ -237,6 +239,7 @@ def run(browser, entry):
         click('#snapStepButton')
         click('#choiceList [data-value="300"]')
         page.evaluate("window.pickAsset('road.straight')")
+        click('#pickSettings')
         choose('roadWidth', 8400)
         world_click(0, 0)
         click('#pointer')

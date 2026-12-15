@@ -123,6 +123,7 @@ def run(browser, folder):
     page.set_input_files('#sceneFile',item)
     page.wait_for_function("document.getElementById('hint').textContent.includes('해시')")
     assert count()==1
+    click('#more')
     click('#manage')
     page.fill('#ouam-q','curb.ramp')
     click('[data-m=toggle]')

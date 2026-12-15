@@ -34,6 +34,7 @@ def exercise(page, path):
     page.click('#newDrawing')
     page.click('#drawingSample')
     page.fill('#drawingName', '동네 매점 <b>표지</b>')
+    page.click('#drawingOptions summary')
     page.uncheck('#drawingDetails')
     page.click('#drawingContribute summary')
     raw = export(page, '#drawingFacility')
@@ -88,7 +89,7 @@ def review(page, root, raw):
         return {f.name:f.read_bytes() for f in (root/'dist/static').glob('*.js')}
     initial = build()
     page.goto((root / 'index.html').as_uri())
-    assert page.locator('#category option[value="community"]').count() == 0
+    assert page.locator('#communityFilter').evaluate('button=>button.hidden')
     cmd = ['node','tools/review-facility.mjs',submitted]
     run(cmd, cwd=root, check=True, capture_output=True)
     assert initial == build()
@@ -99,8 +100,8 @@ def review(page, root, raw):
         page.goto((root / entry).as_uri())
         page.click('#blank')
         assert not scene(page).get('drawings')
-        page.click('#categoryButton')
-        page.click('#choiceList [data-value="community"]')
+        page.click('#filterToggle')
+        page.click('#communityFilter')
         tile = page.locator('#tiles .tile')
         assert tile.count() == 1 and tile.locator('b').count() == 0
         tile.locator('svg:not([data-pending])').wait_for()
@@ -110,8 +111,8 @@ def review(page, root, raw):
         saved = scene(page)
         assert saved['objects'][0]['code'] == 'drawing.1'
         assert saved['drawings']['drawing.1'] == json.loads(raw)['drawing']
-        page.click('#categoryButton')
-        page.click('#choiceList [data-value="community"]')
+        page.click('#filterToggle')
+        page.click('#communityFilter')
         page.locator('#tiles .tile').click()
         assert scene(page) == saved
     # Check the bundled web editor too, including filters and angle updates.
@@ -123,9 +124,13 @@ def review(page, root, raw):
             page.goto(f'http://127.0.0.1:{http.server_port}/')
             page.wait_for_load_state('networkidle')
             page.fill('#query','동네 매점')
+            if page.is_hidden('#motionFilterButton'):
+                page.click('#filterToggle')
             page.click('#motionFilterButton')
             page.click('#choiceList [data-value="fixed"]')
             assert page.locator('#tiles .tile').count() == 0
+            if page.is_hidden('#motionFilterButton'):
+                page.click('#filterToggle')
             page.click('#motionFilterButton')
             page.click('#choiceList [data-value="dynamic"]')
             tile = page.locator('#tiles [data-code^="community."]')

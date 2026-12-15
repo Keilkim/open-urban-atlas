@@ -83,6 +83,8 @@ def check(browser, source):
         codes.update(approved)
         dynamic_count=22+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(codes))]:
+            if p.is_hidden('#motionFilterButton'):
+                click('#filterToggle')
             click('#motionFilterButton')
             click(f'#choiceList [data-value="{value}"]')
             assert p.locator('.tile .paletteBadge').count()==n
@@ -119,6 +121,8 @@ def check(browser, source):
         select(0,-4620,75)
         assert p.is_visible('#rampWidth')
         assert not p.is_visible('#walkHeight')
+        if p.is_hidden('#used'):
+            click('#filterToggle')
         click('#used')
         p.evaluate("window.roadTile=document.querySelector('#tiles [data-code=\"road.straight\"]')")
         assert p.evaluate('!!window.roadTile')
@@ -136,6 +140,8 @@ def check(browser, source):
         click('#undo')
         assert count('slope')==1
         assert p.locator('#tiles [data-code="curb.straight.high"]').count()==1
+        if p.is_hidden('#used'):
+            click('#filterToggle')
         click('#used')
         click('#blank')
         place('road.straight',0,0)

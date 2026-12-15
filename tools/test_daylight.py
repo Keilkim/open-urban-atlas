@@ -43,8 +43,11 @@ def check(browser, source):
         click('#chooseView')
         open_panel()
         assert page.is_hidden('#paletteDirections')
+        assert page.is_hidden('#light-time')
         click('[data-sky=day]')
+        assert page.is_visible('#padSun') and page.is_hidden('#padMoon')
         first = shadow()
+        miniature = page.get_attribute('#houseShade','d')
         area = page.locator('#sunPad').bounding_box()
         mouse.move(area['x'] + 51, area['y'] + 48)
         mouse.down()
@@ -52,11 +55,25 @@ def check(browser, source):
         mouse.up()
         second = shadow()
         assert first != second
+        assert miniature != page.get_attribute('#houseShade','d')
+        # The sun went down and right. The crown shadow falls up and left.
+        assert page.locator('#crownShade').evaluate('''e=>{
+          const {e:x,f:y}=e.transform.baseVal.getItem(0).matrix
+          return x<213 && y<105
+        }''')
         page.keyboard.press('Control+z')
         assert shadow() == first
         page.keyboard.press('Control+y')
         assert shadow() == second
         open_panel()
+        mouse.move(area['x'] + 30, area['y'] + 27)
+        mouse.down()
+        mouse.move(area['x'] + 107, area['y'] + 39, steps=4)
+        assert shadow() != second
+        page.keyboard.press('Escape')
+        mouse.up()
+        assert shadow() == second and page.is_visible('#lightPanel')
+
         page.focus('#sunPad')
         page.keyboard.press('Home')
         assert shadow() != second
@@ -64,7 +81,13 @@ def check(browser, source):
         page.keyboard.press('Escape')
         assert page.is_hidden('#lightPanel')
         open_panel()
+        click('[data-sky=dusk]')
+        assert page.get_attribute('#sunPad','data-time') == '50'
+        click('#lightingDetails summary')
+        assert page.is_visible('#light-time')
         set_slider('time', 100)
+        assert page.is_visible('#padMoon') and page.is_hidden('#padSun')
+        assert page.get_attribute('#environment','data-sky-icon') == 'night'
         assert page.input_value('#light-lamps') == '92'
         assert page.input_value('#light-windows') == '88'
         assert page.locator('[fill="url(#lampGlow)"]').count() == 4
@@ -128,6 +151,41 @@ def mobile(browser, source):
         before = p.get_attribute('#sunKnob','transform')
         p.tap('#sunPad',position={'x':203,'y':58})
         assert p.get_attribute('#sunKnob','transform') != before
+        # A real finger drag must stay inside the lighting tool. One undo
+        # restores its starting point, instead of undoing each move sample.
+        before = p.get_attribute('#sunKnob', 'transform')
+        pad = p.locator('#sunPad').bounding_box()
+        touch = p.context.new_cdp_session(p)
+        for kind, x, y in [('touchStart', .6, .35), ('touchMove', .4, .43),
+                           ('touchMove', .24, .7), ('touchEnd', 0, 0)]:
+            touch.send('Input.dispatchTouchEvent', {
+                'type': kind,
+                'touchPoints': [{'x': pad['x'] + pad['width'] * x, 'y': pad['y'] + pad['height'] * y}]
+                if kind != 'touchEnd' else []
+            })
+        assert p.get_attribute('#sunKnob', 'transform') != before
+        p.tap('#undo')
+        p.tap('#environment')
+        assert p.get_attribute('#sunKnob', 'transform') == before
+        for w,h in [(320,568),(390,844)]:
+            p.set_viewport_size({'width':w,'height':h})
+            p.tap('#lightingDetails summary')
+            p.wait_for_function('''()=> {
+              const e=document.getElementById('light-lamps').getBoundingClientRect()
+              return e.height>0 && e.bottom<=innerHeight
+            }''')
+            p.tap('#light-lamps',position={'x':2,'y':16})
+            assert p.input_value('#light-lamps') == '0'
+            p.tap('#lightingDetails summary')
+        for w,h in [(660,375),(980,680)]:
+            p.set_viewport_size({'width':w,'height':h})
+            p.wait_for_function('''()=> {
+              const box=id=>document.getElementById(id).getBoundingClientRect()
+              return box('lightPanel').right<=box('canvas').left &&
+                box('sunPad').bottom <= innerHeight
+            }''')
+            p.tap('[data-sky=dusk]')
+            assert p.get_attribute('#environment','data-sky-icon') == 'dusk'
         p.tap('#chooseView')
         assert p.is_visible('#paletteDirections') and p.is_hidden('#lightPanel')
         print('PASS', source, '· touch lighting and menu switch')
