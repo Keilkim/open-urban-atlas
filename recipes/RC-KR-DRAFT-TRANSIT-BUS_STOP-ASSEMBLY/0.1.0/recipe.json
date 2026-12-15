@@ -1,0 +1,112 @@
+{
+  "recipeId": "RC-KR-DRAFT-TRANSIT-BUS_STOP-ASSEMBLY",
+  "version": "0.1.0",
+  "categoryCode": "transit.bus_stop.assembly",
+  "nameKo": "버스정류장 조합",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "serviceType": {
+        "value": "bus",
+        "status": "known",
+        "basis": "designed"
+      },
+      "attachmentTypes": {
+        "value": [
+          "sign",
+          "display",
+          "roof",
+          "bench"
+        ],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "transit.bus_stop.display": "cd893f7b5061c72016bec614c3d22f1a3cfbe8deb3d294dedd3493b32e05263c",
+    "transit.bus_stop.platform": "8deaebd377f75ca760cb1dfebc4587976acc9d2a435625f355586145b986f470",
+    "transit.bus_stop.shelter": "bd88a5684afb921304c14c6e313ec4a60d287d5eb908c5c4704a549eef7ede72",
+    "transit.bus_stop.sign": "d8ba5188c1775bb7627626cfa74256a6512cc5244fe19a9324a897218ec6d8cc"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe7/platform",
+      "code": "transit.bus_stop.platform",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe7"
+    },
+    {
+      "instanceId": "recipe7/roof",
+      "code": "transit.bus_stop.shelter",
+      "position": [
+        -440,
+        -240,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe7"
+    },
+    {
+      "instanceId": "recipe7/sign",
+      "code": "transit.bus_stop.sign",
+      "position": [
+        2390,
+        640,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe7"
+    },
+    {
+      "instanceId": "recipe7/display",
+      "code": "transit.bus_stop.display",
+      "position": [
+        2160,
+        -735,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe7"
+    }
+  ],
+  "relations": [
+    {
+      "type": "attached",
+      "a": "recipe7/roof",
+      "b": "recipe7/platform",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe7/sign",
+      "b": "recipe7/platform",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe7/display",
+      "b": "recipe7/platform",
+      "basis": "generated"
+    }
+  ]
+}

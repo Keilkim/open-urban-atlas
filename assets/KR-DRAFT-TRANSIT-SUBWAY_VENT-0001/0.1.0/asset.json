@@ -1,0 +1,119 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-SUBWAY_VENT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.subway_vent",
+  "nameKo": "지하철 환기구",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-SUBWAY_VENT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      7600,
+      2600,
+      1450
+    ],
+    "attributes": {
+      "coverType": {
+        "value": "grate",
+        "status": "known",
+        "basis": "designed"
+      },
+      "panelMaterial": {
+        "value": "glass",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3800,
+      -1300
+    ],
+    [
+      3800,
+      -1300
+    ],
+    [
+      3800,
+      1300
+    ],
+    [
+      -3800,
+      1300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/metro.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4497,
+        -3935,
+        8996,
+        6567
+      ],
+      "sha256": "ae82a82547ba985d57fb45e5c302517d0844244d866a79e1f4b8030fa1f36114"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -4497,
+        -3935,
+        8996,
+        6567
+      ],
+      "sha256": "b564c68fa2b2a527bd6f9924f2f283ef3a068e3fa33783356b36af25de25f980"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -4497,
+        -3935,
+        8996,
+        6567
+      ],
+      "sha256": "591843622762ee1f189e1b0cc543c9ce030e35fdd0ce13ca9be9c19285dc3bfd"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4497,
+        -3935,
+        8996,
+        6567
+      ],
+      "sha256": "3863fee8b1d04c3f9d04f41f0e6a48050507a70dc1c4cf584da6f53692224bac"
+    }
+  },
+  "semanticRoles": [
+    "glassFill",
+    "metalFill",
+    "outerStroke",
+    "sidewalkFill"
+  ]
+}

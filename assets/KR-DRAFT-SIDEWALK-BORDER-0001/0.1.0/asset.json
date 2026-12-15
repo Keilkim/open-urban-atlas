@@ -1,0 +1,118 @@
+{
+  "assetId": "KR-DRAFT-SIDEWALK-BORDER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "sidewalk.border",
+  "nameKo": "보도 가장자리 띠",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-SIDEWALK-BORDER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2400,
+      480,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "granite",
+        "status": "known",
+        "basis": "designed"
+      },
+      "pattern": {
+        "value": "grid",
+        "status": "known",
+        "basis": "designed"
+      },
+      "rowCount": {
+        "value": 2,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1200,
+      -240
+    ],
+    [
+      1200,
+      -240
+    ],
+    [
+      1200,
+      240
+    ],
+    [
+      -1200,
+      240
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1328,
+        -946,
+        2657,
+        1748
+      ],
+      "sha256": "44de813c63bbd1ab88e506b030f995594c89af30ebd94c9842da2df6a4ed36c8"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1328,
+        -946,
+        2657,
+        1748
+      ],
+      "sha256": "b9baf00f5e5e028eb39d696a0adc441c0ee5eca8f76e8ad29d0bb6a4f61f9737"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1328,
+        -946,
+        2657,
+        1748
+      ],
+      "sha256": "a2f8c30f35d39749b92d5791dd37aa0d1eac9da6e81e3670c3e14641ec2eeb36"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1328,
+        -946,
+        2657,
+        1748
+      ],
+      "sha256": "7f334599b0fc72f4a009325ebc335ba573008cabc024f268ded7ce237fb76180"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke",
+    "sidewalkFill"
+  ]
+}

@@ -1,0 +1,643 @@
+{
+  "sceneId": "SC-KR-DEMO-01",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "i-1",
+      "code": "road.intersection.four_way",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000,
+        "signals": true
+      },
+      "version": "0.1.0",
+      "sha256": "c8149901b2e2526f570fb05a80f37d822a1e976f5701a954567861588d364aee"
+    },
+    {
+      "instanceId": "i-2",
+      "code": "building.commercial",
+      "position": [
+        -11800,
+        -12500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "a6fd48a044d815fe0c505c36aa88fcdcf28c3585a0d9ea125ec4a87a6e340a3d"
+    },
+    {
+      "instanceId": "i-3",
+      "code": "building.villa",
+      "position": [
+        11000,
+        -13200,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "cb11ef3e3960ca0980563ca800e697dd0f83a3186aa9fbe5bbe5fb9d97838096"
+    },
+    {
+      "instanceId": "i-4",
+      "code": "transit.bus_stop.shelter",
+      "position": [
+        -13900,
+        5650,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "bd88a5684afb921304c14c6e313ec4a60d287d5eb908c5c4704a549eef7ede72"
+    },
+    {
+      "instanceId": "i-5",
+      "code": "transit.bus_stop.sign",
+      "position": [
+        -10900,
+        4770,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d8ba5188c1775bb7627626cfa74256a6512cc5244fe19a9324a897218ec6d8cc"
+    },
+    {
+      "instanceId": "i-6",
+      "code": "vehicle.bus",
+      "position": [
+        -13500,
+        1670,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "6a96808cdb814fae544b1bef019c3862a4eb6fb62944eef133da4573502bdf16"
+    },
+    {
+      "instanceId": "i-7",
+      "code": "vehicle.taxi",
+      "position": [
+        12900,
+        -1620,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e7a4cc70a9812098ebce210c872cabc933aedaaa8715f00825f9c0e9ba45378f"
+    },
+    {
+      "instanceId": "i-8",
+      "code": "vehicle.car",
+      "position": [
+        1610,
+        13080,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "i-9",
+      "code": "vehicle.car",
+      "position": [
+        -1600,
+        -13550,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "i-10",
+      "code": "utility.pole",
+      "position": [
+        16950,
+        -7350,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "ae407f1824baf9e58e55fe97a7bcdca7e5869a8ac7787d9b21ebad81608f3545"
+    },
+    {
+      "instanceId": "i-11",
+      "code": "drainage.manhole",
+      "position": [
+        2500,
+        2020,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "32db197f181646e73df82592ded0cd6c80743e5cff8a35dca2e81223ec41e481"
+    },
+    {
+      "instanceId": "i-12",
+      "code": "drainage.trench",
+      "position": [
+        -13500,
+        -3120,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "5ff3ae844195dbf3825853c3170f787266b4010379853c4e345b76ae42df1df7"
+    },
+    {
+      "instanceId": "i-13",
+      "code": "landscape.tree",
+      "position": [
+        -16400,
+        -6400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-14",
+      "code": "landscape.tree",
+      "position": [
+        -6300,
+        -14500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-15",
+      "code": "landscape.tree",
+      "position": [
+        5380,
+        -16400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-16",
+      "code": "landscape.tree",
+      "position": [
+        15500,
+        -10100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-17",
+      "code": "landscape.tree",
+      "position": [
+        -16900,
+        11700,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-18",
+      "code": "landscape.tree",
+      "position": [
+        -14500,
+        14700,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-19",
+      "code": "landscape.tree",
+      "position": [
+        -7300,
+        14900,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-20",
+      "code": "landscape.tree",
+      "position": [
+        12400,
+        11900,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-21",
+      "code": "landscape.tree",
+      "position": [
+        16300,
+        9150,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-22",
+      "code": "landscape.tree",
+      "position": [
+        7800,
+        16300,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-23",
+      "code": "street_furniture.streetlight",
+      "position": [
+        -16500,
+        -4370,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e0d5fca816d1c9200a642229703635b3871e7f17c5c5723138836d3116bb8f7d"
+    },
+    {
+      "instanceId": "i-24",
+      "code": "street_furniture.streetlight",
+      "position": [
+        15900,
+        4760,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e0d5fca816d1c9200a642229703635b3871e7f17c5c5723138836d3116bb8f7d"
+    },
+    {
+      "instanceId": "i-25",
+      "code": "street_furniture.streetlight",
+      "position": [
+        -4520,
+        16100,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e0d5fca816d1c9200a642229703635b3871e7f17c5c5723138836d3116bb8f7d"
+    },
+    {
+      "instanceId": "i-26",
+      "code": "street_furniture.streetlight",
+      "position": [
+        4590,
+        -11400,
+        150
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e0d5fca816d1c9200a642229703635b3871e7f17c5c5723138836d3116bb8f7d"
+    },
+    {
+      "instanceId": "i-27",
+      "code": "street_furniture.bollard",
+      "position": [
+        10900,
+        4400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "0b90396a86abeb18d4e21905db9d333afe06b967798de3cb37a6f24eb7806e1f"
+    },
+    {
+      "instanceId": "i-28",
+      "code": "street_furniture.bollard",
+      "position": [
+        12200,
+        4400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "0b90396a86abeb18d4e21905db9d333afe06b967798de3cb37a6f24eb7806e1f"
+    },
+    {
+      "instanceId": "i-29",
+      "code": "street_furniture.bollard",
+      "position": [
+        13500,
+        4400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "0b90396a86abeb18d4e21905db9d333afe06b967798de3cb37a6f24eb7806e1f"
+    },
+    {
+      "instanceId": "i-30",
+      "code": "street_furniture.bollard",
+      "position": [
+        14800,
+        4400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "0b90396a86abeb18d4e21905db9d333afe06b967798de3cb37a6f24eb7806e1f"
+    },
+    {
+      "instanceId": "i-31",
+      "code": "people.walking",
+      "position": [
+        -10700,
+        5950,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-32",
+      "code": "people.walking",
+      "position": [
+        -16200,
+        4570,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-33",
+      "code": "people.walking",
+      "position": [
+        -9480,
+        -7330,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-34",
+      "code": "people.walking",
+      "position": [
+        11100,
+        -5100,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-35",
+      "code": "people.walking",
+      "position": [
+        8300,
+        7800,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-36",
+      "code": "people.walking",
+      "position": [
+        -6400,
+        10500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-37",
+      "code": "people.walking",
+      "position": [
+        13900,
+        6800,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-38",
+      "code": "street_furniture.bench",
+      "position": [
+        -9800,
+        14200,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "i-39",
+      "code": "street_furniture.planter",
+      "position": [
+        -7860,
+        14200,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f7c355e3ce3c92dd44a6eda13085873ddd3143dabd2b62482c15458ae2e450d4"
+    },
+    {
+      "instanceId": "i-40",
+      "code": "street_furniture.bench",
+      "position": [
+        12500,
+        8580,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "i-41",
+      "code": "street_furniture.planter",
+      "position": [
+        14440,
+        8580,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f7c355e3ce3c92dd44a6eda13085873ddd3143dabd2b62482c15458ae2e450d4"
+    },
+    {
+      "instanceId": "i-42",
+      "code": "street_furniture.bike_rack",
+      "position": [
+        -12850,
+        10000,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "114beb7a77c883f3dead9c1837766510d38b81f54af526c242e7255be3f8bcd3"
+    },
+    {
+      "instanceId": "i-43",
+      "code": "vehicle.bicycle",
+      "position": [
+        -13540,
+        10370,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f8bdfc72464aa103909566f44b85ab2fb3d21e953c786f88f066d18f70fa220c"
+    },
+    {
+      "instanceId": "i-44",
+      "code": "vehicle.bicycle",
+      "position": [
+        -12480,
+        10370,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f8bdfc72464aa103909566f44b85ab2fb3d21e953c786f88f066d18f70fa220c"
+    },
+    {
+      "instanceId": "i-45",
+      "code": "street_furniture.bin",
+      "position": [
+        16700,
+        5750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "dbcf5affb1c8a570d2a200f50d13f54325aa229c92ef66d670de6597193f51a1"
+    },
+    {
+      "instanceId": "i-46",
+      "code": "people.stroller",
+      "position": [
+        -9370,
+        10100,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "17a38666fe215977b66bc2ce79b58364e247ed93e491ee3de51f9ab2fff82360"
+    },
+    {
+      "instanceId": "i-47",
+      "code": "people.standing",
+      "position": [
+        12000,
+        6050,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#344854",
+    "innerStroke": "#455b65",
+    "sharedSeam": "#a7b4b8",
+    "buildingFill": "#f8e6c6",
+    "windowFill": "#83c8cf",
+    "roofFill": "#bdcfce",
+    "roadFill": "#657580",
+    "laneMarking": "#fffdf1",
+    "sidewalkFill": "#e4e4db",
+    "curbFill": "#becacb",
+    "tactileFill": "#ffbf26",
+    "metalFill": "#859ca3",
+    "glassFill": "#a2dde2",
+    "vegetationFill": "#6cb681",
+    "shadowFill": "#243947"
+  }
+}

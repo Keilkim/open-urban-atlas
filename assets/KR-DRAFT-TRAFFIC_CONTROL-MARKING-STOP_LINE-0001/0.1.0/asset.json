@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-MARKING-STOP_LINE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.marking.stop_line",
+  "nameKo": "정지선",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-MARKING-STOP_LINE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3000,
+      300,
+      5
+    ],
+    "attributes": {
+      "widthMm": {
+        "value": 300,
+        "status": "known",
+        "basis": "designed"
+      },
+      "orientation": {
+        "value": "x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1500,
+      -150
+    ],
+    [
+      1500,
+      -150
+    ],
+    [
+      1500,
+      150
+    ],
+    [
+      -1500,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1509,
+        -910,
+        3020,
+        1812
+      ],
+      "sha256": "f9fb75b45ca9a224b254a1d1847891779a2ddad5d5de7a165aad3a3e5dbd93f9"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1509,
+        -910,
+        3020,
+        1812
+      ],
+      "sha256": "7edc2f629eaa045a76f44a52eff088a8968b1e836a979de4d9882d14899faee5"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1509,
+        -910,
+        3020,
+        1812
+      ],
+      "sha256": "747d64b8130f522349d64f6acb79b2016f26de015295deb14eae4b6b3c896076"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1509,
+        -910,
+        3020,
+        1812
+      ],
+      "sha256": "822eae5df54c6be8e7ee5edad486baf102827cecbbc4a58aa33fd593d7f4a75d"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "outerStroke"
+  ]
+}

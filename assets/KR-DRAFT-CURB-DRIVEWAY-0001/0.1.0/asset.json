@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-CURB-DRIVEWAY-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.driveway",
+  "nameKo": "차량 진출입 연석",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-DRIVEWAY-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1200,
+      450,
+      120
+    ],
+    "attributes": {
+      "material": {
+        "value": "granite",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 120,
+        "status": "known",
+        "basis": "designed"
+      },
+      "profile": {
+        "value": "bevel",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -600,
+      -225
+    ],
+    [
+      600,
+      -225
+    ],
+    [
+      600,
+      225
+    ],
+    [
+      -600,
+      225
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -795,
+        -613,
+        1591,
+        1107
+      ],
+      "sha256": "40224b54f8b5674136626d26365cbb819bf69313cedb0312158106cd6472611f"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -795,
+        -525,
+        1591,
+        1019
+      ],
+      "sha256": "5d258878e6a31a7be1ba514422582844cc2059cf9f983d62075b8493a14a55ca"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -795,
+        -525,
+        1591,
+        1019
+      ],
+      "sha256": "91f0094e08203f56c09caa2dda786ff5c62620332a34a67d92447c6222fda0b4"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -795,
+        -613,
+        1591,
+        1107
+      ],
+      "sha256": "8f5af2eea9ea9dad6c8487b4b04eb642fdb10b1ab0238966d3234c806cd19963"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "assetId": "KR-DRAFT-SIDEWALK-PAVING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "sidewalk.paving",
+  "nameKo": "보도 포장",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-SIDEWALK-PAVING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3000,
+      3000,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "pattern": {
+        "value": "running_bond",
+        "status": "known",
+        "basis": "designed"
+      },
+      "orientation": {
+        "value": "x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1500,
+      -1500
+    ],
+    [
+      1500,
+      -1500
+    ],
+    [
+      1500,
+      1500
+    ],
+    [
+      -1500,
+      1500
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -1500,
+      0,
+      0
+    ],
+    "end": [
+      1500,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 3000,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2679,
+        -1730,
+        5359,
+        3312
+      ],
+      "sha256": "ac9ad6f9d30fda7c486a630fdd0f21b1a63244684018d1deae686afbba815e8c"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2679,
+        -1730,
+        5359,
+        3312
+      ],
+      "sha256": "6094df3d016f6e4bd66ffffab8ace50cca01fc0a7adb8c421f0abf99e24205ed"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2679,
+        -1730,
+        5359,
+        3312
+      ],
+      "sha256": "4669746033ae51d0c2ad704286733a16f190e8c17a76ce6f2a8d6ee8fa0cf4a0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2679,
+        -1730,
+        5359,
+        3312
+      ],
+      "sha256": "c8321e382c1e4f1446f9ca9e050cef2231dfe6fb5d7e4cbf4c3bdaba2ea61fcc"
+    }
+  },
+  "semanticRoles": [
+    "sharedSeam",
+    "sidewalkFill"
+  ]
+}

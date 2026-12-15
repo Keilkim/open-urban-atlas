@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-BOLLARD-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.bollard",
+  "nameKo": "볼라드",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-BOLLARD-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      284,
+      284,
+      912
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "cylindrical",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -142,
+      -142
+    ],
+    [
+      142,
+      -142
+    ],
+    [
+      142,
+      142
+    ],
+    [
+      -142,
+      142
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -254,
+        -1067,
+        510,
+        1249
+      ],
+      "sha256": "a2a06e964c4c6ece71a6dc33914a9aa79d81b93e0b93c8f8167fb80664c2631b"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -254,
+        -1067,
+        510,
+        1249
+      ],
+      "sha256": "4763fe819fe56e4f87173069421bbb65981a2a6abf8816a57dbcf235a971b6b5"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -254,
+        -1067,
+        510,
+        1249
+      ],
+      "sha256": "53cb4936f437784a2eb6da1860f54d033887dadd774bc08e779da1a877a8512e"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -254,
+        -1067,
+        510,
+        1249
+      ],
+      "sha256": "81aaf76c01dabcd6c1b8eb3acf6fe7501bbe0bfc40d30bd200579e1b8fe55228"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

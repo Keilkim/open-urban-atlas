@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-MICRO_DETAIL-FASTENER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "micro_detail.fastener",
+  "nameKo": "고정 철물",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-MICRO_DETAIL-FASTENER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      90,
+      90,
+      42
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "round",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -45,
+      -45
+    ],
+    [
+      45,
+      -45
+    ],
+    [
+      45,
+      45
+    ],
+    [
+      -45,
+      45
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -136,
+        -135,
+        273,
+        249
+      ],
+      "sha256": "5e3643bd4bae6fb33c16c9c0d457e4e16128b4381e3800eddd0825c2e8093215"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -136,
+        -135,
+        273,
+        249
+      ],
+      "sha256": "5b65f6b0e856ce2806dbc39073cf1f012a33ddbb35870116da68462d223b30cd"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -136,
+        -135,
+        273,
+        249
+      ],
+      "sha256": "0229c2375fae17cfd4391e340d3434389bbdc7dda5be647f499e9d758b05b861"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -136,
+        -135,
+        273,
+        249
+      ],
+      "sha256": "4675e52531eb694852e87e228d7ca52f7958cab0764f01557b1a81ec0daba7ce"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke",
+    "shadowFill"
+  ]
+}

@@ -1,0 +1,108 @@
+// Insert a person between railings, or a trunk between the two halves of a
+// guard, without moving their anchors. All coordinates here are in mm.
+window.AtlasShelter=(()=>{
+'use strict'
+const shelter='transit.bus_stop.shelter'
+const A=window.AtlasAvenue
+function layers(code,angle){return window.AtlasShelterParts[code]?.[angle]}
+const openSide=angle=>angle===45||angle===315
+function faces(id,code,angle,stroke){
+ // Split the outside stroke too. The visible lower edge of the bench
+ // belongs behind a passenger viewed through the opening.
+ const {edges}=layers(code,angle)
+ const face=(key,names)=>{
+  const html=names.map(name=>'<use href="#'+id+'-part-'+name+'"/>').join('')
+  const d=names.map(name=>edges[name]).join('')
+  const line=stroke?'<path d="'+d+'" fill="none"'+stroke+'/>':''
+  return '<g id="'+id+'-'+key+'" stroke-linejoin="round" stroke-linecap="round">'+html+line+'</g>'
+ }
+ let rear=['rear'],front=['front']
+ if(code===shelter){
+  const open=openSide(angle)
+  rear=open?['far','back','bench']:['far']
+  front=open?['near','roof']:['bench','back','near','roof']
+ }else if(code===A.shade){
+  rear=['post'];front=['canopy']
+ }
+ return '<defs>'+face('rear',rear)+face('front',front)+'</defs>'
+}
+function overlaps([x,y,w,h],[a,b,u,v]){
+ return x<a+u&&a<x+w&&y<b+v&&b<y+h
+}
+function bucket(stop,item){
+ const [a,b,z]=stop.position,[u,v,h]=item.position
+ const [x,y]=window.Recipes.rot([u-a,v-b],-stop.rotation)
+ const side=stop.angle<180?x:-x,open=openSide(stop.angle)
+ if(stop.code===A.guard){
+  if(A.isTree(item.code)&&Math.hypot(x,y)<500)return 'inside'
+  return
+ }
+ if(!item.code.startsWith('people.'))return
+ if(stop.code===A.shade){
+  if(Math.hypot(x,y)<=2250&&h-z<2350)return stop.angle<180?'inside':'behind'
+  return
+ }
+ if(stop.code===A.lift||stop.code===A.stairs){
+  return window.AtlasGround.support(stop,item.position)?'inside':undefined
+ }
+ // Local +Y is the open side. The rear glass and end posts sit slightly
+ // inside the roof overhang (see art/mobility.js).
+ if(h-z>=2280)return 'front'
+ if(Math.abs(x)<=2080&&y>=-617&&y<=800)return 'inside'
+ // Only override the ordinary depth order when a long wall spans both
+ // sides of the person's projected depth. Diagonal corners need no change.
+ const near=side>2080||(open?y>800:y< -617)
+ const far=side< -2080||(open?y< -617:y>800)
+ if(near!==far)return near?'front':'behind'
+}
+function layer(stop,face){
+ return {...stop,instanceId:stop.instanceId+'/'+face,key:stop.key+'-'+face}
+}
+function passenger(stop,item){
+ if(stop.code!==A.stairs||item.position[2]>=stop.position[2])return item
+ // Below grade the two nearest edges of the stair opening occlude the
+ // figure. Project their common corner in the figure's own SVG space.
+ const sx=stop.angle<180?1:-1,sy=openSide(stop.angle)?1:-1
+ const u=sx*1600,v=sy>0?2100:-3000,k=item.options.size||1
+ const x=(stop.x-item.x+(sy*u-sx*v)*.8660254)/k
+ const y=(stop.y-item.y+(sx*u+sy*v)/2)/k
+ const id='stair-cut-'+item.instanceId.replaceAll('/','.')
+ const clip='<clipPath id="'+id+'"><path d="M'+x+' '+y+'l-17320.508 -10000v-10000h34641.016v10000Z"/></clipPath>'
+ return {...item,html:clip+'<use href="#'+item.key+'" clip-path="url(#'+id+')"/>'}
+}
+function order(list){
+ const stops=list.filter(p=>layers(p.code,p.angle))
+ if(!stops.length)return list
+ const groups=new Map(),moved=new Set()
+ for(const person of list){
+  if(!person.code.startsWith('people.')&&!A.isTree(person.code))continue
+  let match,slot
+  for(const stop of stops){
+   if(!overlaps(stop.box,person.box))continue
+   const where=bucket(stop,person)
+   if(where==='inside'){match=stop;slot=where;break}
+   if(where==='front'&&person.depth<=stop.depth||where==='behind'&&person.depth>=stop.depth){
+    match=stop;slot=where
+   }
+  }
+  if(!match)continue
+  if(!groups.has(match))groups.set(match,{behind:[],inside:[],front:[]})
+  groups.get(match)[slot].push(passenger(match,person))
+  moved.add(person)
+ }
+ if(!moved.size)return list
+ const result=[]
+ for(const p of list){
+  if(moved.has(p))continue
+  const group=groups.get(p)
+  if(!group){result.push(p);continue}
+  result.push(...group.behind)
+  if(group.inside.length){
+   result.push(layer(p,'rear'),...group.inside,layer(p,'front'))
+  }else result.push(p)
+  result.push(...group.front)
+ }
+ return result
+}
+return {layers,faces,order}
+})()

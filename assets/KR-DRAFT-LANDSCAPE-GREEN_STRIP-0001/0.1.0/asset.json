@@ -1,0 +1,132 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-GREEN_STRIP-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.green_strip",
+  "nameKo": "가로수 띠녹지",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-GREEN_STRIP-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      6000,
+      1800,
+      7300
+    ],
+    "attributes": {
+      "positionType": {
+        "value": "curbside",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "stone",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 1800,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3000,
+      -900
+    ],
+    [
+      3000,
+      -900
+    ],
+    [
+      3000,
+      900
+    ],
+    [
+      -3000,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -3000,
+      0,
+      0
+    ],
+    "end": [
+      3000,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 6000,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/avenue.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -3458,
+        -7660,
+        6917,
+        9692
+      ],
+      "sha256": "06da3c7d001dc40230c1860f38470192af1ffb8740d937407e3630d367905517"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -3458,
+        -7318,
+        6917,
+        9350
+      ],
+      "sha256": "6483eb3ea030bd839ee97bd2f8a5619895ca5a8b36ccfcfbee151b661d593ee7"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -3458,
+        -7614,
+        6917,
+        9646
+      ],
+      "sha256": "99f0dec5ca9f0191332f5d5188c615114876fe4d1da2139a6ffb5ff00b5156d1"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -3458,
+        -7476,
+        6917,
+        9508
+      ],
+      "sha256": "81de3f9a4d96e16d5b4de969c64a987063df6c9dda00a501a3ee1db6607d350e"
+    }
+  },
+  "semanticRoles": [
+    "innerStroke",
+    "outerStroke",
+    "vegetationFill"
+  ]
+}

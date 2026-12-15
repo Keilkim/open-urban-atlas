@@ -1,0 +1,82 @@
+#drawingDialog button:not(.mainAction):enabled:hover {background:#dfefe8}
+#drawingDialog {border:0;border-radius:17px;padding:0;width:min(540px,96vw);max-width:none;max-height:95dvh;color:var(--ink);box-shadow:0 24px 84px #0c342b3d;overscroll-behavior:contain;font-size:13px}
+#drawingDialog.editing {width:min(1030px,97vw)}
+#drawingDialog [hidden] {display:none}
+#drawingDialog .dialogHead {padding:13px 20px;border-bottom:1px solid var(--edge);gap:9px}
+#drawingDialog h2 {display:flex;gap:10px;align-items:center;margin-right:auto;font-size:17px}
+#drawingDialog h2 svg {color:#157361;width:21px;height:21px}
+#drawingDialog button:disabled {opacity:.45}
+#drawingDialog p {font-size:12px;line-height:1.6;color:#526e67;word-break:keep-all;margin:8px 0 0}
+#drawingStart {padding:22px;text-align:center}
+#drawingDrop {flex-direction:column;padding:28px 8px;background:#f5faf8;border:1.5px dashed #92b9ab;border-radius:13px;width:100%;color:var(--muted);font-weight:400;white-space:normal;word-break:keep-all}
+#drawingDrop strong {color:var(--accent);font-size:16px;margin-top:5px}
+#drawingDrop .mainAction {font-weight:650;border-radius:8px;padding:9px 20px;margin-top:10px}
+#drawingDialog.dragging {outline:4px solid #48b397}
+#drawingStart p {margin:16px auto 5px}
+#drawingSample {color:#116b5b;text-decoration:underline;text-underline-offset:3px}
+#drawingWork {display:grid;grid-template-columns:minmax(0,1fr) 298px}
+.drawingBoard {padding:16px 21px 18px;background:#f5f8f7;border-right:1px solid var(--edge);display:flex;flex-direction:column;min-width:0}
+.drawingBar,.drawingActions {display:flex;align-items:center;gap:4px}
+.drawingBar {margin-bottom:8px;flex-wrap:wrap}
+.drawingBar b {margin-right:auto;font-size:14px;white-space:nowrap}
+.drawingBar button,#drawingReplace,#drawingTrace,.drawingActions button:not(.mainAction) {font-size:12px;padding:7px 10px;border:1px solid var(--edge);background:white}
+.drawingBar button[aria-pressed=true] {background:#d8eee6;border-color:#b1d7c9}
+#drawingStage {display:block;flex:auto;width:100%;height:clamp(270px,40dvh,442px);background:white;border-radius:10px;box-shadow:0 0 0 1px #d5e3dd;user-select:none;touch-action:none}
+#drawingStage text {font:600 12px -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;pointer-events:none}
+#drawingStage [data-point] {cursor:grab}
+#drawingStage [data-point]:hover>circle:last-child {fill:#ffbf4e}
+#drawingStage [data-edge],#drawingStage.cropping {cursor:crosshair}
+#drawingStage:focus-visible {outline:2px solid #76b8a6}
+#drawingViews {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}
+#drawingViews figure {margin:0;padding:9px 4px 4px;background:white;border-radius:9px;box-shadow:0 0 0 1px #dce7e2}
+#drawingViews svg {display:block;width:100%;height:clamp(73px,11dvh,127px)}
+#drawingViews figcaption {text-align:center;font-size:11.5px;font-weight:600;color:#497068;margin-top:5px}
+.drawingSpecs {padding:20px;align-self:start;accent-color:#166c5c}
+.drawingSpecs label,.drawingSpecs b {font-weight:650;font-size:13px;display:block}
+.drawingSpecs label.row {display:flex;min-height:30px;font-size:12px;font-weight:550}
+.drawingSpecs .row span {font-size:11px;border-radius:5px;padding:2px 7px;color:#126354;background:#e3f3ed;font-weight:600}
+.drawingSpecs section {margin-top:15px;padding-top:14px;border-top:1px solid var(--edge)}
+.drawingSpecs :is(input[type=text],input[type=number],#drawingName,select) {border:1px solid #cddcd6;background:white;border-radius:7px;padding:7px 8px;margin-top:6px;display:block;width:100%;min-width:0;font-size:13px;color:var(--ink)}
+.drawingSpecs input[type=range] {width:50%;margin:0}
+.drawingSpecs input[type=color] {border:1px solid var(--edge);border-radius:7px;width:44px;height:27px;background:white;padding:1px}
+.drawingSpecs input[type=checkbox] {width:16px;height:16px;margin:0}
+.drawingSizes {display:flex;gap:7px;margin-top:9px}
+.drawingSizes label {min-width:0;flex:1;font-size:12px;color:#506861}
+.drawingSpecs input[type=number] {font-size:14px;font-variant-numeric:tabular-nums;padding:7px}
+#drawingDialog #drawingBandInfo {background:#fff3d9;padding:6px 8px;color:#7a4a06;border-radius:6px}
+#drawingTrace {width:100%;margin-top:7px}
+#drawingError {margin:8px 18px;background:#fff2db;color:#92400f;padding:7px 12px;border-radius:7px;word-break:keep-all}
+.drawingActions {padding:13px 20px;border-top:1px solid var(--edge);gap:7px;position:sticky;bottom:0;background:white;z-index:1}
+#drawingPlace {margin-left:auto;padding:10px 20px}
+#inspector:has(#editDrawing) h2 {overflow-wrap:anywhere;min-width:0}
+#inspector #editDrawing {background:#dff2eb;color:#095d4e}
+#inspector .drawingNumber {max-width:90px}
+@media(max-width:820px){
+ #drawingWork {grid-template-columns:minmax(0,1fr) 254px}
+ .drawingBoard,.drawingSpecs {padding:12px}
+ #drawingViews {gap:5px}
+}
+@media(max-width:720px){
+ #drawingDialog .dialogHead {padding:8px 11px}
+ #drawingWork {display:block}
+ .drawingBoard {border:0;border-bottom:1px solid var(--edge)}
+ .drawingBar {gap:3px}
+ #drawingDialog .drawingBar button {padding:5px;font-size:11px}
+ #drawingStage {height:clamp(240px,36dvh,350px)}
+ #drawingDialog p {font-size:11.5px}
+ #drawingViews svg {height:64px}
+ .drawingActions {padding:10px 8px;gap:4px}
+ #drawingDialog .drawingActions button {font-size:11px;padding:8px 7px}
+ #drawingGlb .icon {display:none}
+ .drawingSpecs section {margin-top:11px;padding-top:11px}
+}
+@media(max-width:375px){
+ #drawingDialog .drawingActions {display:grid;grid-template-columns:repeat(3,1fr)}
+ #drawingPlace {grid-column:1/-1;width:100%}
+}
+.facilityOpen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;border-top:1px solid var(--edge);margin-top:14px;padding-top:14px;gap:8px;color:var(--muted);font-size:12px}
+.facilityShare #drawingFacility,#drawingBrowse{color:var(--accent);background:var(--tint)}
+.facilityShare #drawingFacility{width:100%}
+.facilityShare details{font-size:12px;margin-top:9px}
+.facilityShare summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
+#drawingDialog .facilityShare p{color:var(--muted);overflow-wrap:anywhere}

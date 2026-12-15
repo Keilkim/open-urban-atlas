@@ -1,0 +1,968 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "east-west-1",
+      "code": "road.straight",
+      "position": [
+        0,
+        -21600,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 7
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "north-south-1",
+      "code": "road.straight",
+      "position": [
+        -21600,
+        0,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "repeat": 5
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "east-west1",
+      "code": "road.straight",
+      "position": [
+        0,
+        21600,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 7
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "north-south1",
+      "code": "road.straight",
+      "position": [
+        21600,
+        0,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "repeat": 5
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "walk-16500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -16500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk13500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        13500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk16500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        16500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "side-16500",
+      "code": "sidewalk.paving",
+      "position": [
+        -16500,
+        -1500,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "repeat": 9,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "side16500",
+      "code": "sidewalk.paving",
+      "position": [
+        16500,
+        -1500,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "repeat": 9,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site-13500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -13500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site-10500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -10500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site-7500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -7500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site-4500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -4500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site-1500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -1500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site1500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        1500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site4500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        4500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site7500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        7500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site10500",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        10500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 10,
+        "walkHeightMm": 150,
+        "site": true
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "lip0",
+      "code": "curb.ramp",
+      "position": [
+        -3400,
+        16950,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "walkHeightMm": 150,
+        "widthMm": 3600
+      },
+      "version": "0.1.0",
+      "sha256": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad"
+    },
+    {
+      "instanceId": "turn0",
+      "code": "curb.ramp",
+      "position": [
+        16200,
+        16950,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "walkHeightMm": 150,
+        "widthMm": 3600
+      },
+      "version": "0.1.0",
+      "sha256": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad"
+    },
+    {
+      "instanceId": "turn1",
+      "code": "curb.ramp",
+      "position": [
+        16950,
+        16200,
+        0
+      ],
+      "rotation": 270,
+      "options": {
+        "walkHeightMm": 150,
+        "widthMm": 3600
+      },
+      "version": "0.1.0",
+      "sha256": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad"
+    },
+    {
+      "instanceId": "north",
+      "code": "building.office",
+      "position": [
+        -8700,
+        -10100,
+        150
+      ],
+      "rotation": 180,
+      "options": {
+        "buildingType": "office",
+        "widthMm": 11600,
+        "depthMm": 9800,
+        "floors": 4,
+        "frontage": "none",
+        "frontDepthMm": 0
+      },
+      "version": "0.1.0",
+      "sha256": "a17e089a22d4c1c1f7c35e48c581eaa941441cbe7d848f2ee31a655e8fd97616"
+    },
+    {
+      "instanceId": "west",
+      "code": "building.villa",
+      "position": [
+        -8300,
+        2100,
+        150
+      ],
+      "rotation": 90,
+      "options": {
+        "buildingType": "piloti",
+        "widthMm": 11200,
+        "depthMm": 7400,
+        "floors": 3,
+        "frontage": "drive",
+        "frontDepthMm": 3000,
+        "gateWidthMm": 3000,
+        "curbAccess": true,
+        "passage": "over"
+      },
+      "version": "0.1.0",
+      "sha256": "cb11ef3e3960ca0980563ca800e697dd0f83a3186aa9fbe5bbe5fb9d97838096"
+    },
+    {
+      "instanceId": "east",
+      "code": "building.commercial",
+      "position": [
+        10000,
+        -6400,
+        150
+      ],
+      "rotation": 270,
+      "options": {
+        "buildingType": "retail",
+        "widthMm": 13500,
+        "depthMm": 7600,
+        "floors": 2,
+        "frontage": "alley",
+        "frontDepthMm": 1200
+      },
+      "version": "0.1.0",
+      "sha256": "a6fd48a044d815fe0c505c36aa88fcdcf28c3585a0d9ea125ec4a87a6e340a3d"
+    },
+    {
+      "instanceId": "south",
+      "code": "building.commercial",
+      "position": [
+        5200,
+        7200,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "buildingType": "retail",
+        "widthMm": 13200,
+        "depthMm": 7200,
+        "floors": 1,
+        "frontage": "alley",
+        "frontDepthMm": 1200
+      },
+      "version": "0.1.0",
+      "sha256": "a6fd48a044d815fe0c505c36aa88fcdcf28c3585a0d9ea125ec4a87a6e340a3d"
+    },
+    {
+      "instanceId": "stairs",
+      "code": "transit.subway_stairs",
+      "position": [
+        6100,
+        15000,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7cac90d1231ffa7e108b589f54914c66c0ed614cafa64433af02c24c37f47d7a"
+    },
+    {
+      "instanceId": "vent",
+      "code": "transit.subway_vent",
+      "position": [
+        16400,
+        6300,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "df91cddb8fa5e9744ce4f89d9f31f16797ed5a3e73b0db1e88ada6c8eab6975e"
+    },
+    {
+      "instanceId": "shelter",
+      "code": "transit.bus_stop.shelter",
+      "position": [
+        16400,
+        -4400,
+        150
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "bd88a5684afb921304c14c6e313ec4a60d287d5eb908c5c4704a549eef7ede72"
+    },
+    {
+      "instanceId": "bench",
+      "code": "street_furniture.bench",
+      "position": [
+        -9600,
+        16500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "strip",
+      "code": "landscape.green_strip",
+      "position": [
+        -5700,
+        9200,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "ab9e5d032bf25e9537d1644ac1450d97eb7f97c5fd7c5eb7897c4dcd2bf286e0"
+    },
+    {
+      "instanceId": "tree0",
+      "code": "landscape.sapling",
+      "position": [
+        16300,
+        -10600,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 4200
+      },
+      "version": "0.1.0",
+      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+    },
+    {
+      "instanceId": "tree1",
+      "code": "landscape.ginkgo",
+      "position": [
+        -16500,
+        9600,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 5400
+      },
+      "version": "0.1.0",
+      "sha256": "f6d5a98088476e1fdb8e3838a268520658f0e6247a3c5b43133649ffe83c1c61"
+    },
+    {
+      "instanceId": "tree2",
+      "code": "landscape.cherry",
+      "position": [
+        -13800,
+        16400,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 4700
+      },
+      "version": "0.1.0",
+      "sha256": "978951e9c6e366b590aaacd394d75b5507add98dbb45b7410d65889429993828"
+    },
+    {
+      "instanceId": "tree3",
+      "code": "landscape.sapling",
+      "position": [
+        -8100,
+        16400,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 3200
+      },
+      "version": "0.1.0",
+      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+    },
+    {
+      "instanceId": "tree4",
+      "code": "landscape.zelkova",
+      "position": [
+        400,
+        -2000,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 7600
+      },
+      "version": "0.1.0",
+      "sha256": "8fbeb822dedeaf0dad19a818cf28357b72a38e07649e0c6649123aecfed73e6f"
+    },
+    {
+      "instanceId": "tree5",
+      "code": "landscape.tree",
+      "position": [
+        -9200,
+        9500,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 4500
+      },
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "tree6",
+      "code": "landscape.plane",
+      "position": [
+        16500,
+        600,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 5200,
+        "guard": true
+      },
+      "version": "0.1.0",
+      "sha256": "9cc49bca44eb65de13d84fe69578cf735ed659a8221e29178d2d578d7ad4331e"
+    },
+    {
+      "instanceId": "tree7",
+      "code": "landscape.sapling",
+      "position": [
+        12400,
+        16500,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 3100
+      },
+      "version": "0.1.0",
+      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+    },
+    {
+      "instanceId": "tree8",
+      "code": "landscape.ginkgo",
+      "position": [
+        -16500,
+        -6100,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 4800
+      },
+      "version": "0.1.0",
+      "sha256": "f6d5a98088476e1fdb8e3838a268520658f0e6247a3c5b43133649ffe83c1c61"
+    },
+    {
+      "instanceId": "person0",
+      "code": "people.walking",
+      "position": [
+        13500,
+        14000,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person1",
+      "code": "people.standing",
+      "position": [
+        16400,
+        -4400,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "person2",
+      "code": "people.standing",
+      "position": [
+        -9300,
+        14800,
+        150
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "person3",
+      "code": "people.walking",
+      "position": [
+        13300,
+        -500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person4",
+      "code": "people.walking",
+      "position": [
+        -150,
+        15000,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person5",
+      "code": "people.walking",
+      "position": [
+        -3600,
+        17500,
+        20
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person6",
+      "code": "people.walking",
+      "position": [
+        10500,
+        13100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person7",
+      "code": "people.walking",
+      "position": [
+        14800,
+        3400,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person8",
+      "code": "people.walking",
+      "position": [
+        -5800,
+        11100,
+        150
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person9",
+      "code": "people.standing",
+      "position": [
+        200,
+        6500,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "person10",
+      "code": "people.walking",
+      "position": [
+        -2800,
+        -3800,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person11",
+      "code": "people.walking",
+      "position": [
+        -16300,
+        -640,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "person12",
+      "code": "people.walking",
+      "position": [
+        -15500,
+        4600,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "traffic0",
+      "code": "vehicle.bus",
+      "position": [
+        19900,
+        -5500,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "6a96808cdb814fae544b1bef019c3862a4eb6fb62944eef133da4573502bdf16"
+    },
+    {
+      "instanceId": "traffic1",
+      "code": "vehicle.taxi",
+      "position": [
+        -13500,
+        19800,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e7a4cc70a9812098ebce210c872cabc933aedaaa8715f00825f9c0e9ba45378f"
+    },
+    {
+      "instanceId": "traffic2",
+      "code": "vehicle.car",
+      "position": [
+        9400,
+        23400,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "traffic3",
+      "code": "vehicle.truck",
+      "position": [
+        -23400,
+        4300,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "4b3056de6d45666415ea6a1c12e2c06b0b3e88c47769325f282d3662dde04b53"
+    },
+    {
+      "instanceId": "traffic4",
+      "code": "vehicle.car",
+      "position": [
+        -8100,
+        -19800,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "traffic5",
+      "code": "vehicle.car",
+      "position": [
+        23400,
+        10700,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#344854",
+    "innerStroke": "#455b65",
+    "sharedSeam": "#a7b4b8",
+    "buildingFill": "#f8e6c6",
+    "windowFill": "#83c8cf",
+    "roofFill": "#bdcfce",
+    "roadFill": "#657580",
+    "laneMarking": "#fffdf1",
+    "sidewalkFill": "#e4e4db",
+    "curbFill": "#becacb",
+    "tactileFill": "#ffbf26",
+    "metalFill": "#859ca3",
+    "glassFill": "#a2dde2",
+    "vegetationFill": "#6cb681",
+    "shadowFill": "#243947"
+  },
+  "grid": {
+    "stepMm": 100,
+    "snap": true,
+    "visible": false
+  },
+  "strokeScale": 1,
+  "ink": {
+    "mode": "original",
+    "innerWidth": 22,
+    "outerWidth": 34
+  },
+  "relations": [
+    {
+      "type": "adjacent",
+      "a": "lip0",
+      "b": "walk16500",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "turn0",
+      "b": "walk16500",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "turn1",
+      "b": "walk16500",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "north",
+      "b": "walk-16500",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "west",
+      "b": "side-16500",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "west",
+      "b": "west/entry",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "east",
+      "b": "side16500",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "south",
+      "b": "walk13500",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "tree6/guard",
+      "b": "tree6",
+      "basis": "generated"
+    }
+  ]
+}

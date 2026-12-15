@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-MARKING-LANE_LINE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.marking.lane_line",
+  "nameKo": "차선",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-MARKING-LANE_LINE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      5400,
+      135,
+      5
+    ],
+    "attributes": {
+      "pattern": {
+        "value": "dashed",
+        "status": "known",
+        "basis": "designed"
+      },
+      "lineCount": {
+        "value": 1,
+        "status": "known",
+        "basis": "designed"
+      },
+      "color": {
+        "value": "white",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2700,
+      -68
+    ],
+    [
+      2700,
+      -68
+    ],
+    [
+      2700,
+      67
+    ],
+    [
+      -2700,
+      67
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2477,
+        -1469,
+        4955,
+        2929
+      ],
+      "sha256": "d50a6f3dd9ec8d80498398103d36626afbb33772a1cc432498811237e530ca72"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2477,
+        -1469,
+        4955,
+        2929
+      ],
+      "sha256": "47aeaae13244900fc8c7251198d9e729b37a8d8a8dd0b4218b98aa904df1cdde"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2477,
+        -1469,
+        4955,
+        2929
+      ],
+      "sha256": "5cfb29787f993272dada5eb169c79356cd2bc6146e87f01e6b564ebc08d8dd24"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2477,
+        -1469,
+        4955,
+        2929
+      ],
+      "sha256": "81e9d6b621a574b5c3d906b28795ced4e663ee61f62801677aa71b26c4c374e8"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-UTILITY-POLE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "utility.pole",
+  "nameKo": "전주",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-UTILITY-POLE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1850,
+      410,
+      6350
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "attachmentTypes": {
+        "value": [
+          "box",
+          "bracket"
+        ],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -925,
+      -205
+    ],
+    [
+      925,
+      -205
+    ],
+    [
+      925,
+      205
+    ],
+    [
+      -925,
+      205
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A03",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -934,
+        -6793,
+        1870,
+        6988
+      ],
+      "sha256": "18c625b9bfb8ed5497bd67f554a551d5c3b94c455429cea5e5070013ba788230"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -934,
+        -6793,
+        1870,
+        6988
+      ],
+      "sha256": "b06fcc27c3b4bfe5767e1ee59af8697e842ecf3c0c2475c47e4e955806433875"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -934,
+        -6793,
+        1870,
+        6988
+      ],
+      "sha256": "7551c82e0b9ef1a420b7e693b85c069c6a96df14cd76f2aeaf51dc73dd28e810"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -934,
+        -6793,
+        1870,
+        6988
+      ],
+      "sha256": "f0d2304a7dbda82dba2b8311c70c715a133f01c0de83be3d14cc62fd243e801b"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

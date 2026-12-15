@@ -1,0 +1,4 @@
+{
+  "street_furniture.shade": [[4800,4500,3650], ["polygon","arm",3650]],
+  "landscape.tree_guard": [[1300,1300,1000], ["steel","cylindrical",1000]]
+}

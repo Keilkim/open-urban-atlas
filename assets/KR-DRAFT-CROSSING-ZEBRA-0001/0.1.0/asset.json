@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-CROSSING-ZEBRA-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "crossing.zebra",
+  "nameKo": "횡단보도 줄무늬",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CROSSING-ZEBRA-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3000,
+      7200,
+      5
+    ],
+    "attributes": {
+      "stripeCount": {
+        "value": 9,
+        "status": "known",
+        "basis": "designed"
+      },
+      "orientation": {
+        "value": "x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1500,
+      -3600
+    ],
+    [
+      1500,
+      -3600
+    ],
+    [
+      1500,
+      3600
+    ],
+    [
+      -1500,
+      3600
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4324,
+        -2535,
+        8649,
+        5062
+      ],
+      "sha256": "e98a5c18bf564a46b87dbd5ccef3587353faaf018059b8dba0088ea92fcfef00"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -4324,
+        -2535,
+        8649,
+        5062
+      ],
+      "sha256": "bd302b188a95184e20b7dcf760f55407d8984b9cddf0dc16cc43541bf8451b87"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -4324,
+        -2535,
+        8649,
+        5062
+      ],
+      "sha256": "605f9acd5c14bcceabc8e401df16bb382136a397dacbff904b15682dfc032b10"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4324,
+        -2535,
+        8649,
+        5062
+      ],
+      "sha256": "26e626c02fcbde4057787b89cdcc412adea44f45e7ade9df84bdea4744c65a55"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "outerStroke"
+  ]
+}

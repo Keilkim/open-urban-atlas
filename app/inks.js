@@ -1,0 +1,282 @@
+// Scene paint is kept separate from the versioned source artwork.
+window.AtlasInks=(()=>{
+'use strict'
+const {colors}=window.ATLAS, ns='http://www.w3.org/2000/svg'
+const paper='#ffffff', modes=['diagram','mono','original']
+const defaults={diagram:[32,46],mono:[30,45],original:[22,34]}
+function preset(mode){
+ const [innerWidth,outerWidth]=defaults[mode]
+ const style={...colors}
+ if(mode!=='original'){
+  for(const key of Object.keys(style))style[key]=paper
+  Object.assign(style,{innerStroke:'#42484d',outerStroke:'#1e252b',sharedSeam:'#e5e5e4'})
+  if(mode==='diagram')Object.assign(style,{
+   innerStroke:'#303941',outerStroke:'#171e25',sharedSeam:'#e6e5e3',
+   buildingFill:'#d6e2f1',roofFill:'#acc0dd',windowFill:'#ffffff',
+   glassFill:'#eaf1f9',metalFill:'#f7f9fc',roadFill:'#e6e5e3',sidewalkFill:'#f1f0ee',
+   curbFill:'#ffffff',tactileFill:'#e4e6e8',personFill:'#fff6d5',personStroke:'#977322'
+  })
+ }
+ return {ink:{mode,innerWidth,outerWidth},style,strokeScale:1}
+}
+function hex(value){
+ if(typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value))throw Error('색상은 #과 6자리 16진수로 입력하세요.')
+ return value.toLowerCase()
+}
+// Old scenes do not have an ink record. Keep their original paint and line scale.
+function readInk(raw,global=false){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('채움과 선 설정을 확인하세요.')
+ const ink={}
+ if(global){
+  if(!modes.includes(raw.mode))throw Error('지원하지 않는 스타일입니다.')
+  ink.mode=raw.mode
+  if(raw.accentPeople===false)ink.accentPeople=false
+ }
+ for(const key of ['innerWidth','outerWidth']){
+  if(!global&&!Object.hasOwn(raw,key))continue
+  const value=raw[key]
+  if(!Number.isInteger(value)||value<0||value>100)throw Error('선 굵기는 0~100 범위로 지정하세요.')
+  ink[key]=value
+ }
+ for(const key of global?['fill']:['fill','innerStroke','outerStroke']){
+  if(Object.hasOwn(raw,key))ink[key]=hex(raw[key])
+ }
+ return ink
+}
+function current(scene){
+ if(scene.ink)return scene.ink
+ return {mode:'original',innerWidth:22,outerWidth:Math.min(100,Math.round(34*(scene.strokeScale||1)))}
+}
+function effective(scene,code,local){
+ const global=current(scene),people=global.accentPeople!==false&&code?.startsWith('people.')&&scene.style.personStroke
+ return {...global,innerStroke:people||scene.style.innerStroke,outerStroke:people||scene.style.outerStroke,...local}
+}
+function shade(c,f){
+ return '#'+c.slice(1).match(/../g).map(k=>Math.min(255,Math.round(parseInt(k,16)*f)).toString(16).padStart(2,'0')).join('')
+}
+const variants={
+ 'people.walking':[['#e86b36','#f68846'],['#247985','#3e99ad'],['#dca11c','#e6b034'],['#9563aa','#b38fc6']],
+ 'vehicle.car':[['#76c9ed','#ace4fa'],['#cacecd','#f5f6f0'],['#bbe0d0','#e3f5ec'],['#f6886b','#ffaf8e']]
+}
+function variantColors(code,n){
+ const swatches=new Map(),source=variants[code]
+ if(source&&n)source[0].forEach((c,i)=>{
+  for(const f of [1,.77,.82,.9,.95])swatches.set(shade(c,f),shade(source[n][i],f))
+ })
+ return swatches
+}
+// Read each projection once. Preserve drawing order so an opaque front face still hides the back.
+const shapes=new Map()
+function source(code,angle){
+ const key=code+angle
+ if(shapes.has(key))return shapes.get(key)
+ const svg=document.createElementNS(ns,'svg')
+ svg.innerHTML=window.VIEWS[code][angle]
+ const cut=window.INNER_EDGES[code]?.[angle]
+ let index=0
+ const list=Array.from(svg.firstElementChild.children,el=>{
+  const tag=el.localName
+  const edge=tag==='polygon'?cut?.[index++]:undefined
+  return {tag,edge,points:el.getAttribute('points'),fill:el.getAttribute('fill'),
+   stroke:el.getAttribute('stroke'),width:Number(el.getAttribute('stroke-width')),
+   face:el.dataset.fill,line:el.dataset.stroke,shade:Number(el.dataset.fillShade||1),
+   opacity:el.getAttribute('opacity'),text:tag==='text'?el.outerHTML:''}
+ })
+ shapes.set(key,list)
+ return list
+}
+const brick=new Set(['#ad604a','#ba705a','#914c3b','#e8966c','#f0ad7b','#be6045'])
+const texture=new Set(['#ce8c71','#fcb68b','#dd9980','#ffcf9d'])
+function faceRole(code,p){
+ if(p.face)return p.face
+ if(code.startsWith('people.'))return 'personFill'
+ if(code==='road.straight'||code.startsWith('traffic_control.marking.'))return 'laneMarking'
+ if(code.startsWith('curb.'))return 'curbFill'
+ if(code.startsWith('sidewalk.tactile'))return 'tactileFill'
+ if(code.startsWith('building.')){
+  if(p.fill==='#a55643'||p.fill==='#d57650')return 'buildingFill'
+  if(['#f4bb68','#396872','#c68052','#ffe2a1','#93d7d6','#de995a','#4e8890'].includes(p.fill))return 'windowFill'
+ }
+ return ''
+}
+function body(code,angle,vi,scene,ink,tiled,id){
+ const {style}=scene,flat=ink.mode!=='original'||ink.fill
+ const legacy=!scene.ink&&!ink.fill&&!ink.local
+ const rawLines=legacy||(!flat&&ink.innerWidth===22&&ink.outerWidth===34&&
+  ink.innerStroke===colors.innerStroke&&ink.outerStroke===colors.outerStroke)
+ const palette=variantColors(code,vi),path=window.OUTLINES[code][angle]
+ const person=code.startsWith('people.'),building=code.startsWith('building.')
+ const facade=building||code.startsWith('vehicle.')
+ const {innerWidth:inside,outerWidth:outside,innerStroke:inner,outerStroke:outer}=ink
+ const fragments=[]
+ const stroke=(c,w,role='innerStroke')=>w?' stroke="'+c+'" stroke-width="'+w+'" data-stroke="'+role+'"':''
+ // A road or paving module has no exposed side at a join inside the intersection.
+ const joined=tiled&&(code==='sidewalk.paving'||code==='road.straight')
+ // Keep one complete symbol for thumbnails and export. The scene can also
+ // reference its individual walls without duplicating their geometry.
+ const layers=window.AtlasShelter.layers(code,angle)
+ let index=0
+ for(const p of source(code,angle)){
+  if(layers){
+   const layer=layers.starts[index++]
+   if(layer){
+    if(index>1)fragments.push('</g>')
+    fragments.push('<g id="'+id+'-part-'+layer+'">')
+   }
+  }
+  if(p.tag==='text'){
+   if(!flat||inside)fragments.push(flat?p.text.replace(/fill="#[\da-f]{6}"/i,'fill="'+inner+'"'):p.text)
+   continue
+  }
+  const role=faceRole(code,p)
+  const fill=flat?(ink.fill||style[role]||paper):
+    (p.face?shade(style[p.face],p.shade):palette.get(p.fill)||p.fill)
+  if(p.tag==='polyline'){
+   let line
+   if(rawLines)line=stroke(style[p.line]||p.stroke,p.width,p.line||'detail')
+   else if(p.width>=75&&!p.line){
+    // Thick painted parts, including limbs and tree branches, have their own silhouette.
+    line=stroke(flat?fill:p.stroke,p.width,'body')
+   }else{
+    if(!inside||flat&&building&&texture.has(p.stroke))continue
+    line=p.line==='sharedSeam'?stroke(style.sharedSeam,p.width*inside/22,'sharedSeam'):
+      stroke(inner,Math.min(1.2,p.width/20)*inside)
+   }
+   fragments.push('<polyline points="'+p.points+'" fill="none"'+line+'/>')
+   continue
+  }
+  if(flat&&building&&brick.has(p.fill))continue
+  // Keep the glass and its reflections translucent in diagrams too.
+  const tint=p.opacity&&(!flat||layers||code===window.AtlasAvenue.vent)?' opacity="'+p.opacity+'"':''
+  let line='',detail=''
+  if(rawLines){
+   if(p.width)line=stroke(style[p.line]||p.stroke,p.width*(scene.strokeScale||1),p.line)
+  }else if(inside){
+   // A single polygon may contribute only some of its edges to the inside drawing.
+   const factor=p.width&&flat&&facade?Math.max(.8,p.width/20):p.width/20
+   const w=inside*Math.min(1,factor)*(flat&&person ? .45 : 1)
+   if(p.edge===undefined)line=stroke(inner,w)
+   else if(p.edge&&w)detail='<path d="'+p.edge+'" fill="none"'+stroke(inner,w)+'/>'
+   if(flat&&!p.width&&building&&p.fill==='#344854')line=stroke(inner,inside*.75)
+   if(flat&&code==='sidewalk.tactile.dot'&&p.fill==='#ffe57b')line=stroke(inner,inside*.25)
+   if(flat&&code==='road.straight'&&role==='laneMarking')line=stroke(inner,inside*.55)
+  }
+  fragments.push('<polygon points="'+p.points+'" fill="'+fill+'"'+line+tint+'/>',detail)
+ }
+ const outline=!rawLines&&outside&&!joined&&path?stroke(outer,outside,'outerStroke'):''
+ if(layers)fragments.push('</g>',window.AtlasShelter.faces(id,code,angle,outline))
+ if(outline)fragments.push('<path d="'+path+'" fill="none"'+outline+'/>')
+ return fragments.join('')
+}
+function special(options,scene,ink){
+ const {style}=scene
+ if(options.round){
+  return '<ellipse rx="2572" ry="1485" fill="'+(ink.fill||style.curbFill)+'" stroke="'+ink.outerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.outerWidth:105)+'"/>'+
+   '<ellipse rx="2270" ry="1310" fill="'+(ink.fill||style.vegetationFill)+'" stroke="'+ink.innerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.innerWidth:0)+'"/>'
+ }
+ return '<path d="M-6240 0 0-3605 6240 0 0 3605Z" fill="'+(ink.fill||style.roadFill)+'"/>'
+}
+// Curbs, stripes and road slabs end at two stations. Move each end along the ground
+// axis without scaling a vertical face or the thickness of an end cap.
+function stretchGround(node,{shift,slope}){
+ const project=(_,x,sep,y)=>{
+  const delta=shift*Math.sign(Number(x)+Number(y)/slope)
+  return [Number(x)+delta,Number(y)+delta*slope].map(n=>+n.toFixed(2)).join(sep)
+ }
+ for(const el of node.querySelectorAll('polygon,polyline,path')){
+  const key=el.localName==='path'?'d':'points'
+  el.setAttribute(key,el.getAttribute(key).replace(/(-?[\d.]+)([ ,])(-?[\d.]+)/g,project))
+ }
+}
+// Only build definitions for visible projections. Raw thumbnails remain tied to the source pack.
+function library(host){
+ const raw={style:colors},cache=new Map()
+ let generation=0,signature=''
+ function refresh(scene){
+  const sig=JSON.stringify([scene.style,scene.ink,scene.strokeScale])
+  const changed=signature!==sig
+  if(changed){
+   for(const [key,entry] of cache)if(!entry.preview){entry.node.remove();cache.delete(key)}
+   signature=sig
+  }
+  generation++
+  return changed
+ }
+ function symbol(scene,p,angle,vi,root,preview,stretch){
+  const rawPreview=preview===true
+  if(rawPreview)scene=raw
+  const local=root.ink,ink=effective(scene,p.code,local)
+  ink.local=!!local
+  const tile=root.code.startsWith('road.intersection.')
+  const kind=p.options.round?'round':p.options.unmarked?'unmarked':''
+  if(!variants[p.code]||ink.mode!=='original'||ink.fill)vi=0
+  const override=local?[ink.fill||'multi',ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#',''):''
+  const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),angle,vi,tile?'tile':'',kind,
+   stretch?p.options.widthMm:'',override].filter(v=>v!=='').join('-')
+  let entry=cache.get(id)
+  if(!entry){
+   const node=document.createElementNS(ns,'g')
+   node.id=id
+   node.setAttribute('stroke-linecap','round')
+   node.setAttribute('stroke-linejoin','round')
+   host.append(node)
+   const draw=()=>{
+    node.innerHTML=kind?special(p.options,scene,ink):body(p.code,angle,vi,scene,ink,tile,id)
+    if(stretch)stretchGround(node,stretch)
+   }
+   if(kind||!window.AtlasArtwork?.lazy)draw()
+   else{
+    if(!window.VIEWS[p.code]){
+     const [x,y,w,h]=window.ATLAS.items[p.code].views[angle].bounds
+     node.innerHTML='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="120" fill="#82949f" opacity=".16"/>'
+    }
+    window.AtlasArtwork.bind(node,p.code,draw)
+   }
+   entry={node,preview:rawPreview}
+   cache.set(id,entry)
+  }
+  if(preview)entry.retained=true
+  entry.generation=generation
+  return id
+ }
+ // Repeated lots share a single SVG definition. Dimensions and facade layout
+ // are part of the key, so moving an unchanged building only moves its <use>.
+ function building(scene,item,angle,preview){
+  const {buildingType,widthMm,depthMm,floors}=item.options
+  const ink=effective(scene,item.code,item.ink)
+  const key=['lot',buildingType,widthMm,depthMm,floors,item.options.frontage,item.options.gateWidthMm,item.approachDropMm||0,angle,ink.fill||'auto',
+   ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#','')
+  let entry=cache.get(key)
+  if(!entry){
+   const shape=window.AtlasBuildings.draw(item,angle,scene.style,ink)
+   const court=window.AtlasForecourt.draw(item,angle,scene.style,ink)
+   if(court){
+    const [a,b,w,h]=shape.box,[c,d,u,v]=court.box
+    const x=Math.min(a,c),y=Math.min(b,d)
+    shape.box=[x,y,Math.max(a+w,c+u)-x,Math.max(b+h,d+v)-y]
+    shape.html=court.html+shape.html
+   }
+   const node=document.createElementNS(ns,'g')
+   node.id=key;node.innerHTML=shape.html;host.append(node)
+   entry={node,box:shape.box,key,lot:true}
+   cache.set(key,entry)
+  }
+  entry.generation=generation
+  if(preview)entry.retained=true
+  return entry
+ }
+ function prune(){
+  let referenced=null
+  for(const [key,entry] of cache)if(entry.generation!==generation){
+   if(entry.retained){
+    if(!entry.lot)continue
+    referenced??=new Set(Array.from(document.querySelectorAll('#tiles use, .ouam use'),u=>u.getAttribute('href')))
+    if(referenced.has('#'+key))continue
+   }
+   entry.node.remove();cache.delete(key)
+  }
+ }
+ return {refresh,symbol,building,prune}
+}
+return {preset,current,effective,hex,readInk,library}
+})()

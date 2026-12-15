@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-BIKE_RACK-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.bike_rack",
+  "nameKo": "자전거 거치대",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-BIKE_RACK-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2430,
+      790,
+      820
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "bayCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "ground",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1215,
+      -395
+    ],
+    [
+      1215,
+      -395
+    ],
+    [
+      1215,
+      395
+    ],
+    [
+      -1215,
+      395
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1463,
+        -1486,
+        2928,
+        2366
+      ],
+      "sha256": "85a676b6d7a3cf0d3b7b51fe0ba06baaec1ece150ae56b381f1662bb7ee76f07"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1463,
+        -1361,
+        2928,
+        2242
+      ],
+      "sha256": "031fa21f0c851c88767c9b58ec4b4d94faa10eadef78659acecdee4a68fba902"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1463,
+        -1361,
+        2928,
+        2242
+      ],
+      "sha256": "33298cb8eb5bd822f27ef71e9cbad2ce50f3aed5bb935322a3ba77d478c04010"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1463,
+        -1486,
+        2928,
+        2366
+      ],
+      "sha256": "005adf335c35b7b03ae6580740a9b6a5aaacc4c4fff352372a6c28bbe1ac1c52"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

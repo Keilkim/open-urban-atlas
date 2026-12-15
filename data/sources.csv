@@ -1,0 +1,22 @@
+source_id,role,provider,title,url,access,check_level,terms_seen,project_use,checked_at
+D01,survey,서울특별시,교차로 및 횡단보도 시설·위치정보,https://data.seoul.go.kr/dataList/OA-23081/F/1/datasetView.do,XLSX 20260824,profiled,서울시 제한 없음 / D01M과 불일치,횡단보도별 조사 후보만 사용,2026-12-14
+D01M,terms,서울특별시,교차로 및 횡단보도 공공데이터포털 등록본,https://www.data.go.kr/data/15163738/fileData.do,메타데이터,page,공공누리 1유형,D01 조건 대조용 중복 수입 금지,2026-12-14
+D02,survey,서울특별시,버스정류소 위치정보,https://data.seoul.go.kr/dataList/OA-15067/A/1/datasetView.do,XLSX 20261102,profiled,서울시 제한 없음,정류소 유형별 조사 후보,2026-12-14
+D03,survey,서울특별시,잔여시간 표시 신호등 현황,https://data.seoul.go.kr/dataList/OA-23004/S/1/datasetView.do,XLSX 20260219,profiled,서울시 제한 없음,표시기 조사 후보,2026-12-14
+D04,survey,서울특별시,가로수 위치 정보,https://data.seoul.go.kr/dataList/OA-23040/S/1/datasetView.do,2026 XLSX 27시트,profiled,서울시 제한 없음,수종군 후보 및 표본 선정,2026-12-14
+D05,geometry,국토지리정보원,정밀도로지도,https://www.data.go.kr/data/15059912/fileData.do,국토정보플랫폼 로그인 후 지역별 SHP,page,공공누리 1유형,차로 축과 경계 배치 후보,2026-12-14
+D06,geometry,국토교통부,GIS건물통합정보,https://www.data.go.kr/data/15083092/fileData.do,브이월드 로그인 후 SHP,dictionary,공공누리 1유형,건물 외곽 및 층수 후보,2026-12-14
+D07,survey,서울특별시 서초구,빗물받이 현황 및 청소주기,https://www.data.go.kr/data/15164092/fileData.do,CSV,page,공공누리 1유형,동별 조사 배분에만 사용,2026-12-14
+D08,survey,서울시 T-Data,정류장 정보,https://t-data.seoul.go.kr/category/dataviewopenapi.do?data_id=1064,활용신청 후 apikey JSON,page,저작권자표시 BY,버스 정보 단말기 후보,2026-12-14
+R01,reference,국가법령정보센터,교통약자의 이동편의 증진법 시행규칙 별표 1,https://www.law.go.kr/lsInfoP.do?lsId=010156,시행본에서 별표 1 선택,page,원문 동봉 안 함,접속부와 점자블록 규칙 대조,2026-12-14
+R02,reference,서울특별시,보도공사 설계시공 매뉴얼,https://ebook.seoul.go.kr/Viewer/DCG0XI757RM0,서울시 전자책,page,개별 파일 조건 미확인,포장·전이 조사 항목 설계,2026-12-14
+R03,reference,경찰청,교통안전시설 업무편람 및 일람표 2023.12판,https://www.police.go.kr/user/bbs/BD_selectBbs.do?q_bbsCode=1001&q_bbscttSn=20240521062714460,공지에서 제목 재검색,discovery,PDF 조건 미확인,노면표시·신호 용어 조사,2026-12-14
+R04,reference,서울특별시,서울공공디자인 가이드라인 및 체크리스트,https://publicdesign.seoul.go.kr/web/noti/arch/archDetail.do?archv_no=40FDC873979544DA8BA6EFD26A31280B,아카이브에서 판본 선택,page,복제 허가 미확인,가로시설물 부품 구분,2026-12-14
+R05,reference,국가건설기준센터,건설기준 검색,https://www.kcsc.re.kr/,도로 보도 배수 검색,discovery,원문 조건 미확인,배수 및 보도 대조 키워드,2026-12-14
+K01,model,Kenney,City Kit Roads,https://kenney.nl/assets/city-kit-roads,Download,page,CC0 표시,콘셉트 조립 실험,2026-12-14
+K02,model,Kenney,City Kit Commercial,https://kenney.nl/assets/city-kit-commercial,Download,page,CC0 표시,상가 콘셉트 실험,2026-12-14
+K03,model,Kenney,Car Kit,https://kenney.nl/assets/car-kit,Download,page,CC0 표시,차량 콘셉트 실험,2026-12-14
+F01,evidence,기여자,직접 촬영과 실측,,자체 수집,planned,개별 기여자 허락 필요,형태 증빙과 실측 근거,
+A01,artwork,제작팀,직접 그린 원본 SVG,,자체 제작,planned,창작자별 동의 확인,형태 및 의미별 레이어 제작,
+A02,artwork,제작팀,규칙 기반 SVG 생성기,,자체 제작,planned,코드와 출력물 조건 별도,길이·반복·패턴과 조합 생성,
+A03,artwork,제작팀,직접 모델링한 오프라인 3D 원본,,자체 제작,planned,텍스처와 외부 부품 별도,비대칭 물체 네 방향 베이크,

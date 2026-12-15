@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-BENCH-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.bench",
+  "nameKo": "벤치",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-BENCH-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1800,
+      640,
+      900
+    ],
+    "attributes": {
+      "material": {
+        "value": "wood",
+        "status": "known",
+        "basis": "designed"
+      },
+      "seatCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "backrest": {
+        "value": true,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -900,
+      -320
+    ],
+    [
+      900,
+      -320
+    ],
+    [
+      900,
+      320
+    ],
+    [
+      -900,
+      320
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1125,
+        -1584,
+        2252,
+        2225
+      ],
+      "sha256": "49f324d8a53e87f80f9b14c553a428c85ebaba5fdaba3a753776328fee29675e"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1124,
+        -1319,
+        2251,
+        1938
+      ],
+      "sha256": "6f66927063807e714ada1b93070e7e7c0b4b335246415d3c7751de1282a9acc6"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1126,
+        -1319,
+        2252,
+        1938
+      ],
+      "sha256": "b15064fc82dc36d6fb67dc060a44fda06d518854a27ad347c8f8df5dbb067240"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1126,
+        -1584,
+        2251,
+        2225
+      ],
+      "sha256": "8adddafa43fab840fe68d986f07638f0e9a72e8cdd29f6c9abb9ebd16093f6c8"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

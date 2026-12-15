@@ -1,0 +1,260 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "i-201",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -1500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "i-202",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        1500,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "i-203",
+      "code": "drawing.1",
+      "position": [
+        -400,
+        -1300,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3600,
+        "heightMm": 2500,
+        "depthMm": 1800
+      }
+    },
+    {
+      "instanceId": "i-204",
+      "code": "people.standing",
+      "position": [
+        -900,
+        100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "i-205",
+      "code": "people.walking",
+      "position": [
+        1400,
+        1700,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "i-206",
+      "code": "street_furniture.bench",
+      "position": [
+        -2600,
+        2000,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "i-207",
+      "code": "landscape.tree",
+      "position": [
+        3200,
+        -1500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "i-208",
+      "code": "street_furniture.bin",
+      "position": [
+        2200,
+        -800,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "dbcf5affb1c8a570d2a200f50d13f54325aa229c92ef66d670de6597193f51a1"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#171e25",
+    "innerStroke": "#303941",
+    "sharedSeam": "#e6e5e3",
+    "buildingFill": "#d6e2f1",
+    "windowFill": "#ffffff",
+    "roofFill": "#acc0dd",
+    "roadFill": "#e6e5e3",
+    "laneMarking": "#ffffff",
+    "sidewalkFill": "#f1f0ee",
+    "curbFill": "#ffffff",
+    "tactileFill": "#e4e6e8",
+    "metalFill": "#f7f9fc",
+    "glassFill": "#eaf1f9",
+    "vegetationFill": "#ffffff",
+    "shadowFill": "#ffffff",
+    "personFill": "#fff6d5",
+    "personStroke": "#977322"
+  },
+  "ink": {
+    "mode": "diagram",
+    "innerWidth": 32,
+    "outerWidth": 46
+  },
+  "strokeScale": 1,
+  "drawings": {
+    "drawing.1": {
+      "nameKo": "가로 매점",
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.18772563176895307
+        ],
+        [
+          0.9396135265700483,
+          0.18772563176895307
+        ],
+        [
+          0.9396135265700483,
+          1
+        ],
+        [
+          0.06038647342995169,
+          1
+        ],
+        [
+          0.06038647342995169,
+          0.18772563176895307
+        ],
+        [
+          0,
+          0.18772563176895307
+        ]
+      ],
+      "color": "#397b73",
+      "details": [
+        {
+          "x": 0.6304347826086957,
+          "y": 0.2743682310469314,
+          "w": 0.2463768115942029,
+          "h": 0.5848375451263538,
+          "color": "#a6d6d2"
+        },
+        {
+          "x": 0.12077294685990338,
+          "y": 0.2743682310469314,
+          "w": 0.21014492753623187,
+          "h": 0.37906137184115524,
+          "color": "#a6d6d2"
+        },
+        {
+          "x": 0.35507246376811596,
+          "y": 0.2743682310469314,
+          "w": 0.21014492753623187,
+          "h": 0.37906137184115524,
+          "color": "#a6d6d2"
+        },
+        {
+          "x": 0.06038647342995169,
+          "y": 0.9205776173285198,
+          "w": 0.8792270531400966,
+          "h": 0.07942238267148015,
+          "color": "#143f44"
+        },
+        {
+          "x": 0,
+          "y": 0.08303249097472924,
+          "w": 1,
+          "h": 0.05776173285198556,
+          "color": "#eeba59"
+        },
+        {
+          "x": 0.2632850241545894,
+          "y": 0.01444043321299639,
+          "w": 0.47342995169082125,
+          "h": 0.05415162454873646,
+          "color": "#fff0cc"
+        },
+        {
+          "x": 0.10386473429951691,
+          "y": 0.6714801444043321,
+          "w": 0.4830917874396135,
+          "h": 0.04332129963898917,
+          "color": "#fbf5df"
+        },
+        {
+          "x": 0.6545893719806763,
+          "y": 0.592057761732852,
+          "w": 0.024154589371980676,
+          "h": 0.08664259927797834,
+          "color": "#143f44"
+        }
+      ],
+      "stretch": {
+        "axis": "x",
+        "startMm": 400,
+        "endMm": 2300,
+        "baseMm": 3600
+      },
+      "widthMm": 3600,
+      "heightMm": 2500,
+      "depthMm": 1800
+    }
+  },
+  "grid": {
+    "stepMm": 100,
+    "snap": true,
+    "visible": false
+  },
+  "relations": []
+}

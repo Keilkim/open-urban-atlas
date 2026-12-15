@@ -1,0 +1,10 @@
+/*
+!/vercel.json
+!/index.html
+!/app/
+/app/*
+!/app/*.js
+!/app/*.css
+!/tools/
+/tools/*
+!/tools/build-web.mjs

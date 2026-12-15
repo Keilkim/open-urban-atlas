@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-ROAD-LANE-BUS-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "road.lane.bus",
+  "nameKo": "버스전용차로",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-ROAD-LANE-BUS-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      7200,
+      3200,
+      160
+    ],
+    "attributes": {
+      "surfaceMaterial": {
+        "value": "asphalt",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 3200,
+        "status": "known",
+        "basis": "designed"
+      },
+      "positionType": {
+        "value": "median",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3600,
+      -1600
+    ],
+    [
+      3600,
+      -1600
+    ],
+    [
+      3600,
+      1600
+    ],
+    [
+      -3600,
+      1600
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4584,
+        -2680,
+        9169,
+        5522
+      ],
+      "sha256": "edf1343321f4f7e1617691213f95dd8550ceca58f9175285b540511d21d5e7de"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -4584,
+        -2680,
+        9169,
+        5522
+      ],
+      "sha256": "48bcbf149676e1cf01d176fef9b1609f583aeaced6b3bfe641846b2d9244541f"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -4584,
+        -2680,
+        9169,
+        5522
+      ],
+      "sha256": "7eead17dd5e43fb8f5fac1520758d6c3afcebd2f74b70822c7bdcd46d8442ea3"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4584,
+        -2680,
+        9169,
+        5522
+      ],
+      "sha256": "73526b3f4f6b02a136e9b5eedf4b26f42636cf25962706662faa60d0c40198af"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "roadFill"
+  ]
+}

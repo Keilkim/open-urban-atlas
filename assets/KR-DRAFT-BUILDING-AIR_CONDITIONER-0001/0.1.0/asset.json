@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-AIR_CONDITIONER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.air_conditioner",
+  "nameKo": "실외기",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-AIR_CONDITIONER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      932,
+      448,
+      720
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "wall",
+        "status": "known",
+        "basis": "designed"
+      },
+      "fanCount": {
+        "value": 1,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -466,
+      -224
+    ],
+    [
+      466,
+      -224
+    ],
+    [
+      466,
+      224
+    ],
+    [
+      -466,
+      224
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -677,
+        -1145,
+        1356,
+        1527
+      ],
+      "sha256": "9df01393504327abff6c7a265f6a0b7556c3aa8c2b00233951370e29436a03ee"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -677,
+        -1145,
+        1356,
+        1527
+      ],
+      "sha256": "a77f59facdbf295527241951ef302c2a3e7acbcde9d0bdde7e212b94329edb2c"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -677,
+        -1145,
+        1356,
+        1527
+      ],
+      "sha256": "f9e5c350361e23c30172a2d0b11d096ee17785b865b5ccb196277e7255c777fa"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -677,
+        -1145,
+        1356,
+        1527
+      ],
+      "sha256": "e3782f04e72503b8461087bc678dd290994b36c58c2ef5d085bfaf5d8f2cdd78"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

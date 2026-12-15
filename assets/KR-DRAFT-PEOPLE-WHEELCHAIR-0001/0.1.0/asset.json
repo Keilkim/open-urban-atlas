@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-PEOPLE-WHEELCHAIR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "people.wheelchair",
+  "nameKo": "휠체어 이용자",
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-PEOPLE-WHEELCHAIR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1180,
+      710,
+      1390
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "equipment": {
+        "value": [
+          "wheelchair"
+        ],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -590,
+      -355
+    ],
+    [
+      590,
+      -355
+    ],
+    [
+      590,
+      355
+    ],
+    [
+      -590,
+      355
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "concept_only",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -773,
+        -1650,
+        1542,
+        2040
+      ],
+      "sha256": "441013967cd49e2243e9900926c112edeb439dffb39d3aeb3aab979f84917ee3"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -767,
+        -1650,
+        1542,
+        2040
+      ],
+      "sha256": "32bdf39a1d6fc3531f10dff1065e6f4df764fc9d960bc4875d85d80fe3e14597"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -767,
+        -1514,
+        1540,
+        1862
+      ],
+      "sha256": "40025cba9f9435367bc9b6a3463eeaa44073981fd108b35c872e46a6d2ef7b27"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -772,
+        -1514,
+        1540,
+        1862
+      ],
+      "sha256": "f4bb9bf5b8d7a84c4d141b417d94bb90c9e338adf6aa8ede759890e0bb020e61"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

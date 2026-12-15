@@ -1,0 +1,130 @@
+// Resolve in plan coordinates. Camera angle only affects drawing the guides.
+(function(root){
+'use strict'
+const surface=code=>/^(?:road\.|crossing\.|sidewalk\.(?:paving|border|driveway|corner_cut)|landscape\.grass)/.test(code)
+const junction=code=>code.startsWith('road.intersection.')
+const center=(b,i)=>(b[i]+b[i+2])/2
+
+function footprint(item){
+  // A front court extends one side of a lot. Its centre differs from the
+  // building anchor. Size handles rotated repeats, drawings and scaled trees.
+  if(root.AtlasConstraints?.isBuilding(item))return root.AtlasConstraints.bounds(item)
+  const [x,y]=item.position,[w,d]=root.AtlasSnap.size(item)
+  return [x-w/2,y-d/2,x+w/2,y+d/2]
+}
+
+function resolve(candidate,objects,step=100,reach=250){
+  if(!(step>0&&reach>0)||junction(candidate.code))return null
+  const [x,y,z=0]=candidate.position
+  const a=footprint(candidate),ground=surface(candidate.code),matches=[null,null]
+  const area=(a[2]-a[0])*(a[3]-a[1])
+  // Limit both the sideways pull and the length of a search along the line.
+  // Otherwise distant rows across a large scene can attract the cursor.
+  const radius=Math.min(reach,600),range=Math.min(12000,Math.max(4500,radius*28))
+  for(const t of objects){
+    if(t===candidate||candidate.instanceId!=null&&candidate.instanceId===t.instanceId)continue
+    if(junction(t.code)||Math.abs(z-(t.position[2]||0))>300)continue
+    const b=footprint(t)
+    const targetArea=(b[2]-b[0])*(b[3]-b[1])
+    if(ground!==surface(t.code)&&(ground?area>4*targetArea:targetArea>4*area))continue
+    for(let i=0;i<2;i++){
+      const j=1-i
+      const gap=Math.max(0,a[j]-b[j+2],b[j]-a[j+2])
+      if(gap>range)continue
+      // On very narrow props keep a free interval between successive snaps.
+      // An intentional hit on a coarse grid intersection takes priority
+      // over a nearby parallel line which would pull the prop off that grid.
+      const coordinate=candidate.position[i]
+      const gridGap=Math.abs(coordinate-Math.round(coordinate/step)*step)
+      const onGrid=step>100&&gridGap<=Math.min(45,step*.05)
+      const limit=Math.min(onGrid?gridGap:radius,Math.max(60,Math.min(a[i+2]-a[i],b[i+2]-b[i])*.35))
+      function offer(from,to,mid,precision=limit){
+        const delta=to-from
+        if(Math.abs(delta)>precision)return
+        const best=matches[i]
+        const score=Math.abs(delta)+gap*limit*.12/range
+        if(best&&(score>best.score||score===best.score&&(!mid||best.mid)))return
+        matches[i]={id:t.instanceId,delta,at:to,mid,score,b}
+      }
+      offer(center(a,i),center(b,i),true)
+      offer(a[i],b[i],false)
+      offer(a[i+2],b[i+2],false)
+      offer(a[i],b[i+2],false)
+      offer(a[i+2],b[i],false)
+      // Allow a pole or other centred fixture to sit exactly at an end.
+      // Keep these extra stops narrow so the main alignments remain easy to find.
+      if(!ground){
+        const precise=Math.min(90,limit*.5)
+        for(const side of [i,i+2]){
+          offer(center(a,i),b[side],false,precise)
+          offer(a[side],center(b,i),true,precise)
+        }
+      }
+    }
+  }
+  if(!matches[0]&&!matches[1])return null
+  const position=[x,y,z],ids=new Set(),lines=[],labels=[]
+  for(let i=0;i<2;i++){
+    const m=matches[i]
+    position[i]=m?position[i]+m.delta:Math.round(position[i]/step)*step||0
+  }
+  // The other axis can have snapped to a different neighbour. Span both
+  // final footprints, including any grid adjustment on an unmatched axis.
+  for(let i=0;i<2;i++){
+    const m=matches[i]
+    if(!m)continue
+    const j=1-i,d=position[j]-candidate.position[j]
+    const point=q=>i?[q,m.at,z]:[m.at,q,z]
+    lines.push([point(Math.min(a[j]+d,m.b[j])),point(Math.max(a[j+2]+d,m.b[j+2]))])
+    if(m.id!=null)ids.add(m.id)
+    labels.push((i?'Y':'X')+(m.mid?' 중심':' 가장자리'))
+  }
+  return {position,lines,ids:[...ids],label:labels.join(' · ')+' 정렬'}
+}
+
+// Keep editing effects off shared symbols and out of scene data.
+const lit=new Map()
+function clear(){
+  for(const [node,old] of lit){
+    if(old==null)node.removeAttribute('filter')
+    else node.setAttribute('filter',old)
+    node.removeAttribute('data-aligned')
+  }
+  lit.clear()
+  root.document?.getElementById('alignmentGuide')?.replaceChildren()
+}
+
+function show(result,project,view,scale){
+  clear()
+  const guide=root.document?.getElementById('alignmentGuide')
+  if(!result||!guide||!(scale>0))return
+  const ids=new Set(result.ids||[])
+  if(result.targetId!=null)ids.add(result.targetId)
+  if(ids.size)for(const node of root.document.querySelectorAll('#draw .unit[data-id]')){
+    if(!ids.has(node.dataset.id))continue
+    const factor=Number(node.getAttribute('transform')?.match(/scale\(([\d.]+)/)?.[1])||1
+    const px=1/(scale*factor)
+    lit.set(node,node.getAttribute('filter'))
+    node.setAttribute('data-aligned','true')
+    node.setAttribute('filter','drop-shadow(0 0 '+1.6*px+'px #ff187d) drop-shadow(0 0 '+3.5*px+'px #ff4e9a)')
+  }
+  const lines=result.lines||(result.guide?[result.guide]:[])
+  for(const [a,b] of lines){
+    const [x,y]=project(a,view),[u,v]=project(b,view)
+    const length=Math.hypot(u-x,v-y)
+    if(!(length>0))continue
+    const pad=26/(scale*length),dx=(u-x)*pad,dy=(v-y)*pad
+    const path=root.document.createElementNS('http://www.w3.org/2000/svg','path')
+    path.setAttribute('d','M'+(x-dx)+' '+(y-dy)+'L'+(u+dx)+' '+(v+dy))
+    path.setAttribute('stroke','#e21779')
+    path.setAttribute('stroke-width',1.7/scale)
+    path.setAttribute('stroke-dasharray',6/scale+' '+5/scale)
+    path.setAttribute('stroke-linecap','round')
+    path.setAttribute('fill','none')
+    guide.append(path)
+  }
+}
+
+root.AtlasAlignment={resolve,show,clear}
+if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasAlignment
+})(typeof window!=='undefined'?window:globalThis)

@@ -1,0 +1,194 @@
+#workspace{position:relative;min-height:0;overflow:hidden;isolation:isolate}
+#canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;outline:none}
+#canvas .unit{cursor:pointer}#canvas[data-tool=pan],#canvas[data-tool=pan] .unit{cursor:grab}#canvas[data-tool=place],#canvas[data-tool=place] .unit{cursor:crosshair}
+
+#inspector{right:20px;top:79px;padding:15px;width:233px;max-height:calc(100% - 157px);overflow:auto}
+#inspector h2{font-size:15px}#inspector small{color:#526a63;overflow-wrap:anywhere}
+#inspector .row{margin:8px 0;font-size:12px}#inspector .row:first-child{margin-top:0}
+#inspector button{background:#eff4f1;font-size:12px;padding:7px 9px}#inspector button:hover{background:#deede6}#inspector .delete{color:#a63826;background:#fff0eb}
+#inspector .wide{width:100%;margin-top:6px}#inspector input[type=color]{width:44px;height:28px;border:0;background:none}
+#saveMenu,#helpMenu{border:1px solid var(--edge);width:min(400px,95vw);border-radius:18px;padding:24px;color:var(--ink);box-shadow:0 18px 52px #123c322b}
+dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHead{justify-content:space-between}#saveMenu>button{width:100%;border:1px solid var(--edge);padding:12px;margin-top:7px}
+#saveMenu p,#helpMenu p{font-size:13px;line-height:1.75;color:#445b56}#saveMenu small{display:block;margin-top:16px;color:var(--muted)}
+
+#warning{position:absolute;left:50%;top:76px;transform:translateX(-50%);pointer-events:none;max-width:65%;font-size:12px;background:#fff3d7;color:#804714;border:1px solid #f0cc90;padding:7px 11px;border-radius:8px}
+@media(max-width:720px){#warning{top:60px;left:8px;transform:none;max-width:48%;font-size:10px}}
+#tiles .tile:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"])> :is(img,svg){background:#637582;border-radius:7px;padding:4px}
+.ouam .ouam-entry:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"]) .ouam-thumb{background:#637582!important}
+
+/* The canvas is the live preview. Keep all three paint controls together. */
+#workspace[data-mode=diagram],#workspace[data-mode=mono]{background:#fff}
+#inspector.inkPanel{width:276px;color:#193b36;padding:15px 17px;scrollbar-width:thin;overscroll-behavior:contain}
+#inspector.inkPanel .row{margin-bottom:10px}
+#inspector.inkPanel .sq{width:28px;height:28px;background:transparent}
+.inkScope,.inkPresets{display:flex;gap:6px;margin:7px 0 10px}
+#inspector.inkPanel :is(.inkScope,.inkPresets) button{flex:1;border:1px solid #dbe3df;background:#fff;padding:6px 2px;font-size:12px;gap:3px}
+#inspector.inkPanel .inkPresets button{flex-direction:column}
+#inspector.inkPanel :is(.inkScope,.inkPresets) button[aria-pressed=true]{color:#0b5144;background:#edf8f3;border-color:#297961;box-shadow:inset 0 0 0 .4px #297961}
+#inspector.inkPanel :is(.inkScope,.inkPresets) button:hover{background:#eff5f2}
+.inkScopeHint{display:block;font-size:11.5px;line-height:1.5;margin:4px 0 10px}
+.inkPanel section,.inkPanel details{border-top:1px solid var(--edge);padding:12px 0 10px}
+.inkRow,.inkRange{display:flex;align-items:center;gap:7px}
+.inkRow label,.inkPanel summary{font-weight:650;font-size:13px;cursor:pointer}
+.inkRow label{margin-right:auto}
+#inspector.inkPanel input[type=color]{flex:none;width:37px;height:29px;cursor:pointer;padding:2px;background:#fff;border-radius:7px;border:1px solid #cfdad6}
+.inkPanel input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.inkPanel input[type=color]::-webkit-color-swatch{border:1px solid #0001;border-radius:4px}
+.inkPanel .hex{font:12px/1.4 ui-monospace,Menlo,monospace;background:white;border:1px solid var(--edge);border-radius:6px;width:78px;height:29px;text-align:center}
+.inkPanel .hex[aria-invalid=true]{border-color:#b64d40}
+#inkError{font-size:12px;color:#993021}
+.inkRange,.fillSwitch{margin-top:8px;color:#526961;font-size:12px;cursor:pointer}
+.fillSwitch{display:flex;align-items:center;gap:6px}
+.inkPanel input{accent-color:#156250;margin:0}
+.inkRange input{cursor:pointer;flex:1;min-width:0}
+.inkRange output{font-size:12px;font-weight:600;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+#roleList .inkRow{margin-top:8px}
+#roleList .inkRow:has(input:disabled){opacity:.45}
+#roleList .inkRow label{font-size:12px;font-weight:500}
+@media(max-width:720px){
+ #inspector.inkPanel{width:min(244px,calc(100% - 18px));padding:10px 12px}
+ .inkPanel section,.inkPanel details{padding:8px 0}
+ #inspector.inkPanel .inkPresets svg{height:26px}
+ .inkPanel summary{font-size:12px}
+}
+
+#snapStep,#inspector select,#lift{font-size:12px;font-weight:600;border:1px solid var(--edge);border-radius:7px;background:white;padding:6px;color:var(--ink)}
+#snapStep{border:none;width:84px;height:32px;padding:4px}
+#inspector select{min-width:112px;max-width:132px;height:33px}
+#inspector select:disabled{opacity:.45}
+#lift{width:78px;margin-left:auto}
+#supportInfo{font-size:12px;margin:10px 0;padding:7px 9px;color:#115e53;background:#eaf6ef;border-radius:7px}
+#tiles .tile>svg{pointer-events:none;overflow:visible}
+#tiles .tile:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"])>svg{background:#e4e6e6}
+#workspace[data-mode=original] #canvas{background:transparent}
+
+@media(max-width:720px){
+ #inspector select{min-width:95px;max-width:113px}
+ #snapStep{width:69px;font-size:11px;padding:2px}
+
+ #workspace:has(#inspector:not([hidden])) #hint{display:none}
+}
+
+#highlight .extent{cursor:ew-resize;touch-action:none}
+#highlight .extent:hover circle:nth-of-type(2){fill:#139b80;stroke-width:2.4}
+#inspector .landingStatus{display:block;border-radius:6px;background:#f0f5f4;padding:6px 8px;line-height:1.7}
+#inspector select{max-width:119px}
+
+/* Building editing and the live plan constraint. */
+#ghost{opacity:.52}
+#obstacle{position:absolute;top:82px;left:20px;max-width:min(395px,calc(100% - 290px));padding:9px 13px;background:#fff3e9;color:#8a3615;box-shadow:0 2px 10px #603e2e12;border:1px solid #eac0a8;border-radius:9px;pointer-events:none;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+#workspace:has(#obstacle:not([hidden])) #warning{display:none}
+#inspector .lotNumber{font:inherit;font-weight:600;font-variant-numeric:tabular-nums;width:94px;border:1px solid var(--edge);border-radius:7px;padding:6px 8px;text-align:right;background:white;color:var(--ink)}
+#inspector .lotForm{padding:1px 0 0;border-top:1px solid var(--edge)}
+#inspector .lotForm small{font-size:11px;display:block;line-height:1.5}
+#inspector .lotGuide{background:#f0f6f3;border-radius:8px;color:#285950;padding:9px 10px;font-size:11px;line-height:1.65;word-break:keep-all}
+#workspace:has(.lotForm) #supportInfo{background:none;padding:0 2px;color:#637670}
+#canvas .extent{cursor:grab;touch-action:none}
+#canvas .extent:active{cursor:grabbing}
+#peekBtn{margin-right:3px}
+
+@media(max-width:720px){
+ #obstacle{left:8px;top:56px;max-width:calc(100% - 177px);font-size:11px;padding:6px 8px}
+ #inspector:has(.lotForm){width:min(210px,51vw);padding:9px}
+ #inspector .lotForm select{min-width:0;width:min(103px,28vw)}
+ #inspector .lotForm .row{gap:3px;margin:5px 0}
+ #inspector .lotNumber{width:min(87px,23vw)}
+ #inspector .lotGuide{padding:6px}
+
+ #workspace:has(.lotForm) #hint{display:none}
+}
+
+#inspector #reviewAccess{background:#14574d;color:#fff;margin-bottom:8px}
+#inspector #reviewAccess:hover{background:#227069}
+#curbAccess{accent-color:var(--accent)}
+.accessCompare{border:1px solid #d4dfdb;border-radius:18px;background:white;width:min(815px,95vw);padding:21px 24px;box-shadow:0 18px 48px #15353328;color:var(--ink);max-height:94dvh}
+.accessCompare .dialogHead,.sectionName,.sectionReading,.stationEnds,.sectionButtons{display:flex;align-items:center;justify-content:space-between}
+.accessCompare .dialogHead button{font-size:22px}
+.accessCompare p,.stationEnds{font-size:12px;color:#506662;margin:3px 0 14px}
+.sectionPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sectionPair button,.sectionMissing{padding:16px;display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;white-space:normal;gap:5px;text-align:left;color:#526a63;border:1px solid var(--edge);border-radius:13px;font-size:12px;font-weight:500}
+.sectionPair button:hover{background:#f8fbfa}
+.sectionPair button[aria-pressed=true]{background:#f6fbf9;color:#31514a;border-color:#177763;box-shadow:inset 0 0 0 1px #177763}
+.sectionName strong{font-size:16px;color:#133a33}
+.sectionName small{background:#daede6;padding:3px 7px;color:#1c6858;border-radius:5px;font-size:11px;font-weight:600}
+.sectionChart{width:100%;display:block;margin-top:9px;fill:#35564f;font-size:11px;font-weight:600}
+.sectionReading{border-top:1px solid #dce6e0;padding-top:9px;gap:10px;font-size:12px}
+.sectionReading b{display:block;font-variant-numeric:tabular-nums;color:#15433b;font-size:15px}
+.station{display:block;color:#214d45;font-size:13px;font-weight:650;margin:21px 0 0}
+.station input{display:block;width:100%;margin:8px 0 5px;accent-color:#16725f;cursor:pointer}
+.station output{float:right;font-variant-numeric:tabular-nums}
+.sectionButtons{justify-content:flex-end;gap:10px;margin-top:14px}
+@media(max-width:650px){
+ .accessCompare{padding:12px}
+ .sectionPair{grid-template-columns:1fr;gap:8px}
+ .sectionPair button,.sectionMissing{padding:10px}
+ .sectionChart{height:170px;margin:0}
+ .sectionButtons{position:sticky;bottom:-12px;background:white;border-top:1px solid var(--edge);padding:8px 0}
+}
+
+/* Selection stays in screen pixels while its geometry follows the world. */
+#objectTools[hidden],#objectTools [hidden],#readout[hidden]{display:none}
+#objectTools{z-index:2;padding:4px;gap:2px;border-color:#bed6cd;box-shadow:0 3px 15px #152e2826;user-select:none;touch-action:none}
+#objectTools button{padding:6px 9px;gap:5px;min-height:32px;font-size:12px}
+#objectTools #toggleProperties{padding:6px 7px;color:#526e64}
+#objectTools #groundMode{color:#125c4d;background:#e7f4ee}
+#objectTools #groundMode:hover{background:#d0eadf}
+#turnObject{cursor:grab;touch-action:none}
+#workspace.manipulating :is(#inspector,#objectTools),#workspace.aiming :is(#inspector,#objectTools,#highlight){visibility:hidden;pointer-events:none}
+#workspace.aiming #canvas,#workspace.aiming .unit{cursor:crosshair}
+#workspace.manipulating #canvas{cursor:grabbing}
+#readout{position:absolute;pointer-events:none;background:#163c34;color:white;box-shadow:0 2px 6px #193e3629;padding:6px 10px;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;z-index:3}
+#readout.blocked{background:#953416}
+#inspector .exactSize{border-top:1px solid #e3ece6;margin-top:9px;padding:7px 0 2px;font-size:12px}
+#inspector .exactSize summary{cursor:pointer;font-weight:600;color:#36584f;padding:3px 0}
+#highlight [data-axis="2"].extent{cursor:ns-resize}
+#canvas[data-tool=pointer] .unit{cursor:grab}
+#canvas[data-tool=pointer] .unit:active{cursor:grabbing}
+@media(max-width:720px){
+ #objectTools button{font-size:11px;padding:5px 7px}
+ #objectTools .icon{width:15px;height:15px}
+}
+#inspector.onLeft{right:auto;left:20px}
+#cancelMove{display:none;position:absolute;top:78px;left:20px;color:white;background:#14574d}#workspace.aiming #cancelMove{display:inline-flex}
+#pickTools[hidden]{display:none}
+#pickTools{top:78px;left:20px;padding:3px}
+#pickTools button{font-size:12px;padding:6px 8px;gap:4px}
+#workspace.manipulating #pickTools{visibility:hidden}
+@media(max-width:720px){
+ #pickTools{top:56px;left:8px}
+ #pickTools button{font-size:11px;padding:6px 4px}
+ #pickTools .icon{width:13px;height:13px}
+ #cancelMove{top:56px;left:8px}
+ #objectTools{padding:3px;gap:0}
+ #objectTools #toggleProperties{padding:5px}
+}
+@media(max-width:840px){#inspector:not([hidden]){z-index:4}}
+
+#objectTools.partial>button{display:none}
+#partTools{display:flex;align-items:center;gap:2px}
+#partTools span{font-size:12px;font-weight:700;padding:4px 8px;white-space:nowrap}
+#partTools button:first-child,#splitGround{color:#116957;background:#e8f6ef}
+#partTools button[data-choice=parent]{color:#506861;border-left:1px solid var(--edge);border-radius:0 6px 6px 0}
+#canvas[data-tool=pointer] [data-part]{cursor:pointer}
+#canvas[data-tool=pointer] [data-part=walk]{cursor:grab}
+#canvas[data-tool=pointer] [data-part=paving]{cursor:ns-resize}
+#tiles [data-code="sidewalk.paving"]{user-select:none;cursor:crosshair}
+@media(max-width:720px){
+ #objectTools button,#partTools span{padding:5px;font-size:11px}
+ #objectTools:not(.partial) #toggleProperties{font-size:0;gap:0}
+}
+#highlight .bankLabel{cursor:pointer;user-select:none}#highlight .bankLabel:hover circle{fill:#197a67}
+#pavingHeight[hidden]{display:none}
+#pavingHeight{background:#e7f4ee;color:#15584e}
+#pickTools:has(#pavingHeight:not([hidden])) #turnPick{display:none}
+#workspace:has(#pickTools:not([hidden])) #obstacle{top:128px}
+@media(max-width:720px){
+ #pickTools:has(#pavingHeight:not([hidden])) #pickSettings{font-size:0;gap:0;padding-inline:7px}
+ #workspace:has(#pickTools:not([hidden])) #obstacle{top:98px;max-width:calc(100% - 16px)}
+}
+
+#pickTools :is(#pavingHeight,#flatHeight){color:#47615c;background:white}
+#pickTools :is(#pavingHeight,#flatHeight)[aria-pressed=true]{background:#d8eee6;color:#105b4e}
+#flatHeight[hidden],#turnObject[hidden],#turnPick[hidden],#pickTools #turnPick[hidden]{display:none}
+
+#inspector .row[hidden],#inspector #copy[hidden]{display:none}

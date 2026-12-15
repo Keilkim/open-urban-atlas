@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-UTILITY-CABINET-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "utility.cabinet",
+  "nameKo": "설비함",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-UTILITY-CABINET-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1470,
+      900,
+      1640
+    ],
+    "attributes": {
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "serviceType": {
+        "value": "electric",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -735,
+      -450
+    ],
+    [
+      735,
+      -450
+    ],
+    [
+      735,
+      450
+    ],
+    [
+      -735,
+      450
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1107,
+        -2295,
+        2215,
+        2970
+      ],
+      "sha256": "33ad1acb6b86bdba5b8f46ca3c1dd4f4519b284dca3ed5247be1196436df7e42"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1107,
+        -2295,
+        2215,
+        2970
+      ],
+      "sha256": "e335aeb2ac079ead047b170dbc9068d15af741124beb53c887354d5035de9242"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1107,
+        -2295,
+        2215,
+        2970
+      ],
+      "sha256": "c5835052649a63c7201b4d8a97139dfaa7e7e3a4567dfbdd01f0fc80fd509a66"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1107,
+        -2295,
+        2215,
+        2970
+      ],
+      "sha256": "dd631844d0bd7ad4e876dfe78bb6863ec77a3c74fef43dece0c04cb2fd799eeb"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-MANHOLE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.manhole",
+  "nameKo": "맨홀 뚜껑",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-MANHOLE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      724,
+      724,
+      21
+    ],
+    "attributes": {
+      "shape": {
+        "value": "round",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -362,
+      -362
+    ],
+    [
+      362,
+      -362
+    ],
+    [
+      362,
+      362
+    ],
+    [
+      -362,
+      362
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -524,
+        -353,
+        1049,
+        691
+      ],
+      "sha256": "aaf0a0616c8fe91f4ad5a287570185e85089a941e593d92ecd97b81ca7f5b950"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -524,
+        -353,
+        1049,
+        691
+      ],
+      "sha256": "d7da41be0b74347b4df73d6e7a513e5c13f6d909d7fc339af20f8ce4048365d9"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -524,
+        -353,
+        1049,
+        691
+      ],
+      "sha256": "a13d5a9b6fd1ca75530c29534a6a74b76fcbdf06665419083d74f4ad1653fb59"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -524,
+        -353,
+        1049,
+        691
+      ],
+      "sha256": "87c62077838a03a83d32ab63a015e3390edd79babb2f4002ebcd8ecc56cb6de3"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-MICRO_DETAIL-STAIN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "micro_detail.stain",
+  "nameKo": "표면 얼룩",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-MICRO_DETAIL-STAIN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1100,
+      640,
+      1
+    ],
+    "attributes": {
+      "pattern": {
+        "value": "irregular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "irregular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -550,
+      -320
+    ],
+    [
+      550,
+      -320
+    ],
+    [
+      550,
+      320
+    ],
+    [
+      -550,
+      320
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -634,
+        -372,
+        1229,
+        730
+      ],
+      "sha256": "18cd80f59b9bf582a60232c0d331af71a88cce6a030ee0ef6c685f41f9a500f8"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -562,
+        -401,
+        1146,
+        778
+      ],
+      "sha256": "ff97b3a2abcd5c3e14b67f4792e937ef92aaecb273131cf6871cfabf8179d015"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -594,
+        -359,
+        1229,
+        730
+      ],
+      "sha256": "4c17173029163856fba0c112e35b2ea5b2e7fa45b6c42abb49ad71ea6d125ca4"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -583,
+        -378,
+        1146,
+        778
+      ],
+      "sha256": "f1960132eeed945dc7109393d4c8d1eb3f835a2df603a31764b764a226aee848"
+    }
+  },
+  "semanticRoles": [
+    "shadowFill"
+  ]
+}

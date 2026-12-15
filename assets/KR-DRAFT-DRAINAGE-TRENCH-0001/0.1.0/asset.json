@@ -1,0 +1,126 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-TRENCH-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.trench",
+  "nameKo": "선형 트렌치",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-TRENCH-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1800,
+      300,
+      44
+    ],
+    "attributes": {
+      "coverType": {
+        "value": "grate",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 300,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -900,
+      -150
+    ],
+    [
+      900,
+      -150
+    ],
+    [
+      900,
+      150
+    ],
+    [
+      -900,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -900,
+      0,
+      0
+    ],
+    "end": [
+      900,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 1800,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -990,
+        -633,
+        1979,
+        1239
+      ],
+      "sha256": "4a60cce61abc5cedbf471398600bc8b1d6c9acbcb7c8026acdeb57ab79e0ffb1"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -988,
+        -633,
+        1979,
+        1239
+      ],
+      "sha256": "03486b4ed9075db07bb1e99dfa76898e7c0f679a427a2e2dd06a1741b5ad597c"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -988,
+        -632,
+        1979,
+        1239
+      ],
+      "sha256": "eadb5a9d3e6dfd01a58acf258606a7a2c76bf720819a56a645d05d9f66569191"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -990,
+        -632,
+        1979,
+        1239
+      ],
+      "sha256": "ddd03180f8ad974242eaaedd5b873da0ee19d919bd239431d842c7520cc26c17"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

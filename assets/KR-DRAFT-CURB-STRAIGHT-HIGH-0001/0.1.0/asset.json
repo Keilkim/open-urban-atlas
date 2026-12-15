@@ -1,0 +1,130 @@
+{
+  "assetId": "KR-DRAFT-CURB-STRAIGHT-HIGH-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.straight.high",
+  "nameKo": "일반 직선 연석",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-STRAIGHT-HIGH-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1200,
+      300,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "granite",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 150,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -600,
+      -150
+    ],
+    [
+      600,
+      -150
+    ],
+    [
+      600,
+      150
+    ],
+    [
+      -600,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -600,
+      0,
+      0
+    ],
+    "end": [
+      600,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 1200,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -730,
+        -605,
+        1461,
+        1062
+      ],
+      "sha256": "6924d09f98d9d6531689851ed85be0be67a05d79fe4ce43965fdaeeea5d6e858"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -730,
+        -605,
+        1461,
+        1062
+      ],
+      "sha256": "65061979da5f21e1a55325c8e8e3aab79a3c5e40791bae6a09efdd13ebaa5b80"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -730,
+        -605,
+        1461,
+        1062
+      ],
+      "sha256": "0ba467f8b734c1a97692d85f24aa794318403dc89f0e9f317015dba656ef4f64"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -730,
+        -605,
+        1461,
+        1062
+      ],
+      "sha256": "f8053373de3058a214b520b6a0669698e312baa9350831efa261bc8becbc913d"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke"
+  ],
+  "edgeSignatures": {
+    "start": "high",
+    "end": "high"
+  }
+}

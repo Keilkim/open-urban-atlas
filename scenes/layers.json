@@ -1,0 +1,364 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "layer-1",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -5100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 7,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "layer-2",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        5100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 7,
+        "walkHeightMm": 0
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "layer-3",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 3,
+        "roadWidthMm": 7200,
+        "edgeLines": "left",
+        "centerLines": true
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "layer-4",
+      "code": "crossing.assembly",
+      "position": [
+        -3300,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000,
+        "signals": true,
+        "roadWidthMm": 7200,
+        "lowering": "auto"
+      },
+      "version": "0.1.0",
+      "sha256": "1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e"
+    },
+    {
+      "instanceId": "layer-5",
+      "code": "curb.ramp",
+      "position": [
+        4200,
+        -4650,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000
+      },
+      "version": "0.1.0",
+      "sha256": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad"
+    },
+    {
+      "instanceId": "layer-6",
+      "code": "people.walking",
+      "position": [
+        8400,
+        -5100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "layer-7",
+      "code": "people.standing",
+      "position": [
+        1700,
+        -5450,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "layer-8",
+      "code": "street_furniture.bench",
+      "position": [
+        5400,
+        5250,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "layer-9",
+      "code": "street_furniture.bench",
+      "position": [
+        -8800,
+        -5050,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "layer-10",
+      "code": "people.walking",
+      "position": [
+        1000,
+        4550,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "layer-11",
+      "code": "people.standing",
+      "position": [
+        -8100,
+        5100,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "layer-12",
+      "code": "people.walking",
+      "position": [
+        -3300,
+        900,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "layer-13",
+      "code": "people.walking",
+      "position": [
+        -2800,
+        -800,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "layer-14",
+      "code": "vehicle.car",
+      "position": [
+        7450,
+        1550,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#171e25",
+    "innerStroke": "#303941",
+    "sharedSeam": "#e6e5e3",
+    "buildingFill": "#d6e2f1",
+    "windowFill": "#ffffff",
+    "roofFill": "#acc0dd",
+    "roadFill": "#e6e5e3",
+    "laneMarking": "#ffffff",
+    "sidewalkFill": "#f1f0ee",
+    "curbFill": "#ffffff",
+    "tactileFill": "#e4e6e8",
+    "metalFill": "#f7f9fc",
+    "glassFill": "#eaf1f9",
+    "vegetationFill": "#ffffff",
+    "shadowFill": "#ffffff",
+    "personFill": "#fff6d5",
+    "personStroke": "#977322"
+  },
+  "strokeScale": 1,
+  "ink": {
+    "mode": "diagram",
+    "innerWidth": 32,
+    "outerWidth": 46
+  },
+  "grid": {
+    "stepMm": 300,
+    "snap": true,
+    "visible": false
+  },
+  "relations": [
+    {
+      "type": "connected",
+      "a": "layer-4/A-left",
+      "b": "layer-4/A-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "layer-4/A-low",
+      "b": "layer-4/A-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "layer-4/A-ramp",
+      "b": "layer-4/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "layer-4/bars",
+      "b": "layer-1",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/A-dot0",
+      "b": "layer-4/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/A-dot1",
+      "b": "layer-4/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/A-dot2",
+      "b": "layer-4/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/A-dot3",
+      "b": "layer-4/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/A-dot4",
+      "b": "layer-4/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "layer-4/A-inlet",
+      "b": "layer-4/A-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "layer-4/A-head",
+      "b": "layer-4/A-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "layer-4/bars",
+      "b": "layer-2",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/B-dot0",
+      "b": "layer-4/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/B-dot1",
+      "b": "layer-4/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/B-dot2",
+      "b": "layer-4/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/B-dot3",
+      "b": "layer-4/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "layer-4/B-dot4",
+      "b": "layer-4/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "layer-4/B-inlet",
+      "b": "layer-4/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "layer-4/B-head",
+      "b": "layer-4/B-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "layer-5",
+      "b": "layer-1",
+      "basis": "generated"
+    }
+  ]
+}

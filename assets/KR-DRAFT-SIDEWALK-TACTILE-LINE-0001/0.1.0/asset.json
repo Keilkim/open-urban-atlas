@@ -1,0 +1,126 @@
+{
+  "assetId": "KR-DRAFT-SIDEWALK-TACTILE-LINE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "sidewalk.tactile.line",
+  "nameKo": "선형 점자블록",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-SIDEWALK-TACTILE-LINE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      600,
+      600,
+      40
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "orientation": {
+        "value": "y",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -300,
+      -300
+    ],
+    [
+      300,
+      -300
+    ],
+    [
+      300,
+      300
+    ],
+    [
+      -300,
+      300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -300,
+      0,
+      0
+    ],
+    "end": [
+      300,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 600,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -600,
+        -403,
+        1202,
+        785
+      ],
+      "sha256": "5ede5d427a748de8827ad8a1f6fe8f14de6d107309938a0f6332343df497bebb"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -600,
+        -403,
+        1202,
+        785
+      ],
+      "sha256": "7ffd10c992cb222268374daba1eda277aaad39cf40982f2622dd6701e16ab4bb"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -600,
+        -403,
+        1202,
+        785
+      ],
+      "sha256": "30ee79d492c2be68d2644708c87b3196c48223f33e316223e65800dc04e8f5e9"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -600,
+        -403,
+        1202,
+        785
+      ],
+      "sha256": "f6cd91867b054a09131ff9b652018ae976be2435345576c1dfb5e57466df5503"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "tactileFill"
+  ]
+}

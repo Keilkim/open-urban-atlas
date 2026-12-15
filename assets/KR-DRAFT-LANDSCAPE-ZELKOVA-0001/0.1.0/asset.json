@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-ZELKOVA-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.zelkova",
+  "nameKo": "느티나무",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-ZELKOVA-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      7200,
+      6800,
+      7200
+    ],
+    "attributes": {
+      "crownShape": {
+        "value": "spreading",
+        "status": "known",
+        "basis": "designed"
+      },
+      "species": {
+        "value": "느티나무",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3600,
+      -3400
+    ],
+    [
+      3600,
+      -3400
+    ],
+    [
+      3600,
+      3400
+    ],
+    [
+      -3600,
+      3400
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/avenue.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4161,
+        -7631,
+        8142,
+        8613
+      ],
+      "sha256": "07726045b3ad2bf5208acf30aef4cc69d53374e78f0766209a869ac14d91f957"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -3848,
+        -7424,
+        7977,
+        8406
+      ],
+      "sha256": "7fa57104cfb6d39e8bd98b38850a76380737195793ecc1a4b00a2037710a9046"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -3875,
+        -7303,
+        7946,
+        8285
+      ],
+      "sha256": "21539ea91256c626e2e364d6422b2f6d877e62eeb022b6c66842a7e778c58bde"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4252,
+        -7664,
+        8020,
+        8646
+      ],
+      "sha256": "0bde7a4edc8bd3ceaebf53a286efef24b24fcd1482f2597273d0603074cc574e"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "innerStroke",
+    "outerStroke",
+    "vegetationFill"
+  ]
+}

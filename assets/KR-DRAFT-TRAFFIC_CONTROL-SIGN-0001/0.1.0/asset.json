@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-SIGN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.sign",
+  "nameKo": "교통안전표지",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-SIGN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      840,
+      260,
+      3200
+    ],
+    "attributes": {
+      "signType": {
+        "value": "warning",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "triangular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "ground",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -420,
+      -130
+    ],
+    [
+      420,
+      -130
+    ],
+    [
+      420,
+      130
+    ],
+    [
+      -420,
+      130
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -484,
+        -3249,
+        890,
+        3423
+      ],
+      "sha256": "8dc167c65ec0873387ff280b34a72ce66ebcbff47d9964c69af48f7397890337"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -484,
+        -3295,
+        890,
+        3469
+      ],
+      "sha256": "e2a363f4c0f6605bdb67951a6e0b39590222d52d72c68bcf4af1036ecce21b18"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -404,
+        -3295,
+        890,
+        3469
+      ],
+      "sha256": "d09a57c5b3261444e0d4aa88a117003f8f219071675436045b29ca80f223f3ff"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -404,
+        -3249,
+        890,
+        3423
+      ],
+      "sha256": "e7c92a6b8af10e91bfeaf26eb8ccf8b48b698bcdbcc3c373c50f444e47d11803"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

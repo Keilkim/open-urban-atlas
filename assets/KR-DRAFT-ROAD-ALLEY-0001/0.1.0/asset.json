@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-ROAD-ALLEY-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "road.alley",
+  "nameKo": "골목길",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-ROAD-ALLEY-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      6000,
+      3600,
+      120
+    ],
+    "attributes": {
+      "surfaceMaterial": {
+        "value": "asphalt",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 3600,
+        "status": "known",
+        "basis": "designed"
+      },
+      "orientation": {
+        "value": "x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3000,
+      -1800
+    ],
+    [
+      3000,
+      -1800
+    ],
+    [
+      3000,
+      1800
+    ],
+    [
+      -3000,
+      1800
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4237,
+        -2482,
+        8476,
+        5084
+      ],
+      "sha256": "e8c4aec777eb89e7117710d405e669b30b5f49dc3b95a5368177d95d913bcf26"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -4237,
+        -2482,
+        8476,
+        5084
+      ],
+      "sha256": "3f1bd19cc010a0bd70c9df3b49a32d2a56d1c52994315d9dabffcb5c516c5047"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -4237,
+        -2481,
+        8476,
+        5083
+      ],
+      "sha256": "05fb9b437de1950792f1e0a1f50eadb765fcd2bbcf7df93472c20dbe61ec9c31"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4237,
+        -2481,
+        8476,
+        5083
+      ],
+      "sha256": "ed907f323e7ae6671e3bc84e946dd6daed5e8a4910ad310ce52ff6a5cf8e57fb"
+    }
+  },
+  "semanticRoles": [
+    "roadFill"
+  ]
+}

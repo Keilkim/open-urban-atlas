@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-TAXI_STAND-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.taxi_stand",
+  "nameKo": "택시 승차 표지",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-TAXI_STAND-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      740,
+      240,
+      2580
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "pole",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -370,
+      -120
+    ],
+    [
+      370,
+      -120
+    ],
+    [
+      370,
+      120
+    ],
+    [
+      -370,
+      120
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -487,
+        -2895,
+        975,
+        3062
+      ],
+      "sha256": "1d0ef0ae0063917239b1bf184e845107f7df99eed7463811186f332d6a3545f1"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -487,
+        -2895,
+        975,
+        3062
+      ],
+      "sha256": "b5a073ef5fa259fc7c257e1fb89a6173a26342be3dc6193d9abfd8b68133cfa7"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -487,
+        -2895,
+        975,
+        3062
+      ],
+      "sha256": "219b8e62a6aafbe627ab87d37d0a9045ba93a0c64e10238559e11b158f8f3ae3"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -487,
+        -2895,
+        975,
+        3062
+      ],
+      "sha256": "52f03ee0f392678aad5345a3bf57e99ac8da7db203786aabd940ee127d2aad65"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-COMMERCIAL-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.commercial",
+  "nameKo": "상가",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-COMMERCIAL-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      8000,
+      6000,
+      9200
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -4000,
+      -3000
+    ],
+    [
+      4000,
+      -3000
+    ],
+    [
+      4000,
+      3000
+    ],
+    [
+      -4000,
+      3000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/city.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -5794,
+        -12064,
+        11938,
+        15251
+      ],
+      "sha256": "392ae9b7b542b915b50331a34b569925e6ab932a05da5c1c9e1a61a4f382e403"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -5701,
+        -11809,
+        11845,
+        15141
+      ],
+      "sha256": "8d3a7b762f85420702db77561ddb3fa5b4279c5280a7e4dd18d2bd187569b059"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -6143,
+        -11809,
+        11845,
+        15141
+      ],
+      "sha256": "74884b5d5be43438075ab2a3bb7960b8e638e651b246ba58e3e53326d2c5702f"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -6143,
+        -12064,
+        11938,
+        15251
+      ],
+      "sha256": "44e3fc3f0a5188361b1e0be94d9f55a40448085326a68d31bb720f9dedd15497"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "windowFill"
+  ]
+}

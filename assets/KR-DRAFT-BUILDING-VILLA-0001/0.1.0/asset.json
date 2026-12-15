@@ -1,0 +1,115 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-VILLA-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.villa",
+  "nameKo": "저층 공동주택",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-VILLA-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      7600,
+      6000,
+      11600
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3800,
+      -3000
+    ],
+    [
+      3800,
+      -3000
+    ],
+    [
+      3800,
+      3000
+    ],
+    [
+      -3800,
+      3000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/city.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -5467,
+        -14370,
+        11438,
+        17412
+      ],
+      "sha256": "3fe22f390da3de969ea716aab3a90635c9c97c3112c199e1c6065539ce28de26"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -5467,
+        -13929,
+        11438,
+        17151
+      ],
+      "sha256": "0678503d6e65004bb3eb4bdc426cf511f20e4a3a8ca0e7c6095c67acae8abd87"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -5969,
+        -13929,
+        11438,
+        17151
+      ],
+      "sha256": "04cae6289f680252434cfe3575fd0f91cf000c28ae2b8a4c41c7ef634a08f3a4"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -5969,
+        -14219,
+        11438,
+        17261
+      ],
+      "sha256": "96b9ce1ed52d4ea19132f4b35157d1c3a8c2afa5e900ebb62575d76020900fb4"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "windowFill"
+  ]
+}

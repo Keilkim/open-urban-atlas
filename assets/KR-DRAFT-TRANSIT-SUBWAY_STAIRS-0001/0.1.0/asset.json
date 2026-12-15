@@ -1,0 +1,123 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-SUBWAY_STAIRS-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.subway_stairs",
+  "nameKo": "지하철 계단 입구",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-SUBWAY_STAIRS-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3800,
+      6600,
+      3400
+    ],
+    "attributes": {
+      "accessType": {
+        "value": "stairs",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 3200,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1900,
+      -3300
+    ],
+    [
+      1900,
+      -3300
+    ],
+    [
+      1900,
+      3300
+    ],
+    [
+      -1900,
+      3300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "entry": [
+      0,
+      3300,
+      0
+    ],
+    "firstStep": [
+      0,
+      2100,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/metro.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4584,
+        -3770,
+        9169,
+        6452
+      ],
+      "sha256": "34fb2a9d3284d737ff23943a3bf19f0689e6905fbf7f389ecacfbac71b104f67"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -4584,
+        -5400,
+        9169,
+        8082
+      ],
+      "sha256": "2b43b6add16a51e33693d88b48da8b5216be3a68d310c88d1687a542780e9d78"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -4584,
+        -5400,
+        9169,
+        8082
+      ],
+      "sha256": "f493bdd4572f49635d0296d232a96c98b5f819d93da1820acd68afb5be2b78ea"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4584,
+        -3770,
+        9169,
+        6452
+      ],
+      "sha256": "dd414cb88bfa7a6533773da5f1c7f147e0ee7805941d898f211e54f49d1d1f98"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "sidewalkFill",
+    "tactileFill"
+  ]
+}

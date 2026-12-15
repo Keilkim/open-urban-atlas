@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-COUNTDOWN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.signal.countdown",
+  "nameKo": "신호 잔여시간 표시기",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-COUNTDOWN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      435,
+      195,
+      400
+    ],
+    "attributes": {
+      "displayType": {
+        "value": "numeric",
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "pole",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -218,
+      -98
+    ],
+    [
+      217,
+      -98
+    ],
+    [
+      217,
+      97
+    ],
+    [
+      -218,
+      97
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -403,
+        -636,
+        755,
+        868
+      ],
+      "sha256": "a7d2dd288fcd850d85ca7a2b792d2f5a385ed93303e9d3adb6d8fcfec6c0915b"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -341,
+        -631,
+        692,
+        868
+      ],
+      "sha256": "343f52d7cc9a7bcabe7a777a92908ef6197492495f2553fe5a332f17c34897fd"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -350,
+        -631,
+        692,
+        868
+      ],
+      "sha256": "f5643c9c0bf2f6e84fcfbb6f129d2fd9c2f0f6ce0d1cf4516cf23374de212c12"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -350,
+        -636,
+        755,
+        868
+      ],
+      "sha256": "2b5a3152196d9ba38da2247984b4a2db4937555d96de87f3216b35b4ee440bff"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

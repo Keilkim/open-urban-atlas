@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-ROAD-ISLAND-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "road.island",
+  "nameKo": "교통섬",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-ROAD-ISLAND-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4200,
+      1800,
+      150
+    ],
+    "attributes": {
+      "shape": {
+        "value": "oval",
+        "status": "known",
+        "basis": "designed"
+      },
+      "surfaceMaterial": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2100,
+      -900
+    ],
+    [
+      2100,
+      -900
+    ],
+    [
+      2100,
+      900
+    ],
+    [
+      -2100,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2218,
+        -1464,
+        4437,
+        2780
+      ],
+      "sha256": "5eed5d99beb0822d59246418577d18caa7f2b6314fdfa8891d9f9ce95baaac6c"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2218,
+        -1464,
+        4437,
+        2780
+      ],
+      "sha256": "88f5423e72e6e3798cf076b5f0c33049372834d903100bbea9490ffc60bbdfcb"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2218,
+        -1464,
+        4437,
+        2780
+      ],
+      "sha256": "d93fa5973601562213485b23a087e3edf77353a0c992af743e47200e4f3c37a4"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2218,
+        -1464,
+        4437,
+        2780
+      ],
+      "sha256": "bbef6520e61d2a4fee1dbdb1c5976659bd3a009f35cb2eea5ca0208aba4715ed"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "sharedSeam",
+    "sidewalkFill"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "traffic_control.signal.countdown":[[435,195,400],["numeric","pole"]],
+  "traffic_control.signal.button":[[167,119,247],["pole","rectangular"]],
+  "traffic_control.signal.audible":[[317,238,322],["pole","rectangular"]],
+  "traffic_control.marking.center_line":[[4200,280,5],["solid",2,"yellow"]],
+  "traffic_control.marking.lane_line":[[5400,135,5],["dashed",1,"white"]],
+  "traffic_control.marking.safety_zone":[[3800,1800,5],["polygon","diagonal","yellow"]],
+  "traffic_control.marking.arrow":[[2700,1300,5],["pos_x","polygon"]],
+  "traffic_control.sign":[[840,260,3200],["warning","triangular","ground"]]
+}

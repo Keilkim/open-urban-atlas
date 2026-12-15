@@ -1,0 +1,10 @@
+# Use with a GitHub rule requiring code owner reviews on the production branch.
+/contributions/             @Keilkim
+/app/                       @Keilkim
+/index.html                 @Keilkim
+/.github/                   @Keilkim
+/tools/review-facility.mjs  @Keilkim
+/tools/build-web.mjs        @Keilkim
+/tools/portable.py          @Keilkim
+/vercel.json                @Keilkim
+/.vercelignore              @Keilkim

@@ -1,0 +1,65 @@
+#network{
+ width:min(880px,96vw);max-width:none;max-height:95dvh;border:0;border-radius:20px;
+ padding:0;color:var(--ink);background:var(--paper);box-shadow:0 18px 70px #14264533;
+ font-variant-numeric:tabular-nums;overscroll-behavior:contain
+}
+#network .dialogHead,#network footer{padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#network h2{display:flex;align-items:center;gap:9px}
+#network h2 svg{color:var(--accent);width:21px;height:21px}
+.networkMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 22px 18px;
+ border-radius:14px;background:#f2f5fa;padding:16px 0}
+.networkMetrics div{padding:0 20px;font-size:13px;color:var(--muted);font-weight:540;word-break:keep-all}
+.networkMetrics div+div{border-left:1px solid #d7dfe8}
+.networkMetrics strong{display:block;font-size:26px;line-height:1.25;letter-spacing:-.04em;color:var(--ink);margin-top:5px}
+#pairCount{color:var(--accent)}
+.networkBody{display:grid;grid-template-columns:36% minmax(0,1fr);border-block:1px solid var(--edge);height:clamp(260px,54dvh,504px)}
+.networkBrowser{display:flex;flex-direction:column;background:#f8f9fb;border-right:1px solid var(--edge);min-height:0}
+.networkFilters{display:flex;gap:6px;padding:14px 12px 10px}
+.networkFilters button{font-size:12px;padding:6px}
+.networkFilters .search{background:white;box-shadow:inset 0 0 0 1px var(--edge)}
+.networkFilters .search:focus-within{box-shadow:0 0 0 2px var(--accent)}
+#networkList,#networkDetail{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
+#networkList{padding:3px 12px 13px}
+#networkDetail{padding:18px 23px;overflow-wrap:anywhere}
+#networkDetail h3{margin:0;font-size:19px}
+#networkDetail h4{margin:18px 0 7px;font-size:14px}
+#network small{display:block;font-size:11.5px;font-weight:450;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+#network button[aria-pressed=true] small{color:inherit}
+#network .networkItem,#network .networkPeer{
+ display:flex;gap:8px;align-items:center;justify-content:space-between;
+ width:100%;padding:9px 11px;white-space:normal;text-align:left;overflow-wrap:anywhere
+}
+.networkItem>span:last-child{color:var(--accent);font-weight:650}
+.networkPeer>span:last-child{text-align:right;font-size:12px;font-weight:520;color:#145aab}
+.networkPeer{border-radius:0;border-top:1px solid var(--edge)}
+.networkPeer:hover{border-radius:8px}
+#networkLocate,.networkBack{color:var(--accent);font-size:12px}
+#networkLocate{background:var(--tint)}
+.networkBack{margin:0 0 7px -9px}
+.networkXYZ{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:10px}
+#network summary{padding:12px 0 1px;cursor:pointer;color:var(--accent);font-size:13px;font-weight:580}
+.networkEdge{display:grid;grid-template-columns:66px minmax(0,1fr);gap:6px;padding:8px 0;border-top:1px solid var(--edge);font-size:12px}
+.networkEdge b{color:var(--muted);font-weight:550}
+#network p{font-size:12px;color:var(--muted);margin:0;word-break:keep-all;line-height:1.65}
+#network footer>div{display:flex;gap:6px}
+#network footer button{padding:9px 14px}
+#networkError{color:#ac2c21;padding:8px 18px}
+@media(max-width:730px){
+ #network .dialogHead,#network footer{padding:10px 13px}
+ .networkMetrics{margin:0 12px 10px;padding:10px 0}
+ .networkMetrics div{font-size:11.5px;padding:0 9px}
+ .networkMetrics strong{font-size:21px}
+ .networkBody{display:flex;flex-direction:column;height:clamp(310px,58dvh,600px)}
+ .networkBrowser{border-right:0;border-bottom:1px solid var(--edge);flex:none}
+ .networkFilters{padding:7px 11px}
+ #networkList{display:flex;gap:6px;min-height:65px;padding:2px 10px 8px}
+ #networkList .networkItem{min-width:126px;max-width:168px;flex:0 0 auto;padding:5px 8px;font-size:12px}
+ #networkDetail{padding:13px 14px;flex:1}
+ #network footer{flex-wrap:wrap}
+ #network footer>div{width:100%}
+ #network footer button{flex:1;padding:8px}
+ #network footer p{font-size:11px}
+}
+@media(prefers-contrast:more){
+ .networkPeer>span:last-child,.networkItem>span:last-child{color:inherit}
+}

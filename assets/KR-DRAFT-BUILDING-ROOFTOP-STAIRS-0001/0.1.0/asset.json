@@ -1,0 +1,115 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-ROOFTOP-STAIRS-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.rooftop.stairs",
+  "nameKo": "옥상 계단실",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-ROOFTOP-STAIRS-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3120,
+      2600,
+      2580
+    ],
+    "attributes": {
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1560,
+      -1300
+    ],
+    [
+      1560,
+      -1300
+    ],
+    [
+      1560,
+      1300
+    ],
+    [
+      -1560,
+      1300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2557,
+        -4090,
+        5116,
+        5457
+      ],
+      "sha256": "8021d3aca29b8aeeaff61aef3ab3a207ae439109ebe1350a684d192d5262ace6"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2557,
+        -4090,
+        5116,
+        5457
+      ],
+      "sha256": "17b4a9bdab77fc6a9c20327c61949f4ebbccb4be4a292f1f6774b61b6a8ab4c0"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2557,
+        -4090,
+        5116,
+        5457
+      ],
+      "sha256": "61ce47516833b74c6619f165104fb53b94df0c75b3037d3c0e73fa6fa02eeb59"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2557,
+        -4090,
+        5116,
+        5457
+      ],
+      "sha256": "831793683854951fa2469ec6e6db2f1669018af66a957deb32bd27e2a8ca9331"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "windowFill"
+  ]
+}

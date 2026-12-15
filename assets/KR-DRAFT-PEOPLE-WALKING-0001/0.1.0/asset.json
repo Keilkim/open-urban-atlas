@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-PEOPLE-WALKING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "people.walking",
+  "nameKo": "보행자",
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-PEOPLE-WALKING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      840,
+      500,
+      1623
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "equipment": {
+        "value": [],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -420,
+      -250
+    ],
+    [
+      420,
+      -250
+    ],
+    [
+      420,
+      250
+    ],
+    [
+      -420,
+      250
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "concept_only",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -509,
+        -1825,
+        840,
+        2046
+      ],
+      "sha256": "97b26c4d6ff145c09848dc3144f2d5ca610a50f93480669ffd8be81ac52c2a82"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -470,
+        -1825,
+        899,
+        1965
+      ],
+      "sha256": "f99969623f2af190a2dfe71068413970a691b84afe3bcd450f7bb72a09dbc294"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -509,
+        -1827,
+        904,
+        2024
+      ],
+      "sha256": "921b4a122f6b0c07ea4b98c1cc74912598a733589bc25effa248fcaedf737181"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -428,
+        -1827,
+        899,
+        1943
+      ],
+      "sha256": "e82e4a847e288f5d070c5db81bfd332dbd59d18d8dff105bc2aee09228864095"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

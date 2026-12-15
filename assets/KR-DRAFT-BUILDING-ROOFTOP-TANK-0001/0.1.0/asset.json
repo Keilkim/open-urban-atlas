@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-ROOFTOP-TANK-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.rooftop.tank",
+  "nameKo": "옥상 물탱크",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-ROOFTOP-TANK-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2050,
+      2050,
+      2310
+    ],
+    "attributes": {
+      "shape": {
+        "value": "cylindrical",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "plastic",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1025,
+      -1025
+    ],
+    [
+      1025,
+      -1025
+    ],
+    [
+      1025,
+      1025
+    ],
+    [
+      -1025,
+      1025
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1336,
+        -2804,
+        2673,
+        3572
+      ],
+      "sha256": "afc5706cbf9e4148e21bbf3c27f9d9a3a5b82cc04499b6e5cdc8cee650deb3c0"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1336,
+        -2804,
+        2673,
+        3572
+      ],
+      "sha256": "baddd6c35b760d8a88baf5c415d8a0e1c9f7d72da7c2f6a54e5a26e37c35e07a"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1336,
+        -2804,
+        2673,
+        3572
+      ],
+      "sha256": "3911e9dba3f874e71b8afebfe4553dacf9f09145cc7585ca5dd6d7f5fe3999b5"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1336,
+        -2804,
+        2673,
+        3572
+      ],
+      "sha256": "407620db6f3dbab32febe0ed3d12188099ecb333e5e3445a3d1ca846a8f0787c"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

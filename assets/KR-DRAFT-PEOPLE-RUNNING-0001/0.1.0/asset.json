@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-PEOPLE-RUNNING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "people.running",
+  "nameKo": "달리는 사람",
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-PEOPLE-RUNNING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1200,
+      540,
+      1650
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "equipment": {
+        "value": [],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -600,
+      -270
+    ],
+    [
+      600,
+      -270
+    ],
+    [
+      600,
+      270
+    ],
+    [
+      -600,
+      270
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "concept_only",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -590,
+        -1787,
+        1114,
+        2120
+      ],
+      "sha256": "6bb67c72e184ad14dd9307b29ffff1094dddcb9d648e0b90f173bc659c751717"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -554,
+        -1787,
+        1164,
+        2034
+      ],
+      "sha256": "8c073ba8bd3e9261ea5c8b6feb5d7236d8b23b157e6195da5ec713eabd8232db"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -522,
+        -1943,
+        1114,
+        1977
+      ],
+      "sha256": "d0284e90f3cfd6efb9ee51224b1ab47bac16a762d8558274be90068c85f050a7"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -608,
+        -1943,
+        1164,
+        1901
+      ],
+      "sha256": "dc1b485764e29156b3f43cafca86a2087ffdd9ce5c51b213f0360a31e6c27a7c"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

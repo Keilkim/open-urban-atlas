@@ -1,0 +1,123 @@
+code,name_ko,kind,definition,exclude_or_distinguish,required_attributes,photo_protocol,priority
+road.straight,직선 차도,asset,중심선이 직선인 일반 차도 구간,차로 수와 통행 방향은 속성으로 구별,laneCount|surfaceMaterial,context_detail,P0
+road.curve,곡선 차도,asset,중심선이 휘는 차도 구간,완만·급곡선은 반지름으로 구별하고 분기점은 교차로로 조합,laneCount|radiusMm|surfaceMaterial,context_detail,P1
+road.alley,골목길,asset,보행과 차량 이동 공간이 분리되지 않은 골목 단면,보차 분리가 명확하면 폭이 좁아도 직선 또는 곡선 차도,surfaceMaterial|widthMm|orientation,context_detail,P1
+road.lane.bus,버스전용차로,asset,버스 전용으로 구별되는 차로 표면 모듈,일반 차로 위 정류장 표시와 구별하고 안내 표지는 별도,surfaceMaterial|widthMm|positionType,context_detail,P1
+road.lane.bike,자전거 통행로,asset,자전거 통행 구간을 구분하는 연속 표면,자전거 거치대와 구별하고 물리적 경계는 별도 부품,surfaceMaterial|widthMm|separationType,context_detail,P1
+road.island,교통섬,asset,차로 사이에 돌출된 섬의 바닥,노면에만 표시된 안전지대와 구별하고 둘레 연석은 별도,shape|surfaceMaterial,context_detail,P1
+road.intersection.four_way,사거리,recipe,네 갈래 차도와 네 모서리를 결합,폭 차이가 있어도 네 갈래면 유지하고 회전교차로는 제외,armCount|laneCounts,composite,P0
+road.intersection.three_way,삼거리,recipe,세 갈래 차도를 T자 또는 Y자로 결합,사유지 차량 진입구는 분기 수에서 제외,armCount|laneCounts|layout,composite,P1
+road.intersection.roundabout,회전교차로,recipe,중앙 섬 주위 순환 차도와 진출입로 조합,갈래 수보다 고리 형태를 우선,armCount|laneCounts|radiusMm,composite,P2
+road.intersection.irregular,비정형 교차로,recipe,다섯 갈래 이상 또는 여러 분기점을 묶는 교차로,단일 삼거리·사거리 또는 순환 고리는 전용 코드,armCount|laneCounts|layout,composite,P2
+sidewalk.paving,보도 포장,asset,보행면의 주된 포장 패턴,점자블록·가장자리 띠·연석은 별도,material|pattern|orientation,context_detail,P0
+sidewalk.border,보도 가장자리 띠,asset,주 포장과 다른 가장자리 한 줄 이상의 포장,보도와 차도의 단차를 만드는 연석은 제외,material|pattern|rowCount,context_detail,P1
+sidewalk.corner_cut,보도 모서리 절단부,asset,모서리 경계에 맞춰 절단한 포장 단부,일반 포장 반복 또는 연석 곡선과 구별,material|pattern|cutAngleDeg,context_detail,P1
+sidewalk.tactile.dot,점형 점자블록,asset,점 모양 돌기가 반복되는 보행면,색만으로 판정하지 않고 길게 이어진 돌기는 선형,material|rowCount,context_detail,P0
+sidewalk.tactile.line,선형 점자블록,asset,길쭉한 돌기가 평행하게 이어지는 보행면,블록 이음선과 구별하고 방향은 돌기 장축 기준,material|orientation,context_detail,P0
+sidewalk.driveway,차량 진입부 보도,asset,보도를 가로지르는 차량 진출입 포장면,경계석 자체는 curb.driveway로 분리,material|widthMm|slopeDirection,context_detail,P1
+curb.straight.high,일반 직선 연석,asset,인접한 일반 보도 높이를 유지하는 직선 경계석,주변보다 낮아진 수평 구간이나 높이가 변하는 부재는 제외,material|heightMm,context_detail,P0
+curb.straight.low,낮은 직선 연석,asset,인접한 일반 연석보다 낮은 높이를 유지하는 직선 부재,높이가 바뀌는 양단 전이나 보도 안쪽 경사면은 제외,material|heightMm,context_detail,P0
+curb.curve.inner,오목한 곡선 연석,asset,곡률 중심이 차도 쪽에 놓이는 연석,보도 쪽에 중심이 있으면 outer 사용,material|radiusMm|heightMm,context_detail,P1
+curb.curve.outer,볼록한 곡선 연석,asset,곡률 중심이 보도 쪽에 놓이는 연석,차도 쪽에 중심이 있으면 inner 사용,material|radiusMm|heightMm,context_detail,P1
+curb.ramp,연석 경사로,asset,보도 안쪽에서 차도 경계까지 이어지는 경사진 접속면,경계만 낮은 직선 부재나 좌우 높이 변화 부재와 구별,rampType|widthMm|material,context_detail,P0
+curb.transition.left,왼쪽 전이 연석,asset,보도에서 차도를 볼 때 왼쪽이 높고 오른쪽이 낮은 연결부,사진의 좌우 대신 낮은 구간을 향한 높이 변화 확인,material|highSide,context_detail,P0
+curb.transition.right,오른쪽 전이 연석,asset,보도에서 차도를 볼 때 오른쪽이 높고 왼쪽이 낮은 연결부,사진의 좌우 대신 낮은 구간을 향한 높이 변화 확인,material|highSide,context_detail,P0
+curb.end,연석 끝막이,asset,연속 경계석이 다른 부재와 연결되지 않고 끝나는 마감,다른 높이의 연석으로 연결되면 전이 부재,material|endShape,context_detail,P1
+curb.driveway,차량 진출입 연석,asset,차량 진입을 위해 별도 단면을 가진 경계석,보행용과 같은 부품이면 일반 코드에 진입구 관계만 추가,material|heightMm|profile,context_detail,P1
+curb.island,교통섬 전용 연석,asset,교통섬 외곽의 전용 단면 부재,일반 연석을 재사용했다면 원래 코드와 섬의 연결 관계 유지,material|heightMm|profile,context_detail,P2
+crossing.zebra,횡단보도 줄무늬,asset,횡단 구역의 평행 띠 패턴 한 묶음,정지선과 양쪽 접속부는 포함하지 않음,stripeCount|orientation,context_detail,P0
+crossing.assembly,횡단보도 조합,recipe,횡단 표시와 양쪽 보행 접속부 및 선택 시설을 조합,단일 줄무늬 부품이나 높인 상판과 구별,approachTypes|crossingWidthMm,composite,P0
+crossing.raised_deck,고원식 횡단부 상판,asset,주변 차도보다 높은 횡단면과 진입 경사부,도색 패턴은 zebra로 분리하고 조합에는 assembly 사용,surfaceMaterial|heightMm|widthMm,context_detail,P1
+crossing.refuge,보행 대기섬 접속부,recipe,교통섬 위 보행 대기면과 양쪽 접속부 조합,교통섬 바닥 자체는 road.island,approachTypes|widthMm,composite,P1
+drainage.gutter,측구,asset,표면을 따라 물길을 형성하는 개방 단면,L·U·V는 profile로 구별하고 덮개형 연속 수로는 트렌치,profile|material|widthMm,context_detail,P1
+drainage.trench,선형 트렌치,asset,길게 이어지는 덮개형 또는 슬롯형 배수로,국소 유입구와 탈착식 덮개 단품은 별도,coverType|widthMm,context_detail,P0
+drainage.grate,배수 그레이팅,asset,배수로 위 교체 가능한 격자 덮개 단품,배수구 전체를 나타낼 때 중복 등록하지 않음,material|pattern|widthMm,single,P1
+drainage.inlet,우수받이,asset,노면의 한 지점에서 빗물을 받는 유입구,뒷면 구조를 추정하지 않고 연석 측면 개구는 curb_opening,inletType|coverType,context_detail,P0
+drainage.catch_basin,집수정 본체,asset,본체 형상이 직접 확인된 물받이 구조,덮개만 보이면 본체를 추정하지 않고 입구 또는 덮개 분류,material|shape,two_angles,P2
+drainage.manhole,맨홀 뚜껑,asset,노면 점검구를 닫는 독립 덮개,빗물이 들어가는 격자나 지하 용도 추정은 제외,shape|material,single,P0
+drainage.curb_opening,연석 배수구,asset,연석 수직면에 난 배수용 개구부,수평면의 우수받이와 동시에 있으면 각각의 연결을 기록,shape|widthMm,context_detail,P1
+drainage.tree_pit,수목 보호판 주변 배수부,asset,수목 구덩이 외곽의 전용 배수 부재,나무 뿌리 주변을 가리는 보호판은 landscape.tree_grate,profile|material,context_detail,P2
+traffic_control.signal.pole,신호등 지주,asset,신호등을 지지하는 기둥과 팔,발광부는 별도 등기구로 분리,mountType|armCount,two_angles,P0
+traffic_control.signal.head,신호등 등기구,asset,신호 표시를 위한 등기구 한 벌,지주와 보조 버튼은 제외하고 차량용과 보행용은 target으로 구별,target|lampCount,two_angles,P0
+traffic_control.signal.countdown,신호 잔여시간 표시기,asset,신호가 바뀌기까지 남은 시간을 표시하는 별도 장치,등기구 자체와 구별하고 화면에 표시된 순간의 숫자는 분류에서 제외,displayType|mountType,context_detail,P1
+traffic_control.signal.button,보행 신호 버튼,asset,신호 지주에 부착된 누름 장치,음향 장치 일체형은 중복 등록하지 않고 부가 기능으로 표시,mountType|shape,context_detail,P1
+traffic_control.signal.audible,보행 신호 음향 장치,asset,별도로 설치된 보행 신호용 음향 부품,눈으로 구분하기 어려운 일반 함체는 보류,mountType|shape,context_detail,P1
+traffic_control.signal.assembly,신호기 조합,recipe,지주와 방향별 등기구 및 보조 장치 조합,지주 단품과 등기구 단품은 각 부품 코드,target|armCount|attachmentTypes,composite,P1
+traffic_control.marking.stop_line,정지선,asset,진행 차로를 가로지르는 정지 위치 표시,횡단 띠 패턴이나 유도선과 구별,widthMm|orientation,context_detail,P0
+traffic_control.marking.center_line,중앙선,asset,서로 반대 방향 통행 구간의 경계 표시,같은 방향 차로의 구분선과 구별,pattern|lineCount|color,context_detail,P1
+traffic_control.marking.lane_line,차선,asset,나란히 진행하는 차로 사이의 구분 표시,중앙선 및 도로 가장자리 선은 제외,pattern|lineCount|color,context_detail,P1
+traffic_control.marking.safety_zone,안전지대 표시,asset,차도 위 빗금 등으로 구분한 구역,물리적으로 솟은 교통섬과 구별,shape|pattern|color,context_detail,P1
+traffic_control.marking.arrow,노면 방향 화살표,asset,차선 위 진행 방향을 나타내는 화살표,보행 안내판의 방향 기호는 제외,direction|shape,single,P2
+traffic_control.sign,교통안전표지,asset,통행 규제·주의·지시 등 교통용 표지판,시설 위치 안내와 정류장 표지는 각각 독립 분류,signType|shape|mountType,front_side,P1
+street_furniture.bollard,볼라드,asset,차량 진입을 막거나 공간을 구분하는 독립 기둥,가로대가 연결된 보호펜스 기둥과 구별,material|shape,single,P0
+street_furniture.streetlight,가로등,asset,도로 또는 보도를 비추는 조명 기구와 전용 지주,전주 겸용이면 전주에 조명 기구를 부착,headCount|mountType,two_angles,P0
+street_furniture.fence,보호펜스,asset,기둥과 가로재가 반복되는 보행 공간 경계,독립 볼라드나 건물 옥상 난간은 제외,material|bayCount|heightMm,context_detail,P1
+street_furniture.bench,벤치,asset,따로 배치하는 공용 좌석,쉘터 일체형 좌석은 교체 가능한 경우에만 분리,material|seatCount|backrest,front_side,P1
+street_furniture.bin,쓰레기통,asset,가로에 놓인 폐기물 수거 용기,전기함과 구별하고 분리수거 구획 수를 기록,material|openingCount,front_side,P1
+street_furniture.bike_rack,자전거 거치대,asset,자전거를 세우거나 고정하는 거치 구조,놓인 자전거는 별도 차량,material|bayCount|mountType,front_side,P1
+street_furniture.planter,이동식 화분,asset,보도 위 별도 용기에 심는 식재함,포장면을 파낸 수목 구덩이는 제외,material|shape,single,P2
+street_furniture.shade,서리풀원두막,asset,횡단보도 대기 공간을 덮는 측면 지주형 대형 그늘막,정류장 쉘터나 점포 차양과 구별,shape|mountType|heightMm,two_angles,P1
+transit.bus_stop.sign,정류장 표지,asset,버스 정차 위치를 알리는 독립 또는 부착 표지,지붕이나 실시간 정보 화면은 분리,mountType|shape,front_side,P0
+transit.bus_stop.shelter,정류장 쉘터,asset,지붕과 지지 프레임을 갖춘 대기 구조,정류장 표지와 정보 단말기는 부착 관계로 구별,bayCount|roofType|panelMaterial,front_side,P0
+transit.bus_stop.display,버스 정보 단말기,asset,정류장에서 도착 정보 등을 보여주는 화면 장치,인쇄 안내판과 구별,mountType|panelCount,front_side,P1
+transit.bus_stop.platform,버스 승하차대,asset,승하차를 위해 구획된 별도 대기 바닥,보통 포장과 구별되는 플랫폼이 없으면 제외,surfaceMaterial|heightMm|widthMm,context_detail,P1
+transit.bus_stop.assembly,버스정류장 조합,recipe,정류장 표지와 선택 쉘터·단말기·대기면 조합,마을버스 등 서비스는 속성으로 구별,serviceType|attachmentTypes,composite,P1
+transit.taxi_stand,택시 승차 표지,asset,택시 승차 위치를 알리는 전용 표지,차량 자체와 버스 안내판은 제외,mountType|shape,front_side,P1
+transit.subway_entrance,지하철 출입구,asset,계단이나 에스컬레이터로 이어지는 외부 입구 구조,환기구와 안내판은 별도,roofType|accessType,two_angles,P2
+transit.subway_stairs,지하철 계단 입구,asset,난간과 출구 번호가 있는 개방형 지하철 출입 계단,지붕형 출입구와 승강기는 별도,accessType|widthMm,two_angles,P1
+transit.subway_elevator,지하철 엘리베이터,asset,경사로와 유리 승강로가 있는 지상 승강기 출입구,계단과 환기구는 별도,accessType|panelMaterial|roofType,front_side,P1
+transit.subway_vent,지하철 환기구,asset,금속 격자 위를 유리 난간이 둘러싼 장방형 환기구,교통시설 여부를 확인할 수 없으면 일반 지하 환기구로 기록,coverType|panelMaterial|shape,context_detail,P1
+utility.pole,전주,asset,가공선과 부착 설비를 지지하는 기둥,전선 및 교체 가능한 부착물은 분리,material|attachmentTypes,front_side,P0
+utility.wire,가공선,asset,두 지지점 사이에 연결된 선로 한 묶음,기둥에 고정된 부품은 제외,lineCount|sagMm,context_detail,P1
+utility.pole_attachment,전주 부착물,asset,전주에 별도로 고정하는 함체 또는 지지 부품,가로등과 카메라는 각각의 전용 코드,mountType|shape,front_side,P1
+utility.cabinet,설비함,asset,독립 설치된 전기·통신 설비 함체,기능 표시가 없으면 외형만으로 용도 추정 금지,shape|serviceType|material,front_side,P1
+utility.hydrant,소화전,asset,지상으로 노출된 소방용 급수 설비 외형,지하 부속 구조나 위치 추정은 제외,shape|mountType,two_angles,P2
+utility.camera,가로 카메라,asset,지주나 외벽에 부착된 카메라 외형,지지대와 장치 외형을 분리하고 운영 정보는 제외,shape|mountType,front_side,P2
+utility.vent,지하 환기구,asset,지면 위로 드러난 환기 구조물,배수구로 오인하기 쉬우면 기능을 확인할 때까지 보류,shape|material|mountType,context_detail,P2
+landscape.tree,가로수,asset,독립 수간과 수관을 가진 가로 수목,수종이 불명확하면 수관 형태만 기록하고 수종은 미확인,crownShape|species,two_angles,P0
+landscape.zelkova,느티나무,asset,굵은 줄기에서 넓은 수관으로 갈라지는 큰 가로수,수형만으로 수종이 불명확하면 일반 가로수로 기록,crownShape|species,two_angles,P1
+landscape.ginkgo,은행나무,asset,부채꼴로 가지가 위로 자라는 가을 은행나무와 보호판,잎 색만으로 수종을 판정하지 않음,crownShape|species,two_angles,P1
+landscape.plane,양버즘나무,asset,얼룩진 줄기와 전정한 가지 끝에 잎이 모인 플라타너스,전정 방식만으로 수종을 판정하지 않음,crownShape|species,two_angles,P1
+landscape.cherry,왕벚나무,asset,낮은 가지에 봄꽃이 핀 수관이 퍼진 가로수,개화 여부만으로 수종을 판정하지 않음,crownShape|species,two_angles,P1
+landscape.sapling,어린 가로수,asset,보호판 위에 목재 지주를 세워 줄기를 묶어 놓은 어린 나무,지주만 배치할 때는 수목 지지대 사용,crownShape|postCount|material,context_detail,P1
+landscape.tree_guard,가로수 보호대,asset,밑동을 둘러싸는 원통형 금속 울타리,바닥 보호판과 목재 지지대는 별도,material|shape|heightMm,context_detail,P1
+landscape.green_strip,가로수 띠녹지,asset,가로수와 낮은 관목이 함께 심긴 연석 옆 화단,생울타리와 이동식 화분은 별도,positionType|material|widthMm,context_detail,P1
+landscape.tree_grate,수목 보호판,asset,줄기 주위 보행면의 보호 덮개,외곽 배수부와 지지대는 별도,material|pattern|shape,single,P1
+landscape.tree_support,수목 지지대,asset,가로수 줄기를 받치는 지지 구조,펜스와 구별하고 대상 나무를 연결,material|postCount,two_angles,P1
+landscape.hedge,생울타리,asset,연속 구간을 반복하는 관목 띠,목재 또는 금속 펜스와 구별,profile|heightMm,context_detail,P1
+landscape.grass,잔디면,asset,면으로 채우는 낮은 초지 피복,보도 포장과 독립 식재 부재 제외,pattern|surfaceMaterial,single,P2
+building.commercial,상가,asset,점포 위주의 저층 건물 외피,주택 일부 점포만 보이면 건물과 점포 전면을 분리,floorCount|roofType,facade,P0
+building.villa,저층 공동주택,asset,여러 가구가 쓰는 저층 주택 외형,외형 유형만 기록하고 법적 주택 종류나 세대 수는 추정 금지,floorCount|roofType,facade,P0
+building.apartment,아파트 동,asset,반복 세대 외피와 층 모듈을 갖춘 공동주택 동,단지 전체가 아닌 한 동을 단위로 분리,floorCount|roofType|pattern,facade,P1
+building.house,단독주택,asset,하나의 주택으로 구성된 독립 건물 외피,다가구 여부가 불분명하면 분류 보류,floorCount|roofType,facade,P1
+building.office,업무용 건물,asset,업무 공간 중심의 반복 외피를 갖춘 건물,상점 입점만으로 상가로 바꾸지 않음,floorCount|roofType|pattern,facade,P1
+building.school,학교 건물,asset,학교의 독립 교사동 외피,캠퍼스 전체나 교문 안내판은 제외,floorCount|roofType,facade,P2
+building.industrial,공장·창고,asset,생산 또는 보관 공간의 큰 개구부와 지붕을 갖춘 외피,현장 근거가 없으면 세부 업종을 추정하지 않음,floorCount|roofType|openingCount,facade,P2
+building.storefront,점포 전면,asset,건물에 붙이는 교체 가능한 출입문과 진열창 모듈,편의점 등은 점포 유형으로 구분하고 간판은 분리,storeType|bayCount,front_side,P1
+building.rooftop.tank,옥상 물탱크,asset,옥상 위 물 저장 용기 외형,기능이 확인되지 않은 원통은 보류,shape|material,two_angles,P2
+building.rooftop.antenna,옥상 안테나,asset,옥상 부착 안테나 외형,가공선과 지상 전주는 제외,shape|mountType,two_angles,P2
+building.rooftop.stairs,옥상 계단실,asset,지붕 위 계단 출입부 돌출 구조,건물 전체 층수에 중복 반영하지 않음,roofType|shape,two_angles,P1
+building.rooftop.railing,옥상 난간,asset,옥상 외곽에 붙이는 난간 부재,길가 보호펜스나 외벽 일체형 턱은 제외,material|bayCount|heightMm,context_detail,P1
+building.air_conditioner,실외기,asset,건물에 부착하는 냉방기 외부 장치,환기구와 구별하고 부착 위치는 관계로 기록,mountType|fanCount,front_side,P1
+building.awning,차양,asset,점포나 창 위에 돌출된 차광 부재,정류장 지붕이나 상호 표시만 있는 간판과 구별,material|shape|widthMm,front_side,P1
+vehicle.car,승용차,asset,승용 목적 자동차의 일반 외형,택시 표식이 뚜렷하면 taxi 우선,bodyType|direction,two_angles,P0
+vehicle.bus,버스,asset,여러 승객을 태우는 버스 차체,차량 크기와 서비스 유형은 속성으로 관리,bodyType|direction,two_angles,P0
+vehicle.taxi,택시,asset,택시 표식을 갖춘 차량 외형,색만으로 택시 판정 금지,bodyType|direction,two_angles,P0
+vehicle.truck,화물차,asset,적재부가 분리된 화물 운송 차체,승용차에 적재물만 있는 경우 제외,bodyType|direction,two_angles,P1
+vehicle.bicycle,자전거,asset,페달이 있는 자전거 외형,거치대와 탑승자 분리,bodyType|direction,two_angles,P1
+vehicle.motorcycle,이륜차,asset,동력 이륜차 외형,자전거와 구분되지 않으면 보류,bodyType|direction,two_angles,P1
+people.standing,서 있는 사람,asset,정지한 입상 도형,통화·우산·쇼핑백은 행동과 장비로 구별,direction|equipment,concept_only,P1
+people.walking,보행자,asset,걷는 자세의 인물 도형,직업과 나이는 추정하지 않고 걷는 동작만 표시,direction|equipment,concept_only,P0
+people.running,달리는 사람,asset,달리는 자세의 인물 도형,걷기와 구분할 단서가 없으면 보류,direction|equipment,concept_only,P1
+people.sitting,앉은 사람,asset,의자나 벤치에 앉은 자세의 도형,휠체어 일체형 도형과 구별,direction|equipment,concept_only,P1
+people.wheelchair,휠체어 이용자,asset,휠체어와 사용자를 함께 그린 도형,일반 의자에 앉은 자세와 구별,direction|equipment,concept_only,P1
+people.stroller,유모차를 미는 사람,asset,유모차와 미는 사람을 함께 그린 도형,독립 보행자와 중복 집계하지 않음,direction|equipment,concept_only,P1
+people.accompanied_child,보호자와 동행하는 아동,recipe,창작 인물 두 명의 배치와 동행 관계 조합,실제 사진에서 연령이나 보호 관계를 추정하지 않음,direction|spacingMm,concept_only,P2
+signage.store,점포 간판,asset,점포 전면 또는 측면의 상호 표시판,브랜드 문안은 분리하고 교통 표지는 제외,mountType|shape,front_side,P1
+signage.wayfinding,보행 안내판,asset,보행자에게 방향이나 시설 위치를 안내하는 표지,교통 규제와 정류장 표지는 전용 코드,mountType|panelCount,front_side,P1
+signage.address,건물 번호판,asset,건물 입구 등에 붙이는 주소 표시판 외형,실제 주소 문구를 모델의 분류에 포함하지 않음,mountType|shape,single,P2
+signage.banner,현수막,asset,두 고정점 사이에 거는 천 형태의 표시물,경질 간판과 구별하고 문안은 별도,material|mountType,two_angles,P2
+micro_detail.paving_crack,포장 균열,asset,포장 표면에 더하는 국소 균열 무늬,일정 간격의 포장 줄눈과 구별,pattern|orientation,single,P2
+micro_detail.patch,포장 보수 흔적,asset,기존 포장 위 다른 재료나 색으로 채워진 국소 영역,전체 포장 재질 코드와 분리,material|shape,context_detail,P2
+micro_detail.stain,표면 얼룩,asset,표면에 덧입히는 독립 얼룩 무늬,재료의 기본색이나 빛에 따른 그림자는 제외,pattern|shape,single,P2
+micro_detail.fastener,고정 철물,asset,부품을 잇는 외부 노출 철물 단품,본체와 함께 그린 작은 선은 별도 레코드로 세지 않음,material|shape,single,P2

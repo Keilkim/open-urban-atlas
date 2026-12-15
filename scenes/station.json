@@ -1,0 +1,636 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "street",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 5,
+        "roadWidthMm": 7200
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "walk--11100",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -11100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk--8100",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk--5100",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -5100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk-5100",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        5100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "walk-8100",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "crossing",
+      "code": "crossing.assembly",
+      "position": [
+        -2200,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3600,
+        "signals": true
+      },
+      "version": "0.1.0",
+      "sha256": "1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e"
+    },
+    {
+      "instanceId": "vent",
+      "code": "transit.subway_vent",
+      "position": [
+        -10100,
+        -10500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "df91cddb8fa5e9744ce4f89d9f31f16797ed5a3e73b0db1e88ada6c8eab6975e"
+    },
+    {
+      "instanceId": "stairs",
+      "code": "transit.subway_stairs",
+      "position": [
+        5100,
+        -8800,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7cac90d1231ffa7e108b589f54914c66c0ed614cafa64433af02c24c37f47d7a"
+    },
+    {
+      "instanceId": "lift",
+      "code": "transit.subway_elevator",
+      "position": [
+        10900,
+        -8200,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "5db34f7184454b7b4996616dd69fa7d95451aaaecb23a11eab04ff419708dfcc"
+    },
+    {
+      "instanceId": "shade",
+      "code": "street_furniture.shade",
+      "position": [
+        -2200,
+        -6250,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "33877447a5f3bff8937759ea6725a3a3ab7d8357e27d1fb86d27e931744ebb53"
+    },
+    {
+      "instanceId": "zelkova",
+      "code": "landscape.zelkova",
+      "position": [
+        -15500,
+        -5300,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "8fbeb822dedeaf0dad19a818cf28357b72a38e07649e0c6649123aecfed73e6f"
+    },
+    {
+      "instanceId": "ginkgo",
+      "code": "landscape.ginkgo",
+      "position": [
+        -9300,
+        -5100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f6d5a98088476e1fdb8e3838a268520658f0e6247a3c5b43133649ffe83c1c61"
+    },
+    {
+      "instanceId": "plane",
+      "code": "landscape.plane",
+      "position": [
+        15900,
+        -9500,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "9cc49bca44eb65de13d84fe69578cf735ed659a8221e29178d2d578d7ad4331e"
+    },
+    {
+      "instanceId": "cherry",
+      "code": "landscape.cherry",
+      "position": [
+        -15300,
+        5200,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "978951e9c6e366b590aaacd394d75b5507add98dbb45b7410d65889429993828"
+    },
+    {
+      "instanceId": "young",
+      "code": "landscape.sapling",
+      "position": [
+        -7400,
+        5200,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "heightMm": 3800
+      },
+      "version": "0.1.0",
+      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+    },
+    {
+      "instanceId": "guarded",
+      "code": "landscape.tree",
+      "position": [
+        1900,
+        5300,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "guard": true,
+        "heightMm": 4500
+      },
+      "version": "0.1.0",
+      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+    },
+    {
+      "instanceId": "border",
+      "code": "landscape.green_strip",
+      "position": [
+        11100,
+        4850,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 2
+      },
+      "version": "0.1.0",
+      "sha256": "ab9e5d032bf25e9537d1644ac1450d97eb7f97c5fd7c5eb7897c4dcd2bf286e0"
+    },
+    {
+      "instanceId": "car",
+      "code": "vehicle.car",
+      "position": [
+        -11100,
+        1700,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "taxi",
+      "code": "vehicle.taxi",
+      "position": [
+        8650,
+        -1600,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "e7a4cc70a9812098ebce210c872cabc933aedaaa8715f00825f9c0e9ba45378f"
+    },
+    {
+      "instanceId": "bench",
+      "code": "street_furniture.bench",
+      "position": [
+        -11400,
+        5300,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+    },
+    {
+      "instanceId": "passer-0",
+      "code": "people.walking",
+      "position": [
+        -12600,
+        -7450,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-1",
+      "code": "people.standing",
+      "position": [
+        -2770,
+        -5520,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "passer-2",
+      "code": "people.walking",
+      "position": [
+        -1580,
+        -5200,
+        130
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-3",
+      "code": "people.walking",
+      "position": [
+        1400,
+        -7100,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-4",
+      "code": "people.walking",
+      "position": [
+        4700,
+        -5900,
+        150
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-5",
+      "code": "people.wheelchair",
+      "position": [
+        10900,
+        -5450,
+        248
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "32d8f04234438256259d5111530c06020446057f2afee15baf59306f52f43e7b"
+    },
+    {
+      "instanceId": "passer-6",
+      "code": "people.walking",
+      "position": [
+        -11700,
+        7400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-7",
+      "code": "people.standing",
+      "position": [
+        -2100,
+        5410,
+        150
+      ],
+      "rotation": 270,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "passer-8",
+      "code": "people.walking",
+      "position": [
+        5120,
+        7000,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-9",
+      "code": "people.walking",
+      "position": [
+        14400,
+        7950,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-10",
+      "code": "people.standing",
+      "position": [
+        15300,
+        -6400,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#344854",
+    "innerStroke": "#455b65",
+    "sharedSeam": "#a7b4b8",
+    "buildingFill": "#f8e6c6",
+    "windowFill": "#83c8cf",
+    "roofFill": "#bdcfce",
+    "roadFill": "#657580",
+    "laneMarking": "#fffdf1",
+    "sidewalkFill": "#e4e4db",
+    "curbFill": "#becacb",
+    "tactileFill": "#ffbf26",
+    "metalFill": "#859ca3",
+    "glassFill": "#a2dde2",
+    "vegetationFill": "#6cb681",
+    "shadowFill": "#243947"
+  },
+  "ink": {
+    "mode": "original",
+    "innerWidth": 22,
+    "outerWidth": 34
+  },
+  "strokeScale": 1,
+  "grid": {
+    "stepMm": 100,
+    "snap": true,
+    "visible": false
+  },
+  "relations": [
+    {
+      "type": "connected",
+      "a": "crossing/A-left",
+      "b": "crossing/A-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "crossing/A-low",
+      "b": "crossing/A-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "crossing/A-ramp",
+      "b": "crossing/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "crossing/bars",
+      "b": "walk--5100",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/A-dot0",
+      "b": "crossing/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/A-dot1",
+      "b": "crossing/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/A-dot2",
+      "b": "crossing/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/A-dot3",
+      "b": "crossing/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/A-dot4",
+      "b": "crossing/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/A-dot5",
+      "b": "crossing/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "crossing/A-inlet",
+      "b": "crossing/A-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "crossing/A-head",
+      "b": "crossing/A-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "crossing/B-left",
+      "b": "crossing/B-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "crossing/B-low",
+      "b": "crossing/B-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "crossing/B-ramp",
+      "b": "crossing/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "crossing/bars",
+      "b": "walk-5100",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/B-dot0",
+      "b": "crossing/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/B-dot1",
+      "b": "crossing/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/B-dot2",
+      "b": "crossing/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/B-dot3",
+      "b": "crossing/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/B-dot4",
+      "b": "crossing/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "crossing/B-dot5",
+      "b": "crossing/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "crossing/B-inlet",
+      "b": "crossing/B-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "crossing/B-head",
+      "b": "crossing/B-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "guarded/guard",
+      "b": "guarded",
+      "basis": "generated"
+    }
+  ]
+}

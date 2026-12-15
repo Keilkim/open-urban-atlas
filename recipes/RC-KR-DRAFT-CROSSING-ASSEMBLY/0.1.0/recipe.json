@@ -1,0 +1,549 @@
+{
+  "recipeId": "RC-KR-DRAFT-CROSSING-ASSEMBLY",
+  "version": "0.1.0",
+  "categoryCode": "crossing.assembly",
+  "nameKo": "횡단보도 조합",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "approachTypes": {
+        "value": [
+          "partial",
+          "partial"
+        ],
+        "status": "known",
+        "basis": "designed"
+      },
+      "crossingWidthMm": {
+        "value": 3000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "inputs": {
+    "widthMm": 3000,
+    "signals": true
+  },
+  "widthChoicesMm": [
+    2400,
+    3000,
+    3600,
+    4200
+  ],
+  "dependencies": {
+    "crossing.zebra": "a6859505b5bf2459d6504b81e8f76861d5cbe5fe8cfdc1dba60016236d7c7d34",
+    "curb.ramp": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad",
+    "curb.straight.low": "dff764e5abbb413875868f6e006a4c22f98a4360c947797a2fa1aad3447e4074",
+    "curb.transition.left": "517f149c7c8c4ab2f588432d94c80ebf0ee08a86d96822007742ae837b08ab18",
+    "curb.transition.right": "38c2b3d885b8a2990a270739cd3f23410f29331238aa8259585816b111c00ed3",
+    "drainage.inlet": "4d495c205ffa2a0148b1348918785187fd60c3bfa19ed46a472a5156b717ff71",
+    "sidewalk.tactile.dot": "c0ea04e3000a4fdfe0340bb2a01c9d9b2cbd65a4aa8f9d6d96f81bb1baaad166",
+    "sidewalk.tactile.line": "454ac20c8b98f65d2b7fe9de18d06431887a0458453b112b9cd7689ef8f67fa7",
+    "traffic_control.marking.stop_line": "dbbee8b58d92a945bdcc467fadaf02686ca1831bc6e394d4939bac9e64517cc2",
+    "traffic_control.signal.head": "765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0",
+    "traffic_control.signal.pole": "5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe0/bars",
+      "code": "crossing.zebra",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000
+      },
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-stop",
+      "code": "traffic_control.marking.stop_line",
+      "position": [
+        -2095,
+        1790,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-left",
+      "code": "curb.transition.left",
+      "position": [
+        2100,
+        3750,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-low",
+      "code": "curb.straight.low",
+      "position": [
+        0,
+        3750,
+        0
+      ],
+      "rotation": 180,
+      "options": {
+        "widthMm": 3000
+      },
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-right",
+      "code": "curb.transition.right",
+      "position": [
+        -2100,
+        3750,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-ramp",
+      "code": "curb.ramp",
+      "position": [
+        0,
+        4650,
+        5
+      ],
+      "rotation": 180,
+      "options": {
+        "widthMm": 3000
+      },
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-line",
+      "code": "sidewalk.tactile.line",
+      "position": [
+        0,
+        6400,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-dot0",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        1200,
+        5750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-dot1",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        600,
+        5750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-dot2",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        0,
+        5750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-dot3",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        -600,
+        5750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-dot4",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        -1200,
+        5750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-inlet",
+      "code": "drainage.inlet",
+      "position": [
+        2820,
+        3160,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-pole",
+      "code": "traffic_control.signal.pole",
+      "position": [
+        2860,
+        4310,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/B-head",
+      "code": "traffic_control.signal.head",
+      "position": [
+        1715,
+        4310,
+        3070
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-stop",
+      "code": "traffic_control.marking.stop_line",
+      "position": [
+        2095,
+        -1790,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-left",
+      "code": "curb.transition.left",
+      "position": [
+        -2100,
+        -3750,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-low",
+      "code": "curb.straight.low",
+      "position": [
+        0,
+        -3750,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000
+      },
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-right",
+      "code": "curb.transition.right",
+      "position": [
+        2100,
+        -3750,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-ramp",
+      "code": "curb.ramp",
+      "position": [
+        0,
+        -4650,
+        5
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000
+      },
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-line",
+      "code": "sidewalk.tactile.line",
+      "position": [
+        0,
+        -6400,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-dot0",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        -1200,
+        -5750,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-dot1",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        -600,
+        -5750,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-dot2",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        0,
+        -5750,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-dot3",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        600,
+        -5750,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-dot4",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        1200,
+        -5750,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-inlet",
+      "code": "drainage.inlet",
+      "position": [
+        -2820,
+        -3160,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-pole",
+      "code": "traffic_control.signal.pole",
+      "position": [
+        -2860,
+        -4310,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    },
+    {
+      "instanceId": "recipe0/A-head",
+      "code": "traffic_control.signal.head",
+      "position": [
+        -1715,
+        -4310,
+        3070
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe0"
+    }
+  ],
+  "relations": [
+    {
+      "type": "connected",
+      "a": "recipe0/B-left",
+      "b": "recipe0/B-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe0/B-low",
+      "b": "recipe0/B-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "recipe0/B-ramp",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/B-dot0",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/B-dot1",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/B-dot2",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/B-dot3",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/B-dot4",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/B-line",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "recipe0/B-inlet",
+      "b": "recipe0/B-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe0/B-head",
+      "b": "recipe0/B-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe0/A-left",
+      "b": "recipe0/A-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe0/A-low",
+      "b": "recipe0/A-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "recipe0/A-ramp",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/A-dot0",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/A-dot1",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/A-dot2",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/A-dot3",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/A-dot4",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe0/A-line",
+      "b": "recipe0/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "recipe0/A-inlet",
+      "b": "recipe0/A-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe0/A-head",
+      "b": "recipe0/A-pole",
+      "basis": "generated"
+    }
+  ]
+}

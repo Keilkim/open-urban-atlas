@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-PEOPLE-SITTING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "people.sitting",
+  "nameKo": "앉은 사람",
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-PEOPLE-SITTING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      880,
+      540,
+      1290
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "equipment": {
+        "value": [],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -440,
+      -270
+    ],
+    [
+      440,
+      -270
+    ],
+    [
+      440,
+      270
+    ],
+    [
+      -440,
+      270
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "concept_only",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -649,
+        -1576,
+        1114,
+        1857
+      ],
+      "sha256": "b46452d57ed7c40bf2d7bf4e3f93b08a6e1720db9bfba0d1b64c09ed872460b5"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -463,
+        -1576,
+        1114,
+        1857
+      ],
+      "sha256": "dec86d8b1ffb221a98eaffc0794deea5fb781a3b39166f2b54bbff7bff9008a4"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -463,
+        -1388,
+        1114,
+        1752
+      ],
+      "sha256": "63440a16b056c9c89dd6dee2a5f2fce76ee61eb2fd081da972943522c9e7f5bd"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -649,
+        -1388,
+        1114,
+        1752
+      ],
+      "sha256": "08be84e139a09d3039f019a5adcf7ccd033e61008f83875b32ab9d42c640ae56"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

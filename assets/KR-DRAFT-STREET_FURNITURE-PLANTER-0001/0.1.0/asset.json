@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-PLANTER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.planter",
+  "nameKo": "이동식 화분",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-PLANTER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1280,
+      620,
+      960
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -640,
+      -310
+    ],
+    [
+      640,
+      -310
+    ],
+    [
+      640,
+      310
+    ],
+    [
+      -640,
+      310
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -903,
+        -1294,
+        1808,
+        1781
+      ],
+      "sha256": "f235be74e7dbd38ca9059086929fbfc02d6bd162b8283654bc774b1b5d1fd708"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -903,
+        -1300,
+        1808,
+        1787
+      ],
+      "sha256": "6a2eaee879cb4c713c4eaf2969e21765b6aba4b81769cf44f88420347fd4bf59"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -903,
+        -1287,
+        1808,
+        1774
+      ],
+      "sha256": "0563dd4cc488a4d792f451de840b31e7483f535b5d7fc7d97a1c8701f84f9410"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -903,
+        -1299,
+        1808,
+        1786
+      ],
+      "sha256": "270fe00956f794f41af6ad8e523af48d0f2a888b4a45fe32344e6cb14345f449"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-CATCH_BASIN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.catch_basin",
+  "nameKo": "집수정 본체",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-CATCH_BASIN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      950,
+      750,
+      630
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -475,
+      -375
+    ],
+    [
+      475,
+      -375
+    ],
+    [
+      475,
+      375
+    ],
+    [
+      -475,
+      375
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -817,
+        -1135,
+        1635,
+        1642
+      ],
+      "sha256": "c39e0fafa405fb0e2547bca92c52654107e3bb6edf98816e0d45c0fc0703f0bc"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -817,
+        -1135,
+        1635,
+        1642
+      ],
+      "sha256": "0dd379403d8b559cf2aa7757b11912509840ac9c4dbb3c3ddc6144e9a41864c9"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -817,
+        -1135,
+        1635,
+        1642
+      ],
+      "sha256": "dde7e38bf5f15e89d45d8ff5c62c7bf5a25ea484b2335d89a50fe2afe2cfc4e0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -817,
+        -1135,
+        1635,
+        1642
+      ],
+      "sha256": "4f831f63e834c8e7705575c80eb1a428a32c4b97d83d28bb90bd3802a738232e"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "metalFill",
+    "outerStroke",
+    "shadowFill"
+  ]
+}

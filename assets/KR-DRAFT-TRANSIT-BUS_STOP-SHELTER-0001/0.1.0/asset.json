@@ -1,0 +1,118 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-BUS_STOP-SHELTER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.bus_stop.shelter",
+  "nameKo": "정류장 쉘터",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-BUS_STOP-SHELTER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4500,
+      1600,
+      2700
+    ],
+    "attributes": {
+      "bayCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      },
+      "panelMaterial": {
+        "value": "glass",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2250,
+      -800
+    ],
+    [
+      2250,
+      -800
+    ],
+    [
+      2250,
+      800
+    ],
+    [
+      -2250,
+      800
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A03",
+  "productionId": "A02",
+  "sourceModule": "art/mobility.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2722,
+        -4305,
+        5445,
+        5757
+      ],
+      "sha256": "c458855f53a4583a0bab1cd113ed6767aed41e74acb5cc7bd5f30b97ec819e5b"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2722,
+        -4305,
+        5445,
+        5823
+      ],
+      "sha256": "aa49d2a2c966204abf0403a7b337f908f5659dc13276bef8a89358f9977cc77e"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2722,
+        -4305,
+        5445,
+        5823
+      ],
+      "sha256": "2daa6c632a0490ca0ee7a2339995eb2b25f611c46b4963ba377ef7a96cca9b44"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2722,
+        -4305,
+        5445,
+        5757
+      ],
+      "sha256": "67f6b694eb787663e401a2ec9397f96f2afd9a9d3ec9b1a975d7007bce524239"
+    }
+  },
+  "semanticRoles": [
+    "glassFill",
+    "metalFill",
+    "outerStroke"
+  ]
+}

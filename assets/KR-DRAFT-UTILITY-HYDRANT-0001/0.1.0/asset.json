@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-UTILITY-HYDRANT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "utility.hydrant",
+  "nameKo": "소화전",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-UTILITY-HYDRANT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      626,
+      438,
+      1050
+    ],
+    "attributes": {
+      "shape": {
+        "value": "cylindrical",
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "ground",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -313,
+      -219
+    ],
+    [
+      313,
+      -219
+    ],
+    [
+      313,
+      219
+    ],
+    [
+      -313,
+      219
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -433,
+        -1185,
+        867,
+        1422
+      ],
+      "sha256": "35eafee71ac916150854216734c826d77631dd16cf062e22c0cb1e905d50b962"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -433,
+        -1185,
+        867,
+        1422
+      ],
+      "sha256": "7f06c6b12841b895e9ef5778fdf7233b28124b5238ae9ef95acd9285dc35e86b"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -433,
+        -1185,
+        867,
+        1422
+      ],
+      "sha256": "18fd0b2dc76b175265f1d81d3e81c52efaa734a7fa7b1d6a59cf714c4594b658"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -433,
+        -1185,
+        867,
+        1422
+      ],
+      "sha256": "7675fd515f444a2d9c1f6dcabb76bb27f4184cb3c3fe67c9905426b98a312e03"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

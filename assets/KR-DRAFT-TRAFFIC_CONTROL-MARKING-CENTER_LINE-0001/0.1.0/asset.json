@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-MARKING-CENTER_LINE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.marking.center_line",
+  "nameKo": "중앙선",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-MARKING-CENTER_LINE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4200,
+      280,
+      5
+    ],
+    "attributes": {
+      "pattern": {
+        "value": "solid",
+        "status": "known",
+        "basis": "designed"
+      },
+      "lineCount": {
+        "value": 2,
+        "status": "known",
+        "basis": "designed"
+      },
+      "color": {
+        "value": "yellow",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2100,
+      -140
+    ],
+    [
+      2100,
+      -140
+    ],
+    [
+      2100,
+      140
+    ],
+    [
+      -2100,
+      140
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2020,
+        -1205,
+        4042,
+        2402
+      ],
+      "sha256": "abb59760aa22d72a64da8b19ed15555b01b27bf4802324a1e92d74edd19312e9"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2020,
+        -1205,
+        4042,
+        2402
+      ],
+      "sha256": "99227b1ea02361ee1352d8a0d6114b4c5fa8ce46e2c3bff0ef89bb7fc645a7ce"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2020,
+        -1205,
+        4042,
+        2402
+      ],
+      "sha256": "df1c84b96bb68921bd7357db2efc2d50d44d831ed97535d4817310fad5f9dabe"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2020,
+        -1205,
+        4042,
+        2402
+      ],
+      "sha256": "b4ae6433ceff1ad0e09a99383c7052c63fce5b3a3c7128fbb21306e20d8947fa"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "recipeId": "RC-KR-DRAFT-ROAD-INTERSECTION-ROUNDABOUT",
+  "version": "0.1.0",
+  "categoryCode": "road.intersection.roundabout",
+  "nameKo": "회전교차로",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "armCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      },
+      "laneCounts": {
+        "value": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "status": "known",
+        "basis": "designed"
+      },
+      "radiusMm": {
+        "value": 2100,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "landscape.tree": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5",
+    "road.island": "471721bfb0929e1c16e2941bd7126f4976f1dc2c8202c9c6cd8790cd8c6ac972",
+    "road.straight": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c",
+    "traffic_control.marking.arrow": "2343049ca185d9120480abf7106eb14359576357b3409c2bcc053977ce0e8ad4"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe3/hub",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "unmarked": true
+      },
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/arm0",
+      "code": "road.straight",
+      "position": [
+        7200,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/direction0",
+      "code": "traffic_control.marking.arrow",
+      "position": [
+        1350,
+        -2200,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "size": 0.52
+      },
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/arm1",
+      "code": "road.straight",
+      "position": [
+        0,
+        7200,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/direction1",
+      "code": "traffic_control.marking.arrow",
+      "position": [
+        2200,
+        1350,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "size": 0.52
+      },
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/arm2",
+      "code": "road.straight",
+      "position": [
+        -7200,
+        0,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/direction2",
+      "code": "traffic_control.marking.arrow",
+      "position": [
+        -1350,
+        2200,
+        0
+      ],
+      "rotation": 180,
+      "options": {
+        "size": 0.52
+      },
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/arm3",
+      "code": "road.straight",
+      "position": [
+        0,
+        -7200,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/direction3",
+      "code": "traffic_control.marking.arrow",
+      "position": [
+        -2200,
+        -1350,
+        0
+      ],
+      "rotation": 270,
+      "options": {
+        "size": 0.52
+      },
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/circle",
+      "code": "road.island",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "round": true
+      },
+      "owner": "recipe3"
+    },
+    {
+      "instanceId": "recipe3/tree",
+      "code": "landscape.tree",
+      "position": [
+        0,
+        0,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe3"
+    }
+  ],
+  "relations": [
+    {
+      "type": "connected",
+      "a": "recipe3/hub",
+      "b": "recipe3/arm0",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe3/hub",
+      "b": "recipe3/arm1",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe3/hub",
+      "b": "recipe3/arm2",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe3/hub",
+      "b": "recipe3/arm3",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "recipe3/circle",
+      "b": "recipe3/hub",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe3/tree",
+      "b": "recipe3/circle",
+      "basis": "generated"
+    }
+  ]
+}

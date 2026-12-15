@@ -1,0 +1,162 @@
+{
+  "recipeId": "RC-KR-DRAFT-ROAD-INTERSECTION-IRREGULAR",
+  "version": "0.1.0",
+  "categoryCode": "road.intersection.irregular",
+  "nameKo": "비정형 교차로",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "armCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      },
+      "laneCounts": {
+        "value": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "status": "known",
+        "basis": "designed"
+      },
+      "layout": {
+        "value": "offset",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "road.straight": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe4/hub",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "unmarked": true
+      },
+      "owner": "recipe4"
+    },
+    {
+      "instanceId": "recipe4/arm0",
+      "code": "road.straight",
+      "position": [
+        7200,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe4"
+    },
+    {
+      "instanceId": "recipe4/arm1",
+      "code": "road.straight",
+      "position": [
+        2400,
+        7200,
+        0
+      ],
+      "rotation": 90,
+      "options": {},
+      "owner": "recipe4"
+    },
+    {
+      "instanceId": "recipe4/apron1",
+      "code": "road.straight",
+      "position": [
+        2400,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "unmarked": true
+      },
+      "owner": "recipe4"
+    },
+    {
+      "instanceId": "recipe4/arm2",
+      "code": "road.straight",
+      "position": [
+        -7200,
+        0,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe4"
+    },
+    {
+      "instanceId": "recipe4/arm3",
+      "code": "road.straight",
+      "position": [
+        -2400,
+        -7200,
+        0
+      ],
+      "rotation": 270,
+      "options": {},
+      "owner": "recipe4"
+    },
+    {
+      "instanceId": "recipe4/apron3",
+      "code": "road.straight",
+      "position": [
+        -2400,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "unmarked": true
+      },
+      "owner": "recipe4"
+    }
+  ],
+  "relations": [
+    {
+      "type": "connected",
+      "a": "recipe4/hub",
+      "b": "recipe4/arm0",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe4/hub",
+      "b": "recipe4/arm1",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe4/hub",
+      "b": "recipe4/arm2",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "recipe4/hub",
+      "b": "recipe4/arm3",
+      "basis": "generated"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "assetId": "KR-DRAFT-CURB-TRANSITION-LEFT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.transition.left",
+  "nameKo": "왼쪽 전이 연석",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-TRANSITION-LEFT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1200,
+      300,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "granite",
+        "status": "known",
+        "basis": "designed"
+      },
+      "highSide": {
+        "value": "left",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -600,
+      -150
+    ],
+    [
+      600,
+      -150
+    ],
+    [
+      600,
+      150
+    ],
+    [
+      -600,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -600,
+      0,
+      0
+    ],
+    "end": [
+      600,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -730,
+        -605,
+        1461,
+        1062
+      ],
+      "sha256": "8bd432bfda705a397e4c63662a1df51e422b17760cefade902297b4fa01cbd4d"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -730,
+        -605,
+        1461,
+        1062
+      ],
+      "sha256": "bb58f4c057f10cb804a33004e7c3f575ca6d34cabef6f67c9db15f245d877d53"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -730,
+        -480,
+        1461,
+        937
+      ],
+      "sha256": "4df1ce794066e529bc5bc381f4045e184bfce114c4844517285520ea7ce9bb48"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -730,
+        -480,
+        1461,
+        937
+      ],
+      "sha256": "a52dd471027db4bbb9a52dd77d5b00d0a597b544b7db0ee324067b0a6122f691"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke"
+  ],
+  "edgeSignatures": {
+    "start": "high",
+    "end": "low"
+  }
+}

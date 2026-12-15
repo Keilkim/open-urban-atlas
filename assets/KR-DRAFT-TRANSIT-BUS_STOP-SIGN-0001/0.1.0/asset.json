@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-BUS_STOP-SIGN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.bus_stop.sign",
+  "nameKo": "정류장 표지",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-BUS_STOP-SIGN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      600,
+      200,
+      2600
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "pole",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -300,
+      -100
+    ],
+    [
+      300,
+      -100
+    ],
+    [
+      300,
+      100
+    ],
+    [
+      -300,
+      100
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/mobility.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -412,
+        -2757,
+        826,
+        2968
+      ],
+      "sha256": "cfef291b9bc71d9052290154da09e116cca7435099c0fc486a28ee5bb2fae726"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -412,
+        -2757,
+        826,
+        2968
+      ],
+      "sha256": "602426a5a472c631fa42668faf950ac5284c7bd683dce624ccbada9abe479485"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -412,
+        -2757,
+        826,
+        2968
+      ],
+      "sha256": "ff8555784c7feacac687b35bc8da26e9376f30961d5a27370ae80ceeb7d240b9"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -412,
+        -2757,
+        826,
+        2968
+      ],
+      "sha256": "8b3a43dc11432f6ba5f5f934481eff2198956504d53f8d5924e432082bb7ecae"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

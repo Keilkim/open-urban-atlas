@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-ROAD-LANE-BIKE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "road.lane.bike",
+  "nameKo": "자전거 통행로",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-ROAD-LANE-BIKE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4800,
+      1800,
+      100
+    ],
+    "attributes": {
+      "surfaceMaterial": {
+        "value": "asphalt",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 1800,
+        "status": "known",
+        "basis": "designed"
+      },
+      "separationType": {
+        "value": "paint",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2400,
+      -900
+    ],
+    [
+      2400,
+      -900
+    ],
+    [
+      2400,
+      900
+    ],
+    [
+      -2400,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2938,
+        -1730,
+        5878,
+        3562
+      ],
+      "sha256": "ecbaaf4a27e4300de55460fc0e97791202cde40594a1290a98fe4cb497ec63ab"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2938,
+        -1730,
+        5878,
+        3562
+      ],
+      "sha256": "bff7568ff20a9ba5a34c4999a3f6e294be0c8fbd835793090e2ab90107647a65"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2938,
+        -1730,
+        5878,
+        3562
+      ],
+      "sha256": "ee6482b0d81a90f3b91ae8e4f9eea1a884b62b370e66f845bb48a78eec4a3ad0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2938,
+        -1730,
+        5878,
+        3562
+      ],
+      "sha256": "cf5d0c8297f88b52baa07bdb51605756f61f9fd1a4cb9e451dd1500e411a06b3"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "roadFill"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-VEHICLE-TAXI-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "vehicle.taxi",
+  "nameKo": "택시",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-VEHICLE-TAXI-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4500,
+      1800,
+      1600
+    ],
+    "attributes": {
+      "bodyType": {
+        "value": "sedan",
+        "status": "known",
+        "basis": "designed"
+      },
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2250,
+      -900
+    ],
+    [
+      2250,
+      -900
+    ],
+    [
+      2250,
+      900
+    ],
+    [
+      -2250,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A03",
+  "productionId": "A02",
+  "sourceModule": "art/mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2654,
+        -2266,
+        5310,
+        3574
+      ],
+      "sha256": "64a00d304d9fcfd93cf1ccd9fb2bb4037df70d980d50e3d1fb1fb62dfc085104"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2654,
+        -2266,
+        5310,
+        3574
+      ],
+      "sha256": "eff773f3b75255414cdfe845e14764fe7738463a18f0fb1e6a6f55b33d8934d8"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2654,
+        -2266,
+        5310,
+        3574
+      ],
+      "sha256": "58256233fb81f208151fcd9ccad71a84ab357ab55d15235dc7d80a7d43d65ee4"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2654,
+        -2266,
+        5310,
+        3574
+      ],
+      "sha256": "0e5a56a98b1490a20c1b871b5a4e074b96a975dae93559f60f75c3989fae468d"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

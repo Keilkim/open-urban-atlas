@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-VEHICLE-CAR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "vehicle.car",
+  "nameKo": "승용차",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-VEHICLE-CAR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4300,
+      1800,
+      1480
+    ],
+    "attributes": {
+      "bodyType": {
+        "value": "sedan",
+        "status": "known",
+        "basis": "designed"
+      },
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2150,
+      -900
+    ],
+    [
+      2150,
+      -900
+    ],
+    [
+      2150,
+      900
+    ],
+    [
+      -2150,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A03",
+  "productionId": "A02",
+  "sourceModule": "art/mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2568,
+        -2312,
+        5137,
+        3571
+      ],
+      "sha256": "c406445641e430ec9f3582803b4c725d7729de53ab4d190e2d1a62a7d775ed80"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2568,
+        -2312,
+        5137,
+        3571
+      ],
+      "sha256": "3cf563beb3e8f9cc0c10cc6b06005f22218f8a52b051c410ef8b660678de55e8"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2568,
+        -2216,
+        5137,
+        3474
+      ],
+      "sha256": "2c078d6a05e301d4d6c59cb61316eab20126478394d36d2f44d7c9b726eb8936"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2568,
+        -2216,
+        5137,
+        3474
+      ],
+      "sha256": "d1a87ab88a4ad419e762eb71b51d0079a8a91936c8203529026c5c073831fa00"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

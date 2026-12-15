@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-MARKING-ARROW-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.marking.arrow",
+  "nameKo": "노면 방향 화살표",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-MARKING-ARROW-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2700,
+      1300,
+      5
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "polygon",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1350,
+      -650
+    ],
+    [
+      1350,
+      -650
+    ],
+    [
+      1350,
+      650
+    ],
+    [
+      -1350,
+      650
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1401,
+        -848,
+        2652,
+        1600
+      ],
+      "sha256": "f77eb159b4ccb0da4951038c1ce5c92100fd4d3caebdd9116c7d0e3bbfcf63ee"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1250,
+        -848,
+        2652,
+        1600
+      ],
+      "sha256": "ba564b04a0b503343c00da40f1a6abed47d8aefa25ea1932e7b9bffa62ec00e3"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1250,
+        -760,
+        2652,
+        1600
+      ],
+      "sha256": "928e1cd7b19375ebf9be163e57d67be1bb491e2f86e71b49fe64a2257b2e9c20"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1401,
+        -760,
+        2652,
+        1600
+      ],
+      "sha256": "cfa2fd9625d2cf3f5e6ff64c526cd7a8b308414d836da781d065b31a33485529"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "outerStroke"
+  ]
+}

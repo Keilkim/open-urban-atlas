@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-BUS_STOP-DISPLAY-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.bus_stop.display",
+  "nameKo": "버스 정보 단말기",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-BUS_STOP-DISPLAY-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1040,
+      300,
+      2530
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "pole",
+        "status": "known",
+        "basis": "designed"
+      },
+      "panelCount": {
+        "value": 1,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -520,
+      -150
+    ],
+    [
+      520,
+      -150
+    ],
+    [
+      520,
+      150
+    ],
+    [
+      -520,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -656,
+        -2943,
+        1314,
+        3175
+      ],
+      "sha256": "daeb2279c5f8d6e9eadb298403320b6757d75340b934d646e4677d6d9761d99b"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -656,
+        -2943,
+        1314,
+        3175
+      ],
+      "sha256": "56cb154dbfac6d3bf9ef2c1964960c497794431b523e60a9a4300c6322009a18"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -656,
+        -2943,
+        1314,
+        3175
+      ],
+      "sha256": "beb760e441211d36eb245d18031ba12cbd84ae8a9309d93b013d66cff640cefe"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -656,
+        -2943,
+        1314,
+        3175
+      ],
+      "sha256": "6b775bd688254c6c388e37ee6e692360b0454af90b0295b3fb851b4f9ad512bf"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

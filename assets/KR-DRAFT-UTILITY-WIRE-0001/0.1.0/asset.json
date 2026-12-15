@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-UTILITY-WIRE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "utility.wire",
+  "nameKo": "가공선",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-UTILITY-WIRE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      7400,
+      440,
+      640
+    ],
+    "attributes": {
+      "lineCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "sagMm": {
+        "value": 460,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3700,
+      -220
+    ],
+    [
+      3700,
+      -220
+    ],
+    [
+      3700,
+      220
+    ],
+    [
+      -3700,
+      220
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -3475,
+        -2500,
+        6952,
+        3902
+      ],
+      "sha256": "c3cc2b9e4e8651f9fb40844c19a1eab518ec34126602fea7bb89783a7d0a631e"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -3475,
+        -2680,
+        6952,
+        4262
+      ],
+      "sha256": "dd5f3d88b1ee60baf11d87323e749650f16db157f1025b6bb562a0d752fe90a8"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -3475,
+        -2680,
+        6952,
+        4262
+      ],
+      "sha256": "56bf1697c24fa61aaf6e6fec25972600d75e7086970f38632d8507347993242e"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -3475,
+        -2500,
+        6952,
+        3902
+      ],
+      "sha256": "0cf535f2f0e24df336af69e25fa4c2cd776beb67f5f77550bb4cf236d1d6062e"
+    }
+  },
+  "semanticRoles": [
+    "metalFill"
+  ]
+}

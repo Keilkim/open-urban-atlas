@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-TREE_PIT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.tree_pit",
+  "nameKo": "수목 보호판 주변 배수부",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-TREE_PIT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1800,
+      1800,
+      90
+    ],
+    "attributes": {
+      "profile": {
+        "value": "u",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -900,
+      -900
+    ],
+    [
+      900,
+      -900
+    ],
+    [
+      900,
+      900
+    ],
+    [
+      -900,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1639,
+        -1070,
+        3280,
+        2052
+      ],
+      "sha256": "a013d3881f75a9ad4d9463bef0a8c8710c52bb0160a6594a9a5e0b8a36bf001c"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1639,
+        -1070,
+        3280,
+        2052
+      ],
+      "sha256": "c1af119f8d2d31e3abe3f801e74008d8e518b44e768ef02a151a690e0bafc8ff"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1639,
+        -1070,
+        3280,
+        2052
+      ],
+      "sha256": "251a6c51557d75baac9cfc4cc39b5df9c13e6bbb4e4fb3b3ef79eb1f959b1f76"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1639,
+        -1070,
+        3280,
+        2052
+      ],
+      "sha256": "3572e256394a397ff81e2199cbaa9d3710d0b3de3e82495e260ade2f02fc2b26"
+    }
+  },
+  "semanticRoles": [
+    "innerStroke",
+    "metalFill",
+    "outerStroke",
+    "shadowFill"
+  ]
+}

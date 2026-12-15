@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-TREE_GUARD-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.tree_guard",
+  "nameKo": "가로수 보호대",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-TREE_GUARD-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1300,
+      1300,
+      1000
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "cylindrical",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 1000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -650,
+      -650
+    ],
+    [
+      650,
+      -650
+    ],
+    [
+      650,
+      650
+    ],
+    [
+      -650,
+      650
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/sidewalk.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -813,
+        -1503,
+        1627,
+        1963
+      ],
+      "sha256": "e8f8e73f0aaf0d8a4ff236e01fb0d44c8c39b90f56479d56dcf788094e50b41c"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -813,
+        -1503,
+        1627,
+        1963
+      ],
+      "sha256": "d99707734b1d77a00726052324fcac9559c841862c6ecdda33783603d36d4f54"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -813,
+        -1503,
+        1627,
+        1963
+      ],
+      "sha256": "b260f0c6190954ee8df9b529295d5ca3571886c0edb15615a6f699e36d9ce5cd"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -813,
+        -1503,
+        1627,
+        1963
+      ],
+      "sha256": "523f44017c2eb4d65d206027f32f6d2cd3ac13d1c7a0c1e4f4e39e6da892c7c2"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

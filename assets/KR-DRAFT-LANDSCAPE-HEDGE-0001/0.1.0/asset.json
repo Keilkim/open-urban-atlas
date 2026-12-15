@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-HEDGE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.hedge",
+  "nameKo": "생울타리",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-HEDGE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2200,
+      800,
+      1080
+    ],
+    "attributes": {
+      "profile": {
+        "value": "rounded",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 1080,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1100,
+      -400
+    ],
+    [
+      1100,
+      -400
+    ],
+    [
+      1100,
+      400
+    ],
+    [
+      -1100,
+      400
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1240,
+        -1736,
+        2480,
+        2276
+      ],
+      "sha256": "801f6f2adb1952896af3fbc5555ef7f45a832194898bacbd1f7596a7db62c1c6"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1238,
+        -1736,
+        2480,
+        2276
+      ],
+      "sha256": "fa018a55a43e8307c15d1b058b5409414503f71f42d457a48bf10c7633c94518"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1238,
+        -1673,
+        2480,
+        2214
+      ],
+      "sha256": "a9de1f07434e660ad64f4b5c1dcc98d94be68aac930197c0599dd794b4920c96"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1240,
+        -1673,
+        2480,
+        2214
+      ],
+      "sha256": "e2b4deb324712c16f493f8ec90fd44ac35ed13f66c675723d3f26929c7ff69ee"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

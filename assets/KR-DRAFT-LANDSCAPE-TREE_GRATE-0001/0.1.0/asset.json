@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-TREE_GRATE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.tree_grate",
+  "nameKo": "수목 보호판",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-TREE_GRATE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1600,
+      1600,
+      44
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "pattern": {
+        "value": "perforated",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "square",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -800,
+      -800
+    ],
+    [
+      800,
+      -800
+    ],
+    [
+      800,
+      800
+    ],
+    [
+      -800,
+      800
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1466,
+        -924,
+        2934,
+        1806
+      ],
+      "sha256": "1043b004396f750889174a7bdc99cb14307aaa865af4bcae16e6673acd7848d1"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1466,
+        -924,
+        2934,
+        1806
+      ],
+      "sha256": "c5c9dfe143b703f9e27243011d4c4153fc4e15f2e37ae13dd4a4d056db105b85"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1466,
+        -924,
+        2934,
+        1806
+      ],
+      "sha256": "beb9859e8e6555a3042daba76b513f6656ad6b583c420db9e0b9c8d60f03c848"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1466,
+        -924,
+        2934,
+        1806
+      ],
+      "sha256": "88d2480e07a004ec06fea23b1cbd774298fa9758af065012801d082de056204a"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

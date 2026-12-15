@@ -1,0 +1,98 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 135,
+  "objects": [
+    {
+      "instanceId": "walk",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 2,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "shelter",
+      "code": "transit.bus_stop.shelter",
+      "position": [
+        0,
+        0,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "bd88a5684afb921304c14c6e313ec4a60d287d5eb908c5c4704a549eef7ede72"
+    },
+    {
+      "instanceId": "walker",
+      "code": "people.walking",
+      "position": [
+        1400,
+        300,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "rider",
+      "code": "people.standing",
+      "position": [
+        -600,
+        300,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#171e25",
+    "innerStroke": "#303941",
+    "sharedSeam": "#e6e5e3",
+    "buildingFill": "#d6e2f1",
+    "windowFill": "#ffffff",
+    "roofFill": "#acc0dd",
+    "roadFill": "#e6e5e3",
+    "laneMarking": "#ffffff",
+    "sidewalkFill": "#f1f0ee",
+    "curbFill": "#ffffff",
+    "tactileFill": "#e4e6e8",
+    "metalFill": "#f7f9fc",
+    "glassFill": "#eaf1f9",
+    "vegetationFill": "#ffffff",
+    "shadowFill": "#ffffff",
+    "personFill": "#fff6d5",
+    "personStroke": "#977322"
+  },
+  "grid": {
+    "stepMm": 100,
+    "snap": true,
+    "visible": false
+  },
+  "strokeScale": 1,
+  "ink": {
+    "mode": "diagram",
+    "innerWidth": 32,
+    "outerWidth": 46
+  },
+  "relations": []
+}

@@ -1,0 +1,118 @@
+{
+  "assetId": "KR-DRAFT-SIDEWALK-CORNER_CUT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "sidewalk.corner_cut",
+  "nameKo": "보도 모서리 절단부",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-SIDEWALK-CORNER_CUT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1800,
+      1800,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "pattern": {
+        "value": "grid",
+        "status": "known",
+        "basis": "designed"
+      },
+      "cutAngleDeg": {
+        "value": 45,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -900,
+      -900
+    ],
+    [
+      900,
+      -900
+    ],
+    [
+      900,
+      900
+    ],
+    [
+      -900,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1639,
+        -1130,
+        3280,
+        1662
+      ],
+      "sha256": "705f5ef28eebe6658d58980c2b89c04550ddaaec66d916a71a423f0402966dbb"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -860,
+        -1130,
+        2501,
+        2112
+      ],
+      "sha256": "324950690b13501041b52bede553db79a63ffceeb4b7826cd505b7882c17d6fe"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1639,
+        -680,
+        3280,
+        1662
+      ],
+      "sha256": "18ba4afe598d936bff7ccef6fd161d209ff1f0458d39f5789ac93ac52600ec82"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1639,
+        -1130,
+        2501,
+        2112
+      ],
+      "sha256": "3bee538b9d4312c66a0f606b4e04796ed8e8ff89d195b1c7ce9290d015ba0397"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "sharedSeam",
+    "sidewalkFill"
+  ]
+}

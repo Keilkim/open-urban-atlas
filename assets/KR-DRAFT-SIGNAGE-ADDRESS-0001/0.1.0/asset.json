@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-SIGNAGE-ADDRESS-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "signage.address",
+  "nameKo": "건물 번호판",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-SIGNAGE-ADDRESS-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      620,
+      54,
+      360
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "wall",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -310,
+      -27
+    ],
+    [
+      310,
+      -27
+    ],
+    [
+      310,
+      27
+    ],
+    [
+      -310,
+      27
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -372,
+        -609,
+        746,
+        859
+      ],
+      "sha256": "432ac5a0ea4fadab65bf4cc87dc859f44ec3e36f000c7dc78cfbd82778d103a8"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -372,
+        -609,
+        746,
+        859
+      ],
+      "sha256": "906c92d22ad52e50f03d3a3c271bf9eefa830d9f6346848fbff0d7dd92d23f76"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -372,
+        -609,
+        746,
+        859
+      ],
+      "sha256": "306f0d6e61f78ab70b316a8fe6d267f2bdfdec79cdab69ccac264c434d394540"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -372,
+        -609,
+        746,
+        859
+      ],
+      "sha256": "861614544d857a61e058c13ac00bfb3f9eeb949db7680fe2c6152c51a623787b"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

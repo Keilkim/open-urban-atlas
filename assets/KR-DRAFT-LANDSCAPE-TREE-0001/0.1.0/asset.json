@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-TREE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.tree",
+  "nameKo": "가로수",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-TREE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3200,
+      3200,
+      4706
+    ],
+    "attributes": {
+      "crownShape": {
+        "value": "round",
+        "status": "known",
+        "basis": "designed"
+      },
+      "species": {
+        "value": null,
+        "status": "unknown",
+        "basis": "unknown"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1600,
+      -1600
+    ],
+    [
+      1600,
+      -1600
+    ],
+    [
+      1600,
+      1600
+    ],
+    [
+      -1600,
+      1600
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2179,
+        -5003,
+        4444,
+        5424
+      ],
+      "sha256": "4942cee5b6b9d4338cb098618cc1ee5bfdc86763a5d63823bc95fd17c31b43b1"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2053,
+        -5003,
+        4242,
+        5424
+      ],
+      "sha256": "b0af39f77afc32f79836cbbca489caab0582e1e61f807abf1ea332218b006e22"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2264,
+        -5043,
+        4444,
+        5464
+      ],
+      "sha256": "8457d1dcbc1e680e9d6d9b7877ee6959583e795ad71dcf9e4b35d6311d458e3e"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2187,
+        -5043,
+        4242,
+        5464
+      ],
+      "sha256": "27d9259c8ffd1b597a30de8488d1ae43ccb6e260d76d161eab2a62e6f3197939"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "vegetationFill"
+  ]
+}

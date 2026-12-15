@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-MICRO_DETAIL-PAVING_CRACK-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "micro_detail.paving_crack",
+  "nameKo": "포장 균열",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-MICRO_DETAIL-PAVING_CRACK-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      920,
+      520,
+      2
+    ],
+    "attributes": {
+      "pattern": {
+        "value": "irregular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "orientation": {
+        "value": "oblique",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -460,
+      -260
+    ],
+    [
+      460,
+      -260
+    ],
+    [
+      460,
+      260
+    ],
+    [
+      -460,
+      260
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -697,
+        -290,
+        1403,
+        660
+      ],
+      "sha256": "2dd0af7c177bf87a6908d7909adc2443f39e218731e3772b3e0e155229275944"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -580,
+        -437,
+        1023,
+        877
+      ],
+      "sha256": "008f5c4b127a985da557e16a5272f8e0f9773e4dee8a2dd55853cade8b738437"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -704,
+        -370,
+        1403,
+        658
+      ],
+      "sha256": "af334b693188eeab97493960efc6771f23e0ed89b0b69e2b2b1c7d2ce851daf0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -441,
+        -442,
+        1023,
+        879
+      ],
+      "sha256": "8ca92eeb70066d836a609563437d0315e3ce670a76613c1b2bffe5b699a8fc8a"
+    }
+  },
+  "semanticRoles": [
+    "innerStroke",
+    "shadowFill"
+  ]
+}

@@ -1,0 +1,93 @@
+// Interface chrome stays independent of scene state, artwork and projection.
+window.AtlasInterface=(()=>{
+'use strict'
+const $=id=>document.getElementById(id)
+const icons={
+ graph:'M3 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M11 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M9 7l6-1M8 9l4 7M17 8l-2 7',
+ road:'M3 21 7 3M21 21 17 3M12 4v3M12 11v3M12 18v3',
+ walk:'M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 9v6M8 15v5',
+ site:'M2 11l10-6 10 6-10 6zM2 15l10 6 10-6',
+ ramp:'M3 7h6l8 8h4v4h-6l-8-8H3ZM14 4l6 6M20 5v5h-5',
+ more:'M5 12h.3M12 12h.3M19 12h.3',
+ move:'M3 12h18M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4M8 7l4-4 4 4M8 17l4 4 4-4',
+ settings:'M4 7h4m4 0h8M4 17h9m4 0h3M12 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ drawing:'M4 4h10M4 4v16h16v-9M4 17l5-6 4 4 3-3 4 4M18 2v6m-3-3h6M9 8h.2',
+ building:'M3 21h18M5 21V5l9-3v19M14 9h5v12M8 8h2M8 12h2M8 16h2',
+ eye:'M2 12Q12-3 22 12Q12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+ label:'M3 3h9l10 10-9 9L3 12zM8 8h.1',open:'M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z',
+ save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',search:'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 1 0 15 0ZM16 16l5 5',
+ pointer:'M4 3l16 9-7 2-3 7Z',pan:'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7-3 0-5-2l-5-7q-1-3 2-2l3 3Z',
+ undo:'M9 5l-6 6 6 6M3 11h10q7 0 8 8',redo:'M15 5l6 6-6 6M21 11H11q-7 0-8 8',
+ prev:'M3 4v6h6M3 10a9 9 0 1 1 2 8',next:'M21 4v6h-6m6 0a9 9 0 1 0-2 8',
+ paint:'M14 21a9 9 0 1 1 7-9q0 3-4 3h-3q-2 0 0 3t0 3ZM8 8h.1M12 6h.1M16 9h.1M6 12h.1',
+ reset:'M3 11l9-8 9 8M6 9v12h12V9m-8 12v-7h4v7',
+ new:'M4 4h16v16H4zM7 12h10m-5-5v10',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+ fit:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',grid:'M4 4h16v16H4ZM12 4v16M4 12h16',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6M12 7h.01',close:'M5 5l14 14m0-14L5 19'
+}
+const icon=name=>'<svg aria-hidden="true" class="icon" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
+
+// Collapse only when space is limited. The same buttons, focus and selected
+// angle are retained whether the panel is inline or floating.
+function disclosure(id,query,action){
+ const toggle=$(id),panel=$(toggle.getAttribute('aria-controls'))
+ const compact=matchMedia(query)
+ function show(open){
+  if(action)panel.classList.toggle('popup',compact.matches)
+  toggle.setAttribute('aria-expanded',String(open))
+  panel.hidden=compact.matches&&!open
+ }
+ function close(focus){
+  if(toggle.getAttribute('aria-expanded')!=='true')return
+  show(false)
+  if(focus)toggle.focus({preventScroll:true})
+ }
+ toggle.onclick=()=>{
+  const opening=panel.hidden
+  show(opening)
+  if(opening&&action==='view')panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ if(action){
+  panel.addEventListener('click',event=>{
+   if(!event.target.closest('button'))return
+   close(!document.querySelector('dialog[open]'))
+  })
+  for(const name of ['pointerdown','focusin'])document.addEventListener(name,event=>{
+   if(!panel.contains(event.target)&&!toggle.contains(event.target))close(false)
+  })
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.key!=='Escape'||event.isComposing||document.querySelector('dialog[open]'))return
+  if(toggle.getAttribute('aria-expanded')==='true'&&(action||panel.contains(event.target)||event.target===toggle)){
+   event.preventDefault()
+   close(true)
+  }
+ })
+ compact.addEventListener('change',()=>show(false))
+ show(false)
+}
+disclosure('more','(max-width: 1080px)','menu')
+disclosure('chooseView','(max-width: 1020px)','view')
+disclosure('filterToggle','(max-width: 720px)')
+const query=$('query')
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||document.querySelector('dialog[open]'))return
+ if(event.key==='Escape'&&event.target===query&&!query.value){
+  event.preventDefault()
+  $('canvas').focus()
+ }
+ if(event.key!=='/'||event.target.isContentEditable||event.target.matches('input,select,textarea'))return
+ event.preventDefault()
+ query.select()
+ query.focus()
+})
+function results(count,filtered){
+ $('results').textContent=count
+ $('filterToggle').classList.toggle('filtered',filtered)
+ $('filterToggle').setAttribute('aria-label',filtered?'필터 적용 중':'필터')
+ $('emptyResults').hidden=!!count
+}
+return {icon,results}
+})()

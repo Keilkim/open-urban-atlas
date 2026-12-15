@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-GRASS-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.grass",
+  "nameKo": "잔디면",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-GRASS-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2500,
+      2500,
+      80
+    ],
+    "attributes": {
+      "pattern": {
+        "value": "irregular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "surfaceMaterial": {
+        "value": "grass",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1250,
+      -1250
+    ],
+    [
+      1250,
+      -1250
+    ],
+    [
+      1250,
+      1250
+    ],
+    [
+      -1250,
+      1250
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2246,
+        -1378,
+        4493,
+        2710
+      ],
+      "sha256": "9444d66466b6d6ce7a04573499e3f440d52b4f09895316b03326e1b65223cafd"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2246,
+        -1378,
+        4493,
+        2710
+      ],
+      "sha256": "967f5681e71c648fcb8a2557eb69489c67bdcdf1854f300208cf970aaddfdeda"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2246,
+        -1378,
+        4493,
+        2710
+      ],
+      "sha256": "9a3dbfd3c33981275723c47782f3cb7e365301a214d65825ae24bd41813b778d"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2246,
+        -1378,
+        4493,
+        2710
+      ],
+      "sha256": "fa24431fe05b206f81c129b9d4124e2b1eb9f976574f53e5c3e30b25cd142308"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

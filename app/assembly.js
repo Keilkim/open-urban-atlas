@@ -1,0 +1,134 @@
+// Determine the group at pointer-down. Each frame transforms those original
+// anchors, so passing another sidewalk mid-drag cannot capture its furniture.
+(function(root){
+'use strict'
+const ROAD='road.straight',PAVING='sidewalk.paving',JUNCTION='road.intersection.four_way'
+const CROSS='crossing.assembly',RAMP='curb.ramp',EPS=10
+const crossing=code=>code===CROSS||code==='crossing.zebra'
+const width=o=>o.options?.roadWidthMm||7200
+const z=o=>o.position[2]||0
+const near=(a,b)=>Math.abs(a-b)<=EPS
+const linked=o=>o.code===ROAD||o.code===PAVING||o.code===JUNCTION
+const contains=(b,[x,y])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]
+const overlap=(a,b,i)=>Math.min(a[i+2],b[i+2])>Math.max(a[i],b[i])
+const edge=code=>code==='sidewalk.border'||/^curb\.(straight|transition)\./.test(code)
+
+function roadMembers(objects,road,ids){
+  const {bounds}=root.AtlasConstraints
+  const deck=bounds(road),u=road.rotation%180?1:0,v=1-u,mid=road.position[v],h=width(road)/2
+  const rows=[]
+  for(const o of objects){
+    const code=o.code,p=o.position
+    const d=p[v]-mid,side=Math.sign(d)
+    if(crossing(code)||code===RAMP){
+      // A crossing is centred on this deck. A ramp's low end faces it
+      // across a 300 mm curb. Neither can bind to a perpendicular road.
+      if((o.rotation-road.rotation)%180||!near(z(o),z(road))||p[u]<deck[u]-EPS||p[u]>deck[u+2]+EPS)continue
+      if(crossing(code)){
+        if(near(d,0))ids.add(o.instanceId)
+      }else{
+        const low=[0,270].includes(o.rotation||0)?1:-1
+        if(low===-side&&near(Math.abs(d),h+1050))ids.add(o.instanceId)
+      }
+    }else if(code===PAVING||edge(code)){
+      const b=bounds(o)
+      if(!overlap(b,deck,u))continue
+      const inner=side>0?b[v]:b[v+2],outer=side>0?b[v+2]:b[v]
+      if(code===PAVING)rows.push({o,b,side,inner,outer})
+      else if(near(inner,mid+side*h))ids.add(o.instanceId)
+    }
+  }
+  // Follow a second paving row only across an actual shared edge, never
+  // along a loose extension beyond the selected road's two ends.
+  const attached=[]
+  rows.sort((a,b)=>Math.abs(a.inner-mid)-Math.abs(b.inner-mid))
+  for(const row of rows){
+    const {o,b,inner,side}=row
+    if(!near(inner,mid+side*h)&&!attached.some(t=>t.side===side&&near(t.outer,inner)&&overlap(t.b,b,u)))continue
+    ids.add(o.instanceId)
+    attached.push(row)
+  }
+  return attached.map(t=>t.b)
+}
+
+function members(objects,before){
+  const ids=new Set([before.instanceId])
+  if(!linked(before))return ids
+  const rules=root.AtlasConstraints,junction=before.code===JUNCTION
+  const tiles=before.code===ROAD?roadMembers(objects,before,ids):[rules.bounds(before)]
+  if(!tiles.length)return ids
+  // A junction's square also contains its carriageway and private lots.
+  const lots=junction?objects.filter(rules.isBuilding).map(rules.bounds):[]
+  for(const o of objects){
+    if(!rules.isFixture(o.code)||!tiles.some(b=>contains(b,o.position)))continue
+    if(junction){
+      const support=root.AtlasGround?.support(before,o.position)
+      if(!support||support.priority<2||lots.some(b=>contains(b,o.position)))continue
+    }
+    ids.add(o.instanceId)
+  }
+  return ids
+}
+
+// Test the entire orbit for every quarter-turn, including turns from a
+// previously rotated scene. Otherwise the group would lose a fixture each
+// time its centre disappeared under a building or its private forecourt.
+function crossesLot(xy,pivot,boxes){
+  for(const angle of [0,90,180,270]){
+    const [x,y]=root.Recipes.rot(xy,angle)
+    const anchor=[pivot[0]+x,pivot[1]+y]
+    if(boxes.some(b=>contains(b,anchor)))return true
+  }
+  return false
+}
+
+function plan(objects,before,after,memberIds){
+  const rules=root.AtlasConstraints
+  if(!before||!linked(before)||before.code!==after.code||before.instanceId!==after.instanceId||
+    (before.options?.repeat||1)!==(after.options?.repeat||1)||
+    (!memberIds&&before.rotation===after.rotation&&before.position.every((n,i)=>n===after.position[i]))){
+    return rules.check(objects,before,after)||{changes:[after]}
+  }
+  const ids=memberIds||members(objects,before)
+  // Linked roots are all public ground or fixtures. Only the solid lots
+  // can block those edits, and the same fixed lots apply to every member.
+  const lots=objects.filter(rules.isBuilding)
+  const blocked=rules.check(lots,before,after)
+  if(blocked)return blocked
+  const changes=[after]
+  const turn=((after.rotation||0)-(before.rotation||0)+360)%360
+  const boxes=before.code===JUNCTION?lots.map(rules.bounds):[]
+  const translated=before.position[0]!==after.position[0]||before.position[1]!==after.position[1]
+  const v=before.rotation%180?0:1
+  const offset=before.code===ROAD?(width(after)-width(before))/2:0
+  for(const o of objects){
+    if(o.instanceId===before.instanceId||!ids.has(o.instanceId)||rules.isBuilding(o))continue
+    const xy=[o.position[0]-before.position[0],o.position[1]-before.position[1]]
+    if(boxes.length&&!translated&&turn&&crossesLot(xy,before.position,boxes))continue
+    const options={...o.options}
+    // Apply a snap-induced change of carriageway width in the old plane
+    // before rotating. The crossing stays on the centreline of the deck.
+    if(crossing(o.code)){
+      if(width(o)!==width(after))options.roadWidthMm=width(after)
+    }else if(offset)xy[v]+=Math.sign(xy[v])*offset
+    const [x,y]=root.Recipes.rot(xy,turn)
+    const position=[after.position[0]+x,after.position[1]+y,z(o)+z(after)-z(before)]
+    if(boxes.length&&translated){
+      const index=boxes.findIndex(b=>contains(b,position))
+      if(index>=0){
+        const name=root.ATLAS?.items?.[o.code]?.nameKo||o.code
+        return {message:'함께 이동할 '+name+'의 중심이 건물 부지와 겹쳐 사거리를 이동할 수 없습니다.',
+          blockerId:lots[index].instanceId}
+      }
+    }
+    const next={...o,position,options,rotation:((o.rotation||0)+turn)%360}
+    const issue=rules.check(lots,o,next)
+    if(issue)return issue
+    changes.push(next)
+  }
+  return {changes}
+}
+
+root.AtlasAssembly={members,plan}
+if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasAssembly
+})(globalThis)

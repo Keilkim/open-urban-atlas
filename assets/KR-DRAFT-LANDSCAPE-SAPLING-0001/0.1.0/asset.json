@@ -1,0 +1,119 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-SAPLING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.sapling",
+  "nameKo": "어린 가로수",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-SAPLING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2200,
+      2100,
+      4200
+    ],
+    "attributes": {
+      "crownShape": {
+        "value": "column",
+        "status": "known",
+        "basis": "designed"
+      },
+      "postCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "wood",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1100,
+      -1050
+    ],
+    [
+      1100,
+      -1050
+    ],
+    [
+      1100,
+      1050
+    ],
+    [
+      -1100,
+      1050
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/avenue.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1466,
+        -4309,
+        2934,
+        5191
+      ],
+      "sha256": "23aeff4c9cb06085218caecb63c2419d12b714ec337919d292b3c7e608fb9bb5"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1466,
+        -4228,
+        2934,
+        5110
+      ],
+      "sha256": "718bad7c8d8e55c0cfdb68d82d041eaf8cb02e629499d0b89f9c7e2a4311e124"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1466,
+        -4320,
+        2934,
+        5202
+      ],
+      "sha256": "58b310f7547332c26a98329edadb1c06941c813b91062b311dbf882022d75a42"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1466,
+        -4374,
+        2934,
+        5256
+      ],
+      "sha256": "e27feb605eec1832176345c25a99d835541c09ff54bf877ad8f4ce03a4c35b8a"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "innerStroke",
+    "outerStroke",
+    "vegetationFill"
+  ]
+}

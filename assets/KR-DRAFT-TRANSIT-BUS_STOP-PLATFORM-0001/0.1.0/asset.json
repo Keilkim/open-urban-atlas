@@ -1,0 +1,120 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-BUS_STOP-PLATFORM-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.bus_stop.platform",
+  "nameKo": "버스 승하차대",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-BUS_STOP-PLATFORM-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      6000,
+      2600,
+      150
+    ],
+    "attributes": {
+      "surfaceMaterial": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 150,
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 2600,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3000,
+      -1300
+    ],
+    [
+      3000,
+      -1300
+    ],
+    [
+      3000,
+      1300
+    ],
+    [
+      -3000,
+      1300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -3804,
+        -2380,
+        7610,
+        4612
+      ],
+      "sha256": "abb513ad178ce57a75b7df5d93619036a740d42dc32ee4ab26ca30e54c8f7457"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -3804,
+        -2380,
+        7610,
+        4612
+      ],
+      "sha256": "e4b02880402a57012dcb738281e1a95cc733fd83778a46e1b1c18c954bf98aab"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -3804,
+        -2380,
+        7610,
+        4612
+      ],
+      "sha256": "058bdd1dbe2291e7403d2bd56c1cc4d91028bebe93da307d171b64d71e455e8f"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -3804,
+        -2380,
+        7610,
+        4612
+      ],
+      "sha256": "57f33c697fb1c455378a01a3b57dcdf5f24b6e9f8ef236763546a64310dfb5d3"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke",
+    "sharedSeam",
+    "sidewalkFill",
+    "tactileFill"
+  ]
+}

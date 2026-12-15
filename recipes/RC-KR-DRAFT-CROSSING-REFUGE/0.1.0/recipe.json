@@ -1,0 +1,127 @@
+{
+  "recipeId": "RC-KR-DRAFT-CROSSING-REFUGE",
+  "version": "0.1.0",
+  "categoryCode": "crossing.refuge",
+  "nameKo": "보행 대기섬 접속부",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "approachTypes": {
+        "value": [
+          "partial",
+          "partial"
+        ],
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 1800,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "curb.ramp": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad",
+    "road.island": "471721bfb0929e1c16e2941bd7126f4976f1dc2c8202c9c6cd8790cd8c6ac972",
+    "sidewalk.tactile.dot": "c0ea04e3000a4fdfe0340bb2a01c9d9b2cbd65a4aa8f9d6d96f81bb1baaad166"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe5/island",
+      "code": "road.island",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe5"
+    },
+    {
+      "instanceId": "recipe5/tactile1",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        0,
+        558,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe5"
+    },
+    {
+      "instanceId": "recipe5/ramp1",
+      "code": "curb.ramp",
+      "position": [
+        0,
+        1650,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe5"
+    },
+    {
+      "instanceId": "recipe5/tactile-1",
+      "code": "sidewalk.tactile.dot",
+      "position": [
+        0,
+        -558,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe5"
+    },
+    {
+      "instanceId": "recipe5/ramp-1",
+      "code": "curb.ramp",
+      "position": [
+        0,
+        -1650,
+        0
+      ],
+      "rotation": 180,
+      "options": {},
+      "owner": "recipe5"
+    }
+  ],
+  "relations": [
+    {
+      "type": "guides-to",
+      "a": "recipe5/tactile1",
+      "b": "recipe5/ramp1",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "recipe5/ramp1",
+      "b": "recipe5/island",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "recipe5/tactile-1",
+      "b": "recipe5/ramp-1",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "recipe5/ramp-1",
+      "b": "recipe5/island",
+      "basis": "generated"
+    }
+  ]
+}

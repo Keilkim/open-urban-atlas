@@ -1,0 +1,118 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-GUTTER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.gutter",
+  "nameKo": "측구",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-GUTTER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1500,
+      600,
+      240
+    ],
+    "attributes": {
+      "profile": {
+        "value": "u",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 600,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -750,
+      -300
+    ],
+    [
+      750,
+      -300
+    ],
+    [
+      750,
+      300
+    ],
+    [
+      -750,
+      300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -990,
+        -845,
+        1981,
+        1452
+      ],
+      "sha256": "0ea4a82e46a0d0bf4ad94ad8b9286461ddda74b797715e980c3072255e613c35"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -990,
+        -845,
+        1981,
+        1452
+      ],
+      "sha256": "f240d17b914ab854276bacf1d945cc7997f8871684555b49f912a84f0e78c744"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -990,
+        -845,
+        1981,
+        1452
+      ],
+      "sha256": "9dc0402321a4656467ac168621d6ab90426d2695ea3b5f945be2026fa5fdaca1"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -990,
+        -845,
+        1981,
+        1452
+      ],
+      "sha256": "64e62f622936479459ccdd0b32892c8abdf67c1e587f758b8781bd28a3cf6c5b"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke",
+    "sharedSeam"
+  ]
+}

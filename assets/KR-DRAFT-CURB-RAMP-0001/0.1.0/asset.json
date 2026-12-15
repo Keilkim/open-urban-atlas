@@ -1,0 +1,128 @@
+{
+  "assetId": "KR-DRAFT-CURB-RAMP-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.ramp",
+  "nameKo": "연석 경사로",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-RAMP-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1800,
+      1500,
+      150
+    ],
+    "attributes": {
+      "rampType": {
+        "value": "partial",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 1800,
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -900,
+      -750
+    ],
+    [
+      900,
+      -750
+    ],
+    [
+      900,
+      750
+    ],
+    [
+      -900,
+      750
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "sidewalkCenter": [
+      0,
+      -750,
+      150
+    ],
+    "roadCenter": [
+      0,
+      750,
+      25
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1509,
+        -1055,
+        3020,
+        1962
+      ],
+      "sha256": "923202f4759e91d30c57a229cd4e05a0bf55e370dcf3c110356e6736438d0afd"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1509,
+        -930,
+        3020,
+        1837
+      ],
+      "sha256": "14c42f0ca15484e86b9a7f00ce28ad648090618279729a6e5e004631da437891"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1509,
+        -930,
+        3020,
+        1837
+      ],
+      "sha256": "b566b20cdac30f332af66bb2973b913b982609b674847c1f944819312b5b44f4"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1509,
+        -1055,
+        3020,
+        1962
+      ],
+      "sha256": "f780af51458ebf60ca09e9d940fc0a42b8f729453d4505399ad5039b6f7049b9"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke",
+    "sharedSeam"
+  ]
+}

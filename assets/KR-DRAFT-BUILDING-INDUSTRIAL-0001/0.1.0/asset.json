@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-INDUSTRIAL-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.industrial",
+  "nameKo": "공장·창고",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-INDUSTRIAL-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      15400,
+      10600,
+      7900
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 1,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "pitched",
+        "status": "known",
+        "basis": "designed"
+      },
+      "openingCount": {
+        "value": 2,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -7700,
+      -5300
+    ],
+    [
+      7700,
+      -5300
+    ],
+    [
+      7700,
+      5300
+    ],
+    [
+      -7700,
+      5300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -11339,
+        -12370,
+        22679,
+        18612
+      ],
+      "sha256": "8d62fc613cc0fc2ef4db966f4b763087451360cd897ba14e058c2e76b0107242"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -11339,
+        -12370,
+        22679,
+        18612
+      ],
+      "sha256": "6ec6b550dccd385d097a238be64d168c3192b52ae43d96a3ba46fd6d4313f259"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -11339,
+        -12370,
+        22679,
+        18612
+      ],
+      "sha256": "3667a2895ec806f0e9f69f656f937935a6b707df0d621209ede71416e9153d00"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -11339,
+        -12370,
+        22679,
+        18612
+      ],
+      "sha256": "9f9afa6848bb7c95acb0b7d2fde65bbb34140c67f1d3ba2ec0e804257be72501"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "windowFill"
+  ]
+}

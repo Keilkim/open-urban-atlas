@@ -1,0 +1,527 @@
+// Local x follows the street frontage. The entrance faces +y.
+// All dimensions and projected stroke widths are in millimetres.
+(function (root) {
+  'use strict'
+  const types = {
+    piloti:    [7600,6000,4,3100,2950],
+    retail:    [8000,6000,2,3900,3600],
+    office:    [14100,11200,7,4500,3650],
+    officetel: [16000,10500,10,4000,3050],
+    apartment: [20600,9900,12,2950,2950],
+    complex:   [54000,36000,12,2950,2950]
+  }
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+  const n=Math.round,iso=Math.sqrt(3)/2
+  function spec(options={}){
+    const type=options.buildingType
+    if(typeof type!=='string'||!Object.hasOwn(types,type))return null
+    const [width,depth,count,base,step]=types[type],site=type==='complex'
+    const w=clamp(n(options.widthMm)||width,site?36000:6000,site?108000:60000)
+    const d=clamp(n(options.depthMm)||depth,site?22000:5000,site?80000:38000)
+    const floors=clamp(n(options.floors)||count,site?4:1,24)
+    const top=base+(floors-1)*step
+    return {type,w,d,floors,base,step,top}
+  }
+  // Occupied storeys only, excluding parapets and rooftop equipment.
+  const height=options=>spec(options)?.top||0
+  function blocks(options){
+    const config=spec(options)
+    if(!config)return []
+    const {type,w,d}=config
+    if(type!=='complex')return [{x:0,y:0,w,d}]
+    const cols=w>=78000?3:2, rows=d>=46000?2:1
+    const result=[],dx=w/cols,dy=d/rows
+    const bw=Math.min(28600,n(dx*.725)),bd=Math.min(15500,n(dy*.48))
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)
+      result.push({x:n((i+.5)*dx-w/2),y:n((j+.42)*dy-d/2),w:bw,d:bd})
+    return result
+  }
+  function draw(item,angle,style,ink){
+    const g=spec(item.options),view=[45,135,225,315].indexOf(angle)
+    if(!g||view<0)return null
+    const {type,w,d,floors,base,step,top}=g,site=type==='complex'
+    const vehicle=!site&&['drive','garage'].includes(item.options.frontage)
+    const gate=item.options.gateWidthMm===3600?1800:1500
+    const access=f=>vehicle&&f.front&&f.sign>0&&f.span===w
+    const sx=view<2?1:-1,sy=view===0||view===3?1:-1
+    const ax=iso*sy,ay=-iso*sx
+    const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink
+    const original=ink.mode==='original'&&!ink.fill
+    const paint=key=>ink.fill||style[key]||'#ffffff'
+    const wall=paint('buildingFill'),roof=paint('roofFill'),pane=paint('windowFill')
+    const glass=paint('glassFill'),steel=paint('metalFill'),white=ink.fill||'#ffffff'
+    const tint=(c,f)=>original?c.replace(/[0-9a-f]{2}/gi,v=>n(parseInt(v,16)*f).toString(16).padStart(2,'0')):c
+    const accent=original?'#397986':roof,trim=original?'#fff5df':steel
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
+    const output=[]
+    function project(x,y,z=0){
+      const X=n(ax*x+ay*y),Y=n((sx*x+sy*y)*.5-z)
+      x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)
+      return X+' '+Y
+    }
+    function path(data,fill='none',scale=0,part='',out=false){
+      const width=out?O:I*scale
+      if(!data||(!width&&fill==='none'))return
+      output.push('<path d="'+data+'" fill="'+fill+'"'+(part?' data-part="'+part+'"':'')+
+        (width?' stroke="'+(out?outer:inner)+'" stroke-width="'+n(width*100)/100+
+          '" data-stroke="'+(out?'outerStroke':'innerStroke')+'"':'')+'/>')
+    }
+    const poly=pts=>'M'+pts.map(p=>project(...p)).join(' ')+'Z'
+    const ring=(x,y,w,d,z=0)=>poly([[x-w/2,y-d/2,z],[x+w/2,y-d/2,z],[x+w/2,y+d/2,z],[x-w/2,y+d/2,z]])
+    function prism(x,y,w,d,z,h,color,part='',outline=false,cap=color){
+      const X=x+sx*w/2,Y=y+sy*d/2,L=x-sx*w/2,B=y-sy*d/2,t=z+h
+      const a=project(X,B,z),b=project(X,Y,z),c=project(L,Y,z)
+      const A=project(X,B,t),C=project(L,Y,t),E=project(X,Y,t),F=project(L,B,t)
+      path('M'+[a,b,E,A].join(' ')+'Z',tint(color,.84),.78,part)
+      path('M'+[c,b,E,C].join(' ')+'Z',tint(color,.94),.78)
+      path('M'+[A,F,C,E].join(' ')+'Z',cap,.78)
+      if(outline)path('M'+[a,b,c,C,F,A].join(' ')+'Z','none',0,'',true)
+    }
+
+    // Combine many panes of the same material into one path. Face coordinates
+    // run from the left of the actual wall, not the left of the screen.
+    function facade(b,front){
+      const span=front?b.w:b.d,sign=front?sy:sx
+      const point=(u,z,r=0)=>front?project(b.x+u-span/2,b.y+sy*(b.d/2+r),z):
+        project(b.x+sx*(b.w/2+r),b.y+u-span/2,z)
+      const dx=front?ax:ay,dy=(front?sx:sy)*.5
+      const batch=new Map()
+      function add(data,fill,scale,part){
+        if(!I&&fill==='none')return
+        const key=part+fill+scale
+        if(!batch.has(key))batch.set(key,{fill,scale,part,data:[]})
+        batch.get(key).data.push(data)
+      }
+      function rect(u,z,w,h,c,k=.65,part='pane'){
+        const a=n(dx*w),b=n(dy*w)
+        add('M'+point(u,z)+'l'+a+' '+b+'v-'+n(h)+'l'+(-a)+' '+(-b)+'Z',c,k,part)
+      }
+      function line(u,z,w,h=0,k=.58,part='frame'){
+        if(I)add('M'+point(u,z)+(w?'l'+n(dx*w)+' '+n(dy*w-h):'v'+n(-h)),'none',k,part)
+      }
+      function flush(){
+        for(const {data,fill,scale,part} of batch.values())path(data.join(''),fill,scale,part)
+        batch.clear()
+      }
+      return {span,sign,front,point,rect,line,flush}
+    }
+    function entry(f,u,w,h){
+      const {rect,line}=f
+      rect(u,0,w,h,glass,.97,'entry')
+      rect(u+120,65,w-240,h-450,pane,.78,'door')
+      line(u+w/2,65,0,h-450,.9,'door-frame')
+      for(const s of [-1,1])line(u+w/2+s*115,820,0,480,1,'handle')
+    }
+    // Front doors and their canopies stay in the wings, clear of the
+    // retaining walls. A basement entrance opens below the solid plinth.
+    function vehicleFront(f){
+      const {span,rect,line,point,flush}=f
+      const middle=span/2,low=item.options.frontage==='garage'
+      const depth=type==='office'?820:460
+      const clearance=gate+265,side=middle-clearance
+      const max=type==='office'?3940:2040
+      const size=Math.min(max,side*.92),margin=Math.min(160,size*.08)
+      const height=type==='office'?3000:2460
+      const a=middle-gate,b=middle+gate
+      const c=original?'#324c58':ink.mode==='diagram'&&!ink.fill?'#889eaf':roof
+      rect(a,0,b-a,height,low?wall:c,.9,low?'garage-plinth':'vehicle-door')
+      if(low){
+        rect(a+220,height*.53,b-a-440,height*.32,glass,.82,'clerestory')
+        for(const dx of [-1,0,1])line(middle+dx*(gate-220)/2,height*.53,0,height*.32)
+        rect(a,0,b-a,330,steel,.77,'plinth-base')
+      }else{
+        for(let j=1;j<=6;j++)line(a,200+j*(height-200)/7,b-a)
+        rect(a,0,b-a,125,steel,.56,'gate-sill')
+      }
+      for(const s of [-1,1]){
+        const u=middle+s*(clearance+Math.min(280,(side-size)/2)+size/2)-size/2
+        rect(u,0,size,height,trim,.95,'portal')
+        entry(f,u+margin,size-2*margin,height-160)
+        flush()
+        path('M'+[point(u,height),point(u+size,height),point(u+size,height,depth),
+          point(u,height,depth)].join(' ')+'Z',glass,.8,'canopy')
+        path('M'+[point(u,height,depth),point(u+size,height,depth),
+          point(u+size,height-130,depth),point(u,height-130,depth)].join(' ')+'Z',steel,.8)
+      }
+    }
+    // Hand-drawn 약국 and 카페 signs. Reading direction stays left to right
+    // even when an elevation is viewed from the other side of the street.
+    function shopSign(f,u,z,w,index){
+      const s=Math.min(56,w/24)
+      const at=([a,b])=>f.point(u+((f.front?sy:-sx)>0?1:-1)*s*(a-10),z+(5-b)*s)
+      const pharmacy=[[[7,0],[7,6]],[[7,1],[9,1]],[[7,4],[9,4]],[[1,7],[7,7],[7,10]],
+        [[12,0],[19,0],[19,4]],[[11,4],[20,4]],[[15.5,4],[15.5,7]],[[12,7],[19,7],[19,10]]]
+      const cafe=[[[0,1],[5,1],[5,5],[1,9]],[[0,5],[5,5]],[[7,0],[7,10]],[[7,5],[9,5]],
+        [[11,1],[16,1]],[[12,1],[12,9]],[[15,1],[15,9]],[[11,9],[16,9]],[[16,5],[18,5]],
+        [[18,0],[18,10]],[[20,0],[20,10]]]
+      const sign=index%2?cafe:pharmacy
+      if(!(index%2))sign.push(Array.from({length:13},(_,k)=>[2.6+2.45*Math.cos(k*Math.PI/6),3+2.45*Math.sin(k*Math.PI/6)]))
+      path(sign.map(seg=>'M'+seg.map(at).join(' ')).join(''),'none',1,'shop-sign')
+    }
+    // Divided doors, projecting striped awnings and signboards.
+    function shops(f,highRise=false){
+      const {span,front,sign,rect,line,point,flush}=f
+      const main=front&&sign>0,count=Math.max(1,n(span/4250)),pitch=span/count
+      const signColors=original?['#397986','#ca694c','#54718e']:[accent,steel,wall]
+      const signs=[]
+      for(let j=0;j<count;j++){
+        const u=j*pitch+155,w=pitch-310,banner=signColors[j%3]
+        const h=base-1190,door=Math.min(1620,w*.46)
+        rect(u,115,w,h-115,glass,.92,'storefront')
+        for(let i=1;i<4;i++)line(u+w*i/4,115,0,h-115,.65)
+        line(u,h-455,w)
+        const doorX=u+((j%2)?w-door-80:80)
+        if((main||(!front&&j===0))&&(!access(f)||Math.abs(doorX+door/2-span/2)>gate+2600+door/2))
+          entry(f,doorX,door,Math.min(h-180,2350))
+        rect(u,h+100,w,870,banner,.92,'sign')
+        const left=u+w*.17,mid=h+530
+        if(j%2===0){
+          rect(left-230,mid-75,460,150,white,.32,'mark')
+          rect(left-75,mid-230,150,460,white,.32,'mark')
+        }else{
+          rect(left-175,mid-175,350,350,white,.65,'mark')
+          line(left-95,mid,190,0,.8,'lettering')
+        }
+        if(main&&!highRise&&(!access(f)||Math.abs(u+w/2-span/2)>gate+2600+w/2))signs.push([u,w,h,banner,j])
+        else if(main&&!highRise)signs.push([u,w,h,null,j])
+        else {
+          line(u+w*.31,mid+86,w*.5,0,1,'lettering')
+          line(u+w*.31,mid-79,w*.32,0,.64,'lettering')
+        }
+      }
+      flush()
+      for(const [u,w,h,col,j] of signs){
+        shopSign(f,u+w*.58,h+530,w*.61,j)
+        if(!col)continue
+        const a=point(u,h),b=point(u+w,h),c=point(u+w,h-205,565),e=point(u,h-205,565)
+        path('M'+[a,b,c,e].join(' ')+'Z',col,.83,'awning')
+        path('M'+[e,c,point(u+w,h-340,565),point(u,h-340,565)].join(' ')+'Z',trim,.8)
+        let stripes=''
+        const count=Math.max(3,n(w/580))
+        for(let j=0;j<count;j++){
+          const x=u+j*w/count,r=x+w/count*.44
+          stripes+='M'+[point(x,h),point(r,h),point(r,h-205,565),point(x,h-205,565)].join(' ')+'Z'
+        }
+        path(stripes,white,.37,'stripe')
+      }
+    }
+    function retail(f){
+      const {rect,line,span,flush}=f
+      if(floors>1){
+        const count=Math.max(2,n(span/2850)),pitch=span/count
+        for(let i=1;i<floors;i++){
+          const z=base+(i-1)*step
+          rect(0,z,span,200,trim,.75,'lintel')
+          for(let j=0;j<count;j++){
+            const u=j*pitch+205,w=pitch-410
+            rect(u,z+690,w,2290,pane,.84)
+            line(u,z+2320,w)
+            for(const r of [.31,.69])line(u+w*r,z+690,0,1630)
+            rect(u-60,z+560,w+120,130,steel,.65,'sill')
+          }
+        }
+        flush()
+      }
+      shops(f)
+    }
+    function office(f){
+      const {span,rect,line,flush,point}=f
+      const count=Math.max(3,n(span/1650)),pitch=(span-300)/count
+      rect(150,140,span-300,top-240,glass,.92,'curtain-wall')
+      for(let j=0;j<count;j++)if(j%5===1||j%5===2)
+        rect(150+j*pitch,140,pitch,top-240,pane,0,'reflection')
+      for(let i=1;i<floors;i++){
+        const z=base+(i-1)*step
+        rect(150,z-380,span-300,610,accent,.78,'spandrel')
+        line(150,z-600,span-300)
+      }
+      for(let j=1;j<count;j++){
+        const u=150+j*pitch
+        if(j%4===0)rect(u-68,140,136,top-240,steel,.56,'fin')
+        else line(u,140,0,top-240,.8,'mullion')
+      }
+      line(150,2880,span-300,0,.9)
+      flush()
+      if(f.front&&!access(f)){
+        const w=Math.min(span*.52,4800),u=(span-w)/2
+        rect(u,0,w,3180,trim,1,'portal')
+        entry(f,u+240,w-480,2870)
+        flush()
+        const a=u-280,b=u+w+280
+        path('M'+[point(a,3190),point(b,3190),point(b,3190,860),point(a,3190,860)].join(' ')+'Z',glass,.9,'canopy')
+        path('M'+[point(a,3190,860),point(b,3190,860),point(b,3020,860),point(a,3020,860)].join(' ')+'Z',steel,.9)
+      }
+    }
+    function officetel(f){
+      const {span,rect,line,flush}=f
+      const count=Math.max(2,n(span/2320)),pitch=(span-280)/count
+      for(let j=0;j<count&&floors>1;j++){
+        const u=140+j*pitch,w=pitch-205
+        const service=(j%4===3||j===count-1)
+        rect(u,base,w,top-base,service?accent:glass,.75,'bay')
+        for(let i=1;i<floors;i++){
+          const z=base+(i-1)*step
+          if(service){
+            rect(u+w*.16,z+400,w*.68,790,steel,.7,'louver')
+            for(let k=1;k<4;k++)line(u+w*.16,z+400+k*198,w*.68)
+            rect(u+w*.16,z+1490,w*.68,1040,glass)
+          }else{
+            rect(u+95,z+620,w-190,2070,pane,.74)
+            line(u+95,z+1360,w-190)
+            line(u+w*.64,z+1360,0,1330,.74)
+          }
+        }
+      }
+      flush()
+      shops(f,true)
+    }
+    function blockNumber(f,mid,z,size,id){
+      const glyphs=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg']
+      const segments=[[0,2,1,0],[1,2,0,-1],[1,1,0,-1],[0,0,1,0],[0,0,0,1],[0,1,0,1],[0,1,1,0]]
+      const sign=-sx
+      for(let i=0;i<3;i++){
+        const x=mid+sign*(1.55*i-2.05)*size
+        for(const key of glyphs[[1,0,id][i]]){
+          const [u,v,dx,dz]=segments[key.charCodeAt(0)-97]
+          f.line(x+sign*u*size,z+size*v,sign*dx*size,dz*size,1,'block-number')
+        }
+      }
+    }
+    function residential(f,villa=false,id=1){
+      const {span,front,rect,line,flush}=f
+      const start=villa?1:0
+      if(start===floors)return
+      const full=front&&f.sign>0
+      const groups=front?Math.max(1,n(span/(villa?13200:21400))):1
+      const bay=span/groups,core=front?Math.min(villa?1760:3140,bay*.25):0
+      for(let k=0;k<groups;k++){
+        const mid=(k+.5)*bay,ground=start?base:0
+        if(front){
+          const size=core*.6
+          rect(mid-core/2,ground,core,top-ground,accent,.98,'stair-core')
+          for(let i=1;i<floors;i++){
+            const z=base+(i-1)*step
+            rect(mid-size/2,z+460,size,1660,glass,.86,'stair-window')
+            line(mid-size/2,z+1080,size)
+          }
+          if(!villa&&(!access(f)||Math.abs(mid-span/2)>gate+2600+core*.42))
+            entry(f,mid-core*.42,core*.84,2420)
+        }else if(!villa){
+          // A mostly solid gable with one recessed service shaft.
+          const shaft=Math.min(span*.32,3700),u=span*.13
+          rect(u,0,shaft,top,accent,.85,'service')
+          rect(u+shaft+175,0,210,top,trim,.55,'reveal')
+          for(let i=0;i<floors;i++){
+            const z=i*step
+            rect(u+shaft*.22,z+740,shaft*.56,1440,glass,.84)
+            line(u+shaft*.5,z+740,0,1440)
+          }
+          if(floors>=3)blockNumber(f,span*.735,top-3850,Math.min(1120,span*.09),id)
+          if(span<9500)continue
+        }
+        const length=front?(bay-core)/2:(villa?bay:bay*.44)
+        const count=Math.max(1,n(length/(villa?3070:5350)))
+        for(let side=0;side<(front?2:1);side++){
+          const begin=front?bay*k+side*(length+core):span-length
+          for(let j=0;j<count;j++){
+            const pitch=length/count,edge=villa?pitch*.135:full?170:pitch*.14
+            const u=begin+pitch*j+edge,w=pitch-2*edge
+            for(let i=start;i<floors;i++){
+              if(!front&&!villa&&floors>=3&&i>=floors-2)continue
+              const z=i?base+(i-1)*step:0
+              const sill=full?435:920,h=full?1970:1390
+              rect(u,z+sill,w,h,pane,.94)
+              const cols=Math.max(2,n(w/1250))
+              for(let q=1;q<cols;q++)line(u+w*q/cols,z+sill,0,h,.67)
+              if(full){
+                if(!villa)line(u,z+1960,w)
+                rect(u-55,z+210,w+110,225,trim,.85,'balcony')
+                line(u,z+1000,w,0,.98,'rail')
+                if(villa){
+                  for(let r=0;r<5;r++)line(u+w*r/4,z+435,0,565,.52,'baluster')
+                }
+              }else{
+                rect(u-50,z+805,w+100,115,trim,.64,'sill')
+                if(villa&&(j+i)%2===0){
+                  const left=u+w*.48,width=Math.min(w*.52,840)
+                  rect(left,z+180,width,500,steel,.75,'condenser')
+                  for(const v of [335,480])line(left+85,z+v,width-170)
+                }
+              }
+            }
+          }
+        }
+      }
+      flush()
+    }
+
+    // A through-view at grade. Ground markings, columns and enclosed stairs
+    // are separate solids, then the first slab bridges the entire bay.
+    function parking(b){
+      const {x,y,w,d}=b,z=base-240
+      const nx=Math.max(2,n(w/5150)+1),ny=Math.max(2,n(d/5700)+1)
+      path(ring(x,y,w,d),paint('sidewalkFill'),.88,'parking')
+      let marks=''
+      const slots=Math.max(2,n((w-500)/2560))
+      for(let i=0;i<=slots;i++){
+        const u=x-(w-500)/2+i*(w-500)/slots
+        if(vehicle&&Math.abs(u-x)<gate+425)continue
+        marks+='M'+project(u,y+d/2-300)+' '+project(u,y+d/2-Math.min(4800,d-400))
+      }
+      if(vehicle)for(const s of [-1,1]){
+        const u=x+s*gate
+        marks+='M'+project(u,y+d/2)+' '+project(u,y-d/2+250)
+      }
+      path(marks,'none',.62,'parking-line')
+      const cd=Math.min(d*.43,3650)
+      const cw=Math.min(w*.34,3400,vehicle?w/2-gate-350:w)
+      const core={x:vehicle?x-w/2+cw/2+80:x,y:y+d/2-cd/2-490,w:cw,d:cd}
+      const solids=[core]
+      const columns=[]
+      if(vehicle){
+        const run=w/2-gate-870,count=run<1050?0:Math.ceil(run/5150)
+        for(const sign of [-1,1])for(let i=0;i<=count;i++)
+          columns.push(x+sign*(w/2-380-(count?run*i/count:0)))
+      }else for(let i=0;i<nx;i++)columns.push(x+(i/(nx-1)-.5)*(w-760))
+      for(const px of columns)for(let j=0;j<ny;j++){
+        const py=y+(j/(ny-1)-.5)*(d-760)
+        // A column entirely behind the soffit cannot appear in this projection.
+        if(Math.min(w/2-(px-x)*sx,d/2-(py-y)*sy)>z+220)continue
+        if(Math.abs(px-core.x)<core.w/2+250&&Math.abs(py-core.y)<core.d/2+250)continue
+        solids.push({x:px,y:py,w:440,d:440})
+      }
+      for(const p of solids.sort(order)){
+        const stair=p===core
+        prism(p.x,p.y,p.w,p.d,0,z,stair?wall:trim,stair?'lobby':'column',true)
+        if(stair){
+          const f=facade(p,true),width=Math.min(p.w*.74,1770)
+          entry(f,(p.w-width)/2,width,2250)
+          f.flush()
+        }else{
+          const col=original?'#e1a446':roof
+          for(const side of [true,false]){
+            const f=facade(p,side)
+            f.rect(0,450,440,250,col,.55,'guard')
+            f.flush()
+          }
+        }
+      }
+    }
+    function rooftop(b){
+      const {x,y,w,d}=b
+      path(ring(x,y,w-405,d-405,top),roof,.82,'terrace')
+      path(ring(x,y,w-790,d-790,top),roof,.57,'parapet')
+      const tower=type==='apartment'||site,plant=type==='office'||type==='officetel'
+      const cw=Math.min(tower?3980:4520,w*.32),cd=Math.min(3650,d*.34)
+      const count=tower?Math.max(1,n(w/21400)):1
+      const features=[]
+      for(let i=0;i<count;i++){
+        const cx=tower?x+w*((i+.5)/count-.5):x-w*.19,cy=y-d*.125
+        features.push({x:cx,y:cy,w:cw,d:cd,h:plant?1940:1480})
+      }
+      if(!site||w>18000){
+        const sw=Math.min(plant?3650:2420,w*.26),sd=Math.min(1560,d*.21)
+        const rows=plant&&d>=8500?2:1
+        for(let i=0;i<rows;i++)features.push({
+          x:x+w*(count>1?0:.23),y:y+d*.18-i*(sd+350),w:sw,d:sd,h:plant?860:610,vent:true
+        })
+      }
+      for(const q of features.sort(order)){
+        const exposed=Math.min((w-q.w)/2+(q.x-x)*sx,(d-q.d)/2+(q.y-y)*sy)<q.h
+        prism(q.x,q.y,q.w,q.d,top,q.h,q.vent?steel:wall,q.vent?'air-unit':'roof-core',exposed,trim)
+        if(q.vent){
+          const r=q.d*.34,count=q.w>=q.d*1.75?2:1
+          for(let i=0;i<count;i++){
+            const cx=q.x+q.w*((i+.5)/count-.5)
+            path(poly(Array.from({length:10},(_,k)=>[cx+r*Math.cos(k*Math.PI/5),q.y+r*Math.sin(k*Math.PI/5),top+q.h])),
+              accent,.7,'fan')
+          }
+        }else{
+          const f=facade(q,true)
+          f.rect(q.w*.15,top+300,q.w*.7,q.h*.46,glass,.82,'grille')
+          for(let j=1;j<3;j++)f.line(q.w*.15,top+300+q.h*.46*j/3,q.w*.7)
+          f.flush()
+          path(ring(q.x,q.y,q.w-270,q.d-270,top+q.h),roof,.7,'cap')
+        }
+      }
+    }
+    function building(b){
+      output.push('<g data-part="block">')
+      const villa=type==='piloti',bottom=villa?base-240:0
+      if(villa)parking(b)
+      prism(b.x,b.y,b.w,b.d,bottom,top-bottom,wall,'shell',false,trim)
+      for(const front of [false,true]){
+        const f=facade(b,front)
+        if(villa)f.rect(0,bottom,f.span,240,trim,.91,'beam')
+        if(type==='retail')retail(f)
+        else if(type==='office')office(f)
+        else if(type==='officetel')officetel(f)
+        else residential(f,villa,b.number)
+        f.flush()
+        if(!villa&&access(f))vehicleFront(f)
+      }
+      const X=b.x+sx*b.w/2,Y=b.y+sy*b.d/2,L=b.x-sx*b.w/2,B=b.y-sy*b.d/2
+      path(poly([[X,B,bottom],[X,Y,bottom],[L,Y,bottom],[L,Y,top],[L,B,top],[X,B,top]]),'none',0,'outline',true)
+      rooftop(b)
+      output.push('</g>')
+    }
+
+    const order=(a,b)=>(a.x-b.x)*sx+(a.y-b.y)*sy
+    function tree({x,y,r}){
+      const color=original?paint('vegetationFill'):paint('curbFill')
+      const base=project(x,y,0),neck=project(x,y,r*1.25)
+      path('M'+base+' '+neck,'none',1,'trunk')
+      const crown=[[-.96,1.8],[-.56,2.58],[-.12,2.88],[.49,2.68],[.95,2.07],
+        [1,1.46],[.43,1.04],[-.16,.9],[-.72,1.17]]
+      // Face the crown to the camera; its screen-space radius is bounded by r.
+      const at=([u,v])=>project(x+u*r*ax/1.5,y+u*r*ay/1.5,v*r)
+      path('M'+crown.map(at).join(' ')+'Z',color,.81,'tree')
+      path('M'+[crown[6],[.29,1.63],[.11,2.05]].map(at).join(' '),'none',.45)
+    }
+    function courtyard(list){
+      const cols=w>=78000?3:2,rows=d>=46000?2:1,dx=w/cols,dy=d/rows
+      path(ring(0,0,w,d),paint('sidewalkFill'),0,'courtyard',true)
+      const trees=[]
+      for(let j=0;j<rows;j++){
+        const y=(j+.82)*dy-d/2
+        path(ring(0,y,w-2300,2300),paint('curbFill'),.65,'walk')
+        for(let i=0;i<cols;i++){
+          const b=list[j*cols+i],x=b.x
+          const near=b.y+b.d/2
+          path(ring(x,(near+y-1150)/2,2250,y-1150-near),paint('curbFill'),.64,'access')
+          const length=dx*.25,depth=Math.min(3300,dy*.08)
+          for(const s of [-1,1]){
+            const cx=x+s*dx*.256,cy=y+1450+depth/2
+            path(ring(cx,cy,length,depth),original?'#c5d9a7':paint('glassFill'),.58,'garden')
+            const count=Math.max(1,n(length/3660))
+            for(let k=0;k<count;k++)trees.push({
+              x:cx+length*((k+.5)/count-.5),y:cy,r:Math.min(depth*.6,1090+(i+k+j)*97)
+            })
+          }
+        }
+      }
+      for(let i=1;i<cols;i++){
+        const x=i*dx-w/2
+        path(ring(x,0,2400,d),paint('curbFill'),.68,'promenade')
+        for(let j=0;j<rows;j++){
+          const y=(j+.82)*dy-d/2
+          path(ring(x,y,2400,2300),paint('curbFill'),0,'junction')
+        }
+        for(let j=0;j<rows*3;j++)for(const s of [-1,1]){
+          const xOffset=(dx-list[0].w)/4+500
+          trees.push({x:x+s*xOffset,y:(j+.28)*dy/3-d/2,r:Math.min(1260,dx*.05)})
+        }
+      }
+      return trees
+    }
+    const list=blocks(item.options).map((b,i)=>({...b,number:i+1}))
+    const objects=site?list.concat(courtyard(list)):list
+    for(const item of objects.sort(order))item.r?tree(item):building(item)
+    const pad=Math.ceil(Math.max(I,O)/2)+3
+    return {
+      html:'<g data-building="'+type+'" stroke-linejoin="round" stroke-linecap="round">'+output.join('')+'</g>',
+      box:[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2]
+    }
+  }
+  root.AtlasBuildings={draw,blocks,height}
+})(globalThis)

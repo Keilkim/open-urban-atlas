@@ -1,0 +1,23 @@
+{
+  "vehicle.truck": [[5400, 1900, 2540], ["truck", "pos_x"]],
+  "vehicle.bicycle": [[1800, 640, 1110], ["bicycle", "pos_x"]],
+  "vehicle.motorcycle": [[2040, 730, 1340], ["motorcycle", "pos_x"]],
+  "people.standing": [[800, 700, 1690], ["pos_x", ["bag", "phone"]]],
+  "people.running": [[1200, 540, 1650], ["pos_x", []]],
+  "people.sitting": [[880, 540, 1290], ["pos_x", []]],
+  "people.wheelchair": [[1180, 710, 1390], ["pos_x", ["wheelchair"]]],
+  "people.stroller": [[2100, 750, 1660], ["pos_x", ["stroller"]]],
+  "transit.bus_stop.display": [[1040, 300, 2530], ["pole", 1]],
+  "transit.bus_stop.platform": [[6000, 2600, 150], ["concrete", 150, 2600]],
+  "transit.taxi_stand": [[740, 240, 2580], ["pole", "rectangular"]],
+  "transit.subway_entrance": [[3600, 5600, 3200], ["arched", "stairs"]],
+  "street_furniture.fence": [[3600, 180, 1100], ["steel", 3, 1100]],
+  "street_furniture.bench": [[1800, 640, 900], ["wood", 3, true]],
+  "street_furniture.bin": [[1030, 490, 1080], ["steel", 2]],
+  "street_furniture.bike_rack": [[2430, 790, 820], ["steel", 4, "ground"]],
+  "street_furniture.planter": [[1280, 620, 960], ["concrete", "rectangular"]],
+  "landscape.tree_grate": [[1600, 1600, 44], ["steel", "perforated", "square"]],
+  "landscape.tree_support": [[1450, 1450, 1580], ["wood", 4]],
+  "landscape.hedge": [[2200, 800, 1080], ["rounded", 1080]],
+  "landscape.grass": [[2500, 2500, 80], ["irregular", "grass"]]
+}

@@ -1,0 +1,136 @@
+{
+  "assetId": "KR-DRAFT-TRANSIT-SUBWAY_ELEVATOR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "transit.subway_elevator",
+  "nameKo": "지하철 엘리베이터",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRANSIT-SUBWAY_ELEVATOR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2600,
+      8100,
+      4400
+    ],
+    "attributes": {
+      "accessType": {
+        "value": "elevator",
+        "status": "known",
+        "basis": "designed"
+      },
+      "panelMaterial": {
+        "value": "glass",
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1300,
+      -4050
+    ],
+    [
+      1300,
+      -4050
+    ],
+    [
+      1300,
+      4050
+    ],
+    [
+      -1300,
+      4050
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "threshold": [
+      0,
+      -1550,
+      300
+    ],
+    "rampTop": [
+      0,
+      50,
+      300
+    ],
+    "rampBase": [
+      0,
+      4050,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/metro.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -4540,
+        -7155,
+        9256,
+        9812
+      ],
+      "sha256": "dd40c6d861749796ac6b02da65547fe62ebd4256ee956318be865b069cc70deb"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -4540,
+        -4355,
+        9256,
+        7112
+      ],
+      "sha256": "d67c6729bc29e40a10cabe575ad72cecb50eeae47f067eea21606a4072e3605c"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -4714,
+        -4355,
+        9256,
+        7112
+      ],
+      "sha256": "b1fc0268cee350e0d26fb4bba3e0a7dcb04a10e06ffa05b3d222cf3cf89270d8"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -4714,
+        -7155,
+        9256,
+        9812
+      ],
+      "sha256": "81c0315eb1ba7017b1adb10d3dadf4480e61c0bfc2124c299b3f93ef727c4904"
+    }
+  },
+  "semanticRoles": [
+    "glassFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "sidewalkFill",
+    "tactileFill"
+  ]
+}

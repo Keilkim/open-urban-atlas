@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-CURB_OPENING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.curb_opening",
+  "nameKo": "연석 배수구",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-CURB_OPENING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1200,
+      300,
+      230
+    ],
+    "attributes": {
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 780,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -600,
+      -150
+    ],
+    [
+      600,
+      -150
+    ],
+    [
+      600,
+      150
+    ],
+    [
+      -600,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -730,
+        -685,
+        1461,
+        1142
+      ],
+      "sha256": "1020ece98f50d253fb2783d27180c8e06eea0aeecfdfc800c7cc4a7ed97c6ece"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -730,
+        -685,
+        1461,
+        1142
+      ],
+      "sha256": "e5412a0c21c21f5dd8097df2dc1bc327ced62e50b112a4bc84aa95ea1c9ce647"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -730,
+        -685,
+        1461,
+        1142
+      ],
+      "sha256": "0f04c50f5b44335274f96d3fe360ec4a4a6d0d299383aef4af00f9152fa68be8"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -730,
+        -685,
+        1461,
+        1142
+      ],
+      "sha256": "4e880425d02ed837f4ab26a16e53237ec6f659b13947912297ef948da377c69d"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "metalFill",
+    "outerStroke",
+    "shadowFill"
+  ]
+}

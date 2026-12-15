@@ -1,0 +1,57 @@
+# Local state and reproducible builds
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.vercel/
+node_modules/
+__pycache__/
+*.py[cod]
+/dist/
+/Open-Urban-Atlas.html
+
+# Field notes, workbooks and local research
+/survey/
+/archive/
+/personas/
+/examples/
+*.xlsx
+/data/seoul-profile.json
+/tools/collect_seoul.py
+/tools/profile_seoul.py
+/deep-research-report.md
+
+# Personal scene exports. Keep the bundled regression fixtures.
+/scenes/*
+!/scenes/kiosk.json
+!/scenes/layers.json
+!/scenes/intersection.json
+!/scenes/scramble.json
+!/scenes/frontage.json
+!/scenes/station.json
+!/scenes/block.json
+!/scenes/diagram.json
+!/scenes/shelter.json
+!/scenes/street.json
+!/scenes/paving.json
+
+# Private facility exports are local unless placed in the submission directory.
+*.facility.json
+/contributions/*
+!/contributions/README.md
+!/contributions/*.facility.json
+/app/approved.js.tmp
+
+# Local scene analysis and database snapshots
+/analysis-output/
+
+# Local planning notes, source surveys and editable workbook templates
+/docs/0*.md
+/docs/1*.md
+/docs/20-*.md
+/docs/21-*.md
+/docs/22-*.md
+/templates/*
+!/templates/set-members.csv
+/tools/draft_workbook.py

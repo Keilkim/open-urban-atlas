@@ -1,0 +1,8 @@
+{
+  "landscape.zelkova": [[7200,6800,7200], ["spreading","느티나무"]],
+  "landscape.ginkgo": [[4400,4000,7600], ["column","은행나무"]],
+  "landscape.plane": [[6000,5800,6700], ["irregular","양버즘나무"]],
+  "landscape.cherry": [[5600,5200,5000], ["spreading","왕벚나무"]],
+  "landscape.sapling": [[2200,2100,4200], ["column",4,"wood"]],
+  "landscape.green_strip": [[6000,1800,7300], ["curbside","stone",1800]]
+}

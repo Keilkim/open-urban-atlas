@@ -1,0 +1,186 @@
+"""Browser checks for street sketching and the editing-only guides."""
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(browser, source):
+    p=browser.new_page(viewport={'width':1480,'height':1000},accept_downloads=True)
+    p.set_default_timeout(9000)
+    errors=[]
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.goto((ROOT/source).as_uri())
+    mouse,click=p.mouse,p.click
+    def pt(x,y,z=0):
+        return p.locator('#world').evaluate("""(n,[x,y,z])=>{
+          const [u,v]=Recipes.rot([x,y],parseInt(document.querySelector('#degrees').textContent)-45);
+          const p=new DOMPoint((u-v)*.8660254,(u+v)*.5-z).matrixTransform(n.getScreenCTM())
+          return [p.x,p.y]
+        }""",[x,y,z])
+
+    def pick(code):
+        p.evaluate('c=>pickAsset(c)',code)
+
+    def brush(code):
+        click(f'#streetTools [data-brush="{code}"]')
+
+    def drag(a,b,release=True):
+        mouse.move(*pt(*a))
+        mouse.down()
+        mouse.move(*pt(*b),steps=5)
+        if release:
+            mouse.up()
+
+    def data(kind='json'):
+        click('#save')
+        with p.expect_download() as out:
+            click('#'+kind+'Out')
+        payload=out.value.path().read_bytes()
+        return json.loads(payload) if kind=='json' else payload
+
+    def objects():
+        return data()['objects']
+
+    def reopen(scene):
+        click('#blank')
+        p.set_input_files('#sceneFile',{'name':'scene.json','mimeType':'application/json','buffer':json.dumps(scene).encode()})
+        p.wait_for_selector('#draw .unit')
+        assert objects()==scene['objects'],p.inner_text('#hint')
+
+    def expect_selector(q):
+        p.wait_for_selector(q,state='attached')
+
+    try:
+        click('#blank')
+        pick('street_furniture.bench')
+        mouse.click(*pt(0,0))
+        mouse.move(*pt(60,-3000))
+        expect_selector('#alignmentGuide path[stroke-dasharray]')
+        assert p.locator('#draw .unit[data-aligned=true][filter]').count()==1
+        mouse.click(*pt(60,-3000))
+        assert not p.locator('#draw [data-aligned],#alignmentGuide path').count()
+        mouse.move(*pt(1870,-3000))
+        expect_selector('#alignmentGuide path')
+        mouse.click(*pt(1870,-3000))
+        p.keyboard.down('Alt')
+        mouse.click(*pt(60,-1350))
+        p.keyboard.up('Alt')
+        placed=objects()
+        assert placed[1]['position']==[0,-3000,0] and placed[2]['position']==[1800,-3000,0],placed
+        assert 50<=placed[3]['position'][0]<=70
+        svg=data('svg')
+        assert b'data-aligned' not in svg and b'ff187d' not in svg
+        for angle,dx,dy,rotation in [(45,0,7200,90),(135,-7200,0,180),(225,0,-7200,270),(315,7200,0,0)]:
+            click('#blank')
+            click(f'#paletteDirections [data-angle="{angle}"]')
+            brush('road.straight')
+            drag((-dx,-dy),(dx,dy))
+            r,=objects()
+            assert (r['rotation'],r['options']['repeat'],r['position'])==(rotation,3,[0,0,0]),r
+        click('#paletteDirections [data-angle="45"]')
+        click('#blank')
+        brush('road.straight')
+        drag((-7200,0),(7200,0))
+        brush('sidewalk.paving')
+        click('#flatHeight')
+        drag((-6000,5100),(6000,5100))
+        click('#pavingHeight')
+        drag((-6000,-5100),(6000,-5100))
+        base=objects()
+        assert len(base)==11 and [o['options']['walkHeightMm'] for o in base[1:]]==[0]*5+[150]*5,base
+        brush('curb.ramp')
+        for point in [(0,0),(0,3600),(0,-6600)]:
+            mouse.move(*pt(*point))
+            expect_selector('#snapGuide [data-curb="invalid"]')
+            mouse.click(*pt(*point))
+        drag((0,-3600),(0,0))
+        assert objects()==base
+        drag((-4200,-3600),(3900,-3600),False)
+        expect_selector('#snapGuide [data-curb="valid"]')
+        p.keyboard.press('Escape')
+        mouse.up()
+        assert objects()==base
+        drag((-4200,-3600),(3900,-3600))
+        lowered=objects()
+        ramp=lowered[-1]
+        assert len(lowered)==12 and ramp['options']['widthMm']==8100 and ramp['position']==[-150,-4650,0],ramp
+        mouse.click(*pt(0,-3600))
+        assert objects()==lowered
+        click('#undo')
+        assert objects()==base
+        click('#redo')
+        assert objects()==lowered
+        # Moving a lowered section cannot detach it from the curb.
+        click('#pointer')
+        mouse.click(*pt(0,-4650,75))
+        click('#moveHere')
+        mouse.click(*pt(0,0))
+        expect_selector('#workspace.aiming')
+        expect_selector('#snapGuide [data-curb="invalid"]')
+        mouse.click(*pt(1200,-3600))
+        assert objects()[-1]['position']==[1200,-4650,0]
+        click('#undo')
+        assert objects()==lowered
+        # A site is filled in strips. A building sits on it, facing -Y
+        # towards the first street, with the same frontage after a reload.
+        for _ in range(2):
+            click('#decrease')
+        brush('site')
+        drag((-4500,8100),(4500,14100))
+        prepared=objects()
+        assert len(prepared)==15 and all(o['options']['site'] and o['options']['repeat']==4 for o in prepared[-3:]),prepared[-3:]
+        click('#build')
+        drag((-4800,6600),(4800,15600),False)
+        expect_selector('#snapGuide [data-front="180"]')
+        mouse.up()
+        lot=objects()[-1]
+        assert lot['rotation']==180 and lot['options']['widthMm']==9600 and lot['position']==[0,12600,150],lot
+        pick('transit.subway_stairs')
+        mouse.click(*pt(0,-5100))
+        metro=objects()[-1]
+        assert metro['rotation'] in (90,270),metro
+        mouse.move(*pt(-6500,-5100))
+        p.wait_for_timeout(100)
+        p.keyboard.press('r')
+        mouse.click(*pt(-6500,-5100))
+        manual=objects()[-1]
+        assert manual['rotation'] in (0,180) and manual['options']['directionLocked'],manual
+        reopen(data())
+        click('#blank')
+        pick('road.intersection.four_way')
+        p.select_option('#lowering','off')
+        mouse.click(*pt(0,0))
+        click('#fit')
+        brush('curb.ramp')
+        drag((7200,3600),(3600,7200))
+        expect_selector('#draw [data-ground="manual-slope"]')
+        state=data()
+        cut,=state['objects'][0]['options']['cuts']
+        assert cut['i']==0 and cut['lo']<-3000 and cut['hi']>3000,cut
+        click('#undo')
+        assert not p.locator('#draw [data-ground="manual-slope"]').count()
+        click('#redo')
+        reopen(state)
+        click('#pointer')
+        mouse.click(*pt(0,0))
+        if not p.is_visible('#clearAllCuts'):
+            click('#toggleProperties')
+        click('#clearAllCuts')
+        assert 'cuts' not in objects()[0]['options']
+        assert not errors,errors
+        print('PASS',source,'· alignment, free placement, axes, curb validity, strokes, site, frontage, metro, junction, undo, JSON')
+    except Exception:
+        print(errors,p.inner_text('#hint'),p.inner_text('#obstacle'))
+        raise
+    finally:
+        p.close()
+
+
+if __name__=='__main__':
+    with sync_playwright() as w:
+        browser=w.chromium.launch(channel='chrome',headless=True)
+        for source in ['index.html','Open-Urban-Atlas.html']:
+            run(browser,source)
+        browser.close()

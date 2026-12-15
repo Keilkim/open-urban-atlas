@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-SIDEWALK-DRIVEWAY-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "sidewalk.driveway",
+  "nameKo": "차량 진입부 보도",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-SIDEWALK-DRIVEWAY-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3600,
+      2700,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "brick",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 3600,
+        "status": "known",
+        "basis": "designed"
+      },
+      "slopeDirection": {
+        "value": "pos_y",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1800,
+      -1350
+    ],
+    [
+      1800,
+      -1350
+    ],
+    [
+      1800,
+      1350
+    ],
+    [
+      -1800,
+      1350
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2808,
+        -1805,
+        5618,
+        3462
+      ],
+      "sha256": "649833617ee40c6c010357a6fb78c4cbf559ddfaab98484764058224072eb9ab"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2808,
+        -1697,
+        5618,
+        3354
+      ],
+      "sha256": "bf6248260b0e70ed94dafd7e05c7cfb4cb8bb7ef06d48f99a613088ea5cde38f"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2808,
+        -1697,
+        5618,
+        3354
+      ],
+      "sha256": "8a69f5c7f1e53d0098fd5c27d186b1641fe06901e146bdcd4d75e8a5a6677421"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2808,
+        -1805,
+        5618,
+        3462
+      ],
+      "sha256": "c6fd08c0d85b0892d28da76d820649103143e09482995364d85cc4ba35d71d37"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "sidewalkFill"
+  ]
+}

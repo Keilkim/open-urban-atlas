@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-ROOFTOP-ANTENNA-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.rooftop.antenna",
+  "nameKo": "옥상 안테나",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-ROOFTOP-ANTENNA-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1980,
+      1450,
+      2780
+    ],
+    "attributes": {
+      "shape": {
+        "value": "irregular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "roof",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -990,
+      -725
+    ],
+    [
+      990,
+      -725
+    ],
+    [
+      990,
+      725
+    ],
+    [
+      -990,
+      725
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1488,
+        -3356,
+        2639,
+        3849
+      ],
+      "sha256": "c4549798543567c536136b4946ec7e1fd1b8f2b77f5095eb0ea7611d4176e4de"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1150,
+        -3356,
+        2639,
+        3849
+      ],
+      "sha256": "67c5854bee7f4b0d8a956ea23dc8e08423bf5750ea86c02a02ad65786f404568"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1150,
+        -3161,
+        2639,
+        3654
+      ],
+      "sha256": "eb308f2ecd1b25718c343bb041c2c13e74dc71bda14cdb1f3bb1aa827998e493"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1488,
+        -3161,
+        2639,
+        3654
+      ],
+      "sha256": "2ccda29140e265acd2965805dd2c6a67015683ab3db12538f952d8b6d5225b32"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

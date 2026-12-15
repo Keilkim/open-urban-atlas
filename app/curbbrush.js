@@ -1,0 +1,191 @@
+// All editable curb intervals are expressed on a world axis, in mm.
+// A street supplies the low elevation, its adjacent pavement the high one.
+(function(root){
+'use strict'
+const R=root.Recipes,G=root.AtlasGround,C=root.AtlasCornerCuts
+const PAVING='sidewalk.paving',RAMP='curb.ramp',EPS=10,INSET=1050,MAX=86400
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
+const point=(edge,s,d=0,z=edge.top)=>edge.u?[edge.line-edge.sign*d,s,z]:[s,edge.line-edge.sign*d,z]
+const direction=(u,sign)=>u?(sign>0?270:90):(sign>0?0:180)
+const inside=(a,s)=>a.lo-EPS<=s&&s<=a.hi+EPS
+const runs=(edges,lo,hi)=>edges.flatMap(e=>{
+ if(hi<=e.lo||lo>=e.hi)return [e]
+ return [...(lo>e.lo?[{...e,hi:lo}]:[]),...(hi<e.hi?[{...e,lo:hi}]:[])]
+})
+
+function prepare(objects){
+ const layout=G.context(objects),junctions=objects.filter(o=>o.code===R.junction)
+ const bare=!objects.some(o=>o.code.startsWith('road.'))
+ const tiles=objects.filter(o=>o.code===PAVING).map(o=>({o,b:root.AtlasConstraints.bounds(o)}))
+ const groups=new Map()
+ for(const {o,b} of tiles){
+  const top=o.position[2]+(o.options.walkHeightMm??150)
+  function add(u,sign,lo,hi,z){
+   if(top<=z||hi<=lo)return
+   const v=1-u,line=b[v+(sign>0?2:0)],rotation=direction(u,sign)
+   let parts=[{u,v,line,sign,lo,hi,z,top,rotation,id:o.instanceId,origin:o.position[u]}]
+   // A lone raised sidewalk also has exposed lips. Never use an internal
+   // joint, even when an adjacent tile covers only part of the edge.
+   if(bare)for(const other of tiles){
+    if(other.o===o||Math.abs(other.b[v+(sign>0?0:2)]-line)>EPS)continue
+    parts=runs(parts,other.b[u],other.b[u+2])
+   }
+   const key=[rotation,line,z,top].join('/')
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(...parts)
+  }
+  if(bare&&!o.options.site){
+   for(const u of [0,1])for(const sign of [-1,1])add(u,sign,b[u],b[u+2],o.position[2])
+  }else for(const c of layout.paving.get(o.instanceId)||[]){
+   const localX=c.axis==='x',normal=R.rot(localX?[c.sign,0]:[0,c.sign],o.rotation)
+   const u=normal[0]?1:0,dir=R.rot(localX?[0,1]:[1,0],o.rotation)[u]
+   const a=o.position[u]+dir*c.from,d=o.position[u]+dir*c.to
+   add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ)
+  }
+ }
+ const edges=[]
+ for(const rows of groups.values()){
+  const merged=[]
+  for(const e of rows.sort((a,b)=>a.lo-b.lo)){
+   const prev=merged.at(-1)
+   if(prev&&e.lo<=prev.hi+EPS){
+    prev.hi=Math.max(prev.hi,e.hi)
+    prev.spans.push(e)
+   }else merged.push({...e,spans:[e]})
+  }
+  edges.push(...merged)
+ }
+ // Automatic crossings and driveways already own their landings. Manual
+ // strokes can extend each other and are coalesced into one editable ramp.
+ const manual=objects.filter(o=>o.code===RAMP),fixed=[]
+ for(const entry of layout.entries?.values()||[])if(entry.ramp)fixed.push({...entry.ramp,options:{widthMm:entry.ramp.options.widthMm+4800}})
+ for(const o of objects)if(o.code===R.crossing){
+  const active=G.attach(o,layout)
+  for(const side of [-1,1])if(G.landing(active,side)){
+   const shift=R.rot([0,side*((o.options.roadWidthMm||7200)/2+INSET)],o.rotation)
+   fixed.push({...o,position:o.position.map((n,i)=>n+shift[i]),rotation:(o.rotation+(side===1?180:0))%360})
+  }
+ }
+ const free=[]
+ for(const e of edges){
+  function covers(o){
+   return o.rotation===e.rotation&&Math.abs(o.position[e.v]+e.sign*INSET-e.line)<=EPS&&Math.abs(o.position[2]-e.z)<=EPS
+  }
+  let parts=[e]
+  for(const o of fixed)if(covers(o)){
+   const a=o.position[e.u],w=(o.options.widthMm||3000)/2
+   parts=runs(parts,a-w,a+w)
+  }
+  for(const p of parts)if(p.hi-p.lo>=600){
+   p.occupied=manual.filter(covers).map(o=>{
+    const a=o.position[p.u],w=(o.options.widthMm||1800)/2
+    return {lo:a-w,hi:a+w,o}
+   }).filter(r=>r.lo>=p.lo-EPS&&r.hi<=p.hi+EPS)
+   free.push(p)
+  }
+ }
+ return {edges:free,junctions,bare}
+}
+function hit(state,p,reach,step=100,start=null,straightOnly=false){
+ let best=null
+ const rounded=s=>step>0?Math.round(s/step)*step:s
+ for(const e of state.edges){
+  if(start?.junction)break
+  const d=(e.line-p[e.v])*e.sign,gap=Math.max(0,e.lo-p[e.u],p[e.u]-e.hi)
+  if(d>INSET+Math.min(220,reach)||d < -reach||gap>reach)continue
+  if(state.bare&&d>reach&&Math.min(Math.abs(e.lo-p[e.u]),Math.abs(e.hi-p[e.u]))<EPS)continue
+  const station=clamp(rounded(p[e.u]),e.lo,e.hi)
+  if(!start&&e.occupied.some(o=>inside(o,station)))continue
+  const distance=Math.hypot(d,gap)+(start&&e!==start.edge?60:0)
+  if(!best||distance<best.distance)best={edge:e,station,distance}
+ }
+ if(!straightOnly&&!start?.edge)for(const junction of state.junctions){
+  if(start&&start.junction!==junction)continue
+  const pick=C.hit(junction,p,reach,!!start)
+  if(!pick||start&&pick.i!==start.i||best&&pick.distance>=best.distance)continue
+  best={...pick,station:rounded(pick.station),junction}
+ }
+ return best
+}
+function segment(edge,a,b,width,merge){
+ const {lo,hi,rotation,z,top}=edge
+ const click=a===b
+ let length=click?width:Math.abs(b-a)
+ length=clamp(Math.round(length/300)*300,600,Math.min(MAX,Math.floor((hi-lo)/300)*300))
+ let left=clamp(click?a-length/2:b<a?a-length:a,lo,hi-length)
+ let right=left+length
+ const replace=[]
+ // Expanding to a width increment may meet a second cut. Re-evaluate
+ // until neither bank moves, independent of the order of scene objects.
+ let more
+ do{
+  more=false
+  for(const old of edge.occupied){
+   if(old.hi<left-EPS||old.lo>right+EPS||replace.includes(old.o))continue
+   if(!merge)return null
+   left=Math.min(left,old.lo)
+   right=Math.max(right,old.hi)
+   replace.push(old.o)
+   more=true
+  }
+  length=Math.ceil((right-left)/300)*300
+  if(length>MAX||length>hi-lo)return null
+  left=Math.min(left,hi-length)
+  right=left+length
+ }while(more)
+ const mid=left+length/2,position=point(edge,mid,INSET,z)
+ const ids=edge.spans.filter(s=>s.hi>left&&s.lo<left+length).map(s=>s.id)
+ const entry=R.create('',RAMP,position[0],position[1],rotation,z,{widthMm:length})
+ if(G.choices.walkHeightMm.includes(top-z))entry.options.walkHeightMm=top-z
+ return {entry,replace,ids,guide:[point(edge,left),point(edge,left+length)],length}
+}
+function plan(start,end,width=1800,merge=true){
+ if(!start||!end)return null
+ if(start.junction){
+  const j=start.junction
+  if(end.junction!==j||end.i!==start.i)return null
+  const {lo,hi}=C.range(j,start,end,width)
+  if(hi<=lo||j.options.cuts?.length>=512)return null
+  return {before:j,after:C.apply(j,start,end,width),paths:[C.guide(j,start,end,width)],ids:[j.instanceId],length:hi-lo}
+ }
+ const a=start.edge,b=end.edge
+ if(!b)return null
+ const parts=[]
+ if(a===b)parts.push(segment(a,start.station,end.station,width,merge))
+ else{
+  // Two raised straight runs can share a square corner. Traverse only
+  // incident ends, never jump across the road or a break in the sidewalk.
+  if(a.u===b.u||a.z!==b.z||a.top!==b.top)return null
+  const s=b.line,t=a.line
+  if(Math.min(Math.abs(a.lo-s),Math.abs(a.hi-s))>EPS||Math.min(Math.abs(b.lo-t),Math.abs(b.hi-t))>EPS)return null
+  if(s!==start.station)parts.push(segment(a,s,start.station,width,merge))
+  if(t!==end.station)parts.push(segment(b,t,end.station,width,merge))
+ }
+ if(!parts.length||parts.some(p=>!p))return null
+ return {parts,paths:parts.map(p=>p.guide),ids:parts.flatMap(p=>p.ids),length:parts.reduce((n,p)=>n+p.length,0)}
+}
+// Relocating an existing ramp requires room for its entire width.
+function snap(candidate,objects,step,reach){
+ const state=prepare(objects.filter(o=>o.instanceId!==candidate.instanceId))
+ const h=hit(state,candidate.position,reach,0,null,true)
+ if(!h)return null
+ const e=h.edge,width=candidate.options?.widthMm||1800
+ if(step>0)h.station=clamp(e.origin+Math.round((h.station-e.origin)/step)*step,e.lo,e.hi)
+ const part=segment(e,h.station,h.station,width,false)
+ if(!part||part.length!==width)return null
+ const {rotation,position}=part.entry
+ return {position,rotation,options:{...candidate.options},ids:part.ids,targetId:e.id,
+  label:state.bare?'보도 턱낮춤':'경계석 턱낮춤',guide:part.guide.map(([x,y])=>[x,y,e.z])}
+}
+function valid(objects,item){
+ const state=prepare(objects.filter(o=>o.instanceId!==item.instanceId))
+ const w=(item.options.widthMm||1800)/2
+ return state.edges.some(e=>{
+  const center=item.position[e.u]
+  return item.rotation===e.rotation&&Math.abs(item.position[2]-e.z)<=EPS&&
+   Math.abs(item.position[e.v]+e.sign*INSET-e.line)<=EPS&&inside(e,center-w)&&inside(e,center+w)&&
+   !e.occupied.some(row=>row.hi>center-w&&row.lo<center+w)
+ })
+}
+root.AtlasCurbBrush={prepare,hit,plan,snap,valid}
+})(globalThis)

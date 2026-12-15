@@ -1,0 +1,118 @@
+{
+  "assetId": "KR-DRAFT-CROSSING-RAISED_DECK-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "crossing.raised_deck",
+  "nameKo": "고원식 횡단부 상판",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CROSSING-RAISED_DECK-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      5400,
+      7200,
+      150
+    ],
+    "attributes": {
+      "surfaceMaterial": {
+        "value": "asphalt",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 150,
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 3000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2700,
+      -3600
+    ],
+    [
+      2700,
+      -3600
+    ],
+    [
+      2700,
+      3600
+    ],
+    [
+      -2700,
+      3600
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -5536,
+        -3236,
+        11074,
+        6468
+      ],
+      "sha256": "dab8eb4b71420512efb7180513b69595425512d21f037b29c94dee8f6085dcef"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -5536,
+        -3236,
+        11074,
+        6468
+      ],
+      "sha256": "f64a304bb099943406e4164500e5208a46f4891a89532bddf0dde07d2a90a0aa"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -5536,
+        -3236,
+        11074,
+        6468
+      ],
+      "sha256": "b441425d8c647f2f49eb77d13a565fb72f20ad1df7a58c8aa08e7837c0f77c2b"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -5536,
+        -3236,
+        11074,
+        6468
+      ],
+      "sha256": "ec5101f063c5fe374925e7308048b0b7b5428a78cf2a9a424e370b71811be494"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "outerStroke",
+    "roadFill"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-HEAD-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.signal.head",
+  "nameKo": "신호등 등기구",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-HEAD-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      444,
+      475,
+      880
+    ],
+    "attributes": {
+      "target": {
+        "value": "pedestrian",
+        "status": "known",
+        "basis": "designed"
+      },
+      "lampCount": {
+        "value": 2,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -222,
+      -238
+    ],
+    [
+      222,
+      -238
+    ],
+    [
+      222,
+      237
+    ],
+    [
+      -222,
+      237
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "mount": [
+      0,
+      0,
+      880
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -490,
+        -1141,
+        886,
+        1404
+      ],
+      "sha256": "a0119cf341bbcd25d89f3f5b1ebf7a0c32f1cee5dad6976ec0a3adf49e8637a3"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -394,
+        -1141,
+        789,
+        1404
+      ],
+      "sha256": "de444f37fb047db56f1876e617640b84538811feeb8ea870a30169f0b38d8454"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -394,
+        -1141,
+        789,
+        1404
+      ],
+      "sha256": "7a09766114091a7adf698177f8c075f9d020f77ca8d9fbc902240400b49f3ad6"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -394,
+        -1141,
+        886,
+        1404
+      ],
+      "sha256": "a47ae7644360a56ab6c291c917e513526e6ffc4ce566947e059007521d83a4c0"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

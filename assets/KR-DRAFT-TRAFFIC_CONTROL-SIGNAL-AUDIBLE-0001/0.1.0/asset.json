@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-AUDIBLE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.signal.audible",
+  "nameKo": "보행 신호 음향 장치",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-AUDIBLE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      317,
+      238,
+      322
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "pole",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -159,
+      -119
+    ],
+    [
+      158,
+      -119
+    ],
+    [
+      158,
+      119
+    ],
+    [
+      -159,
+      119
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -320,
+        -541,
+        642,
+        761
+      ],
+      "sha256": "016778e3ca3fe6ce8189cc0a1862497a0c1a738ac83bf0ac14c9ac4488e9bbca"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -320,
+        -541,
+        642,
+        761
+      ],
+      "sha256": "2721a281bc63f365391d529a4f5f673548dabdb8c1e2cc0966d035769d6f73a4"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -320,
+        -541,
+        642,
+        761
+      ],
+      "sha256": "4b7fbfbdcac17d72f61a93decd9897765e08865068bebd6ee78058c35fdcb91d"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -320,
+        -541,
+        642,
+        761
+      ],
+      "sha256": "c8f9e1660d0919ee6693c8035d3233dd5d7301e3cb8063eb4890463a2af36b9f"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

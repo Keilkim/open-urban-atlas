@@ -1,0 +1,126 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-SHADE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.shade",
+  "nameKo": "서리풀원두막",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-SHADE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4800,
+      4500,
+      3650
+    ],
+    "attributes": {
+      "shape": {
+        "value": "polygon",
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "arm",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 3650,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2550,
+      -2250
+    ],
+    [
+      2250,
+      -2250
+    ],
+    [
+      2250,
+      2250
+    ],
+    [
+      -2550,
+      2250
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "post": [
+      -2350,
+      0,
+      0
+    ],
+    "canopy": [
+      0,
+      0,
+      3120
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/sidewalk.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2626,
+        -4472,
+        5254,
+        3674
+      ],
+      "sha256": "f636e8826658c2b9ac21a8756d28b760f70649d4c6ce7c5a2f54463236ea4528"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2626,
+        -4472,
+        5254,
+        3674
+      ],
+      "sha256": "eb2782e9ae090124e05e924838a7a68c69e2ff1a661086618e233ba2f8e9b3c2"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2626,
+        -4125,
+        5254,
+        5582
+      ],
+      "sha256": "2042048d8dfdc74c3410522179f30ffdc0b4dfdb353ec66e2ba29133ccd51056"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2626,
+        -4125,
+        5254,
+        5582
+      ],
+      "sha256": "650772f312c9c69097497d28c37d918e592e67bcb2a3728305899b7fa4223a98"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

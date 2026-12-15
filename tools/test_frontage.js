@@ -1,0 +1,114 @@
+// node tools/test_frontage.js
+'use strict'
+const assert=require('node:assert/strict')
+globalThis.window=globalThis
+const R=globalThis.Recipes=require('../app/recipes')
+for(const name of ['catalog','striping','contacts','lots','access','constraints','ground','frontage'])require('../app/'+name)
+const {orient,supports}=AtlasFrontage
+const road=(id,x,y,r=0,repeat=5,roadWidthMm=7200)=>R.create(id,'road.straight',x,y,r,0,{repeat,roadWidthMm})
+const walk=(id,x,y,r=0,repeat=5)=>R.create(id,'sidewalk.paving',x,y,r,0,{repeat})
+const lot=(x,y,r=0,frontage='none')=>R.create('lot','building.commercial',x,y,r,0,AtlasLots.preset('retail',{frontage}))
+const pose=(item,r)=>({...item,position:R.rot(item.position,r),rotation:(item.rotation+r)%360})
+const around=(distance,repeat)=>[0,90,180,270].map(r=>pose(road('side'+r,0,distance,0,repeat),r))
+const stationCodes=['transit.subway_entrance','transit.subway_stairs','transit.subway_elevator']
+const linear=['transit.subway_vent','landscape.green_strip']
+
+// Every recommendation is in the world frame, independent of camera and
+// insertion order. Never change the caller's pose or initial snap point.
+function verify(item,objects,rotation,targetId,options={}){
+ const before=JSON.stringify([item,objects,options])
+ const result=orient(item,objects,options)
+ assert.deepEqual(result,orient(item,[...objects].reverse(),options))
+ assert.equal(JSON.stringify([item,objects,options]),before)
+ assert(result,JSON.stringify([item,objects]))
+ assert.equal(result.rotation,rotation)
+ assert.equal(result.targetId,targetId)
+ assert.deepEqual(result.guide.map(v=>v.length),[3,3])
+ assert(result.guide.flat().every(Number.isFinite))
+ assert.notDeepEqual(result.guide[0],result.guide[1])
+ assert.match(result.label,/[가-힣]/)
+ assert.equal(orient(item,objects,{locked:true}),null)
+ return result
+}
+
+const block=around(18000,6)
+const intersection=R.create('hub',R.junction,0,0,90)
+const stationRoad=road('street',0,0),pavement=walk('walk',0,5100,0,8)
+const crossing=R.create('cross',R.crossing,-7000,0)
+for(const r of [0,90,180,270]){
+ const rotate=o=>pose(o,r)
+ verify(rotate(lot(0,7000,90)),block,r,'side'+r)
+ verify(lot(0,0),block,r,'side'+r,{previous:r})
+ verify(rotate(lot(13700,-9700)),[rotate(intersection)],r,'hub')
+ const near=rotate(lot(100,-9360,180))
+ const objects=[stationRoad,walk('bank',0,-5100)].map(rotate)
+ const result=verify(near,objects,r,'bank',{reach:300})
+ const snapped=AtlasAccess.snap({...near,rotation:result.rotation},objects,300)
+ assert.equal(snapped.rotation,r)
+ assert.deepEqual(snapped.position,R.rot([100,-9600,0],r))
+ // Draw a 9.6 × 9 m parcel against a pavement. Its 3 m private court is
+ // inside the dragged rectangle and shifts the anchor towards the rear.
+ const start=R.rot([-4500,-4800,0],r),end=R.rot([4500,4800,0],r)
+ const fitAt=angle=>AtlasLots.fit(start,end,R.create('villa','building.villa',0,0,angle,0,AtlasLots.preset('piloti')))
+ const probe={...fitAt((r+90)%360).entry,position:[0,0,0]}
+ const bank=rotate(walk('front',0,6300))
+ const guide=verify(probe,[bank],r,'front',{fitAt,reach:160}).guide
+ assert.deepEqual(guide,[R.rot([-4500,4800,150],r),R.rot([4500,4800,150],r)].sort((a,b)=>a[r/90%2]-b[r/90%2]))
+ assert.equal(AtlasConstraints.check([bank],null,fitAt(r).entry),null)
+ for(const code of ['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench']){
+  verify(rotate(R.create('stop',code,0,5100)),[rotate(stationRoad),rotate(pavement)],(r+180)%360,'street')
+  verify(rotate(R.create('stop',code,0,-5100)),[rotate(stationRoad)],r,'street')
+ }
+ for(const code of stationCodes){
+  const asset=rotate(R.create('item',code,0,5100,270))
+  verify(asset,[stationRoad,pavement].map(rotate),(r+270)%360,'walk')
+  verify(asset,[stationRoad,pavement,crossing].map(rotate),(r+90)%360,'walk')
+  verify(rotate(R.create('item',code,0,5500)),[rotate(stationRoad)],(r+90)%360,'street')
+ }
+ for(const code of linear){
+  const asset=rotate(R.create('item',code,0,5100,180))
+  verify(asset,[rotate(stationRoad)],(r+180)%360,'street')
+ }
+}
+
+// A set of four short, unconnected roads does not form a block. A closed
+// block can give a direction even far outside the range of a loose road.
+assert.equal(orient(lot(0,0),around(30000,1)),null)
+assert.equal(orient(lot(0,0),[road('distant',0,30000)]),null)
+verify(lot(0,0,90),around(30000,9),90,'side90')
+assert.equal(orient(lot(0,0),[road('outside',9000,10000,0,1)]),null)
+verify(lot(0,0),[road('partial',4400,9000,0,1)],0,'partial')
+const pad=walk('site',0,-4500)
+pad.options.site=true
+assert.equal(orient(lot(0,0),[pad]),null)
+assert.equal(orient(R.create('s',stationCodes[0],0,-4500),[pad]),null)
+verify(lot(0,0),[pad,road('opposite',0,11500)],0,'opposite')
+const tile=walk('square',-4500,0,0,1)
+verify(lot(0,0),[tile,pad],90,'square')
+assert.equal(AtlasAccess.snap(lot(0,0,90),[tile,pad],350).targetId,'square')
+assert.equal(orient(lot(0,0),[]),null)
+assert.equal(orient(R.create('p','people.standing',0,5100),block),null)
+assert(!supports(R.create('tree','landscape.tree',0,5100)))
+
+// Use the road edge, not just its centre. Avoid a façade or forecourt that
+// would intersect an existing site or overlap the nearer road.
+const wide=road('wide',-11200,0,90,4,9600),narrow=road('alley',0,10100,0,4,3000)
+verify(lot(0,0),[wide,narrow],90,'wide')
+verify(lot(0,0,0,'drive'),[road('close',0,8500),wide],90,'wide')
+const blocker={...lot(0,7440),instanceId:'other'}
+verify(lot(0,0),[road('hidden',0,14300),road('visible',-16000,0,90),blocker],90,'visible')
+verify(lot(0,0),[road('first',0,9000),road('outer',0,16000),walk('opposite',0,10900)],0,'first')
+const local=lot(0,0)
+verify(local,[local,R.create('lane','road.alley',0,-5800)],180,'lane')
+local.options.directionLocked=true
+assert.equal(orient(local,[wide,narrow]),null)
+verify(local,[wide,narrow],90,'wide',{locked:false})
+
+// The same opening should face an active pedestrian approach in an integral
+// junction. Disabling that crossing restores the original parallel direction.
+const stairs=R.create('s','transit.subway_stairs',14600,5600,270)
+const hub=R.create('j',R.junction,0,0)
+verify(stairs,[hub],90,'j')
+AtlasGround.editArm(hub,0,{enabled:false})
+verify(stairs,[hub],270,'j')
+console.log('PASS · block bounds, four orientations, junctions, approach, isolated pads, constraints and manual override')

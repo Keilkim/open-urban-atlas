@@ -1,0 +1,115 @@
+// Grip dimensions are in local millimetres. Only the tiny curb-height steps
+// use screen motion so that a 50 mm change remains reachable at city scale.
+(function(root){
+'use strict'
+const G=root.AtlasGround,R=root.Recipes,Buildings=root.AtlasBuildings,Lots=root.AtlasLots
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
+function spans(item,model,variant){
+ const {code,options:o}=item
+ if(root.AtlasAvenue?.isTree(code))return [root.AtlasAvenue.span(item,variant)]
+ if(model){
+  const D=root.AtlasDrawing
+  return ['widthMm','depthMm','heightMm'].map((key,axis)=>({
+   axis,key,label:['폭','깊이','높이'][axis],length:o[key],step:D.step,min:D.minSize(model,key),max:D.max
+  }))
+ }
+ if(o.buildingType){
+  const limits=Lots.types[o.buildingType].limits
+  const axes=['widthMm','depthMm'].map((key,axis)=>{
+   const [min,max]=limits[key]
+   return {axis,key,label:axis?'깊이':'정면 폭',length:o[key],step:100,min,max}
+  })
+  const [min,max]=limits.floors
+  const step=Buildings.height({...o,floors:5})-Buildings.height({...o,floors:4})
+  axes.push({axis:2,key:'floors',label:'층수',length:Buildings.height(o),step,min,max,extra:true})
+  return axes
+ }
+ const axes=[]
+ if(code===R.junction||code===R.crossing||code==='crossing.zebra'){
+  const g=G.settings(item)
+  axes.push({axis:0,key:'widthMm',label:'횡단 폭',length:g.w,pivot:g.center,step:600,min:2400,max:4200,centered:code===R.junction})
+ }else if(code==='curb.ramp'){
+  axes.push({axis:0,key:'widthMm',label:'낮춤 폭',length:o.widthMm||1800,step:300,min:600,max:86400})
+ }else if(root.ATLAS.items[code]?.stretchPolicy?.mode==='tile'){
+  const step=root.ATLAS.items[code].design.dimensions[0]
+  axes.push({axis:0,key:'repeat',label:'길이',length:(o.repeat||1)*step,step,min:step,max:step*12})
+ }
+ if(code==='road.straight'||code===R.junction){
+  axes.push({axis:1,key:'roadWidthMm',label:'차도 폭',length:o.roadWidthMm??G.defaults.roadWidthMm,centered:true,
+   values:G.allowed(code,'roadWidthMm'),extra:true})
+ }
+ if([R.junction,'sidewalk.paving','curb.straight.high'].includes(code)){
+  axes.push({axis:2,key:'walkHeightMm',label:'보도 높이',length:o.walkHeightMm??G.defaults.walkHeightMm,
+   values:G.allowed(code,'walkHeightMm'),extra:true})
+ }
+ return axes
+}
+function endpoints(item,info,view,scale,project){
+ const {axis,length,pivot=0,key}=info
+ const [x,y,z]=item.position
+ const ends=[-1,1].map(sign=>{
+  if(axis===2)return project([x,y,z+(sign>0?length:0)],view)
+  const extra=axis===1&&sign>0?item.options.frontDepthMm||0:0
+  const up=item.code==='sidewalk.paving'?item.options.walkHeightMm??150:0
+  const delta=R.rot([pivot+sign*length/2+extra,0,up],item.rotation+axis*90)
+  return project(delta.map((v,i)=>v+item.position[i]),view)
+ })
+ const [[ax,ay],[bx,by]]=ends
+ const angle=axis===2?-Math.PI/2:Math.atan2(by-ay,bx-ax)
+ const gap=Math.hypot(bx-ax,by-ay)*scale
+ if(axis===2){
+  // Separate the grip from the two planar axes at every zoom.
+  ends[1][1]-=Math.max(0,(key==='walkHeightMm'?47:54)-gap)/scale
+ }else{
+  const push=Math.max(0,32-gap/2)/scale
+  for(const [i,p] of ends.entries()){
+   p[0]+=(i?1:-1)*Math.cos(angle)*push
+   p[1]+=(i?1:-1)*Math.sin(angle)*push
+  }
+ }
+ return {ends,angle}
+}
+function label(item,info){
+ if(info.key==='floors')return item.options.floors+'층'
+ if(info.key==='walkHeightMm')return info.length?'보도 '+info.length+' mm':'평면 보도'
+ return info.label+' '+Number((info.length/1000).toFixed(3))+' m'
+}
+function draw(item,info,view,scale,project,grips,placeGrip){
+ const {axis,extra,key}=info
+ const {ends,angle}=endpoints(item,info,view,scale,project)
+ for(let i=axis===2?1:0;i<2;i++){
+  ends[i]=placeGrip(ends[i],axis)
+  grips.push(ends[i])
+ }
+ const color=['#12695e','#315790','#a35e0a'][axis]
+ const line='<path d="M'+ends[0].join(' ')+'L'+ends[1].join(' ')+'" stroke="'+color+'" stroke-dasharray="'+5/scale+' '+4/scale+'" stroke-width="'+1.6/scale+'"/>'
+ return line+ends.map((p,i)=>axis===2&&!i?'':'<g transform="translate('+p.join(' ')+') scale('+1/scale+') rotate('+angle*180/Math.PI+')" data-axis="'+axis+'" data-grip="'+key+'" data-side="'+(i?1:-1)+'" '+
+  (extra?'':'data-end="'+(i?1:-1)+'" ')+'pointer-events="all" class="extent">'+
+  '<title>'+label(item,info)+' · '+(axis===2?'위아래로':'양쪽으로')+' 끌기</title><circle r="14" fill="transparent"/>'+
+  '<circle r="9" fill="'+color+'" stroke="#fff" stroke-width="2"/><path d="M-2 -3 -5 0 -2 3M2 -3 5 0 2 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>').join('')
+}
+// Project screen motion onto the true unpadded axis. For single-ended
+// stretches move the centre by half of the snapped delta, in local axes.
+function delta(item,axis,dx,dy,view,scale,project){
+ if(axis===2)return -dy/scale
+ const [u,v]=project(R.rot([1,0,0],item.rotation+axis*90),view)
+ return (dx*u+dy*v)/(scale*(u*u+v*v))
+}
+function resized(item,info,side,travel,dy){
+ const {axis,length,key,step,min,max,values,centered}=info
+ const wanted=length+side*travel*(centered?2:1)
+ let value,shift=0
+ if(key==='walkHeightMm')value=values[clamp(values.indexOf(length)+Math.round(-dy/20),0,values.length-1)]
+ else if(key==='floors')value=clamp(item.options.floors+Math.round(travel/step),min,max)
+ else if(values)value=values.reduce((a,b)=>Math.abs(b-wanted)<Math.abs(a-wanted)?b:a)
+ else{
+  const span=clamp(Math.round(wanted/step)*step,min,max)
+  value=key==='repeat'?span/step:span
+  if(!centered&&axis!==2)shift=side*(span-length)/2
+ }
+ const offset=R.rot([shift,0,0],item.rotation+axis*90)
+ const position=item.position.map((v,i)=>v+offset[i])
+ return {...item,position,options:{...item.options,[key]:value}}
+}
+root.AtlasHandles={spans,draw,delta,resized,label}
+})(globalThis)

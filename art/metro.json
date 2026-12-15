@@ -1,0 +1,5 @@
+{
+  "transit.subway_vent": [[7600,2600,1450], ["grate","glass","rectangular"]],
+  "transit.subway_elevator": [[2600,8100,4400], ["elevator","glass","flat"]],
+  "transit.subway_stairs": [[3800,6600,3400], ["stairs",3200]]
+}

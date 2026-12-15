@@ -1,0 +1,70 @@
+{
+  "recipeId": "RC-KR-DRAFT-PEOPLE-ACCOMPANIED_CHILD",
+  "version": "0.1.0",
+  "categoryCode": "people.accompanied_child",
+  "nameKo": "보호자와 동행하는 아동",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "spacingMm": {
+        "value": 580,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "people.walking": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe8/adult",
+      "code": "people.walking",
+      "position": [
+        0,
+        -290,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe8"
+    },
+    {
+      "instanceId": "recipe8/child",
+      "code": "people.walking",
+      "position": [
+        0,
+        290,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "size": 0.68
+      },
+      "owner": "recipe8"
+    }
+  ],
+  "relations": [
+    {
+      "type": "accompanies",
+      "a": "recipe8/adult",
+      "b": "recipe8/child",
+      "basis": "generated"
+    }
+  ]
+}

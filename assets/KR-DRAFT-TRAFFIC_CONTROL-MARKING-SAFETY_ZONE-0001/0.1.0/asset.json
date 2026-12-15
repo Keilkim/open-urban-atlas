@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-MARKING-SAFETY_ZONE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.marking.safety_zone",
+  "nameKo": "안전지대 표시",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-MARKING-SAFETY_ZONE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3800,
+      1800,
+      5
+    ],
+    "attributes": {
+      "shape": {
+        "value": "polygon",
+        "status": "known",
+        "basis": "designed"
+      },
+      "pattern": {
+        "value": "diagonal",
+        "status": "known",
+        "basis": "designed"
+      },
+      "color": {
+        "value": "yellow",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1900,
+      -900
+    ],
+    [
+      1900,
+      -900
+    ],
+    [
+      1900,
+      900
+    ],
+    [
+      -1900,
+      900
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1726,
+        -1035,
+        3453,
+        2062
+      ],
+      "sha256": "7c249c8387efc4a000b686fc541a5fe55f16acfe786a813a60137265e2a4dfb3"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1726,
+        -1035,
+        3453,
+        2062
+      ],
+      "sha256": "87f50037554901a34d395f0108bbea79d5931237bc9df1bce6b0bd603ddb987a"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1726,
+        -1035,
+        3453,
+        2062
+      ],
+      "sha256": "0cadb7ef56d380635ff124162cd14ed5a8968ab88fcc43c2d68a86dc04e5245d"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1726,
+        -1035,
+        3453,
+        2062
+      ],
+      "sha256": "c1b8a2094125ab9138f5b8649b2d652ee216a8adf08414f5e343f2fff9c56756"
+    }
+  },
+  "semanticRoles": []
+}

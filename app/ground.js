@@ -1,0 +1,493 @@
+// Placement and drawing share the same local millimetre coordinates and curb profile.
+(function(global){
+'use strict'
+const R=global.Recipes, S=global.AtlasStriping, J=R.junction, C=R.crossing
+const {rot}=R,road='road.straight',paving='sidewalk.paving',zebra='crossing.zebra'
+const curb=['curb.straight.high','curb.straight.low','curb.transition.left','curb.transition.right','curb.ramp']
+const slabs=[road,paving,...curb], base=[J,C,zebra,...slabs]
+const platform='transit.bus_stop.platform',stop='transit.bus_stop.assembly'
+const lift='transit.subway_elevator',stairs='transit.subway_stairs'
+const hasPlatform=o=>o.code===platform||o.code===stop||o.code===lift||o.code===stairs
+const surfaces=[...base,'road.island','crossing.raised_deck',platform,stop,lift,stairs,'sidewalk.driveway','sidewalk.border']
+const choices={
+ roadWidthMm:[6000,7200,8400,9600],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
+ cornerRadiusMm:[1200,1800,2400],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none']
+}
+const defaults={roadWidthMm:7200,walkHeightMm:150,cornerRadiusMm:1800,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
+const straightWidths=[3000,4500,...choices.roadWidthMm]
+const allowed=(code,key)=>key==='roadWidthMm'&&code!==J?straightWidths:choices[key]
+function fields(code){
+ return Object.keys(choices).filter(k=>k==='roadWidthMm'?[road,C,J,zebra].includes(code):
+  k==='walkHeightMm'?base.includes(code)&&code!==road&&code!==C&&code!==zebra:
+  k==='lowering'?[C,J].includes(code):k==='edgeLines'?[road,J].includes(code):code===J)
+}
+// An arm is measured outwards from the road edge. Corner i is between
+// arm i's B landing and arm i+1's A landing, in the junction's own frame.
+const flags=['enabled','lowerA','lowerB','diagonalEnabled','lowerD']
+const setbacks=['setbackMm','setbackAMm','setbackBMm']
+function armValue(key,value){
+ if(flags.includes(key))return typeof value==='boolean'
+ if(key==='widthMm')return R.widths.includes(value)
+ if(key==='walkHeightMm')return choices.walkHeightMm.includes(value)
+ if(key==='widthAMm'||key==='widthBMm')return Number.isInteger(value)&&value>=600&&value<=4200&&value%300===0
+ if(key==='setbackMm')return Number.isInteger(value)&&value>=5100&&value<=12100
+ if(key==='setbackAMm'||key==='setbackBMm')return Number.isInteger(value)&&value>=4200&&value<=13000
+ return false
+}
+function readArms(input){
+ const valid=v=>v&&typeof v==='object'&&!Array.isArray(v)
+ const error=()=>{throw Error('사거리의 개별 보도와 횡단 설정을 확인하세요.')}
+ if(!valid(input))error()
+ const arms={}
+ for(const [id,row] of Object.entries(input)){
+  if(!/^[0-3]$/.test(id)||!valid(row))error()
+  for(const [key,value] of Object.entries(row)){
+   if((key==='setbackAMm'||key==='setbackBMm')&&value===null)continue
+   if(!armValue(key,value))error()
+   const i=key==='diagonalEnabled'?Number(id)%2:id
+   const dest=arms[i]??={}
+   if(Object.hasOwn(dest,key)&&dest[key]!==value)error()
+   dest[key]=value
+  }
+ }
+ return arms
+}
+function read(code,params){
+ const output={}
+ for(const key of fields(code))if(Object.hasOwn(params,key)){
+  if(!allowed(code,key).includes(params[key]))throw Error('도로와 보도 설정값을 확인하세요.')
+  output[key]=params[key]
+ }
+ if([road,J].includes(code)&&typeof params.centerLines==='boolean')output.centerLines=params.centerLines
+ if(code===J&&Object.hasOwn(params,'arms'))output.arms=readArms(params.arms)
+ if(code===J&&Object.hasOwn(params,'cuts'))
+  output.cuts=global.AtlasCornerCuts.read(params.cuts,settings({code,options:output}))
+ if(code===paving&&params.site===true)output.site=true
+ if(code===zebra&&R.widths.includes(params.widthMm))output.widthMm=params.widthMm
+ if(code==='curb.ramp'&&Number.isInteger(params.widthMm)&&params.widthMm>=600&&params.widthMm<=86400&&params.widthMm%300===0)output.widthMm=params.widthMm
+ if(mounted(code)&&Object.hasOwn(params,'liftMm')){
+  if(!Number.isInteger(params.liftMm)||params.liftMm<0||params.liftMm>1000)throw Error('설치 높이는 0~1000 mm 사이입니다.')
+  output.liftMm=params.liftMm
+ }
+ return output
+}
+function settings(root){
+ const o={...defaults,...root.options}
+ const h=o.roadWidthMm/2,w=o.widthMm||3000
+ const corner=o.cornerStyle,r=corner==='square'?0:o.cornerRadiusMm
+ const diagonal=root.code===J&&o.crossingMode!=='standard',regular=!diagonal||o.crossingMode==='scramble'
+ // Allow a transition to fit between even the widest ramp and the corner approach.
+ const center=root.code===J?h+6000:0
+ const g={h,w,H:o.walkHeightMm,lower:o.lowering!=='off'&&o.walkHeightMm>0,corner,r,diagonal,regular,center,end:h+15000,dw:S.diagonalWidth(w)}
+ if(root.code===J&&o.arms)g.arms=[0,1,2,3].map(i=>armValues(root,g,i))
+ if(root.code===J&&o.cuts?.length)g.cornerCuts=global.AtlasCornerCuts.read(o.cuts,g)
+ return g
+}
+function armValues(item,g,i){
+ const rows=item.options.arms,row=rows?.[i]||{}
+ const widthMm=row.widthMm??g.w,widthAMm=row.widthAMm??widthMm,widthBMm=row.widthBMm??widthMm
+ const manualA=row.setbackAMm!=null,manualB=row.setbackBMm!=null
+ // Leave room for both the wing and the diagonal at the inner corner, and
+ // for the mast and the stop bar before the far edge. An independently
+ // positioned cut no longer limits the travel of the road marking.
+ const half=Math.max(widthMm,manualA?0:widthAMm,manualB?0:widthBMm)/2,min=3900+half,max=13300-half
+ const setbackMm=Math.max(min,Math.min(max,row.setbackMm??6000))
+ const minA=3900+widthAMm/2,maxA=13300-widthAMm/2
+ const minB=3900+widthBMm/2,maxB=13300-widthBMm/2
+ const setbackAMm=Math.max(minA,Math.min(maxA,row.setbackAMm??setbackMm))
+ const setbackBMm=Math.max(minB,Math.min(maxB,row.setbackBMm??setbackMm))
+ const lower=item.options.lowering!=='off',enabled=row.enabled??g.regular
+ const lowerA=row.lowerA??lower,lowerB=row.lowerB??lower
+ const walkHeightMm=row.walkHeightMm??g.H,otherHeight=rows?.[(i+3)%4]?.walkHeightMm??g.H
+ const activeA=otherHeight>0&&lowerA&&(enabled||manualA)
+ const activeB=walkHeightMm>0&&lowerB&&(enabled||manualB)
+ return {widthMm,widthAMm,widthBMm,min,max,setbackMm,center:g.h+setbackMm,h:g.h,end:g.end,dw:g.dw,
+  minA,maxA,minB,maxB,setbackAMm,setbackBMm,centerA:g.h+setbackAMm,centerB:g.h+setbackBMm,
+  manualA,manualB,activeA,activeB,walkHeightMm,enabled,
+  diagonalEnabled:rows?.[i%2]?.diagonalEnabled??g.diagonal,
+  lowerA,lowerB,lowerD:row.lowerD??lower}
+}
+function arm(item,i){
+ const g=settings(item)
+ return g.arms?.[i]||armValues(item,g,i)
+}
+function editArm(item,i,patch){
+ if(item.code!==J||!Number.isInteger(i)||i<0||i>3)throw Error('사거리 방향을 확인하세요.')
+ const rows={...item.options.arms}
+ if(patch===null)patch=Object.fromEntries([...Object.keys(rows[i]||{}),'diagonalEnabled'].map(k=>[k,null]))
+ for(const [key,value] of Object.entries(patch)){
+  const k=key==='diagonalEnabled'?i%2:i,row={...rows[k]}
+  if(value===null)delete row[key]
+  else if(setbacks.includes(key)&&Number.isFinite(value))row[key]=Math.round(value)
+  else if(armValue(key,value))row[key]=value
+  else throw Error('사거리 조절값을 확인하세요.')
+  if(Object.keys(row).length)rows[k]=row
+  else delete rows[k]
+ }
+ if(Object.keys(rows).length)item.options.arms=rows
+ else delete item.options.arms
+ const result=arm(item,i)
+ for(const key of setbacks)if(rows[i]?.[key]!=null&&rows[i][key]!==result[key])rows[i]={...rows[i],[key]:result[key]}
+ return result
+}
+// Corner-local +x is the first arm. Corner-local +y is its neighbour.
+function sector(g,i){
+ if(g.cornerCuts)g={...g,cornerCuts:null,cuts:g.cornerCuts.filter(c=>c.i===i)}
+ if(!g.arms)return g
+ const a=g.arms[i],b=g.arms[(i+1)%4],H=a.walkHeightMm
+ return {...g,arms:null,H,lower:H>0,diagonal:a.diagonalEnabled&&a.lowerD,
+  sides:[{center:a.centerB,w:a.widthBMm,lower:a.activeB},
+         {center:b.centerA,w:b.widthAMm,lower:b.activeA}]}
+}
+function quadrant(x,y){
+ return x>=0?(y>=0?0:3):(y>=0?1:2)
+}
+const clamp=t=>Math.max(0,Math.min(1,t))
+// Distance from the street-facing edge. Positive points are on the pavement.
+function inset(a,b,g){
+ const x=a-g.h,y=b-g.h
+ if(g.corner==='round'&&Math.max(x,y)<g.r)return g.r-Math.hypot(g.r-x,g.r-y)
+ if(g.corner==='bevel')return Math.min(x,y,(x+y-g.r)*Math.SQRT1_2)
+ return Math.min(x,y)
+}
+// Inverse of inset on x-y=u. The same sampling describes straight, bevelled and circular returns.
+function contour(u,d,g){
+ const a=Math.abs(u),radius=g.r-d
+ let t=d
+ if(g.corner==='round'&&a<radius)t=g.r-a/2-Math.sqrt(radius*radius/2-a*a/4)
+ if(g.corner==='bevel')t=Math.max(t,(g.r+Math.SQRT2*d-a)/2)
+ t+=g.h
+ return [t+Math.max(0,u),t+Math.max(0,-u)]
+}
+// Diagonal aprons run from the curved lip to one straight landing parallel to the tactile row.
+function diagonalStation(u,d,g){
+ const [x,y]=contour(u,d,g)
+ return (x+y)/2
+}
+function diagonalRamp(u,t,g){
+ const near=diagonalStation(u,300,g),far=diagonalStation(g.dw*Math.SQRT1_2,1800,g)
+ const a=near+(far-near)*t
+ return [a+u/2,a-u/2,g.H*t]
+}
+function profile(d,along,diagonal,g){
+ if(d<-.001)return 0
+ // Explicit strokes remain when automatic crossing approaches are disabled.
+ const manual=g.cuts?.length?global.AtlasCornerCuts.fall(g,diagonal,d):0
+ if(!g.lower)return g.H*(1-manual)
+ const side=g.sides?.[diagonal<0?1:0]
+ const straight=(side?side.lower:g.regular)?clamp(1-(Math.abs(along-(side?.center??g.center))-(side?.w??g.w)/2)/1200):0
+ const oblique=g.diagonal?clamp(1-(Math.abs(diagonal)*Math.SQRT1_2-g.dw/2)/480):0
+ let fall=straight*clamp((1800-d)/1500)
+ if(oblique){
+  const near=diagonalStation(diagonal,300,g),far=diagonalStation(g.dw*Math.SQRT1_2,1800,g)
+  const run=along-Math.abs(diagonal)/2-near
+  fall=Math.max(fall,Math.min(oblique,clamp(1-run/(far-near))))
+ }
+ return g.H*(1-Math.max(fall,manual))
+}
+function level(q,g){
+ if(g.arms||g.cornerCuts){
+  const i=quadrant(q[0],q[1])
+  q=rot(q,-i*90)
+  g=sector(g,i)
+ }
+ const x=Math.abs(q[0]),y=Math.abs(q[1])
+ return profile(inset(x,y,g),Math.max(x,y),x-y,g)
+}
+function mounted(c){
+ if(c.startsWith('drawing.'))return true
+ return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
+  c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
+}
+// Contacts are derived state, never serialized into an asset or user scene.
+// Reuse the last result while moving an unrelated figure or changing the camera.
+let lastPlan='',lastContacts
+function context(objects){
+ const footprint=objects.filter(o=>[road,paving,C,zebra,'curb.ramp'].includes(o.code)||o.options?.buildingType)
+ const key=JSON.stringify(footprint.map(o=>[o.instanceId,o.code,o.position,o.rotation,o.options]))
+ if(key!==lastPlan){
+  lastContacts=(global.AtlasAccess||global.AtlasContacts).resolve(footprint)
+  lastPlan=key
+ }
+ return lastContacts
+}
+function attach(root,layout){
+ if(!layout)return root
+ const id=root.instanceId
+ if(root.options?.buildingType){
+  const entry=layout.entries?.get(id)
+  return {...root,entry,approachDropMm:entry?.ramp?.through?root.position[2]-entry.roadZ:0}
+ }
+ if(root.code===road)return {...root,contacts:layout.roads?.get(id)||[],gaps:layout.gaps?.get(id)}
+ if(root.code===paving)return {...root,contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
+ if(root.code===C)return {...root,landings:layout.crossings.get(id)||{}}
+ if(root.code==='curb.ramp')return {...root,ramp:layout.ramps.get(id)}
+ return root
+}
+function landing(root,sign){
+ const a=root.ramp||(sign<0?root.landings?.negative:root.landings?.positive)
+ if(!a||a.manual===true||a.height<=0||root.options.lowering==='off')return null
+ const width=root.options.widthMm||(root.ramp?1800:3000)
+ const lo=Math.max(a.start,-width/2),hi=Math.min(a.end,width/2)
+ if(hi<=lo||a.depth<1800)return null
+ return {...a,lo,hi,left:Math.max(a.start,lo-1200),right:Math.min(a.end,hi+1200)}
+}
+function support(root,point){
+ const c=root.code,o=root.options||{}
+ if(c===zebra)return null
+ if(o.buildingType){
+  if(root.entry?.ramp){
+   const pad=support(root.entry.ramp,point)
+   if(pad)return pad
+  }
+  if(!o.frontDepthMm)return
+  const [x,y]=global.AtlasAccess.local(root,point),t=y-o.depthMm/2
+  if(Math.abs(x)>o.widthMm/2||t<0||t>=o.frontDepthMm)return
+  const z=global.AtlasForecourt.level(o,x,t,root.approachDropMm||0)
+  return {id:root.instanceId,z:root.position[2]+z,priority:3,label:z<0&&o.frontage==='garage'?'지하 진입 경사로':'건물 앞 사유지'}
+ }
+ if(!surfaces.includes(c))return
+ const [X,Y]=rot([point[0]-root.position[0],point[1]-root.position[1]],360-root.rotation)
+ const x=Math.abs(X),y=Math.abs(Y),z=root.position[2],H=o.walkHeightMm??150
+ const surface=(height,label,priority)=>({z:Math.round(z+height),label,priority,id:root.instanceId})
+ if(c===lift){
+  // Only the ramp and door landing are walking surfaces.
+  if(x>1000||Y< -1550||Y>4050)return
+  return Y<=50?surface(300,'승강기 앞 바닥',6):surface((4050-Y)*.075,'승강기 경사로',6)
+ }
+ if(c===stairs){
+  if(x>1600||Y< -3000||Y>3300)return
+  return Y>=2100?surface(0,'지하철 입구',6):surface(-150*Math.ceil((2100-Y)/300),'지하철 계단',6)
+ }
+ if(root.through){
+  if(x<=o.widthMm/2&&Y>=-1950&&Y<=1050)return surface(0,'차도 진입부',5)
+  return
+ }
+ if(c===J){
+  const g=settings(root)
+  if(Math.max(x,y)>g.end)return
+  const d=inset(x,y,g)
+  if(d<-.001)return surface(0,'차도',1)
+  const h=level([X,Y],g),top=g.arms?.[quadrant(X,Y)].walkHeightMm??H
+  return surface(h,h<top?'낮춤 구간':d<300?'경계석':'보도',h<top?4:2)
+ }
+ if(c===C||root.ramp){
+  const pad=landing(root,Y),d=root.ramp?1050-Y:y-(o.roadWidthMm||7200)/2
+  if(!pad||X<pad.left||X>pad.right||d<0||d>1800)return
+  const side=X<pad.lo?(pad.lo-X)/(pad.lo-pad.left):X>pad.hi?(X-pad.hi)/(pad.right-pad.hi):0
+  return surface(pad.height*clamp(side+clamp((d-300)/1500)),'낮춤 구간',4)
+ }
+ // The assembly's platform shares its origin and rotation (Recipes.expand).
+ // Its shelter and signs have no walkable surface of their own.
+ const item=global.ATLAS.items[c===stop?platform:c]
+ const dims=item.design.dimensions
+ const width=c==='curb.ramp'?o.widthMm||1800:dims[0]
+ if(x>width*(o.repeat||1)/2||y>(c===road?o.roadWidthMm||7200:dims[1])/2)return
+ if(c===road)return surface(0,'차도',1)
+ if(c===paving)return surface(H,o.site?'대지':'보도',2)
+ if(c==='curb.ramp')return surface(H*clamp((750-Y)/1500),'경사로',5)
+ if(c.startsWith('curb.transition.'))return surface(H*(.5+(c.endsWith('left')?-X:X)/1200),'전이 연석',4)
+ if(c.startsWith('curb.'))return surface(c.endsWith('low')?0:H,'경계석',4)
+ return surface(dims[2],item.nameKo,hasPlatform(root)?6:3)
+}
+function surface(objects,point,skip,layout=context(objects)){
+ let best={z:0,priority:0,label:'기준면'}
+ for(const root of objects){
+  if(root.instanceId===skip)continue
+  const s=support((root.code===C||root.code==='curb.ramp'||root.options?.buildingType)?attach(root,layout):root,point)
+  if(!s||s.priority<best.priority)continue
+  // At a shared corner each ramp removes material from the same pavement.
+  const sharedCut=s.label==='낮춤 구간'&&best.label===s.label
+  if(s.priority>best.priority||(sharedCut?s.z<=best.z:s.z>=best.z))best=s
+ }
+ return best
+}
+// A building rests on its own site. A neighbouring sidewalk only
+// supplies a fallback level for lots drawn directly on the base plane.
+function foundation(objects,item,bank,layout){
+ if(item.options.buildingType&&bank?.height!=null){
+  for(const pad of objects)if(pad.code===paving&&pad.options.site){
+   const site=support(pad,item.position)
+   if(site)return site
+  }
+  return {label:bank.p?.code===road?'골목 접점':'보도 접점',z:bank.height}
+ }
+ return surface(objects,item.position,item.instanceId,layout)
+}
+// Re-evaluate only anchors touched by a changed surface, preserving unrelated manual Z values.
+function settle(objects,before,after){
+ settleMany(objects,[before,after])
+}
+// A linked drag changes many supports, but only needs one final surface layout.
+function settleMany(objects,changes){
+ const edited=changes.filter(o=>o&&(o.options?.buildingType||surfaces.includes(o.code)))
+ if(!edited.length)return
+ const layout=context(objects)
+ const touched=[]
+ if(layout.entries&&edited.some(o=>[road,paving,C,'curb.ramp'].includes(o.code))){
+  for(const obj of objects)if(obj.options?.buildingType){
+   const edge=layout.entries?.get(obj.instanceId)
+   const A=global.AtlasAccess,f=A.front(obj.options)
+   const bankChanged=edge?.id&&edited.some(o=>o.instanceId===edge.id)
+   if(bankChanged)obj.position[2]=foundation(objects,obj,edge,layout).z+(obj.options.liftMm||0)
+   // Adding the street last or removing it can activate/deactivate an entire
+   // driveway, even for anchors that lie outside the street's own footprint.
+   if(bankChanged||edited.some(o=>{
+    if(o.instanceId===edge?.roadId)return true
+    const [x,y]=A.local(obj,o.position)
+    const half=o.code===road?3600*(o.options.repeat||1):o.code===paving?1500*(o.options.repeat||1):4500
+    return Math.abs(x)<half+obj.options.widthMm/2&&y>=f-10&&y<=f+8000
+   }))touched.push(obj)
+  }
+ }
+ function affected(o,point){
+  if(!o)return false
+  if(o.options?.buildingType){
+   const [x,y]=global.AtlasAccess.local(o,point)
+   return Math.abs(x)<=o.options.widthMm/2&&y>=o.options.depthMm/2&&y<=global.AtlasAccess.front(o.options)+3000
+  }
+  if(o.code===C){
+   const [x,y]=rot([point[0]-o.position[0],point[1]-o.position[1]],360-o.rotation)
+   return Math.abs(x)<=(o.options.widthMm||3000)/2+1200&&Math.abs(y)<=(o.options.roadWidthMm||7200)/2+1800
+  }
+  if(o.code==='curb.ramp'){
+   const [x,y]=rot([point[0]-o.position[0],point[1]-o.position[1]],360-o.rotation)
+   return Math.abs(x)<=(o.options.widthMm||1800)/2+1200&&Math.abs(y)<=1050
+  }
+  return support(o,point)
+ }
+ const changed=point=>edited.some(o=>affected(o,point))||touched.some(o=>affected(o,point))
+ // Set the platform bases before their passengers, independent of scene order.
+ // A grade change under the centre can move the entire slab past a tile edge.
+ if(objects.some(hasPlatform)){
+  const terrain=objects.filter(o=>!hasPlatform(o))
+  for(const obj of objects){
+   if(!hasPlatform(obj)||!(edited.includes(obj)||changed(obj.position)))continue
+   const z=surface(terrain,obj.position,obj.instanceId,layout).z+(obj.options.liftMm||0)
+   if(z!==obj.position[2]){obj.position[2]=z;touched.push(obj)}
+  }
+ }
+ for(const obj of objects){
+  if(!mounted(obj.code)||hasPlatform(obj)||!changed(obj.position))continue
+  const bank=layout.entries?.get(obj.instanceId)
+  obj.position[2]=foundation(objects,obj,bank,layout).z+(obj.options.liftMm||0)
+ }
+}
+function unit(root,code,id,x,y,r,z,options={}){
+ const pos=rot([x,y,z],root.rotation).map((n,i)=>n+root.position[i])
+ return {...R.create(root.instanceId+'/'+id,code,pos[0],pos[1],(root.rotation+r)%360,pos[2],options),owner:root.instanceId}
+}
+// Retain the pack's stable child IDs for fittings, with fresh positions for each approach.
+// A single continuous mesh replaces overlapping road, slab and curb drawings.
+function expand(root){
+ const A=global.AtlasAvenue
+ if(A&&root.code===A.strip&&root.options.repeat>1){
+  const count=root.options.repeat,step=global.ATLAS.items[A.strip].stretchPolicy.stepMm
+  const parts=Array.from({length:count},(_,i)=>unit(root,A.strip,'repeat'+i,(i-(count-1)/2)*step,0,0,0))
+  return {parts,relations:[]}
+ }
+ if(A?.isTree(root.code)&&root.options?.guard){
+  const guard=unit(root,A.guard,'guard',0,0,0,0)
+  return {parts:[{...root,owner:root.instanceId},guard],
+    relations:[{type:'attached',a:guard.instanceId,b:root.instanceId,basis:'generated'}]}
+ }
+ if(root.options?.buildingType&&root.entry?.id){
+  const parts=[{...root,owner:root.instanceId}],relations=[{type:'adjacent',a:root.instanceId,b:root.entry.id,basis:'generated'}]
+  const pad=root.entry.ramp
+  if(pad){
+   parts.push({...pad,owner:root.instanceId,mesh:true,checks:[pad],members:pad.through?[road]:['sidewalk.driveway','curb.ramp']})
+   relations.push({type:'connected',a:root.instanceId,b:pad.instanceId,basis:'generated'})
+  }
+  return {parts,relations}
+ }
+ if(!base.includes(root.code))return R.expand(root)
+ const junction=root.code===J
+ const terrain={...root,owner:root.instanceId,mesh:true,checks:[],members:[root.code]}
+ const parts=[terrain],relations=[]
+ if(root.code===paving&&root.contacts?.some(c=>(root.options.walkHeightMm??150)>c.baseZ))terrain.members.push('curb.straight.high')
+ if(root.ramp)relations.push({type:'adjacent',a:root.instanceId,b:root.ramp.id,basis:'generated'})
+ if(!junction&&root.code!==C)return {parts,relations}
+ const g=settings(root),{h,H}=g
+ const link=(type,a,b)=>relations.push({type,a,b,basis:'generated'})
+ const anyRegular=g.arms?g.arms.some(a=>a.enabled):g.regular
+ const anyDiagonal=g.arms?g.arms.some(a=>a.diagonalEnabled):g.diagonal
+ if(anyRegular||anyDiagonal)terrain.members.push('crossing.zebra')
+ if(junction||root.landings?.negative||root.landings?.positive)terrain.members.push(paving)
+ const slopes=g.arms?g.arms.some(a=>a.activeA||a.activeB||a.walkHeightMm>0&&a.diagonalEnabled&&a.lowerD):g.lower
+ const handCut=g.cornerCuts?.some(c=>(g.arms?.[c.i].walkHeightMm??H)>0)
+ if((junction&&(slopes||handCut))||landing(root,-1)||landing(root,1))terrain.members.push('curb.ramp','curb.straight.low','curb.transition.left','curb.transition.right')
+ if(junction){
+  terrain.members.push(road)
+  if(g.arms?g.arms.some(a=>a.walkHeightMm>0):H>0)terrain.members.push('curb.straight.high')
+ }
+ if(anyDiagonal)terrain.members.push('sidewalk.tactile.dot')
+ terrain.members.push('traffic_control.marking.stop_line')
+ for(let i=0;i<(junction?4:1);i++){
+  const arm=g.arms?.[i],center=arm?.center??g.center,w=arm?.widthMm??g.w
+  const regular=arm?.enabled??g.regular,diagonal=arm?.diagonalEnabled??g.diagonal
+  const prefix=junction?'ESWN'[i]+'-walk/':'',angle=90*i
+  const make=(id,code,x,y,turn=0,z=0,options={})=>{
+   const xy=rot([x,y],angle)
+   return unit(root,code,prefix+id,...xy.slice(0,2),angle+turn,z,options)
+  }
+  const add=(...args)=>{const piece=make(...args);parts.push(piece);return piece.instanceId}
+  const bars=root.instanceId+'/'+prefix+'bars'
+  if(regular)terrain.checks.push(make('bars','crossing.zebra',center,0,0,0,{widthMm:w,depthMm:h*2}))
+  for(const s of [-1,1]){
+   const side=s===1?'B-':'A-',turn=s===1?180:0
+   const pad=landing(root,s),corner=g.arms?.[(s<0?i+3:i)%4]
+   const height=corner?.walkHeightMm??H
+   const hasSlope=junction?(arm?(s<0?arm.activeA:arm.activeB):g.lower&&regular):!!pad
+   const rampWidth=arm?(s<0?arm.widthAMm:arm.widthBMm):w
+   const rampCenter=arm?(s<0?arm.centerA:arm.centerB):center
+   const meetsBars=hasSlope&&regular&&2*Math.abs(rampCenter-center)<w+rampWidth
+   const sideSurface=s<0?root.landings?.negative:root.landings?.positive
+   if(!junction&&!sideSurface)continue
+   const fits=(x,radius,d)=>junction||(sideSurface.start<=x-radius&&sideSurface.end>=x+radius&&sideSurface.depth>=d)
+   const top=x=>junction?height:sideSurface&&x>=sideSurface.start&&x<=sideSurface.end?sideSurface.height:0
+   const slot=(id,code,x,y,z)=>add(side+id,code,center-s*x,s*y,turn,z??top(-s*x))
+   const id=suffix=>root.instanceId+'/'+prefix+side+suffix
+   if(hasSlope){
+    terrain.checks.push(make(side+'ramp','curb.ramp',rampCenter,s*(h+1050),turn,0,{widthMm:rampWidth}))
+    link('connected',id('left'),id('low'));link('connected',id('low'),id('right'))
+    if(meetsBars)link('pedestrian-access',id('ramp'),bars)
+   }
+   if(regular){
+    if(sideSurface)link('adjacent',bars,sideSurface.id)
+    if(fits(0,300,3000)){
+     const line=slot('line','sidewalk.tactile.line',0,h+2700)
+     for(let j=0;j<w/600;j++){
+      const u=-w/2+300+600*j
+      if(fits(-s*u,300,2400))link('guides-to',slot('dot'+j,'sidewalk.tactile.dot',u,h+2100),line)
+     }
+    }
+    const drain=slot('inlet','drainage.inlet',-w/2-850,h-420,0)
+    link('adjacent',drain,meetsBars?id('left'):bars)
+   }
+   if(root.options.signals!==false&&(regular||(corner?.diagonalEnabled??diagonal))){
+    // On a scramble, keep both masts outside the two adjacent slopes.
+    const direction=(corner?.diagonalEnabled??diagonal)&&regular?1:s,orientation=direction===1?180:0
+    let x=regular?center+direction*(w/2+1450):h+3600
+    if(hasSlope&&Math.abs(x-rampCenter)<rampWidth/2+1450){
+     x=rampCenter+(regular?direction:1)*(rampWidth/2+1450)
+    }
+    if(!fits(x,190,968))continue
+    const poleZ=g.cornerCuts?Math.round(level(rot([x,s*(h+780)],angle),g)):top(x)
+    const pole=add(side+'pole','traffic_control.signal.pole',x,s*(h+780),orientation,poleZ)
+    const head=add(side+'head','traffic_control.signal.head',x-direction*1145,s*(h+780),orientation,poleZ+2920)
+    link('attached',head,pole)
+   }
+  }
+  if(diagonal){
+   const edge=S.entry(h,g.r,g.corner)
+   const diagId=root.instanceId+'/diag-'+i
+   if(arm?arm.lowerD||arm.walkHeightMm===0:g.lower||H===0)link('pedestrian-access',diagId+'/landing',diagId+'/bars')
+   // Collision checks use the same 45-degree strip as the painted bars.
+   terrain.checks.push({...make('diagonal','crossing.zebra',edge/2,edge/2),diagonal:true,
+    options:{widthMm:g.dw,depthMm:Math.SQRT2*edge}})
+  }
+ }
+ return {parts,relations}
+}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,fields,read,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,support,surface,foundation,settle,settleMany,expand,base}
+})(globalThis)

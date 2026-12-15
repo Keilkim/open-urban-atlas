@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-CHERRY-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.cherry",
+  "nameKo": "왕벚나무",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-CHERRY-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      5600,
+      5200,
+      5000
+    ],
+    "attributes": {
+      "crownShape": {
+        "value": "spreading",
+        "status": "known",
+        "basis": "designed"
+      },
+      "species": {
+        "value": "왕벚나무",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2800,
+      -2600
+    ],
+    [
+      2800,
+      -2600
+    ],
+    [
+      2800,
+      2600
+    ],
+    [
+      -2800,
+      2600
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/avenue.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -3046,
+        -5314,
+        6392,
+        6146
+      ],
+      "sha256": "d5b6f7faf5687a5a393e90133ddf2ebf4bda1c244019adf51699a2ba999f6397"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -3279,
+        -5177,
+        6454,
+        6009
+      ],
+      "sha256": "e72b845b63d1549cd1fc59695b6b219587d23b86fa40214bbfc4bad2dbd20aa1"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -3392,
+        -5121,
+        6372,
+        5953
+      ],
+      "sha256": "e9be070d8dd678f21eaee8252f1d7d2c3674ac2d3c6076e335106661db6ef334"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -3196,
+        -5149,
+        6348,
+        5981
+      ],
+      "sha256": "0ce9fb7d5164280508bcffc78d0ac03127822f097bf01139e5c5fb4059f01b43"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "innerStroke",
+    "outerStroke"
+  ]
+}

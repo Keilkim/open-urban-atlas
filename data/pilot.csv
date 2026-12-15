@@ -1,0 +1,31 @@
+wave,code,name_ko,survey_ids,reference_ids,evidence_id_type,production_id,make,check
+1,sidewalk.paving,보도 포장,D01,R02,F01,A02,기본 타일과 가장자리 잘림을 분리,원점 이동 후 줄눈이 이어지는지
+1,sidewalk.tactile.dot,점형 점자블록,D01,R01|R02,F01,A02,점 돌기 한 판을 폭 방향으로 반복,색을 빼도 점형인지
+1,sidewalk.tactile.line,선형 점자블록,D01,R01|R02,F01,A02,장축 방향과 선형 패턴을 별도 지정,유도 대상과 돌기 방향이 맞는지
+1,curb.straight.high,일반 직선 연석,D01,R02,F01,A02,높은 단면을 길이 방향으로 반복,높은 접점끼리 이어지는지
+1,curb.straight.low,낮은 직선 연석,D01,R02,F01,A02,낮은 단면을 중앙에 반복,경사면과 중복 산정하지 않았는지
+1,curb.ramp,연석 경사로,D01,R01|R02,F01,A01,경사면과 보도·차도 접점을 각각 그리기,폭과 단차의 근거가 각각 있는지
+1,curb.transition.left,왼쪽 전이 연석,D01,R02,F01,A01,좌고우저 전이를 고정 부품으로 그리기,보도에서 본 highSide가 left인지
+1,curb.transition.right,오른쪽 전이 연석,D01,R02,F01,A01,우고좌저 전이를 고정 부품으로 그리기,맞은편 로컬 축으로도 highSide가 right인지
+1,crossing.zebra,횡단보도 줄무늬,D01|D05,R03,F01,A02,띠의 장축·간격·개수로 재생성,띠 묶음 하나에 정지선이 섞이지 않는지
+1,drainage.inlet,우수받이,D01|D07,R05,F01,A01,프레임과 유입면을 분리해 그리기,연석 측면 개구와 구별되는지
+1,crossing.assembly,횡단보도 조합,D01,R01|R02|R03,components,A02,양쪽 접속부와 줄무늬를 버전으로 연결,폭 변경과 일괄 취소가 대칭·비대칭 모두 되는지
+2,road.straight,직선 차도,D05,R05,F01,A02,단면과 차로 수로 폭 생성,정지선과 경계가 분리되는지
+2,traffic_control.marking.stop_line,정지선,D05,R03,F01,A02,진입 차로 축에 직각으로 띠 생성,폭과 띠의 전체 길이를 구분했는지
+2,traffic_control.signal.pole,신호등 지주,D01|D05,R03,F01,A03,기둥과 팔에 부착 앵커 부여,회전해도 등기구가 지주에 남는지
+2,traffic_control.signal.head,신호등 등기구,D01|D03,R03,F01,A01,몸체와 발광부를 분리해 그리기,보행자용과 차량용 방향을 확인했는지
+2,drainage.trench,선형 트렌치,D01,R05,F01,A02,고정 양단과 중앙 덮개 반복,늘려도 끝단이 변형되지 않는지
+2,drainage.manhole,맨홀 뚜껑,,,F01,A01,윤곽과 표면 요철을 분리,로고와 문자를 그대로 복사하지 않았는지
+2,street_furniture.bollard,볼라드,D01,R04,F01,A01,발판·기둥·반사띠를 구분,바닥 중심이 4뷰에서 유지되는지
+2,street_furniture.streetlight,가로등,D05,R04,F01,A03,기둥과 조명 헤드 모델링,암과 등기구 방향이 유지되는지
+2,utility.pole,전주,,,F01,A03,지주와 부착물 슬롯 분리,배선 접점과 본체가 분리되는지
+2,road.intersection.four_way,사거리,D01|D05,R03|R05,components,A02,갈래 순서대로 직선 차도와 횡단 조합 호출,회전 후에도 갈래별 차로 수가 같은지
+3,transit.bus_stop.sign,정류장 표지,D02,R04,F01,A01,표지판과 지지대·문자 레이어 분리,양면과 측면 구분이 되는지
+3,transit.bus_stop.shelter,정류장 쉘터,D02,R04,F01,A03,측면 프레임과 반복 칸·지붕 분리,칸 수 변경 후에도 양 끝 폭이 고정되는지
+3,landscape.tree,가로수,D04,,F01,A01,수간과 수관을 구분하고 계절은 변형으로 관리,수종군을 특정 종으로 좁히지 않았는지
+3,building.commercial,상가,D06,,F01,A02,점포·중간층·옥상을 조합,상호 제거 후 층수를 바꿔도 1층이 보존되는지
+3,building.villa,저층 공동주택,D06,,F01,A02,출입부와 반복 창호·지붕을 분리,법적 용도를 외관만으로 정하지 않았는지
+3,vehicle.car,승용차,,,F01,A03,차체와 창문·바퀴 모델링,앞뒤와 번호판 비식별 검토가 끝났는지
+3,vehicle.bus,버스,D02,,F01,A03,문 위치와 창문 모듈 분리,양측이 거울 복사되지 않았는지
+3,vehicle.taxi,택시,,,F01,A03,승용차 원본에 검증한 택시 표시 부품 추가,색 이외 택시 판정 근거가 있는지
+3,people.walking,보행자,,,,A01,직접 창작한 걷는 자세에 장비 조합,concept 팩에만 포함되는지

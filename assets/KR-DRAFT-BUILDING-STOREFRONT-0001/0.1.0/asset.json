@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-STOREFRONT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.storefront",
+  "nameKo": "점포 전면",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-STOREFRONT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      5700,
+      550,
+      3100
+    ],
+    "attributes": {
+      "storeType": {
+        "value": "convenience",
+        "status": "known",
+        "basis": "designed"
+      },
+      "bayCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2850,
+      -275
+    ],
+    [
+      2850,
+      -275
+    ],
+    [
+      2850,
+      275
+    ],
+    [
+      -2850,
+      275
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2787,
+        -4743,
+        5575,
+        6299
+      ],
+      "sha256": "2d6cb8db00197af5b916d48c9adda5b3365fb2f45fe51e7d2ef7798851e6fb74"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2633,
+        -4654,
+        5422,
+        6299
+      ],
+      "sha256": "c5925dbe8b466794084f5f762b914c2764bde99921e6f1765c3dcf405a9f834e"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2787,
+        -4654,
+        5422,
+        6299
+      ],
+      "sha256": "33b2c47fb03c9231e7b4839bdd443f557e50553c096e2b7833c1c83fe561a8eb"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2787,
+        -4743,
+        5575,
+        6299
+      ],
+      "sha256": "a3aacc0bdc454821c80225a5664f5057e72a9db301fdc3a95669dedca04a4578"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "windowFill"
+  ]
+}

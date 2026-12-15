@@ -1,0 +1,136 @@
+{
+  "recipeId": "RC-KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-ASSEMBLY",
+  "version": "0.1.0",
+  "categoryCode": "traffic_control.signal.assembly",
+  "nameKo": "신호기 조합",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "target": {
+        "value": "pedestrian",
+        "status": "known",
+        "basis": "designed"
+      },
+      "armCount": {
+        "value": 1,
+        "status": "known",
+        "basis": "designed"
+      },
+      "attachmentTypes": {
+        "value": [
+          "head",
+          "button",
+          "audible",
+          "display"
+        ],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "traffic_control.signal.audible": "7090444b11322b4d52fe9f27f91ba7f334b37695e1706240b51e23e70795aa3b",
+    "traffic_control.signal.button": "d1194753eaa8b7b2351cb5cc5423ce070ceb2924f8bc1477b2de7ad4277dced6",
+    "traffic_control.signal.countdown": "dbf3ba08838804e3656bb19b33c16a3bf2061d346e46f357175f23b8d884e011",
+    "traffic_control.signal.head": "765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0",
+    "traffic_control.signal.pole": "5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "parts": [
+    {
+      "instanceId": "recipe6/pole",
+      "code": "traffic_control.signal.pole",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe6"
+    },
+    {
+      "instanceId": "recipe6/head",
+      "code": "traffic_control.signal.head",
+      "position": [
+        1145,
+        0,
+        2920
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe6"
+    },
+    {
+      "instanceId": "recipe6/button",
+      "code": "traffic_control.signal.button",
+      "position": [
+        0,
+        146,
+        970
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe6"
+    },
+    {
+      "instanceId": "recipe6/audible",
+      "code": "traffic_control.signal.audible",
+      "position": [
+        0,
+        218,
+        1630
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe6"
+    },
+    {
+      "instanceId": "recipe6/countdown",
+      "code": "traffic_control.signal.countdown",
+      "position": [
+        1145,
+        0,
+        2490
+      ],
+      "rotation": 0,
+      "options": {},
+      "owner": "recipe6"
+    }
+  ],
+  "relations": [
+    {
+      "type": "attached",
+      "a": "recipe6/head",
+      "b": "recipe6/pole",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe6/button",
+      "b": "recipe6/pole",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe6/audible",
+      "b": "recipe6/pole",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "recipe6/countdown",
+      "b": "recipe6/pole",
+      "basis": "generated"
+    }
+  ]
+}

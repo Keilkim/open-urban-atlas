@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-CURB-ISLAND-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.island",
+  "nameKo": "교통섬 전용 연석",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-ISLAND-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      4600,
+      2200,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 150,
+        "status": "known",
+        "basis": "designed"
+      },
+      "profile": {
+        "value": "bevel",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2300,
+      -1100
+    ],
+    [
+      2300,
+      -1100
+    ],
+    [
+      2300,
+      1100
+    ],
+    [
+      -2300,
+      1100
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2462,
+        -1570,
+        4925,
+        3027
+      ],
+      "sha256": "3d1eebd29129310048ad50f08e33c0c6a284dc17be08aa69dca3d6a241feef49"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2462,
+        -1570,
+        4925,
+        3027
+      ],
+      "sha256": "c5c3fea6665661fa5dd238b123e6a8fa72a918b4540c9c1a891ab412d051174a"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2462,
+        -1570,
+        4925,
+        3027
+      ],
+      "sha256": "f2cea32dfe622c57525ae657829c62f4fadee69c135355ec7448f0fe7249e2b0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2462,
+        -1570,
+        4925,
+        3027
+      ],
+      "sha256": "d15710fb3251ec499771cdcac56f50136ece148fbb1e140530f85e8808c773ae"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "innerStroke"
+  ]
+}

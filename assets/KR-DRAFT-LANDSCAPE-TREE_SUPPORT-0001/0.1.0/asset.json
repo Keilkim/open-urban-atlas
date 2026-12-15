@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-TREE_SUPPORT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.tree_support",
+  "nameKo": "수목 지지대",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-TREE_SUPPORT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1450,
+      1450,
+      1580
+    ],
+    "attributes": {
+      "material": {
+        "value": "wood",
+        "status": "known",
+        "basis": "designed"
+      },
+      "postCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -725,
+      -725
+    ],
+    [
+      725,
+      -725
+    ],
+    [
+      725,
+      725
+    ],
+    [
+      -725,
+      725
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -727,
+        -1694,
+        1456,
+        2149
+      ],
+      "sha256": "02d2dcaaae53dd2eb5253e474bc0da9494bf2ed468b13766255f121ee4e39c35"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -727,
+        -1694,
+        1456,
+        2149
+      ],
+      "sha256": "ba2e0db6b9c3ccdbdac7919978273945a868dead7be9729f04a3c602f3ddda55"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -727,
+        -1694,
+        1456,
+        2149
+      ],
+      "sha256": "a825dfe3a71555d33f5aaae55bffcccdd37b27f63b24b895b5f703c9db2db52c"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -727,
+        -1694,
+        1456,
+        2149
+      ],
+      "sha256": "91c153e9c5a9b5de602846657664d9b4a9430e42a18faa87689c207ba6043ba2"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

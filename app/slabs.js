@@ -1,0 +1,204 @@
+// Independent ground pieces share world coordinates with adjoining tiles.
+// Return local projected coordinates only. The editor places the group.
+(function (root) {
+  'use strict';
+  const edges = {
+    'curb.straight.high': [1, 1],
+    'curb.straight.low': [0, 0],
+    'curb.transition.left': [1, 0],
+    'curb.transition.right': [0, 1]
+  };
+
+  // Divide a shared edge into disjoint runs before painting. The shoulder
+  // of a crossing can continue across the seam between two road modules.
+  function edgeRuns(contacts, axis, sign, half, height,gaps) {
+    const spans=[], holes=[], limits=new Set([-half, half]);
+    function span(target, {from,to}, pad, baseZ) {
+      const a=Math.max(-half,Math.min(from,to)-pad);
+      const b=Math.min(half,Math.max(from,to)+pad);
+      if (!(b>a)) return;
+      limits.add(a); limits.add(b);
+      target.push({a,b,baseZ});
+    }
+    if(axis==='y')for(const gap of gaps)span(holes,gap,0);
+    for (const c of contacts) {
+      if(c.axis!==axis || c.sign!==sign) continue;
+      span(spans,c,0,c.baseZ??0);
+      for(const cut of c.cuts || []) span(holes,cut,1200);
+    }
+    const points=Array.from(limits).sort((a,b)=>a-b), runs=[];
+    for (let i=1; i<points.length; i++) {
+      const a=points[i-1], b=points[i];
+      const covers=s=>s.a<=a && s.b>=b;
+      if (holes.some(covers)) continue;
+      const roads=spans.filter(covers);
+      const baseZ=roads.length ? Math.max(...roads.map(s=>s.baseZ)) : null;
+      if (baseZ!==null && height<=baseZ) continue; // The road already draws the flush edge.
+      const last=runs[runs.length-1];
+      if(last && last.b===a && last.baseZ===baseZ) last.b=b;
+      else runs.push({a,b,baseZ});
+    }
+    return runs;
+  }
+
+  function draw(item, angle, style, ink, contacts=[]) {
+    const {code, options = {}} = item;
+    const road = code === 'road.straight', paving = code === 'sidewalk.paving';
+    const ramp = code === 'curb.ramp', curb = Object.hasOwn(edges, code);
+    if (!(road || paving || ramp || curb)) return null;
+    const view = [45, 135, 225, 315].indexOf(angle);
+    if (view === -1) return null;
+
+    const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
+    const roadWidth = [3000,4500,6000,7200,8400,9600].includes(options.roadWidthMm) ? options.roadWidthMm : 7200;
+    const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
+    const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
+    const x = repeat * unit / 2, y = road ? roadWidth / 2 : paving ? 1500 : ramp ? 750 : 150;
+    const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
+    const original = ink.mode === 'original' && !ink.fill;
+    const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? '#ece6d9' : style.sidewalkFill : style.curbFill);
+    const parts = [];
+    const gaps=item.gaps||[];
+    function openRuns(cuts){
+      const runs=[];
+      let a=-x;
+      for(const {from,to} of [...cuts].sort((a,b)=>a.from-b.from)){
+        if(from>a)runs.push([a,from]);
+        a=Math.max(a,to);
+      }
+      if(a<x)runs.push([a,x]);
+      return runs;
+    }
+    let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
+
+    // Screen-space stroke widths stay constant across every length and slope.
+    function point(u, v, z = 0) {
+      const [a,b] = [[u,v],[-v,u],[-u,-v],[v,-u]][view];
+      const X = +((a-b)*0.8660254).toFixed(2), Y = +((a+b)/2-z).toFixed(2);
+      left=Math.min(left,X); right=Math.max(right,X);
+      top=Math.min(top,Y); bottom=Math.max(bottom,Y);
+      return X+' '+Y;
+    }
+    function face(vertices, color, shade=1, kind='') {
+      if(!ink.fill && shade<1)
+        color=color.replace(/[0-9a-f]{2}/gi,v=>Math.round(parseInt(v,16)*shade).toString(16).padStart(2,'0'));
+      parts.push('<polygon points="'+vertices.join(' ')+'" fill="'+color+'"'+
+        (kind?' data-ground="'+kind+'"':'')+'/>');
+    }
+    function lines(segments, color, width, role) {
+      if (!width || !segments.length) return;
+      const d = segments.map(s=>'M'+s.join('L')).join('');
+      parts.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+
+        (+width.toFixed(2))+'" data-stroke="'+role+'"/>');
+    }
+    const outline = segments => lines(segments, outer, outside, 'outerStroke');
+    const detail = (segments, scale=1) => lines(segments, inner, inside*scale, 'innerStroke');
+    const slab = (v1, v2, z1 = 0, z2 = z1) =>
+      [point(-x,v1,z1),point(x,v1,z1),point(x,v2,z2),point(-x,v2,z2)];
+
+    if (road) {
+      const [a,b,c,d] = slab(-y,y);
+      face([a,b,c,d],fill,1,'asphalt');
+      if (!options.unmarked) {
+        const marks=[], edgeLines=options.edgeLines??(roadWidth<6000?'none':'both');
+        // Contacts are merged, local intervals. Only paint the remaining
+        // runs, leaving the asphalt and the continuous road outline intact.
+        const runs=openRuns(contacts);
+        for (const sign of [-1,1]) {
+          const side = sign<0 ? 'left' : 'right';
+          for (const [offset,half,center] of [[y-300,45,false],[93,47,true]]) {
+            if (center ? !(options.centerLines??(roadWidth>=6000)) : edgeLines!=='both' && edgeLines!==side) continue;
+            const mid=sign*offset;
+            const strokes=center||!gaps.length?runs:openRuns([...contacts,...gaps.filter(c=>c.sign===sign)]);
+            for (const [lo,hi] of strokes) {
+              const p=point(lo,mid-half),q=point(hi,mid-half),r=point(hi,mid+half),s=point(lo,mid+half);
+              face([p,q,r,s], ink.fill || (center && original ? '#ffc555' : style.laneMarking),
+                1,center?'center-line':'edge-'+side);
+              marks.push([p,q],[s,r]);
+            }
+          }
+        }
+        detail(marks, original ? .25 : .55);
+      }
+      // No transverse border or end cap across joined lanes.
+      if(!gaps.length)outline([[a,b],[d,c]]);
+      else for(const sign of [-1,1]){
+        outline(openRuns(gaps.filter(c=>c.sign===sign)).map(([a,b])=>[point(a,sign*y),point(b,sign*y)]));
+      }
+    } else if (paving || ramp) {
+      // A ramp is a single sloping surface embedded in the sidewalk.
+      // Its front (+Y) lies exactly on the road plane, including joint lines.
+      const height = v=>ramp ? rise*(y-v)/(2*y) : rise;
+      const [a,b,c,d] = slab(-y,y,rise,height(y));
+      const runs=openRuns(gaps);
+      if(!gaps.length)face([a,b,c,d],ramp&&!rise?(ink.fill||style.sidewalkFill):fill,1,ramp&&rise?'slope':'pavement');
+      else for(const [lo,hi] of runs)
+        face([point(lo,-y,rise),point(hi,-y,rise),point(hi,y,rise),point(lo,y,rise)],fill,1,'pavement');
+      const joints=[], row = ramp ? 300 : options.site ? 3000 : 500, pitch = ramp ? 300 : options.site ? 3000 : 750;
+      for(let v=-y, j=0; v<y; v+=row,j++) {
+        const z=height(v), next=height(v+row);
+        if (j) for(const [lo,hi] of runs)joints.push([point(lo,v,z),point(hi,v,z)]);
+        const step=!ramp && j%2 ? pitch/2 : pitch;
+        for(let u=-x+step; u<x; u+=pitch)
+          if(!gaps.some(c=>u>=c.from&&u<=c.to))joints.push([point(u,v,z),point(u,v+row,next)]);
+      }
+      if (inside && !ink.fill && inner===style.innerStroke && ink.mode!=='mono')
+        lines(joints,style.sharedSeam,inside*.57,'sharedSeam');
+      else detail(joints,.44);
+      if (paving) {
+        // Contact coordinates are already local to this pavement, including
+        // the road elevation. Only the side facing the viewer is exposed.
+        const curbColor = ink.fill || style.curbFill;
+        for(const axis of ['x','y']) for(const sign of [-1,1]) {
+          const alongX=axis==='y', half=alongX?x:y;
+          if(!alongX&&gaps.some(c=>sign*x>=c.from&&sign*x<=c.to))continue;
+          const visible=sign===(alongX ? (view===0 || view===3 ? 1 : -1) : (view<2 ? 1 : -1));
+          const at=(u,inset=0,z=rise)=>alongX?point(u,sign*(y-inset),z):point(sign*(x-inset),u,z);
+          for(const {a,b,baseZ} of edgeRuns(contacts,axis,sign,half,rise,gaps)) {
+            const rim=[at(a),at(b)];
+            if(baseZ===null) {
+              if(alongX&&!options.site)outline([rim]);
+              else detail([rim],.38);
+              continue;
+            }
+            const back=[at(a,300),at(b,300)];
+            if(visible) {
+              const floor=[at(a,0,baseZ),at(b,0,baseZ)];
+              face([...rim,floor[1],floor[0]],curbColor,original ? .76 : .89,'curb-face');
+              outline([floor]);
+            }
+            face([...rim,back[1],back[0]],curbColor,1,'curb-top');
+            lines([rim],outer,outside*.85,'outerStroke');
+            detail([back],.84);
+          }
+        }
+      } else if(rise)outline([[a,b,c,d,a]]);
+    } else {
+      const [hLeft,hRight]=edges[code].map(n=>n*rise);
+      const sx = view<2 ? 1 : -1, sy = view===0 || view===3 ? 1 : -1;
+      const near = [point(-x,sy*y,hLeft),point(x,sy*y,hRight)];
+      const far = [point(-x,-sy*y,hLeft),point(x,-sy*y,hRight)];
+      const base = [point(-x,sy*y),point(x,sy*y)];
+      const end = sx>0 ? 1 : 0, other = 1-end;
+      const foot = point(sx*x,-sy*y);
+      const visibleEnd = (sx>0 ? hRight : hLeft)>0;
+      // Only exposed faces participate in the silhouette. At a lowered end
+      // the visible side is triangular and there is no artificial kerb step.
+      if (hLeft || hRight) face([base[0],base[1],near[1],near[0]],fill,original ? .86 : 1);
+      if (visibleEnd) face([near[end],far[end],foot,base[end]],fill,original ? .78 : 1);
+      face([far[0],far[1],near[1],near[0]],fill);
+      outline([far,base]);
+      const seams=[[far[other],near[other],base[other]],[far[end],near[end]]];
+      if (hLeft || hRight) seams.push(near);
+      if (visibleEnd) seams.push([far[end],foot,base[end],near[end]]);
+      detail(seams,.67);
+    }
+
+    const pad=Math.ceil(Math.max(inside,outside)/2)+1;
+    const box=[Math.floor(left)-pad,Math.floor(top)-pad,
+      Math.ceil(right)-Math.floor(left)+2*pad,Math.ceil(bottom)-Math.floor(top)+2*pad];
+    return {html:'<g stroke-linecap="round" stroke-linejoin="round">'+parts.join('')+'</g>',box};
+  }
+
+  root.AtlasSlabs={draw};
+})(globalThis);

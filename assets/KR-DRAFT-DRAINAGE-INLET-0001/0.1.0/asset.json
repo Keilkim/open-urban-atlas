@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-DRAINAGE-INLET-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "drainage.inlet",
+  "nameKo": "우수받이",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-DRAINAGE-INLET-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      770,
+      480,
+      44
+    ],
+    "attributes": {
+      "inletType": {
+        "value": "point",
+        "status": "known",
+        "basis": "designed"
+      },
+      "coverType": {
+        "value": "grate",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -385,
+      -240
+    ],
+    [
+      385,
+      -240
+    ],
+    [
+      385,
+      240
+    ],
+    [
+      -385,
+      240
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A01",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -622,
+        -421,
+        1245,
+        815
+      ],
+      "sha256": "72334092d137a83166864746bc92f6edf50c2b7f48ef57a417d831a8efbe1d7a"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -622,
+        -421,
+        1245,
+        815
+      ],
+      "sha256": "edeaa4aaa5a7f6286e8c3af2530314b9d7f6fe7844ee3f3a705eed7ee787864c"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -622,
+        -421,
+        1245,
+        815
+      ],
+      "sha256": "eacc8f1cb33aed3ff86ab81a361818463e1c39ce7f34091d1ee70b1022f64f91"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -622,
+        -421,
+        1245,
+        815
+      ],
+      "sha256": "84ea93c0040899f8862466b97f5b9de0fced9fa5f75973fbbe64a8c7ce4c2cfd"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

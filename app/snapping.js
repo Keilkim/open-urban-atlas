@@ -1,0 +1,200 @@
+// Module dimensions and contacts are calculated in world millimetres, before projection.
+(function (global) {
+'use strict'
+const ROAD='road.straight', JUNCTION='road.intersection.four_way', CROSSING='crossing.assembly', ZEBRA='crossing.zebra'
+const PAVING='sidewalk.paving', BORDER='sidewalk.border', RAMP='curb.ramp'
+const widths=[3000,4500,6000,7200,8400,9600]
+const kerbs={
+  'curb.straight.high':['high','high'], 'curb.straight.low':['low','low'],
+  'curb.transition.left':['high','low'], 'curb.transition.right':['low','high']
+}
+// Also allow the geometry functions to run in Node without loading the entire catalogue.
+const tiles={
+  [ROAD]:[7200,7200], [PAVING]:[3000,3000], [BORDER]:[2400,480],
+  'sidewalk.tactile.dot':[600,600], 'sidewalk.tactile.line':[600,600],
+  'drainage.trench':[1800,300]
+}
+const axis=r=>[[1,0],[0,1],[-1,0],[0,-1]][((r/90)%4+4)%4]
+const roadWidth=o=>widths.includes(o.options?.roadWidthMm)?o.options.roadWidthMm:7200
+const lengthToExit=o=>roadWidth(o)/2+15000
+const isRoad=c=>c===ROAD||c===JUNCTION
+const isCrossing=c=>c===CROSSING||c===ZEBRA
+const isKerb=c=>Object.hasOwn(kerbs,c)
+const edgeModule=c=>isKerb(c)||c===PAVING||c===BORDER
+const grid=(n,step)=>Math.round(n/step)*step||0
+const labelWidth=w=>(w/1000)+' m'
+const point=([x,y],r,u,v,z)=>{
+  const [a,b]=axis(r)
+  return [x+a*u-b*v,y+b*u+a*v,z]
+}
+const segment=(origin,r,u,span,z)=>[point(origin,r,u,-span/2,z),point(origin,r,u,span/2,z)]
+
+function localSize(o){
+  const {code,options:opt={}}=o
+  if(code.startsWith('drawing.'))return [opt.widthMm,opt.depthMm]
+  const width=roadWidth(o)
+  if(code===JUNCTION)return [width+30000,width+30000]
+  if(isCrossing(code))return [opt.widthMm||3000,width]
+  if(code===RAMP)return [opt.widthMm||1800,1500]
+  const m=global.ATLAS?.items?.[code]
+  const base=m?.design?.dimensions||tiles[code]||(isKerb(code)?[1200,300]:null)
+  if(!base){
+    // Auxiliary recipes have no declared footprint. Bound their expanded parts instead.
+    if(m?.recipeId&&global.Recipes){
+      const parts=global.Recipes.expand({...o,position:[0,0,0],rotation:0}).parts
+      let w=0,d=0
+      for(const p of parts){
+        const [a,b]=size(p)
+        w=Math.max(w,2*Math.abs(p.position[0])+a)
+        d=Math.max(d,2*Math.abs(p.position[1])+b)
+      }
+      if(w&&d)return [w,d]
+    }
+    return [1000,1000]
+  }
+  const repeat=m?.stretchPolicy?.mode==='tile'||(!m&&code!==BORDER&&
+    (Object.hasOwn(tiles,code)||code.startsWith('curb.straight.')))
+  const count=repeat?Math.min(12,Math.max(1,Math.trunc(opt.repeat)||1)):1
+  const scale=global.AtlasAvenue?.isTree(code)&&opt.heightMm?opt.heightMm/base[2]:opt.size>0?opt.size:1
+  const length=code===ROAD?7200:opt.widthMm||base[0]
+  return [length*count*scale,(code===ROAD?width:opt.buildingType?opt.depthMm:base[1])*scale]
+}
+
+function size(o){
+  const [w,d]=localSize(o)
+  return o.rotation%180?[d,w]:[w,d]
+}
+
+function resolve(candidate,objects,step=100,reach=600){
+  const {position:[x,y,z=0],rotation=0,code}=candidate
+  const options={...candidate.options}
+  const result={position:[x,y,z],rotation,options,label:''}
+  if(code===RAMP){
+    const placed=global.AtlasCurbBrush?.snap(candidate,objects,step,reach)
+    if(placed)return placed
+    result.blocked=true
+  }
+  if(!(step>0))return result
+  result.position=[grid(x,step),grid(y,step),z]
+  if(code===global.AtlasAvenue?.guard){
+    let dist=Math.min(reach,650)
+    for(const tree of objects)if(global.AtlasAvenue.isTree(tree.code)){
+      const [a,b]=tree.position,d=Math.hypot(x-a,y-b)
+      if(d<=dist){dist=d;result.position=[a,b,z];result.label='가로수 중심';result.targetId=tree.instanceId}
+    }
+  }
+  if(!(reach>0)||!(isRoad(code)||edgeModule(code)||isCrossing(code)))return result
+
+  const [length,depth]=localSize(candidate)
+  let best=null, score=Infinity, adjacentHeight,targetId
+  // An exact end contact beats a generic side alignment within the same neighbourhood.
+  function offer(position,r,guide,label,roadWidthMm,priority=0,distance=Math.hypot(x-position[0],y-position[1])){
+    if(distance>reach)return
+    const rank=distance+priority*(reach+1)
+    if(rank>=score)return
+    score=rank
+    const opts={...options}
+    if(roadWidthMm)opts.roadWidthMm=roadWidthMm
+    if((code===PAVING||isKerb(code))&&options.walkHeightMm==null&&adjacentHeight!=null)
+      opts.walkHeightMm=adjacentHeight
+    best={position,rotation:r,guide,label,options:opts,targetId}
+  }
+
+  for(const target of objects){
+    if(target===candidate||(candidate.instanceId!=null&&target.instanceId===candidate.instanceId))continue
+    const {code:c,rotation:r=0,position:origin}=target
+    targetId=target.instanceId
+    adjacentHeight=c===JUNCTION||c===PAVING||isKerb(c)?target.options?.walkHeightMm:undefined
+    if(code===ROAD&&c===PAVING){
+      // Road laid after the sidewalk. Preserve the chosen road width.
+      const [a,b]=axis(r),[long,wide]=localSize(target)
+      const u=(x-origin[0])*a+(y-origin[1])*b
+      const v=(y-origin[1])*a-(x-origin[0])*b
+      const sign=v<0?-1:1,edge=sign*wide/2
+      if(Math.abs(u)<=long/2+length/2){
+        const along=grid(u,step),offset=edge+sign*depth/2
+        offer(point(origin,r,along,offset,z),r,[point(origin,r,-long/2,edge,z),point(origin,r,long/2,edge,z)],'보도 옆 차도',null,2,Math.abs(v-offset))
+      }
+      continue
+    }
+    if(isRoad(code)){
+      if(!isRoad(c))continue
+      const w=roadWidth(target)
+      if(code===JUNCTION&&w<6000)continue
+      const arm=c===JUNCTION?lengthToExit(target):localSize(target)[0]/2
+      const extension=code===JUNCTION?w/2+15000:length/2
+      // A straight module has two ends. A junction has one exit per local direction.
+      for(const turn of (c===JUNCTION?[0,90,180,270]:[0,180])){
+        const dir=(r+turn)%360
+        const center=point(origin,dir,arm+extension,0,z)
+        const angle=code===JUNCTION?rotation:c===JUNCTION?dir:r
+        const label=(c===JUNCTION?'사거리 출구':'도로 연결')+' · '+labelWidth(w)
+        offer(center,angle,segment(origin,dir,arm,w,z),label,w)
+      }
+      continue
+    }
+
+    if(c===ROAD){
+      const [long,w]=localSize(target),[a,b]=axis(r)
+      const u=(x-origin[0])*a+(y-origin[1])*b
+      const v=(y-origin[1])*a-(x-origin[0])*b
+      const along=Math.min(long/2,Math.max(-long/2,grid(u,step)))
+      if(isCrossing(code)){
+        // A crossing binds to the deck under the cursor, even far from its centreline.
+        if(Math.abs(u)<=long/2&&Math.abs(v)<=w/2&&Math.abs(v)<score){
+          score=Math.abs(v)
+          best={targetId,position:point(origin,r,along,0,z),rotation:r,options:{...options,roadWidthMm:w},
+            label:'횡단보도 · 차도 '+labelWidth(w),guide:segment(origin,r,along,w,z)}
+        }
+      }else{
+        const sign=v<0?-1:1,side=sign*w/2
+        const offset=side+sign*depth/2
+        const delta=Math.hypot(Math.max(0,Math.abs(u)-long/2),v-offset)
+        const guide=[point(origin,r,-long/2,side,z),point(origin,r,long/2,side,z)]
+        const facing=code.startsWith('curb.transition.')&&sign>0?(r+180)%360:r
+        offer(point(origin,r,along,offset,z),facing,guide,isKerb(code)?'차도 옆 연석':'차도 옆 보도',null,1,delta)
+      }
+      continue
+    }
+
+    if(!edgeModule(code))continue
+    if(c===JUNCTION){
+      // The junction already owns its kerbs and paving. Continue them beyond an exit.
+      if(code!==PAVING&&code!=='curb.straight.high')continue
+      const end=lengthToExit(target)
+      for(const turn of [0,90,180,270]){
+        const dir=(r+turn)%360
+        for(const side of [-1,1]){
+          const corner=(turn/90+(side<0?3:0))%4
+          adjacentHeight=target.options?.arms?.[corner]?.walkHeightMm??target.options?.walkHeightMm
+          const offset=side*(roadWidth(target)+depth)/2
+          const joint=point(origin,dir,end,offset,z)
+          offer(point(joint,dir,length/2,0,z),dir,segment(joint,dir,0,depth,z),
+            code===PAVING?'사거리 보도 연결':'사거리 연석 연결')
+        }
+      }
+      continue
+    }
+
+    const kerb=isKerb(code)
+    if(kerb?!isKerb(c):c!==code)continue
+    const [long,wide]=localSize(target)
+    for(const sign of [-1,1]){
+      if(kerb&&kerbs[c][sign>0?1:0]!==kerbs[code][sign>0?0:1])continue
+      const joint=sign*long/2
+      offer(point(origin,r,joint+sign*length/2,0,z),r,segment(origin,r,joint,Math.min(depth,wide),z),
+        kerb?'연석 연결':'보도 연결')
+      if(code===PAVING){
+        const normal=(r+90)%360
+        offer(point(origin,r,0,sign*(wide+depth)/2,z),r,
+          segment(origin,normal,sign*wide/2,Math.min(long,length),z),'보도 나란히')
+      }
+    }
+  }
+  return best||result
+}
+
+const api={resolve,size}
+global.AtlasSnap=api
+if(typeof module!=='undefined'&&module.exports)module.exports=api
+})(typeof window!=='undefined'?window:globalThis)

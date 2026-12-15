@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-CURB-END-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.end",
+  "nameKo": "연석 끝막이",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-END-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      900,
+      300,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "granite",
+        "status": "known",
+        "basis": "designed"
+      },
+      "endShape": {
+        "value": "rounded",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -450,
+      -150
+    ],
+    [
+      450,
+      -150
+    ],
+    [
+      450,
+      150
+    ],
+    [
+      -450,
+      150
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -600,
+        -530,
+        1126,
+        869
+      ],
+      "sha256": "7b312be93b6bfff05c6cb9d050fc14da523256ace360fa71e015cc8177c4ff6e"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -524,
+        -530,
+        1126,
+        869
+      ],
+      "sha256": "beee7665e0ae698a8f1d9bc486870375b5a2cb5f1f16cab3cd1cf54a19d8abad"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -524,
+        -487,
+        1126,
+        869
+      ],
+      "sha256": "3666d7dae65e4d8826b2a3e66d0df7cf3075827580484b63f19c7185ea94b18a"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -600,
+        -487,
+        1126,
+        869
+      ],
+      "sha256": "94d047f1b383c88d08723815578f77baefdf4d6d14d01706174bf7fd3fe88ec6"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke",
+    "sharedSeam"
+  ]
+}

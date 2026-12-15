@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-FENCE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.fence",
+  "nameKo": "보호펜스",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-FENCE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3600,
+      180,
+      1100
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "bayCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 1100,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1800,
+      -90
+    ],
+    [
+      1800,
+      -90
+    ],
+    [
+      1800,
+      90
+    ],
+    [
+      -1800,
+      90
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1716,
+        -2092,
+        3433,
+        3118
+      ],
+      "sha256": "823830e3618b0749511e8bc3c9663d1f19bf2dbd3c5baefd6c7ca63debd2be24"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1716,
+        -2092,
+        3433,
+        3118
+      ],
+      "sha256": "da2f86924d8a080891118fda2332fe5e05009736a788043393743ae933ceda26"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1716,
+        -2092,
+        3433,
+        3118
+      ],
+      "sha256": "9033ab232066071a1c259cbd7d1dc0f945fc9eea194069a65219ff1cba5e0041"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1716,
+        -2092,
+        3433,
+        3118
+      ],
+      "sha256": "a23e0beab8e1b37a97d4a0a50e7546fc5a436556360c1acdec6f81d98b107225"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

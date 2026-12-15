@@ -1,0 +1,56 @@
+key,type,values_or_range,rule_ko
+accessType,enum,stairs|escalator|elevator|ramp|mixed,외부에서 확인한 출입 방식
+approachTypes,enum[],partial|full|corner|level|stepped,출발과 도착 순서 두 값. 확인되지 않은 쪽은 배열 원소에 null을 쓰고 해당 인덱스에 이유 기록
+armCount,int,>=0,분기 수 또는 지주 수평 팔 수. 사거리는 4
+attachmentTypes,enum[],lamp|head|button|display|wire|box|sign|roof|bench|camera|bracket|audible,직접 연결이 보이는 종류만 중복 없이 기록
+backrest,bool,true|false,등받이를 볼 수 있을 때만 유무 판정
+bayCount,int,>=1,인접한 두 기둥 사이 한 칸. 기둥 수와 구분
+bodyType,enum,sedan|suv|hatchback|van|city_bus|coach|truck|bicycle|motorcycle,차량 외형으로 구별
+color,enum,white|yellow|red|blue|green|black|gray|mixed,노면표시 색상. 편집기 팔레트와 분리
+coverType,enum,grate|slot|solid|open,상부가 열린 상태와 보이지 않는 상태 구분
+crossingWidthMm,int,>0,횡단 진행 방향에 수직인 통행 폭
+crownShape,enum,round|column|spreading|conical|irregular,수종과 별도로 기록한 수관 실루엣
+cutAngleDeg,number,0..180,기준 모서리에서 절단선까지의 작은 각도
+direction,enum,pos_x|neg_x|pos_y|neg_y|oblique,사람·차량이 향하는 로컬 방향 또는 화살표 지시 방향
+displayType,enum,integrated|separate|numeric|bar,표시부 결합 형태 우선. 판독 불가 시 표시 방식 후보를 메모
+endShape,enum,flat|rounded|bevel,끝단 외곽 모양
+equipment,enum[],umbrella|bag|phone|cart|helmet|wheelchair|stroller|delivery_box,창작 인물의 장비. 없는 경우 빈 배열
+fanCount,int,>=1,보이는 팬 개수와 전체 개수를 혼동하지 않음
+floorCount,int,>=1,지상층만 센다. 옥탑 제외
+headCount,int,>=1,가로등의 조명 기구 수
+heightMm,int,>=0,노면 기준 상단까지 수직 높이. 연석은 맞닿는 차도와의 단차
+highSide,enum,left|right,보도에서 차도를 바라볼 때 높은 쪽
+inletType,enum,point|combined,노면의 독립 유입구 또는 다른 유입구와 일체인 복합형
+lampCount,int,>=1,한 등기구의 신호 표시부 수. LED 소자 수 제외
+laneCount,int,>=1,해당 차도 단면의 양방향 주행 차로 합. 정차·주차면 제외
+laneCounts,int[],>=1,갈래 ID 순서대로 각 단면의 laneCount를 기록
+layout,enum,t|y|multi|offset,교차로 갈래 배치
+lineCount,int,>=1,한 묶음 내 평행선 수
+material,enum,concrete|granite|stone|steel|metal|plastic|rubber|glass|wood|asphalt|ceramic|brick|mixed,주재료. 확실하지 않은 세부 재질은 상위 재료까지만
+mountType,enum,ground|wall|pole|arm|roof|suspended|integrated|freestanding,부착 대상 또는 지지 방식
+openingCount,int,>=1,독립 개구부 수
+orientation,enum,x|y|oblique,띠·돌기·패턴의 장축. 앞뒤와 무관
+panelCount,int,>=1,독립 패널 수
+panelMaterial,enum,glass|plastic|metal|wood|mixed,측판의 재료. 투명도만으로 유리를 단정하지 않음
+pattern,enum,grid|running_bond|herringbone|linear|solid|dashed|diagonal|dots|perforated|irregular,반복 단위의 배열 형태
+positionType,enum,median|curbside|interior,도로 단면 내 상대 위치
+postCount,int,>=1,지지 기둥 수
+profile,enum,l|u|v|flat|rounded|bevel|stepped|rectangular|irregular,절단면 또는 측면 형태
+radiusMm,int,>0,중심선의 곡률 반지름
+rampType,enum,partial|full|corner,휘어진 코너 우선 판정. 직선이면 보도 전폭 또는 부분 구분
+roofType,enum,flat|pitched|arched|single_slope|mixed,지붕 단면. 보이지 않으면 미상
+rowCount,int,>=1,접속부의 보행 방향을 따라 만나는 블록 열의 개수. 돌기 개수 제외
+sagMm,int,>=0,양 끝 직선에서 가장 처진 곳까지 높이 차
+seatCount,int,>=1,좌석이 나뉜 경우만 개수 기록
+separationType,enum,paint|curb|fence|level,통행로 분리 수단
+serviceType,enum,bus|village_bus|express|electric|telecom|mixed,정류장 서비스 또는 설비 용도. 문구 등 근거 필요
+shape,enum,round|rectangular|square|cylindrical|oval|triangular|polygon|irregular,평면이면 외곽선. 입체 기둥이면 본체 형상
+signType,enum,warning|regulatory|instruction|supplementary,표지 분류가 확인된 경우만 기록
+slopeDirection,enum,pos_x|neg_x|pos_y|neg_y|oblique,높은 곳에서 낮은 곳을 향한 방향
+spacingMm,int,>0,기준점 사이 거리
+species,text,ko,동정 근거가 있는 한글명. 원자료의 수종군은 speciesRaw로 분리
+storeType,enum,convenience|retail|restaurant|cafe|service,상호를 제외한 점포 기능
+stripeCount,int,>=1,횡단 표시 한 묶음의 띠 수. 부분 가림 시 전체 수 보류
+surfaceMaterial,enum,asphalt|concrete|stone|brick|soil|grass|mixed,통행면 또는 피복의 주재료
+target,enum,pedestrian|vehicle|bicycle|mixed,신호의 대상
+widthMm,int,>0,경사로 유효 폭 또는 부재의 단축 폭. 정지선은 차량 진행 방향의 두께

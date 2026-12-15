@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-VEHICLE-BICYCLE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "vehicle.bicycle",
+  "nameKo": "자전거",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-VEHICLE-BICYCLE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1800,
+      640,
+      1110
+    ],
+    "attributes": {
+      "bodyType": {
+        "value": "bicycle",
+        "status": "known",
+        "basis": "designed"
+      },
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -900,
+      -320
+    ],
+    [
+      900,
+      -320
+    ],
+    [
+      900,
+      320
+    ],
+    [
+      -900,
+      320
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -849,
+        -1262,
+        1776,
+        1650
+      ],
+      "sha256": "25cf7b954dda3b5111d845e888d70143544b7dbf1f3abc183d49b38db6f1bb9f"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -925,
+        -1262,
+        1776,
+        1650
+      ],
+      "sha256": "096f432cebb94c9e900d6f00cf4e8ca45c066d1f0e5cb50fa234645f44de5fde"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -925,
+        -1647,
+        1776,
+        2036
+      ],
+      "sha256": "cdcf042054d076776c2febab7f5e64b17debfe01b7423958e74ac59d6c3543bc"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -849,
+        -1647,
+        1776,
+        2036
+      ],
+      "sha256": "33c8002c6703f6fb0718774570bf23496a748b97699fc8e192ab1b3605a57bcf"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

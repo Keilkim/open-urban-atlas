@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-VEHICLE-BUS-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "vehicle.bus",
+  "nameKo": "버스",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-VEHICLE-BUS-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      9600,
+      2450,
+      3150
+    ],
+    "attributes": {
+      "bodyType": {
+        "value": "city_bus",
+        "status": "known",
+        "basis": "designed"
+      },
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -4800,
+      -1225
+    ],
+    [
+      4800,
+      -1225
+    ],
+    [
+      4800,
+      1225
+    ],
+    [
+      -4800,
+      1225
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": "A03",
+  "productionId": "A02",
+  "sourceModule": "art/mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -5298,
+        -6022,
+        10598,
+        8801
+      ],
+      "sha256": "40a0e44b31a229f757061bc55ca0971d702612dbd5fca872dec4af543e37074e"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -5298,
+        -6022,
+        10598,
+        8801
+      ],
+      "sha256": "35e2c7f555a2a7ba98684c417f7a53d5499dce899cf876de005299ac76946e8e"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -5298,
+        -6022,
+        10598,
+        8801
+      ],
+      "sha256": "8eafcbe764ff9f0f1bcc814ca5d09d41c0ca4aa304876307f112c1ff825f3d7d"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -5298,
+        -6022,
+        10598,
+        8801
+      ],
+      "sha256": "96de61eadb5062257a6db731829131055b97244d62dd50f8ebcc05255820a511"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

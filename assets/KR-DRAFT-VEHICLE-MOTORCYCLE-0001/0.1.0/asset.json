@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-VEHICLE-MOTORCYCLE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "vehicle.motorcycle",
+  "nameKo": "이륜차",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-VEHICLE-MOTORCYCLE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2040,
+      730,
+      1340
+    ],
+    "attributes": {
+      "bodyType": {
+        "value": "motorcycle",
+        "status": "known",
+        "basis": "designed"
+      },
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1020,
+      -365
+    ],
+    [
+      1020,
+      -365
+    ],
+    [
+      1020,
+      365
+    ],
+    [
+      -1020,
+      365
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1089,
+        -1882,
+        2003,
+        2326
+      ],
+      "sha256": "bd8d7216bad006a75c43a16261b03339b3d3300a32745661ec980d542dc890e6"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -913,
+        -1882,
+        2003,
+        2326
+      ],
+      "sha256": "d14946d7e456cb305a1c7ea41487dea64db995fee7b761dc155ee499bb5a5c74"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -950,
+        -1817,
+        2046,
+        2260
+      ],
+      "sha256": "4c471d955b6b4698524b7519de66c08e36fe04e7865b3b86f1c00c105195c4fa"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1094,
+        -1817,
+        2046,
+        2260
+      ],
+      "sha256": "90682f5fa2f56279170bf3028debdf1f90ca66754c962af88b268a34b8d4335b"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

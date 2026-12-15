@@ -1,0 +1,117 @@
+{
+  "assetId": "KR-DRAFT-UTILITY-VENT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "utility.vent",
+  "nameKo": "지하 환기구",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-UTILITY-VENT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2840,
+      1970,
+      1400
+    ],
+    "attributes": {
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "metal",
+        "status": "known",
+        "basis": "designed"
+      },
+      "mountType": {
+        "value": "ground",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1420,
+      -985
+    ],
+    [
+      1420,
+      -985
+    ],
+    [
+      1420,
+      985
+    ],
+    [
+      -1420,
+      985
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2163,
+        -2677,
+        4328,
+        3961
+      ],
+      "sha256": "6f10be61877d32dc3645e40c47351e04ea55bf504c8a269e6405c6e3eacd5607"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2163,
+        -2677,
+        4328,
+        3961
+      ],
+      "sha256": "1a13e29f725a7d08e717d7f05353067ae801a61effe60c2523d74eef70e701b1"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2163,
+        -2677,
+        4328,
+        3961
+      ],
+      "sha256": "84e9f7be4c184cad8350c0dec897d382ab5abf4e73e33043b9de3041360413bc"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2163,
+        -2677,
+        4328,
+        3961
+      ],
+      "sha256": "1d69017a1c863b8f4b334bef7a7f8d1ab81dc1b1ea1610a4421faf0c6fe930e5"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

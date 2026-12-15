@@ -1,0 +1,112 @@
+{
+  "assetId": "KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-BUTTON-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "traffic_control.signal.button",
+  "nameKo": "보행 신호 버튼",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-TRAFFIC_CONTROL-SIGNAL-BUTTON-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      167,
+      119,
+      247
+    ],
+    "attributes": {
+      "mountType": {
+        "value": "pole",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -84,
+      -60
+    ],
+    [
+      83,
+      -60
+    ],
+    [
+      83,
+      59
+    ],
+    [
+      -84,
+      59
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/traffic.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -191,
+        -391,
+        384,
+        537
+      ],
+      "sha256": "f6eed5170143b2c8a508857250e1651043016cbd967798e29f2e3b65ecb8bd8e"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -191,
+        -391,
+        384,
+        537
+      ],
+      "sha256": "fced545b96d4ddd7de9ffdd4ea08c0bfd11828f23132df49114d32816b295d11"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -191,
+        -391,
+        384,
+        537
+      ],
+      "sha256": "0a49ae65a96e707ba3082d3f40f9360083a3e0d675b1621fa0a4097533180738"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -191,
+        -391,
+        384,
+        537
+      ],
+      "sha256": "30a435d19811d4ad9b6729a50b2143034b56161f7138c1d59c9f5c6a092bb699"
+    }
+  },
+  "semanticRoles": [
+    "metalFill",
+    "outerStroke"
+  ]
+}

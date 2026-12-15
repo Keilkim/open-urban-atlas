@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-AWNING-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.awning",
+  "nameKo": "차양",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-AWNING-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3200,
+      1160,
+      880
+    ],
+    "attributes": {
+      "material": {
+        "value": "plastic",
+        "status": "known",
+        "basis": "designed"
+      },
+      "shape": {
+        "value": "rectangular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 3200,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1600,
+      -580
+    ],
+    [
+      1600,
+      -580
+    ],
+    [
+      1600,
+      580
+    ],
+    [
+      -1600,
+      580
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "front_side",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1968,
+        -2050,
+        3938,
+        3157
+      ],
+      "sha256": "5ba3e4340a0b9209a86f26a593a3c685fea830e8155a5bfdb29faa0d6277ed64"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1968,
+        -1518,
+        3938,
+        2480
+      ],
+      "sha256": "92a9dc3b8af6cfb2253916a0c25791737a512722a080995a46e304744a57628a"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1968,
+        -1518,
+        3938,
+        2480
+      ],
+      "sha256": "a87ba2ff1b902df454488a0d5bf59a35448c15ee537e15434c1bbf559e2dc548"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1968,
+        -2050,
+        3938,
+        3157
+      ],
+      "sha256": "a3c4faba4e6f63e1f7cd9d26707e64896cc4cf9df3dbf4803f886b124cec2976"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

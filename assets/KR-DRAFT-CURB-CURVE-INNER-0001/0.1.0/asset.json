@@ -1,0 +1,119 @@
+{
+  "assetId": "KR-DRAFT-CURB-CURVE-INNER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "curb.curve.inner",
+  "nameKo": "오목한 곡선 연석",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-CURB-CURVE-INNER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      1950,
+      1950,
+      150
+    ],
+    "attributes": {
+      "material": {
+        "value": "granite",
+        "status": "known",
+        "basis": "designed"
+      },
+      "radiusMm": {
+        "value": 1800,
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 150,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -975,
+      -975
+    ],
+    [
+      975,
+      -975
+    ],
+    [
+      975,
+      975
+    ],
+    [
+      -975,
+      975
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-ground.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1769,
+        -360,
+        3540,
+        846
+      ],
+      "sha256": "3eab658c6dc94db0406ebb6165a1a730c3ec22a3cd6ffcc7c8c96ad943ca7c11"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -780,
+        -1205,
+        1122,
+        2262
+      ],
+      "sha256": "1e378ed9b839af566b2ee4837f82798f523ef9352a8fb7a16b100814a7f8f2fa"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1769,
+        -634,
+        3540,
+        866
+      ],
+      "sha256": "672bf52f0e600fb518d9eb722d96bc3bdb1da4da967b56117cef58f168857f13"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -340,
+        -1205,
+        1122,
+        2262
+      ],
+      "sha256": "6cfa84ba46476a88b8ca0cd0395c1f39a9141e94518e975866ae269136f506a4"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "innerStroke",
+    "outerStroke",
+    "sharedSeam"
+  ]
+}

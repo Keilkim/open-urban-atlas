@@ -1,0 +1,126 @@
+{
+  "assetId": "KR-DRAFT-ROAD-STRAIGHT-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "road.straight",
+  "nameKo": "직선 차도",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-ROAD-STRAIGHT-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      7200,
+      7200,
+      160
+    ],
+    "attributes": {
+      "laneCount": {
+        "value": 2,
+        "status": "known",
+        "basis": "designed"
+      },
+      "surfaceMaterial": {
+        "value": "asphalt",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -3600,
+      -3600
+    ],
+    [
+      3600,
+      -3600
+    ],
+    [
+      3600,
+      3600
+    ],
+    [
+      -3600,
+      3600
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -3600,
+      0,
+      0
+    ],
+    "end": [
+      3600,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 7200,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": "A02",
+  "productionId": "A02",
+  "sourceModule": "art/street.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -6316,
+        -3680,
+        12633,
+        7522
+      ],
+      "sha256": "426632d52915aae606d1db3535934ee2846e57c0848dda2a49747c61cb594fdc"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -6316,
+        -3680,
+        12633,
+        7522
+      ],
+      "sha256": "0417b8ddbb274d98ed5e151856ed07e222c080809f8868042a9b772c3e4a1af2"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -6316,
+        -3680,
+        12633,
+        7522
+      ],
+      "sha256": "b1e141fc113aff4e8b83f8eb2d03aec057a1a32cdd681e3ee7e42668ac480e7a"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -6316,
+        -3680,
+        12633,
+        7522
+      ],
+      "sha256": "cd76225dffddfdb131ee19afc801fa4509cf9afe2fedd807199e8eb0a8ced566"
+    }
+  },
+  "semanticRoles": [
+    "laneMarking",
+    "roadFill"
+  ]
+}
