@@ -8,7 +8,7 @@
 
 GitHub의 **Settings → Rules → Rulesets**에서 배포 브랜치에 활성 규칙을 적용합니다. 풀 리퀘스트를 통한 병합, 최소 한 명의 승인, 코드 소유자의 승인, 변경 시 이전 승인 취소를 켭니다. 일반 기여자가 규칙을 우회할 수 없도록 권한을 확인하세요. 코드 소유자가 직접 작성한 변경을 병합할 때는 저장소 관리 권한과 담당자 구성을 함께 확인합니다. [GitHub의 코드 소유자 안내](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)와 [브랜치 규칙 설명](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)을 참고하세요.
 
-이 설정은 실제 저장소에서 활성화해야 합니다. 코드 소유자 파일은 검토자를 지정합니다. 검토 명령은 파일 일치 여부를 검사하며 GitHub 사용자 신원을 확인하지 않습니다. Vercel의 프로덕션 브랜치를 이 보호된 브랜치로 설정하고, 미리보기 배포와 구분합니다.
+원본 저장소의 `main`에는 코드 소유자 승인과 변경 시 재승인을 설정했습니다. 관리자 권한에는 예외가 적용됩니다. 포크한 저장소에서는 설정을 따로 확인하세요. 코드 소유자 파일은 검토자를 지정합니다. 검토 명령은 파일 일치 여부를 검사하며 GitHub 사용자 신원을 확인하지 않습니다. Vercel의 프로덕션 브랜치를 이 보호된 브랜치로 설정하고, 미리보기 배포와 구분합니다.
 
 ## 검토 및 등록
 
