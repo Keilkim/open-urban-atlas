@@ -1,4 +1,4 @@
-// Both freehand sidewalks and rectangular sites use a 3 m world grid.
+// Fresh paving and rectangular sites use a 3 m grid. Continue resized rows at their own pitch.
 (function(root){
 'use strict'
 const PAVING='sidewalk.paving',JUNCTION='road.intersection.four_way'
@@ -12,6 +12,8 @@ function start(objects,first){
  const origin=[...first.position]
  const options={...first.options,repeat:1}
  const site=isSite(first)
+ let rotation=first.rotation
+ const pitch=[STEP,STEP]
  // A grouped row uses one placement ID but every square counts toward the
  // scene reader's separate limit on expanded parts.
  let partsLeft=10000
@@ -33,14 +35,18 @@ function start(objects,first){
   // Starting inside an existing strip continues its grid even if the
   // pointer did not land exactly at the centre of one of its squares.
   if(same&&origin[0]>b[0]&&origin[0]<b[2]&&origin[1]>b[1]&&origin[1]<b[3]){
-   for(let i=0;i<2;i++)origin[i]=b[i]+HALF+STEP*Math.floor((origin[i]-b[i])/STEP)
+   if(!site&&o.options.walkWidthMm){
+    rotation=o.rotation
+    pitch[rotation%180?0:1]=options.walkWidthMm=o.options.walkWidthMm
+   }
+   for(let i=0;i<2;i++)origin[i]=b[i]+pitch[i]*(.5+Math.floor((origin[i]-b[i])/pitch[i]))
    if(o.options?.walkHeightMm!=null)options.walkHeightMm??=o.options.walkHeightMm
   }
  }
- const tile={...first,options}
+ const tile={...first,rotation,options}
  if(site)tile.rotation=0
  delete tile.instanceId
- return {origin,tile,obstacles,x:0,y:0,visited:new Set(),remaining:LIMIT-objects.length,partsLeft}
+ return {origin,tile,pitch,obstacles,x:0,y:0,visited:new Set(),remaining:LIMIT-objects.length,partsLeft}
 }
 
 // Check the whole selection once. Reuse only cells completely covered by
@@ -50,7 +56,7 @@ function checkArea(state,box,covered){
   if(b[0]>=box[2]||b[2]<=box[0]||b[1]>=box[3]||b[3]<=box[1])continue
   if(same){
    const clip=[Math.max(b[0],box[0]),Math.max(b[1],box[1]),Math.min(b[2],box[2]),Math.min(b[3],box[3])]
-    .map((v,i)=>(v-box[i%2])/STEP)
+    .map((v,i)=>(v-box[i%2])/state.pitch[i%2])
    if(clip.every(n=>Math.abs(n-Math.round(n))<1e-8)){
     covered(...clip.map(Math.round))
     continue
@@ -76,6 +82,7 @@ function strip(state,x,y,repeat){
 // painting along the two straight legs, include the intervening lip cells
 // and skip cells that the rounded asphalt would cover completely.
 function stamp(state,x,y,tiles){
+ if((state.tile.options.walkWidthMm??STEP)!==STEP)return cell(state,x,y,tiles)
  const [a,b,z]=state.origin,X=a+x*STEP,Y=b+y*STEP
  for(const c of state.corners||[]){
   const u=(X-c.x)*c.sx,v=(Y-c.y)*c.sy
@@ -104,9 +111,9 @@ function stamp(state,x,y,tiles){
 function cell(state,x,y,tiles){
  const key=x+','+y
  if(state.visited.has(key))return
- const [a,b]=state.origin,X=a+x*STEP,Y=b+y*STEP
+ const [w,d]=state.pitch,[a,b]=state.origin,X=a+x*w,Y=b+y*d
  let covered=false
- const issue=checkArea(state,[X-HALF,Y-HALF,X+HALF,Y+HALF],()=>{covered=true})
+ const issue=checkArea(state,[X-w/2,Y-d/2,X+w/2,Y+d/2],()=>{covered=true})
  if(issue)return issue
  if(covered){state.visited.add(key);return}
  if(state.remaining<=0)return full()
@@ -117,7 +124,7 @@ function cell(state,x,y,tiles){
 
 function extend(state,point){
  const tiles=[]
- const cell=i=>Math.round((point[i]-state.origin[i])/STEP)
+ const cell=i=>Math.round((point[i]-state.origin[i])/state.pitch[i])
  const dx=cell(0)-state.x,dy=cell(1)-state.y
  const nx=Math.abs(dx),ny=Math.abs(dy),sx=Math.sign(dx),sy=Math.sign(dy)
  if(!state.visited.size){
@@ -177,6 +184,98 @@ function rectangle(state,point){
  return {tiles}
 }
 
-root.AtlasPaving={start,extend,rectangle}
+// A square painted around a bend can face across the second street.
+// Infer its length axis from a real curb before showing the two grips.
+function oriented(tile,objects){
+ if(tile.code!==PAVING||tile.options.site||tile.options.repeat>1||(tile.options.walkWidthMm??STEP)!==STEP)return tile
+ const {bounds}=root.AtlasConstraints
+ let turn=tile.rotation,best=0
+ for(const road of objects){
+  if(road.code!=='road.straight'||road.position[2]!==tile.position[2])continue
+  const u=road.rotation%180?1:0,v=1-u,b=bounds(road)
+  const gap=Math.abs(tile.position[v]-road.position[v])-(b[v+2]-b[v])/2-HALF
+  if(Math.abs(gap)>10)continue
+  const overlap=Math.min(b[u+2],tile.position[u]+HALF)-Math.max(b[u],tile.position[u]-HALF)
+  if(overlap>best||overlap===best&&overlap>0&&(road.rotation-tile.rotation)%180===0){
+   best=overlap
+   turn=(road.rotation-tile.rotation)%180?road.rotation:tile.rotation
+  }
+ }
+ return turn===tile.rotation?tile:{...tile,rotation:turn}
+}
+
+// A row may be a single strip or many separately painted tiles. Resolve
+// neighbours in the original plane, never from an intermediate drag frame.
+function planWidth(objects,before,after){
+ const rules=root.AtlasConstraints,R=root.Recipes
+ const start=oriented(before,objects),u=start.rotation%180?1:0,v=1-u
+ const center=before.position[v],z=before.position[2],old=before.options.walkWidthMm??STEP
+ const width=after.options.walkWidthMm,diff=width-old,b=rules.bounds(before)
+ let lo=b[u],hi=b[u+2]
+ const sameRow=objects.filter(o=>o.code===PAVING&&!isSite(o)&&o.position[2]===z&&
+  o.position[v]===center&&(o.options.walkWidthMm??STEP)===old&&
+  ((o.rotation-start.rotation)%180===0||old===STEP&&!(o.options.repeat>1)))
+  .map(o=>({o,b:rules.bounds(o)})).sort((a,b)=>a.b[u]-b.b[u])
+ for(let i=sameRow.length-1;i>=0;i--){
+  const box=sameRow[i].b
+  if(box[u]<lo&&box[u+2]>=lo-10)lo=box[u]
+ }
+ const row=new Map()
+ for(const {o,b} of sameRow){
+  if(b[u]<lo||b[u]>hi+10)continue
+  hi=Math.max(hi,b[u+2])
+  row.set(o.instanceId,o)
+ }
+ const local=R.rot([0,1],start.rotation)[v]
+ let sign=Math.sign((after.position[v]-center)/diff)||local
+ // Pin the curb even when the user grabbed the handle nearer the road.
+ let best=Infinity
+ for(const o of objects){
+  if(o.code!=='road.straight'||o.position[2]!==z||(o.rotation-start.rotation)%180)continue
+  const box=rules.bounds(o)
+  if(box[u]>=hi||box[u+2]<=lo)continue
+  const d=center-o.position[v],gap=Math.abs(d)-(old+box[v+2]-box[v])/2
+  if(gap>=-10&&gap<=10+STEP&&gap<best){sign=Math.sign(d);best=gap}
+ }
+ const delta=sign*diff,from=center+sign*old/2,changes=[]
+ const turn=o=>(o.rotation-start.rotation)%180?start.rotation:o.rotation
+ for(const o of row.values()){
+  const position=o.position.slice()
+  position[v]+=delta/2
+  const rotation=turn(o)
+  const options={...o.options,walkWidthMm:width}
+  changes.push({...o,position,rotation,options})
+ }
+ for(const o of objects){
+  const m=o.options.mount,host=row.get(m?.id)
+  if(host){
+   // Keep surface details at their world station. Edge hardware follows
+   // the lip in AtlasMounts, which also checks the usable width of each pad.
+   const offset=[0,0]
+   offset[v]=-delta/2
+   const [dx,dy]=R.rot(offset,-host.rotation-m.face)
+   const face=(m.face+host.rotation-turn(host)+360)%360
+   changes.push({...o,options:{...o.options,mount:{...m,face,x:m.x+dx,y:m.y+dy}}})
+  }else if(o.code==='curb.ramp'&&o.position[u]>=lo&&o.position[u]<=hi&&o.position[2]===z){
+   const normal=R.rot([0,1],o.rotation)[v]
+   if(normal===sign&&Math.abs(o.position[v]+normal*1050-from)<=10){
+    const position=o.position.slice()
+    position[v]+=delta
+    changes.push({...o,position})
+   }
+  }else if(diff<0&&!m&&rules.isFixture(o.code)&&o.position[u]>=lo&&o.position[u]<=hi){
+   // Pull loose furniture inside the new back edge when narrowing.
+   const gap=sign*(from-o.position[v])
+   if(gap>=0&&gap< -diff+300&&gap<=old){
+    const position=o.position.slice()
+    position[v]=from+delta-sign*Math.min(300+gap,width/2)
+    changes.push({...o,position})
+   }
+  }
+ }
+ return rules.reflow(objects,changes,[{axis:v,sign,from,delta,lo,hi}])
+}
+
+root.AtlasPaving={start,extend,rectangle,oriented,planWidth}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasPaving
 })(globalThis)

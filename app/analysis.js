@@ -97,6 +97,13 @@ function build(scene){
   if(attached.entry?.ramp&&attached.entry.roadId)
    link(attached.entry.ramp.instanceId,attached.entry.roadId,'adjacent','geometry')
  }
+ // Generated islands are children, like the pieces in a crossing. Keep
+ // them out of the editable object count and expose both approach links.
+ for(const island of globalThis.AtlasIslands?.plan(objects,layout)||[]){
+  const {owner,instanceId,position,ids,points}=island
+  physical({instanceId,position,code:'road.island',rotation:0,options:{outlineMm:points}},owner,'part')
+  for(const id of ids)link(instanceId,id,'supported-by','generated')
+ }
  // Some crossing features are drawn into one continuous mesh. Keep these
  // endpoints explicit without treating them as extra placements or guessing XYZ.
  for(const {a,b} of edges)for(const id of [a,b])if(!nodes.has(id)){

@@ -1,7 +1,7 @@
 """Exercise connected road width edits in both Chrome builds.
 
 Run python3 tools/test_widths.py for both, or add --index or --portable.
-The blocked scene is uploaded from memory. The examples stay untouched.
+The house test scene is uploaded from memory. The examples stay untouched.
 """
 import argparse
 import copy
@@ -107,22 +107,25 @@ def run(browser, entry):
             return {instanceId:'width-house', code, version:m.version, sha256:m.sha256,
                 position:[0,-6600-300-m.design.dimensions[1]/2,235], rotation:0, options:{}};
         }""")
-        blocked = copy.deepcopy(layers)
-        blocked['objects'].append(house)
-        load(blocked, 'width-house')
+        with_house = copy.deepcopy(layers)
+        with_house['objects'].append(house)
+        load(with_house, 'width-house')
         before = items(save())
         assert before['width-house']['position'] == house['position']
         select_road()
         page.select_option(WIDTH, value='8400')
-        page.wait_for_selector('#obstacle', state='visible')
-        warning = page.inner_text('#obstacle').strip()
-        assert warning and any(s in warning for s in ('겹', '건물', '주택', 'width-house')), warning
-        assert page.input_value(WIDTH) == '7200'
+        assert page.input_value(WIDTH) == '8400'
         after = items(save())
-        assert after['width-house']['position'] == house['position']
-        assert after == before, 'A blocked edit must not leave a partially moved sidewalk'
+        moved = copy.deepcopy(house)
+        moved['position'][1] -= 600
+        assert after['width-house'] == moved
+        assert after['layer-1']['position'] == [0, -5700, 0]
+        page.click('#undo')
+        assert items(save()) == before
+        page.click('#redo')
+        assert items(save()) == after
         assert not errors, errors
-        print(f'PASS · {entry} · 연결된 차도 폭, 양쪽 보도 높이, 횡단·경사로, 실행 취소·다시 실행, 건물 충돌 시 전체 취소')
+        print(f'PASS · {entry} · 연결된 차도 폭, 양쪽 보도 높이, 횡단·경사로, 실행 취소·다시 실행, 인접 건물 이동')
     finally:
         page.close()
 

@@ -1,0 +1,968 @@
+{
+  "sceneId": "SC-LOCAL",
+  "schemaVersion": "0.1.0",
+  "rendererVersion": "0.1.0",
+  "seed": 824115,
+  "view": 45,
+  "objects": [
+    {
+      "instanceId": "street",
+      "code": "road.straight",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "roadWidthMm": 13200,
+        "lengthMm": 79200
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "public",
+      "code": "sidewalk.paving",
+      "position": [
+        0,
+        -8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 12,
+        "walkHeightMm": 150
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "site-drive",
+      "code": "building.villa",
+      "position": [
+        -13800,
+        -15900,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "buildingType": "piloti",
+        "widthMm": 8400,
+        "depthMm": 6600,
+        "floors": 4,
+        "frontage": "drive",
+        "frontDepthMm": 3000,
+        "gateWidthMm": 3000,
+        "curbAccess": true,
+        "passage": "over"
+      },
+      "version": "0.1.0",
+      "sha256": "cb11ef3e3960ca0980563ca800e697dd0f83a3186aa9fbe5bbe5fb9d97838096"
+    },
+    {
+      "instanceId": "site-alley",
+      "code": "building.commercial",
+      "position": [
+        -4800,
+        -13800,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "buildingType": "retail",
+        "widthMm": 9000,
+        "depthMm": 6000,
+        "floors": 2,
+        "frontage": "alley",
+        "frontDepthMm": 1200
+      },
+      "version": "0.1.0",
+      "sha256": "a6fd48a044d815fe0c505c36aa88fcdcf28c3585a0d9ea125ec4a87a6e340a3d"
+    },
+    {
+      "instanceId": "site-parking",
+      "code": "building.villa",
+      "position": [
+        4050,
+        -18150,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "buildingType": "piloti",
+        "widthMm": 8100,
+        "depthMm": 6300,
+        "floors": 4,
+        "frontage": "parking",
+        "frontDepthMm": 5400,
+        "gateWidthMm": 3000,
+        "curbAccess": true,
+        "passage": "over"
+      },
+      "version": "0.1.0",
+      "sha256": "cb11ef3e3960ca0980563ca800e697dd0f83a3186aa9fbe5bbe5fb9d97838096"
+    },
+    {
+      "instanceId": "site-garage",
+      "code": "building.office",
+      "position": [
+        13200,
+        -19350,
+        150
+      ],
+      "rotation": 0,
+      "options": {
+        "buildingType": "officetel",
+        "widthMm": 9600,
+        "depthMm": 7500,
+        "floors": 6,
+        "frontage": "garage",
+        "frontDepthMm": 6000,
+        "gateWidthMm": 3600,
+        "curbAccess": true,
+        "passage": "cut"
+      },
+      "version": "0.1.0",
+      "sha256": "a17e089a22d4c1c1f7c35e48c581eaa941441cbe7d848f2ee31a655e8fd97616"
+    },
+    {
+      "instanceId": "parked",
+      "code": "vehicle.car",
+      "position": [
+        6750,
+        -12160,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "car",
+      "code": "vehicle.car",
+      "position": [
+        -1800,
+        1360,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "7d51d506a07aa6f9f362bc8e88c89356fb8f288b3bc7e0de53f6b142e4315df3"
+    },
+    {
+      "instanceId": "passer-0",
+      "code": "people.standing",
+      "position": [
+        -16700,
+        -8750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "passer-1",
+      "code": "people.walking",
+      "position": [
+        -8550,
+        -8320,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-2",
+      "code": "people.standing",
+      "position": [
+        -5550,
+        -7890,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "passer-3",
+      "code": "people.walking",
+      "position": [
+        -4450,
+        -8750,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-4",
+      "code": "people.standing",
+      "position": [
+        -1250,
+        -8320,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "passer-5",
+      "code": "people.walking",
+      "position": [
+        7750,
+        -7890,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "passer-6",
+      "code": "people.standing",
+      "position": [
+        9350,
+        -8750,
+        150
+      ],
+      "rotation": 180,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+    },
+    {
+      "instanceId": "passer-7",
+      "code": "people.walking",
+      "position": [
+        16600,
+        -8320,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    },
+    {
+      "instanceId": "branch",
+      "code": "road.straight",
+      "position": [
+        0,
+        23100,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "roadWidthMm": 19200,
+        "lengthMm": 33000
+      },
+      "version": "0.1.0",
+      "sha256": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
+    },
+    {
+      "instanceId": "west-upper",
+      "code": "sidewalk.paving",
+      "position": [
+        -28500,
+        -8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 7
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "west-lower",
+      "code": "sidewalk.paving",
+      "position": [
+        -26100,
+        8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 9
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "west-edge",
+      "code": "sidewalk.paving",
+      "position": [
+        -11100,
+        21600,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "repeat": 12
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "west-corner",
+      "code": "sidewalk.paving",
+      "position": [
+        -14100,
+        11100,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "west-walk",
+      "code": "crossing.assembly",
+      "position": [
+        -25800,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000,
+        "signals": true,
+        "roadWidthMm": 13200
+      },
+      "version": "0.1.0",
+      "sha256": "1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e"
+    },
+    {
+      "instanceId": "west-sapling",
+      "code": "landscape.sapling",
+      "position": [
+        -33600,
+        8100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+    },
+    {
+      "instanceId": "west-tree",
+      "code": "landscape.zelkova",
+      "position": [
+        -11100,
+        33400,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "8fbeb822dedeaf0dad19a818cf28357b72a38e07649e0c6649123aecfed73e6f"
+    },
+    {
+      "instanceId": "east-upper",
+      "code": "sidewalk.paving",
+      "position": [
+        28500,
+        -8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 7
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "east-lower",
+      "code": "sidewalk.paving",
+      "position": [
+        26100,
+        8100,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "repeat": 9
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "east-edge",
+      "code": "sidewalk.paving",
+      "position": [
+        11100,
+        21600,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "repeat": 12
+      },
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "east-corner",
+      "code": "sidewalk.paving",
+      "position": [
+        14100,
+        11100,
+        0
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "dbe69fe701c9f04d3354498b70f5ee8461d01e8685bfe19f192e29bb5eb389bb"
+    },
+    {
+      "instanceId": "east-walk",
+      "code": "crossing.assembly",
+      "position": [
+        25800,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "widthMm": 3000,
+        "signals": true,
+        "roadWidthMm": 13200
+      },
+      "version": "0.1.0",
+      "sha256": "1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e"
+    },
+    {
+      "instanceId": "east-sapling",
+      "code": "landscape.sapling",
+      "position": [
+        33600,
+        8100,
+        150
+      ],
+      "rotation": 0,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+    },
+    {
+      "instanceId": "east-tree",
+      "code": "landscape.zelkova",
+      "position": [
+        11100,
+        33400,
+        150
+      ],
+      "rotation": 90,
+      "options": {},
+      "version": "0.1.0",
+      "sha256": "8fbeb822dedeaf0dad19a818cf28357b72a38e07649e0c6649123aecfed73e6f"
+    },
+    {
+      "instanceId": "bottom-walk",
+      "code": "crossing.assembly",
+      "position": [
+        0,
+        25400,
+        0
+      ],
+      "rotation": 90,
+      "options": {
+        "widthMm": 3000,
+        "signals": true,
+        "roadWidthMm": 19200
+      },
+      "version": "0.1.0",
+      "sha256": "1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e"
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "style": {
+    "outerStroke": "#171e25",
+    "innerStroke": "#303941",
+    "sharedSeam": "#e6e5e3",
+    "buildingFill": "#d6e2f1",
+    "windowFill": "#ffffff",
+    "roofFill": "#acc0dd",
+    "roadFill": "#e6e5e3",
+    "laneMarking": "#ffffff",
+    "sidewalkFill": "#f1f0ee",
+    "curbFill": "#ffffff",
+    "tactileFill": "#e4e6e8",
+    "metalFill": "#f7f9fc",
+    "glassFill": "#eaf1f9",
+    "vegetationFill": "#ffffff",
+    "shadowFill": "#ffffff",
+    "personFill": "#fff6d5",
+    "personStroke": "#977322"
+  },
+  "grid": {
+    "stepMm": 100,
+    "snap": true,
+    "visible": false
+  },
+  "strokeScale": 1,
+  "ink": {
+    "mode": "diagram",
+    "innerWidth": 32,
+    "outerWidth": 46
+  },
+  "relations": [
+    {
+      "type": "adjacent",
+      "a": "site-drive",
+      "b": "public",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "site-drive",
+      "b": "site-drive/entry",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "site-alley",
+      "b": "public",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "site-parking",
+      "b": "public",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "site-parking",
+      "b": "site-parking/entry",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "site-garage",
+      "b": "public",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "site-garage",
+      "b": "site-garage/entry",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "west-walk/A-left",
+      "b": "west-walk/A-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "west-walk/A-low",
+      "b": "west-walk/A-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "west-walk/A-ramp",
+      "b": "west-walk/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "west-walk/bars",
+      "b": "west-upper",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/A-dot0",
+      "b": "west-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/A-dot1",
+      "b": "west-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/A-dot2",
+      "b": "west-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/A-dot3",
+      "b": "west-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/A-dot4",
+      "b": "west-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "west-walk/A-inlet",
+      "b": "west-walk/A-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "west-walk/A-head",
+      "b": "west-walk/A-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "west-walk/B-left",
+      "b": "west-walk/B-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "west-walk/B-low",
+      "b": "west-walk/B-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "west-walk/B-ramp",
+      "b": "west-walk/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "west-walk/bars",
+      "b": "west-lower",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/B-dot0",
+      "b": "west-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/B-dot1",
+      "b": "west-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/B-dot2",
+      "b": "west-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/B-dot3",
+      "b": "west-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "west-walk/B-dot4",
+      "b": "west-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "west-walk/B-inlet",
+      "b": "west-walk/B-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "west-walk/B-head",
+      "b": "west-walk/B-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "east-walk/A-left",
+      "b": "east-walk/A-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "east-walk/A-low",
+      "b": "east-walk/A-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "east-walk/A-ramp",
+      "b": "east-walk/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "east-walk/bars",
+      "b": "east-upper",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/A-dot0",
+      "b": "east-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/A-dot1",
+      "b": "east-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/A-dot2",
+      "b": "east-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/A-dot3",
+      "b": "east-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/A-dot4",
+      "b": "east-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "east-walk/A-inlet",
+      "b": "east-walk/A-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "east-walk/A-head",
+      "b": "east-walk/A-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "east-walk/B-left",
+      "b": "east-walk/B-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "east-walk/B-low",
+      "b": "east-walk/B-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "east-walk/B-ramp",
+      "b": "east-walk/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "east-walk/bars",
+      "b": "east-lower",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/B-dot0",
+      "b": "east-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/B-dot1",
+      "b": "east-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/B-dot2",
+      "b": "east-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/B-dot3",
+      "b": "east-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "east-walk/B-dot4",
+      "b": "east-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "east-walk/B-inlet",
+      "b": "east-walk/B-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "east-walk/B-head",
+      "b": "east-walk/B-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "bottom-walk/A-left",
+      "b": "bottom-walk/A-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "bottom-walk/A-low",
+      "b": "bottom-walk/A-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "bottom-walk/A-ramp",
+      "b": "bottom-walk/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "bottom-walk/bars",
+      "b": "east-edge",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/A-dot0",
+      "b": "bottom-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/A-dot1",
+      "b": "bottom-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/A-dot2",
+      "b": "bottom-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/A-dot3",
+      "b": "bottom-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/A-dot4",
+      "b": "bottom-walk/A-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "bottom-walk/A-inlet",
+      "b": "bottom-walk/A-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "bottom-walk/A-head",
+      "b": "bottom-walk/A-pole",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "bottom-walk/B-left",
+      "b": "bottom-walk/B-low",
+      "basis": "generated"
+    },
+    {
+      "type": "connected",
+      "a": "bottom-walk/B-low",
+      "b": "bottom-walk/B-right",
+      "basis": "generated"
+    },
+    {
+      "type": "pedestrian-access",
+      "a": "bottom-walk/B-ramp",
+      "b": "bottom-walk/bars",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "bottom-walk/bars",
+      "b": "west-edge",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/B-dot0",
+      "b": "bottom-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/B-dot1",
+      "b": "bottom-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/B-dot2",
+      "b": "bottom-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/B-dot3",
+      "b": "bottom-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "guides-to",
+      "a": "bottom-walk/B-dot4",
+      "b": "bottom-walk/B-line",
+      "basis": "generated"
+    },
+    {
+      "type": "adjacent",
+      "a": "bottom-walk/B-inlet",
+      "b": "bottom-walk/B-left",
+      "basis": "generated"
+    },
+    {
+      "type": "attached",
+      "a": "bottom-walk/B-head",
+      "b": "bottom-walk/B-pole",
+      "basis": "generated"
+    }
+  ]
+}

@@ -43,7 +43,7 @@ function prepare(objects,skipId){
    // A road drawn after the sidewalk can hide part of a continuous strip.
    // Only offer straight curb strokes on the remaining visible stretches.
    const panels=layout.network?.masks?.get(o.instanceId)?.panels,curves=layout.curves?.get(o.instanceId)
-   const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*1500]
+   const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*(o.options.walkWidthMm||3000)/2]
    const edge=[point(c.from),point(c.to)]
    const spans=panels||curves?root.AtlasSideCorners.fragments(edge,panels,curves||[]):[edge]
    for(const span of spans)if(span.length===2){

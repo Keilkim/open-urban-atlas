@@ -14,12 +14,13 @@ const choices={
  roadWidthMm:[6000,7200,8400,9600,13200,19200],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
  cornerRadiusMm:[1200,1800,2400],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none']
 }
-const defaults={roadWidthMm:7200,walkHeightMm:150,cornerRadiusMm:1800,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
+const defaults={roadWidthMm:7200,walkHeightMm:150,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
 const straightWidths=[3000,4500,...choices.roadWidthMm]
 const allowed=(code,key)=>key==='roadWidthMm'&&code!==J?straightWidths:choices[key]
 // Keep the inspector, drag grips and the saved-scene reader in agreement.
 // An exact road joint may fall between two 100 mm increments.
 const roadLength={min:100,max:86400,step:100}
+const walkWidth={min:1800,max:12000,step:100}
 const rampWidth={min:600,max:86400,step:300}
 function fields(code){
  return Object.keys(choices).filter(k=>k==='roadWidthMm'?[road,C,J,zebra].includes(code):
@@ -79,7 +80,13 @@ function read(code,params){
  if(code===J&&Object.hasOwn(params,'arms'))output.arms=readArms(params.arms)
  if(code===J&&Object.hasOwn(params,'cuts'))
   output.cuts=global.AtlasCornerCuts.read(params.cuts,settings({code,options:output}))
+ if([road,J].includes(code)&&params.trafficIslands===false)output.trafficIslands=false
  if(code===paving&&params.site===true)output.site=true
+ else if(code===paving&&Object.hasOwn(params,'walkWidthMm')){
+  const n=params.walkWidthMm
+  if(!Number.isInteger(n)||n<walkWidth.min||n>walkWidth.max||n%walkWidth.step)throw Error('보도 폭을 확인하세요.')
+  output.walkWidthMm=n
+ }
  if(code===zebra&&R.widths.includes(params.widthMm))output.widthMm=params.widthMm
  if(code==='curb.ramp'&&Number.isInteger(params.widthMm)&&params.widthMm>=rampWidth.min&&params.widthMm<=rampWidth.max&&params.widthMm%rampWidth.step===0)output.widthMm=params.widthMm
  if(mounted(code)&&Object.hasOwn(params,'liftMm')){
@@ -88,13 +95,23 @@ function read(code,params){
  }
  return output
 }
+// In the compact four-way template the default 7.2 m road has a 1.8 m
+// return. Scale it on wider roads, allowing room on the fixed 15 m arms
+// for a 3 m crosswalk, stop bar and arrows. Saved manual radii win.
+function cornerRadius(o={}){
+ if(o.cornerStyle==='square')return 0
+ return o.cornerRadiusMm??Math.min(4000,Math.max(1800,(o.roadWidthMm??defaults.roadWidthMm)/4))
+}
+// A 1.2 m ramp transition and a mast 1.45 m from the paint both fit
+// beyond the tangent. Keep the original setback on compact corners.
+const crossingClearance=r=>Math.max(3900,r+1500)
 function settings(root){
  const o={...defaults,...root.options}
  const h=o.roadWidthMm/2,w=o.widthMm||3000
- const corner=o.cornerStyle,r=corner==='square'?0:o.cornerRadiusMm
+ const corner=o.cornerStyle,r=cornerRadius(o)
  const diagonal=root.code===J&&o.crossingMode!=='standard',regular=!diagonal||o.crossingMode==='scramble'
  // Allow a transition to fit between even the widest ramp and the corner approach.
- const center=root.code===J?h+6000:0
+ const center=root.code===J?h+Math.max(6000,crossingClearance(r)+w/2):0
  const g={h,w,H:o.walkHeightMm,lower:o.lowering!=='off'&&o.walkHeightMm>0,corner,r,diagonal,regular,center,end:h+15000,dw:S.diagonalWidth(w)}
  if(root.code===J&&o.arms)g.arms=[0,1,2,3].map(i=>armValues(root,g,i))
  if(root.code===J&&o.cuts?.length)g.cornerCuts=global.AtlasCornerCuts.read(o.cuts,g)
@@ -107,10 +124,11 @@ function armValues(item,g,i){
  // Leave room for both the wing and the diagonal at the inner corner, and
  // for the mast and the stop bar before the far edge. An independently
  // positioned cut no longer limits the travel of the road marking.
- const half=Math.max(widthMm,manualA?0:widthAMm,manualB?0:widthBMm)/2,min=3900+half,max=13300-half
+ const inner=crossingClearance(g.r)
+ const half=Math.max(widthMm,manualA?0:widthAMm,manualB?0:widthBMm)/2,min=inner+half,max=13300-half
  const setbackMm=Math.max(min,Math.min(max,row.setbackMm??6000))
- const minA=3900+widthAMm/2,maxA=13300-widthAMm/2
- const minB=3900+widthBMm/2,maxB=13300-widthBMm/2
+ const minA=inner+widthAMm/2,maxA=13300-widthAMm/2
+ const minB=inner+widthBMm/2,maxB=13300-widthBMm/2
  const setbackAMm=Math.max(minA,Math.min(maxA,row.setbackAMm??setbackMm))
  const setbackBMm=Math.max(minB,Math.min(maxB,row.setbackBMm??setbackMm))
  const lower=item.options.lowering!=='off',enabled=row.enabled??g.regular
@@ -267,6 +285,10 @@ function approaches(objects,network){
    nearest=edge
    const turn=sign=>span(other)+(other.position[v]-p[v])*sign>h+10
    entry={side:-s,left:turn(-s*axisSign),right:turn(s*axisSign),through:(s>0?hi:-lo)>Math.abs(t)+half(other)+10}
+   if(entry.right&&S.lanes(h)>=3){
+    const along=-s*dir,across=s*axisSign
+    entry.rightCorner=[node.ids,u?across:along,u?along:across]
+   }
   }
   const arms=[]
   for(const side of [-1,1]){
@@ -356,7 +378,7 @@ function support(root,point){
   return Y>=2100?surface(0,'지하철 입구',6):surface(-150*Math.ceil((2100-Y)/300),'지하철 계단',6)
  }
  if(root.through){
-  if(x<=o.widthMm/2&&Y>=-1950&&Y<=1050)return surface(0,'차도 진입부',5)
+  if(x<=o.widthMm/2&&Y>=1050-(o.walkWidthMm||3000)&&Y<=1050)return surface(0,'차도 진입부',5)
   return
  }
  if(c===J){
@@ -379,7 +401,7 @@ function support(root,point){
  const dims=item.design.dimensions
  const width=c==='curb.ramp'?o.widthMm||1800:dims[0]
  const length=c===road&&o.lengthMm||width*(o.repeat||1)
- if(x>length/2||y>(c===road?o.roadWidthMm||7200:dims[1])/2)return
+ if(x>length/2||y>(c===road?o.roadWidthMm||7200:c===paving?o.walkWidthMm||3000:dims[1])/2)return
  if(c===road){
   if(root.joins&&global.AtlasRoadJoins.outside(root.joins,X,Y,(o.roadWidthMm||7200)/2))return
   return surface(0,'차도',1)
@@ -490,7 +512,7 @@ function settleSurfaces(objects,changes){
     if(o.instanceId===edge?.roadId)return true
     const [x,y]=A.local(obj,o.position)
     const half=o.code===road?(o.options.lengthMm||7200*(o.options.repeat||1))/2:o.code===paving?1500*(o.options.repeat||1):4500
-    return Math.abs(x)<half+obj.options.widthMm/2&&y>=f-10&&y<=f+8000
+    return Math.abs(x)<half+obj.options.widthMm/2&&y>=f-10&&y<=f+walkWidth.max+9600
    }))touched.push(obj)
   }
  }
@@ -498,7 +520,7 @@ function settleSurfaces(objects,changes){
   if(!o)return false
   if(o.options?.buildingType){
    const [x,y]=global.AtlasAccess.local(o,point)
-   return Math.abs(x)<=o.options.widthMm/2&&y>=o.options.depthMm/2&&y<=global.AtlasAccess.front(o.options)+3000
+   return Math.abs(x)<=o.options.widthMm/2&&y>=o.options.depthMm/2&&y<=global.AtlasAccess.front(o.options)+walkWidth.max
   }
   if(o.code===C){
    const [x,y]=rot([point[0]-o.position[0],point[1]-o.position[1]],360-o.rotation)
@@ -657,7 +679,7 @@ function expand(root){
    if(root.options.signals!==false&&(regular||(corner?.diagonalEnabled??diagonal))){
     // On a scramble, keep both masts outside the two adjacent slopes.
     const direction=(corner?.diagonalEnabled??diagonal)&&regular?1:s,orientation=direction===1?180:0
-    let x=regular?center+direction*(w/2+1450):h+3600
+    let x=regular?center+direction*(w/2+1450):h+Math.max(3600,g.r)
     if(hasSlope&&Math.abs(x-rampCenter)<rampWidth/2+1450){
      x=rampCenter+(regular?direction:1)*(rampWidth/2+1450)
     }
@@ -683,5 +705,5 @@ function expand(root){
  }
  return {parts,relations}
 }
-global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,rampWidth,fields,read,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,walkWidth,rampWidth,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
 })(globalThis)

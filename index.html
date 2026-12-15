@@ -182,7 +182,7 @@
   <p><b>연결 분석</b>　물체를 선택한 뒤 ⋯에서 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
   <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다.</p>
   <p><b>거리 그리기</b>　도로를 그리다가 버튼을 누른 채 직각으로 꺾으세요. 같은 높이의 차도가 만나면 코너나 교차로가 됩니다. R로 방향을 고정하면 직선으로만 그립니다. 보도나 대지를 선택하고 턱 높이 또는 평면을 고르세요. 대지는 끌어 채운 사각형 위에 건물을 올릴 수 있습니다.</p>
-  <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 교차로에는 두 도로 중 큰 기준을 사용합니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
+  <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 차도 폭과 두 도로의 기능에 맞춰 코너 반경이 커집니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
   <p><b>진입 차로</b>　빈 장면에 사거리를 놓고 차도 폭에서 왕복 4·6차로를 골라 보세요. 직접 그린 삼거리와 사거리에서는 횡단보도 조합을 진입로에 맞추세요. 공간이 있으면 정지선과 차로별 방향 예시를 그립니다. 속성에서 진행 화살표만 끌 수 있습니다.</p>
   <p><b>부품 설치</b>　신호 버튼은 신호등 지주에, 간판은 건물 외벽에, 물탱크는 평평한 옥상에 놓으세요. 가로수 보호대나 보호판을 고른 뒤 나무를 누르면 함께 움직입니다. 가공선은 전주를 두 개 이상 놓고 한쪽을 누르면 가장 가까운 전주에 연결됩니다.</p>
   <p><b>낮과 밤</b>　해나 달을 좌우로 끌면 방향이 바뀌고 위로 올리면 그림자가 짧아집니다. 공원 가장자리의 고리를 끌면 높이가 그대로 유지됩니다. 빛 조절을 열면 시간, 그림자 농도, 가로등과 실내등 밝기, 조명 색을 바꿀 수 있습니다. 기본 도면은 조명 효과를 끕니다.</p>
@@ -197,11 +197,12 @@
   <p><b>앞 바닥</b>　골목 포장·주차 마당·차량 진입부·지하주차장은 대지 안에 생깁니다. 드래그할 때는 이 공간까지 포함하세요. 보도는 별도로 놓습니다. 건물 도구에서 ‘건물 앞 거리 예제 열기’를 눌러 네 가지를 비교하세요.</p>
   <p><b>진입부 단면 비교</b>　지하주차장이나 차량 진입부가 있는 건물을 클릭하세요. 물체 옆의 속성을 열고 진입부 단면 비교에서 차량과 보행자 각각의 이동 경로를 살피고, 보도를 유지할지 끊을지 선택할 수 있습니다.</p>
   <p><b>가린 곳 비춰 보기</b>　건물이나 나무 위에 마우스를 올리면 커서 주변이 반투명해집니다. Shift를 누른 채 클릭하면 바로 뒤의 물체를 선택합니다. 왼쪽 아래 눈 아이콘으로 끌 수 있습니다.</p>
-  <p><b>도로 확장</b>　직선 차도의 폭을 바꾸면 연결된 보도와 횡단보도가 따라갑니다. 건물이나 다른 분기가 막고 있으면 변경 전 상태를 유지합니다.</p>
+  <p><b>폭 조절</b>　그린 차도나 보도를 선택하고 파란 손잡이를 끌거나 ‘폭’을 누르세요. 차도는 중심선을 기준으로 양쪽이 바뀝니다. 보도는 차도 쪽 턱을 유지하며 같은 줄을 10 cm 단위로 조절합니다. 연결된 건물과 마당도 함께 움직입니다. 실행 취소 한 번으로 되돌릴 수 있습니다.</p>
+  <p><b>교통섬</b>　왕복 6차로끼리 만나는 삼거리·사거리에서 공간이 충분하면 우회전 교통섬을 그립니다. 속성에서 자동 배치를 끌 수 있습니다. 표시 조건은 개념도용이며 현장별 설치 요건은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
   <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 평소 우클릭은 삭제입니다.</p>
   <p><b>실행 취소와 다시 실행</b>　장면과 도면에서 각각 100단계까지 Ctrl+Z로 되돌리고 Ctrl+Y 또는 Ctrl+Shift+Z로 다시 실행합니다. Mac에서는 Ctrl 대신 ⌘를 쓰세요. 되돌린 뒤 새로 편집하면 다시 실행 기록이 지워집니다.</p>
   <p><b>크기와 방향</b>　검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 물체만 보입니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
-  <p><b>도로와 보도</b>　직선 도로의 초록 손잡이는 길이, 파랑은 차도 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
+  <p><b>도로와 보도</b>　차도와 보도의 초록 손잡이는 길이, 파랑은 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
   <p><b>횡단보도</b>　보도와 맞닿은 직선 차도에 횡단보도 조합을 놓으면 높은 쪽 턱이 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택한 뒤 ‘추가’에서 횡단보도 단품을 고르세요.</p>
   <p><b>스냅과 높이</b>　가까운 격자선이나 접합점이 없으면 커서 위치에 놓입니다. 왼쪽 아래에서 격자 간격을 정하고 Alt로 스냅을 잠시 끌 수 있습니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
   <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
@@ -317,7 +318,7 @@
 <script src="app/outlines.js"></script><script src="app/artwork.js"></script><script src="app/inks.js"></script><script src="app/inkpanel.js"></script>
 <script src="app/striping.js"></script><script src="app/contacts.js"></script><script src="app/shelves.js"></script><script src="app/palette.js"></script><script src="app/ground.js"></script><script src="app/slabs.js"></script><script src="app/junction.js"></script><script src="app/snapping.js"></script>
 <script src="app/lots.js"></script><script src="app/buildings.js"></script><script src="app/forecourt.js"></script><script src="app/access.js"></script>
-<script src="app/constraints.js"></script><script src="app/assembly.js"></script><script src="app/peek.js"></script>
+<script src="app/constraints.js"></script><script src="app/islands.js"></script><script src="app/assembly.js"></script><script src="app/peek.js"></script>
 <script src="app/driveway.js"></script><script src="app/section.js"></script>
 <script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/approved.js"></script><script src="app/drawing.js"></script>
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>

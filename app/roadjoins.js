@@ -25,7 +25,11 @@ function resolve(objects){
   // reach across the entire mouth of the other street.
   if(!(a.low<=x-b.h+eps&&a.high>=x+b.h-eps||b.low<=y-a.h+eps&&b.high>=y+a.h-eps))continue
   const kind=['bend','tee','cross'][X.length+Y.length-2]
-  const node={x,y,z:a.p[2],kind,ids:[a.id,b.id],target:kind==='bend'?6000:Math.max(a.r,b.r)}
+  // Keep the class reference separate from the drawing preference. Each
+  // metre added on one side of the widest road adds a metre to the return.
+  const target=kind==='bend'?6000:Math.max(a.r,b.r)
+  const preferred=target+Math.max(0,Math.max(a.h,b.h)-3600)
+  const node={x,y,z:a.p[2],kind,ids:[a.id,b.id],target,preferred}
   a.nodes.push({node,t:x,h:b.h,arms:X,other:Y})
   b.nodes.push({node,t:y,h:a.h,arms:Y,other:X})
   nodes.push(node)
@@ -40,7 +44,7 @@ function resolve(objects){
     const d=next?(s*(next.t-n.t)-next.h-n.h)/2:s*(s>0?road.high-n.t:road.low-n.t)-n.h
     room=Math.min(room,d)
    }
-   n.node.radius=Math.max(0,Math.min(n.node.radius??n.node.target,Math.floor(room/100)*100))
+   n.node.radius=Math.max(0,Math.min(n.node.radius??n.node.preferred,Math.floor(room/100)*100))
   }
  }
  for(const road of roads){
@@ -50,8 +54,8 @@ function resolve(objects){
   const {dir,u,p,h}=road
   const transverse=u?-dir:dir
   for(const {node,t,h:cross,arms,other} of road.nodes){
-   const {kind,target,radius:r}=node,bend=kind==='bend'
-   join.info.push({kind,target,radius:r})
+   const {kind,target,preferred,radius:r}=node,bend=kind==='bend'
+   join.info.push({kind,target,preferred,radius:r})
    const mid=(t-p[u])*dir
    const range=(a,b)=>({from:mid+Math.min(a*dir,b*dir),to:mid+Math.max(a*dir,b*dir)})
    const opening=range(-cross-(arms.includes(-1)?r:0),cross+(arms.includes(1)?r:0))

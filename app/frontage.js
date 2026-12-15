@@ -148,7 +148,8 @@ function orient(item,objects,options={}){
    if(paved){
     // A pavement against the chosen street provides the real property edge.
     // A lone square tile is weaker evidence unless the front touches it.
-    const backed=map.edges.some(r=>!r.paved&&r.side===side&&Math.abs(r.d-d-3000)<=eps)
+    const box=root.AtlasConstraints.bounds(target),depth=box[v+2]-box[v]
+    const backed=map.edges.some(r=>!r.paved&&r.side===side&&Math.abs(r.d-d-depth)<=eps)
     if(!backed&&Math.abs(gap)>reach)score+=2400
    }
   }else if(paved){

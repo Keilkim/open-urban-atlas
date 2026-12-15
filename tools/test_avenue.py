@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 TREES = {'landscape.' + name for name in ('zelkova', 'ginkgo', 'plane', 'cherry', 'sapling')}
@@ -122,7 +122,7 @@ def check(browser, entry):
         assert guard.count()
         item['options']['heightMm'] = 8425
         load(guarded)
-        page.wait_for_function("document.getElementById('hint').textContent.includes('10 cm')")
+        expect(page.locator('#hint')).to_contain_text('10 cm')
         assert json.loads(export('json'))['objects'][0]['options']['heightMm'] == 8400
 
         page.click('#blank')

@@ -73,7 +73,7 @@
 
   // "stop" is the edge of the bar facing the crossing, "end" the last
   // clear station before another marking, a junction or the end of the road.
-  function approach({half,stop,end,left=true,right=true,through=true,arrows=true,warning=false}) {
+  function approach({half,stop,end,left=true,right=true,through=true,arrows=true,warning=false,rightOnly=false}) {
     const marks = [], count = lanes(half);
     if (stop + 300 > end) return marks;
     const near = -150, far = -half+365;
@@ -81,6 +81,10 @@
     const gap = Math.max(400,Math.min(2000,end-stop-5450));
     const start = stop+300+gap, length = Math.min(5000,end-start-150);
     const kinds = directions(count,left,right,through);
+    if (rightOnly && right && count >= 3) {
+      kinds[count-1] = 'right';
+      if (!through && left) kinds[count-2] = 'left';
+    }
     for (let i=0; i<count; i++) {
       const y = -(i+.5)*half/count;
       if (arrows && half>=3000 && length>=3500 && (left||right||through)) {

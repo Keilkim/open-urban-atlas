@@ -51,7 +51,7 @@ function join(candidate,targets,reach){
   if((candidate.instanceId&&o.instanceId===candidate.instanceId)||Math.abs(p[2]-o.position[2])>300)continue
   const a=o.position
   if(tactile){
-   // Five 600 mm cells fit a 3 m paving square. Prefer an already laid
+   // Count complete 600 mm cells in the available width. Prefer a laid
    // path even if its grid started outside this particular square.
    const tile=o.code===paving
    if(!tile&&!Path.supports(o.code))continue
@@ -63,7 +63,7 @@ function join(candidate,targets,reach){
     return tile?Math.max(box[i]+board/2,Math.min(box[i+2]-board/2,at)):at
    }
    const q=[cell(0),cell(1),p[2]]
-   const label=tile?'보도 한 칸에 5 × 5칸':'기존 점자블록에 맞춤'
+   const label=tile?'보도 한 칸에 5 × '+Math.floor((o.options.walkWidthMm??3000)/board)+'칸':'기존 점자블록에 맞춤'
    offer(o,q,candidate.rotation,label,tile?board:0)
    continue
   }

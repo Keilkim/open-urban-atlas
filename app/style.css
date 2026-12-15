@@ -129,6 +129,9 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 #objectTools{z-index:2;padding:4px;gap:2px;border-color:#bed6cd;box-shadow:0 3px 15px #152e2826;user-select:none;touch-action:none}
 #objectTools button{padding:6px 9px;gap:5px;min-height:32px;font-size:12px}
 #objectTools #toggleProperties{padding:6px 7px;color:#526e64}
+#inspector .walkSize{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#inspector .walkSize label{margin-right:auto}
+#inspector #walkWidth{width:58px;padding:6px 3px;text-align:center}
 #objectTools #groundMode{color:#125c4d;background:#e7f4ee}
 #objectTools #groundMode:hover{background:#d0eadf}
 #turnObject{cursor:grab;touch-action:none}

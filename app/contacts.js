@@ -199,6 +199,7 @@ function resolve(objects){
       case 'sidewalk.paving': {
         const {u,sign}=frame(obj),o=obj.options||{},half=[1500,1500]
         half[u]*=repeat(o)
+        half[1-u]=(o.walkWidthMm||3000)/2
         tiles.push({id:obj.instanceId,p:obj.position,z:z(obj),top:z(obj)+(o.walkHeightMm??150),
           x:u,sign,half,contacts:[]})
       }

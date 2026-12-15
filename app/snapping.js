@@ -64,7 +64,7 @@ function localSize(o){
   const count=repeat?Math.min(12,Math.max(1,Math.trunc(opt.repeat)||1)):1
   const scale=global.AtlasAvenue?.isTree(code)&&opt.heightMm?opt.heightMm/base[2]:opt.size>0?opt.size:1
   const length=code===ROAD?7200:opt.widthMm||base[0]
-  return [length*count*scale,(code===ROAD?width:opt.buildingType?opt.depthMm:base[1])*scale]
+  return [length*count*scale,(code===ROAD?width:code===PAVING?opt.walkWidthMm||3000:opt.buildingType?opt.depthMm:base[1])*scale]
 }
 
 function size(o){

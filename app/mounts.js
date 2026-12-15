@@ -146,6 +146,7 @@ function surfaceAccepts(c,h){
 const world=(h,offset)=>R.rot(offset,h.rotation).map((v,i)=>v+h.position[i])
 const worldHit=(h,x,y)=>G.support(h,world(h,[x,y]))
 const roadHalf=h=>(h.code==='road.alley'?dimensions(h.code)[1]:h.options.roadWidthMm||7200)/2
+const halfDepth=h=>(h.options.walkWidthMm||3000)/2
 const halfTile=h=>1500*(h.options.repeat||1)
 const inwardFace=(axis,sign)=>axis==='x'?(sign>0?270:90):(sign>0?0:180)
 function surfaceContact(code,host,point,view,rotation){
@@ -178,9 +179,9 @@ function surfaceContact(code,host,point,view,rotation){
    else edge('x',-Math.sign(x),-roadHalf(host))
   }else if(host.code===high)distance=0
   else if(code===opening){
-   for(const e of host.contacts||[])edge(e.axis,e.sign,e.axis==='x'?halfTile(host):1500)
+   for(const e of host.contacts||[])edge(e.axis,e.sign,e.axis==='x'?halfTile(host):halfDepth(host))
   }else for(const sign of [-1,1]){
-   edge('x',sign,halfTile(host));edge('y',sign,1500)
+   edge('x',sign,halfTile(host));edge('y',sign,halfDepth(host))
   }
   if(distance>780)return
  }else if(walk(code)){
@@ -208,8 +209,8 @@ function pavingEdge(code,h,m){
   return {offset:[constrain(m.x,1200*(h.options.repeat||1)-w),0,0],turn:0}
  }
  const junction=h.code===R.junction
- const end=junction?roadHalf(h)+15000:axis==='x'?1500:halfTile(h)
- const lip=junction?-roadHalf(h):axis==='x'?halfTile(h):1500
+ const end=junction?roadHalf(h)+15000:axis==='x'?halfDepth(h):halfTile(h)
+ const lip=junction?-roadHalf(h):axis==='x'?halfTile(h):halfDepth(h)
  const x=constrain(m.x,2*end-w)
  if(junction&&Math.abs(x)-half<roadHalf(h)+G.settings(h).r)return
  const probe=t=>worldHit(h,...R.rot([t,lip-d/2],turn))
@@ -268,11 +269,14 @@ function surfacePose(code,h,m,options){
   if(!junction){
    const a=turn%180?d:w,b=turn%180?w:d
    x=constrain(x,2*halfTile(h)-a)
-   y=constrain(y,3000-b)
+   y=constrain(y,2*halfDepth(h)-b)
    if(walk(code)){
     const cell=t=>Math.round((t-300)/600)*600+300
     x=(h.options.repeat||1)%2?Math.round(x/600)*600:cell(x)
-    y=Math.round(y/600)*600
+    // Keep a 600 mm grid measured from the curb, including odd widths.
+    const sign=h.contacts?.find(e=>e.axis==='y')?.sign||-1
+    const first=halfDepth(h)-300
+    y=sign*(first-600*clamp(Math.round((first-sign*y)/600),0,Math.floor(2*first/600)))
    }
   }
   const hit=worldHit(h,x,y)
@@ -472,10 +476,21 @@ function surfaceIssue(objects,changes=[],removed=[],roads=[]){
  const draft=objects.map(o=>added.get(o)||updates.get(o.instanceId)||o)
  if(removed.length)rebindRoads(draft,removed,[...added.values()])
  const index=hosts(draft)
+ const shrinking=new Set(objects.filter(o=>o.code===paving&&updates.has(o.instanceId)&&
+   (updates.get(o.instanceId).options.walkWidthMm??3000)<(o.options.walkWidthMm??3000)).map(o=>o.instanceId))
+ const cells=new Set()
  for(const o of draft){
   const m=o.options.mount
   if(!m||!surface(o.code))continue
-  if(!pose(o.code,m,index.get(m.id),null,{...o.options})){
+  const next=pose(o.code,m,index.get(m.id),null,{...o.options})
+  if(next&&walk(o.code)&&shrinking.has(m.id)){
+   // A shorter host can clamp several previously distinct grid cells
+   // onto one position. Leave the layout intact until there is room.
+   const key=next.position.join('/')
+   if(cells.has(key))return {blockerId:o.instanceId,message:'점자블록이 겹칩니다. 보도 폭을 조금 더 남겨 주세요.'}
+   cells.add(key)
+  }
+  if(!next){
    const name=globalThis.ATLAS.items[o.code].nameKo
    return {blockerId:o.instanceId,message:name+' 설치 위치가 사라져요. 먼저 옮기거나 지워 주세요.'}
   }

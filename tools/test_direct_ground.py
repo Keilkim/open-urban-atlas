@@ -118,11 +118,18 @@ def run(browser, entry):
 
         frontage = items(load('frontage.json', 'street'))
         assert frontage['street']['options']['roadWidthMm'] == 6000
-        warning = widen('street')
-        assert warning, 'Widening into a building must report an obstruction'
-        assert items(save()) == frontage, 'Blocked widening left a partial edit'
+        assert not widen('street')
+        wider = items(save())
+        assert wider['street']['options']['roadWidthMm'] == 7200
+        for name in ('public', 'site-drive', 'site-alley', 'site-garage', 'site-parking', 'parked'):
+            x, y, z = frontage[name]['position']
+            assert wider[name]['position'] == [x, y - 600, z], name
+            assert wider[name]['options'] == frontage[name]['options']
+        assert wider['car'] == frontage['car']
+        page.click('#undo')
+        assert items(save()) == frontage, 'Undo must restore the entire frontage'
         assert not errors, errors
-        print(f'PASS · {entry} · 도로 폭 손잡이, 보도·시설물 연동, 높이 손잡이, 턱낮춤, 취소, 건물 충돌 차단')
+        print(f'PASS · {entry} · 도로 폭 손잡이, 보도·시설물 연동, 높이 손잡이, 턱낮춤, 취소, 마당과 건물 이동')
     finally:
         page.close()
 

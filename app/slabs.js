@@ -56,7 +56,7 @@
     const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
     const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
     const x = (bus ? options.widthMm || 7200 : road && options.lengthMm || repeat * unit) / 2;
-    const y = road ? roadWidth / 2 : bus ? 1600 : paving ? 1500 : ramp ? 750 : 150;
+    const y = road ? roadWidth / 2 : bus ? 1600 : paving ? (options.walkWidthMm||3000)/2 : ramp ? 750 : 150;
     const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
     const original = ink.mode === 'original' && !ink.fill;
     const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? '#ece6d9' : style.sidewalkFill : style.curbFill);
@@ -199,11 +199,11 @@
         face([point(lo,-y,rise),point(hi,-y,rise),point(hi,y,rise),point(lo,y,rise)],fill,1,'pavement');
       const joints=[], row = ramp ? 300 : options.site ? 3000 : 500, pitch = ramp ? 300 : options.site ? 3000 : 750;
       for(let v=-y, j=0; v<y; v+=row,j++) {
-        const z=height(v), next=height(v+row);
+        const end=Math.min(y,v+row), z=height(v), next=height(end);
         if (j) for(const [lo,hi] of runs)joints.push([point(lo,v,z),point(hi,v,z)]);
         const step=!ramp && j%2 ? pitch/2 : pitch;
         for(let u=-x+step; u<x; u+=pitch)
-          if(!gaps.some(c=>u>=c.from&&u<=c.to))joints.push([point(u,v,z),point(u,v+row,next)]);
+          if(!gaps.some(c=>u>=c.from&&u<=c.to))joints.push([point(u,v,z),point(u,end,next)]);
       }
       // Continue the brick bond across equal-height tiles. One owner draws
       // the light joint, and neither owner outlines the internal boundary.

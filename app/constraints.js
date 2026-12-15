@@ -29,7 +29,7 @@ function bounds(o){
   let [w,d]=m?.design?.dimensions||[0,0]
   if(o.code===ROAD){w=opt.lengthMm??7200*repeat(o);d=width(o)}
   else if(o.code===JUNCTION){w=d=width(o)+30000}
-  else if(o.code===PAVING){w=3000*repeat(o);d=3000}
+  else if(o.code===PAVING){w=3000*repeat(o);d=opt.walkWidthMm||3000}
   else if(crossing(o)){w=opt.widthMm||3000;d=width(o)}
   else if(o.code===RAMP){w=opt.widthMm||1800;d=1500}
   else {
@@ -50,7 +50,6 @@ function bounds(o){
 }
 const overlap=(a,b,i)=>Math.min(a[i+2],b[i+2])-Math.max(a[i],b[i])
 const area=(a,b)=>Math.max(0,overlap(a,b,0))*Math.max(0,overlap(a,b,1))
-const padded=(b,p)=>[b[0]-p,b[1]-p,b[2]+p,b[3]+p]
 
 // Area of a first-quadrant rectangle inside a quarter disk, or under the
 // straight bevel x+y=r. Integrate only the part between the two crossings.
@@ -62,13 +61,16 @@ function sector(x1,x2,y1,y2,r,bevel=false){
   const a=Math.max(x,Math.min(X,edge(Y))),b=Math.max(a,Math.min(X,edge(y)))
   return (a-x)*(Y-y)+integral(b)-integral(a)-(b-a)*y
 }
+function radius(j){
+  return global.AtlasGround?.cornerRadius?.(j.options)??j.options?.cornerRadiusMm??Math.min(4000,Math.max(1800,width(j)/4))
+}
 function junctionArea(j,b){
   const h=width(j)/2,end=h+15000,p=j.position,style=j.options?.cornerStyle||'round'
   // The four plateau blocks can hold buildings. Count the two crossing
   // strips once and add only the asphalt outside each corner return.
   let total=area(b,rect(p,2*h,2*end))+area(b,rect(p,2*end,2*h))-area(b,rect(p,2*h,2*h))
   if(style==='square')return total
-  const r=j.options?.cornerRadiusMm||1800
+  const r=radius(j)
   for(const s of [-1,1])for(const t of [-1,1]){
     const x=Math.max(0,s*(b[s>0?0:2]-p[0])-h),X=Math.min(r,s*(b[s>0?2:0]-p[0])-h)
     const y=Math.max(0,t*(b[t>0?1:3]-p[1])-h),Y=Math.min(r,t*(b[t>0?3:1]-p[1])-h)
@@ -120,113 +122,201 @@ function check(objects,before,after){
   return null
 }
 
-const branch=o=>fail(o,label(o)+'와 연결된 구간입니다. 분기나 폭이 다른 구간을 분리한 뒤 차도 폭을 바꾸세요.')
 const movable=code=>!!global.AtlasKits?.items[code]||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
   ['traffic_control.sign','signage.wayfinding','utility.pole','utility.cabinet','utility.hydrant','transit.taxi_stand'].includes(code)
 
-function planWidth(objects,before,after){
-  const blocked=check(objects,before,after)
-  if(blocked)return blocked
-  const changes=[copy(after)]
-  if(!before||width(before)===width(after))return {changes}
-  const others=objects.filter(o=>o.instanceId!==after.instanceId)
-  if(after.code===JUNCTION){
-    // Moving an exit would require lengthening the entire adjoining arm.
-    for(const o of others)if(o.code===ROAD&&sameLevel(before,o)){
-      const b=padded(bounds(o),EPS)
-      if(junctionArea(before,b)>0||junctionArea(after,b)>0)return branch(o)
-    }
-    return {changes}
-  }
-  if(after.code!==ROAD)return {changes}
-  const u=along(before),v=1-u,center=before.position[v],half=width(before)/2
-  const shift=width(after)/2-half
-  const initial=bounds(before)
-  let lo=initial[u],hi=initial[u+2]
-  const roads=others.filter(o=>street(o)&&sameLevel(o,before))
-  const follow=roads.filter(o=>o.code===ROAD&&along(o)===u&&near(o.position[v],center))
-  const connected=new Set()
-  // Grow a single contiguous, collinear, constant-width chain in either
-  // direction. Do not infer which exit a branch or an overlapping road owns.
-  let grew
-  do{
-    grew=false
-    for(const o of follow){
-      if(connected.has(o))continue
-      const b=bounds(o)
-      if(b[u]>hi+EPS||b[u+2]<lo-EPS)continue
-      if(width(o)!==width(before)||!(near(b[u],hi)||near(b[u+2],lo)))return branch(o)
-      lo=Math.min(lo,b[u]);hi=Math.max(hi,b[u+2])
-      connected.add(o)
-      const next=copy(o)
-      next.options.roadWidthMm=width(after)
-      changes.push(next)
-      grew=true
-    }
-  }while(grew)
-  const fixedRoads=roads.filter(o=>!connected.has(o))
-  const corridor=[]
-  corridor[u]=lo;corridor[u+2]=hi
-  corridor[v]=center-Math.max(half,width(after)/2)
-  corridor[v+2]=center+Math.max(half,width(after)/2)
-  for(const o of fixedRoads)if(occupied(o,padded(corridor,EPS))>0)return branch(o)
+const contains=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]
+const fixture=o=>!o.options?.mount&&(movable(o.code)||o.code.startsWith('vehicle.')||o.code===RAMP)
+const border=o=>o.code==='sidewalk.border'||/^curb\.(straight|transition)\./.test(o.code)
 
-  const moved=new Map(),tiles=[]
-  const inRange=x=>x>=lo-EPS&&x<=hi+EPS
-  function move(o,side){
-    const next=copy(o)
-    next.position[v]+=side*shift
-    moved.set(o,next)
-    changes.push(next)
+// Objects translated by the same vector cannot begin to overlap one
+// another. Compare a row of buildings only with the groups outside it.
+function conflicts(objects,updates,edited){
+  const groups=new Map(),houses=[]
+  for(const old of objects){
+    if(!(building(old)||ground(old))||old.code===PAVING&&old.options?.site)continue
+    const next=updates.get(old.instanceId)||old
+    const key=edited.has(old.instanceId)?null:next===old?'fixed':
+      [next.position[0]-old.position[0],next.position[1]-old.position[1]].join('/')
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push({old,next})
+    if(building(old))houses.push({old,next,key})
   }
-  for(const o of others){
-    const d=o.position[v]-center,side=Math.sign(d)
-    if(crossing(o)&&along(o)===u&&near(d,0)&&inRange(o.position[u])&&sameLevel(o,before)){
-      const next=copy(o)
-      next.options.roadWidthMm=width(after)
-      changes.push(next)
-    }else if(o.code===RAMP&&along(o)===u&&inRange(o.position[u])&&near(Math.abs(d),half+1050)){
-      const low=[0,270].includes(o.rotation||0)?1:-1
-      if(low===-side)move(o,side)
-    }else if(o.code===PAVING||o.code==='sidewalk.border'||/^curb\.(straight|transition)\./.test(o.code)){
-      const b=bounds(o)
-      if(overlap(b,corridor,u)<=0)continue
-      const inner=side>0?b[v]:b[v+2],outer=side>0?b[v+2]:b[v]
-      if(o.code===PAVING)tiles.push({o,b,side,inner,outer})
-      else if(near(inner,center+side*half))move(o,side)
+  for(const house of houses){
+    const b=bounds(house.old),dest=bounds(house.next)
+    for(const [key,items] of groups){
+      if(key!==null&&house.key===key)continue
+      for(const {old,next} of items){
+        if(old===house.old)continue
+        const hit=occupied(next,dest)
+        if(hit>.001&&hit>occupied(old,b)+.001)
+          return fail(next,label(house.next)+'을 옮기면 '+label(next)+'와 겹칩니다. 폭을 조금 줄여 보세요.')
+      }
     }
   }
-  // Parallel rows touching the outside of a moved pavement follow it too.
-  // This keeps a two-tile-deep sidewalk from folding into its own second row.
-  tiles.sort((a,b)=>Math.abs(a.inner-center)-Math.abs(b.inner-center))
-  const attached=[]
-  for(const tile of tiles){
-    const {o,b,inner,side}=tile
-    if(near(inner,center+side*half)||attached.some(t=>t.side===side&&near(t.outer,inner)&&overlap(t.b,b,u)>0)){
-      move(o,side)
-      attached.push(tile)
-    }
-  }
-  for(const o of others)if(movable(o.code)){
-    const support=attached.find(({b})=>o.position[0]>=b[0]&&o.position[0]<=b[2]&&o.position[1]>=b[1]&&o.position[1]<=b[3])
-    if(support)move(o,support.side)
-  }
-  const previous=new Map(others.map(o=>[o.instanceId,o]))
-  for(const next of changes.slice(1)){
-    const issue=check(objects,previous.get(next.instanceId),next)
-    if(issue)return issue
-  }
-  // A shared pavement cannot be assigned to either of two roads implicitly.
-  for(const {o,b} of attached){
-    const dest=bounds(moved.get(o))
-    for(const other of fixedRoads)
-      if(occupied(other,padded(b,EPS))>0||occupied(other,dest)>0)return branch(other)
-    for(const tile of tiles)
-      if(!moved.has(tile.o)&&area(tile.b,dest)>area(tile.b,b))return branch(tile.o)
-  }
-  return {changes}
 }
 
-global.AtlasConstraints={check,planWidth,bounds,occupied,isBuilding:building,isFixture:movable}
+// All edge coordinates refer to the original scene. The edited rows are
+// already in changes. Propagate their signed displacement outwards through
+// neighbouring rows and frontages, carrying the entire private courtyard.
+// A widening reaches across a small gap only if it would consume that gap.
+function reflow(objects,changes,pushes){
+  const updates=new Map(changes.map(o=>[o.instanceId,o]))
+  const edited=new Set(updates.keys())
+  const bodies=objects.filter(o=>!updates.has(o.instanceId)&&(building(o)||o.code===PAVING||border(o)))
+    .map(o=>({o,b:bounds(o),offset:[0,0]}))
+  const queue=pushes.slice(),moved=[]
+  for(const {axis,sign,from,delta,lo,hi,reach=0,source} of queue){
+    if(!delta)continue
+    const u=1-axis,inner=sign>0?axis:axis+2,outer=sign>0?axis+2:axis
+    for(const body of bodies){
+      const {o,b,offset}=body
+      if(Math.abs(offset[axis])>=Math.abs(delta)||b[u]>=hi||b[u+2]<=lo)continue
+      const gap=sign*(b[inner]-from)
+      // A site tile can be *under* the building it supports. This is
+      // intentional overlap and both representations must travel together.
+      const linked=source&&(o.options?.site||source.o.options?.site)&&area(b,source.b)>0
+      if(!linked&&(gap < -EPS||gap>Math.max(EPS,reach)&&gap>=sign*delta))continue
+      if(!offset[0]&&!offset[1])moved.push(body)
+      offset[axis]=delta
+      if(!border(o))queue.push({axis,sign,from:b[outer],delta,lo:b[u],hi:b[u+2],source:body})
+    }
+  }
+  for(const {o,offset} of moved){
+    const next=copy(o)
+    for(const i of [0,1])next.position[i]+=offset[i]
+    updates.set(o.instanceId,next)
+  }
+  for(const o of objects)if(!updates.has(o.instanceId)&&fixture(o)){
+    const support=moved.find(({b})=>contains(b,o.position))
+    if(!support)continue
+    const next=copy(o)
+    for(const i of [0,1])next.position[i]+=support.offset[i]
+    updates.set(o.instanceId,next)
+  }
+  // Check the final layout, not the transient overlap with a neighbour's
+  // previous position. Never push a building into a second fixed street.
+  return conflicts(objects,updates,edited)||{changes:[...updates.values()]}
+}
+
+// A perpendicular branch may end at either edge of the selected road.
+// Preserve the far ends unless the entire exposed arm would disappear.
+function adjustArm(o,center,half,shift){
+  const axis=along(o),b=bounds(o),low=b[axis],high=b[axis+2]
+  if(low>center+half+EPS||high<center-half-EPS)return
+  const limit=global.AtlasGround?.roadLength||{min:100,max:86400}
+  const edge=x=>{
+    const gap=Math.abs(x-center)-half,side=Math.sign(x-center)
+    if(near(gap,0))return x+side*shift
+    if(gap>EPS&&gap<=shift+EPS)return center+side*(half+shift+limit.min)
+    return x
+  }
+  const a=edge(low),z=edge(high)
+  if(a===low&&z===high)return
+  const len=Math.round(z-a)
+  if(len<limit.min||len>limit.max)return fail(o,label(o)+'의 연결 길이를 먼저 조정하세요.')
+  const next=copy(o)
+  next.position[axis]=(a+z)/2
+  next.options.lengthMm=len
+  delete next.options.repeat
+  return next
+}
+function planWidth(objects,before,after){
+  const changes=[copy(after)]
+  if(!before||width(before)===width(after)||![ROAD,JUNCTION].includes(after.code))
+    return check(objects,before,after)||{changes}
+  const junction=before.code===JUNCTION
+  const half=width(before)/2,shift=width(after)/2-half
+  const others=objects.filter(o=>o.instanceId!==before.instanceId)
+  const roads=others.filter(o=>o.code===ROAD&&sameLevel(o,before))
+  const u=along(before),v=1-u,center=before.position[v],initial=bounds(before)
+  const pushes=[],armOffsets=new Map()
+  let lo=initial[u],hi=initial[u+2]
+  if(junction){
+    // Each plateau block translates diagonally with its two kerbs.
+    // A growing return can also reach into the innermost property. Give
+    // only those lots additional clearance along the two corner axes.
+    const reserve=Math.ceil((radius(after)-radius(before))/2)
+    if(reserve>0)for(const o of others)if(building(o)){
+      const box=bounds(o),sx=Math.sign(o.position[0]-before.position[0]),sy=Math.sign(o.position[1]-before.position[1])
+      const dest=box.map((v,i)=>v+(i%2?sy:sx)*shift)
+      if(junctionArea(after,dest)<=junctionArea(before,box)+.001)continue
+      for(const axis of [0,1]){
+        const sign=axis?sy:sx
+        pushes.push({axis,sign,delta:sign*(shift+reserve),from:box[sign>0?axis:axis+2],
+          lo:box[1-axis],hi:box[3-axis]})
+      }
+    }
+    for(const axis of [0,1])for(const sign of [-1,1]){
+      pushes.push({axis,sign,delta:sign*shift,from:before.position[axis]+sign*half,
+        lo:initial[1-axis],hi:initial[3-axis],reach:15000})
+    }
+  }else{
+    const follow=roads.filter(o=>along(o)===u&&near(o.position[v],center)&&width(o)===width(before))
+    const connected=new Set()
+    let grew
+    do{
+      grew=false
+      for(const o of follow){
+        if(connected.has(o))continue
+        const b=bounds(o)
+        if(b[u]>hi+EPS||b[u+2]<lo-EPS)continue
+        lo=Math.min(lo,b[u]);hi=Math.max(hi,b[u+2])
+        connected.add(o)
+        const next=copy(o)
+        next.options.roadWidthMm=width(after)
+        changes.push(next)
+        grew=true
+      }
+    }while(grew)
+    for(const sign of [-1,1])pushes.push({axis:v,sign,from:center+sign*half,delta:sign*shift,lo,hi})
+    for(const o of others){
+      if(along(o)!==u||o.position[u]<lo-EPS||o.position[u]>hi+EPS)continue
+      const d=o.position[v]-center,side=Math.sign(d)
+      if(crossing(o)&&near(d,0)&&sameLevel(o,before)){
+        const next=copy(o)
+        next.options.roadWidthMm=width(after)
+        changes.push(next)
+      }else if(o.code===RAMP&&near(Math.abs(d),half+1050)&&([0,270].includes(o.rotation||0)?1:-1)===-side){
+        const next=copy(o)
+        next.position[v]+=side*shift
+        changes.push(next)
+      }
+    }
+  }
+  for(const o of roads){
+    const axis=along(o),t=o.position[1-axis]
+    if(junction?!near(t,before.position[1-axis]):axis!==v||t<lo-EPS||t>hi+EPS)continue
+    const next=adjustArm(o,before.position[axis],half+(junction?15000:0),shift)
+    if(!next)continue
+    if(next.message)return next
+    changes.push(next)
+    armOffsets.set(o.instanceId,(next.position[axis]-o.position[axis])*(o.rotation>=180?-1:1))
+  }
+  // A shorter or longer arm has a different local origin. Keep its markings
+  // and attached crossings in world space until the usual mount fit runs.
+  for(const o of others){
+    const mount=o.options?.mount,dx=armOffsets.get(mount?.id)
+    if(!dx||!Number.isFinite(mount.x))continue
+    const next=copy(o)
+    next.options.mount={...mount,x:mount.x-dx}
+    changes.push(next)
+  }
+  const plan=reflow(objects,changes,pushes)
+  if(junction&&plan.changes){
+    const moved=new Set(plan.changes.map(o=>o.instanceId))
+    for(const o of others)if(!moved.has(o.instanceId)&&fixture(o)&&contains(initial,o.position)){
+      const dx=o.position[0]-before.position[0],dy=o.position[1]-before.position[1]
+      if(Math.abs(dx)<half||Math.abs(dy)<half)continue
+      const next=copy(o)
+      next.position[0]+=Math.sign(dx)*shift
+      next.position[1]+=Math.sign(dy)*shift
+      plan.changes.push(next)
+    }
+  }
+  return plan
+}
+
+global.AtlasConstraints={check,planWidth,reflow,bounds,occupied,isBuilding:building,isFixture:movable}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)

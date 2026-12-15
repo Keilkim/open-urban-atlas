@@ -43,6 +43,7 @@ atlas-worksets.json
 !/scenes/intersection.json
 !/scenes/scramble.json
 !/scenes/frontage.json
+!/scenes/widths.json
 !/scenes/station.json
 !/scenes/block.json
 !/scenes/diagram.json

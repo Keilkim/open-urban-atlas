@@ -33,7 +33,7 @@ function layout(objects,roads,corners){
  for(const tile of objects){
   const {code,instanceId:id,position:p,rotation:r,options:o}=tile
   if(code!=='sidewalk.paving'||o.site)continue
-  const w=1500*(o.repeat||1),h=1500,u=r%180?1:0
+  const w=1500*(o.repeat||1),h=(o.walkWidthMm||3000)/2,u=r%180?1:0
   const mask={shared:[]}
   for(const road of roads){
    const {u:along,v:normal}=road
@@ -99,7 +99,7 @@ function layout(objects,roads,corners){
 function local(item,corners){
  if(item.code!=='sidewalk.paving'||item.options?.site||!corners?.length)return []
  const [X,Y,Z=0]=item.position
- const w=1500*Math.max(1,Math.min(12,Math.trunc(item.options?.repeat)||1)),h=1500
+ const w=1500*Math.max(1,Math.min(12,Math.trunc(item.options?.repeat)||1)),h=(item.options?.walkWidthMm||3000)/2
  const found=[]
  for(const c of corners){
   const z=(c.z??0)-Z,r=c.r

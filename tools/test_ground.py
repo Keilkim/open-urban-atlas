@@ -19,7 +19,7 @@ JUNCTION = '#draw .unit[data-id="i-1"]'
 OPTIONS = {
     'roadWidth': ('roadWidthMm', [6000, 7200, 8400, 9600, 13200, 19200]),
     'cornerStyle': ('cornerStyle', ['round', 'bevel', 'square']),
-    'cornerRadius': ('cornerRadiusMm', [1200, 1800, 2400]),
+    'cornerRadius': ('cornerRadiusMm', ['auto', 1200, 1800, 2400]),
     'crossingMode': ('crossingMode', ['standard', 'diagonal', 'scramble']),
     'walkHeight': ('walkHeightMm', [0, 100, 150, 200]),
 }
