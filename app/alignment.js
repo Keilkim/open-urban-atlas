@@ -63,10 +63,10 @@ function resolve(candidate,objects,step=100,reach=250){
     }
   }
   if(!matches[0]&&!matches[1])return null
-  const position=[x,y,z],ids=new Set(),lines=[],labels=[]
+  const position=root.AtlasSnap.gridPoint([x,y,z],step),ids=new Set(),lines=[],labels=[]
   for(let i=0;i<2;i++){
     const m=matches[i]
-    position[i]=m?position[i]+m.delta:Math.round(position[i]/step)*step||0
+    if(m)position[i]=candidate.position[i]+m.delta
   }
   // The other axis can have snapped to a different neighbour. Span both
   // final footprints, including any grid adjustment on an unmatched axis.

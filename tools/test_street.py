@@ -54,6 +54,24 @@ def run(browser, source):
 
     try:
         click('#blank')
+        # Outside the magnetic range, preview, placement and moves use the cursor.
+        click('#snapStepButton')
+        click('#choiceList [data-value="1200"]')
+        pick('street_furniture.bench')
+        mouse.move(*pt(477,-835))
+        expect_selector('#ghost .unit')
+        assert not p.locator('#alignmentGuide path').count()
+        mouse.click(*pt(477,-835))
+        assert objects()[0]['position']==[477,-835,0]
+        click('#pointer')
+        drag((477,-835,200),(1055,437,200))
+        assert objects()[0]['position']==[1055,437,0]
+        click('#moveHere')
+        mouse.click(*pt(349,-534))
+        assert objects()[0]['position']==[349,-534,0]
+        click('#snapStepButton')
+        click('#choiceList [data-value="100"]')
+        click('#blank')
         pick('street_furniture.bench')
         mouse.click(*pt(0,0))
         mouse.move(*pt(60,-3000))
@@ -92,13 +110,33 @@ def run(browser, source):
         drag((-6000,-5100),(6000,-5100))
         base=objects()
         assert len(base)==11 and [o['options']['walkHeightMm'] for o in base[1:]]==[0]*5+[150]*5,base
-        brush('curb.ramp')
-        for point in [(0,0),(0,3600),(0,-6600)]:
+        for point in [(137,43),(0,3600),(0,-6600)]:
+            brush('curb.ramp')
             mouse.move(*pt(*point))
-            expect_selector('#snapGuide [data-curb="invalid"]')
+            expect_selector('#ghost [data-ground="slope"]')
+            assert not p.is_visible('#obstacle') and not p.locator('#snapGuide [data-curb]').count()
             mouse.click(*pt(*point))
+            assert objects()[-1]['position']==[*point,0]
+            click('#undo')
+        brush('curb.ramp')
         drag((0,-3600),(0,0))
+        assert objects()[-1]['position']==[0,0,0]
+        click('#undo')
+        for modifier in ('Alt','snap'):
+            brush('curb.ramp')
+            if modifier=='Alt':
+                p.keyboard.down('Alt')
+            else:
+                click('#snap')
+            mouse.click(*pt(9,-3605))
+            if modifier=='Alt':
+                p.keyboard.up('Alt')
+            else:
+                click('#snap')
+            assert objects()[-1]['position']==[9,-3605,0]
+            click('#undo')
         assert objects()==base
+        brush('curb.ramp')
         drag((-4200,-3600),(3900,-3600),False)
         expect_selector('#snapGuide [data-curb="valid"]')
         p.keyboard.press('Escape')
@@ -114,16 +152,26 @@ def run(browser, source):
         assert objects()==base
         click('#redo')
         assert objects()==lowered
-        # Moving a lowered section cannot detach it from the curb.
+        # A lowered section can leave the curb and attach again on a later move.
         click('#pointer')
         mouse.click(*pt(0,-4650,75))
         click('#moveHere')
-        mouse.click(*pt(0,0))
-        expect_selector('#workspace.aiming')
-        expect_selector('#snapGuide [data-curb="invalid"]')
+        mouse.click(*pt(135,264))
+        assert not p.is_visible('#workspace.aiming')
+        free=objects()[-1]
+        assert free=={**ramp,'position':[135,264,0]},free
+        click('#moveHere')
         mouse.click(*pt(1200,-3600))
         assert objects()[-1]['position']==[1200,-4650,0]
         click('#undo')
+        assert objects()[-1]==free
+        click('#undo')
+        assert objects()==lowered
+        drag((-150,-4650,75),(135,264,75))
+        moved=data()
+        assert moved['objects']==[*base,free],(moved['objects'][-1],free)
+        reopen(moved)
+        drag((135,264,75),(-150,-4650,75))
         assert objects()==lowered
         # A site is filled in strips. A building sits on it, facing -Y
         # towards the first street, with the same frontage after a reload.

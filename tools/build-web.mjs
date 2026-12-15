@@ -10,9 +10,27 @@ import { gzipSync } from 'node:zlib'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
-const read = name => readFileSync(join(root, name), 'utf8')
+// A public build must never follow a link into a checkout's local files.
+// Check before parsing so syntax errors can't echo sensitive source lines.
+assert(lstatSync(join(root, 'app')).isDirectory(), 'Expected a regular app directory')
+const privateData = [
+  /-----BEGIN [\w ]*PRIVATE KEY-----|\bsourceMappingURL\s*=/i,
+  /\b(?:gh[pousr]_[A-Za-z0-9_]{32,}|github_pat_[A-Za-z0-9_]{32,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{32,})/,
+  /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s/]+@/i,
+  /\b(?:[\w-]+[_-])?(?:api[_-]?key|access[_-]?token|github_token|vercel_token|secret|password|private[_-]?key|database[_-]?url)["']?\s*[:=]\s*["']?[\w+./-]{8,}/i
+]
+function read(name) {
+  assert(name === 'index.html' || name === 'vercel.json' || /^app\/[\w-]+\.(?:css|js)$/.test(name), 'Unexpected web source')
+  const path = join(root, name)
+  assert(lstatSync(path).isFile(), 'Expected a regular web source at ' + name)
+  const text = readFileSync(path, 'utf8')
+  assert(!privateData.some(pattern => pattern.test(text)), 'Review possible private data in ' + name)
+  return text
+}
 const digest = data => createHash('sha256').update(data).digest('hex').slice(0, 24)
+const integrity = data => 'sha384-' + createHash('sha384').update(data).digest('base64')
 const files = new Map()
+const artIntegrity = Object.create(null)
 function emit(ext, data) {
   const name = digest(data) + '.' + ext
   files.set(name, data)
@@ -42,7 +60,9 @@ function bundleArt(catalog) {
   let group = {}, family, bytes = 2
   function flush() {
     if (!Object.keys(group).length) return
-    const url = emit('json', JSON.stringify(group))
+    const payload = JSON.stringify(group)
+    const url = emit('json', payload)
+    artIntegrity[url] = integrity(payload)
     for (const code of Object.keys(group)) manifest[code] = url
     group = {}
     bytes = 2
@@ -78,26 +98,35 @@ const boot = [
   'window.VIEWS={};',
   'window.OUTLINES={};',
   'window.INNER_EDGES={};',
-  'window.AtlasArtFiles=' + JSON.stringify(manifest) + ';'
+  'window.AtlasArtFiles=' + JSON.stringify(manifest) + ';',
+  'window.AtlasArtIntegrity=' + JSON.stringify(artIntegrity) + ';'
 ].join('\n')
 const js = scripts.slice(1).filter(name => name !== 'app/outlines.js')
   .map(name => name === 'app/views.js' ? boot : read(name))
   .join('\n;\n')
 new Script(js, { filename: 'editor.js' }) // Check syntax after joining classic scripts.
-const css = emit('css', styles.map(read).join('\n'))
-const tags = [catalog, js].map(code => '<script src="' + emit('js', code) + '"></script>').join('\n')
+const css = styles.map(read).join('\n')
+const styleLink = '<link rel="stylesheet" href="' + emit('css', css) + '" integrity="' + integrity(css) + '">'
+const tags = [catalog, js].map(code =>
+  '<script src="' + emit('js', code) + '" integrity="' + integrity(code) + '"></script>'
+).join('\n')
 
-function icon(tag, path) {
-  if (path.startsWith('data:')) return tag
-  const match = path.match(/^(?:\.\/|\/)?((?:[\w-]+\/)*[\w.-]+\.(svg|png|ico))$/i)
-  assert(match, 'Expected a local site icon')
-  const mime = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' }[match[2].toLowerCase()]
-  const data = readFileSync(join(root, match[1])).toString('base64')
-  return tag.replace(path, 'data:' + mime + ';base64,' + data)
+// Preserve the policy when serving dist/ without Vercel. Frame embedding
+// restrictions have to be sent as response headers by the hosting service.
+const headers = JSON.parse(read('vercel.json')).headers.find(rule => rule.source === '/(.*)').headers
+const policy = headers.find(h => h.key === 'Content-Security-Policy').value.split(';')
+  .filter(rule => !rule.trim().startsWith('frame-ancestors ')).join(';')
+assert(!/[<>"&]/.test(policy) && policy.includes("default-src 'none'"), 'Invalid editor policy')
+const charset = '<meta charset="utf-8">'
+assert(source.includes(charset), 'Expected charset declaration before scripts and styles')
+
+// The site icon is already inline. Never read arbitrary images from disk.
+for (const [, href] of source.matchAll(/<link\b(?=[^>]*\brel="(?:shortcut )?icon")[^>]*\bhref="([^"]+)"/gi)) {
+  assert(/^data:image\/(?:svg\+xml|png|x-icon)[;,]/i.test(href), 'Expected an inline site icon')
 }
 const html = source.replace(scriptTag, '')
-  .replace(styleTag, (_, path) => path === styles[0] ? '<link rel="stylesheet" href="' + css + '">' : '')
-  .replace(/<link\b(?=[^>]*\brel="(?:shortcut )?icon")[^>]*\bhref="([^"]+)"[^>]*>/gi, icon)
+  .replace(charset, charset + '\n  <meta http-equiv="Content-Security-Policy" content="' + policy + '">')
+  .replace(styleTag, (_, path) => path === styles[0] ? styleLink : '')
 assert(!/<script\b|(?:src|href)="app\//i.test(html), 'Unbundled reference in index.html')
 assert(html.includes('</body>'))
 const page = html.replace(/\s*<\/body>/, '\n' + tags + '\n</body>')

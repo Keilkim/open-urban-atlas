@@ -1,6 +1,7 @@
 """Produce a self-contained local editor. Never bundle a survey or user evidence."""
 import argparse
 import base64
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -73,9 +74,15 @@ def pack_data(code):
     return '\n'.join([*lines, '})();\n'])
 
 
-def inline(match):
-    path = match.group(1)
-    code = (ROOT/path).read_text(encoding='utf-8')
+def project_text(path):
+    file = ROOT / path
+    if file.resolve() != file or not file.is_file():
+        raise ValueError('Expected a regular project file: ' + path)
+    return file.read_text(encoding='utf-8')
+
+
+def script_body(path):
+    code = project_text(path)
     if '</script' in code.lower():
         raise ValueError('Unexpected script end in '+path)
     if path in ('app/catalog.js', 'app/views.js', 'app/outlines.js'):
@@ -91,18 +98,50 @@ for (const [code,views] of Object.entries(window.VIEWS)) {
   }
 }
 """
-    if '</script' in code.lower():
-        raise ValueError('Unexpected script end in '+path)
-    return '<script>'+code+'</script>'
+    return code
+
+
+def build():
+    source = project_text('index.html')
+    scripts = re.compile(r'<script src="(app/[a-z]+\.js)"></script>')
+    styles = re.compile(r'<link rel="stylesheet" href="(app/[a-z]+\.css)">')
+    if re.search(r'<script\b', scripts.sub('', source), re.I):
+        raise ValueError('Expected only project script references')
+    hashes = []
+
+    def inline_script(match):
+        # Pin exactly what the browser reads after packing, never arbitrary
+        # inline code found while scanning the completed HTML.
+        code = script_body(match[1])
+        digest = hashlib.sha256(code.encode('utf-8')).digest()
+        hashes.append("'sha256-" + base64.b64encode(digest).decode('ascii') + "'")
+        return '<script>' + code + '</script>'
+
+    def inline_style(match):
+        css = project_text(match[1])
+        if '</style' in css.lower() or '<script' in css.lower():
+            raise ValueError('Unexpected markup in ' + match[1])
+        return '<style>' + css + '</style>'
+
+    output = scripts.sub(inline_script, styles.sub(inline_style, source))
+    if not hashes or 'src="app/' in output or 'href="app/' in output:
+        raise ValueError('Incomplete portable bundle')
+    # SVG previews and dynamically generated palettes use inline styling.
+    # Images come from in-memory drawings or user-selected local files.
+    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
+              "connect-src 'none'; worker-src 'none'; object-src 'none'; "
+              "img-src data: blob:; style-src 'unsafe-inline'; "
+              "script-src-attr 'none'; script-src " + ' '.join(hashes))
+    charset = '<meta charset="utf-8">'
+    if output.count(charset) != 1:
+        raise ValueError('Missing or ambiguous charset declaration')
+    return output.replace(charset, charset +
+                          '\n  <meta name="referrer" content="no-referrer">' +
+                          f'\n  <meta http-equiv="Content-Security-Policy" content="{policy}">', 1)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT/'Open-Urban-Atlas.html')
     args = parser.parse_args()
-    source = (ROOT/'index.html').read_text(encoding='utf-8')
-    source = re.sub(r'<link rel="stylesheet" href="(app/[a-z]+\.css)">',
-                    lambda match: '<style>' + (ROOT / match[1]).read_text(encoding='utf-8') + '</style>', source)
-    output = re.sub(r'<script src="(app/[a-z]+\.js)"></script>',inline,source)
-    assert 'src="app/' not in output and 'href="app/' not in output
-    args.output.write_text(output,encoding='utf-8')
+    args.output.write_text(build(), encoding='utf-8')

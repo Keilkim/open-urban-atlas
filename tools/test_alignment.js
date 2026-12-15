@@ -12,12 +12,12 @@ const {create,rot}=Recipes
 const bench=(id,x,y,z=0)=>create(id,'street_furniture.bench',x,y,0,z)
 const model=(id,x,y,w,d,r=0)=>create(id,'drawing.test',x,y,r,0,{widthMm:w,depthMm:d})
 
-// Raw coordinates decide the match. Only the unused axis goes to the grid.
+// A match on one axis must not quantize a free coordinate on the other.
 const source=bench('a',233,-1537,150),reference=bench('b',160,1000,150)
 const before=JSON.stringify([source,reference])
 const hit=resolve(source,[reference],100,80)
-assert.deepEqual(hit.position,[160,-1500,150])
-assert.deepEqual(hit.lines,[[[160,-1820,150],[160,1320,150]]])
+assert.deepEqual(hit.position,[160,-1537,150])
+assert.deepEqual(hit.lines,[[[160,-1857,150],[160,1320,150]]])
 assert.deepEqual(hit.ids,['b'])
 assert.match(hit.label,/중심/)
 assert.equal(JSON.stringify([source,reference]),before)
@@ -44,16 +44,16 @@ assert.deepEqual(adjacent.ids,['wide'])
 assert.equal(adjacent.lines.length,2)
 assert.match(adjacent.label,/가장자리/)
 assert.deepEqual(adjacent.lines[0],[[1400,-200,0],[1400,200,0]])
-assert.deepEqual(resolve(model('m',-932,2150,1000,400),[wide],100,80).position,[-900,2200,0])
+assert.deepEqual(resolve(model('m',-932,2150,1000,400),[wide],100,80).position,[-900,2150,0])
 const post=create('pole','street_furniture.bollard',889,2000)
 assert.equal(resolve(post,[bench('b',0,0)],100,200).position[0],900)
 assert.equal(resolve(bench('a',12000,12000),[bench('b',11900,9000)],1200,250),null)
 const rotated=create('ground','sidewalk.paving',300,-750,90,0,{repeat:2})
-assert.deepEqual(resolve(create('next','sidewalk.paving',3280,930),[rotated],100,80).position,[3300,900,0])
+assert.deepEqual(resolve(create('next','sidewalk.paving',3280,930),[rotated],100,80).position,[3300,930,0])
 const lot=create('lot','building.villa',0,0,90,0,{buildingType:'villa',widthMm:8000,depthMm:4000,frontDepthMm:1500})
-assert.deepEqual(resolve(bench('b',-4440,1350),[lot],100,80).position,[-4400,1400,0])
+assert.deepEqual(resolve(bench('b',-4440,1350),[lot],100,80).position,[-4400,1350,0])
 const tree=create('ginkgo','landscape.ginkgo',0,0,90,0,{heightMm:3800})
-assert.deepEqual(resolve(bench('b',1867,1720),[tree],100,80).position,[1900,1700,0])
+assert.deepEqual(resolve(bench('b',1867,1720),[tree],100,80).position,[1900,1720,0])
 
 // Large ground sheets and the empty corners of an intersection aren't magnets.
 for(const code of ['road.straight','road.intersection.four_way','sidewalk.paving']){

@@ -35,6 +35,7 @@ function fallback(test,targets,expected,step=300,reach=250){
   assert.deepEqual(out.options,test.options)
   assert.equal(out.label,'')
   assert.equal(out.guide,undefined)
+  assert.ok(!out.blocked)
 }
 
 // The core geometry also works without the browser catalogue.
@@ -79,8 +80,8 @@ for(const W of [6000,7200,8400,9600]){
       contact(sidewalk,[hub],world(arm,exit+1500,W/2+1500),angle)
     }
     const painted=obj(cross,...world(target,944,W/2-100),90,{widthMm:4200,signals:false},5)
-    const out=contact(painted,[target],world(target,900,0),r,W)
-    assert.deepEqual(out.guide,[-1,1].map(s=>[...world(target,900,s*W/2),5]))
+    const out=contact(painted,[target],world(target,944,0),r,W)
+    assert.deepEqual(out.guide,[-1,1].map(s=>[...world(target,944,s*W/2),5]))
     assert.deepEqual(size({...painted,...out}),r%180?[W,4200]:[4200,W])
     for(const code of [tile,high,low]){
       const w=code===tile?3000:1200
@@ -95,13 +96,13 @@ for(const W of [6000,7200,8400,9600]){
 
 const main=obj(road,0,0,0,{roadWidthMm:8400})
 fallback(obj(road,7212.5,-8.4,90,{repeat:1},73),[main],[7212.5,-8.4],0)
-fallback(obj(road,7464,0),[main],[7500,0])
+fallback(obj(road,7464,0),[main],[7464,0])
 fallback(obj(road,7211,15),[main],[7200,0],300,0)
-fallback(obj(cross,143,4280),[main],[0,4200])
-fallback(obj(cross,3890,70),[main],[3900,0])
+fallback(obj(cross,143,4280),[main],[143,4280])
+fallback(obj(cross,3890,70),[main],[3900,70])
 fallback(obj(cross,0,900),[obj(junction)],[0,900])
-fallback(obj('landscape.tree',7222,70,90,{},150),[main],[7200,0])
-fallback({...main,position:[7222,70,37]},[main],[7200,0])
+fallback(obj('landscape.tree',7222,70,90,{},150),[main],[7200,70])
+fallback({...main,position:[7222,70,37]},[main],[7200,70])
 fallback(obj(low,1196,16),[obj(high)],[1200,0])
 contact(obj('curb.transition.left',1196,16),[obj(high)],[1200,0],0)
 contact(obj('curb.transition.right',1196,16),[obj(low)],[1200,0],0)
@@ -110,7 +111,9 @@ contact(obj(high,1150,4362),[main,obj(high,0,4350)],[1200,4350],0)
 const nearer=obj(road,-30,60,0,{roadWidthMm:6000})
 contact(obj(road,7175,59),[main,nearer],[7170,60],0,6000)
 for(const step of [100,300,600,1200]){
-  fallback(obj('people.walking',step*1.25,-step*1.85),[main],[step,-2*step],step)
+  fallback(obj('people.walking',step*1.25,-step*1.85),[main],[step*1.25,-step*1.85],step)
+  fallback(obj('people.walking',step+8,-2*step-7),[main],[step,-2*step],step)
+  fallback(obj('people.walking',step+8,-2*step-7),[main],[step+8,-2*step-7],0)
 }
 console.log('PASS • 자동 접합 '+contacts+'건, 전 코드 회전 크기, 자유 배치·격자·제외 조건')
 
@@ -139,19 +142,19 @@ for(const r of [0,90,180,270]){
     fallback(obj(zebra,...world(street,0,w/2+175)),[street],world(street,0,w/2+175),0)
   }
 }
-fallback(obj(zebra,211,4673),[main],[300,4800])
+fallback(obj(zebra,211,4673),[main],[211,4673])
 
 // Both a click on the boundary and a drop at the centre of a real ramp
 // should register. Its +Y must face the outside of the supporting tile.
 const layout=require('../app/contacts')
 for(const file of ['constraints','striping','ground','cornercuts','curbbrush'])require('../app/'+file)
 for(const targets of [[],[obj(road)],[obj(tile,0,5100,0,{walkHeightMm:0}),obj(road)]]){
- const nope=resolve(obj(ramp,0,3600),targets)
- assert.equal(nope.blocked,true)
- assert.equal(nope.guide,undefined)
+ fallback(obj(ramp,137,3654,90,{widthMm:2400},50),targets,[137,3654],100)
 }
+fallback(obj(ramp,8,1496,90),[obj(tile)],[8,1496],0)
+fallback(obj(ramp,137,1496,90),[obj(tile)],[137,1500],100,0)
 for(const r of [0,90,180,270])for(const repeat of [1,3]){
-  const block=obj(tile,141,-272,r,{repeat,walkHeightMm:150})
+  const block=obj(tile,131,-272,r,{repeat,walkHeightMm:150})
   for(const turn of [0,90,180,270]){
     const dir=(r+turn)%360,face={...block,rotation:dir}
     const edge=turn%180?1500*repeat:1500
@@ -164,8 +167,7 @@ for(const r of [0,90,180,270])for(const repeat of [1,3]){
     }
     const adjacent=obj(tile,...world(face,0,edge+1500),(dir+90)%360)
     const seam=obj(ramp,...world(face,0,edge-50))
-    const fallbackXY=seam.position.slice(0,2).map(x=>Math.round(x/100)*100)
-    fallback(seam,[adjacent,block],fallbackXY,100,250)
+    fallback(seam,[adjacent,block],seam.position.slice(0,2),100,250)
     // At low zoom the outside edge around the corner is also within
     // reach. This may snap sideways but never onto the shared edge.
     const wide=resolve(seam,[block,adjacent],100,1200)

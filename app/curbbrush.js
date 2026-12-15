@@ -86,16 +86,19 @@ function prepare(objects){
  }
  return {edges:free,junctions,bare}
 }
-function hit(state,p,reach,step=100,start=null,straightOnly=false){
- let best=null
- const rounded=s=>step>0?Math.round(s/step)*step:s
+function hit(state,p,reach,step=100,start=null,{straightOnly=false,includeOccupied=false}={}){
+ let best=null,occupied=null
+ const rounded=s=>root.AtlasSnap.grid(s,step)
  for(const e of state.edges){
   if(start?.junction)break
   const d=(e.line-p[e.v])*e.sign,gap=Math.max(0,e.lo-p[e.u],p[e.u]-e.hi)
   if(d>INSET+Math.min(220,reach)||d < -reach||gap>reach)continue
   if(state.bare&&d>reach&&Math.min(Math.abs(e.lo-p[e.u]),Math.abs(e.hi-p[e.u]))<EPS)continue
   const station=clamp(rounded(p[e.u]),e.lo,e.hi)
-  if(!start&&e.occupied.some(o=>inside(o,station)))continue
+  if(!start&&e.occupied.some(o=>inside(o,station))){
+   if(includeOccupied)occupied={occupied:true}
+   continue
+  }
   const distance=Math.hypot(d,gap)+(start&&e!==start.edge?60:0)
   if(!best||distance<best.distance)best={edge:e,station,distance}
  }
@@ -105,7 +108,7 @@ function hit(state,p,reach,step=100,start=null,straightOnly=false){
   if(!pick||start&&pick.i!==start.i||best&&pick.distance>=best.distance)continue
   best={...pick,station:rounded(pick.station),junction}
  }
- return best
+ return best||occupied
 }
 function segment(edge,a,b,width,merge){
  const {lo,hi,rotation,z,top}=edge
@@ -167,10 +170,10 @@ function plan(start,end,width=1800,merge=true){
 // Relocating an existing ramp requires room for its entire width.
 function snap(candidate,objects,step,reach){
  const state=prepare(objects.filter(o=>o.instanceId!==candidate.instanceId))
- const h=hit(state,candidate.position,reach,0,null,true)
+ const h=hit(state,candidate.position,reach,0,null,{straightOnly:true})
  if(!h)return null
  const e=h.edge,width=candidate.options?.widthMm||1800
- if(step>0)h.station=clamp(e.origin+Math.round((h.station-e.origin)/step)*step,e.lo,e.hi)
+ if(step>0)h.station=clamp(e.origin+root.AtlasSnap.grid(h.station-e.origin,step),e.lo,e.hi)
  const part=segment(e,h.station,h.station,width,false)
  if(!part||part.length!==width)return null
  const {rotation,position}=part.entry

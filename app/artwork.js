@@ -27,7 +27,11 @@ window.AtlasArtwork=(()=>{
   failed.delete(file)
   status()
   try{
-   const response=await fetch(file,{credentials:'omit'})
+   // These responses contain SVG markup. Only install the exact bytes
+   // committed to the web bundle, even after a cache or deployment change.
+   const integrity=window.AtlasArtIntegrity?.[file]
+   if(!integrity)throw Error('Missing artwork fingerprint')
+   const response=await fetch(file,{integrity,credentials:'omit',mode:'same-origin',redirect:'error'})
    if(!response.ok)throw Error(String(response.status))
    install(await response.json(),file)
   }catch{

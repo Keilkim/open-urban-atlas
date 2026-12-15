@@ -406,6 +406,7 @@
         let url;
         try {
           check(/^image\/(jpeg|png|webp)$/.test(file.type),'JPG, PNG 또는 WebP 사진을 선택하세요.');
+          check(file.size<=20_000_000,'20 MB 이하의 사진을 선택하세요.');
           check(crypto.subtle,'사진 해시를 계산하려면 로컬 파일이나 HTTPS로 열어주세요.');
           const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))].map(hex).join('');
           url=URL.createObjectURL(file);
@@ -461,6 +462,7 @@
       }
     }
     files('file',async ([file])=>{
+      check(file.size<=15_000_000,'15 MB 이하의 라벨링 JSON을 선택하세요.');
       let data;
       try {data=JSON.parse(await file.text());}
       catch {throw Error('JSON 형식을 읽을 수 없습니다. 저장한 작업 파일을 확인하세요.');}

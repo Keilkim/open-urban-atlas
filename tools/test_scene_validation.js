@@ -1,0 +1,50 @@
+// node tools/test_scene_validation.js
+'use strict'
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path')
+globalThis.window=globalThis
+globalThis.Recipes=require('../app/recipes')
+for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
+ 'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow','extrude',
+ 'facility','daylight','scene'])require('../app/'+name)
+
+const {checkFile,decode}=AtlasScene
+for(const [name,limit] of [['street.json',15_000_000],['매점.FACILITY.JSON',AtlasFacility.maxBytes]]){
+ checkFile({name,size:limit})
+ assert.throws(()=>checkFile({name,size:limit+1}),/KB|MB/)
+}
+for(const size of [-1,NaN,Infinity,undefined])assert.throws(()=>checkFile({name:'street.json',size}),/크기/)
+
+// Read the repository's old and current scenes, including custom elevations.
+const root=path.resolve(__dirname,'../scenes')
+const examples=['block','diagram','frontage','intersection','kiosk','layers','paving',
+ 'scramble','shelter','station','street'].map(name=>name+'.json')
+for(const name of examples){
+ const file=path.join(root,name)
+ checkFile({name,size:fs.statSync(file).size})
+ const input=JSON.parse(fs.readFileSync(file,'utf8')),scene=decode(input)
+ assert.deepEqual(scene.objects.map(o=>o.instanceId),input.objects.map(o=>o.instanceId),name)
+ assert.deepEqual(decode(scene),scene,name)
+}
+const base=ATLAS.scene
+const item=base.objects.find(o=>o.code==='people.walking')
+const load=(...objects)=>decode({...base,objects})
+assert.equal(load({...item,instanceId:'a'.repeat(80)}).objects.length,1)
+assert.throws(()=>load(item,item),/중복/)
+for(const instanceId of ['',null,'a/b','a b','a'.repeat(81)])
+ assert.throws(()=>load({...item,instanceId}),/배치 ID/)
+for(const code of [null,{},[item.code],'missing.item'])
+ assert.throws(()=>load({...item,code}),/에셋/)
+for(const options of [[],false,'1',12])
+ assert.throws(()=>load({...item,options}),/배치 설정/)
+for(const options of [undefined,null,{}])assert.deepEqual(load({...item,options}).objects[0].options,{})
+assert.throws(()=>decode({...base,objects:Array(3001).fill(item)}),/장면 형식/)
+assert.throws(()=>load({...item,position:[1e7+1,0,0]}),/좌표/)
+assert.throws(()=>decode({...base,style:{...base.style,roadFill:'blue'}}),/색상/)
+// Scene labels, relationships and extra options must not override derived fields.
+const scene=decode({...base,sceneId:'other',relations:[{}],objects:[{...item,name:'other',options:{label:'other'}}]})
+assert.equal(scene.sceneId,'SC-LOCAL')
+assert.ok(!Object.hasOwn(scene,'relations'))
+assert.ok(!Object.hasOwn(scene.objects[0],'name'))
+assert.deepEqual(scene.objects[0].options,{})
+console.log('PASS ·',examples.length,'sample scenes, byte limits, IDs, typed properties and legacy defaults')
