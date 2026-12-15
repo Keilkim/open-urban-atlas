@@ -15,6 +15,7 @@ function decode(input){
  if(Object.hasOwn(input,'drawings'))result.drawings=Drawing.library(input.drawings)
  result.sceneId=input.sceneId===A.scene.sceneId?input.sceneId:'SC-LOCAL'
  result.view=input.view
+ if(Object.hasOwn(input,'environment'))result.environment=globalThis.AtlasDaylight.read(input.environment)
  if([100,300,600,1200].includes(input.grid?.stepMm)){
   result.grid={stepMm:input.grid.stepMm,snap:input.grid.snap!==false,visible:input.grid.visible===true}
  }

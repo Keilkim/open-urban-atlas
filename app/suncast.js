@@ -1,0 +1,181 @@
+// Parallel light in world space, projected onto each object's support plane.
+// Catalogue drawings are baked views. Use their designed solid dimensions,
+// joint positions and canopy profiles instead of shearing the visible artwork.
+globalThis.AtlasSunCast=(()=>{
+'use strict'
+const sides=[-1,1],tau=Math.PI*2,iso=.8660254
+const circles=new Map()
+function circle(n){
+ if(!circles.has(n))circles.set(n,Array.from({length:n},(_,i)=>[Math.cos(i*tau/n),Math.sin(i*tau/n)]))
+ return circles.get(n)
+}
+// Offsets above the supporting pole, matching the generated signal assembly.
+const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.countdown':2490,
+ 'traffic_control.signal.button':970,'traffic_control.signal.audible':1630}
+function draw(list,view,dx,dy,variant=()=>0){
+ const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,ATLAS}=globalThis
+ const paths=[]
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+ let u,v,ax,ay,bx,by,X,Y
+ // Work in the local ground plane until the last projection. Consistent
+ // winding keeps overlapping solids opaque inside the single SVG path.
+ const at=(x,y,z)=>[x+u*z,y+v*z]
+ function point([x,y]){
+  const px=Math.round(X+ax*x+bx*y),py=Math.round(Y+ay*x+by*y)
+  left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py)
+  return px+' '+py
+ }
+ const polygon=pts=>paths.push('M'+pts.map(point).join(' ')+'Z')
+ // Six outer corners of the swept footprint of a rectangular prism.
+ function box(x,y,w,d,h,z=0){
+  const a=u<0?-w/2:w/2,b=v<0?-d/2:d/2
+  const pts=[at(x-a,y-b,z),at(x+a,y-b,z),at(x+a,y-b,h),at(x+a,y+b,h),at(x-a,y+b,h),at(x-a,y+b,z)]
+  polygon(a*b<0?pts.reverse():pts)
+ }
+ function rod(start,end,width,tip=width){
+  const [x,y]=at(...start),[s,t]=at(...end),length=Math.hypot(s-x,t-y)
+  if(length<.1){box(x,y,width,width,0);return}
+  const a=(s-x)/length,b=(t-y)/length,r=width/2,k=tip/2
+  const p=x-a*r*.35,q=y-b*r*.35,i=s+a*k*.35,j=t+b*k*.35
+  polygon([[p+b*r,q-a*r],[i+b*k,j-a*k],[i-b*k,j+a*k],[p-b*r,q+a*r]])
+ }
+ // Factor the projected ellipsoid's 2x2 covariance to obtain its silhouette.
+ function crown(x,y,z,w,d,h,leaves=false){
+  const [a,b]=at(x,y,z),rx=Math.hypot(w,u*h),skew=u*v*h*h/rx,ry=Math.hypot(d,v*h*w/rx)
+  polygon(circle(leaves?48:12).map(([c,s],i)=>{
+   const k=leaves?1+.06*Math.sin(i*tau*5/48)+.044*Math.cos(i*tau*9/48)-(i%2)*.085:1
+   return [a+k*c*rx,b+k*(c*skew+s*ry)]
+  }))
+ }
+ function tree(code,w,d,h){
+  const young=code==='landscape.sapling',radius=code==='landscape.ginkgo'? .315 : .27
+  const trunk=young?112:w*.06
+  rod([0,0,0],[0,0,h*.67],trunk,trunk*.42)
+  for(const [a,b] of circle(5))rod([0,0,h*.32],[a*w*.31,b*d*.31,h*.65],trunk*.53,trunk*.15)
+  crown(0,0,h*(1-radius),w/2,d/2,h*radius,true)
+  if(young)for(const [a,b] of circle(4))rod([636*a-263*b,636*b+263*a,45],[0,0,1550],90)
+ }
+ function person(code,h){
+  const run=code==='people.running',still=code==='people.standing',pram=code==='people.stroller'
+  const wheel=code==='people.wheelchair',sit=wheel||code==='people.sitting'
+  const x=pram?-617:sit?-170:run?-44:0,hip=sit?h-825:820,neck=x+(run?114:0)
+  if(sit)box(x,0,wheel?680:520,wheel?675:490,hip,160)
+  if(pram){box(435,0,850,650,780,140);box(600,0,570,650,1100,770)}
+  for(const s of sides){
+   const knee=sit?[202,hip]:run?s>0?[254,639]:[-159,503]:[x+(still?20:s*187),453]
+   const foot=sit?wheel?[371,247]:[221,74]:run?s>0?[339,74]:[-475,405]:[x+(still?0:s*270),87]
+   const leg=([a,z])=>[a,s*87,z]
+   rod(leg([x,hip]),leg(knee),150,131)
+   rod(leg(knee),leg(foot),131,108)
+   rod(leg(foot),leg([foot[0]+134,foot[1]-51]),112)
+   const hand=sit||pram?x+288:still?x+(s>0?34:230):x-s*251
+   rod([neck,s*168,h-435],[hand,s*195,h-(sit||pram||run?626:810)],124,96)
+  }
+  rod([x,0,hip],[neck,0,h-362],326,369)
+  rod([neck,0,h-374],[neck+23,0,h-199],146)
+  crown(neck+23,0,h-155,152,152,155)
+ }
+ function shape(code,o,w,d,h){
+  if(o.buildingType){
+   const roof=B.height(o)
+   for(const b of B.blocks(o))box(b.x,b.y,b.w,b.d,roof)
+  }else if(A.isTree(code))tree(code,w,d,h)
+  else if(code.startsWith('people.'))person(code,h)
+  else if(code===A.strip){
+   box(0,0,w,d,1010)
+   tree(code,5400,5300,h)
+  }else if(code==='landscape.tree_support'){
+   for(const [a,b] of circle(4))rod([669*a,669*b,0],[177*a,177*b,1525],91)
+  }else if(code===A.guard){
+   const ring=circle(12)
+   ring.forEach(([a,b],i)=>{
+    const p=[560*a,560*b],q=ring[(i+1)%ring.length].map(c=>560*c)
+    rod([...p,i%3?126:0],[...p,960],i%3?38:58)
+    for(const z of [156,962])rod([...p,z],[...q,z],70)
+   })
+  }else if(code===A.shade){
+   rod([-2350,0,0],[-2350,0,2490],160)
+   const arch=Array.from({length:9},(_,i)=>{
+    const t=i*Math.PI/8
+    return [-1175*(1+Math.cos(t)),0,3590-(i<4?1100:370)*(1-Math.sin(t))]
+   })
+   for(let i=1;i<arch.length;i++)rod(arch[i-1],arch[i],120)
+   polygon(circle(16).map(([c,s],i)=>{const r=i%2?2250:1995;return at(r*c,r*s,2470)}))
+  }else if(code==='street_furniture.streetlight'){
+   box(0,0,370,370,366)
+   rod([0,0,0],[0,0,5166],175,150)
+   rod([0,0,4900],[0,290,5280],136)
+   rod([0,290,5280],[0,1280,5590],136)
+   box(0,1443,404,846,h,5450)
+  }else if(code==='traffic_control.signal.pole'){
+   rod([0,0,0],[0,0,h],192)
+   box(600,0,1200,126,4122,3990)
+   rod([0,0,3590],[760,0,4000],67)
+   rod([1145,0,3800],[1145,0,4010],86)
+  }else if(code==='utility.pole'){
+   rod([0,0,0],[0,0,h],318)
+   for(const z of [4880,6000])box(0,0,w,122,z+115,z)
+  }else if(code==='transit.bus_stop.shelter'){
+   box(0,0,w,d,h,2280)
+   for(const x of [-2080,-702,678,2080])box(x,-617,110,110,2280)
+   for(const x of [-2080,2080])box(x,485,110,110,2280)
+   box(684,-250,2550,490,510,400)
+   box(-1385,-617,904,65,2030,930)
+  }else if(code===A.lift){
+   box(0,-2800,w,2500,h)
+   box(0,-935,2500,1230,2746,2665)
+   for(const s of sides)rod([s*1100,-1550,1220],[s*1100,4050,920],64)
+  }else if(code===A.stairs){
+   box(0,-3150,w,300,666)
+   box(0,1800,w,300,h,2680)
+   for(const s of sides){
+    box(s*1750,-325,300,5350,666)
+    box(s*1750,1800,164,190,2680)
+    box(s*1750,-325,64,5450,1240,1170)
+   }
+  }else if(['transit.bus_stop.sign','traffic_control.sign','transit.taxi_stand','signage.wayfinding'].includes(code)){
+   rod([0,0,0],[0,0,h],145)
+   box(0,0,w,d,h,code==='transit.bus_stop.sign'?784:h*.68)
+  }else if(code==='vehicle.car'||code==='vehicle.taxi'){
+   box(0,0,w,d,920,115)
+   box(-175,0,w*.59,d*.84,h,920)
+  }else if(code==='vehicle.bicycle'){
+   for(const x of [-560,560]){
+    const wheel=circle(12).map(([a,b])=>[x+323*a,0,340+323*b])
+    wheel.forEach((p,i)=>rod(p,wheel[(i+1)%wheel.length],44))
+   }
+   const frame=[[-93,317],[-560,340],[-236,765],[-93,317],[398,711],[560,340]]
+   for(let i=1;i<frame.length;i++)rod([frame[i-1][0],0,frame[i-1][1]],[frame[i][0],0,frame[i][1]],47)
+   rod([398,0,711],[424,0,955],37)
+   rod([424,-295,955],[424,295,955],38)
+   box(636,0,325,346,1085,787)
+  }else if(code==='street_furniture.fence'){
+   for(const x of [-1740,-580,580,1740])rod([x,0,0],[x,0,h],92)
+   for(const z of [241,921])box(0,0,3480,72,z+66,z)
+  }else if(code==='street_furniture.bench'){
+   box(0,0,w,d,461,390)
+   box(0,-255,w,90,h,390)
+   for(const x of [-650,650])box(x,0,90,460,410)
+  }else box(0,0,w,d,h)
+ }
+ if(Number.isFinite(dx)&&Number.isFinite(dy))for(const p of list){
+  if(p.ground<5||p.mesh||p.code==='crossing.raised_deck'||p.code==='landscape.grass')continue
+  const {code,position,options:o={}}=p
+  const [w,d,h]=ATLAS.items[code]?.design?.dimensions||[]
+  const tree=A.isTree(code),width=o.widthMm||w,depth=o.depthMm||d,height=tree?h:o.heightMm||h
+  if(![width,depth,height].every(n=>Number.isFinite(n)&&n>0))continue
+  const scale=tree?A.height(p,variant(p))/h:o.size||1
+  const a=(view+p.rotation)%360,sx=a<180?1:-1,sy=a===45||a===315?1:-1
+  ax=iso*sy*scale;ay=sx*.5*scale;bx=-iso*sx*scale;by=sy*.5*scale
+  ;[u,v]=R.rot([dx,dy],-p.rotation)
+  const lift=p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
+  const [x,y,z]=R.rot(position,view-45)
+  X=iso*(x-y)+(ax*u+bx*v)*lift/scale
+  Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale
+  shape(code,o,width,depth,height)
+ }
+ if(!paths.length)return {html:'',box:null}
+ return {html:'<path d="'+paths.join('')+'"/>',box:[left,top,right-left,bottom-top]}
+}
+return {draw}
+})()

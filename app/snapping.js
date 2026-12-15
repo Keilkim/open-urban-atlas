@@ -3,7 +3,7 @@
 'use strict'
 const ROAD='road.straight', JUNCTION='road.intersection.four_way', CROSSING='crossing.assembly', ZEBRA='crossing.zebra'
 const PAVING='sidewalk.paving', BORDER='sidewalk.border', RAMP='curb.ramp'
-const widths=[3000,4500,6000,7200,8400,9600]
+const widths=[3000,4500,6000,7200,8400,9600,13200,19200]
 const kerbs={
   'curb.straight.high':['high','high'], 'curb.straight.low':['low','low'],
   'curb.transition.left':['high','low'], 'curb.transition.right':['low','high']

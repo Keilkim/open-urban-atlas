@@ -50,7 +50,7 @@
     if (view === -1) return null;
 
     const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
-    const roadWidth = [3000,4500,6000,7200,8400,9600].includes(options.roadWidthMm) ? options.roadWidthMm : 7200;
+    const roadWidth = [3000,4500,6000,7200,8400,9600,13200,19200].includes(options.roadWidthMm) ? options.roadWidthMm : 7200;
     const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
     const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
     const x = (road && options.lengthMm || repeat * unit) / 2, y = road ? roadWidth / 2 : paving ? 1500 : ramp ? 750 : 150;
@@ -123,6 +123,17 @@
         const runs=openRuns([...contacts,...trims,...(joins?.centers||[])]);
         for (const sign of [-1,1]) {
           const side = sign<0 ? 'left' : 'right';
+          const lanes=root.AtlasStriping?.lanes(y)||1;
+          if(centers)for(let j=1;j<lanes;j++){
+            const mid=sign*j*y/lanes;
+            for(const [lo,hi] of runs)for(let from=lo;from<hi;from+=8000){
+              const to=Math.min(from+3000,hi);
+              if(to-from<100)continue;
+              const p=point(from,mid-55),q=point(to,mid-55),r=point(to,mid+55),s=point(from,mid+55);
+              face([p,q,r,s],ink.fill||style.laneMarking,1,'lane-divider');
+              marks.push([p,q],[s,r]);
+            }
+          }
           for (const [offset,half,center] of [[y-300,45,false],[93,47,true]]) {
             if (center ? !centers : edgeLines!=='both' && edgeLines!==side) continue;
             const mid=sign*offset;

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="app/drawing.css">
   <link rel="stylesheet" href="app/interface.css">
   <link rel="stylesheet" href="app/network.css">
+  <link rel="stylesheet" href="app/lightpanel.css">
 </head>
 <body>
 <header class="topbar">
@@ -60,7 +61,7 @@
   </aside>
   <main id="workspace">
     <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="도시 편집 영역">
-      <defs id="libraryArt"></defs>
+      <defs id="libraryArt"></defs><defs id="lightDefs"></defs>
       <defs><pattern id="grid" patternUnits="userSpaceOnUse" width="56" height="32"><path d="M0 16 28 0 56 16 28 32Z" fill="none" stroke="#d4e0da" stroke-width=".7"/></pattern></defs>
       <g id="world"><g id="draw"></g><g id="highlight" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
       <rect id="gridRect" width="100%" height="100%" fill="url(#grid)" opacity=".65" pointer-events="none"/>
@@ -73,9 +74,11 @@
       <button id="redo" class="sq" data-icon="redo" aria-label="다시 실행" title="다시 실행 · Ctrl+Y / ⌘Y 또는 Ctrl+Shift+Z / ⌘⇧Z"></button>
     </div>
     <div class="floating view">
-      <button id="chooseView" data-icon="cube" title="장면 전체를 보는 방향" aria-expanded="false" aria-controls="paletteDirections">장면 시점<span id="degrees" class="srOnly">45°</span></button>
+      <button id="environment" data-icon="sun" title="빛과 그림자, 시간대와 조명" aria-label="환경" aria-expanded="false" aria-controls="lightPanel">환경</button>
+      <span class="rule"></span><button id="chooseView" data-icon="cube" title="장면 전체를 보는 방향" aria-expanded="false" aria-controls="paletteDirections">장면 시점<span id="degrees" class="srOnly">45°</span></button>
       <div id="paletteDirections" class="popup" hidden></div>
     </div>
+    <section id="lightPanel" class="popup" aria-label="환경" hidden></section>
     <div id="inspector" hidden></div>
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
       <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
@@ -154,6 +157,8 @@
   <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다.</p>
   <p><b>거리 그리기</b>　도로를 그리다가 버튼을 누른 채 직각으로 꺾으세요. 같은 높이의 차도가 만나면 코너나 교차로가 됩니다. R로 방향을 고정하면 직선으로만 그립니다. 보도나 대지를 선택하고 턱 높이 또는 평면을 고르세요. 대지는 끌어 채운 사각형 위에 건물을 올릴 수 있습니다.</p>
   <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 교차로에는 두 도로 중 큰 기준을 사용합니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
+  <p><b>진입 차로</b>　빈 장면에 사거리를 놓고 차도 폭에서 왕복 4·6차로를 골라 보세요. 직접 그린 삼거리와 사거리에서는 횡단보도 조합을 진입로에 맞추세요. 공간이 있으면 정지선과 차로별 방향 예시를 그립니다. 속성에서 진행 화살표만 끌 수 있습니다.</p>
+  <p><b>환경</b>　낮·노을·밤을 고르거나 색띠를 밀어 시간을 바꿔 보세요. 해를 끌면 반대편으로 그림자가 드리워집니다. 중심에서 멀수록 길어집니다. 가로등과 실내등 밝기, 조명 색도 바꿀 수 있습니다. 기본 도면은 조명 효과를 끕니다.</p>
   <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
   <p><b>보도블록</b>　왼쪽 보도블록을 누르고 빈 바닥에서 끌어 보세요. 모서리를 돌아도 한 칸씩 이어집니다. 이미 깐 칸은 건너뜁니다. 선택을 누르면 한 칸씩 옮기거나 지울 수 있습니다. 예전 긴 보도는 칸 분리로 나눕니다.</p>
   <p><b>횡단보도와 턱낮춤</b>　팔레트의 횡단보도 단품은 흰 줄만 놓습니다. 턱이 있는 경계를 클릭하면 한 곳을, 끌면 시작점부터 끝점까지 낮춥니다. 사거리 모서리를 돌아 끌 수 있습니다. 빨간 곳에는 놓을 수 없습니다. 횡단보도 조합에서 자동으로 생긴 경사면을 끌면 분리됩니다.</p>
@@ -280,6 +285,7 @@
 <script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/approved.js"></script><script src="app/drawing.js"></script>
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
+<script src="app/suncast.js"></script><script src="app/daylight.js"></script><script src="app/lightpanel.js"></script>
 <script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
 <script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
 <script src="app/interface.js"></script><script src="app/editor.js"></script>

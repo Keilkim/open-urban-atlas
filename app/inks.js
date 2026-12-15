@@ -161,7 +161,9 @@ function body(code,angle,vi,scene,ink,tiled,id){
    if(flat&&code==='sidewalk.tactile.dot'&&p.fill==='#ffe57b')line=stroke(inner,inside*.25)
    if(flat&&code==='road.straight'&&role==='laneMarking')line=stroke(inner,inside*.55)
   }
-  fragments.push('<polygon points="'+p.points+'" fill="'+fill+'"'+line+tint+'/>',detail)
+  const material=building&&role==='windowFill'?'var(--room2,'+fill+')':
+    code==='street_furniture.streetlight'&&p.fill==='#ffe8a3'?'var(--bulb,'+fill+')':fill
+  fragments.push('<polygon points="'+p.points+'" fill="'+material+'"'+line+tint+'/>',detail)
  }
  const outline=!rawLines&&outside&&!joined&&path?stroke(outer,outside,'outerStroke'):''
  if(layers)fragments.push('</g>',window.AtlasShelter.faces(id,code,angle,outline))
@@ -217,6 +219,7 @@ function library(host){
   if(!entry){
    const node=document.createElementNS(ns,'g')
    node.id=id
+   node.setAttribute('class','cityShape')
    node.setAttribute('stroke-linecap','round')
    node.setAttribute('stroke-linejoin','round')
    host.append(node)
@@ -254,10 +257,13 @@ function library(host){
     const [a,b,w,h]=shape.box,[c,d,u,v]=court.box
     const x=Math.min(a,c),y=Math.min(b,d)
     shape.box=[x,y,Math.max(a+w,c+u)-x,Math.max(b+h,d+v)-y]
-    shape.html=court.html+shape.html
+    shape.html=court.html+window.AtlasDaylight.apron(item,angle)+shape.html
    }
    const node=document.createElementNS(ns,'g')
-   node.id=key;node.innerHTML=shape.html;host.append(node)
+   node.id=key;node.setAttribute('class','cityShape')
+   node.innerHTML=shape.html.replace(/fill="(none|#[a-f0-9]{6})"( data-part="[^"]+" data-room="([0-4])")/gi,
+    (_,fill,part,room)=>'fill="var(--room'+room+','+fill+')"'+part)
+   host.append(node)
    entry={node,box:shape.box,key,lot:true}
    cache.set(key,entry)
   }

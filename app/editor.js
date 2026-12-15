@@ -30,11 +30,13 @@ function example(){
   if(type)o.options=Lots.preset(type)
  }
  const positions={
-  'i-4':[-14800,5400],'i-5':[-12200,4970],'i-6':[-15100,1660],'i-7':[14700,-1650],'i-8':[1600,14600],'i-9':[-1600,-14700],
+  'i-4':[-14800,5400],'i-5':[-12200,4970],'i-6':[-16300,1660],'i-7':[15200,1650],'i-8':[-1600,15200],'i-9':[-1600,-15700],
   'i-11':[3900,680],'i-12':[-15300,-3170],'i-26':[4590,-14300],
   'i-27':[13200,4290],'i-28':[14300,4290],'i-29':[15400,4290],'i-30':[16500,4290],
   'i-31':[-12600,6630],'i-33':[-10800,-7900],'i-34':[13300,-5600],'i-35':[10000,8150],'i-36':[-6700,11000]
  }
+ // Leave two incoming lanes visible so the approach arrows can be read.
+ for(const o of demo.objects)if(['i-7','i-8'].includes(o.instanceId))o.rotation=(o.rotation+180)%360
  for(const o of demo.objects)if(positions[o.instanceId])o.position.splice(0,2,...positions[o.instanceId])
  G.settle(demo.objects,null,block)
  return demo
@@ -66,7 +68,7 @@ const floors={'road.straight':0,'sidewalk.paving':1,'traffic_control.marking.sto
 const geometryCache=new Map()
 function groundDrawing(root,angle){
  const ink=Ink.effective(scene,root.code,root.ink)
- const key=JSON.stringify([root.code,angle,root.options,root.contacts,root.landings,root.ramp,root.through,root.gaps,root.joins,root.curves,ink])
+ const key=JSON.stringify([root.code,angle,root.options,root.contacts,root.landings,root.approaches,root.ramp,root.through,root.gaps,root.joins,root.curves,ink])
  let result=geometryCache.get(key)
  if(!result){
   result=(root.through?window.AtlasDriveway:window.AtlasJunction).draw(root,angle,scene.style,ink)
@@ -145,7 +147,8 @@ function bounds(list){
 }
 // Retain unchanged SVG nodes between frames. Changing a transform does not
 // rebuild the detailed street below a dragged figure.
-const liveNodes=new Map()
+const liveNodes=new Map(),Daylight=window.AtlasDaylight
+let lighting=null
 function patchDraw(list){
  const ns='http://www.w3.org/2000/svg',parent=$('draw'),keep=new Set()
  let next=parent.firstElementChild
@@ -171,8 +174,15 @@ function patchDraw(list){
   n.canPeek=p.ground>=5&&!p.code.startsWith('people.')&&(p.options.heightMm||A.items[p.code]?.design?.dimensions?.[2]||0)>1750
  }
  for(const p of list)if(p.ground<5)drawPart(p)
- if(Ink.current(scene).mode==='original')keepNode('/shadows',shadowLayer(list))
- for(const p of window.AtlasShelter.order(list))if(p.ground>=5)drawPart(p)
+ lighting=Daylight.lighting(scene,list,project,variant)
+ Daylight.apply(lighting,canvas,parent,$('lightDefs'))
+ if(lighting)keepNode('/sunlight',lighting.floor)
+ else if(Ink.current(scene).mode==='original')keepNode('/shadows',shadowLayer(list))
+ for(const p of window.AtlasShelter.order(list))if(p.ground>=5){
+  drawPart(p)
+  const glow=lighting?.halos.get(p.instanceId)
+  if(glow)keepNode('/lamp/'+p.instanceId,glow)
+ }
  for(const [key,n] of liveNodes)if(!keep.has(key)){n.remove();liveNodes.delete(key)}
 }
 function shadowLayer(list){
@@ -416,6 +426,10 @@ function resizeSelected(e,placing=false){
  updateHeight(next)
  previewEdit(next,e,message)
 }
+function illuminate(){
+ patchDraw(parts)
+ currentBox=bounds(lighting?parts.concat(lighting.boxes.map(box=>({box}))):parts)
+}
 function render(refit=false){
  curbState=null
  peek.clear()
@@ -424,8 +438,8 @@ function render(refit=false){
  parts=arrange(scene.objects,scene.view)
  symbols.prune()
  $('workspace').dataset.mode=Ink.current(scene).mode
- patchDraw(parts)
- currentBox=bounds(parts)
+ illuminate()
+ environment.sync()
  $('degrees').textContent=scene.view+'°';P.update(scene.view)
  const hits=detectConflict(parts)
  $('warning').hidden=!hits
@@ -685,7 +699,7 @@ function inspect(){
   const disabled=k==='cornerRadiusMm'&&options.cornerStyle==='square'
   const choices=G.allowed(code,k)||Array.from({length:Math.max(39,Math.ceil(value/300)-1)},(_,i)=>600+i*300)
   return '<label class="row">'+name+'<select id="'+id+'" '+(disabled?'disabled':'')+'>'+choices.map(n=>
-   '<option value="'+n+'" '+(n===value?'selected':'')+'>'+(optionLabel[n]||(n<1000?n+' mm':n/1000+' m'))+'</option>').join('')+'</select></label>'
+   '<option value="'+n+'" '+(n===value?'selected':'')+'>'+(k==='roadWidthMm'&&n>=6000?n/1000+' m · 왕복 '+(2*window.AtlasStriping.lanes(n/2))+'차로':optionLabel[n]||(n<1000?n+' mm':n/1000+' m'))+'</option>').join('')+'</select></label>'
  }).join('')
  const automatic=hasAutoDirection({code,options})
  const autoActive=automatic&&!options.directionLocked&&(snap||code==='road.straight')
@@ -715,6 +729,10 @@ function inspect(){
  if(code===paving&&!object)extra='<div class="lotGuide">'+(options.site?'모서리에서 맞은편까지 끌어 건물을 올릴 대지 바닥을 채웁니다.':'클릭은 한 칸, 드래그는 연속 배치입니다. 놓은 보도블록은 한 칸씩 선택할 수 있습니다.')+'</div>'+extra
  if(fields.includes('edgeLines'))extra+='<label class="row">중앙선<input type="checkbox" id="centerLines" '+((options.centerLines??!(options.roadWidthMm<6000))?'checked':'')+'></label>'
  if(code==='road.straight'&&options.roadWidthMm<6000)extra+='<small>골목 · 보도 없이 건물 앞 바닥을 바로 붙일 수 있습니다.</small>'
+ if(code===R.crossing||code===R.junction){
+  extra+='<label class="row">진행 화살표 자동 표시<input type="checkbox" id="turnArrows" '+(options.turnArrows===false?'':'checked')+'></label>'+
+   '<small>교차로 진입 차로의 예시입니다. 실제 통행 방향은 현장에서 확인하세요.</small>'
+ }
  if(code===R.crossing&&object){
   const active=G.attach(object,G.context(scene.objects))
   const describe=s=>{
@@ -874,6 +892,10 @@ function inspect(){
   edit(()=>{options.roadClass=e.target.value})
   if(object)tip(selectionHint(obj()))
  }
+ if($('turnArrows'))$('turnArrows').onchange=e=>edit(()=>{
+  if(e.target.checked)delete options.turnArrows
+  else options.turnArrows=false
+ })
  if($('centerLines'))$('centerLines').onchange=e=>edit(()=>options.centerLines=e.target.checked)
  if($('lift'))$('lift').onchange=e=>edit(()=>options.liftMm=clamp(Math.round(+e.target.value)||0,0,1000))
  if(isCrossing||repeatable&&(!options.site||object)){
@@ -1819,7 +1841,9 @@ async function saveImage(png){
   copy.innerHTML='<use href="#'+id+'"/>'
   return copy.outerHTML
  }).join(''):draw.innerHTML
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box.join(' ')+'"><defs>'+library+'</defs>'+body+'</svg>'
+ const background=lighting?'<rect x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" fill="'+lighting.c.sky+'"/>':''
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box.join(' ')+'"><defs>'+
+   (lighting?.gradients||'')+Daylight.bake(library,lighting)+'</defs>'+background+Daylight.bake(body,lighting)+'</svg>'
  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
  if(!png){download(blob,'urban-atlas.svg');return}
  const img=new Image(),buffer=document.createElement('canvas')
@@ -2015,6 +2039,14 @@ document.addEventListener('keydown',e=>{
  if(action||aim)return
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='r'&&!e.repeat){e.preventDefault();rotateOnce()}
  if(['Backspace','Delete'].includes(e.key)&&selected){e.preventDefault();piece?removePart():remove(selected)}
+})
+const environment=window.AtlasLightPanel.attach({
+ current:()=>scene,ready:()=>!action&&!aim,snapshot,preview:illuminate,
+ finish(before){
+  remember(before)
+  $('undo').disabled=!history.length
+  $('redo').disabled=!future.length
+ }
 })
 render(true);setTool('pointer')
 new ResizeObserver(()=>{

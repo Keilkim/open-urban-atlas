@@ -3,6 +3,7 @@ window.AtlasInterface=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
 const icons={
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20m-16 0 1.5-1.5m13-13L20 4',
  graph:'M3 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M11 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M9 7l6-1M8 9l4 7M17 8l-2 7',
  road:'M3 21 7 3M21 21 17 3M12 4v3M12 11v3M12 18v3',
  walk:'M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 9v6M8 15v5',

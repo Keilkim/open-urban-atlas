@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 JUNCTION = '#draw .unit[data-id="i-1"]'
 OPTIONS = {
-    'roadWidth': ('roadWidthMm', [6000, 7200, 8400, 9600]),
+    'roadWidth': ('roadWidthMm', [6000, 7200, 8400, 9600, 13200, 19200]),
     'cornerStyle': ('cornerStyle', ['round', 'bevel', 'square']),
     'cornerRadius': ('cornerRadiusMm', [1200, 1800, 2400]),
     'crossingMode': ('crossingMode', ['standard', 'diagonal', 'scramble']),
@@ -215,6 +215,23 @@ def run(browser, entry):
             o['instanceId']: o['position'] for o in placed['objects']
         }
         assert_exports()
+        # Use an empty plot so the new six-lane intersection can expand
+        # without overlapping the buildings of the two-lane example.
+        click('#blank')
+        page.evaluate("window.pickAsset('road.intersection.four_way')")
+        world_click(0, 0)
+        click('#pointer')
+        select_junction()
+        for width,lanes in [(13200,2),(19200,3)]:
+            choose('roadWidth',width)
+            assert page.locator('#draw [data-ground^=arrow-]').count()==lanes*4
+            assert page.locator('#draw [data-ground=lane-divider]').count()==(lanes-1)*8
+        assert b'data-ground="arrow-left"' in download('svg')
+        click('#turnArrows')
+        assert not page.locator('#draw [data-ground^=arrow-]').count()
+        assert page.locator('#draw [data-ground=stop]').count() == 4
+        assert page.locator('#draw [data-ground=lane-divider]').count() == 16
+        assert scene()['objects'][0]['options']['turnArrows'] is False
         # Draw an independent wide road, then align a crossing away from its centreline.
         click('#blank')
         click('#snapStepButton')

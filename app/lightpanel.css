@@ -1,0 +1,78 @@
+#environment.lit .icon{color:#cc7700;fill:#ffcf59}
+#lightPanel{
+ z-index:5;right:var(--inset);top:calc(var(--inset) + 55px);width:300px;
+ max-width:calc(100% - 2 * var(--inset));max-height:calc(100% - 76px - var(--inset));
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:11px 16px 14px;
+ border-radius:20px;background:#fffffff5;box-shadow:0 10px 38px #111f3c22,0 2px 5px #1726420a
+}
+.lightTitle,.lightTiles,.lightRow,.lightPadLabel{display:flex;align-items:center}
+.lightTitle h2{font-size:16px;margin-right:auto}
+.lightTitle button{font-size:12px;color:var(--accent)}
+.lightTitle .sq{margin-right:-6px;color:var(--muted)}
+.lightTiles{gap:6px;margin:7px 0 4px}
+.lightTiles button{flex:1;flex-direction:column;padding:3px 3px 4px;gap:3px;border-radius:11px;font-size:12px}
+.lightTiles button[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--accent)}
+.lightTiles svg{width:100%;border-radius:8px}
+.sky-day{color:#6287b5;background:linear-gradient(#78bcfb,#f5faff)}
+.sky-dusk{color:#774f6c;background:linear-gradient(#a89bd8,#ff9980 60%,#ffe097)}
+.sky-night{color:#131e39;background:linear-gradient(#0d1a39,#4671ae)}
+.lightPadLabel{margin:8px 0;justify-content:space-between;font-size:12px}
+.lightPadLabel span{font-size:11px;color:var(--muted)}
+#sunPad{display:block;width:100%;cursor:crosshair;touch-action:none;border-radius:14px;color:#4a6586;
+ background:radial-gradient(ellipse at center,#fff,#d5e7fc)}
+[data-period=dusk] #sunPad{background:radial-gradient(ellipse at center,#ffefd4,#edb2ab 66%,#c2b7dd)}
+[data-period=night] #sunPad{background:radial-gradient(ellipse at center,#61759c,#1c2e50);color:white}
+[data-period=night] #sunKnob circle+circle{fill:#c8defc}
+#sunKnob{cursor:grab;filter:drop-shadow(0px 2px 4px #40240638)}
+#sunPad:active,#sunPad:active #sunKnob{cursor:grabbing}
+.lightDivider{height:1px;background:var(--edge);margin:6px 0}
+.lightRow{height:36px;gap:9px;font-size:12px;font-weight:550}
+.lightTint{display:flex;align-items:center;gap:7px}
+.lightTint .lightRow{flex:1;min-width:0}
+#lampColor{width:27px;height:27px;cursor:pointer;border:1px solid #d7dce3;background:white;padding:2px;border-radius:50%}
+#lampColor::-webkit-color-swatch-wrapper{padding:0}
+#lampColor::-webkit-color-swatch{border:0;border-radius:50%}
+.lightRow span{width:49px;flex:none}
+.lightRow input{appearance:none;min-width:0;flex:1;cursor:pointer;touch-action:pan-y;
+ margin:0;height:32px;background:var(--strip) center/100% 11px no-repeat;border-radius:20px;
+ clip-path:inset(0 0 round 16px)}
+.lightRow input:focus-visible{outline-offset:-2px}
+.lightRow input::-webkit-slider-thumb{appearance:none;border:3px solid #fff;width:21px;height:21px;border-radius:50%;
+ background:#fff;box-shadow:0 0 0 1px #263e6221,0 1px 5px #14284a54}
+.lightRow input::-moz-range-thumb{border:0;width:21px;height:21px;border-radius:50%;
+ background:#fff;box-shadow:0 0 0 1px #263e6221,0 1px 5px #14284a54}
+#light-time{--strip:linear-gradient(90deg,#74c0ff,#ffe7ae 31%,#ff9678,#7b6ca4 73%,#13234c)}
+#light-shadow{--strip:linear-gradient(90deg,#eaedf1,#263750)}
+#light-lamps{--strip:linear-gradient(90deg,#27395c,#7786a3,#f8ce88,#fff3b8)}
+#light-windows{--strip:linear-gradient(90deg,#1b2c46,#967266,#ecad65,#ffdda2)}
+#light-tint{--strip:linear-gradient(90deg,#ff9b39,#ffe1a4,#fffbde,#cdeaff,#83bfff)}
+@media(max-width:850px){
+ .view button{padding-inline:7px;font-size:12px}
+ .view .rule{margin-inline:2px}
+}
+@media(max-width:780px) and (min-width:721px),(max-width:555px){
+ #chooseView{font-size:0;gap:0;width:34px}
+ #environment{padding:4px}
+}
+@media(max-width:380px){
+ #environment{font-size:0;gap:0;width:30px}
+}
+@media(max-width:720px),(max-height:570px){
+ #lightPanel{top:auto;bottom:var(--inset);max-height:min(57%,310px);width:310px;padding:7px 14px 12px}
+ .lightTitle button{height:31px}
+ .lightTiles{margin:4px 0}
+ .lightTiles svg{max-height:28px}
+ .lightRow{height:34px}
+ #sunPad{max-height:105px}
+}
+
+@media(max-width:720px) and (min-height:491px){
+ #lightPanel{position:fixed;bottom:0;left:0;right:0;max-width:none;width:100%;border-radius:18px 18px 0 0;
+  padding:6px max(16px,calc(50% - 182px)) max(12px,env(safe-area-inset-bottom));max-height:49dvh}
+ .lightTitle{position:sticky;top:-6px;z-index:1;background:#fff}
+ .lightTiles button{flex-direction:row;padding:5px 3px;gap:5px}
+ .lightTiles svg{max-width:48%}
+ .lightPadLabel{margin:3px 0}
+ #sunPad{height:95px}
+ .lightDivider{margin:2px 0}
+}

@@ -10,7 +10,7 @@ const lift='transit.subway_elevator',stairs='transit.subway_stairs'
 const hasPlatform=o=>o.code===platform||o.code===stop||o.code===lift||o.code===stairs
 const surfaces=[...base,'road.island','crossing.raised_deck',platform,stop,lift,stairs,'sidewalk.driveway','sidewalk.border']
 const choices={
- roadWidthMm:[6000,7200,8400,9600],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
+ roadWidthMm:[6000,7200,8400,9600,13200,19200],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
  cornerRadiusMm:[1200,1800,2400],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none']
 }
 const defaults={roadWidthMm:7200,walkHeightMm:150,cornerRadiusMm:1800,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
@@ -69,6 +69,7 @@ function read(code,params){
    output.roadClass=params.roadClass
   }
  }
+ if([C,J].includes(code)&&params.turnArrows===false)output.turnArrows=false
  if([road,J].includes(code)&&typeof params.centerLines==='boolean')output.centerLines=params.centerLines
  if(code===J&&Object.hasOwn(params,'arms'))output.arms=readArms(params.arms)
  if(code===J&&Object.hasOwn(params,'cuts'))
@@ -210,6 +211,69 @@ function mounted(c){
  return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
   c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
 }
+// A crossing near the mouth of a T or X has one inbound stop bar.
+// Mid-block crossings have two. Derive both from the road's actual
+// clearance and allowed exits in the local frame of the crossing.
+function approaches(objects,network){
+ const rows=new Map(),walks=objects.filter(o=>o.code===C)
+ if(!walks.length)return rows
+ const roads=objects.filter(o=>o.code===road)
+ const byId=new Map(roads.map(o=>[o.instanceId,o]))
+ const span=o=>(o.options.lengthMm||7200*(o.options.repeat||1))/2
+ const half=o=>(o.options.roadWidthMm||7200)/2
+ const marks=objects.filter(o=>o.code===C||o.code===zebra)
+ const junctions=new Map()
+ for(const node of network?.nodes||[])for(const id of node.ids){
+  if(!junctions.has(id))junctions.set(id,[])
+  junctions.get(id).push(node)
+ }
+ for(const walk of walks){
+  const p=walk.position,u=walk.rotation%180?1:0,v=1-u,dir=walk.rotation>=180?-1:1
+  const axisSign=u?-dir:dir,w=(walk.options.widthMm||3000)/2,h=half(walk)
+  const aligned=o=>o.rotation%180===walk.rotation%180&&Math.abs(o.position[v]-p[v])<=10&&Math.abs(o.position[2]-p[2])<=10
+  const deck=roads.filter(o=>aligned(o)&&half(o)===h).map(o=>{
+   const x=(o.position[u]-p[u])*dir
+   return {lo:x-span(o),hi:x+span(o),o}
+  }).sort((a,b)=>a.lo-b.lo)
+  let lo,hi
+  for(const part of deck){
+   if(hi==null||part.lo>hi+10){
+    if(hi>=0)break
+    lo=part.lo
+   }
+   hi=Math.max(part.hi,hi??part.hi)
+  }
+  if(!(lo<=0&&hi>=0))continue
+  const limits={1:hi,'-1':-lo}
+  const streets=deck.filter(r=>r.lo<=hi&&r.hi>=lo)
+  const marked=streets.every(({o})=>!o.options.unmarked&&o.options.centerLines!==false)
+  for(const o of marks)if(o!==walk&&aligned(o)){
+   const x=(o.position[u]-p[u])*dir,s=Math.sign(x)
+   if(s)limits[s]=Math.min(limits[s],Math.abs(x)-(o.options.widthMm||3000)/2-2500)
+  }
+  let nearest=Infinity,entry
+  for(const {o} of streets)for(const node of junctions.get(o.instanceId)||[]){
+   const other=byId.get(node.ids[v]),t=((u?node.y:node.x)-p[u])*dir
+   const s=Math.sign(t),edge=Math.abs(t)-half(other),gap=edge-node.radius
+   // A walk dragged through the junction box has no clear approach.
+   if(edge<w-100){limits[1]=limits[-1]=0;continue}
+   limits[s]=Math.min(limits[s],gap)
+   if(node.kind==='bend'||gap>6000+w||edge>=nearest)continue
+   nearest=edge
+   const turn=sign=>span(other)+(other.position[v]-p[v])*sign>h+10
+   entry={side:-s,left:turn(-s*axisSign),right:turn(s*axisSign),through:(s>0?hi:-lo)>Math.abs(t)+half(other)+10}
+  }
+  const arms=[]
+  for(const side of [-1,1]){
+   if(entry&&entry.side!==side)continue
+   const end=limits[side]
+   if(end<w+940)continue
+   arms.push({...entry,side,end,arrows:walk.options.turnArrows!==false&&marked&&!!entry,warning:marked&&!entry&&walk.options.signals===false})
+  }
+  rows.set(walk.instanceId,arms)
+ }
+ return rows
+}
 // Contacts are derived state, never serialized into an asset or user scene.
 // Reuse the last result while moving an unrelated figure or changing the camera.
 let lastPlan='',lastContacts
@@ -228,6 +292,7 @@ function context(objects){
    }
    lastContacts.curves=tiles
   }
+  lastContacts.approaches=approaches(footprint,lastContacts.network)
   lastPlan=key
  }
  return lastContacts
@@ -241,7 +306,7 @@ function attach(root,layout){
  }
  if(root.code===road)return {...root,joins:layout.network?.byId.get(id),contacts:layout.roads?.get(id)||[],gaps:layout.gaps?.get(id)}
  if(root.code===paving)return {...root,covered:layout.network?.covered.has(id),curves:layout.curves?.get(id),contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
- if(root.code===C)return {...root,landings:layout.crossings.get(id)||{}}
+ if(root.code===C)return {...root,landings:layout.crossings.get(id)||{},approaches:layout.approaches?.get(id)}
  if(root.code==='curb.ramp')return {...root,ramp:layout.ramps.get(id)}
  return root
 }
@@ -476,7 +541,8 @@ function expand(root){
   if(g.arms?g.arms.some(a=>a.walkHeightMm>0):H>0)terrain.members.push('curb.straight.high')
  }
  if(anyDiagonal)terrain.members.push('sidewalk.tactile.dot')
- terrain.members.push('traffic_control.marking.stop_line')
+ if(junction||!root.approaches||root.approaches.length)terrain.members.push('traffic_control.marking.stop_line')
+ if(root.options.turnArrows!==false&&(junction?root.options.centerLines!==false:root.approaches?.some(a=>a.arrows)))terrain.members.push('traffic_control.marking.arrow')
  for(let i=0;i<(junction?4:1);i++){
   const arm=g.arms?.[i],center=arm?.center??g.center,w=arm?.widthMm??g.w
   const regular=arm?.enabled??g.regular,diagonal=arm?.diagonalEnabled??g.diagonal

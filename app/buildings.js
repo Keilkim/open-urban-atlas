@@ -59,10 +59,11 @@
       x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)
       return X+' '+Y
     }
-    function path(data,fill='none',scale=0,part='',out=false){
+    function path(data,fill='none',scale=0,part='',out=false,room=null){
       const width=out?O:I*scale
-      if(!data||(!width&&fill==='none'))return
+      if(!data||(!width&&fill==='none'&&room===null))return
       output.push('<path d="'+data+'" fill="'+fill+'"'+(part?' data-part="'+part+'"':'')+
+        (room===null?'':' data-room="'+room+'"')+
         (width?' stroke="'+(out?outer:inner)+'" stroke-width="'+n(width*100)/100+
           '" data-stroke="'+(out?'outerStroke':'innerStroke')+'"':'')+'/>')
     }
@@ -86,21 +87,25 @@
         project(b.x+sx*(b.w/2+r),b.y+u-span/2,z)
       const dx=front?ax:ay,dy=(front?sx:sy)*.5
       const batch=new Map()
-      function add(data,fill,scale,part){
-        if(!I&&fill==='none')return
-        const key=part+fill+scale
-        if(!batch.has(key))batch.set(key,{fill,scale,part,data:[]})
+      function add(data,fill,scale,part,room=null){
+        if(!I&&fill==='none'&&room===null)return
+        const key=part+fill+scale+'-'+room
+        if(!batch.has(key))batch.set(key,{fill,scale,part,room,data:[]})
         batch.get(key).data.push(data)
       }
       function rect(u,z,w,h,c,k=.65,part='pane'){
-        const a=n(dx*w),b=n(dy*w)
-        add('M'+point(u,z)+'l'+a+' '+b+'v-'+n(h)+'l'+(-a)+' '+(-b)+'Z',c,k,part)
+        const a=n(dx*w),dyWall=n(dy*w)
+        // Bucket neighbouring windows into a few fixed circuits for night views.
+        const hash=n(u*17+z*29+b.x*5+b.y*7+(front?1:13)+sign*3)
+        const room=['door','storefront','entry'].includes(part)?4:
+          ['pane','stair-window','clerestory','office-light'].includes(part)?[3,0,1,2,0,3,1][Math.abs(hash)%7]:null
+        add('M'+point(u,z)+'l'+a+' '+dyWall+'v-'+n(h)+'l'+(-a)+' '+(-dyWall)+'Z',c,k,part,room)
       }
       function line(u,z,w,h=0,k=.58,part='frame'){
         if(I)add('M'+point(u,z)+(w?'l'+n(dx*w)+' '+n(dy*w-h):'v'+n(-h)),'none',k,part)
       }
       function flush(){
-        for(const {data,fill,scale,part} of batch.values())path(data.join(''),fill,scale,part)
+        for(const {data,fill,scale,part,room} of batch.values())path(data.join(''),fill,scale,part,false,room)
         batch.clear()
       }
       return {span,sign,front,point,rect,line,flush}
@@ -232,6 +237,8 @@
         rect(150+j*pitch,140,pitch,top-240,pane,0,'reflection')
       for(let i=1;i<floors;i++){
         const z=base+(i-1)*step
+        for(let j=0;j<count;j+=2)
+          rect(175+j*pitch,z+260,Math.min(2,count-j)*pitch-50,step-690,'none',0,'office-light')
         rect(150,z-380,span-300,610,accent,.78,'spandrel')
         line(150,z-600,span-300)
       }
@@ -523,5 +530,5 @@
       box:[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2]
     }
   }
-  root.AtlasBuildings={draw,blocks,height}
+  root.AtlasBuildings={draw,blocks,height,spec}
 })(globalThis)

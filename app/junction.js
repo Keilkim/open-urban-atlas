@@ -94,9 +94,16 @@ function draw(root,angle,style,ink){
  function street(){
   const index=turn/90,arm=g.arms?.[index]
   const regular=arm?.enabled??g.regular,c=arm?.center??g.center,w=arm?.widthMm??g.w
-  const start=regular?c+w/2+1100:h+2400
+  const stop=regular?c+w/2+2000:h+Math.max(2000,g.r+100)
+  const start=regular?c+w/2+160:stop+460
   if(junction){
    for(const s of [-1,1]){
+    const n=S.lanes(h)
+    if(root.options.centerLines!==false)for(let j=1;j<n;j++){
+     const y=s*j*h/n
+     const from=s<0?stop+300:start
+     if(L-from>100)stripe(rect(from,y-55,L,y+55,3),'lane-divider',paint('laneMarking'),I*.42)
+    }
     for(const [off,d] of [[93,47],[h-300,45]]){
      const lines=root.options.edgeLines||'both'
      if(off===93?root.options.centerLines===false:lines!=='both'&&lines!==(s<0?'left':'right'))continue
@@ -119,9 +126,15 @@ function draw(root,angle,style,ink){
    if(junction)finish()
   }
   if(root.code==='crossing.zebra')return
-  const stop=regular?c+w/2+640:h+1930
-  stripe(rect(stop,150,stop+300,h-180,3),'stop')
-  if(!junction)stripe(rect(-stop,-150,-stop-300,-h+180,3),'stop')
+  const arms=junction?[{side:1,end:L,arrows:root.options.turnArrows!==false&&root.options.centerLines!==false}]:
+   root.approaches??[-1,1].map(side=>({side,end:stop+300,arrows:false}))
+  for(const arm of arms){
+   const marks=S.approach({...arm,half:h,stop:Math.min(stop,arm.end-300)})
+   for(const {kind,points} of marks){
+    const polygon=arm.side<0?points.map(([x,y,z])=>[-x,-y,z]):points
+    stripe(polygon,kind,paint('laneMarking'),O*(kind==='stop' ? .72 : .52))
+   }
+  }
  }
  // The high plateau, two triangular side slopes and the central ramp share vertices.
  function approach(x,y,side,pad){

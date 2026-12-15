@@ -1,0 +1,144 @@
+"""Exercise actual drags, lights, scene validation and portable exports in Chrome."""
+from pathlib import Path
+import json
+import sys
+import xml.etree.ElementTree as ET
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(browser, source):
+    page = browser.new_page(viewport={'width': 1440, 'height': 930}, accept_downloads=True)
+    page.set_default_timeout(8000)
+    errors = []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
+    click, mouse = page.click, page.mouse
+
+    def open_panel():
+        if page.is_hidden('#lightPanel'):
+            click('#environment')
+
+    def expo(fmt):
+        click('#save')
+        with page.expect_download() as d:
+            click('#' + fmt + 'Out')
+        return d.value.path().read_bytes()
+
+    def set_slider(key, value):
+        page.locator('#light-' + key).evaluate("""(e,v)=>{
+          e.value=v
+          for(const k of ['input','change'])e.dispatchEvent(new Event(k,{bubbles:true}))
+        }""", str(value))
+
+    def shadow():
+        return page.get_attribute('[data-shadow] path', 'd')
+
+    try:
+        page.goto(source if source.startswith('http') else (ROOT / source).as_uri(), timeout=35000)
+        page.wait_for_function("!document.documentElement.hasAttribute('data-art-loading')")
+        assert page.locator('[data-shadow]').count() == 0
+        click('#chooseView')
+        open_panel()
+        assert page.is_hidden('#paletteDirections')
+        click('[data-sky=day]')
+        first = shadow()
+        area = page.locator('#sunPad').bounding_box()
+        mouse.move(area['x'] + 51, area['y'] + 48)
+        mouse.down()
+        mouse.move(area['x'] + 190, area['y'] + 90, steps=14)
+        mouse.up()
+        second = shadow()
+        assert first != second
+        page.keyboard.press('Control+z')
+        assert shadow() == first
+        page.keyboard.press('Control+y')
+        assert shadow() == second
+        open_panel()
+        page.focus('#sunPad')
+        page.keyboard.press('Home')
+        assert shadow() != second
+        page.keyboard.press('ArrowUp')
+        page.keyboard.press('Escape')
+        assert page.is_hidden('#lightPanel')
+        open_panel()
+        set_slider('time', 100)
+        assert page.input_value('#light-lamps') == '92'
+        assert page.input_value('#light-windows') == '88'
+        assert page.locator('[fill="url(#lampGlow)"]').count() == 4
+        assert page.locator('#libraryArt [data-part=pane][data-room]').count() > 3
+        set_slider('lamps', 0)
+        assert page.locator('[fill="url(#lampGlow)"]').count() == 0
+        set_slider('windows', 0)
+        assert page.locator('[fill="url(#shopPool)"]').count() == 0
+        set_slider('time', 76)
+        assert page.input_value('#light-lamps') == '0'
+        click('[data-sky=night]')
+        set_slider('tint', 95)
+        assert page.get_attribute('#lampGlow stop:nth-child(2)', 'stop-color').startswith('#a')
+        page.locator('#lampColor').evaluate("""e=>{
+          e.value='#80e3da'
+          for(const k of ['input','change'])e.dispatchEvent(new Event(k))
+        }""")
+        assert page.get_attribute('#lampGlow stop:nth-child(2)', 'stop-color') == '#80e3da'
+        snapshot = json.loads(expo('json'))
+        light = snapshot['environment']
+        assert light['color'] == '#80e3da'
+        for bad in [{'color': 'url(bad)'}, {'shadow': -1}, {'sunX': 90, 'sunY': 90}, {'time': '100'}]:
+            assert page.evaluate("""e=>{
+              try{AtlasScene.decode({...ATLAS.scene,environment:e})}catch{ return true }
+              return false
+            }""", {**light, **bad})
+        svg = expo('svg')
+        assert b'var(--' not in svg and b'NaN' not in svg and b'undefined' not in svg
+        root = ET.fromstring(svg)
+        assert root.find('.//*[@id="lightPool"]') is not None
+        assert len(set(n.get('fill') for n in root.findall('.//*[@data-room]'))) >= 3
+        assert root.find('.//*[@data-ground="arrow-straight"]') is not None
+        assert expo('png').startswith(b'\x89PNG')
+        open_panel()
+        click('#noLight')
+        assert not page.locator('[data-shadow]').count()
+        assert 'environment' not in json.loads(expo('json'))
+        page.set_input_files('#sceneFile', {'name': 'night.json','mimeType': 'application/json',
+                                           'buffer': json.dumps(snapshot).encode()})
+        page.wait_for_selector('[data-shadow]')
+        assert light == json.loads(expo('json'))['environment']
+        for a in (135, 225, 315, 45):
+            click('#chooseView')
+            click('#paletteDirections [data-angle="'+str(a)+'"]')
+            assert shadow()
+            assert page.inner_text('#degrees') == str(a)+'°'
+        assert not errors, errors
+        print('PASS', source, '· sunlight drag, keyboard, undo, time, colour, lamps, rooms, validation, JSON, SVG, PNG, views')
+    finally:
+        page.close()
+
+
+def mobile(browser, source):
+    p = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    try:
+        p.goto(source if source.startswith('http') else (ROOT/source).as_uri(), timeout=35000)
+        p.tap('#environment')
+        p.tap('[data-sky=night]')
+        box = p.locator('#lightPanel').bounding_box()
+        assert box['y'] >= 415 and box['width'] <= 390
+        before = p.get_attribute('#sunKnob','transform')
+        p.tap('#sunPad',position={'x':203,'y':58})
+        assert p.get_attribute('#sunKnob','transform') != before
+        p.tap('#chooseView')
+        assert p.is_visible('#paletteDirections') and p.is_hidden('#lightPanel')
+        print('PASS', source, '· touch lighting and menu switch')
+    finally:
+        p.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel='chrome')
+        for entry in sys.argv[1:] or ['index.html','Open-Urban-Atlas.html']:
+            check(b, entry)
+            mobile(b, entry)
+        b.close()

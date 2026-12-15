@@ -43,8 +43,8 @@ function addRoad(road,tiles,walks,roads){
     tile.contacts.push({axis:v===tile.x?'x':'y',sign:Math.sign(d)*tile.sign[v],
       from,to,baseZ:z(road)-tile.z,cuts:[]})
   }
-  // Match the marking setback used by junction.street: the stop bar occupies
-  // 640..940 mm beyond the zebra. Keep the same 160 mm clear on both ends.
+  // Cut the longitudinal lines around the walk. An assembly also clears
+  // its two roadside inlets. Stop bars run between centre and edge lines.
   const cuts=[]
   for(const walk of walks){
     if(frame(walk).u!==u||Math.abs(walk.position[v]-p[v])>EPS||Math.abs(z(walk)-z(road))>EPS)continue
