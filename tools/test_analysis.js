@@ -5,7 +5,7 @@ const fs=require('node:fs')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','contacts','striping','lots','forecourt','access','ground','constraints',
- 'snapping','assembly','avenue','cornercuts','analysis'])require('../app/'+name)
+ 'snapping','assembly','avenue','cornercuts','buildings','mounts','analysis'])require('../app/'+name)
 const G=AtlasGround
 const sceneOf=objects=>({...ATLAS.scene,sceneId:'SC-LOCAL',objects,view:45})
 const signature=({type,a,b})=>JSON.stringify([type,a,b])

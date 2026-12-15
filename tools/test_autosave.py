@@ -122,6 +122,63 @@ def import_copy(page, name, text):
     expect(page.locator('#draw .unit')).to_have_count(1)
 
 
+def examples(open_tab):
+    page = open_tab()
+    click = page.click
+
+    def demo(title):
+        state(page, 'example')
+        expect(page.locator('#sceneTitle')).to_have_text(title)
+        expect(page.locator('#exampleNote')).to_be_visible()
+        expect(page.locator('#blank.suggested')).to_have_text('새 화면')
+        assert page.is_hidden('#offerFolder')
+        click('#gridBtn')
+        click('#environment')
+        click('[data-sky=night]')
+        click('#closeLight')
+        click('#save')
+        assert page.is_hidden('#chooseFolder') and page.is_hidden('#browserOnly')
+        assert '자동 저장되지' in page.inner_text('#saveWhere')
+        page.keyboard.press('Escape')
+        assert page.evaluate('window.picks') == 0 and not files(page)
+        assert not page.evaluate('AtlasDrafts.list()')
+
+    demo('서울 사거리')
+    snapshot = export(page)
+    assert snapshot['environment']['time'] == 100
+    for code, selector, title in [('landscape.sapling', '#avenueExample', '역 앞 거리'),
+                                  ('building.villa', '#frontExample', '건물 앞 거리')]:
+        page.evaluate('code=>pickAsset(code)', code)
+        if page.is_hidden(selector):
+            click('#pickSettings')
+        click(selector)
+        demo(title)
+    click('#saveStatus')
+    click('#startBlank')
+    assert page.is_hidden('#exampleNote') and page.is_visible('#startFolder')
+    fresh = export(page)
+    assert not fresh['objects'] and fresh['ink']['mode']=='diagram' and 'environment' not in fresh
+    click('#undo')
+    state(page, 'example')
+    click('#redo')
+    click('#startFolder')
+    state(page)
+    original = files(page)
+    assert len(original) == 1
+    click('#more')
+    click('#reset')
+    click('#gridBtn')
+    state(page, 'example')
+    assert files(page) == original and len(page.evaluate('AtlasDrafts.list()')) == 1
+    # An explicitly imported copy must never inherit the example's storage mode.
+    page.set_input_files('#sceneFile', {'name': 'saved.json', 'mimeType': 'application/json',
+                                        'buffer': json.dumps(snapshot).encode()})
+    assert page.is_hidden('#exampleNote')
+    click('#gridBtn')
+    state(page)
+    assert files(page) == original and len(page.evaluate('AtlasDrafts.list()')) == 2
+
+
 def folders(open_tab):
     a = open_tab()
     a.click('#blank')
@@ -263,7 +320,7 @@ def stale(open_tab):
 
 
 def check(browser, source, task):
-    folder = task in (folders, forget)
+    folder = task in (examples, folders, forget)
     context = browser.new_context(viewport={'width': 1366, 'height': 850}, accept_downloads=True)
     context.set_default_timeout(10000)
     errors = []
@@ -289,6 +346,7 @@ def check(browser, source, task):
         task(open_tab)
         assert not errors, errors
         print('PASS', source, '·', {
+            examples: 'three example scenes, manual download, new project, undo, redo and local import',
             recover: 'automatic draft, back/forward, reload, fresh tab, ID and grid recovery',
             interrupted: 'interrupted save, reload, storage quota and JSON fallback',
             forget: 'remove browser copy, stop folder, recreate local draft',
@@ -303,6 +361,6 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(channel='chrome')
         for entry in sys.argv[1:] or ['index.html', 'Open-Urban-Atlas.html']:
-            for task in (recover, stale, folders, interrupted, forget):
+            for task in (examples, recover, stale, folders, interrupted, forget):
                 check(chrome, entry, task)
         chrome.close()

@@ -17,6 +17,83 @@ function rotate(x,y,angle){
  }
 }
 
+// A long row may straddle both banks of a street. Split its footprint in
+// plan coordinates before cutting each bank against its own curved corner.
+function subtract([a,b,c,d],x,y,X,Y){
+ if(X<=a||x>=c||Y<=b||y>=d)return [[a,b,c,d]]
+ const left=Math.max(a,x),right=Math.min(c,X),parts=[]
+ if(left>a)parts.push([a,b,left,d])
+ if(right<c)parts.push([right,b,c,d])
+ if(y>b)parts.push([left,b,right,y])
+ if(Y<d)parts.push([left,Y,right,d])
+ return parts
+}
+function layout(objects,roads,corners){
+ const masks=new Map(),curves=new Map(),covered=new Set(),edges=new Map()
+ for(const tile of objects){
+  const {code,instanceId:id,position:p,rotation:r,options:o}=tile
+  if(code!=='sidewalk.paving'||o.site)continue
+  const w=1500*(o.repeat||1),h=1500,u=r%180?1:0
+  const mask={shared:[]}
+  for(const road of roads){
+   const {u:along,v:normal}=road
+   const length=along===u?w:h,depth=normal===u?w:h
+   if(road.p[2]!==p[2]||road.low>=p[along]+length||road.high<=p[along]-length||
+      Math.abs(road.p[normal]-p[normal])>=depth+road.h)continue
+   const [x,y]=rotate(road.p[0]-p[0],road.p[1]-p[1],r)
+   const half=(road.high-road.low)/2,parallel=u===road.u
+   const a=parallel?half:road.h,b=parallel?road.h:half
+   mask.panels=(mask.panels||[[-w,-h,w,h]]).flatMap(box=>subtract(box,x-a,y-b,x+a,y+b))
+   if(!mask.panels.length){covered.add(id);break}
+  }
+  if(covered.has(id))continue
+  const arcs=local(tile,corners)
+  if(arcs.length){
+   const top=[[-w,-h],[w,-h],[w,h],[-w,h]]
+   if(!fragments(top,mask.panels,arcs).some(part=>part.length>=3)){
+    covered.add(id)
+    continue
+   }
+   curves.set(id,arcs)
+  }
+  if(mask.panels)masks.set(id,mask)
+  // Match opposing edges at the same top elevation, even for a rotated
+  // tile touching only part of a longer row. A real step keeps its outline.
+  for(const v of [0,1]){
+   const k=1-v,normal=v===u?w:h,along=v===u?h:w
+   // World normal v and tangent k expressed in each tile's local axes.
+   const [dx,dy]=rotate(k,v,r),[tx,ty]=rotate(v,k,r)
+   for(const sign of [-1,1]){
+    const key=[v,p[v]+sign*normal,p[2]+(o.walkHeightMm??150)].join('/')
+    const edge={id,mask,axis:dx?'x':'y',sign:sign*(dx||dy),dir:tx||ty,
+     mid:p[k],lo:p[k]-along,hi:p[k]+along,draw:sign>0}
+    const pair=edges.get(key)||[[],[]]
+    if(!edges.has(key))edges.set(key,pair)
+    pair[sign>0?1:0].push(edge)
+   }
+  }
+ }
+ for(const [left,right] of edges.values()){
+  if(!left.length||!right.length)continue
+  const order=(a,b)=>a.lo-b.lo
+  right.sort(order)
+  let start=0
+  for(const a of left.sort(order)){
+   while(start<right.length&&right[start].hi<=a.lo)start++
+   for(let i=start;i<right.length&&right[i].lo<a.hi;i++){
+    const b=right[i],lo=Math.max(a.lo,b.lo),hi=Math.min(a.hi,b.hi)
+    if(hi<=lo)continue
+    for(const {id,mask,mid,axis,sign,dir,draw} of [a,b]){
+     const from=dir>0?lo-mid:mid-hi,to=dir>0?hi-mid:mid-lo
+     mask.shared.push({axis,sign,from,to,draw,stagger:axis==='x'&&a.axis===b.axis})
+     masks.set(id,mask)
+    }
+   }
+  }
+ }
+ return {masks,curves,covered}
+}
+
 // Transform just the corners overlapping the tile. Infinite extensions of a
 // chord must never cut across to the opposite side of a street.
 function local(item,corners){
@@ -86,6 +163,19 @@ function clip(vertices,corners){
  return points
 }
 
+function fragments(points,panels,corners){
+ if(!panels)return [clip(points,corners)]
+ const parts=[],line=points.length===2
+ for(const [x,y,X,Y] of panels){
+  let part=cut(points,line,1,0,-x)
+  if(part.length)part=cut(part,line,-1,0,X)
+  if(part.length)part=cut(part,line,0,1,-y)
+  if(part.length)part=cut(part,line,0,-1,Y)
+  if(part.length)parts.push(clip(part,corners))
+ }
+ return parts
+}
+
 function curbs(corners,xHalf,yHalf){
  const runs=[]
  for(const {x,y,sx,sy,r,z=0} of corners){
@@ -120,6 +210,6 @@ function level([X,Y],corners){
  }
  return result
 }
-root.AtlasSideCorners={local,clip,curbs,level}
+root.AtlasSideCorners={local,clip,curbs,level,layout,fragments}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasSideCorners
 })(globalThis)

@@ -91,7 +91,7 @@ for(const {a,b,type} of bike.relations)if(type==='attached'){
 }
 // Runtime integration uses the same catalogue and geometry in the editor and CLI.
 for(const name of ['avenue','inks','striping','contacts','roadjoins','sidecorners','lots','forecourt',
- 'access','ground','constraints','cornercuts','frontage','extrude','facility','daylight','scene','analysis'])require('../app/'+name)
+ 'access','ground','constraints','cornercuts','frontage','extrude','facility','daylight','buildings','mounts','scene','analysis'])require('../app/'+name)
 const G=AtlasGround
 const versioned=o=>({...o,version:ATLAS.items[o.code].version,sha256:ATLAS.items[o.code].sha256})
 const road=R.create('street','road.straight',0,5100,0,0,{repeat:4,roadWidthMm:7200})

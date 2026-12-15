@@ -12,6 +12,7 @@ def check(browser, name):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto((ROOT / name).as_uri())
     click = page.click
+    assert page.locator('#blank').evaluate("e=>getComputedStyle(e).animationName==='none'")
     page.keyboard.press('/')
     assert page.evaluate("document.activeElement.id") == 'query'
     page.fill('#query', 'no-such-atlas-entry')
@@ -98,6 +99,15 @@ def check(browser, name):
         }''')
         assert (bounds[0] <= width and max(bounds[1:3]) <= 0 and bounds[3] <= width
                 and bounds[4] <= 0 and bounds[5] > 160), (width, bounds)
+        assert page.evaluate("""()=>{
+          const note=document.getElementById('exampleNote').getBoundingClientRect()
+          return note.width>0 && [...document.querySelectorAll('.zoom,.footTools')].every(el=>{
+              const box=el.getBoundingClientRect()
+              return note.bottom<=box.top || note.left>=box.right || note.right<=box.left
+            })
+            && [...document.querySelectorAll('#categories svg path')].every(p=>
+              getComputedStyle(p).fill==='none' && getComputedStyle(p).stroke===getComputedStyle(p.closest('button')).color)
+        }"""), width
     click('#more')
     click('#help')
     assert page.is_visible('#helpMenu') and not page.is_visible('#secondary')

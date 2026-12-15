@@ -74,10 +74,46 @@ def check(browser, source):
         mouse.up()
         assert shadow() == second and page.is_visible('#lightPanel')
 
+        # Moving on the rim turns the light while preserving its altitude.
+        # Moving the knob vertically changes only the altitude, not the bearing.
+        def vector():
+            return page.locator('#sunPad').evaluate("""pad=>{
+              const m=document.querySelector('#crownShade').transform.baseVal.getItem(0).matrix
+              const x=(213-m.e)/(.63*.75), y=(105-m.f)/(.365*.75)
+              return [Math.atan2(y,x),Math.hypot(x,y)]
+            }""")
+
+        def move_sun(dx, dy):
+            x, y = page.locator('#sunKnob').evaluate("""n=>{
+              const {e,f}=n.getScreenCTM()
+              return [e,f]
+            }""")
+            mouse.move(x, y)
+            mouse.down()
+            mouse.move(x+dx, y+dy, steps=8)
+            mouse.up()
+
+        click('[data-sky=day]')
+        angle, length = vector()
+        move_sun(0, -29)
+        high, short = vector()
+        assert abs(high-angle)<.03 and length-short>24
+        move_sun(60, 0)
+        rotated, same = vector()
+        assert abs(rotated-high)>1 and abs(short-same)<1
+        mouse.click(area['x']+255,area['y']+122)
+        around, radius = vector()
+        assert abs(around)<.04 and abs(short-radius)<1.5
+        mouse.click(area['x']+150,area['y']+153)
+        assert abs(vector()[0]-1.571)<.05
         page.focus('#sunPad')
         page.keyboard.press('Home')
+        assert vector()[1]<.1
         assert shadow() != second
+        page.keyboard.press('End')
+        assert vector()[1]>=99
         page.keyboard.press('ArrowUp')
+        assert 89<=vector()[1]<=91
         page.keyboard.press('Escape')
         assert page.is_hidden('#lightPanel')
         open_panel()

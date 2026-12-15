@@ -8,10 +8,12 @@ const date=t=>new Date(t).toLocaleDateString('ko-KR',{month:'short',day:'numeric
 function project(title=''){
  return {title,token:drafts.id(),meta:null,writer:null,chosen:false,version:0,local:0,disk:0,localError:'',diskError:''}
 }
+// Keep this flag in the undoable workspace, never in an exported scene.
+const example=title=>({...project(title),example:true})
 function attach({capture,open,ready}){
  const menu=$('saveMenu'),recent=$('draftMenu'),status=$('saveStatus')
  const available=folders.supported()
- let current=project(),picking=false,started=false,offered=false,hasDrafts=false,listing=0
+ let current=example('서울 사거리'),picking=false,started=false,offered=false,hasDrafts=false,listing=0
  const unsafe=new Set()
  // IndexedDB can be interrupted while a page is going away. Only then
  // use a tab-scoped last snapshot. Never serialize a file or directory handle.
@@ -40,14 +42,20 @@ function attach({capture,open,ready}){
  }
  function update(){
   const w=current,writer=w.writer
+  const demo=!!w.example
+  $('exampleNote').hidden=!demo
+  $('blank').classList.toggle('suggested',demo)
+  $('startBlank').hidden=!demo
+  const title=demo?w.title:'도시 작업본'
+  if($('sceneTitle').textContent!==title)$('sceneTitle').textContent=title
   const problem=w.diskError||w.localError
   const pending=w.running||!!w.next
   const linked=!!writer
   const local=w.local===w.version&&!!w.version
   const disk=linked&&w.disk===w.version&&!!w.version
-  const state=problem?'error':pending?'pending':local||disk?'saved':'idle'
-  const ask=available&&!w.chosen&&!linked
-  const label=problem?'저장 확인':pending?'저장 중':linked?'폴더 저장됨':w.version?'브라우저 저장됨':
+  const state=problem?'error':demo?'example':pending?'pending':local||disk?'saved':'idle'
+  const ask=!demo&&available&&!w.chosen&&!linked
+  const label=problem?'저장 확인':demo?(hasDrafts?'최근 작업':'예제'):pending?'저장 중':linked?'폴더 저장됨':w.version?'브라우저 저장됨':
    hasDrafts&&!started?'저장 · 최근 작업':ask?'폴더 지정':'자동 저장'
   if(status.textContent!==label)status.textContent=label
   status.dataset.state=state
@@ -56,20 +64,21 @@ function attach({capture,open,ready}){
    !available?'이 브라우저는 폴더 지정을 지원하지 않습니다. JSON을 내려받아 보관하세요.':
    w.restored?'다시 폴더를 선택하면 원본과 별도의 작업 파일을 만듭니다.':
    '폴더를 지정하면 이 작업 전용 JSON 파일이 생깁니다.'
-  if(local)detail+='\n브라우저 복구본 · '+time(w.meta.time)
+  if(demo)detail='새 화면에서 시작하면 편집할 때마다 저장돼요. 지금 편집한 예제는 아래에서 JSON으로 내려받을 수 있어요.'
+  else if(local)detail+='\n브라우저 복구본 · '+time(w.meta.time)
   else if(!w.localError)detail+='\n편집할 때마다 이 브라우저에 복구본을 남깁니다.'
   const where=disk?'폴더에 저장됨':linked?'폴더에 저장 중':local?'이 브라우저에 저장됨':'자동 저장'
-  $('saveWhere').textContent=where
+  $('saveWhere').textContent=demo?'예제는 자동 저장되지 않아요':where
   $('saveDetail').textContent=detail
   $('saveProblem').hidden=!problem
   $('saveProblem').textContent=[w.diskError,w.localError].filter(Boolean).join(' ')
   status.title=problem||detail
   status.setAttribute('aria-label',status.dataset.pick==='true'?'자동 저장할 폴더 지정':label+' · 저장 위치와 최근 작업')
   status.setAttribute('aria-haspopup',status.dataset.pick==='true'?'false':'dialog')
-  $('chooseFolder').hidden=!available
+  $('chooseFolder').hidden=demo||!available
   $('chooseFolder').disabled=picking
   $('chooseFolder').lastChild.textContent=linked?'폴더 변경':'폴더 지정'
-  $('browserOnly').hidden=!available||(!linked&&w.chosen&&!problem)
+  $('browserOnly').hidden=demo||!available||(!linked&&w.chosen&&!problem)
   $('browserOnly').textContent=linked?'폴더 저장 중지':'브라우저에만 저장'
   $('startStorage').hidden=!ask
   $('startFolder').disabled=picking
@@ -121,6 +130,7 @@ function attach({capture,open,ready}){
  function changed(){
   started=true
   const w=current
+  if(w.example)return
   const version=++w.version
   check(w)
   try{
@@ -145,7 +155,7 @@ function attach({capture,open,ready}){
   return previous
  }
  async function choose(){
-  if(picking||!ready())return
+  if(current.example||picking||!ready())return
   const w=current
   picking=true
   try{
@@ -162,7 +172,7 @@ function attach({capture,open,ready}){
   }finally{picking=false;update()}
  }
  function localOnly(){
-  if(!ready())return
+  if(current.example||!ready())return
   current.chosen=true;current.writer=null;current.diskError=''
   if(current.next)current.next.writer=null
   if(!current.meta||current.local!==current.version||current.localError)changed()
@@ -261,6 +271,7 @@ function attach({capture,open,ready}){
  }
  $('startFolder').onclick=$('chooseFolder').onclick=$('offerFolder').onclick=choose
  $('startLocal').onclick=$('browserOnly').onclick=localOnly
+ $('startBlank').onclick=()=>{menu.close();$('blank').click()}
  $('browseDrafts').onclick=browse
  $('save').onclick=show
  status.onclick=()=>status.dataset.pick==='true'?choose():show()
@@ -271,7 +282,7 @@ function attach({capture,open,ready}){
   }
  })
  update()
- return {changed,offer,switchTo,init,project}
+ return {changed,offer,switchTo,init,project,example,get isExample(){return !!current.example}}
 }
 return {attach}
 })()

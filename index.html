@@ -28,7 +28,7 @@
       <button id="help" data-icon="info" title="도움말" aria-label="도움말"><span>도움말</span></button>
     </div>
     <span class="rule"></span>
-    <button id="blank" data-icon="new" title="빈 장면 만들기">새 장면</button>
+    <button id="blank" data-icon="new" title="자동 저장되는 빈 화면 열기">새 화면</button>
     <button id="load" data-icon="open" title="장면 또는 시설물 JSON 열기">열기</button><input type="file" hidden id="sceneFile" accept=".json,application/json">
     <button id="save" class="mainAction" data-icon="save" aria-haspopup="dialog" aria-keyshortcuts="Control+s Meta+s" title="저장 위치와 내보내기">저장</button>
   </nav>
@@ -61,7 +61,7 @@
       <g id="world"><g id="draw"></g><g id="highlight" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
       <rect id="gridRect" width="100%" height="100%" fill="url(#grid)" opacity=".65" pointer-events="none"/>
     </svg>
-    <section id="startHere" hidden aria-label="새 장면 시작">
+    <section id="startHere" hidden aria-label="새 화면 시작">
       <h2>무엇부터 만들까요?</h2>
       <p id="startMessage">그리기 전에 자동 저장할 폴더를 선택하세요.</p>
       <div id="startStorage"><button id="startFolder" data-icon="open">폴더 지정</button>
@@ -101,7 +101,10 @@
     </div>
     <output id="readout" aria-live="off" hidden></output>
     <button id="cancelMove" data-icon="close"><span id="cancelMoveLabel">이동 취소</span></button>
-    <div id="hint">종류를 고르고 놓고 싶은 그림을 누르세요.</div>
+    <div class="canvasNotes">
+      <div id="hint"></div>
+      <div id="exampleNote" role="status" hidden>예제는 자동 저장되지 않아요. <strong>‘새 화면’</strong>을 눌러 시작하세요.</div>
+    </div>
     <div class="floating zoom">
       <button id="decrease" data-icon="minus" class="sq" aria-label="축소"></button>
       <button id="zoomPct" title="기본 배율">100%</button>
@@ -156,7 +159,7 @@
     <h3 id="saveWhere">자동 저장</h3>
     <p id="saveDetail" role="status"></p>
     <p id="saveProblem" role="alert" hidden></p>
-    <div><button id="chooseFolder" class="mainAction" data-icon="open">폴더 지정</button><button id="browserOnly">브라우저에만 저장</button></div>
+    <div><button id="chooseFolder" class="mainAction" data-icon="open">폴더 지정</button><button id="browserOnly">브라우저에만 저장</button><button id="startBlank" class="mainAction" data-icon="new" hidden>새 화면에서 시작</button></div>
   </section>
   <button id="browseDrafts" data-icon="undo">이 브라우저의 최근 작업</button>
   <h3>내보내기</h3>
@@ -172,14 +175,15 @@
 </dialog>
 <dialog id="helpMenu"><div class="dialogHead"><h2>도시 편집기 사용법</h2><button data-icon="close" class="sq" data-close aria-label="닫기"></button></div>
   <p><b>그림으로 고르기</b>　먼저 길, 건물, 나무처럼 원하는 종류를 고르세요. 그 아래 그림을 누른 다음 장면을 누르거나 끌어 보세요. 세트는 여러 물체를 한꺼번에 놓습니다. 배치 중 톱니바퀴를 누르면 크기와 모양을 바꿀 수 있습니다.</p>
-  <p><b>자동 저장</b>　그리기 전에 폴더를 지정하면 편집을 마칠 때마다 새 작업 파일 한 개가 갱신됩니다. 원본과 다른 탭의 파일을 보호하기 위해 새 장면을 만들거나 다시 열면 폴더를 다시 선택합니다. 저장 메뉴에서 이 브라우저의 최근 작업을 열 수 있습니다. Ctrl 또는 ⌘와 S를 함께 누르면 저장 메뉴가 열립니다.</p>
+  <p><b>자동 저장</b>　예제는 자동 저장되지 않습니다. ‘새 화면’을 누르면 편집할 때마다 이 브라우저에 저장됩니다. 폴더를 지정하면 별도 작업 파일도 함께 갱신됩니다. 새 화면을 만들거나 파일을 다시 열 때는 폴더를 다시 선택하세요. Ctrl 또는 ⌘와 S를 누르면 저장 메뉴에서 최근 작업을 열거나 예제를 포함한 장면을 내려받을 수 있습니다.</p>
   <p><b>이미지로 만들기</b>　만들기에서 정면 사진이나 그림을 열고, 막대를 밀어 폭·높이·깊이를 맞추세요. 정면도에서 불빛을 누르고 빛을 켤 자리를 찍으세요. 점을 끌어 옮기고 다시 누르면 지워집니다. 네 방향을 확인한 뒤 장면에 배치하세요. 원본 이미지는 기기에서만 처리하고, 도면은 장면 JSON에 저장합니다.</p>
   <p><b>연결 분석</b>　물체를 선택한 뒤 ⋯에서 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
   <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다.</p>
   <p><b>거리 그리기</b>　도로를 그리다가 버튼을 누른 채 직각으로 꺾으세요. 같은 높이의 차도가 만나면 코너나 교차로가 됩니다. R로 방향을 고정하면 직선으로만 그립니다. 보도나 대지를 선택하고 턱 높이 또는 평면을 고르세요. 대지는 끌어 채운 사각형 위에 건물을 올릴 수 있습니다.</p>
   <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 교차로에는 두 도로 중 큰 기준을 사용합니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
   <p><b>진입 차로</b>　빈 장면에 사거리를 놓고 차도 폭에서 왕복 4·6차로를 골라 보세요. 직접 그린 삼거리와 사거리에서는 횡단보도 조합을 진입로에 맞추세요. 공간이 있으면 정지선과 차로별 방향 예시를 그립니다. 속성에서 진행 화살표만 끌 수 있습니다.</p>
-  <p><b>낮과 밤</b>　낮·노을·밤을 고르고 해나 달을 끌어 그림자 방향과 길이를 바꿔 보세요. 빛 조절을 열면 시간, 그림자 농도, 가로등과 실내등 밝기, 조명 색을 바꿀 수 있습니다. 기본 도면은 조명 효과를 끕니다.</p>
+  <p><b>부품 설치</b>　신호 버튼은 신호등 지주에, 간판은 건물 외벽에, 물탱크는 평평한 옥상에 놓으세요. 가로수 보호대나 보호판을 고른 뒤 나무를 누르면 함께 움직입니다. 가공선은 전주를 두 개 이상 놓고 한쪽을 누르면 가장 가까운 전주에 연결됩니다.</p>
+  <p><b>낮과 밤</b>　해나 달을 좌우로 끌면 방향이 바뀌고 위로 올리면 그림자가 짧아집니다. 공원 가장자리의 고리를 끌면 높이가 그대로 유지됩니다. 빛 조절을 열면 시간, 그림자 농도, 가로등과 실내등 밝기, 조명 색을 바꿀 수 있습니다. 기본 도면은 조명 효과를 끕니다.</p>
   <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
   <p><b>보도블록</b>　왼쪽 보도블록을 누르고 빈 바닥에서 끌어 보세요. 모서리를 돌아도 한 칸씩 이어집니다. 이미 깐 칸은 건너뜁니다. 선택을 누르면 한 칸씩 옮기거나 지울 수 있습니다. 예전 긴 보도는 칸 분리로 나눕니다.</p>
   <p><b>턱낮춤</b>　빈 곳을 클릭하면 독립 경사로를 놓습니다. 높은 턱 가까이에서는 경계에 붙고, 경계를 따라 끌면 사거리 모서리까지 이어서 낮출 수 있습니다. 경사로를 턱에서 떼어 옮기거나 양 끝 손잡이로 폭을 바꿀 수 있습니다.</p>
@@ -316,7 +320,7 @@
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
 <script src="app/suncast.js"></script><script src="app/daylight.js"></script><script src="app/lightpanel.js"></script>
-<script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
+<script src="app/mounts.js"></script><script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
 <script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
 <script src="app/modulepath.js"></script><script src="app/modulerow.js"></script><script src="app/modules.js"></script>
 <script src="app/drafts.js"></script><script src="app/folder.js"></script><script src="app/saving.js"></script>

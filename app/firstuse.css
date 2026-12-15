@@ -27,6 +27,6 @@
 @media(max-width:720px){
  #inspector.onLeft{left:9px;right:auto}
  #gridLegend{bottom:56px}
- #workspace:has(#gridLegend:not([hidden])) #hint{bottom:85px}
+ #workspace:has(#gridLegend:not([hidden])) .canvasNotes{bottom:85px}
  #tiles .paletteBadge{font-size:10px}
 }

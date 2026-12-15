@@ -74,24 +74,10 @@ function resolve(objects){
    }
   }
  }
- // Laying the second street over a paved approach should not leave
- // floating islands in the intersection. Keep the original tile in the
- // scene so moving or removing the road reveals it again.
- const covered=new Set()
- if(nodes.length)for(const o of objects){
-  if(o.code!=='sidewalk.paving'||o.options.site)continue
-  const half=[1500,1500]
-  half[o.rotation%180?1:0]*=o.options.repeat||1
-  for(const a of roads){
-   const {p,u,v,low,high,h}=a
-   if(!a.nodes.length||p[2]!==o.position[2])continue
-   if(Math.abs(o.position[v]-p[v])+half[v]<=h&&o.position[u]-half[u]>=low&&o.position[u]+half[u]<=high){
-    covered.add(o.instanceId)
-    break
-   }
-  }
- }
- return {byId,corners,nodes,covered}
+ // Keep the original paving in the scene. Moving or removing an intersecting
+ // road reveals its hidden portion again, including partially cut strips.
+ const paving=root.AtlasSideCorners?.layout(objects,roads,corners)??{covered:new Set(),curves:new Map()}
+ return {byId,corners,nodes,...paving}
 }
 
 // Draw each road's own 45° share. The two halves meet on their common

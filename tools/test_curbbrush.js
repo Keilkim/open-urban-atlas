@@ -34,6 +34,10 @@ for(const angle of angles){
   assert.equal(pick(300,1500),null)
   assert.ok(B.valid(items,entry))
   assert.ok(B.valid([...items,entry],entry))
+  const half=turn%180?1500:3000
+  assert.equal(B.maxWidth(items,entry),2*(half-300))
+  assert.equal(B.maxWidth(items,entry,-side),half+600)
+  assert.equal(B.maxWidth(items,entry,side),half+1200)
   for(const bad of [{rotation:(entry.rotation+180)%360},{position:at(300,edge+side*1050,39)},
    {position:at(300,edge+side*1061,50)},{position:at(2800,edge+side*1050,50)}])
    assert.ok(!B.valid(items,{...entry,...bad}))
@@ -224,6 +228,9 @@ assert.ok(B.valid(lane,extended.entry))
 // In either object order the resulting ramp must fit its remaining neighbours.
 const next=existing('next',1900)
 for(const items of [[...lane,old,next],[...lane,next,old]]){
+ assert.equal(B.maxWidth(items,old),1800)
+ assert.equal(B.maxWidth(items,old,-1),1800)
+ assert.equal(B.maxWidth(items,old,1),3900)
  const part=click(at(B.prepare(items),-1600)).parts[0]
  assert.ok(part.replace.includes(old))
  assert.ok(B.valid(items.filter(o=>!part.replace.includes(o)),part.entry))

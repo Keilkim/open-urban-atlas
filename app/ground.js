@@ -17,6 +17,10 @@ const choices={
 const defaults={roadWidthMm:7200,walkHeightMm:150,cornerRadiusMm:1800,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
 const straightWidths=[3000,4500,...choices.roadWidthMm]
 const allowed=(code,key)=>key==='roadWidthMm'&&code!==J?straightWidths:choices[key]
+// Keep the inspector, drag grips and the saved-scene reader in agreement.
+// An exact road joint may fall between two 100 mm increments.
+const roadLength={min:100,max:86400,step:100}
+const rampWidth={min:600,max:86400,step:300}
 function fields(code){
  return Object.keys(choices).filter(k=>k==='roadWidthMm'?[road,C,J,zebra].includes(code):
   k==='walkHeightMm'?base.includes(code)&&code!==road&&code!==C&&code!==zebra:
@@ -62,7 +66,7 @@ function read(code,params){
  if(code===road){
   if(Object.hasOwn(params,'lengthMm')){
    const n=params.lengthMm
-   if(!Number.isInteger(n)||n<100||n>86400)throw Error('차도 길이를 확인하세요.')
+   if(!Number.isInteger(n)||n<roadLength.min||n>roadLength.max)throw Error('차도 길이를 확인하세요.')
    output.lengthMm=n
   }
   if(Object.hasOwn(params,'roadClass')){
@@ -77,7 +81,7 @@ function read(code,params){
   output.cuts=global.AtlasCornerCuts.read(params.cuts,settings({code,options:output}))
  if(code===paving&&params.site===true)output.site=true
  if(code===zebra&&R.widths.includes(params.widthMm))output.widthMm=params.widthMm
- if(code==='curb.ramp'&&Number.isInteger(params.widthMm)&&params.widthMm>=600&&params.widthMm<=86400&&params.widthMm%300===0)output.widthMm=params.widthMm
+ if(code==='curb.ramp'&&Number.isInteger(params.widthMm)&&params.widthMm>=rampWidth.min&&params.widthMm<=rampWidth.max&&params.widthMm%rampWidth.step===0)output.widthMm=params.widthMm
  if(mounted(code)&&Object.hasOwn(params,'liftMm')){
   if(!Number.isInteger(params.liftMm)||params.liftMm<0||params.liftMm>1000)throw Error('설치 높이는 0~1000 mm 사이입니다.')
   output.liftMm=params.liftMm
@@ -285,13 +289,7 @@ function context(objects){
   lastContacts=(global.AtlasAccess||global.AtlasContacts).resolve(footprint)
   if(global.AtlasRoadJoins){
    lastContacts.network=global.AtlasRoadJoins.resolve(footprint)
-   const {corners}=lastContacts.network
-   const tiles=new Map()
-   if(corners.length)for(const tile of footprint)if(tile.code===paving&&!tile.options.site){
-    const local=global.AtlasSideCorners.local(tile,corners)
-    if(local.length)tiles.set(tile.instanceId,local)
-   }
-   lastContacts.curves=tiles
+   lastContacts.curves=lastContacts.network.curves
   }
   lastContacts.approaches=approaches(footprint,lastContacts.network)
   lastPlan=key
@@ -306,7 +304,8 @@ function attach(root,layout){
   return {...root,entry,approachDropMm:entry?.ramp?.through?root.position[2]-entry.roadZ:0}
  }
  if(root.code===road)return {...root,joins:layout.network?.byId.get(id),contacts:layout.roads?.get(id)||[],gaps:layout.gaps?.get(id)}
- if(root.code===paving)return {...root,covered:layout.network?.covered.has(id),curves:layout.curves?.get(id),contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
+ if(root.code===paving)return {...root,covered:layout.network?.covered.has(id),mask:layout.network?.masks?.get(id),
+  curves:layout.curves?.get(id),contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
  if(root.code===C)return {...root,landings:layout.crossings.get(id)||{},approaches:layout.approaches?.get(id)}
  if(root.code==='curb.ramp')return {...root,ramp:layout.ramps.get(id)}
  return root
@@ -321,7 +320,7 @@ function landing(root,sign){
 }
 function support(root,point){
  const c=root.code,o=root.options||{}
- if(c===zebra)return null
+ if(c===zebra||root.covered)return null
  if(o.buildingType){
   if(root.entry?.ramp){
    const pad=support(root.entry.ramp,point)
@@ -385,6 +384,7 @@ function support(root,point){
   if(root.joins&&global.AtlasRoadJoins.outside(root.joins,X,Y,(o.roadWidthMm||7200)/2))return
   return surface(0,'차도',1)
  }
+ if(c===paving&&root.mask?.panels&&!root.mask.panels.some(([a,b,c,d])=>a<=X&&X<=c&&b<=Y&&Y<=d))return
  if(c===paving&&root.curves){
   const zone=global.AtlasSideCorners.level([X,Y],root.curves)
   if(zone==='road')return surface(0,'차도',1)
@@ -401,7 +401,8 @@ function surface(objects,point,skip,layout=context(objects)){
  for(const root of objects){
   if(root.instanceId===skip||layout.network?.covered.has(root.instanceId))continue
   const shaped=root.code===C||root.code==='curb.ramp'||root.options?.buildingType||
-   root.code===road&&layout.network?.byId.has(root.instanceId)||root.code===paving&&layout.curves?.has(root.instanceId)
+   root.code===road&&layout.network?.byId.has(root.instanceId)||root.code===paving&&
+    (layout.curves?.has(root.instanceId)||layout.network?.masks?.get(root.instanceId)?.panels)
   const s=support(shaped?attach(root,layout):root,point)
   if(!s||s.priority<best.priority)continue
   // At a shared corner each ramp removes material from the same pavement.
@@ -434,6 +435,10 @@ function settle(objects,before,after){
 }
 // A linked drag changes many supports, but only needs one final surface layout.
 function settleMany(objects,changes){
+ settleSurfaces(objects,changes)
+ global.AtlasMounts?.follow(objects)
+}
+function settleSurfaces(objects,changes){
  const edited=changes.filter(o=>o&&(o.options?.buildingType||surfaces.includes(o.code)))
  if(!edited.length)return
  const layout=context(objects)
@@ -517,7 +522,7 @@ function settleMany(objects,changes){
   }
  }
  for(const obj of objects){
-  if(!mounted(obj.code)||hasPlatform(obj)||!changed(obj.position))continue
+  if(obj.options?.mount||!mounted(obj.code)||hasPlatform(obj)||!changed(obj.position))continue
   const bank=layout.entries?.get(obj.instanceId)
   obj.position[2]=foundation(objects,obj,bank,layout).z+(obj.options.liftMm||0)
  }
@@ -529,6 +534,7 @@ function unit(root,code,id,x,y,r,z,options={}){
 // Retain the pack's stable child IDs for fittings, with fresh positions for each approach.
 // A single continuous mesh replaces overlapping road, slab and curb drawings.
 function expand(root){
+ if(root.options?.mount)return {parts:[{...root,owner:root.instanceId}],relations:global.AtlasMounts.relations(root)}
  if(global.AtlasKits?.items[root.code])return global.AtlasKits.expand(root)
  if(root.covered&&root.code===paving)return {parts:[],relations:[]}
  const A=global.AtlasAvenue
@@ -657,5 +663,5 @@ function expand(root){
  }
  return {parts,relations}
 }
-global.AtlasGround={context,attach,landing,choices,allowed,defaults,fields,read,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,rampWidth,fields,read,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
 })(globalThis)

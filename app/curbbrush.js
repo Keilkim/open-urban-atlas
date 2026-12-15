@@ -3,7 +3,7 @@
 (function(root){
 'use strict'
 const R=root.Recipes,G=root.AtlasGround,C=root.AtlasCornerCuts
-const PAVING='sidewalk.paving',RAMP='curb.ramp',EPS=10,INSET=1050,MAX=86400
+const PAVING='sidewalk.paving',RAMP='curb.ramp',EPS=10,INSET=1050,MAX=G.rampWidth.max
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi))
 const point=(edge,s,d=0,z=edge.top)=>edge.u?[edge.line-edge.sign*d,s,z]:[s,edge.line-edge.sign*d,z]
 const direction=(u,sign)=>u?(sign>0?270:90):(sign>0?0:180)
@@ -19,6 +19,7 @@ function prepare(objects){
  const tiles=objects.filter(o=>o.code===PAVING).map(o=>({o,b:root.AtlasConstraints.bounds(o)}))
  const groups=new Map()
  for(const {o,b} of tiles){
+  if(layout.network?.covered.has(o.instanceId))continue
   const top=o.position[2]+(o.options.walkHeightMm??150)
   function add(u,sign,lo,hi,z){
    if(top<=z||hi<=lo)return
@@ -39,8 +40,17 @@ function prepare(objects){
   }else for(const c of layout.paving.get(o.instanceId)||[]){
    const localX=c.axis==='x',normal=R.rot(localX?[c.sign,0]:[0,c.sign],o.rotation)
    const u=normal[0]?1:0,dir=R.rot(localX?[0,1]:[1,0],o.rotation)[u]
-   const a=o.position[u]+dir*c.from,d=o.position[u]+dir*c.to
-   add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ)
+   // A road drawn after the sidewalk can hide part of a continuous strip.
+   // Only offer straight curb strokes on the remaining visible stretches.
+   const panels=layout.network?.masks?.get(o.instanceId)?.panels,curves=layout.curves?.get(o.instanceId)
+   const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*1500]
+   const edge=[point(c.from),point(c.to)]
+   const spans=panels||curves?root.AtlasSideCorners.fragments(edge,panels,curves||[]):[edge]
+   for(const span of spans)if(span.length===2){
+    // A tangent such as 9600.00000000001 must not cost a 300 mm module.
+    const [a,d]=span.map(p=>o.position[u]+dir*Math.round(p[localX?1:0]*1e6)/1e6)
+    add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ)
+   }
   }
  }
  const edges=[]
@@ -180,15 +190,27 @@ function snap(candidate,objects,step,reach){
  return {position,rotation,options:{...candidate.options},ids:part.ids,targetId:e.id,
   label:state.bare?'보도 턱낮춤':'경계석 턱낮춤',guide:part.guide.map(([x,y])=>[x,y,e.z])}
 }
-function valid(objects,item){
+// The inspector preserves the centre. A grip preserves the opposite end.
+// In either case, stop at the nearest occupied cut or end of the same curb.
+function maxWidth(objects,item,side=0){
  const state=prepare(objects.filter(o=>o.instanceId!==item.instanceId))
  const w=(item.options.widthMm||1800)/2
- return state.edges.some(e=>{
+ const direction=side*(item.rotation>=180?-1:1),step=G.rampWidth.step
+ for(const e of state.edges){
   const center=item.position[e.u]
-  return item.rotation===e.rotation&&Math.abs(item.position[2]-e.z)<=EPS&&
-   Math.abs(item.position[e.v]+e.sign*INSET-e.line)<=EPS&&inside(e,center-w)&&inside(e,center+w)&&
-   !e.occupied.some(row=>row.hi>center-w&&row.lo<center+w)
- })
+  if(item.rotation!==e.rotation||Math.abs(item.position[2]-e.z)>EPS||
+   Math.abs(item.position[e.v]+e.sign*INSET-e.line)>EPS||!inside(e,center-w)||!inside(e,center+w))continue
+  let left=center-e.lo,right=e.hi-center
+  for(const row of e.occupied){
+   if(row.hi<=center-w)left=Math.min(left,center-row.hi)
+   else if(row.lo>=center+w)right=Math.min(right,row.lo-center)
+   else return 0
+  }
+  const room=direction<0?w+left:direction>0?w+right:2*Math.min(left,right)
+  return Math.min(MAX,Math.max(2*w,Math.floor((room+1e-6)/step)*step))
+ }
+ return 0
 }
-root.AtlasCurbBrush={prepare,hit,plan,snap,valid}
+const valid=(objects,item)=>maxWidth(objects,item)>0
+root.AtlasCurbBrush={prepare,hit,plan,snap,valid,maxWidth}
 })(globalThis)

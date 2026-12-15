@@ -85,19 +85,31 @@ def check(browser, source, width, height):
         assert objects() == moved, 'Saved tree and guard must reopen as one placement'
 
         if width == 320:
-            # Free placement also exercises the tolerance without centre alignment.
+            # The grid setting never allows an orphan fitting. The visible
+            # crown is also a valid touch target, well above the root.
             for snap in ('true', 'false'):
                 page.tap('#blank')
                 if page.get_attribute('#snap', 'aria-pressed') != snap:
                     page.tap('#snap')
                 choose('가로수 보호대', 'tree_guard')
                 tap(130, 179)
-                tap(129, 179)
-                guards = objects()
-                assert [o['code'] for o in guards] == ['landscape.tree_guard'], (snap, guards)
-                expect(page.locator('#moveHere')).to_be_visible()
+                assert not objects() and page.is_visible('#obstacle')
+                choose('수목 지지대', 'sapling')
+                tap(x, y)
+                choose('가로수 보호대', 'tree_guard')
+                point = page.locator('#draw .unit').first.evaluate("""n=>{
+                  const r=n.getBoundingClientRect()
+                  for(let y=r.top+5;y<r.top+r.height/2;y+=3)for(let x=r.left;x<r.right;x+=3){
+                    if(document.elementFromPoint(x,y)?.closest('.unit')===n)return [x,y]
+                  }
+                }""")
+                assert point
+                tap(*point)
+                tree, = objects()
+                assert tree['code']=='landscape.sapling' and tree['options']['guard'], (snap,tree)
                 page.tap('#undo')
-                assert not objects(), 'A repeat tap should select the existing guard'
+                tree, = objects()
+                assert not tree['options'].get('guard')
         assert not errors, errors
         print('PASS', source, f'{width}×{height}', '· tree, attachments, undo, rotation, move, reopen')
     finally:

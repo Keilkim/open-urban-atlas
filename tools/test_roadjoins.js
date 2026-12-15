@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','contacts','striping','ground','constraints','roadjoins','sidecorners','slabs','paving','roadstroke'])require('../app/'+name)
+for(const name of ['catalog','contacts','striping','ground','constraints','roadjoins','sidecorners','slabs','paving','roadstroke','curbbrush'])require('../app/'+name)
 const G=AtlasGround,J=AtlasRoadJoins
 const road=(id,x,y,rotation,lengthMm=48000,roadClass='local',z=0)=>
  R.create(id,'road.straight',x,y,rotation,z,{lengthMm,roadClass})
@@ -56,12 +56,13 @@ assert.equal(distant.position[2],241)
 G.settle(area.filter(o=>o!==stroke),stroke,null)
 assert.equal(person.position[2],150)
 const ink={innerWidth:15,outerWidth:30,innerStroke:'#777',outerStroke:'#222',mode:'original'}
-const style={roadFill:'#ccc',laneMarking:'#fff'}
-for(const dx of [-1,1])for(const dy of [-1,1])for(const width of [3000,4500,6000,7200,8400,9600]){
+const style={roadFill:'#ccc',laneMarking:'#fff',sidewalkFill:'#f1f0ee',curbFill:'#ffffff'}
+for(const dx of [-1,1])for(const dy of [-1,1])for(const width of G.allowed('road.straight','roadWidthMm')){
  const s=AtlasRoadStroke.start(road('a',0,0,0),[])
  s.first.options={roadWidthMm:width}
- AtlasRoadStroke.extend(s,[dx*14400,0])
- AtlasRoadStroke.extend(s,[dx*14400,dy*14400])
+ const leg=width>9600?2200:14400
+ AtlasRoadStroke.extend(s,[dx*leg,0])
+ AtlasRoadStroke.extend(s,[dx*leg,dy*leg])
  const {roads}=AtlasRoadStroke.plan(s)
  roads[1].instanceId='b'
  const network=J.resolve(roads)
@@ -71,4 +72,68 @@ for(const dx of [-1,1])for(const dy of [-1,1])for(const width of [3000,4500,6000
   assert.ok(html.includes('road-bend')&&!/NaN|Infinity/.test(html)&&box.every(Number.isFinite))
  }
 }
-console.log('PASS · L/T/X, elbow widths, 4 road classes, paving continuity, grade restoration, short arms and separate levels')
+
+// A second street cutting through pre-existing paving used to erase one bank
+// of a repeated row but leave its lines on the asphalt. Test the projected
+// geometry rather than relying on a later SVG layer to cover the mistake.
+for(const turn of [0,90,180,270])for(const side of [-1,1]){
+ const at=(x,y)=>R.rot([x,side*y],turn)
+ const item=(id,x,y,repeat=1,r=0)=>R.create(id,'sidewalk.paving',...at(x,y).slice(0,2),(turn+r)%360,0,{repeat})
+ const street=road('m',0,0,turn),branch=road('b',0,0,(turn+90)%360)
+ const tile=item('row',0,5100,9),before=[street,tile],objects=[...before,branch]
+ const snapshot=JSON.stringify(objects)
+ const layout=G.context(objects),shaped=G.attach(tile,layout)
+ const draw=(tile,angle)=>AtlasSlabs.draw(tile,angle,style,ink,tile.contacts).html
+ for(const angle of [45,135,225,315]){
+  const html=draw(shaped,angle)
+  assert.equal(html.match(/data-ground="pavement"/g)?.length,2)
+  for(const [,d] of html.matchAll(/<path d="([^"]+)"[^>]+data-stroke="innerStroke"/g)){
+   for(const line of d.split('M').slice(1)){
+    const xs=line.split('L').map(pair=>{
+     const [x,y]=pair.split(' ').map(Number),dx=x/(2*.8660254)
+     return R.rot([y+150+dx,y+150-dx],45-angle)[0]
+    })
+    assert.ok(xs.every(x=>x>=3599.98)||xs.every(x=>x<=-3599.98),'paving joint crosses asphalt')
+   }
+  }
+ }
+ const spans=AtlasCurbBrush.prepare(objects).edges.map(e=>[e.lo,e.hi])
+ assert.deepEqual(spans,[[-13500,-9600],[9600,13500]])
+ assert.equal(G.surface(objects,at(3100,6200)).z,0)
+ assert.equal(G.surface(objects,at(12500,6200)).z,150)
+ assert.equal(G.surface(before,at(3100,6200)).z,150)
+ assert.equal(G.attach(tile,G.context(before)).mask,undefined)
+ assert.equal(JSON.stringify(objects),snapshot)
+
+ // The same regression on single tiles left a long outer stroke running
+ // through the mouth of a T junction, including across the opposite view.
+ const row=Array.from({length:9},(_,i)=>item('t'+i,(i-4)*3000,5100))
+ const stem=road('v',...at(0,7200).slice(0,2),(turn+90)%360,21600)
+ const tee=[...row,street,stem]
+ const state=G.context(tee)
+ assert.equal(state.network.nodes[0].kind,'tee')
+ assert.equal(state.network.covered.has('t4'),true)
+ for(const i of [3,5]){
+  const o=G.attach(row[i],state)
+  assert.equal(o.mask.panels.length,1)
+  assert.equal(o.mask.panels[0][2]-o.mask.panels[0][0],900)
+ }
+ // A larger turn can consume entire tiles outside the two straight decks.
+ // They should disappear from both SVG and placement without being deleted.
+ const wider=G.context([street,road('m2',0,0,(turn+90)%360,48000,'major'),...row])
+ for(const i of [2,3,4,5,6]){
+  const o=G.attach(row[i],wider)
+  assert.equal(G.expand(o).parts.length,0)
+  assert.equal(G.support(o,o.position),null)
+ }
+}
+const tile=(id,x,y,r=0,walkHeightMm=150)=>R.create(id,'sidewalk.paving',x,y,r,0,{walkHeightMm})
+for(const r of [0,90,180,270]){
+ const center=tile('m',0,0),above=tile('a',0,-3000,r),below=tile('b',0,3000,r)
+ const draw=objects=>AtlasSlabs.draw(G.attach(center,G.context(objects)),45,style,ink).html
+ const strip=draw([center,above,below])
+ assert.doesNotMatch(strip,/outerStroke/)
+ assert.match(draw([center,above,tile('b',0,3000,r,100)]),/outerStroke/)
+ assert.match(draw([center,above]),/outerStroke/)
+}
+console.log('PASS · L/T/X, 8 widths, 4 road classes, paving seams, curb visibility, grade restoration, short arms and separate levels')

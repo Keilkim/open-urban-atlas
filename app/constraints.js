@@ -97,6 +97,17 @@ function occupied(o,b){
 function check(objects,before,after){
   if(!after||!building(after)&&!ground(after))return null
   const movingBuilding=building(after)
+  // A strip placed or widened with the inspector bypasses the single-tile
+  // brush. Do not stack the new cells over a neighbour or the carriageway.
+  // A new road may still cut through paving to form a junction.
+  const extending=after.code===PAVING&&repeat(after)>repeat(before||{})
+  const box=extending&&bounds(after)
+  const old=extending&&before&&bounds(before)
+  if(extending)for(const other of objects){
+    if(other.instanceId===after.instanceId||other.code!==PAVING&&!street(other)||!sameLevel(other,after))continue
+    if(occupied(other,box)>(old?occupied(other,old):0)+.001)
+      return fail(other,label(other)+'와 겹쳐 바닥을 더 늘릴 수 없습니다.')
+  }
   if(after.code===PAVING&&after.options?.site)return null
   for(const other of objects){
     if(other.code===PAVING&&other.options?.site)continue
