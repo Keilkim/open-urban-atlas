@@ -79,9 +79,18 @@ def check(browser, source):
         codes=set(p.evaluate('ATLAS.taxonomy.map(row=>row.code)'))
         trees={'landscape.'+name for name in ('tree','zelkova','ginkgo','plane','cherry','sapling','green_strip')}
         approved = set(p.evaluate("Object.keys(AtlasApproved).map((_,i)=>'community.'+i)"))
-        codes.remove('landscape.tree_support')  # Retained for older files only.
+        # The manager keeps source parts. Only complete tools belong on the default shelf.
+        detail={
+            'landscape.tree_support','road.curve','road.lane.bus','sidewalk.corner_cut',
+            'sidewalk.driveway','sidewalk.border','sidewalk.tactile.dot','sidewalk.tactile.line',
+            'crossing.zebra','crossing.raised_deck','drainage.curb_opening','drainage.inlet',
+        }
+        detail.update(c for c in codes if c.startswith(('curb.','traffic_control.marking.','micro_detail.'))
+                      and c!='curb.ramp')
+        assert detail <= codes
+        codes-=detail
         codes.update(approved)
-        dynamic_count=22+len(approved)
+        dynamic_count=17+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(codes))]:
             if p.is_hidden('#motionFilterButton'):
                 click('#filterToggle')
@@ -138,8 +147,9 @@ def check(browser, source):
         assert count('slope')==0 and count('curb-top')==0, (count('slope'),count('curb-top'),scene()['objects'])
         assert p.locator('#tiles [data-code="curb.straight.high"]').count()==0
         click('#undo')
-        assert count('slope')==1
-        assert p.locator('#tiles [data-code="curb.straight.high"]').count()==1
+        assert count('slope')==1 and count('curb-top')>0
+        assert p.locator('#tiles [data-code="curb.straight.high"]').count()==0
+        assert p.locator('#tiles [data-code="curb.ramp"]').count()==1
         if p.is_hidden('#used'):
             click('#filterToggle')
         click('#used')

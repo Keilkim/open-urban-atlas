@@ -88,6 +88,10 @@ def check(browser, source):
             assert placements()==fences
 
         click('#blank')
+        choose('선형 점자블록','sidewalk.tactile.line')
+        drag(pt(0,0),pt(3000,0))
+        assert not placements(), 'A tactile path needs a walking surface'
+        page.fill('#query','')
         click('[data-brush="sidewalk.paving"]')
         drag(pt(-12000,0),pt(12000,0))
         paving=placements()
@@ -100,6 +104,8 @@ def check(browser, source):
         blocks=path['objects'][9:]
         assert [o['position'] for o in blocks]==[[x,0,150] for x in range(-13200,13201,600)]
         assert all(o['rotation']==90 and o['code'].endswith('.line') for o in blocks)
+        assert [o['options']['mount']['id'] for o in blocks] == [
+            tile['instanceId'] for tile in paving for _ in range(5)]
         press('Control+z')
         assert placements()==paving
         press('Control+y')
@@ -112,21 +118,25 @@ def check(browser, source):
             click(f'#paletteDirections [data-angle="{view}"]')
             click('#snapStepButton')
             click(f'#choiceList [data-value="{step}"]')
+            choose('보도블록','sidewalk.paving')
+            drag(pt(0,0),pt(3000,0),pt(3000,3000),pt(-3000,3000),pt(-3000,0))
+            base=placements()
+            assert len(base)==6 and all(o['code']=='sidewalk.paving' for o in base),base
             choose('유도블록','sidewalk.tactile.line')
-            drag(pt(0,0),pt(3600,0),pt(3600,2400),pt(3600,1200))
-            cells=placements()
+            drag(pt(0,0,150),pt(3600,0,150),pt(3600,2400,150),pt(3600,1200,150))
+            cells=placements()[len(base):]
             assert len(cells)==9,(view,cells)
             assert [(o['code'].split('.')[-1],o['rotation']) for o in cells]==(
                 [('line',90)]*6+[('dot',0)]+[('line',0)]*2)
-            assert cells[-1]['position']==[3600,1200,0]
-            mouse.move(*pt(-3600,0))
+            assert cells[-1]['position']==[3600,1200,150]
+            mouse.move(*pt(-3600,0,150))
             mouse.down()
-            mouse.move(*pt(-3600,3600),steps=5)
+            mouse.move(*pt(-3600,3600,150),steps=5)
             press('Escape')
             mouse.up()
-            assert placements()==cells
+            assert placements()==base+cells
             press('Control+z')
-            assert not placements()
+            assert placements()==base
 
         click('#blank')
         click('#chooseView')

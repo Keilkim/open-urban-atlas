@@ -38,6 +38,7 @@
     <div class="libraryHead">
       <div id="categories" role="group" aria-label="어떤 걸 놓을까요?"></div>
       <div class="find">
+        <button id="endDetails" aria-controls="tiles" title="원래 목록으로 돌아가기" hidden><span></span><span data-icon="close"></span></button>
         <label class="search"><span data-icon="search"></span><input type="search" id="query" enterkeyhint="go" placeholder="전체에서 찾기" aria-label="전체에서 찾기" aria-keyshortcuts="/" autocomplete="off"><kbd>/</kbd></label>
         <button id="filterToggle" class="sq" data-icon="settings" aria-label="필터" title="목록 좁히기" aria-expanded="false" aria-controls="filters"></button>
         <button id="newDrawing" data-icon="drawing" aria-label="이미지로 만들기" aria-haspopup="dialog" title="이미지로 만들기">만들기</button>
@@ -50,7 +51,7 @@
       </div>
       <span class="srOnly" role="status" id="results"></span>
     </div>
-    <div id="streetTools" data-ramp-hint="경사로를 놓거나 높은 턱을 따라 끌어 낮추기"><div id="tiles" role="group" aria-label="그릴 물체"></div></div>
+    <div id="streetTools" data-ramp-hint="높은 보도 턱을 누르거나 따라 끌어 낮추기"><div id="tiles" role="group" aria-label="그릴 물체"></div></div>
     <div id="emptyResults" hidden><p>조건에 맞는 에셋이 없습니다.</p><button id="clearSearch">검색 조건 지우기</button></div>
     <button id="offerFolder" hidden data-icon="open">자동 저장할 폴더 지정</button>
   </aside>
@@ -86,6 +87,7 @@
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
       <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
       <button id="turnObject" data-icon="next" title="선택한 물체 회전 · R 또는 중심을 둘러 끌기">회전</button>
+      <button id="addDetail" data-icon="plus" aria-controls="tiles" aria-expanded="false" hidden>추가</button>
       <button id="groundMode" hidden></button>
       <button id="splitGround" hidden></button>
       <select id="restorePart" aria-label="숨긴 부분 복원" hidden></select>
@@ -186,7 +188,8 @@
   <p><b>낮과 밤</b>　해나 달을 좌우로 끌면 방향이 바뀌고 위로 올리면 그림자가 짧아집니다. 공원 가장자리의 고리를 끌면 높이가 그대로 유지됩니다. 빛 조절을 열면 시간, 그림자 농도, 가로등과 실내등 밝기, 조명 색을 바꿀 수 있습니다. 기본 도면은 조명 효과를 끕니다.</p>
   <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
   <p><b>보도블록</b>　왼쪽 보도블록을 누르고 빈 바닥에서 끌어 보세요. 모서리를 돌아도 한 칸씩 이어집니다. 이미 깐 칸은 건너뜁니다. 선택을 누르면 한 칸씩 옮기거나 지울 수 있습니다. 예전 긴 보도는 칸 분리로 나눕니다.</p>
-  <p><b>턱낮춤</b>　빈 곳을 클릭하면 독립 경사로를 놓습니다. 높은 턱 가까이에서는 경계에 붙고, 경계를 따라 끌면 사거리 모서리까지 이어서 낮출 수 있습니다. 경사로를 턱에서 떼어 옮기거나 양 끝 손잡이로 폭을 바꿀 수 있습니다.</p>
+  <p><b>턱낮춤</b>　보도와 차도 사이에 연석이 자동으로 생깁니다. 턱낮춤을 고르고 높은 턱을 누르거나 경계를 따라 끌어 보세요. 사거리 모서리까지 이어서 낮출 수 있습니다. 빨간 곳에는 설치할 수 없습니다. 낮춘 구간은 양 끝 손잡이로 폭을 바꾸세요.</p>
+  <p><b>길에 추가하기</b>　차도나 보도를 선택하고 ‘추가’를 누르세요. 차선, 버스전용차로, 점자블록처럼 설치할 수 있는 항목이 나옵니다. 원하는 그림을 고른 뒤 설치할 곳을 누르세요. 검색으로도 찾을 수 있습니다.</p>
   <p><b>사거리 부분 편집</b>　횡단보도나 턱낮춤을 직접 클릭해 위치와 폭을 조절하세요. 보도를 클릭하면 주황 손잡이로 높이를 바꿀 수 있습니다. Esc를 누르면 사거리 전체가 선택됩니다. 개별로 숨긴 곳은 ‘숨긴 부분 복원’에서 다시 표시하세요.</p>
   <p><b>검색과 조합</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택됩니다. ‘세트’에서 여러 시설을 함께 놓고 ‘조합 분리’가 있는 항목은 하나씩 편집할 수 있습니다. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
   <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택이나 완료를 누르면 배치가 끝납니다.</p>
@@ -199,7 +202,7 @@
   <p><b>실행 취소와 다시 실행</b>　장면과 도면에서 각각 100단계까지 Ctrl+Z로 되돌리고 Ctrl+Y 또는 Ctrl+Shift+Z로 다시 실행합니다. Mac에서는 Ctrl 대신 ⌘를 쓰세요. 되돌린 뒤 새로 편집하면 다시 실행 기록이 지워집니다.</p>
   <p><b>크기와 방향</b>　검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 물체만 보입니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
   <p><b>도로와 보도</b>　직선 도로의 초록 손잡이는 길이, 파랑은 차도 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
-  <p><b>횡단보도</b>　단품은 흰 줄만 놓습니다. 조합을 보도와 맞닿은 직선 차도에 놓으면 높은 쪽 턱이 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 자동으로 생긴 경사면을 끌면 분리됩니다.</p>
+  <p><b>횡단보도</b>　보도와 맞닿은 직선 차도에 횡단보도 조합을 놓으면 높은 쪽 턱이 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택한 뒤 ‘추가’에서 횡단보도 단품을 고르세요.</p>
   <p><b>스냅과 높이</b>　가까운 격자선이나 접합점이 없으면 커서 위치에 놓입니다. 왼쪽 아래에서 격자 간격을 정하고 Alt로 스냅을 잠시 끌 수 있습니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
   <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
   <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>

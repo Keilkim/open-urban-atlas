@@ -8,7 +8,7 @@ const shelves=[
 ]
 const first={
  all:['road.straight','sidewalk.paving','building.commercial','landscape.sapling','vehicle.bus','people.walking','street_furniture.streetlight','street_furniture.bench','crossing.assembly','curb.ramp','road.intersection.four_way','building.villa'],
- road:['road.straight','sidewalk.paving','crossing.assembly','curb.ramp','road.intersection.four_way','sidewalk.tactile.line','sidewalk.tactile.dot','crossing.zebra'],
+ road:['road.straight','sidewalk.paving','crossing.assembly','curb.ramp','road.intersection.four_way'],
  building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school'],
  nature:['landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
  transit:['vehicle.bus','vehicle.car','vehicle.taxi','vehicle.bicycle','transit.bus_stop.assembly','transit.subway_entrance','transit.subway_elevator','transit.subway_vent'],
@@ -18,6 +18,40 @@ const first={
 }
 const families={road:'road',sidewalk:'road',curb:'road',crossing:'road',traffic_control:'road',
  building:'building',landscape:'nature',transit:'transit',vehicle:'transit',people:'people'}
+// These parts still belong to the catalogue and to scenes created in older
+// versions. Only the street geometry creates new ones.
+const automatic=code=>!!code&&(code.startsWith('curb.')&&code!=='curb.ramp'||
+ code==='sidewalk.corner_cut'||code==='sidewalk.driveway')
+const details=[
+ 'road.lane.bus','crossing.zebra','crossing.raised_deck',
+ 'traffic_control.marking.arrow','traffic_control.marking.stop_line',
+ 'traffic_control.marking.center_line','traffic_control.marking.lane_line','traffic_control.marking.safety_zone',
+ 'sidewalk.tactile.line','sidewalk.tactile.dot','sidewalk.border',
+ 'drainage.curb_opening','drainage.inlet',
+ 'micro_detail.paving_crack','micro_detail.patch','micro_detail.stain','micro_detail.fastener'
+]
+function available(code,query=''){
+ return !automatic(code)&&code!=='landscape.tree_support'&&
+  (!!query.trim()||code!=='road.curve'&&!details.includes(code))
+}
+function additions(host){
+ if(!host||host.options?.mount)return []
+ const walk=host.code==='sidewalk.paving'&&!host.options?.site
+ const tools=details.filter(code=>{
+  if(!window.AtlasMounts.accepts(code,host))return false
+  if(code==='drainage.curb_opening'&&walk)
+   return host.contacts?.some(edge=>edge.baseZ<(host.options.walkHeightMm??150))
+  if(code==='road.lane.bus'||code==='crossing.raised_deck'){
+   const [length,width]=ATLAS.items[code].design.dimensions
+   const span=host.options.lengthMm||7200*(host.options.repeat||1)
+   return (host.options.roadWidthMm||7200)>=width&&span>=(code==='road.lane.bus'?3000:length)
+  }
+  return true
+ })
+ if(host.code==='road.intersection.four_way'||walk&&(host.options.walkHeightMm??150)>0)tools.unshift('curb.ramp')
+ if(host.code==='road.straight')tools.unshift('crossing.assembly')
+ return tools
+}
 function matches(shelf,code,group){
  if(shelf==='all')return true
  if(shelf==='kits')return !!ATLAS.items[code]?.recipeId
@@ -50,5 +84,5 @@ function siteCard(active){
   '<path d="m27 17 46 25m-23-12L27 42m23-12 23-13" stroke="#a4aab1"/><path d="M4 29h.1M50 4h.1M96 29h.1M50 54h.1" stroke="#303941" stroke-width="5" stroke-linecap="round"/></svg>'+
   '<span>대지 바닥</span></button>'
 }
-return {matches,order,init,sync,siteCard}
+return {matches,order,init,sync,siteCard,automatic,available,additions}
 })()

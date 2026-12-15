@@ -57,6 +57,11 @@ function members(objects,before){
   const rules=root.AtlasConstraints,junction=before.code===JUNCTION
   const tiles=before.code===ROAD?roadMembers(objects,before,ids):[rules.bounds(before)]
   if(!tiles.length)return ids
+  // A manual lowering belongs to the pavement carrying its centre.
+  if(before.code===PAVING&&objects.some(o=>o.code===RAMP)){
+    const pads=root.AtlasGround.context(objects).ramps
+    for(const [id,pad] of pads)if(pad.id===before.instanceId)ids.add(id)
+  }
   // A junction's square also contains its carriageway and private lots.
   const lots=junction?objects.filter(rules.isBuilding).map(rules.bounds):[]
   for(const o of objects){

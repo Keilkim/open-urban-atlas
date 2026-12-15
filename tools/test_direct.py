@@ -60,17 +60,33 @@ def run(browser, entry, screenshots=None):
         page.evaluate("pickAsset('curb.ramp')")
         page.keyboard.press('r')
         drag(point(0,0),point(-1237,246))
-        free,=objects()
-        assert free['code']=='curb.ramp' and free['position']==[-1237,246,0] and free['rotation']==90,free
+        assert not objects() and page.is_hidden('#turnPick')
+        page.evaluate("pickAsset('sidewalk.paving')")
+        mouse.click(*point(0,0))
+        page.evaluate("pickAsset('curb.ramp')")
+        mouse.click(*point(0,1500))
+        assert objects()[-1]['position']==[0,450,0]
         assert page.locator('#draw [data-ground="slope"]').count()==1
         click('#pointer')
-        mouse.click(*point(-1237,246,75))
-        click('#turnObject')
-        assert objects()[0]['rotation']==180
+        mouse.click(*point(0,450,75))
+        assert page.is_hidden('#turnObject')
+        page.keyboard.press('r')
+        assert objects()[-1]['rotation']==0
         click('#toggleProperties')
         page.select_option('#rampWidth','2400')
-        assert objects()[0]['options']['widthMm']==2400
+        assert objects()[-1]['options']['widthMm']==2400
         click('#toggleProperties')
+        # A raised paving tile owns its manual cut, even without a roadway.
+        before=objects()
+        mouse.click(*point(0,-1000,150))
+        page.keyboard.press('r')
+        assert [o['rotation'] for o in objects()]==[90,90]
+        page.keyboard.press('Delete')
+        assert not objects()
+        click('#undo')
+        assert len(objects())==2
+        click('#undo')
+        assert objects()==before
         click('#blank')
         click('#streetTools [data-brush="road.straight"]')
         mouse.click(*point(0,0))

@@ -13,7 +13,7 @@ const runs=(edges,lo,hi)=>edges.flatMap(e=>{
  return [...(lo>e.lo?[{...e,hi:lo}]:[]),...(hi<e.hi?[{...e,lo:hi}]:[])]
 })
 
-function prepare(objects){
+function prepare(objects,skipId){
  const layout=G.context(objects),junctions=objects.filter(o=>o.code===R.junction)
  const bare=!objects.some(o=>o.code.startsWith('road.'))
  const tiles=objects.filter(o=>o.code===PAVING).map(o=>({o,b:root.AtlasConstraints.bounds(o)}))
@@ -67,7 +67,7 @@ function prepare(objects){
  }
  // Automatic crossings and driveways already own their landings. Manual
  // strokes can extend each other and are coalesced into one editable ramp.
- const manual=objects.filter(o=>o.code===RAMP),fixed=[]
+ const manual=objects.filter(o=>o.code===RAMP&&o.instanceId!==skipId),fixed=[]
  for(const entry of layout.entries?.values()||[])if(entry.ramp)fixed.push({...entry.ramp,options:{widthMm:entry.ramp.options.widthMm+4800}})
  for(const o of objects)if(o.code===R.crossing){
   const active=G.attach(o,layout)
@@ -179,7 +179,7 @@ function plan(start,end,width=1800,merge=true){
 }
 // Relocating an existing ramp requires room for its entire width.
 function snap(candidate,objects,step,reach){
- const state=prepare(objects.filter(o=>o.instanceId!==candidate.instanceId))
+ const state=prepare(objects,candidate.instanceId)
  const h=hit(state,candidate.position,reach,0,null,{straightOnly:true})
  if(!h)return null
  const e=h.edge,width=candidate.options?.widthMm||1800
@@ -193,7 +193,9 @@ function snap(candidate,objects,step,reach){
 // The inspector preserves the centre. A grip preserves the opposite end.
 // In either case, stop at the nearest occupied cut or end of the same curb.
 function maxWidth(objects,item,side=0){
- const state=prepare(objects.filter(o=>o.instanceId!==item.instanceId))
+ // A manual cut already serving a crossing suppresses its automatic
+ // landing. Ignore this cut as an obstacle but keep that contact intact.
+ const state=prepare(objects,item.instanceId)
  const w=(item.options.widthMm||1800)/2
  const direction=side*(item.rotation>=180?-1:1),step=G.rampWidth.step
  for(const e of state.edges){

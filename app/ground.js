@@ -433,9 +433,25 @@ function foundation(objects,item,bank,layout){
 function settle(objects,before,after){
  settleMany(objects,[before,after])
 }
+// Deleting or shortening the supporting pavement must not leave a loose
+// slope. Check only previously linked ramps so old drawings with detached
+// parts survive unrelated edits, and keep cuts carried by replacement tiles.
+function detachLostCuts(objects,changes){
+ if(!changes.some(o=>o?.code===paving)||!objects.some(o=>o.code==='curb.ramp'))return changes
+ const current=new Set(objects)
+ const removed=changes.filter(o=>o?.code===paving&&!current.has(o))
+ if(!removed.length)return changes
+ const pads=context(objects).ramps
+ const loose=objects.filter(o=>o.code==='curb.ramp'&&!pads.has(o.instanceId))
+ if(!loose.length)return changes
+ const linked=global.AtlasContacts.resolve(removed.concat(loose)).ramps
+ if(!linked.size)return changes
+ for(let i=objects.length-1;i>=0;i--)if(linked.has(objects[i].instanceId))objects.splice(i,1)
+ return changes.concat(loose.filter(o=>linked.has(o.instanceId)))
+}
 // A linked drag changes many supports, but only needs one final surface layout.
 function settleMany(objects,changes){
- settleSurfaces(objects,changes)
+ settleSurfaces(objects,detachLostCuts(objects,changes))
  global.AtlasMounts?.follow(objects)
 }
 function settleSurfaces(objects,changes){
@@ -534,7 +550,11 @@ function unit(root,code,id,x,y,r,z,options={}){
 // Retain the pack's stable child IDs for fittings, with fresh positions for each approach.
 // A single continuous mesh replaces overlapping road, slab and curb drawings.
 function expand(root){
- if(root.options?.mount)return {parts:[{...root,owner:root.instanceId}],relations:global.AtlasMounts.relations(root)}
+ if(root.options?.mount){
+  const part={...root,owner:root.instanceId}
+  if(root.code===zebra)Object.assign(part,{mesh:true,checks:[],members:[zebra]})
+  return {parts:[part],relations:global.AtlasMounts.relations(root)}
+ }
  if(global.AtlasKits?.items[root.code])return global.AtlasKits.expand(root)
  if(root.covered&&root.code===paving)return {parts:[],relations:[]}
  const A=global.AtlasAvenue

@@ -92,8 +92,9 @@ def check(browser, source, phone):
             })
         }""")
         roads = shelf('road')
-        assert {'road.straight','sidewalk.paving','curb.ramp','crossing.zebra'} <= roads
-        assert 'people.walking' not in roads
+        assert {'road.straight','sidewalk.paving','curb.ramp','crossing.assembly'} <= roads
+        assert not {'people.walking','road.curve','crossing.zebra','sidewalk.corner_cut','sidewalk.driveway'} & roads
+        assert {c for c in roads if c.startswith('curb.')} == {'curb.ramp'}
         site = '#tiles [data-brush="site"]'
         press(site)
         expect(canvas).to_have_attribute('data-tool','place')
@@ -101,6 +102,12 @@ def check(browser, source, phone):
         expect(canvas).to_have_attribute('data-tool','pointer')
         card('road.straight')
         drag(point(-5000, 0), point(5000, 0))
+        press('#addDetail')
+        details = set(cards.evaluate_all('nodes=>nodes.map(n=>n.dataset.code)'))
+        assert {'crossing.zebra','traffic_control.marking.arrow','road.lane.bus'} <= details
+        assert not {'sidewalk.border','sidewalk.tactile.line','curb.straight.high'} & details
+        press('#endDetails')
+        expect(page.locator('#tiles [data-code="crossing.zebra"]')).to_have_count(0)
 
         assert 'landscape.sapling' in shelf('nature')
         card('landscape.sapling')
@@ -144,7 +151,7 @@ def check(browser, source, phone):
             assert objects()[0]['code'] == 'road.straight'
         assert not page.evaluate('window.focusedSearch'), 'Browsing opened the keyboard'
         assert not errors, errors
-        print('PASS', source, size['width'], '· eight categories, road drag, sapling, walker, sets and undo without typing')
+        print('PASS', source, size['width'], '· eight categories, road drag and details, sapling, walker, sets and undo without typing')
     finally:
         page.close()
 

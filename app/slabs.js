@@ -46,7 +46,8 @@
     const {code, options = {}} = item;
     const road = code === 'road.straight', paving = code === 'sidewalk.paving';
     const ramp = code === 'curb.ramp', curb = Object.hasOwn(edges, code);
-    if (!(road || paving || ramp || curb)) return null;
+    const bus = code === 'road.lane.bus';
+    if (!(road || paving || ramp || curb || bus)) return null;
     const view = [45, 135, 225, 315].indexOf(angle);
     if (view === -1) return null;
 
@@ -54,7 +55,8 @@
     const roadWidth = [3000,4500,6000,7200,8400,9600,13200,19200].includes(options.roadWidthMm) ? options.roadWidthMm : 7200;
     const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
     const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
-    const x = (road && options.lengthMm || repeat * unit) / 2, y = road ? roadWidth / 2 : paving ? 1500 : ramp ? 750 : 150;
+    const x = (bus ? options.widthMm || 7200 : road && options.lengthMm || repeat * unit) / 2;
+    const y = road ? roadWidth / 2 : bus ? 1600 : paving ? 1500 : ramp ? 750 : 150;
     const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
     const original = ink.mode === 'original' && !ink.fill;
     const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? '#ece6d9' : style.sidewalkFill : style.curbFill);
@@ -111,7 +113,35 @@
     const slab = (v1, v2, z1 = 0, z2 = z1) =>
       [point(-x,v1,z1),point(x,v1,z1),point(x,v2,z2),point(-x,v2,z2)];
 
-    if (road) {
+    if (bus) {
+      // Paint on the existing road. Scaling a solid catalogue tile would
+      // produce a second kerb and stretch the bus symbol at every length.
+      const base=ink.fill||(original?'#b85450':ink.mode==='mono'?style.roadFill:'#d6dee5');
+      const paint=style.laneMarking;
+      face(slab(-1350,1350),base,1,'bus-lane');
+      for(const s of [-1,1]){
+        const stripe=slab(s*1440-56,s*1440+56);
+        face(stripe,original?'#4faff8':paint);
+        detail([[stripe[0],stripe[1]],[stripe[2],stripe[3]]],.65);
+      }
+      const stamps=Math.max(1,Math.floor(2*x/12000));
+      const size=Math.min(1,x/2750);
+      for(let i=0;i<stamps;i++){
+        const at=x*((2*i+1)/stamps-1);
+        const stamp=(path,color=paint)=>{
+          const pts=path.map(([a,b])=>point(at+a*size,b*size));
+          face(pts,color,1,'bus-symbol');
+          detail([[...pts,pts[0]]],.6);
+        };
+        stamp([[-2020,-680],[-670,-680],[-530,-515],[-530,515],[-670,680],[-2020,680]]);
+        stamp([[-1460,-545],[-810,-545],[-810,545],[-1460,545]],base);
+        for(const s of [-1,1]){
+          stamp([[-1250,s*680],[-1250,s*826],[-992,s*826],[-992,s*680]]);
+          stamp([[-2200,s*340],[-2020,s*340],[-2020,s*520],[-2200,s*520]]);
+        }
+        stamp([[600,-115],[1650,-115],[1650,-445],[2580,0],[1650,445],[1650,115],[600,115]]);
+      }
+    } else if (road) {
       const [a,b,c,d] = slab(-y,y);
       if(!trims.length)face([a,b,c,d],fill,1,'asphalt');
       else for(const [lo,hi] of openRuns(trims))

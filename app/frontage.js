@@ -43,7 +43,7 @@ function mapEdges(item,objects,defaultSpan,fits){
  for(const o of objects){
   if(o===item||item.instanceId!=null&&o.instanceId===item.instanceId)continue
   const c=o.code
-  if(c===road||c==='road.alley'||c==='road.lane.bus')add(o,axis(o),rules.bounds(o))
+  if(c===road||c==='road.alley'||c==='road.lane.bus'&&!o.options?.mount)add(o,axis(o),rules.bounds(o))
   else if(c===walk&&!o.options?.site){
    const b=rules.bounds(o)
    sidewalks.push(b)

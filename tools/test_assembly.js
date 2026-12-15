@@ -87,8 +87,10 @@ assert.equal(get(edits,'layer-4').options.roadWidthMm,4500)
 
 // Selecting only the sidewalk leaves the road and the crossing in place.
 const tile=get(layers,'layer-1')
-assert.deepEqual(members(layers,tile),new Set(['layer-1','layer-6','layer-7','layer-9']))
+assert.deepEqual(members(layers,tile),new Set(['layer-1','layer-5','layer-6','layer-7','layer-9']))
 const turn=plan(layers,tile,{...tile,rotation:90}).changes
+assert.deepEqual(get(turn,'layer-5').position,[-450,-900,0])
+assert.equal(get(turn,'layer-5').rotation,90)
 assert.deepEqual(get(turn,'layer-6').position,[0,3300,150])
 assert.equal(get(turn,'layer-9').rotation,90)
 assert.equal(get(turn,'layer-4'),undefined)
