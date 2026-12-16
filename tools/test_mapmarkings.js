@@ -67,4 +67,38 @@ assert.deepEqual(paths(deck,'edge-right'),['M-30000 3300L-9600 3300M9600 3300L30
 const turns=paths(AtlasMapMarkings.returns(plan.corners,tee,palette),'edge-curve')
 assert.equal(turns.length,1)
 for(const point of ['-9600 3300','9600 3300','3300 9600','-3300 9600'])assert.ok(turns[0].includes(point))
-console.log('PASS · imported road stripes, curved offsets, cuts and dash budget')
+// Match the controls on a catalogue straight. Turning off the centre
+// also removes its dashed dividers, but each bank remains independent.
+for(const edgeLines of ['none','both','left','right']){
+ const styled={...road(19200),centerLine:false,edgeLines}
+ const html=paint(styled)
+ assert.doesNotMatch(html,/center-line|lane-divider|stroke-dasharray/)
+ for(const side of ['left','right'])
+  assert.equal(paths(html,'edge-'+side).length,Number(edgeLines==='both'||edgeLines===side))
+}
+const one=paint({...bend,edgeLines:'left'})
+assert.doesNotMatch(one,/edge-right/)
+assert.deepEqual(paths(one,'edge-left'),paths(paint(bend),'edge-left'))
+assert.equal(paths(paint({...bend,edgeLines:'none'}),'center-line').length,2)
+assert.equal(paint({...road(4100),edgeLines:'none'}),'')
+assert.equal(paths(paint({...road(4100),edgeLines:'right'}),'edge-right').length,1)
+function turnParts(roads){
+ const joins=AtlasMapJoins.plan(roads)
+ return paths(AtlasMapMarkings.returns(joins.corners,roads,palette),'edge-curve')
+}
+const bare={...tee[1],edgeLines:'none'}
+assert.deepEqual(turnParts([{...tee[0],edgeLines:'left'},bare]),[])
+assert.deepEqual(turnParts([{...tee[0],edgeLines:'none'},bare]),[])
+const reverse={...tee[0],points:tee[0].points.slice().reverse()}
+assert.deepEqual(turnParts([{...reverse,edgeLines:'right'},bare]),[])
+for(const bank of [{...tee[0],edgeLines:'right'},{...reverse,edgeLines:'left'}]){
+ const [half]=turnParts([bank,bare])
+ assert.ok(half.includes('-9600 3300')&&half.includes('9600 3300'))
+ assert.ok(!half.includes('3300 9600'))
+}
+const colors=AtlasMapMarkings.returns(plan.corners,tee,i=>i?{...palette,stripe:'#456789'}:palette)
+const segments=paths(colors,'edge-curve')
+assert.equal(segments.length,2)
+assert.match(colors,/stroke="#456789"/)
+assert.match(colors,/stroke="#fffdf1"/)
+console.log('PASS · imported road stripes, directional banks, curved offsets, cuts and dash budget')

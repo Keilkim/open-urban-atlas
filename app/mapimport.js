@@ -19,7 +19,7 @@ async function lookup(bbox,signal){
  const [w,s,e,n]=bbox
  const query='[out:json][timeout:20][bbox:'+[s,w,n,e].join(',')+'];'+
   '(way[highway];way[building];way[amenity];way[barrier];way[leisure];node[highway];node[amenity];'+
-  'node[shop];node[public_transport];node[natural];node[power];node[barrier];node[leisure];node[man_made];node[railway];);out geom;'
+  'node[emergency];node[shop];node[public_transport];node[natural];node[power];node[barrier];node[leisure];node[man_made];node[railway];);out geom;'
  let input
  try{
   const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),
@@ -52,7 +52,7 @@ function table(id,rows){
   target.append(row)
  }
 }
-function attach(download,apply){
+function attach(download,apply,current){
  const dialog=$('mapDialog'),preview=$('mapPreview')
  let data,crop,layout,review,survey=false,pending=null,original=true
  const hasContent=()=>!!(layout?.objects?.length||layout?.shapes?.length)
@@ -89,7 +89,7 @@ function attach(download,apply){
    links.append(a)
   })
  }
- function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes)}
+ function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes,current())}
  new ResizeObserver(drawPreview).observe(preview)
  function options(){return {width:$('mapWidth').valueAsNumber,align:!original&&$('mapAlign').checked}}
  function refresh(){
@@ -102,10 +102,18 @@ function attach(download,apply){
   $('mapBlocks').setAttribute('aria-pressed',!original)
   $('mapAlignLabel').hidden=original
   $('mapMethodNote').textContent=original?
-   '길의 굽이와 건물 윤곽을 유지합니다. 도로 폭을 바꾸면 차선과 교차로 모서리가 함께 바뀝니다. 보도는 따로 놓아 주세요.':
+   '기존 차도와 건물에 지도 각도와 윤곽을 적용합니다. 손잡이로 크기를 바꾸거나 점 편집으로 굽이를 고칠 수 있어요.':
    '직각에 맞춰 기존 차도와 건물로 조립합니다. 교차로와 보도 연결 도구를 쓸 수 있어요.'
-  try{layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(data,crop,options())}
-  catch(err){error(err.message)}
+  $('mapFixturesLabel').hidden=true
+  try{
+   layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(data,crop,options())
+   if(original){
+    const objects=AtlasMapAssets.place(data,crop,layout.shapes)
+    $('mapFixturesLabel').hidden=!objects.length
+    $('mapFixtureCount').textContent='지도에 표시된 시설물 '+objects.length+'개 함께 배치'
+    layout.objects=$('mapFixtures').checked?objects:[]
+   }
+  }catch(err){layout=null;error(err.message)}
   const stats=layout?.stats
   $('mapCount').textContent=stats?'차도 '+stats.roads+'구간 · 건물 '+stats.buildings+'동':'범위를 줄여 주세요.'
   $('mapOmitted').textContent=!hasContent()?'차도나 건물이 있는 곳을 선택하세요.':
@@ -193,7 +201,7 @@ function attach(download,apply){
  $('mapSurvey').onclick=()=>mode(true)
  $('mapOriginal').onclick=()=>{original=true;refresh()}
  $('mapBlocks').onclick=()=>{original=false;refresh()}
- $('mapWidth').oninput=$('mapAlign').onchange=refresh
+ $('mapWidth').oninput=$('mapAlign').onchange=$('mapFixtures').onchange=refresh
  $('mapReport').onclick=()=>{
   const {x,y,w,h}=crop
   const [west,north]=data.lonLat(x,y),[east,south]=data.lonLat(x+w,y+h)

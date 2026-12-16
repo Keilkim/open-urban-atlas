@@ -162,45 +162,47 @@ function attach(canvas,change){
 
 // Quick massing study in the same 45 degree view as a newly opened scene.
 // Use actual placement bounds, without generating hundreds of facade SVGs.
-function preview(canvas,objects,shapes){
+function preview(canvas,objects,shapes,scene){
  if(!canvas.clientWidth||!canvas.clientHeight)return
  const {w,h,pen}=surface(canvas)
  if(!objects.length&&!shapes?.length)return
  const project=([x,y],z)=>[(x-y)*.8660254,(x+y)*.5-z]
- const items=shapes?shapes.map(shape=>{
+ const style=scene.style,fill=scene.ink?.fill
+ const asphalt=fill||style.roadFill,wall=fill||style.buildingFill,roof=fill||style.roofFill
+ const items=(shapes||[]).map(shape=>{
   const height=shape.kind==='building'?window.AtlasMapArt.height(shape):0
   const base=shape.points.map(p=>project(p,0))
   return {depth:height?Math.max(...base.map(p=>p[1])):-Infinity,base,height,shape,
    roof:shape.points.map(p=>project(p,height))}
- }):objects.map(o=>{
+ }).concat(objects.map(o=>{
   const [x,y,X,Y]=window.AtlasConstraints.bounds(o)
   const base=[[x,y],[X,y],[X,Y],[x,Y]]
   const height=o.code==='road.straight'?0:o.options.floors*3100||window.ATLAS.items[o.code].design.dimensions[2]
   return {depth:height?X+Y:-Infinity,base:base.map(p=>project(p,0)),roof:base.map(p=>project(p,height)),height}
- })
+ }))
  const box=window.AtlasMapLayout.envelope(items.flatMap(i=>i.base.concat(i.roof)))
  const s=Math.min((w-22)/Math.max(1,box.w),(h-20)/Math.max(1,box.h))
  pen.translate(w/2,h/2);pen.scale(s,s);pen.translate(-box.x,-box.y)
  function face(points,color,stroke=true){
   path(pen,points);pen.closePath();pen.fillStyle=color;pen.fill()
-  if(stroke){pen.strokeStyle='#454545';pen.lineWidth=.6/s;pen.stroke()}
+  if(stroke){pen.strokeStyle=style.outerStroke;pen.lineWidth=.6/s;pen.stroke()}
  }
  if(shapes)for(const {p,arc} of AtlasMapJoins.plan(shapes).corners)
-  face([p,...arc].map(point=>project(point,0)),'#999',false)
+  face([p,...arc].map(point=>project(point,0)),asphalt,false)
  for(const {height,base:b,roof:r,shape} of items.sort((a,b)=>a.depth-b.depth)){
   if(!height){
-   if(!shape){face(b,'#999',false);continue}
+   if(!shape){face(b,asphalt,false);continue}
    pen.save()
    pen.transform(.8660254,.5,-.8660254,.5,0,0)
    path(pen,shape.points)
-   pen.lineJoin=pen.lineCap='round';pen.strokeStyle='#999';pen.lineWidth=shape.widthMm
+   pen.lineJoin=pen.lineCap='round';pen.strokeStyle=asphalt;pen.lineWidth=shape.widthMm
    pen.stroke();pen.restore()
    continue
   }
   for(let i=0,j=b.length-1;i<b.length;j=i++){
-   if(b[j][0]>b[i][0])face([b[j],b[i],r[i],r[j]],'#fff')
+   if(b[j][0]>b[i][0])face([b[j],b[i],r[i],r[j]],wall)
   }
-  face(r,'#fff')
+  face(r,roof)
  }
 }
 return {attach,preview}

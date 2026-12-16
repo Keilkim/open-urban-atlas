@@ -278,6 +278,7 @@ function fit(b,rotation,free,place){
  const levels=Number(tags['building:levels'])
  for(const type of primary==='piloti'?[primary]:[primary,'piloti']){
   const rule=types[type],code=rule?.code||type
+  if(!root.ATLAS.items[code])continue
   const [fixedW,fixedD]=root.ATLAS.items[code].design.dimensions
   const limits=rule?.limits
   const floors=rule&&clamp(Number.isInteger(levels)&&levels>0?levels:

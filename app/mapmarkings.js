@@ -83,9 +83,15 @@ function offset({list,closed},side){
  return path
 }
 
+function edge(shape,sign){
+ const mode=shape.edgeLines??(shape.widthMm<6000?'none':'both')
+ return mode==='both'||mode===(sign<0?'left':'right')
+}
 function draw(shape,cuts,palette,edges){
  const {widthMm,points}=shape
- if(shape.kind!=='road'||widthMm<6000||points.length<2)return ''
+ if(shape.kind!=='road'||points.length<2)return ''
+ const centers=shape.centerLine??(widthMm>=6000)
+ if(!centers&&!edge(shape,1)&&!edge(shape,-1))return ''
  const {paths,length}=runs(points,cuts)
  if(!paths.length&&!edges)return ''
  const curves=paths.map(segments)
@@ -102,27 +108,44 @@ function draw(shape,cuts,palette,edges){
   html+=path+' stroke="'+color+'" stroke-width="'+width+'" data-map-mark="'+kind+'"/>'
  }
  for(const sign of [-1,1]){
-  paint('center-line',sign*93,94,yellow)
+  if(centers)paint('center-line',sign*93,94,yellow)
   // At a tee the unbroken bank has no cuts. The other bank stops
   // exactly where the curved stripe becomes tangent to its edge.
-  const bank=edges?runs(points,edges[sign]).paths.map(segments):curves
-  paint(sign<0?'edge-left':'edge-right',sign*(half-300),90,stripe,false,bank)
+  if(edge(shape,sign)){
+   const bank=edges?runs(points,edges[sign]).paths.map(segments):curves
+   paint(sign<0?'edge-left':'edge-right',sign*(half-300),90,stripe,false,bank)
+  }
   // Native SVG dashes keep the markup proportional to the point count.
-  if(palette.dashes!==false&&length<1e8)for(let i=1;i<lanes;i++)
+  if(centers&&palette.dashes!==false&&length<1e8)for(let i=1;i<lanes;i++)
    paint('lane-divider',sign*i*half/lanes,110,stripe,true)
  }
  return html
 }
+// Each half of the return inherits its own street's bank, including
+// the direction of the way in the source data and its local ink.
 function returns(corners,shapes,palette){
- let d=''
- for(const {arc,center:[x,y],r,ids} of corners){
-  const [a,b]=ids.map(i=>shapes[i].widthMm>=6000)
-  if(!a&&!b)continue
-  const half=Math.floor(arc.length/2)
-  const points=arc.slice(a?0:half,b?arc.length:half+1)
-  d+='M'+points.map(([u,v])=>coords([u+(u-x)*300/r,v+(v-y)*300/r])).join('L')
+ const paths=new Map()
+ for(const {arc,center:[x,y],r,ids,sides} of corners){
+  const colors=ids.map((i,j)=>{
+   const p=typeof palette==='function'?palette(i):palette
+   return edge(shapes[i],sides[j])?p.stripe:null
+  })
+  if(!colors[0]&&!colors[1])continue
+  const points=arc.map(([u,v])=>coords([u+(u-x)*300/r,v+(v-y)*300/r]))
+  function paint(c,ps){
+   if(c)paths.set(c,(paths.get(c)||'')+'M'+ps.join('L'))
+  }
+  if(colors[0]===colors[1])paint(colors[0],points)
+  else{
+   const half=Math.floor(points.length/2)
+   paint(colors[0],points.slice(0,half+1))
+   paint(colors[1],points.slice(half))
+  }
  }
- return d?'<path d="'+d+'" stroke="'+palette.stripe+'" stroke-width="90" pointer-events="none" data-map-mark="edge-curve"/>':''
+ let html=''
+ for(const [c,d] of paths)
+  html+='<path d="'+d+'" stroke="'+c+'" stroke-width="90" pointer-events="none" data-map-mark="edge-curve"/>'
+ return html
 }
 return {draw,returns}
 })()

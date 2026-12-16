@@ -2,7 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
-for(const file of ['maplayout','mapshapes','haebangchon','mapdata'])require('../app/'+file)
+for(const file of ['catalog','inks','maplayout','mapshapes','haebangchon','mapdata'])require('../app/'+file)
 const {convert,read,maxPoints}=AtlasMapShapes
 const rect={x:10,y:20,w:100,h:100}
 const way=(points,tags={})=>({points,tags})
@@ -56,6 +56,9 @@ assert.deepEqual(layout.shapes[0].points,concave.slice(0,-1).map(([x,y])=>[(x-60
 assert.deepEqual(layout.shapes[3].points,[[40000,-40000],[50000,-40000],[50000,-25000],[40000,-25000]])
 assert.equal(JSON.stringify(source),original)
 assert.deepEqual(read(layout.shapes),layout.shapes)
+const [mixed]=convert(map([],[square(35,42,9,{building:'officetel'})]),rect).shapes
+assert.equal(mixed.style,'officetel')
+assert.equal(mixed.floors,10)
 source.features[0].point=[21,39] // in the bounding box, outside the walls
 assert.notEqual(convert(source,rect).shapes[0].style,'retail')
 
@@ -75,6 +78,31 @@ copy[0].points[0][0]=9
 assert.equal(road.points[0][0],0)
 assert.deepEqual(read([]),[])
 const fail=/[가-힣]/
+// Per-shape paint passes through the same colour and line decoder as
+// catalogue instances. Only the recognised local settings survive.
+const ink={innerStroke:'#aaee77',outerStroke:'#112233',fill:'#123abc',innerWidth:0,outerWidth:100}
+const saved=[
+ {...road,assetId:'road_2-W',sourceAngleDeg:0,roadClass:'major',centerLine:false,edgeLines:'left',ink},
+ {...home,assetId:'a'.repeat(80),sourceAngleDeg:12.321,axisDeg:341.123456789,style:'officetel',ink}
+]
+const restored=read(JSON.parse(JSON.stringify(saved)))
+assert.deepEqual(restored,saved)
+assert.deepEqual(read([{...home,ink:{...ink,html:'<svg>',mode:'mono'}}]),[{...home,ink}])
+assert.notEqual(read(saved)[0].ink,ink)
+assert.deepEqual(read([{...road,centerLine:true}]),[road])
+for(const edgeLines of ['both','none','left','right']){
+ const item={...road,edgeLines}
+ assert.deepEqual(read([item]),[item])
+}
+for(const field of [
+ {centerLine:1},{centerLine:'false'},{edgeLines:'inside'},{edgeLines:null},
+ {ink:[]},{ink:null},{ink:{innerWidth:-1}},{ink:{fill:'url(#red)'}},
+ {assetId:''},{assetId:123},{assetId:'a'.repeat(81)},{assetId:'a/b'},{assetId:'<x>'}
+])assert.throws(()=>read([{...road,...field}]),fail)
+for(const axisDeg of [-1,360,Infinity,NaN,'45',null]){
+ assert.throws(()=>read([{...home,axisDeg}]),fail)
+ assert.throws(()=>read([{...road,sourceAngleDeg:axisDeg}]),fail)
+}
 for(const bad of [undefined,null,{},[null],[[]],new Array(1),[{...road,kind:'__proto__'}],
  [{...home,style:'constructor'}],[{...home,style:'<svg>'}],[{...home,floors:24.5}],
  [{...road,widthMm:'4000'}],[{...road,widthMm:1199}],[{...road,widthMm:19201}],

@@ -56,15 +56,23 @@
     }
     return features
   }
-  function draw(item,angle,style,ink){
-    const g=spec(item.options),view=[45,135,225,315].indexOf(angle)
+  function draw(item,angle,style,ink,plan){
+    const house=plan&&item.options.buildingType==='house'
+    const g=house?{type:'house',base:2950,step:2950,floors:item.options.floors,top:plan.height}:spec(item.options)
+    const view=[45,135,225,315].indexOf(angle)
     if(!g||view<0)return null
     const {type,w,d,floors,base,step,top}=g,site=type==='complex'
     const vehicle=!site&&['drive','garage'].includes(item.options.frontage)
     const gate=item.options.gateWidthMm===3600?1800:1500
     const access=f=>vehicle&&f.front&&f.sign>0&&f.span===w
-    const sx=view<2?1:-1,sy=view===0||view===3?1:-1
-    const ax=iso*sy,ay=-iso*sx
+    // A surveyed footprint has its own frontage axis. Project equipment
+    // in that frame, and use each wall's actual tangent for its windows.
+    const X=view<2?1:-1,Y=view===0||view===3?1:-1
+    const [u,v]=plan?plan.axis:[1,0]
+    const bx=(X*u+Y*v)*.5,by=(Y*u-X*v)*.5
+    const sx=Math.sign(bx)||1,sy=Math.sign(by)||1
+    const ax=2*iso*by,ay=-2*iso*bx
+    const [ox,oy]=plan?plan.origin:[0,0]
     const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink
     const original=ink.mode==='original'&&!ink.fill
     const paint=key=>ink.fill||style[key]||'#ffffff'
@@ -74,14 +82,17 @@
     const accent=original?'#397986':roof,trim=original?'#fff5df':steel
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
     const output=[]
-    function project(x,y,z=0){
-      const X=n(ax*x+ay*y),Y=n((sx*x+sy*y)*.5-z)
+    function screen(x,y){
+      const X=n(x),Y=n(y)
       x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)
       return X+' '+Y
     }
+    const project=(x,y,z=0)=>screen(ox+ax*x+ay*y,oy+bx*x+by*y-z)
+    const footprint=z=>'M'+plan.base.map(([x,y])=>screen(x,y-z)).join(' ')+'Z'
     function path(data,fill='none',scale=0,part='',out=false,room=null){
       const width=out?O:I*scale
       if(!data||(!width&&fill==='none'&&room===null))return
+      if(plan&&room!==null)fill='var(--room'+room+','+fill+')'
       output.push('<path d="'+data+'" fill="'+fill+'"'+(part?' data-part="'+part+'"':'')+
         (room===null?'':' data-room="'+room+'"')+
         (width?' stroke="'+(out?outer:inner)+'" stroke-width="'+n(width*100)/100+
@@ -101,11 +112,15 @@
 
     // Combine many panes of the same material into one path. Face coordinates
     // run from the left of the actual wall, not the left of the screen.
-    function facade(b,front){
-      const span=front?b.w:b.d,sign=front?sy:sx
-      const point=(u,z,r=0)=>front?project(b.x+u-span/2,b.y+sy*(b.d/2+r),z):
+    function facade(b,front,side){
+      const span=side?side.span:front?b.w:b.d,sign=side?1:front?sy:sx
+      const dx=side?(side.b[0]-side.a[0])/span:front?ax:ay
+      const dy=side?(side.b[1]-side.a[1])/span:front?bx:by
+      // Positive r points out from the wall. In this isometric basis a
+      // quarter turn maps (dx,dy) to (-2*iso*dy,dx/(2*iso)).
+      const point=side?(u,z,r=0)=>screen(side.a[0]+dx*u-2*iso*dy*r,side.a[1]+dy*u+dx*r/(2*iso)-z):
+        (u,z,r=0)=>front?project(b.x+u-span/2,b.y+sy*(b.d/2+r),z):
         project(b.x+sx*(b.w/2+r),b.y+u-span/2,z)
-      const dx=front?ax:ay,dy=(front?sx:sy)*.5
       const batch=new Map()
       function add(data,fill,scale,part,room=null){
         if(!I&&fill==='none'&&room===null)return
@@ -173,7 +188,8 @@
     // even when an elevation is viewed from the other side of the street.
     function shopSign(f,u,z,w,index){
       const s=Math.min(56,w/24)
-      const at=([a,b])=>f.point(u+((f.front?sy:-sx)>0?1:-1)*s*(a-10),z+(5-b)*s)
+      const direction=plan?1:f.front?sy:-sx
+      const at=([a,b])=>f.point(u+direction*s*(a-10),z+(5-b)*s)
       const pharmacy=[[[7,0],[7,6]],[[7,1],[9,1]],[[7,4],[9,4]],[[1,7],[7,7],[7,10]],
         [[12,0],[19,0],[19,4]],[[11,4],[20,4]],[[15.5,4],[15.5,7]],[[12,7],[19,7],[19,10]]]
       const cafe=[[[0,1],[5,1],[5,5],[1,9]],[[0,5],[5,5]],[[7,0],[7,10]],[[7,5],[9,5]],
@@ -196,7 +212,7 @@
         for(let i=1;i<4;i++)line(u+w*i/4,115,0,h-115,.65)
         line(u,h-455,w)
         const doorX=u+((j%2)?w-door-80:80)
-        if((main||(!front&&j===0))&&(!access(f)||Math.abs(doorX+door/2-span/2)>gate+2600+door/2))
+        if((main||(!plan&&!front&&j===0))&&(!access(f)||Math.abs(doorX+door/2-span/2)>gate+2600+door/2))
           entry(f,doorX,door,Math.min(h-180,2350))
         rect(u,h+100,w,870,banner,.92,'sign')
         const left=u+w*.17,mid=h+530
@@ -305,7 +321,7 @@
     function blockNumber(f,mid,z,size,id){
       const glyphs=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg']
       const segments=[[0,2,1,0],[1,2,0,-1],[1,1,0,-1],[0,0,1,0],[0,0,0,1],[0,1,0,1],[0,1,1,0]]
-      const sign=-sx
+      const sign=plan?1:-sx
       for(let i=0;i<3;i++){
         const x=mid+sign*(1.55*i-2.05)*size
         for(const key of glyphs[[1,0,id][i]]){
@@ -387,13 +403,14 @@
     function parking(b){
       const {x,y,w,d}=b,z=base-240
       const nx=Math.max(2,n(w/5150)+1),ny=Math.max(2,n(d/5700)+1)
-      path(ring(x,y,w,d),paint('sidewalkFill'),.88,'parking')
+      path(plan?footprint(0):ring(x,y,w,d),paint('sidewalkFill'),.88,'parking')
       let marks=''
       const slots=Math.max(2,n((w-500)/2560))
       for(let i=0;i<=slots;i++){
         const u=x-(w-500)/2+i*(w-500)/slots
         if(vehicle&&Math.abs(u-x)<gate+425)continue
-        marks+='M'+project(u,y+d/2-300)+' '+project(u,y+d/2-Math.min(4800,d-400))
+        const a=y+d/2-300,b=y+d/2-Math.min(4800,d-400)
+        if(!plan||plan.fits(u,(a+b)/2,30,a-b))marks+='M'+project(u,a)+' '+project(u,b)
       }
       if(vehicle)for(const s of [-1,1]){
         const u=x+s*gate
@@ -402,10 +419,12 @@
       path(marks,'none',.62,'parking-line')
       const cd=Math.min(d*.43,3650)
       const cw=Math.min(w*.34,3400,vehicle?w/2-gate-350:w)
-      const core={x:vehicle?x-w/2+cw/2+80:x,y:y+d/2-cd/2-490,w:cw,d:cd}
-      const solids=[core]
+      const target={x:vehicle?x-w/2+cw/2+80:x,y:y+d/2-cd/2-490,w:cw,d:cd}
+      const core=plan?plan.place(target,[]):target
+      const solids=core?[core]:[]
       const columns=[]
-      if(vehicle){
+      if(plan&&!plan.rectangular)plan.supports(solids)
+      else if(vehicle){
         const run=w/2-gate-870,count=run<1050?0:Math.ceil(run/5150)
         for(const sign of [-1,1])for(let i=0;i<=count;i++)
           columns.push(x+sign*(w/2-380-(count?run*i/count:0)))
@@ -413,8 +432,8 @@
       for(const px of columns)for(let j=0;j<ny;j++){
         const py=y+(j/(ny-1)-.5)*(d-760)
         // A column entirely behind the soffit cannot appear in this projection.
-        if(Math.min(w/2-(px-x)*sx,d/2-(py-y)*sy)>z+220)continue
-        if(Math.abs(px-core.x)<core.w/2+250&&Math.abs(py-core.y)<core.d/2+250)continue
+        if(plan?!plan.fits(px,py,440,440):Math.min(w/2-(px-x)*sx,d/2-(py-y)*sy)>z+220)continue
+        if(core&&Math.abs(px-core.x)<core.w/2+250&&Math.abs(py-core.y)<core.d/2+250)continue
         solids.push({x:px,y:py,w:440,d:440})
       }
       for(const p of solids.sort(order)){
@@ -436,9 +455,15 @@
     }
     function rooftop(b){
       const {x,y,w,d}=b
-      path(ring(x,y,w-405,d-405,top),roof,.82,'terrace')
-      path(ring(x,y,w-790,d-790,top),roof,.57,'parapet')
-      const features=roofFeatures(b,type)
+      if(!plan||plan.rectangular){
+        path(ring(x,y,w-405,d-405,top),roof,.82,'terrace')
+        path(ring(x,y,w-790,d-790,top),roof,.57,'parapet')
+      }
+      const features=[]
+      for(const target of roofFeatures(b,type)){
+        const q=plan&&!plan.rectangular?plan.place(target,features):target
+        if(q)features.push(q)
+      }
       for(const q of features.sort(order)){
         const exposed=Math.min((w-q.w)/2+(q.x-x)*sx,(d-q.d)/2+(q.y-y)*sy)<q.h
         prism(q.x,q.y,q.w,q.d,top,q.h,q.vent?steel:wall,q.vent?'air-unit':'roof-core',exposed,trim)
@@ -458,6 +483,65 @@
         }
       }
     }
+    // The catalogue house (art/more-city.js) has fixed-size elevations.
+    // Keep its brick plinth, paired windows, sill bands and covered entry
+    // while fitting the available bays on each measured face.
+    function houseFront(f){
+      const {span,rect,line,point,flush}=f
+      const count=Math.max(1,n(span/3650)),pitch=span/count
+      const door=f.front&&span>2550?Math.floor(count/2):-1
+      rect(0,0,span,base-165,original?(f.front?'#d37954':'#a45239'):wall,.7,'brick')
+      rect(0,0,span,302,original?'#957f72':steel,.42,'plinth')
+      for(let i=0;i<floors;i++){
+        const z=i*step
+        if(i)rect(0,z-165,span,176,white,.82,'lintel')
+        for(let j=0;j<count;j++){
+          if(i===0&&j===door)continue
+          const w=pitch*.59,left=pitch*(j+.5)-w/2
+          const bottom=z+(i?560:708),h=i?1510:1340
+          rect(left,bottom,w,h,pane,.95)
+          rect(left,bottom+h*.86,w,h*.14,original?'#548691':glass,.55,'transom')
+          if(i)rect(left-105,bottom-130,w+210,130,original?'#f5d2a2':trim,.7,'sill')
+          const cols=i?3:2
+          for(let k=1;k<cols;k++)line(left+w*k/cols,bottom,0,h,.85,'mullion')
+        }
+      }
+      rect(0,top-240,span,240,original?'#12595c':roof,.95,'eave')
+      if(door<0)return
+      const w=Math.min(1670,pitch*.72),x=(door+.5)*pitch
+      entry(f,x-w/2,w,2180)
+      flush()
+      const l=x-.62*w,r=x+.62*w
+      path('M'+[point(l,2380),point(r,2380),point(r,2380,326),point(l,2380,326)].join(' ')+'Z',white,.82,'canopy')
+      path('M'+[point(l,2380,326),point(r,2380,326),point(r,2196,326),point(l,2196,326)].join(' ')+'Z',trim,.8)
+    }
+    function elevation(f,villa,number){
+      if(house)houseFront(f)
+      else if(type==='retail')retail(f)
+      else if(type==='office')office(f)
+      else if(type==='officetel')officetel(f)
+      else residential(f,villa,number)
+      f.flush()
+    }
+    function surveyed(b){
+      const villa=type==='piloti',bottom=villa?base-240:0
+      if(villa)parking(b)
+      for(const side of plan.walls){
+        const {a,b:end,span,i}=side
+        const wallPoint=(q,z)=>screen(q[0],q[1]-z)
+        path('M'+[wallPoint(a,bottom),wallPoint(end,bottom),wallPoint(end,top),wallPoint(a,top)].join(' ')+'Z',
+          tint(wall,end[1]>a[1]?.94:.84),1,'shell',true)
+        if(end[0]-a[0]<span*.05||span<1600)continue
+        const f=facade(b,i===plan.front,side)
+        if(villa)f.rect(0,bottom,span,240,trim,.91,'beam')
+        elevation(f,villa,1)
+      }
+      if(plan.gable)output.push(plan.gable)
+      else{
+        path(footprint(top),plan.rectangular&&!house?trim:roof,1,'roof',true)
+        if(!house)rooftop(b)
+      }
+    }
     function building(b){
       output.push('<g data-part="block">')
       const villa=type==='piloti',bottom=villa?base-240:0
@@ -466,11 +550,7 @@
       for(const front of [false,true]){
         const f=facade(b,front)
         if(villa)f.rect(0,bottom,f.span,240,trim,.91,'beam')
-        if(type==='retail')retail(f)
-        else if(type==='office')office(f)
-        else if(type==='officetel')officetel(f)
-        else residential(f,villa,b.number)
-        f.flush()
+        elevation(f,villa,b.number)
         if(!villa&&access(f))vehicleFront(f)
       }
       const X=b.x+sx*b.w/2,Y=b.y+sy*b.d/2,L=b.x-sx*b.w/2,B=b.y-sy*b.d/2
@@ -479,7 +559,7 @@
       output.push('</g>')
     }
 
-    const order=(a,b)=>(a.x-b.x)*sx+(a.y-b.y)*sy
+    const order=(a,b)=>(a.x-b.x)*bx+(a.y-b.y)*by
     function tree({x,y,r}){
       const color=original?paint('vegetationFill'):paint('curbFill')
       const base=project(x,y,0),neck=project(x,y,r*1.25)
@@ -572,9 +652,12 @@
       }
       return trees.concat(entrance)
     }
-    const list=blocks(item.options).map((b,i)=>({...b,number:i+1}))
-    const objects=site?list.concat(courtyard(list)):list
-    for(const item of objects.sort(order))item.r?tree(item):item.portal?portal(item):building(item)
+    if(plan)surveyed(plan.block)
+    else{
+      const list=blocks(item.options).map((b,i)=>({...b,number:i+1}))
+      const objects=site?list.concat(courtyard(list)):list
+      for(const item of objects.sort(order))item.r?tree(item):item.portal?portal(item):building(item)
+    }
     const pad=Math.ceil(Math.max(I,O)/2)+3
     return {
       html:'<g data-building="'+type+'" stroke-linejoin="round" stroke-linecap="round">'+output.join('')+'</g>',

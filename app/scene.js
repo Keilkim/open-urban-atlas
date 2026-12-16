@@ -18,7 +18,9 @@ function checkFile(file){
 function decode(input){
  const ids=new Set()
  if(!record(input)||!record(input.style)||input.schemaVersion!==A.scene.schemaVersion||input.rendererVersion!==A.scene.rendererVersion||
-    !Array.isArray(input.objects)||input.objects.length>3000||![45,135,225,315].includes(input.view))throw Error('지원하지 않는 장면 형식입니다.')
+    !Array.isArray(input.objects)||input.objects.length>4200||![45,135,225,315].includes(input.view))throw Error('지원하지 않는 장면 형식입니다.')
+ if(input.objects.length>3000&&input.objects.filter(o=>!o?.options?.mapPreset).length>3000)
+  throw Error('지원하지 않는 장면 형식입니다.')
  const result=clone(A.scene)
  // Keep credit through round trips without accepting arbitrary links or coordinates.
  if(input.mapSource==='OpenStreetMap')result.mapSource=input.mapSource
@@ -41,7 +43,8 @@ function decode(input){
    if(Object.hasOwn(input.style,key))result.style[key]=Ink.hex(input.style[key])
   }
  }
- let total=0
+ const presets=[]
+ let total=0,pointCount=0
  result.objects=input.objects.map(o=>{
    if(!record(o)||typeof o.code!=='string')throw Error('에셋 코드를 확인하세요.')
    if(typeof o.instanceId!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(o.instanceId)||ids.has(o.instanceId))
@@ -55,6 +58,13 @@ function decode(input){
       ![0,90,180,270].includes(o.rotation))throw Error('배치 좌표나 방향을 확인하세요.')
    const opt={},params=o.options??{}
    if(!record(params))throw Error('배치 설정을 확인하세요.')
+   if(Object.hasOwn(params,'mapPreset')){
+    if(custom||!globalThis.AtlasMapPresets||presets.length>=AtlasMapShapes.maxShapes||
+      (pointCount+=params.mapPreset?.points?.length||0)>AtlasMapShapes.maxPoints)
+     throw Error('지도 에셋의 형식과 개수를 확인하세요.')
+    presets.push(AtlasMapPresets.unpack(o))
+    return null
+   }
    if(custom)Object.assign(opt,Drawing.sizes(m,params))
    else if(m.recipeId&&m.widthChoicesMm.length){
      opt.widthMm=R.widths.includes(params.widthMm)?params.widthMm:3000
@@ -79,7 +89,12 @@ function decode(input){
    if(!custom)Object.assign(item,{version:m.version,sha256:m.sha256})
    if(Object.hasOwn(o,'ink'))item.ink=Ink.readInk(o.ink)
    return item
- })
+ }).filter(Boolean)
+ if(presets.length){
+  if(result.mapShapes?.length)throw Error('중복된 지도 데이터를 확인하세요.')
+  result.mapShapes=presets
+ }
+ if(result.mapShapes?.length)AtlasMapPresets.identify(result.mapShapes,result.objects)
  if(result.objects.some(o=>o.options.mount))globalThis.AtlasMounts.follow(result.objects,true)
  return result
 }

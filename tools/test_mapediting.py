@@ -30,8 +30,9 @@ def fixture():
 def shapes(page):
     page.click('#save')
     scene = json.loads(download(page, '#jsonOut'))
-    assert scene['objects'] == []
-    return scene['mapShapes']
+    assert 'mapShapes' not in scene
+    assert all(o['options']['mapPreset'] for o in scene['objects'])
+    return page.evaluate('s=>AtlasScene.decode(s).mapShapes',scene)
 
 
 def select_road(page):
@@ -41,10 +42,12 @@ def select_road(page):
         return [p.x,p.y]
     }""")
     page.mouse.click(x, y)
+    page.click('#toggleProperties')
     expect(page.locator('#mapRoadLabel')).to_be_visible()
 
 
 def drag_vertex(page, vertex, dx, dy):
+    page.click('#mapPoints')
     handle = page.locator(f'[data-map-vertex="{vertex}"]')
     box = handle.bounding_box()
     x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
@@ -82,7 +85,7 @@ def run(browser):
     assert len(building['points']) == 5 and building['style'] == 'retail'
 
     select_road(page)
-    expect(page.locator('#mapMeasure')).to_have_text('5.2 m')
+    expect(page.locator('#mapMeasure')).to_have_text('폭 5.2 m')
     expect(page.locator('#mapRoadLabel')).to_contain_text('골목')
     page.select_option('#mapRoadClass', 'collector')
     assert shapes(page)[0] == dict(road, roadClass='collector')
@@ -101,21 +104,23 @@ def run(browser):
 
     select_road(page)
     page.click('#mapMore')
-    expect(page.locator('#mapMeasure')).to_have_text('5.4 m')
+    expect(page.locator('#mapMeasure')).to_have_text('폭 5.4 m')
+    page.click('#mapPoints')
     page.click('[data-map-edge="0"]')
     assert len(shapes(page)[0]['points']) == 4
     page.click('#mapRemovePoint')
     assert shapes(page)[0] == dict(moved[0], widthMm=5400)
-    page.click('#mapDone')
+    page.click('#pointer')
 
     page.click('.mapUnit[data-kind="building"]')
     expect(page.locator('#mapMeasure')).to_have_text('2층')
+    page.click('#toggleProperties')
     page.select_option('#mapStyle', 'office')
     page.click('#mapMore')
     page.click('#mapTurnRight')
     rotated = shapes(page)[2]
     assert rotated['style'] == 'office' and rotated['floors'] == 3
-    x, y = [(max(axis)+min(axis))/2 for axis in zip(*building['points'])]
+    x, y = page.evaluate('b=>{const {x,y}=AtlasMapEdits.frame(b);return [x,y]}',building)
     angle = radians(5)
     for (u, v), (a, b) in zip(building['points'], rotated['points']):
         assert abs(x + cos(angle)*(u-x) - sin(angle)*(v-y) - a) <= .51
@@ -125,7 +130,7 @@ def run(browser):
     assert edited[2]['points'][0] != rotated['points'][0]
     assert edited[2]['points'][1:] == rotated['points'][1:]
     assert edited[:2] == [dict(moved[0], widthMm=5400), moved[1]]
-    page.click('#mapDelete')
+    page.keyboard.press('Delete')
     assert shapes(page) == edited[:2]
     page.click('#undo')
     expect(page.locator('#saveStatus')).to_have_attribute('data-state', 'saved')
@@ -137,10 +142,12 @@ def run(browser):
         page.click('#chooseView')
         page.click(f'#paletteDirections [data-angle="{view}"]')
         expect(page.locator('#degrees')).to_have_text(f'{view}°')
-        expect(page.locator('.mapUnit [data-part="roof"]')).to_be_visible()
+        expect(page.locator('.mapUnit [data-part="roof"]').first).to_be_visible()
     page.click('#save')
     saved = download(page, '#jsonOut')
-    assert json.loads(saved)['mapShapes'] == edited
+    exported = json.loads(saved)
+    assert [o['code'] for o in exported['objects']] == ['road.straight','road.straight','building.office']
+    assert page.evaluate('s=>AtlasScene.decode(s).mapShapes',exported) == edited
     page.click('#blank')
     expect(page.locator('#draw .mapUnit')).to_have_count(0)
     upload(page, '#sceneFile', 'edited.json', saved)
@@ -153,9 +160,11 @@ def run(browser):
     page.click('#pointer')
     page.click('#save')
     mixed = json.loads(download(page, '#jsonOut'))
-    assert mixed['ink']['mode'] == 'mono' and 'environment' not in mixed
-    assert all(color[1:3] == color[3:5] == color[5:7] for color in mixed['style'].values())
-    assert mixed['mapShapes'] == edited and [o['code'] for o in mixed['objects']] == ['people.walking']
+    assert mixed['ink']['mode'] == 'diagram' and 'environment' not in mixed
+    assert mixed['style'] == page.evaluate("AtlasInks.preset('diagram').style")
+    assert mixed['objects'][0]['code'] == 'people.walking'
+    assert 'mapPreset' not in mixed['objects'][0]['options']
+    assert mixed['objects'][1:] == exported['objects']
     page.click('#undo')
     assert shapes(page) == edited
     page.close()
@@ -166,8 +175,9 @@ def run(browser):
     page.click('#mapApply')
     expect(page.locator('#mapOverlap')).to_contain_text('2동')
     page.click('#mapOverlap')
+    page.click('#toggleProperties')
     expect(page.locator('#mapStyle')).to_be_visible()
-    page.click('#mapDelete')
+    page.keyboard.press('Delete')
     expect(page.locator('#mapOverlap')).to_contain_text('1동')
     page.click('#undo')
     expect(page.locator('#mapOverlap')).to_contain_text('2동')

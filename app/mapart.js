@@ -17,19 +17,21 @@ const isClockwise=ring=>ring.reduce((v,[x,y],i)=>{
 const hex=(value,fallback)=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value)?value:fallback
 const blend=(a,b,t)=>'#'+[1,3,5].map(i=>n(parseInt(a.slice(i,i+2),16)*(1-t)+
  parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
-function storey(style){
- return style==='retail'?[3900,3600]:style==='office'?[4500,3650]:
-  style==='villa'?[3100,3100]:[2950,2950]
+function options(shape){
+ return {buildingType:shape.style==='villa'?'piloti':shape.style,floors:shape.floors}
+}
+function storey(shape){
+ const spec=AtlasBuildings.spec(options(shape))
+ return spec?[spec.base,spec.step]:[2950,2950]
 }
 function height(shape){
  if(shape.kind==='road')return 0
- const [base,step]=storey(shape.style)
- return base+step*(shape.floors-1)
+ return AtlasBuildings.height(options(shape))||shape.floors*2950
 }
 function palette(style,ink){
  const fill=hex(ink.fill,null)
  const paint=(k,fallback)=>fill||hex(style[k],fallback)
- const inside=hex(style.innerStroke,'#303941'),outside=hex(style.outerStroke,'#171e25')
+ const inside=hex(ink.innerStroke,'#303941'),outside=hex(ink.outerStroke,'#171e25')
  const width=(w,d)=>Number.isFinite(w)?Math.max(0,Math.min(100,w)):d
  const I=width(ink.innerWidth,32),O=width(ink.outerWidth,46)
  const wall=paint('buildingFill','#d6e2f1'),roof=paint('roofFill','#acc0dd')
@@ -46,7 +48,10 @@ function palette(style,ink){
    '" stroke-width="'+w+'" data-stroke="'+(outer?'outerStroke':'innerStroke')+'"':'')+extra+'/>'
  }
  const yellow=ink.mode==='original'&&!fill?'#ffc555':stripe
- return {draw,shade,tint,wall,roof,glass,window,road,stripe,yellow,accent,inside,outside,I,O}
+ const colors={buildingFill:wall,roofFill:roof,glassFill:glass,windowFill:window,
+  metalFill:paint('metalFill','#f7f9fc'),sidewalkFill:paint('sidewalkFill','#f1f0ee')}
+ const pen={mode:ink.mode,fill,innerWidth:I,outerWidth:O,innerStroke:inside,outerStroke:outside}
+ return {draw,shade,tint,wall,roof,glass,window,road,stripe,yellow,accent,inside,outside,I,O,colors,pen}
 }
 
 // In a concave footprint more than one wall may occupy the same column
@@ -92,7 +97,7 @@ function entrance(ring,[x,y],streets){
 }
 function facade(shape,side,p,limit,front){
  const {a,b,span,i}=side,{draw,shade,window,glass,roof,accent}=p
- const {style,floors}=shape,top=height(shape),[ground,step]=storey(style)
+ const {style,floors}=shape,top=height(shape),[ground,step]=storey(shape)
  const dx=(b[0]-a[0])/span,dy=(b[1]-a[1])/span
  const at=(u,z)=>[a[0]+dx*u,a[1]+dy*u-z]
  const line=(u,z,w,h=0)=>'M'+pt(at(u,z))+'l'+pt([dx*w,dy*w-h])
@@ -159,13 +164,27 @@ function gable(ring,base,top,p){
  }
  const r=sides[0]<sides[1]?0:1
  const [a,b,c,d]=base.map((_,i)=>lift(base[(i+r)%4],top))
- const rise=Math.min(1600,sides[r]*.21)
+ const rise=Math.min(1740,sides[r]*.265)
  const u=lift(mix(a,b,.5),rise),v=lift(mix(c,d,.5),rise)
- let html=p.draw(poly([a,b,u])+poly([c,d,v]),p.wall,.8)
- for(const [l,m] of [[a,d],[b,c]]){
-  const fill=p.tint(p.roof,l[1]>u[1]+rise?p.outside:p.window,.14)
+ const original=p.pen.mode==='original'&&!p.pen.fill
+ const planes=[[a,d],[b,c]].sort(([l],[m])=>l[1]-m[1])
+ let html=''
+ for(const [i,[l,m]] of planes.entries()){
+  const fill=original?(i?'#376d7c':'#224953'):p.roof
   html+=p.draw(poly([l,m,v,u]),fill,1,true,' data-part="roof"')
-  html+=p.draw([.25,.5,.75].map(t=>path([mix(l,u,t),mix(m,v,t)])).join(''),'none',.55)
+  let seams=''
+  const count=Math.min(24,Math.max(4,n(sides[1-r]/740)))
+  for(let j=1;j<count;j++)seams+=path([mix(l,m,j/count),mix(u,v,j/count)])
+  html+=p.draw(seams,'none',.57,false,' data-part="seam"')
+ }
+ const [l,m,peak]=u[1]>v[1]?[a,b,u]:[c,d,v]
+ html+=p.draw(poly([l,m,peak]),original?'#e2b782':p.wall,.9)
+ if(Math.abs(l[0]-m[0])>850){
+  const radius=Math.min(314,rise*.18),span=sides[r]
+  const at=(x,z)=>lift(mix(l,m,.5+x/span),rise*.35+z)
+  const window=Array.from({length:16},(_,i)=>at(radius*Math.cos(i*Math.PI/8),radius*Math.sin(i*Math.PI/8)))
+  html+=p.draw(poly(window),p.window,.9,false,' data-part="attic-window"')
+  html+=p.draw(path([at(-radius,0),at(radius,0)]),'none',.72)
  }
  return html
 }
@@ -203,8 +222,81 @@ function stairwell(ring,base,top,p){
  }
  return html+p.draw(poly(upper),p.glass,.9,false,' data-part="stairwell"')
 }
-function building(shape,base,p,budget,front){
+// Align only the parking and roof equipment with the frontage. A window
+// belongs to one measured edge, even on a skewed or recessed wall.
+function planFor(ring,base,walls,front,project){
+ const a=ring[front],b=next(ring,front),span=length(a,b)*(isClockwise(ring)?1:-1)
+ const u=(a[0]-b[0])/span,v=(a[1]-b[1])/span
+ const local=ring.map(([x,y])=>[x*u+y*v,y*u-x*v])
+ const range=i=>[Math.min(...local.map(p=>p[i])),Math.max(...local.map(p=>p[i]))]
+ const [l,r]=range(0),[t,h]=range(1),cx=(l+r)/2,cy=(t+h)/2
+ const block={x:0,y:0,w:r-l,d:h-t}
+ const origin=project([cx*u-cy*v,cx*v+cy*u])
+ const rectangular=local.length===4&&local.every(([x,y])=>
+  Math.min(Math.abs(x-l),Math.abs(x-r))<.01&&Math.min(Math.abs(y-t),Math.abs(y-h))<.01)
+ // A test of the four corners would miss a narrow recess. Require the
+ // centre to be inside and every surveyed edge to miss the open box.
+ function fits(x,y,w,d){
+  x+=cx;y+=cy
+  if(x-w/2<l||x+w/2>r||y-d/2<t||y+d/2>h)return false
+  if(rectangular)return true
+  let inside=false
+  for(const [i,[a,b]] of local.entries()){
+   const [c,e]=next(local,i)
+   if((b>y)!==(e>y)&&x<a+(c-a)*(y-b)/(e-b))inside=!inside
+   if(Math.abs(a+c-2*x)>=w+Math.abs(c-a)||Math.abs(b+e-2*y)>=d+Math.abs(e-b))continue
+   if(2*Math.abs((c-a)*(y-b)-(e-b)*(x-a))<w*Math.abs(e-b)+d*Math.abs(c-a))return false
+  }
+  return inside
+ }
+ // Keep the catalogue positions where possible. At a recess, move a
+ // stairwell or plant room to the nearest patch of clear roof instead.
+ function place(q,occupied,margin=130,limit=Infinity){
+  let best,score=limit
+  function test(x,y){
+   const dist=Math.hypot(x-q.x,y-q.y)
+   if(dist>=score||occupied.some(a=>Math.abs(x-a.x)<(q.w+a.w)/2+margin&&
+    Math.abs(y-a.y)<(q.d+a.d)/2+margin)||!fits(x,y,q.w,q.d))return
+   best={...q,x,y}
+   score=dist
+  }
+  test(q.x,q.y)
+  if(best)return best
+  if(Number.isFinite(limit)){
+   for(const radius of [550,850,1200])for(let i=0;i<16;i++)
+    test(q.x+radius*Math.cos(i*Math.PI/8),q.y+radius*Math.sin(i*Math.PI/8))
+  }else{
+   const w=Math.max(0,block.w-q.w-300),d=Math.max(0,block.d-q.d-300)
+   for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)test(i*w/8,j*d/8)
+  }
+  return best
+ }
+ function supports(solids){
+  for(const [i,[x,y]] of local.entries()){
+   const [x1,y1]=next(local,i),count=Math.ceil(Math.hypot(x1-x,y1-y)/5400)
+   for(let j=0;j<count;j++){
+    const q={x:x+(x1-x)*j/count-cx,y:y+(y1-y)*j/count-cy,w:440,d:440}
+    const column=place(q,solids,520,1350)
+    if(column)solids.push(column)
+   }
+  }
+ }
+ return {origin,axis:[u,v],base,walls,front,block,rectangular,fits,place,supports}
+}
+function building(shape,base,p,budget,front,view,project){
  const top=height(shape),walls=facades(shape.points,base)
+ // Keep high-detail catalogue paths for buildings of ordinary scale.
+ // Large districts and long industrial perimeters have a fixed budget.
+ const bays=walls.reduce((sum,w)=>sum+Math.ceil(w.span/1800),0)
+ if(shape.floors*bays<=budget&&walls.length<=16){
+  const plan=planFor(shape.points,base,walls,front,project)
+  const {w,d}=plan.block
+  if(w>=2500&&d>=2500&&w<=60000&&d<=60000){
+   plan.height=top
+   if(shape.style==='house')plan.gable=gable(shape.points,base,top,p)
+   return AtlasBuildings.draw({options:options(shape)},view,p.colors,p.pen,plan).html
+  }
+ }
  const limit=Math.floor(budget/Math.max(walls.length,1))
  let html=walls.map(w=>facade(shape,w,p,limit,front)).join('')
  const roof=shape.style==='house'&&gable(shape.points,base,top,p)
@@ -219,7 +311,11 @@ function parts(shapes,view,style={},ink={}){
  const sx=view<180?1:-1,sy=view===45||view===315?1:-1
  const project=([x,y])=>[iso*(sy*x-sx*y),.5*(sx*x+sy*y)]
  const matrix=[sy*iso,.5*sx,-sx*iso,.5*sy,0,0].join(' ')
- const p=palette(style,ink)
+ const scene={style,ink}
+ const custom=(code,local)=>palette(style,globalThis.AtlasInks?.effective(scene,code,local)||
+  {innerStroke:style.innerStroke,outerStroke:style.outerStroke,...ink,...local})
+ const common=custom('')
+ const pens=shapes.map(s=>s.ink?custom(AtlasMapPresets.code(s),s.ink):common)
  const budget=Math.min(2000,Math.floor(40000/Math.max(1,shapes.length)))
  // Paint the entire road casing first. Every lane then covers the casing
  // at crossings, bends and junctions, including joins of unequal widths.
@@ -230,35 +326,50 @@ function parts(shapes,view,style={},ink={}){
  let dashedLength=0,lastRoad
  for(const [index,shape] of shapes.entries())if(shape.kind==='road'){
   lastRoad=index
-  const w=n(shape.widthMm),points=shape.points
+  const w=n(shape.widthMm),points=shape.points,p=pens[index]
   // A terminating branch can be wider than the through street. A round
   // cap there would protrude beyond the opposite bank. Preserve round
   // ends only at the genuinely free end of this path.
   const marks=cuts.get(index)
   const start=marks?.has(0),end=marks?.has(points.length-1)
   if(start||end)ends.set(index,start&&end?null:start?points.at(-1):points[0])
-  const key=ends.has(index)?-w:w
-  if(p.O)casing.set(key,(casing.get(key)||'')+path(points))
+  if(p.O){
+   const ww=w+2*p.O,flat=ends.has(index),key=[ww,flat,p.outside].join('/')
+   if(!casing.has(key))casing.set(key,{w:ww,flat,color:p.outside,d:''})
+   casing.get(key).d+=path(points)
+  }
   for(let i=1;i<points.length;i++){
    const [x,y]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-y
    streets.push([x,y,dx,dy,dx*dx+dy*dy])
    if(w>=6000)dashedLength+=Math.hypot(dx,dy)
   }
  }
- p.dashes=dashedLength<1e8
+ for(const p of pens)p.dashes=dashedLength<1e8
  let first=true
  function road(shape,index){
+  const p=pens[index]
   let svg='<g transform="matrix('+matrix+')" fill="none">'
-  for(const [w,d] of casing)svg+='<path pointer-events="none" d="'+d+'" stroke="'+p.outside+
-   '" stroke-width="'+(Math.abs(w)+2*p.O)+'"'+(w<0?butt:'')+'/>'
+  for(const {w,d,color,flat} of casing.values())svg+='<path pointer-events="none" d="'+d+'" stroke="'+color+
+   '" stroke-width="'+w+'"'+(flat?butt:'')+'/>'
   casing.clear()
-  if(first&&p.O)for(const [i,point] of ends)if(point)
-   svg+='<g pointer-events="none">'+cap(point,shapes[i].widthMm+2*p.O,p.outside)+'</g>'
+  if(first)for(const [i,point] of ends){
+   const {O,outside}=pens[i]
+   if(point&&O)svg+='<g pointer-events="none">'+cap(point,shapes[i].widthMm+2*O,outside)+'</g>'
+  }
   if(first&&corners.length){
    svg+='<g data-map-joins="" pointer-events="none">'
-   for(const {p:origin,r,arc} of corners){
-    svg+='<path d="'+poly([origin,...arc])+'" fill="'+p.road+'" data-map-return="'+r+'"/>'
-    if(p.O)svg+='<path d="'+path(arc)+'" stroke="'+p.outside+'" stroke-width="'+p.O+'"/>'
+   for(const {p:origin,r,arc,ids} of corners){
+    const [a,b]=ids.map(i=>pens[i])
+    function corner(segment,q){
+     svg+='<path d="'+poly([origin,...segment])+'" fill="'+q.road+'" data-map-return="'+r+'"/>'
+     if(q.O)svg+='<path d="'+path(segment)+'" stroke="'+q.outside+'" stroke-width="'+q.O+'"/>'
+    }
+    if(a.road===b.road&&a.O===b.O&&a.outside===b.outside)corner(arc,a)
+    else{
+     const half=Math.floor(arc.length/2)
+     corner(arc.slice(0,half+1),a)
+     corner(arc.slice(half),b)
+    }
    }
    svg+='</g>'
   }
@@ -267,35 +378,34 @@ function parts(shapes,view,style={},ink={}){
   svg+='<path d="'+d+'" data-ground="asphalt" stroke="'+p.road+'" stroke-width="'+n(shape.widthMm)+'"'+
    (ends.has(index)?butt:'')+'/>'
   if(ends.get(index))svg+=cap(ends.get(index),shape.widthMm,p.road)
-  if(p.I){
-   svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index))
-   if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,p)
-  }
+  svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index))
+  if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,i=>pens[i])
   return svg+'</g>'
  }
  const colors=JSON.stringify([view,budget,style,ink])
  return shapes.map((shape,index)=>{
-  const ring=shape.points,flat=shape.kind==='road',base=ring.map(project)
+  const ring=shape.points,flat=shape.kind==='road',base=ring.map(project),p=pens[index]
   const range=(ps,j)=>[Math.min(...ps.map(q=>q[j])),Math.max(...ps.map(q=>q[j]))]
   const [a,b]=range(ring,0),[c,d]=range(ring,1)
   const [l,r]=range(base,0),[t,u]=range(base,1)
   const position=[(a+b)/2,(c+d)/2,0],[x,y]=project(position)
-  const radius=flat?shape.widthMm/2:0,pad=n((radius+Math.max(p.I,p.O))*1.23)+3
-  const z=height(shape),rise=z+(flat?0:1600)
+  const radius=flat?shape.widthMm/2:0
+  const pad=n(((flat?radius:860)+Math.max(p.I,p.O))*1.23)+3
+  const z=height(shape),rise=z+(flat?0:1940)
   let html
   if(flat)html=road(shape,index)
   else{
    const front=entrance(ring,position,streets)
-   const key=colors+JSON.stringify([front,shape.style,shape.floors,ring])
+   const key=colors+JSON.stringify([front,shape.style,shape.floors,ring,shape.ink])
    const prev=cache.get(shape)
    if(prev?.key===key)html=prev.html
    else{
-    html=building(shape,base,p,budget,front)
+    html=building(shape,base,p,budget,front,view,project)
     cache.set(shape,{key,html})
    }
   }
   return {instanceId:'mapshape/'+index,mapIndex:index,owner:null,shape,position,x,y,
-   code:flat?'map.road':'map.building',rotation:0,angle:view,ground:flat?0:5,depth:flat?index:y,
+   code:AtlasMapPresets.code(shape),rotation:0,angle:view,ground:flat?0:5,depth:flat?index:y,
    options:{heightMm:z,widthMm:b-a+2*radius,depthMm:d-c+2*radius},
    box:[l-pad,t-pad-rise,r-l+2*pad,u-t+2*pad+rise],trans:'translate(0 0)',
    html:'<g class="cityShape" stroke-linejoin="round" stroke-linecap="round">'+html+'</g>'}
