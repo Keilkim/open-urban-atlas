@@ -127,19 +127,51 @@ function preview(scene,{index,key,value,issue}){
  return isWalk(key)?AtlasMapWalkArt.preview(scene.mapShapes,index,key,value,scene.view):
   AtlasMapZebra.preview(scene.mapShapes[index],value,scene.view,!!issue)
 }
+// The centreline may run through a cut at the selected corner. Place
+// the width handle on a straight section of actual kerb, keeping both
+// ends of the dimension clear of the mitres.
+function walkFrame(shapes,index,key,walk,pos){
+ const side=key==='left'?-1:1,width=walk.walkWidthMm
+ let best,score=Infinity
+ for(const {a,b} of AtlasMapWalkArt.straights(shapes,index,key,walk)){
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)
+  if(length<1)continue
+  const u=dx/length,v=dy/length
+  const skew=s=>width*(s[2]*u+s[3]*v)
+  const lo=Math.max(0,skew(a)),hi=length+Math.min(0,skew(b))
+  if(lo>hi)continue
+  const t=Math.max(lo,Math.min(hi,(pos[0]-a[0])*u+(pos[1]-a[1])*v))
+  const x=a[0]+u*t-side*v*width/2,y=a[1]+v*t+side*u*width/2
+  const distance=Math.hypot(pos[0]-x,pos[1]-y)
+  if(distance<score){
+   score=distance
+   best={position:[x,y,0],direction:[-side*v,side*u]}
+  }
+ }
+ return best
+}
 // Reuse the paving and crossing handles, in the local road frame.
-function grips(road,key,pos){
+function grips(road,key,pos,shapes,index){
  const options=get(road,key),walk=isWalk(key)
- const q=nearest(road,pos),sign=key==='left'?-1:1
- const frame=!walk&&AtlasMapZebra.frame(road,options)
- const direction=walk?[-sign*q.v,sign*q.u]:[frame.c,frame.s]
- const d=walk?(road.widthMm+options.walkWidthMm)/2:0
- const position=walk?[q.x+d*direction[0],q.y+d*direction[1],0]:[frame.x,frame.y,0]
+ let frame
+ if(walk){
+  frame=shapes&&walkFrame(shapes,index,key,options,pos)
+  if(!frame){
+   const q=nearest(road,pos),side=key==='left'?-1:1
+   const d=(road.widthMm+options.walkWidthMm)/2
+   frame={position:[q.x-side*d*q.v,q.y+side*d*q.u,0],direction:[-side*q.v,side*q.u]}
+  }
+ }else{
+  const {x,y,c,s}=AtlasMapZebra.frame(road,options)
+  frame={position:[x,y,0],direction:[c,s]}
+ }
+ const {position,direction}=frame
  const item={code:code(key,road),options,rotation:0,position}
  const axes=AtlasHandles.spans(item).filter(info=>info.key!=='repeat')
  for(const axis of axes)if(axis.axis!==2){
   axis.direction=direction
-  if(!walk)axis.centered=true
+  if(walk)axis.fixedStart=true
+  else axis.centered=true
  }
  return {item,axes}
 }

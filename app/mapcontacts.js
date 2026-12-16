@@ -7,13 +7,14 @@ function prepare(shapes,joins=AtlasMapJoins.cached(shapes)){
  const inBuilding=AtlasMapClearance.prepare(shapes)
  const buildings=AtlasMapShapes.overlaps(shapes,deck)
  // Keep the actual curved outline for reviewing building conflicts.
- // Walking on a connected pavement is expected. Only flag other paving,
+ // Walking on a connected pavement is expected. Only flag incompatible paving,
  // buildings and vehicles that intrude on it.
  const strips=[]
  for(const [road,s] of shapes.entries())if(s.walks)
   for(const [side,walk] of Object.entries(s.walks))
-   for(const points of AtlasMapWalkArt.footprints(shapes,road,side,walk,joins))
-    strips.push({kind:'building',points,road,side})
+   AtlasMapWalkArt.footprints(shapes,road,side,walk,joins,(points,heightAt)=>{
+    strips.push({kind:'building',points,road,side,z:heightAt?null:walk.walkHeightMm})
+   })
  const inWalk=strips.length?AtlasMapClearance.prepare(strips,p=>p):null
  if(inWalk){
   const known=new Set(buildings.map(b=>b.index))
@@ -37,7 +38,8 @@ function prepare(shapes,joins=AtlasMapJoins.cached(shapes)){
    if(inBuilding(polygon))return {id,issue:'지도 건물과 겹침'}
    const road=deck.contact(polygon,1e-6)
    if(road==null){
-    const walk=(house||vehicle||paving)&&inWalk?.(polygon)
+    const z=inWalk&&paving&&o.position[2]+(o.options.walkHeightMm??AtlasGround.defaults.walkHeightMm)
+    const walk=(house||vehicle||paving)&&inWalk?.(polygon,paving?s=>s.z!==z:null)
     if(walk)return {id,road:walk.road,issue:'보도와 겹침'}
     continue
    }

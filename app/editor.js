@@ -152,17 +152,21 @@ function arrange(objects,view,preview=false,others=scene.objects){
  const previewing=objects!==scene.objects
  const neighbors=previewing&&!preview&&G.base.includes(objects[0]?.code)?others.concat(objects):objects
  const layout=preview?null:G.context(neighbors)
+ const walkContacts=!previewing&&scene.mapShapes?.some(s=>s.walks)?
+  AtlasMapWalkJoins.plan(scene.mapShapes,objects,layout):undefined
  const islands=layout?window.AtlasIslands.plan(neighbors,layout):[]
  const bikeMarks=objects.some(o=>o.code===Rows.bike)&&Rows.bikeMarks(previewing&&!preview?
    others.filter(o=>o.code===Rows.bike&&!objects.some(next=>next.instanceId===o.instanceId)).concat(objects):objects)
  const list=objects.flatMap(item=>{
   const base=item.code===Rows.bike?{...item,options:{...item.options,bikeMark:bikeMarks.has(item.instanceId)}}:G.attach(item,layout)
+  const seams=walkContacts?.tiles.get(item.instanceId)
+  if(seams)base.mask={...base.mask,shared:[...base.mask?.shared||[],...seams]}
   const root=islands.length?window.AtlasIslands.attach(base,islands):base
   return (preview===true&&!A.items[root.code]?.layout?R:G).expand(root).parts.map(o=>location(o,view,root,preview))
  })
  if(!previewing&&scene.mapShapes?.length)
   list.push(...window.AtlasMapArt.parts(scene.mapShapes,view,scene.style,Ink.current(scene),
-   (part,angle,root)=>symbols.symbol(scene,part,angle,0,root,false)))
+   (part,angle,root)=>symbols.symbol(scene,part,angle,0,root,false),walkContacts))
  for(const island of islands){
   const host=objects.find(o=>o.instanceId===island.owner)
   if(host)list.push({...window.AtlasIslands.draw(island,project,view,scene.style,Ink.effective(scene,'road.island',host.ink)),islandRoads:island.ids})
