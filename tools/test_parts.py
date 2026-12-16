@@ -150,6 +150,7 @@ def run(browser,entry,screenshots=None):
         click('#blank')
         click('#tiles [data-code="road.straight"]')
         mouse.click(*point(0,0))
+        p.fill('#query','횡단보도 단품')
         click('#tiles [data-code="crossing.zebra"]')
         mouse.click(*point(0,1500))
         click('#pointer')
@@ -157,7 +158,8 @@ def run(browser,entry,screenshots=None):
         assert not p.locator('#draw [data-ground="slope"],#draw [data-ground="stop"]').count()
         mouse.click(*point(0,0))
         drag(grip('widthMm'),600)
-        stripe=save()['objects'][1]
+        road,stripe=save()['objects']
+        assert stripe['options']['mount']['id']==road['instanceId'],stripe
         assert stripe['code']=='crossing.zebra' and stripe['options']['widthMm']==3600
         assert stripe['position']==[300,0,0],stripe
         click('#blank')

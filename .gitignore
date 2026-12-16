@@ -10,6 +10,7 @@ __pycache__/
 *.py[cod]
 /dist/
 /Open-Urban-Atlas.html
+/.atlas-diagnostics-enabled.txt
 
 # Field notes, workbooks and local research
 /survey/
@@ -31,6 +32,7 @@ urban-atlas-analysis.json
 urban-atlas-analysis.sql
 atlas-labels.json
 atlas-worksets.json
+atlas-trace-*.json
 /labels.csv
 /observations.csv
 /SET-*.csv
@@ -43,6 +45,8 @@ atlas-worksets.json
 !/scenes/intersection.json
 !/scenes/scramble.json
 !/scenes/frontage.json
+!/scenes/widths.json
+!/scenes/corners.json
 !/scenes/station.json
 !/scenes/block.json
 !/scenes/diagram.json

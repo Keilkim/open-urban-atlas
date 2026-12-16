@@ -101,8 +101,15 @@ for (const [code,views] of Object.entries(window.VIEWS)) {
     return code
 
 
-def build():
-    source = project_text('index.html')
+def build(diagnostics=False):
+    source = project_text('index.html').replace('<script src="app/localdiagnostics.js"></script>', '')
+    if diagnostics:
+        # The normal portable file and the website never load the recorder.
+        source = source.replace('</head>', '  <link rel="stylesheet" href="app/tracepanel.css">\n</head>', 1)
+        source = source.replace('Open Urban Atlas · 도시 편집기</title>', 'Open Urban Atlas · 개인 진단용</title>', 1)
+        modules = ('traceframe', 'tracechecks', 'traceevents', 'tracecache', 'tracepanel')
+        extra = ''.join(f'<script src="app/{name}.js"></script>' for name in modules)
+        source = source.replace('<script src="app/catalog.js">', extra + '\n<script src="app/catalog.js">', 1)
     scripts = re.compile(r'<script src="(app/[a-z]+\.js)"></script>')
     styles = re.compile(r'<link rel="stylesheet" href="(app/[a-z]+\.css)">')
     if re.search(r'<script\b', scripts.sub('', source), re.I):
@@ -143,5 +150,7 @@ def build():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT/'Open-Urban-Atlas.html')
+    parser.add_argument('--diagnostics', action='store_true',
+                        help='Personal file only. Start the visible, local interaction recorder on open.')
     args = parser.parse_args()
-    args.output.write_text(build(), encoding='utf-8')
+    args.output.write_text(build(diagnostics=args.diagnostics), encoding='utf-8')

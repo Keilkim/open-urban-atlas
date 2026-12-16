@@ -2,7 +2,7 @@
 // coordinates. The tile, its joints and the curb all use the same arc chords.
 (function(root){
 'use strict'
-const EPS=1e-6,WIDTH=300,STEPS=32,step=Math.PI/(2*STEPS)
+const EPS=1e-6,WIDTH=300,DEPTH=1800,WING=1200,STEPS=32,step=Math.PI/(2*STEPS)
 const circle=Array.from({length:STEPS+1},(_,i)=>[
  i===STEPS?0:Math.cos(i*step),Math.sin(i*step)
 ])
@@ -33,7 +33,7 @@ function layout(objects,roads,corners){
  for(const tile of objects){
   const {code,instanceId:id,position:p,rotation:r,options:o}=tile
   if(code!=='sidewalk.paving'||o.site)continue
-  const w=1500*(o.repeat||1),h=1500,u=r%180?1:0
+  const w=1500*(o.repeat||1),h=(o.walkWidthMm||3000)/2,u=r%180?1:0
   const mask={shared:[]}
   for(const road of roads){
    const {u:along,v:normal}=road
@@ -99,7 +99,7 @@ function layout(objects,roads,corners){
 function local(item,corners){
  if(item.code!=='sidewalk.paving'||item.options?.site||!corners?.length)return []
  const [X,Y,Z=0]=item.position
- const w=1500*Math.max(1,Math.min(12,Math.trunc(item.options?.repeat)||1)),h=1500
+ const w=1500*Math.max(1,Math.min(12,Math.trunc(item.options?.repeat)||1)),h=(item.options?.walkWidthMm||3000)/2
  const found=[]
  for(const c of corners){
   const z=(c.z??0)-Z,r=c.r
@@ -107,7 +107,18 @@ function local(item,corners){
   const [x,y]=rotate(c.x-X,c.y-Y,item.rotation)
   const [sx,sy]=rotate(c.sx,c.sy,item.rotation)
   const u=-sx*x,v=-sy*y
-  if(u+w<=EPS||v+h<=EPS||u-w>=r-EPS||v-h>=r-EPS)continue
+  if(u+w<=EPS||v+h<=EPS)continue
+  if(c.lowered){
+   // Straight extensions can continue the apron across a tile boundary.
+   // They are measured along the world roads; convert to tile axes once.
+   const turn=item.rotation%180
+   const extendX=(turn?c.extendY:c.extendX)??0,extendY=(turn?c.extendX:c.extendY)??0
+   const end=Math.max(r,DEPTH)+WING
+   if(u-w>=end+extendX||v-h>=end+extendY||inset(u-w,v-h,r)>=DEPTH)continue
+   found.push({x:x||0,y:y||0,sx,sy,r,z,lowered:true,extendX,extendY})
+   continue
+  }
+  if(u-w>=r-EPS||v-h>=r-EPS)continue
   // A tile deep inside the block can overlap the bounding square while
   // lying entirely behind the back of the curb. Keep the ordinary slab.
   const radius=Math.max(0,r-WIDTH)*chord
@@ -115,6 +126,100 @@ function local(item,corners){
   found.push({x:x||0,y:y||0,sx,sy,r,z})
  }
  return found
+}
+
+// Signed distance from the road. Beyond each tangent the normal is simply
+// the shorter coordinate, even if the turning radius is less than the run.
+function inset(u,v,r){
+ return u>=r||v>=r?Math.min(u,v):r-Math.hypot(r-u,r-v)
+}
+function height([X,Y],corners,H){
+ let result
+ for(const {x,y,sx,sy,r,lowered,extendX=0,extendY=0} of corners){
+  if(!lowered)continue
+  const u=sx*(X-x),v=sy*(Y-y)
+  const d=inset(u,v,r)
+  if(d< -EPS||d>=DEPTH)continue
+  // When the inset circle collapses, the two aprons meet on a mitre.
+  const side=Math.max(0,Math.max(u-extendX,v-extendY)-Math.max(r,d))
+  const ratio=Math.max(0,d-WIDTH)/(DEPTH-WIDTH)+side/WING
+  if(ratio<1)result=Math.min(result??H,H*ratio)
+ }
+ return result
+}
+
+// A long paving joint can enter and leave the ramp with both ends still
+// on the plateau. Split at the same stations on both sides of every seam,
+// keeping only changes of gradient. Leave vertical faces' feet in place.
+function drape(points,corners,H){
+ const top=p=>p[2]===H?[p[0],p[1],height(p,corners,H)??H]:p
+ const out=[]
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length]
+  out.push(top(a))
+  if(points.length===2&&i||a[2]!==H||b[2]!==H)continue
+  const alongX=a[1]===b[1]
+  if(!alongX&&a[0]!==b[0])continue
+  const axis=alongX?0:1,lo=Math.min(a[axis],b[axis]),hi=Math.max(a[axis],b[axis])
+  if(hi-lo<EPS)continue
+  const stations=new Set()
+  for(const {x,y,sx,sy,r,extendX=0,extendY=0} of corners){
+   const fixed=alongX?sy*(a[1]-y):sx*(a[0]-x)
+   const end=Math.max(r,DEPTH)+WING,across=alongX?extendY:extendX
+   if(fixed< -EPS||fixed>end+across)continue
+   const start=alongX?x:y,s=alongX?sx:sy,extend=alongX?extendX:extendY
+   const left=Math.max(0,s*((s>0?lo:hi)-start))
+   const right=Math.min(end+extend,s*((s>0?hi:lo)-start))
+   if(left>=right)continue
+   const add=t=>{
+    const n=start+s*t
+    if(n>lo+EPS&&n<hi-EPS)stations.add(n)
+   }
+   for(let t=Math.ceil(left/150)*150;t<=right;t+=150)add(t)
+   for(const d of [WIDTH,DEPTH]){
+    if(fixed<r&&d<r&&fixed>=d)add(r-Math.sqrt((r-d)**2-(r-fixed)**2))
+    else add(d)
+   }
+   const tangent=Math.max(r,fixed)+extend
+   add(tangent)
+   add(tangent+WING*(1-Math.max(0,fixed-WIDTH)/(DEPTH-WIDTH)))
+   // A transverse edge reaches the plateau earlier inside the taper.
+   const wing=fixed-r-across
+   if(wing>0&&wing<WING)add(DEPTH-wing/WING*(DEPTH-WIDTH))
+  }
+  const sign=Math.sign(b[axis]-a[axis])
+  let last=out.at(-1),prev=last
+  for(const t of [...stations].sort((a,b)=>sign*(a-b)).concat(b[axis])){
+   const q=top(alongX?[t,a[1],H]:[a[0],t,H])
+   if(Math.abs((q[2]-last[2])*(last[axis]-prev[axis])-(last[2]-prev[2])*(t-last[axis]))>EPS){
+    out.push(last)
+    prev=last
+   }
+   last=q
+  }
+ }
+ return out
+}
+
+// Each chain follows a constant inset, from the Y approach across the
+// circular return to the X approach. Wings close on the far landing.
+function apron(c,H){
+ const {x,y,sx,sy,r,extendX=0,extendY=0}=c
+ const at=(u,v)=>[x+sx*u,y+sy*v,H]
+ const row=d=>{
+  const mid=Math.max(r,d),wing=WING*(DEPTH-d)/(DEPTH-WIDTH)
+  const arc=r>d?circle.map(([u,v])=>at(r-u*(r-d),r-v*(r-d))):[at(d,d)]
+  return [at(d,mid+extendY+wing),at(d,mid+extendY),...arc,at(mid+extendX,d),at(mid+extendX+wing,d)]
+ }
+ const rows=[WIDTH,600,900,1200,1500,DEPTH]
+ if(r>WIDTH&&r<DEPTH&&!rows.includes(r))rows.push(r)
+ const chains=rows.sort((a,b)=>a-b).map(row)
+ const first=chains[0],last=chains.at(-1),middle=chains.slice(1,-1)
+ return {
+  top:[...first,...middle.map(row=>row.at(-1)),...last.slice().reverse(),...middle.map(row=>row[0]).reverse()],
+  rear:[...chains.map(row=>row[0]),...last,...chains.map(row=>row.at(-1)).reverse()],
+  joints:middle
+ }
 }
 
 const same=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<=EPS)
@@ -176,9 +281,9 @@ function fragments(points,panels,corners){
  return parts
 }
 
-function curbs(corners,xHalf,yHalf){
+function curbs(corners,xHalf,yHalf,panels){
  const runs=[]
- for(const {x,y,sx,sy,r,z=0} of corners){
+ for(const {x,y,sx,sy,r,z=0,lowered=false} of corners){
   const arc=(radius,kind)=>circle.map(([u,v])=>[x+sx*(r-u*radius),y+sy*(r-v*radius),kind])
   // Clip the complete strip, not just its rim. At a seam the two arcs exit
   // at different angles, and a tile can contain a piece of only one of them.
@@ -192,9 +297,11 @@ function curbs(corners,xHalf,yHalf){
   const xy=([u,v])=>[u,v]
   // Clipping may wrap the rim around the start of the polygon. Both arcs
   // advance monotonically in signed X and in the opposite direction in Y.
-  const trace=kind=>poly.filter(p=>Math.abs(p[2]-kind)<EPS)
-    .sort((a,b)=>sx*(a[0]-b[0])-sy*(a[1]-b[1])).map(xy)
-  runs.push({top:poly.map(xy),rim:trace(0),back:trace(1),sx,sy,z})
+  for(const part of lowered&&panels?fragments(poly,panels,[]):[poly]){
+   const trace=kind=>part.filter(p=>Math.abs(p[2]-kind)<EPS)
+     .sort((a,b)=>sx*(a[0]-b[0])-sy*(a[1]-b[1])).map(xy)
+   runs.push({top:part.map(xy),rim:trace(0),back:trace(1),sx,sy,z,lowered})
+  }
  }
  return runs
 }
@@ -210,6 +317,6 @@ function level([X,Y],corners){
  }
  return result
 }
-root.AtlasSideCorners={local,clip,curbs,level,layout,fragments}
+root.AtlasSideCorners={local,clip,curbs,level,layout,fragments,height,drape,apron}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasSideCorners
 })(globalThis)

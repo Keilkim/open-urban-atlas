@@ -491,10 +491,48 @@
       path('M'+crown.map(at).join(' ')+'Z',color,.81,'tree')
       path('M'+[crown[6],[.29,1.63],[.11,2.05]].map(at).join(' '),'none',.45)
     }
+    // A shared gate spans the 2.4 m promenade. Both column shoes and
+    // the glazed guard room stand outside the clear pedestrian route.
+    function portal({x,y}){
+      const booth={x:x+3640,y,w:2100,d:1800}
+      const posts=[-1,1].map(s=>({x:x+s*1900,y,w:860,d:1350}))
+      output.push('<g data-part="complex-entrance">')
+      for(const q of [...posts,booth].sort(order)){
+        if(q===booth){
+          prism(q.x,y,q.w,q.d,0,2580,wall,'guard-booth',true)
+          for(const front of [true,false]){
+            const f=facade(q,front),span=f.span
+            if(!front&&sx>0)f.rect(85,35,span/2-85,2340,trim,.9,'booth-door')
+            f.rect(110,870,span-220,1440,glass,.85,'entry')
+            f.line(span/2,870,0,1440)
+            f.line(110,2010,span-220)
+            if(!front&&sx>0)f.line(span/2-210,740,130,0,1,'handle')
+            f.flush()
+          }
+          prism(q.x,y,2300,2030,2580,190,accent,'booth-eave',true,trim)
+        }else{
+          prism(q.x,y,1100,1620,0,350,steel,'gate-base')
+          prism(q.x,y,q.w,q.d,350,3450,trim,'gate-pillar',true)
+          const f=facade(q,true)
+          f.rect(235,560,390,3020,accent,.8,'gate-inlay')
+          f.rect(330,2550,200,780,pane,.7,'entry')
+          f.flush()
+        }
+      }
+      const lintel={x:x+900,y,w:8400,d:2320}
+      prism(lintel.x,y,lintel.w,lintel.d,3800,720,accent,'gate-canopy',true,roof)
+      path(ring(x,y,2500,1440,4520),glass,.82,'gate-skylight')
+      const f=facade(lintel,true)
+      f.rect(0,3880,lintel.w,90,trim,.5,'gate-trim')
+      // Three stepped bars form the same small tower motif on both faces.
+      for(const [i,h] of [200,360,280].entries())f.rect(3040+i*195,4050,145,h,trim,.6,'gate-mark')
+      f.flush()
+      output.push('</g>')
+    }
     function courtyard(list){
       const cols=w>=78000?3:2,rows=d>=46000?2:1,dx=w/cols,dy=d/rows
       path(ring(0,0,w,d),paint('sidewalkFill'),0,'courtyard',true)
-      const trees=[]
+      const entrance={x:dx-w/2,y:d/2-1550,portal:true},trees=[]
       for(let j=0;j<rows;j++){
         const y=(j+.82)*dy-d/2
         path(ring(0,y,w-2300,2300),paint('curbFill'),.65,'walk')
@@ -502,13 +540,20 @@
           const b=list[j*cols+i],x=b.x
           const near=b.y+b.d/2
           path(ring(x,(near+y-1150)/2,2250,y-1150-near),paint('curbFill'),.64,'access')
-          const length=dx*.25,depth=Math.min(3300,dy*.08)
+          const depth=Math.min(3300,dy*.08)
           for(const s of [-1,1]){
-            const cx=x+s*dx*.256,cy=y+1450+depth/2
+            const mid=x+s*dx*.256,cy=y+1450+depth/2
+            let left=mid-dx*.125,right=mid+dx*.125
+            if(cy+depth/2>entrance.y-1450){
+              if(mid<entrance.x)right=Math.min(right,entrance.x-3650)
+              else left=Math.max(left,entrance.x+5450)
+            }
+            const length=right-left,cx=(left+right)/2
+            if(length<800)continue
             path(ring(cx,cy,length,depth),original?'#c5d9a7':paint('glassFill'),.58,'garden')
             const count=Math.max(1,n(length/3660))
             for(let k=0;k<count;k++)trees.push({
-              x:cx+length*((k+.5)/count-.5),y:cy,r:Math.min(depth*.6,1090+(i+k+j)*97)
+              x:cx+length*((k+.5)/count-.5),y:cy,r:Math.min(length/count*.45,depth*.6,1090+(i+k+j)*97)
             })
           }
         }
@@ -525,11 +570,11 @@
           trees.push({x:x+s*xOffset,y:(j+.28)*dy/3-d/2,r:Math.min(1260,dx*.05)})
         }
       }
-      return trees
+      return trees.concat(entrance)
     }
     const list=blocks(item.options).map((b,i)=>({...b,number:i+1}))
     const objects=site?list.concat(courtyard(list)):list
-    for(const item of objects.sort(order))item.r?tree(item):building(item)
+    for(const item of objects.sort(order))item.r?tree(item):item.portal?portal(item):building(item)
     const pad=Math.ceil(Math.max(I,O)/2)+3
     return {
       html:'<g data-building="'+type+'" stroke-linejoin="round" stroke-linecap="round">'+output.join('')+'</g>',

@@ -21,10 +21,23 @@ function resolve(candidate,objects,step=100,reach=250){
   // Limit both the sideways pull and the length of a search along the line.
   // Otherwise distant rows across a large scene can attract the cursor.
   const radius=Math.min(reach,600),range=Math.min(12000,Math.max(4500,radius*28))
+  // A 3.6–3.8 m entrance centred on a standard 3 m walk would block
+  // 30–40 cm of the roadway. Prefer the actual kerb to the tile centre.
+  const station=candidate.code.startsWith('transit.subway_')||candidate.code==='kit.metro'||
+    candidate.code==='transit.bus_stop.assembly'||candidate.code==='transit.bus_stop.platform'
   for(const t of objects){
     if(t===candidate||candidate.instanceId!=null&&candidate.instanceId===t.instanceId)continue
     if(junction(t.code)||Math.abs(z-(t.position[2]||0))>300)continue
     const b=footprint(t)
+    if(station&&t.code==='road.straight'){
+      const u=t.rotation%180?1:0,v=1-u
+      const sign=candidate.position[v]<t.position[v]?-1:1
+      const edge=b[sign<0?v:v+2],delta=edge-a[sign<0?v+2:v]
+      if(a[u]<b[u+2]&&a[u+2]>b[u]&&sign*(candidate.position[v]-edge)>0&&
+        sign*delta>=0&&sign*delta<=Math.max(400+Math.abs(z-t.position[2]),radius)+Math.min(60,step/2)){
+        matches[v]={id:t.instanceId,delta,at:edge,mid:false,score:-1,b}
+      }
+    }
     const targetArea=(b[2]-b[0])*(b[3]-b[1])
     if(ground!==surface(t.code)&&(ground?area>4*targetArea:targetArea>4*area))continue
     for(let i=0;i<2;i++){

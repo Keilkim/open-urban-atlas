@@ -5,6 +5,13 @@
 /app/*
 !/app/*.js
 !/app/*.css
+/app/tracechecks.js
+/app/tracecache.js
+/app/traceevents.js
+/app/traceframe.js
+/app/tracepanel.js
+/app/tracepanel.css
+/app/localdiagnostics.js
 !/tools/
 /tools/*
 !/tools/build-web.mjs

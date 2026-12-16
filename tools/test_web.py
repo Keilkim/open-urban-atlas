@@ -113,8 +113,13 @@ def check(page, base):
     assert [status for url, status in responses if url == fault] == [503, 200]
 
     # The original preview must resolve to the local SVG blob for each view.
+    # Retired palette cards still have artwork for saved scenes and the manager.
+    retired = {'curb.straight.high', 'curb.transition.left', 'sidewalk.corner_cut', 'sidewalk.driveway'}
+    assert retired <= manifest.keys()
+    assert retired.isdisjoint(page.locator('#tiles .tile').evaluate_all('els=>els.map(el=>el.dataset.code)'))
     page.click('#more')
     page.click('#manage')
+    assert retired <= set(page.locator('.ouam-entry').evaluate_all('els=>els.map(el=>el.dataset.code)'))
     page.click('[data-m="preview"][data-preview="original"]')
     wait_for_art()
     other = page.evaluate('Object.keys(AtlasArtFiles).find(c => !VIEWS[c])')

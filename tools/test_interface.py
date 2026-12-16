@@ -18,7 +18,20 @@ def check(browser, name):
     page.fill('#query', 'no-such-atlas-entry')
     click('#clearSearch')
     approved = page.evaluate('Object.keys(AtlasApproved).length')
-    assert page.locator('#tiles .tile').count() == 122 + 6 - 1 + approved  # Standalone braces are only for older files.
+    cards = page.locator('#tiles .tile')
+    assert cards.count() == 7 + approved
+    assert page.locator('#tiles button').evaluate_all(
+        'els=>els.slice(0,3).map(el=>el.dataset.brush)') == ['road.straight','sidewalk.paving','site']
+    assert not page.locator('#tiles [data-code^="curb."]').count()
+    page.fill('#query', '연석')
+    assert page.locator('#tiles [data-code^="curb."]').evaluate_all(
+        'els=>els.map(el=>el.dataset.code)') == ['curb.ramp']
+    page.fill('#query', '곡선 차도')
+    assert page.locator('#tiles [data-code="road.straight"]').count() == 1
+    assert not page.locator('#tiles [data-code="road.curve"]').count()
+    page.fill('#query', '')
+    assert not page.locator('#tiles [data-code="road.curve"]').count()
+    page.focus('#canvas')
     assert page.is_hidden('#filters') and not page.locator('#categoryButton,#category').count()
     assert page.get_attribute('[data-shelf=all]', 'aria-pressed') == 'true'
     page.keyboard.press('/')
@@ -124,7 +137,8 @@ def check(browser, name):
     assert page.is_visible('#filters') and page.is_hidden('#choiceList')
     click('#motionFilterButton')
     click('#choiceList [data-value="dynamic"]')
-    assert page.locator('#tiles .tile').count() == 22 + approved
+    assert cards.count() == 17 + approved
+    assert cards.evaluate_all('els=>els.every(el=>AtlasPalette.dynamic(el.dataset.code))')
     click('#filterToggle')
     assert page.is_hidden('#filters') and page.get_attribute('#filterToggle','aria-label') == '필터 적용 중'
     page.set_viewport_size({'width':1250,'height':850})

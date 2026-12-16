@@ -29,7 +29,8 @@ def run(browser, folder):
     views=kinds.count('asset')*4
     recipes=kinds.count('recipe')
     approved=page.evaluate("Object.keys(AtlasApproved).length")
-    assert page.locator('#tiles .tile').count()==len(kinds)-1+approved
+    visible=page.evaluate("ATLAS.taxonomy.filter(({code})=>AtlasShelves.basic(code)).length")
+    assert page.locator('#tiles .tile').count()==visible+approved
     assert not page.locator('#tiles [data-code="landscape.tree_support"]').count()
     assert page.locator('#tiles [data-code^="community."]').count()==approved
     assert page.evaluate("""async ()=>{
@@ -67,7 +68,10 @@ def run(browser, folder):
     surface=page.locator('#canvas')
     viewport=surface.bounding_box()
     x,y=viewport['x']+viewport['width']/2, viewport['y']+viewport['height']/2
-    # Both banks must exist before a crossing can gain tactile blocks and masts.
+    # A crossing needs a road; the two banks supply tactile blocks and masts.
+    click('#tiles [data-code="road.straight"]')
+    page.mouse.click(x,y)
+    click('#pointer')
     page.evaluate("pickAsset('sidewalk.paving')")
     click('#pickSettings')
     click('#widen')
@@ -125,7 +129,13 @@ def run(browser, folder):
     assert count()==1
     click('#more')
     click('#manage')
+    for code in ('curb.straight.high','sidewalk.driveway'):
+        page.fill('#ouam-q',code)
+        click(f'.ouam-entry[data-code="{code}"]')
+        assert not page.locator('[data-m=place]').count()
     page.fill('#ouam-q','curb.ramp')
+    click('.ouam-entry[data-code="curb.ramp"]')
+    assert page.is_enabled('[data-m=place]')
     click('[data-m=toggle]')
     with page.expect_download() as dl:
         click('[data-m=csv]')

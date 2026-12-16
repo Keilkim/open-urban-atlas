@@ -24,6 +24,8 @@ def run(browser, source):
         p.evaluate('c=>pickAsset(c)',code)
 
     def brush(code):
+        if not p.locator(f'#streetTools [data-brush="{code}"]').count():
+            click('[data-shelf=road]')
         click(f'#streetTools [data-brush="{code}"]')
 
     def drag(a,b,release=True):
@@ -106,34 +108,36 @@ def run(browser, source):
         brush('sidewalk.paving')
         click('#flatHeight')
         drag((-6000,5100),(6000,5100))
+        click('#nextSteps [data-next=moreWalk]')
         click('#pavingHeight')
         drag((-6000,-5100),(6000,-5100))
         base=objects()
         assert len(base)==11 and [o['options']['walkHeightMm'] for o in base[1:]]==[0]*5+[150]*5,base
-        for point in [(137,43),(0,3600),(0,-6600)]:
-            brush('curb.ramp')
-            mouse.move(*pt(*point))
-            expect_selector('#ghost [data-ground="slope"]')
-            assert not p.is_visible('#obstacle') and not p.locator('#snapGuide [data-curb]').count()
-            mouse.click(*pt(*point))
-            assert objects()[-1]['position']==[*point,0]
-            click('#undo')
         brush('curb.ramp')
+        for point in [(137,43),(0,3600),(0,-6600)]:
+            mouse.move(*pt(*point))
+            expect_selector('#snapGuide [data-curb="invalid"]')
+            assert p.is_visible('#obstacle') and not p.locator('#ghost .unit').count()
+            mouse.click(*pt(*point))
+            assert objects()==base
         drag((0,-3600),(0,0))
-        assert objects()[-1]['position']==[0,0,0]
-        click('#undo')
+        assert objects()==base
+        # Turning off grid snap changes precision, never the mounting rule.
         for modifier in ('Alt','snap'):
-            brush('curb.ramp')
+            if modifier=='snap':
+                brush('curb.ramp')
             if modifier=='Alt':
                 p.keyboard.down('Alt')
             else:
                 click('#snap')
+            mouse.click(*pt(0,0))
+            assert objects()==base
             mouse.click(*pt(9,-3605))
             if modifier=='Alt':
                 p.keyboard.up('Alt')
             else:
                 click('#snap')
-            assert objects()[-1]['position']==[9,-3605,0]
+            assert objects()[-1]['position']==[9,-4650,0]
             click('#undo')
         assert objects()==base
         brush('curb.ramp')
@@ -152,25 +156,29 @@ def run(browser, source):
         assert objects()==base
         click('#redo')
         assert objects()==lowered
-        # A lowered section can leave the curb and attach again on a later move.
+        # A missed click leaves move mode open for a retry. A missed drag
+        # cancels the whole gesture, including intermediate valid previews.
         click('#pointer')
         mouse.click(*pt(0,-4650,75))
+        assert p.is_hidden('#turnObject') and p.is_hidden('#copy')
         click('#moveHere')
         mouse.click(*pt(135,264))
-        assert not p.is_visible('#workspace.aiming')
-        free=objects()[-1]
-        assert free=={**ramp,'position':[135,264,0]},free
-        click('#moveHere')
+        assert p.is_visible('#workspace.aiming') and p.is_visible('#obstacle')
         mouse.click(*pt(1200,-3600))
         assert objects()[-1]['position']==[1200,-4650,0]
         click('#undo')
-        assert objects()[-1]==free
-        click('#undo')
         assert objects()==lowered
-        drag((-150,-4650,75),(135,264,75))
-        moved=data()
-        assert moved['objects']==[*base,free],(moved['objects'][-1],free)
-        reopen(moved)
+        mouse.move(*pt(-150,-4650,75))
+        mouse.down()
+        mouse.move(*pt(1200,-4650,75),steps=4)
+        mouse.move(*pt(135,264,75),steps=4)
+        expect_selector('#snapGuide [data-curb="invalid"]')
+        mouse.up()
+        assert objects()==lowered
+        # Legacy standalone ramps still load and can be reattached.
+        prior=data()
+        prior['objects'][-1]['position']=[135,264,0]
+        reopen(prior)
         drag((135,264,75),(-150,-4650,75))
         assert objects()==lowered
         # A site is filled in strips. A building sits on it, facing -Y
@@ -195,6 +203,9 @@ def run(browser, source):
         p.wait_for_timeout(100)
         p.keyboard.press('r')
         mouse.click(*pt(-6500,-5100))
+        # The manually turned 6.6 m flight would protrude into traffic.
+        assert p.is_visible('#obstacle') and objects()[-1]==metro
+        mouse.click(*pt(-6500,-7300))
         manual=objects()[-1]
         assert manual['rotation'] in (0,180) and manual['options']['directionLocked'],manual
         reopen(data())

@@ -43,6 +43,9 @@ function spans(item,model,variant){
   axes.push({axis:1,key:'roadWidthMm',label:'차도 폭',length:o.roadWidthMm??G.defaults.roadWidthMm,centered:true,
    values:G.allowed(code,'roadWidthMm'),extra:true})
  }
+ if(code==='sidewalk.paving'&&!o.site){
+  axes.push({axis:1,key:'walkWidthMm',label:'보도 폭',length:o.walkWidthMm??3000,...G.walkWidth,extra:true})
+ }
  if([R.junction,'sidewalk.paving','curb.straight.high'].includes(code)){
   axes.push({axis:2,key:'walkHeightMm',label:'보도 높이',length:o.walkHeightMm??G.defaults.walkHeightMm,
    values:G.allowed(code,'walkHeightMm'),extra:true})
@@ -56,7 +59,7 @@ function endpoints(item,info,view,scale,project){
   if(axis===2)return project([x,y,z+(sign>0?length:0)],view)
   const extra=axis===1&&sign>0?item.options.frontDepthMm||0:0
   const up=item.code==='sidewalk.paving'?item.options.walkHeightMm??150:0
-  const delta=R.rot([pivot+sign*length/2+extra,0,up],item.rotation+axis*90)
+  const delta=R.rot([pivot+sign*length/2+extra,0,up],(info.orientation??item.rotation)+axis*90)
   return project(delta.map((v,i)=>v+item.position[i]),view)
  })
  const [[ax,ay],[bx,by]]=ends

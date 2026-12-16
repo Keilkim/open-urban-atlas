@@ -427,7 +427,8 @@
         <div class="ouam-actions">
           ${t.kind==='asset'&&t.photo_protocol!=='concept_only'?`<button data-m="labels">${icon('label')} 라벨링</button>`:''}
           <button data-m="toggle"></button>
-          <button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${icon('pick')} ${selected===window.AtlasAvenue.support?'어린 가로수로 배치':'캔버스에 배치'}</button>
+          ${window.AtlasShelves.automatic(selected)?'<span>분류와 기존 도면에 쓰이는 부품입니다. 경계와 높이는 길에서 편집하세요.</span>':
+            `<button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${icon('pick')} ${selected===window.AtlasAvenue.support?'어린 가로수로 배치':'캔버스에 배치'}</button>`}
         </div>
         ${item?.views?`<div class="ouam-group"><button data-m="download-view" class="ouam-link">현재 시점 원본 SVG 저장</button>
           <button data-m="download-meta" class="ouam-link">원본 정보 JSON</button></div>

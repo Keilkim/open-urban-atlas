@@ -11,8 +11,10 @@ const world=(j,i,q)=>R.rot(q,j.rotation+90*i).map((v,k)=>v+j.position[k])
 const draw=(j,angle)=>AtlasJunction.draw(j,angle,scene.style,AtlasInks.effective(scene,j.code)).html
 let cases=0
 for(const rotation of [0,90,180,270])for(const i of [0,1,2,3])
-for(const cornerStyle of G.choices.cornerStyle)for(const cornerRadiusMm of G.choices.cornerRadiusMm){
- const j=junction({cornerStyle,cornerRadiusMm,lowering:'off'},rotation)
+for(const cornerStyle of G.choices.cornerStyle)for(const option of [
+ ...G.choices.cornerRadiusMm.map(cornerRadiusMm=>({cornerRadiusMm})),{roadWidthMm:13200},{roadWidthMm:19200}
+]){
+ const j=junction({cornerStyle,...option,lowering:'off'},rotation)
  const saved=JSON.stringify(j)
  const g=G.settings(j),{h,r}=g
  const mid=AtlasStriping.entry(h,r,cornerStyle)
@@ -48,14 +50,15 @@ for(const cornerStyle of G.choices.cornerStyle)for(const cornerRadiusMm of G.cho
   assert.equal(s>0?last.hi:last.lo,s*C.limit(g))
  }
  // Drag from the first straight, past the corner and down the other arm.
- const a=C.hit(j,world(j,i,[h+3400,h-90]),100),b=C.hit(j,world(j,i,[h+120,h+4900]),130)
+ const first=h+Math.max(3400,r+1000)
+ const a=C.hit(j,world(j,i,[first,h-90]),100),b=C.hit(j,world(j,i,[h+120,h+4900]),130)
  assert.ok(a.station>0&&b.station<0)
  approx(a.distance,90);approx(b.distance,120)
  const stroke=C.apply(j,a,b)
  assert.deepEqual(C.apply(j,b,a),stroke)
  assert.deepEqual(C.apply(stroke,lip),stroke)
  for(const q of C.guide(j,a,b))assert.equal(G.support(stroke,q).z,80)
- assert.equal(G.support(stroke,world(j,i,[h+3400,h+1050])).z,155)
+ assert.equal(G.support(stroke,world(j,i,[first,h+1050])).z,155)
  assert.equal(G.support(stroke,world(j,i,[h+1050,h+4900])).z,155)
  const model=G.expand(stroke)
  assert.ok(model.parts[0].members.includes('curb.ramp'))

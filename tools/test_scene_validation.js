@@ -18,7 +18,7 @@ for(const size of [-1,NaN,Infinity,undefined])assert.throws(()=>checkFile({name:
 // Read the repository's old and current scenes, including custom elevations.
 const root=path.resolve(__dirname,'../scenes')
 const examples=['block','diagram','frontage','intersection','kiosk','layers','paving',
- 'scramble','shelter','station','street'].map(name=>name+'.json')
+ 'scramble','shelter','station','street','widths'].map(name=>name+'.json')
 for(const name of examples){
  const file=path.join(root,name)
  checkFile({name,size:fs.statSync(file).size})
@@ -29,6 +29,9 @@ for(const name of examples){
 const base=ATLAS.scene
 const item=base.objects.find(o=>o.code==='people.walking')
 const load=(...objects)=>decode({...base,objects})
+const {version,sha256}=ATLAS.items['vehicle.car']
+const car={...Recipes.create('car','vehicle.car',16550,-2977,270,0,{directionLocked:true}),version,sha256}
+assert.deepEqual(load(car).objects[0],car)
 assert.equal(load({...item,instanceId:'a'.repeat(80)}).objects.length,1)
 assert.throws(()=>load(item,item),/중복/)
 for(const instanceId of ['',null,'a/b','a b','a'.repeat(81)])

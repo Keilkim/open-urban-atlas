@@ -13,7 +13,7 @@ const runs=(edges,lo,hi)=>edges.flatMap(e=>{
  return [...(lo>e.lo?[{...e,hi:lo}]:[]),...(hi<e.hi?[{...e,lo:hi}]:[])]
 })
 
-function prepare(objects){
+function prepare(objects,skipId){
  const layout=G.context(objects),junctions=objects.filter(o=>o.code===R.junction)
  const bare=!objects.some(o=>o.code.startsWith('road.'))
  const tiles=objects.filter(o=>o.code===PAVING).map(o=>({o,b:root.AtlasConstraints.bounds(o)}))
@@ -21,10 +21,10 @@ function prepare(objects){
  for(const {o,b} of tiles){
   if(layout.network?.covered.has(o.instanceId))continue
   const top=o.position[2]+(o.options.walkHeightMm??150)
-  function add(u,sign,lo,hi,z){
+  function add(u,sign,lo,hi,z,extensions=[]){
    if(top<=z||hi<=lo)return
    const v=1-u,line=b[v+(sign>0?2:0)],rotation=direction(u,sign)
-   let parts=[{u,v,line,sign,lo,hi,z,top,rotation,id:o.instanceId,origin:o.position[u]}]
+   let parts=[{u,v,line,sign,lo,hi,z,top,rotation,id:o.instanceId,origin:o.position[u],extensions}]
    // A lone raised sidewalk also has exposed lips. Never use an internal
    // joint, even when an adjacent tile covers only part of the edge.
    if(bare)for(const other of tiles){
@@ -43,13 +43,24 @@ function prepare(objects){
    // A road drawn after the sidewalk can hide part of a continuous strip.
    // Only offer straight curb strokes on the remaining visible stretches.
    const panels=layout.network?.masks?.get(o.instanceId)?.panels,curves=layout.curves?.get(o.instanceId)
-   const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*1500]
+   const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*(o.options.walkWidthMm||3000)/2]
    const edge=[point(c.from),point(c.to)]
    const spans=panels||curves?root.AtlasSideCorners.fragments(edge,panels,curves||[]):[edge]
+   // Use this tile's local returns: a raised tile on another level can
+   // touch the same road in plan without inheriting its lowered corner.
+   const extensions=[]
+   for(const k of curves||[]){
+    const reach=localX?k.extendY:k.extendX
+    if(!k.lowered||!reach||k.z!==c.baseZ||(localX?k.sx:k.sy)!==-c.sign||
+       Math.abs((localX?k.x:k.y)-edge[0][localX?0:1])>EPS)continue
+    const along=dir*(localX?k.sy:k.sx)
+    const a=o.position[u]+dir*(localX?k.y:k.x)+along*k.r,b=a+along*reach
+    extensions.push({lo:Math.min(a,b),hi:Math.max(a,b)})
+   }
    for(const span of spans)if(span.length===2){
     // A tangent such as 9600.00000000001 must not cost a 300 mm module.
     const [a,d]=span.map(p=>o.position[u]+dir*Math.round(p[localX?1:0]*1e6)/1e6)
-    add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ)
+    add(u,normal[1-u],Math.min(a,d),Math.max(a,d),o.position[2]+c.baseZ,extensions)
    }
   }
  }
@@ -67,7 +78,7 @@ function prepare(objects){
  }
  // Automatic crossings and driveways already own their landings. Manual
  // strokes can extend each other and are coalesced into one editable ramp.
- const manual=objects.filter(o=>o.code===RAMP),fixed=[]
+ const manual=objects.filter(o=>o.code===RAMP&&o.instanceId!==skipId),fixed=[]
  for(const entry of layout.entries?.values()||[])if(entry.ramp)fixed.push({...entry.ramp,options:{widthMm:entry.ramp.options.widthMm+4800}})
  for(const o of objects)if(o.code===R.crossing){
   const active=G.attach(o,layout)
@@ -76,7 +87,8 @@ function prepare(objects){
    fixed.push({...o,position:o.position.map((n,i)=>n+shift[i]),rotation:(o.rotation+(side===1?180:0))%360})
   }
  }
- const free=[]
+ const free=[],lowered=[]
+ const current=skipId&&objects.find(o=>o.code===RAMP&&o.instanceId===skipId)
  for(const e of edges){
   function covers(o){
    return o.rotation===e.rotation&&Math.abs(o.position[e.v]+e.sign*INSET-e.line)<=EPS&&Math.abs(o.position[2]-e.z)<=EPS
@@ -86,23 +98,50 @@ function prepare(objects){
    const a=o.position[e.u],w=(o.options.widthMm||3000)/2
    parts=runs(parts,a-w,a+w)
   }
+  const span=o=>{
+   const a=o.position[e.u],w=(o.options.widthMm||1800)/2
+   return {lo:a-w,hi:a+w,o}
+  }
+  const occupied=manual.filter(covers).map(span)
+  const own=current&&covers(current)&&span(current)
+  // The curved part has already been clipped from the pavement. Reserve
+  // just the flat extension on its own bank, leaving the raised end usable.
+  for(const s of e.spans)for(const range of s.extensions){
+   let lo=Math.max(s.lo,range.lo),hi=Math.min(s.hi,range.hi)
+   if(hi<=lo)continue
+   // Never merge away part of an old manual cut covered by this mode.
+   // When validating that same cut, keep its original footprint editable.
+   for(const old of occupied)if(old.lo<hi&&old.hi>lo){
+    lo=Math.min(lo,old.lo)
+    hi=Math.max(hi,old.hi)
+   }
+   const blocks=own?runs([{lo,hi}],own.lo,own.hi):[{lo,hi}]
+   for(const {lo,hi} of blocks){
+    parts=runs(parts,lo,hi)
+    lowered.push({u:e.u,v:e.v,line:e.line,sign:e.sign,lo,hi})
+   }
+  }
   for(const p of parts)if(p.hi-p.lo>=600){
-   p.occupied=manual.filter(covers).map(o=>{
-    const a=o.position[p.u],w=(o.options.widthMm||1800)/2
-    return {lo:a-w,hi:a+w,o}
-   }).filter(r=>r.lo>=p.lo-EPS&&r.hi<=p.hi+EPS)
+   p.occupied=occupied.filter(r=>r.lo>=p.lo-EPS&&r.hi<=p.hi+EPS)
    free.push(p)
   }
  }
- return {edges:free,junctions,bare}
+ return {edges:free,junctions,bare,lowered}
 }
-function hit(state,p,reach,step=100,start=null,{straightOnly=false,includeOccupied=false}={}){
+function hit(state,p,reach,step=100,start=null,{straightOnly=false,includeOccupied=false,insideReach=0}={}){
  let best=null,occupied=null
+ const inset=Math.max(INSET+Math.min(220,reach),insideReach)
  const rounded=s=>root.AtlasSnap.grid(s,step)
+ // Don't snap a click inside an automatic landing to the next raised
+ // section just because the pointer is within the usual snap distance.
+ if(!start)for(const e of state.lowered){
+  const d=(e.line-p[e.v])*e.sign
+  if(d>=-reach&&d<=inset&&inside(e,p[e.u]))return includeOccupied?{occupied:true}:null
+ }
  for(const e of state.edges){
   if(start?.junction)break
   const d=(e.line-p[e.v])*e.sign,gap=Math.max(0,e.lo-p[e.u],p[e.u]-e.hi)
-  if(d>INSET+Math.min(220,reach)||d < -reach||gap>reach)continue
+  if(d>inset||d < -reach||gap>reach)continue
   if(state.bare&&d>reach&&Math.min(Math.abs(e.lo-p[e.u]),Math.abs(e.hi-p[e.u]))<EPS)continue
   const station=clamp(rounded(p[e.u]),e.lo,e.hi)
   if(!start&&e.occupied.some(o=>inside(o,station))){
@@ -179,7 +218,7 @@ function plan(start,end,width=1800,merge=true){
 }
 // Relocating an existing ramp requires room for its entire width.
 function snap(candidate,objects,step,reach){
- const state=prepare(objects.filter(o=>o.instanceId!==candidate.instanceId))
+ const state=prepare(objects,candidate.instanceId)
  const h=hit(state,candidate.position,reach,0,null,{straightOnly:true})
  if(!h)return null
  const e=h.edge,width=candidate.options?.widthMm||1800
@@ -193,7 +232,9 @@ function snap(candidate,objects,step,reach){
 // The inspector preserves the centre. A grip preserves the opposite end.
 // In either case, stop at the nearest occupied cut or end of the same curb.
 function maxWidth(objects,item,side=0){
- const state=prepare(objects.filter(o=>o.instanceId!==item.instanceId))
+ // A manual cut already serving a crossing suppresses its automatic
+ // landing. Ignore this cut as an obstacle but keep that contact intact.
+ const state=prepare(objects,item.instanceId)
  const w=(item.options.widthMm||1800)/2
  const direction=side*(item.rotation>=180?-1:1),step=G.rampWidth.step
  for(const e of state.edges){

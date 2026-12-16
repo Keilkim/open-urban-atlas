@@ -16,6 +16,8 @@ def check(browser, source):
 
     def brush(code):
         click('[data-brush="'+code+'"]')
+        if code=='sidewalk.paving':
+            click('#paveLine')
         if p.is_visible('#exitInspect'):
             click('#exitInspect')
 
@@ -84,6 +86,25 @@ def check(browser, source):
             assert count('road-bend')==2 and count('curved-curb')>=3
             assert not p.locator('#draw [points*="NaN"],#draw [d*="NaN"]').count()
 
+        # A near miss at the last corner used to leave a short third arm
+        # and erase the outer curve. Try one gesture and separate strokes.
+        for strokes in (
+            [[(-9400,-9400),(9400,-9400),(9400,9400),(-8400,9300),(-8400,-10500)]],
+            [[(-9400,-9400),(9400,-9400),(9400,9400)],
+             [(9100,9100),(-9300,9100)],[(-9000,9200),(-9000,-8900)]],
+        ):
+            reset()
+            for points in strokes:
+                brush('road.straight')
+                draw(*points)
+            assert count('road-bend')==8 and count('center-curve')==16
+            assert count('road-return')==0
+            loop=capture()['objects']
+            click('#undo')
+            assert count('road-bend')<8
+            click('#redo')
+            assert capture()['objects']==loop and count('road-bend')==8
+
         # One tee, then extend the same stem through the joint. A repeated
         # stroke over existing asphalt must not add objects or undo entries.
         reset()
@@ -93,12 +114,27 @@ def check(browser, source):
         draw((0,-14400),(0,0))
         tee=capture()['objects']
         assert len(tee)==2 and count('road-return')==4,tee
+        assert p.is_visible('#junctionTools [data-lower=all]')
+        assert p.is_hidden('#junctionTools [data-cross-mode=scramble]')
+        click('#junctionTools [data-lower=all]')
+        assert p.locator('#highlight [data-corner]').count()==2
+        click('#undo')
+        assert capture()['objects']==tee
         brush('road.straight')
         draw((0,0),(0,14400))
         cross=capture()['objects']
         assert len(cross)==2 and count('road-return')==8,cross
         assert cross[1]['instanceId']==tee[1]['instanceId']
         assert p.evaluate('objects=>AtlasAnalysis.build({...ATLAS.scene,objects}).edges.some(e=>e.type==="connected")',cross)
+        click('#junctionTools [data-cross-mode=scramble]')
+        assert count('scramble')==1 and p.locator('#highlight [data-corner]').count()==4
+        marked=capture()['objects']
+        assert p.evaluate('''objects=>{
+          const graph=AtlasAnalysis.build({...ATLAS.scene,objects})
+          return graph.edges.filter(e=>e.type==='over-road'&&e.a.endsWith('/scramble')).length===2
+        }''',marked)
+        click('#undo')
+        assert capture()['objects']==cross and not count('scramble')
         brush('road.straight')
         draw((0,-14400),(0,14400))
         assert capture()['objects']==cross

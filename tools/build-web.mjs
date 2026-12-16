@@ -83,7 +83,7 @@ function bundleArt(catalog) {
   return manifest
 }
 
-const source = read('index.html')
+const source = read('index.html').replace('<script src="app/localdiagnostics.js"></script>', '')
 const scriptTag = /<script\s+src="(app\/[\w-]+\.js)"\s*><\/script>/g
 const styleTag = /<link\s+rel="stylesheet"\s+href="(app\/[\w-]+\.css)"\s*\/?>/g
 const scripts = [...source.matchAll(scriptTag)].map(match => match[1])

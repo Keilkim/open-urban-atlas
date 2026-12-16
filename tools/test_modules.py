@@ -52,6 +52,25 @@ def check(browser, source):
     try:
         page.goto(source if source.startswith('http') else (ROOT/source).as_uri(),timeout=40000)
         click('#blank')
+        # The rear half of a bike path used to disappear below the asphalt.
+        # Verify actual pointer hits on both halves and a single history edit.
+        choose('연속 차도','road.straight')
+        drag(pt(-17000,0),pt(17000,0))
+        choose('자전거 동선','road.lane.bike')
+        drag(pt(-9600,-1800),pt(9600,-1800))
+        press('Escape')
+        street,*path=placements()
+        assert len(path)==5 and all(o['code']=='road.lane.bike' and o['rotation']==180 for o in path),path
+        assert [o['position'][0] for o in path]==[-9600,-4800,0,4800,9600]
+        for o in path:
+            hit=page.evaluate('([x,y])=>document.elementFromPoint(x,y)?.closest("#draw .unit")?.dataset.id',
+                              pt(*o['position']))
+            assert hit==o['instanceId'],(hit,o)
+        press('Control+z')
+        assert placements()==[street]
+        press('Control+y')
+        assert placements()==[street,*path]
+        click('#blank')
         click('#gridBtn')
         assert page.is_visible('#gridLegend')
         choose('펜스','street_furniture.fence')
@@ -88,7 +107,12 @@ def check(browser, source):
             assert placements()==fences
 
         click('#blank')
+        choose('선형 점자블록','sidewalk.tactile.line')
+        drag(pt(0,0),pt(3000,0))
+        assert not placements(), 'A tactile path needs a walking surface'
+        page.fill('#query','')
         click('[data-brush="sidewalk.paving"]')
+        click('#paveLine')
         drag(pt(-12000,0),pt(12000,0))
         paving=placements()
         assert len(paving)==9
@@ -100,6 +124,8 @@ def check(browser, source):
         blocks=path['objects'][9:]
         assert [o['position'] for o in blocks]==[[x,0,150] for x in range(-13200,13201,600)]
         assert all(o['rotation']==90 and o['code'].endswith('.line') for o in blocks)
+        assert [o['options']['mount']['id'] for o in blocks] == [
+            tile['instanceId'] for tile in paving for _ in range(5)]
         press('Control+z')
         assert placements()==paving
         press('Control+y')
@@ -112,21 +138,26 @@ def check(browser, source):
             click(f'#paletteDirections [data-angle="{view}"]')
             click('#snapStepButton')
             click(f'#choiceList [data-value="{step}"]')
+            choose('보도블록','sidewalk.paving')
+            click('#paveLine')
+            drag(pt(0,0),pt(3000,0),pt(3000,3000),pt(-3000,3000),pt(-3000,0))
+            base=placements()
+            assert len(base)==6 and all(o['code']=='sidewalk.paving' for o in base),base
             choose('유도블록','sidewalk.tactile.line')
-            drag(pt(0,0),pt(3600,0),pt(3600,2400),pt(3600,1200))
-            cells=placements()
+            drag(pt(0,0,150),pt(3600,0,150),pt(3600,2400,150),pt(3600,1200,150))
+            cells=placements()[len(base):]
             assert len(cells)==9,(view,cells)
             assert [(o['code'].split('.')[-1],o['rotation']) for o in cells]==(
                 [('line',90)]*6+[('dot',0)]+[('line',0)]*2)
-            assert cells[-1]['position']==[3600,1200,0]
-            mouse.move(*pt(-3600,0))
+            assert cells[-1]['position']==[3600,1200,150]
+            mouse.move(*pt(-3600,0,150))
             mouse.down()
-            mouse.move(*pt(-3600,3600),steps=5)
+            mouse.move(*pt(-3600,3600,150),steps=5)
             press('Escape')
             mouse.up()
-            assert placements()==cells
+            assert placements()==base+cells
             press('Control+z')
-            assert not placements()
+            assert placements()==base
 
         click('#blank')
         click('#chooseView')

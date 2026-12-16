@@ -19,8 +19,8 @@ function filename(){
 function conflict(){
  return new DOMException('같은 이름의 파일이 있거나 다른 곳에서 파일을 변경했습니다.','InvalidModificationError')
 }
-function create(directory){
- const name=filename()
+function create(directory,{diagnostics=false}={}){
+ const name=diagnostics?filename().replace('urban-atlas-','atlas-trace-'):filename()
  let file,previous='',size=0,tail=Promise.resolve()
  async function fresh(){
   // create:true can silently return an existing file, even an empty one.

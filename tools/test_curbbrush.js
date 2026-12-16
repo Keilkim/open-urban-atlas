@@ -217,6 +217,17 @@ const old=existing('old',0),state=B.prepare([...lane,old])
 assert.equal(at(state,0),null)
 assert.ok(B.hit(state,[0,3600],20,100,null,{includeOccupied:true}).occupied)
 assert.ok(!B.valid([...lane,old],existing('other',500)))
+// A crossing added later adopts the manual cut rather than blocking it.
+assert.ok(B.valid([...lane,old,crossing],old))
+assert.deepEqual(B.snap(existing('old',300),[...lane,old,crossing],0,600).position,[300,4650,0])
+const stray=obj('legacy',ramp,50000,50000)
+const remaining=[old,stray]
+G.settleMany(remaining,[left,right])
+assert.deepEqual(remaining,[stray])
+const replacement=[old,lone,stray,{...left,instanceId:'newLeft'},right]
+G.settleMany(replacement,[left,replacement[3]])
+assert.ok(replacement.includes(old))
+
 const start=at(state,1800),finish=B.hit(state,[0,3600],50,100,start)
 assert.equal(B.plan(start,finish,1800,false),null)
 const extended=B.plan(start,finish).parts[0]

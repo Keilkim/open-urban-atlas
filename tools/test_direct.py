@@ -53,30 +53,47 @@ def run(browser, entry, screenshots=None):
         for _ in range(4):
             click('#turnObject')
         assert objects()==initial,'Four turns must restore the complete intersection'
-        for expected in ['일반 횡단','대각 횡단','스크램블']:
-            click('#groundMode')
-            assert page.inner_text('#groundMode')==expected
+        for mode in ['standard','diagonal','scramble']:
+            selector = f'#junctionTools [data-cross-mode="{mode}"]'
+            click(selector)
+            assert page.get_attribute(selector,'aria-pressed')=='true'
         click('#blank')
         page.evaluate("pickAsset('curb.ramp')")
         page.keyboard.press('r')
         drag(point(0,0),point(-1237,246))
-        free,=objects()
-        assert free['code']=='curb.ramp' and free['position']==[-1237,246,0] and free['rotation']==90,free
+        assert not objects() and page.is_hidden('#turnPick')
+        page.evaluate("pickAsset('sidewalk.paving')")
+        mouse.click(*point(0,0))
+        page.evaluate("pickAsset('curb.ramp')")
+        mouse.click(*point(0,1500))
+        assert objects()[-1]['position']==[0,450,0]
         assert page.locator('#draw [data-ground="slope"]').count()==1
         click('#pointer')
-        mouse.click(*point(-1237,246,75))
-        click('#turnObject')
-        assert objects()[0]['rotation']==180
+        mouse.click(*point(0,450,75))
+        assert page.is_hidden('#turnObject')
+        page.keyboard.press('r')
+        assert objects()[-1]['rotation']==0
         click('#toggleProperties')
         page.select_option('#rampWidth','2400')
-        assert objects()[0]['options']['widthMm']==2400
+        assert objects()[-1]['options']['widthMm']==2400
         click('#toggleProperties')
+        # A raised paving tile owns its manual cut, even without a roadway.
+        before=objects()
+        mouse.click(*point(0,-1000,150))
+        page.keyboard.press('r')
+        assert [o['rotation'] for o in objects()]==[90,90]
+        page.keyboard.press('Delete')
+        assert not objects()
+        click('#undo')
+        assert len(objects())==2
+        click('#undo')
+        assert objects()==before
         click('#blank')
         click('#streetTools [data-brush="road.straight"]')
         mouse.click(*point(0,0))
         click('#streetTools [data-brush="sidewalk.paving"]')
         drag(point(-1500,-5100),point(1500,-5100))
-        click('#streetTools [data-brush="curb.ramp"]')
+        click('#nextSteps [data-next=lower]')
         drag(point(900,-3600),point(-2100,-3600))
         ramps=objects()
         assert len(ramps)==4 and ramps[-1]['options']['widthMm']==3000 and ramps[-1]['position']==[-600,-4650,0],ramps
@@ -139,7 +156,7 @@ def run(browser, entry, screenshots=None):
         turned=objects()
         for index,(old,new) in enumerate(zip(original,turned)):
             x,y,z=old['position']
-            if index<11:
+            if index<11 or old["code"]=="vehicle.car":
                 assert new['position']==[-y,x,z] and new['rotation']==(old['rotation']+90)%360,(old,new)
             else:
                 assert new==old,(old,new)
@@ -154,7 +171,7 @@ def run(browser, entry, screenshots=None):
         moved=objects()
         for index,(old,new) in enumerate(zip(original,moved)):
             x,y,z=old['position']
-            assert new['position']==([x+1200,y+600,z] if index<11 else old['position']),(old,new)
+            assert new['position']==([x+1200,y+600,z] if index<11 or old["code"]=="vehicle.car" else old['position']),(old,new)
         click('#undo')
         assert objects()==original
         mouse.click(*point(0,0))
@@ -162,7 +179,10 @@ def run(browser, entry, screenshots=None):
         mouse.move(*point(-900,600))
         page.wait_for_selector('#ghost > *')
         mouse.click(*point(-900,600))
-        for old,new in zip(original[:11],objects()[:11]):
+        for old,new in zip(original,objects()):
+            if old['instanceId'] in ('layer-12', 'layer-13'):
+                assert old == new
+                continue
             x,y,z=old['position']
             assert new['position']==[x-900,y+600,z],(old,new)
         click('#undo')

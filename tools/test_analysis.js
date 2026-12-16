@@ -93,11 +93,11 @@ function verify(scene,counts){
 const fixtures={
  block:[58,2,0,9],diagram:[47,72,36,80],frontage:[24,3,0,7],intersection:[47,72,36,80],
  layers:[14,18,5,20],paving:[18,0,0,1],scramble:[47,72,44,84],shelter:[4,0,0,0],
- station:[32,23,9,25],street:[70,2,0,1]
+ station:[32,23,9,25],street:[70,2,0,1],widths:[32,57,27,73]
 }
 if(fs.existsSync(__dirname+'/../scenes/kiosk.json'))fixtures.kiosk=[8,0,0,0]
 const supports={block:37,diagram:44,frontage:21,intersection:39,layers:9,paving:0,
- scramble:44,shelter:3,station:25,street:57,kiosk:6}
+ scramble:44,shelter:3,station:25,street:57,widths:18,kiosk:6}
 for(const [name,counts] of Object.entries(fixtures)){
  const scene=freeze(require('../scenes/'+name+'.json'))
  const graph=verify(scene,counts)

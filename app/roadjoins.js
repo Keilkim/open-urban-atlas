@@ -25,7 +25,11 @@ function resolve(objects){
   // reach across the entire mouth of the other street.
   if(!(a.low<=x-b.h+eps&&a.high>=x+b.h-eps||b.low<=y-a.h+eps&&b.high>=y+a.h-eps))continue
   const kind=['bend','tee','cross'][X.length+Y.length-2]
-  const node={x,y,z:a.p[2],kind,ids:[a.id,b.id],target:kind==='bend'?6000:Math.max(a.r,b.r)}
+  // Keep the class reference separate from the drawing preference. Each
+  // metre added on one side of the widest road adds a metre to the return.
+  const target=kind==='bend'?6000:Math.max(a.r,b.r)
+  const preferred=target+Math.max(0,Math.max(a.h,b.h)-3600)
+  const node={x,y,z:a.p[2],kind,ids:[a.id,b.id],target,preferred}
   a.nodes.push({node,t:x,h:b.h,arms:X,other:Y})
   b.nodes.push({node,t:y,h:a.h,arms:Y,other:X})
   nodes.push(node)
@@ -40,7 +44,7 @@ function resolve(objects){
     const d=next?(s*(next.t-n.t)-next.h-n.h)/2:s*(s>0?road.high-n.t:road.low-n.t)-n.h
     room=Math.min(room,d)
    }
-   n.node.radius=Math.max(0,Math.min(n.node.radius??n.node.target,Math.floor(room/100)*100))
+   n.node.radius=Math.max(0,Math.min(n.node.radius??n.node.preferred,Math.floor(room/100)*100))
   }
  }
  for(const road of roads){
@@ -50,8 +54,8 @@ function resolve(objects){
   const {dir,u,p,h}=road
   const transverse=u?-dir:dir
   for(const {node,t,h:cross,arms,other} of road.nodes){
-   const {kind,target,radius:r}=node,bend=kind==='bend'
-   join.info.push({kind,target,radius:r})
+   const {kind,target,preferred,radius:r}=node,bend=kind==='bend'
+   join.info.push({kind,target,preferred,radius:r})
    const mid=(t-p[u])*dir
    const range=(a,b)=>({from:mid+Math.min(a*dir,b*dir),to:mid+Math.max(a*dir,b*dir)})
    const opening=range(-cross-(arms.includes(-1)?r:0),cross+(arms.includes(1)?r:0))
@@ -76,6 +80,7 @@ function resolve(objects){
  }
  // Keep the original paving in the scene. Moving or removing an intersecting
  // road reveals its hidden portion again, including partially cut strips.
+ root.AtlasIntersections?.decorate(objects,roads,byId,nodes,corners)
  const paving=root.AtlasSideCorners?.layout(objects,roads,corners)??{covered:new Set(),curves:new Map()}
  return {byId,corners,nodes,...paving}
 }
@@ -85,10 +90,10 @@ function resolve(objects){
 // edge and centre lines. A junction leaves its centre clear.
 function draw(item,half,paint){
  const {point,face,outline,detail,fill,white,yellow,edges,centers}=paint
- for(const {kind,mid,cross,r,along,sign} of item.joins.arcs){
+ for(const {kind,mid,cross,r,along,sign,scramble} of item.joins.arcs){
   const bend=kind==='bend'
-  const arc=(u,v=u)=>Array.from({length:17},(_,i)=>{
-   const a=Math.PI*i/64
+  const arc=(u,v=u,end=Math.PI/4)=>Array.from({length:17},(_,i)=>{
+   const a=end*i/16
    return point(mid+along*(cross+r-(r+u)*Math.sin(a)),sign*(half+r-(r+v)*Math.cos(a)))
   })
   const rim=arc(0)
@@ -96,7 +101,10 @@ function draw(item,half,paint){
   face(rim.concat([...far].reverse()),fill,1,kind==='bend'?'road-bend':'road-return')
   outline(bend?[rim,far]:[rim])
   const stripe=(u,v,w,color,tag)=>{
-   const a=arc(u-w,v-w),b=arc(u+w,v+w)
+   // Leave the diagonal entrance free of white edge paint.
+   const end=Math.PI/4-(scramble?Math.asin(Math.min(1,1550/(r+u-w))):0)
+   if(end<=0)return
+   const a=arc(u-w,v-w,end),b=arc(u+w,v+w,end)
    face(a.concat([...b].reverse()),color,1,tag)
    detail([a,b],.34)
   }

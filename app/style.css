@@ -129,6 +129,9 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 #objectTools{z-index:2;padding:4px;gap:2px;border-color:#bed6cd;box-shadow:0 3px 15px #152e2826;user-select:none;touch-action:none}
 #objectTools button{padding:6px 9px;gap:5px;min-height:32px;font-size:12px}
 #objectTools #toggleProperties{padding:6px 7px;color:#526e64}
+#inspector .walkSize{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#inspector .walkSize label{margin-right:auto}
+#inspector #walkWidth{width:58px;padding:6px 3px;text-align:center}
 #objectTools #groundMode{color:#125c4d;background:#e7f4ee}
 #objectTools #groundMode:hover{background:#d0eadf}
 #turnObject{cursor:grab;touch-action:none}
@@ -162,7 +165,7 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 }
 @media(max-width:840px){#inspector:not([hidden]){z-index:4}}
 
-#objectTools.partial>button{display:none}
+#objectTools.partial>.actionRow>button{display:none}
 #partTools{display:flex;align-items:center;gap:2px}
 #partTools span{font-size:12px;font-weight:700;padding:4px 8px;white-space:nowrap}
 #splitGround,#restorePart{color:#116957;background:#e8f6ef}
@@ -179,6 +182,20 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 #pavingHeight[hidden]{display:none}
 #pavingHeight{background:#e7f4ee;color:#15584e}
 #pickTools:has(#pavingHeight:not([hidden])) #turnPick{display:none}
+#pavingMode{display:flex;gap:2px;background:#f0f3f8;border-radius:9px;padding:2px}
+#pavingMode button{min-height:30px;min-width:32px;border-radius:7px}
+#pavingMode button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 3px #1232}
+@media(max-width:720px){
+ #pickTools:has(#pavingMode:not([hidden])) .actionRow{gap:2px}
+ #pickTools:has(#pavingMode:not([hidden])) button{min-width:36px;min-height:36px;font-size:12px}
+ #pickTools #pavingMode:not([hidden]) button{min-width:42px;padding-inline:6px}
+ #workspace:has(#highlight [data-paving=group]) #objectTools button{min-height:36px;min-width:36px}
+ #workspace:has(#pickTools:not([hidden]) #pavingMode:not([hidden])) #obstacle{top:108px}
+}
+@media(max-width:720px) and (max-height:650px){
+ /* The selection toolbar can occupy the last free line on short screens. */
+ #workspace:has(#highlight [data-paving=group]) #hint{display:none}
+}
 #workspace:has(#pickTools:not([hidden])) #obstacle{top:128px}
 @media(max-width:720px){
  #pickTools:has(#pavingHeight:not([hidden])) #pickSettings{font-size:0;gap:0;padding-inline:7px}

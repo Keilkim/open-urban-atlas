@@ -28,9 +28,9 @@ function blocked(result,blocker){
 }
 
 // The Layers sample has two people on the crossing and a car in the lane.
-// Leave all three alone even though they lie inside the road rectangle.
+// The car follows the lane. Pedestrians crossing the road remain independent.
 const layers=freeze(require('../scenes/layers.json').objects)
-const ids=layers.slice(0,11).map(o=>o.instanceId)
+const ids=layers.filter(o=>!['layer-12','layer-13'].includes(o.instanceId)).map(o=>o.instanceId)
 let cases=0
 for(const start of [0,90,180,270]){
   const objects=freeze(layers.map(o=>pose(o,start,[1100,-3250,25])))
@@ -41,7 +41,7 @@ for(const start of [0,90,180,270]){
     const target=[21000,16400,25]
     const after=freeze({...before,position:target,rotation:end,options:{...before.options,roadWidthMm}})
     const result=plan(objects,before,after,group)
-    assert.equal(result.changes.length,11)
+    assert.equal(result.changes.length,12)
     assert.deepEqual(result.changes[0],after)
     const applied=replace(objects,result.changes)
     for(const o of layers){
@@ -51,7 +51,8 @@ for(const start of [0,90,180,270]){
         continue
       }
       const [x,y,z]=o.position
-      const adjusted={...o,position:[x,y+Math.sign(y)*(roadWidthMm-7200)/2,z],options:{...o.options}}
+      const dy=o.code==='vehicle.car'?Math.min(y,roadWidthMm/2-900)-y:Math.sign(y)*(roadWidthMm-7200)/2
+      const adjusted={...o,position:[x,y+dy,z],options:{...o.options}}
       if(o.code===road||o.code===cross)adjusted.options.roadWidthMm=roadWidthMm
       assert.deepEqual(actual,pose(adjusted,end,target),o.instanceId)
     }
@@ -87,8 +88,10 @@ assert.equal(get(edits,'layer-4').options.roadWidthMm,4500)
 
 // Selecting only the sidewalk leaves the road and the crossing in place.
 const tile=get(layers,'layer-1')
-assert.deepEqual(members(layers,tile),new Set(['layer-1','layer-6','layer-7','layer-9']))
+assert.deepEqual(members(layers,tile),new Set(['layer-1','layer-5','layer-6','layer-7','layer-9']))
 const turn=plan(layers,tile,{...tile,rotation:90}).changes
+assert.deepEqual(get(turn,'layer-5').position,[-450,-900,0])
+assert.equal(get(turn,'layer-5').rotation,90)
 assert.deepEqual(get(turn,'layer-6').position,[0,3300,150])
 assert.equal(get(turn,'layer-9').rotation,90)
 assert.equal(get(turn,'layer-4'),undefined)
@@ -96,6 +99,15 @@ assert.equal(get(turn,'layer-4'),undefined)
 // Exact side contacts, a stacked paving row and a rotated repeat. A corner
 // point, an 11 mm gap, a reversed ramp and a detached crossing do not bind.
 const r=make('road',road,0,0)
+// Deleting one arm of a junction must not remove traffic still supported
+// by the other road. A road at a different elevation cannot take its place.
+const onRoad=make('moving','vehicle.car',0,1200)
+const onCross=make('turning','vehicle.taxi',-1200,0,90)
+const across=make('across',road,0,0,90)
+const elevated={...across,position:[0,0,4000]}
+assert.deepEqual(AtlasConstraints.lostTraffic([r,onRoad,onCross,across],r),[])
+assert.deepEqual(AtlasConstraints.lostTraffic([r,onRoad,onCross,elevated],r),[onRoad])
+assert.deepEqual(AtlasConstraints.lostTraffic([r,onRoad,onCross],r),[onRoad])
 const samples=[r,make('tile',paving,0,5100,0,{repeat:2}),make('outer',paving,0,8100),
   make('turned',paving,0,-6600,90,{repeat:2}),make('pole','street_furniture.bollard',0,8300),
   make('high','curb.straight.high',0,3750),make('low','curb.straight.low',0,-3750,180),
@@ -113,8 +125,9 @@ assert.equal(get(plan([...samples,detached],r,{...r,position:[0,10000,0]}).chang
 // one millimetre into the forecourts must veto the entire group.
 const frontage=freeze(require('../scenes/frontage.json').objects),street=get(frontage,'street')
 const attached=members(frontage,street)
-assert.equal(attached.size,18)
-for(const o of frontage)if(o.code.startsWith('building.')||o.code.startsWith('vehicle.'))
+assert.equal(attached.size,19)
+assert.ok(attached.has('car'))
+for(const o of frontage)if(o.code.startsWith('building.')||o.instanceId==='parked')
   assert.ok(!attached.has(o.instanceId))
 const into={...street,position:[0,-1,0]}
 assert.equal(AtlasConstraints.check(frontage,street,into),null)
@@ -126,12 +139,13 @@ const building=get(frontage,'site-drive')
 assert.deepEqual(members(frontage,building),new Set(['site-drive']))
 blocked(plan(frontage,building,{...building,position:[-13800,-12299,150]}),'public')
 const single=plan(layers,before,{...before,options:{...before.options,repeat:2}})
-assert.equal(single.changes.length,1)
+blocked(single,'layer-14')
 
 const scramble=freeze(require('../scenes/scramble.json').objects)
 const hub=get(scramble,'i-1'),rotated=plan(scramble,hub,{...hub,rotation:90}).changes
+assert.deepEqual(get(rotated,'i-6').position,[-1660,-15100,0])
 assert.deepEqual(get(rotated,'i-4').position,[-5400,-14800,150])
-for(const key of ['i-2','i-3','i-6','i-11','i-12'])assert.equal(get(rotated,key),undefined)
+for(const key of ['i-2','i-3','i-11','i-12'])assert.equal(get(rotated,key),undefined)
 
 // Test the same repeated gesture with the origin translated as well. The
 // editor recomputes membership after each release and settles all supports.
@@ -145,7 +159,7 @@ for(const shift of [[0,0,0],[3100,-8200,0]]){
     const current=get(scene,'i-1'),group=members(scene,current)
     const next={...current,rotation:(current.rotation+90)%360}
     const {changes}=plan(scene,current,next,group)
-    assert.equal(changes.length,25)
+    assert.equal(changes.length,29)
     const edited=changes.flatMap(o=>[get(scene,o.instanceId),o])
     scene=replace(scene,changes)
     AtlasGround.settleMany(scene,edited)
@@ -168,6 +182,6 @@ for(const [x,y,key] of [[0,-1000,'i-2'],[-1000,0,'i-3']]){
   assert.match(veto.message,/건물 부지/)
 }
 const free=plan(scramble,hub,{...hub,position:[0,1000,0]})
-assert.equal(free.changes.length,37)
+assert.equal(free.changes.length,41)
 assert.deepEqual(get(free.changes,'i-18').position,[-14500,15700,150])
 console.log('PASS · '+cases+' road transforms, snap, attached surfaces, pavement selection, private courts and four-turn junction restoration')

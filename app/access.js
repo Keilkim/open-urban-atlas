@@ -8,6 +8,7 @@ const halfSpan=o=>o.code===road?(o.options.lengthMm??7200*(o.options.repeat||1))
 const front=o=>o.depthMm/2+(o.frontDepthMm||0)
 const local=(b,p)=>R.rot([p[0]-b.position[0],p[1]-b.position[1]],-b.rotation)
 const world=(b,x,y,z)=>R.rot([x,y,0],b.rotation).map((n,i)=>i===2?z:n+b.position[i])
+const walkDepth=(b,p)=>sameAxis(b,p)?p.options.walkWidthMm||3000:3000
 const sameAxis=(a,b)=>(a.rotation-b.rotation)%180===0
 function contact(b,objects,tolerance=10,auto=false){
  const o=b.options,d=front(o)
@@ -15,10 +16,10 @@ function contact(b,objects,tolerance=10,auto=false){
  for(const p of objects){
   const alley=p.code===road&&p.options.roadWidthMm<6000
   if(p.options?.site||(p.code!==walk&&!alley)||!sameAxis(b,p)&&!(p.code===walk&&!(p.options.repeat>1)))continue
-  const [x,y]=local(b,p.position),half=halfSpan(p)
+  const [x,y]=local(b,p.position),half=sameAxis(b,p)?halfSpan(p):(p.options.walkWidthMm||3000)/2
   if(Math.abs(x)>half+10)continue
   for(const sign of auto?[1,-1]:[1]){
-   const delta=y-sign*(d+(alley?p.options.roadWidthMm/2:1500))
+   const delta=y-sign*(d+(alley?p.options.roadWidthMm/2:walkDepth(b,p)/2))
    if(Math.abs(delta)>tolerance||best&&Math.abs(best.delta)<=Math.abs(delta))continue
    const height=p.position[2]+(alley?0:p.options.walkHeightMm??150)
    best={p,delta,sign,height}
@@ -40,9 +41,10 @@ function connection(b,objects,occupied){
  const {p,height}=pad
  const base={id:p.instanceId,height}
  if(p.code===road)return {...base,status:'골목 접면 · 별도 연석 없음'}
+ base.walkWidthMm=walkDepth(b,p)
  if(!root.AtlasLots.vehicle(o))return {...base,status:'보도와 맞닿음'}
  const cut=o.passage==='cut'
- const edge=front(o)+3000,gate=o.gateWidthMm||3000
+ const edge=front(o)+base.walkWidthMm,gate=o.gateWidthMm||3000
  const street=objects.find(t=>{
   if(t.code!==road||!sameAxis(b,t))return false
   const [x,y]=local(b,t.position)
@@ -74,7 +76,8 @@ function connection(b,objects,occupied){
    for(const tile of objects){
     if(tile.options?.site||tile.code!==code||!sameAxis(b,tile))continue
     const [x,y]=local(b,tile.position),paved=code===walk
-    const distance=paved?edge-1500:edge+(tile.options.roadWidthMm||7200)/2
+    if(paved&&walkDepth(b,tile)!==base.walkWidthMm)continue
+    const distance=paved?edge-base.walkWidthMm/2:edge+(tile.options.roadWidthMm||7200)/2
     if(Math.abs(y-distance)>10)continue
     if(paved?tile.position[2]+(tile.options.walkHeightMm??150)!==height:tile.position[2]!==base.roadZ)continue
     const half=halfSpan(tile)
@@ -89,6 +92,7 @@ function connection(b,objects,occupied){
    if(covered<gate/2-10)return {...base,status:'진입 폭 전체에 보도와 차도가 필요합니다.'}
   }
   ramp.through=true
+  ramp.options.walkWidthMm=base.walkWidthMm
   ramp.ramp={height:level,id:p.instanceId}
   return {...base,ramp,rows,status:'보도 단절 · 차도 '+base.roadZ+' mm로 연결'}
  }

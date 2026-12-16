@@ -56,6 +56,12 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
 #categories svg{pointer-events:none;width:26px;height:26px;stroke-width:1.6}
 #streetTools{display:contents}
 .find{gap:4px}
+#endDetails{flex:1;min-width:0;min-height:36px;gap:4px;padding:5px 9px;justify-content:space-between;color:var(--accent);background:var(--tint);font-size:13px}
+#endDetails span:first-child{overflow:hidden;text-overflow:ellipsis}
+#endDetails span:last-child{display:flex;flex:none}
+#endDetails:not([hidden])~.search{display:none}
+#objectTools #addDetail{color:var(--accent);background:var(--tint)}
+#objectTools #addDetail[aria-expanded=true]{color:white;background:var(--accent)}
 #filterToggle{color:var(--muted)}
 #filterToggle.filtered{color:var(--accent);background:var(--tint)}
 #newDrawing{background:#fff;box-shadow:0 1px 4px #1929420b;min-height:36px}
@@ -192,8 +198,9 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
  .search kbd{display:none}
  .search input{height:36px;font-size:14px}
  .search{padding:0 7px;gap:4px}
- #tiles{display:flex;padding:2px 8px 8px;overflow-y:hidden;gap:7px;scrollbar-width:none}
- #tiles :is(.tile,.siteCard){height:104px;width:clamp(108px,31vw,135px);padding:6px 4px;gap:2px;flex:none}
+ /* Leave the next picture visible even when the system hides scrollbars. */
+ #tiles{--cards:3.35;display:flex;padding:2px 8px 8px;overflow-y:hidden;gap:7px;scrollbar-width:none}
+ #tiles :is(.tile,.siteCard){height:104px;width:calc((100% + 7px)/var(--cards) - 7px);padding:6px 4px;gap:2px;flex:none}
  .tile small{font-size:9px;top:3px;left:3px}
  #emptyResults{padding:3px}
  #workspace{flex:1}
@@ -208,6 +215,9 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
  #hint{padding:4px 9px}
  #zoomPct{min-width:37px}
 }
+@media(max-width:374px){#tiles{--cards:2.55}}
+@media(min-width:480px) and (max-width:720px){#tiles{--cards:4.35}}
+@media(min-width:620px) and (max-width:720px){#tiles{--cards:5.35}}
 @media(max-width:480px){
  .tools button:is(#pointer,#pan,#paint){font-size:0;gap:0;width:34px;height:34px}
  .zoom .rule{display:none}
@@ -225,7 +235,7 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
 }
 @media(max-width:720px) and (max-height:660px){
  .libraryHead{padding:4px 6px;row-gap:3px}
- #tiles :is(.tile,.siteCard){height:78px;width:117px}
+ #tiles :is(.tile,.siteCard){height:78px}
  #tiles{padding-bottom:4px}
 }
 @media(max-height:490px) and (min-width:568px){
@@ -256,4 +266,17 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
 @media(prefers-contrast:more),(forced-colors:active){
  button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
  #choiceList .highlight{outline:2px solid currentColor;outline-offset:-2px}
+}
+
+/* Keep the same crossing choices in the placement and selection toolbars. */
+#objectTools,#pickTools{flex-direction:column}
+.actionRow,.junctionTools,.crossModes{display:flex;align-items:center;gap:inherit}
+.junctionTools{align-self:stretch;justify-content:center;gap:4px;border-top:1px solid var(--edge);padding:5px 1px 1px;margin-top:2px}
+.junctionTools span{font-size:12px;padding:4px;color:var(--muted)}
+.crossModes{padding:2px;background:#e9edf2;border-radius:10px;gap:0}
+:is(#objectTools,#pickTools) .junctionTools button{min-height:34px;padding:6px 9px;font-weight:640;letter-spacing:-.025em}
+.junctionTools [data-lower]{background:var(--tint);color:var(--accent)}
+.junctionTools button[aria-pressed=true]{color:white;background:var(--accent)}
+@media(max-width:560px){
+ :is(#objectTools,#pickTools) .junctionTools button{padding:6px;font-size:12px}
 }

@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
-for(const f of ['catalog','inks','lots','buildings','forecourt','access','contacts','striping','ground','constraints'])require('../app/'+f)
+for(const f of ['catalog','inks','lots','buildings','forecourt','access','contacts','striping','ground','constraints','section'])require('../app/'+f)
 const G=AtlasGround,L=AtlasLots,C=AtlasConstraints,A=AtlasAccess
 const scene=L.example()
 for(const b of scene.objects)assert.equal(C.check(scene.objects,null,b),null)
@@ -54,7 +54,27 @@ for(const rot of [0,90,180,270]){
  assert.equal(G.context(objects).ramps.size,3)
  assert.equal(garage.position[2],150)
  const change=C.planWidth(objects,road,{...road,options:{...road.options,roadWidthMm:7200}})
- assert.ok(change.message&&change.blockerId.startsWith('site-'))
+ assert.ok(change.changes,change.message)
+ const widened=objects.map(o=>change.changes.find(t=>o.instanceId===t.instanceId)||o)
+ const moved=widened.find(o=>o.instanceId==='site-garage')
+ assert.deepEqual(moved.position,Recipes.rot([13200,-16350,150],rot))
+ assert.equal(G.context(widened).ramps.size,3)
+ assert.deepEqual(moved.options,garage.options)
+ for(const walkWidthMm of [1800,3000,4700,12000]){
+  const delta=walkWidthMm-3000
+  const tile={...bank,position:Recipes.rot([0,-4500-delta/2],rot),options:{...bank.options,walkWidthMm}}
+  const house={...garage,position:Recipes.rot([13200,-15750-delta,150],rot)}
+  const list=[road,tile,house]
+  for(const mode of ['cut','over']){
+   const p=AtlasSection.profile(list,house,mode)
+   assert.ok(!p.error,p.error)
+   assert.equal(p.road,6000+walkWidthMm)
+   assert.equal(p.end,p.road+1200)
+   assert.equal(p.z(0,p.road-1050),mode==='over'?75:0)
+   assert.equal(p.z(0,p.road+100),0)
+   assert.equal(p.level,mode==='cut'?0:walkWidthMm===1800?80:150)
+  }
+ }
  const old=structuredClone(garage)
  garage.options.curbAccess=false
  G.settle(objects,old,garage)

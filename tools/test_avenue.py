@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 TREES = {'landscape.' + name for name in ('zelkova', 'ginkgo', 'plane', 'cherry', 'sapling')}
@@ -69,7 +69,11 @@ def check(browser, entry):
         page.click('#blank')
         available = page.evaluate('AtlasAvenue.codes')
         assert len(available) == 11 and set(available) == NEW
-        search('', NEW)
+        listed=set()
+        for shelf in ('nature','transit','stuff'):
+            page.click(f'#categories [data-shelf="{shelf}"]')
+            listed.update(page.locator('#tiles .tile').evaluate_all('nodes=>nodes.map(n=>n.dataset.code)'))
+        assert NEW <= listed, NEW-listed
         search('가로수', TREES | {'landscape.tree'})
         search('지하철 입구', {'transit.subway_entrance', LIFT, STAIRS})
         search('그늘막', {SHADE})
@@ -122,7 +126,7 @@ def check(browser, entry):
         assert guard.count()
         item['options']['heightMm'] = 8425
         load(guarded)
-        page.wait_for_function("document.getElementById('hint').textContent.includes('10 cm')")
+        expect(page.locator('#hint')).to_contain_text('10 cm')
         assert json.loads(export('json'))['objects'][0]['options']['heightMm'] == 8400
 
         page.click('#blank')

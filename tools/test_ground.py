@@ -19,7 +19,7 @@ JUNCTION = '#draw .unit[data-id="i-1"]'
 OPTIONS = {
     'roadWidth': ('roadWidthMm', [6000, 7200, 8400, 9600, 13200, 19200]),
     'cornerStyle': ('cornerStyle', ['round', 'bevel', 'square']),
-    'cornerRadius': ('cornerRadiusMm', [1200, 1800, 2400]),
+    'cornerRadius': ('cornerRadiusMm', ['auto', 1200, 1800, 2400]),
     'crossingMode': ('crossingMode', ['standard', 'diagonal', 'scramble']),
     'walkHeight': ('walkHeightMm', [0, 100, 150, 200]),
 }
@@ -110,7 +110,9 @@ def run(browser, entry):
         page.wait_for_selector(JUNCTION)
         kinds = page.evaluate("ATLAS.taxonomy.map(row => row.kind)")
         approved = page.evaluate("Object.keys(AtlasApproved).length")
-        assert page.locator('#tiles .tile > svg').count() == len(kinds) - 1 + approved
+        visible = page.evaluate("ATLAS.taxonomy.filter(({code}) => AtlasShelves.basic(code)).length")
+        assert 0 < visible < len(kinds)
+        assert page.locator('#tiles .tile > svg').count() == visible + approved
         assert page.locator('#tiles .tile img').count() == 0
         # A custom scene color must appear on the palette, the ghost and the newly placed art.
         click('#paint')
@@ -229,7 +231,9 @@ def run(browser, entry):
             assert page.locator('#draw [data-ground^=arrow-]').count()==lanes*4
             assert page.locator('#draw [data-ground=lane-divider]').count()==(lanes-1)*8
         assert b'data-ground="arrow-left"' in download('svg')
+        click('#roadDetails summary')
         click('#turnArrows')
+        assert page.is_visible('#turnArrows')
         assert not page.locator('#draw [data-ground^=arrow-]').count()
         assert page.locator('#draw [data-ground=stop]').count() == 4
         assert page.locator('#draw [data-ground=lane-divider]').count() == 16

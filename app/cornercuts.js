@@ -68,9 +68,37 @@ function hit(item,position,reach=600,allowLow=false){
  return best
 }
 
+// A full return is a persistent choice, not a stroke at today's radius.
+// Its two ends follow the neighbouring crossings and any detached ramp.
+// Retain the nominal approach even when its stripes are hidden.
+function reach(g,i,side){
+ const a=g.arms?.[i]
+ if(!a)return g.center+g.w/2
+ return Math.max(a.center+a.widthMm/2,a['center'+side]+a['width'+side+'Mm']/2)
+}
+function readFull(raw){
+ if(!Array.isArray(raw)||raw.length>4||new Set(raw).size!==raw.length||
+    !Array.from(raw).every(i=>Number.isInteger(i)&&i>=0&&i<=3))
+  throw Error('사거리 턱낮춤 모서리를 확인하세요.')
+ return [...raw].sort((a,b)=>a-b)
+}
+function full(item,indices,on=true){
+ if(item.code!==R.junction)return item
+ const key=item.options.crossingMode==='scramble'&&item.options.scrambleCorners?'scrambleCorners':'fullCorners'
+ const enabled=new Set(item.options[key])
+ for(const i of readFull(Array.isArray(indices)?indices:[indices])){
+  if(on)enabled.add(i)
+  else enabled.delete(i)
+ }
+ const options={...item.options}
+ if(enabled.size||key==='scrambleCorners')options[key]=readFull([...enabled])
+ else delete options.fullCorners
+ return {...item,position:[...item.position],options}
+}
+
 // Canonical ordering makes repeated strokes idempotent. Clip saved runs
 // after a change of radius or corner style, dropping wholly off-road spans.
-function read(raw,g){
+function read(raw,g,fullCorners=[]){
  const invalid=()=>{throw Error('사거리 턱낮춤 구간을 확인하세요.')}
  if(!Array.isArray(raw)||raw.length>512)invalid()
  const end=limit(g)
@@ -78,7 +106,13 @@ function read(raw,g){
   if(!c||!Number.isInteger(c.i)||c.i<0||c.i>3||!Number.isSafeInteger(c.lo)||
      !Number.isSafeInteger(c.hi)||c.lo>=c.hi)invalid()
   return {i:c.i,lo:Math.max(-end,c.lo),hi:Math.min(end,c.hi)}
- }).filter(c=>c.lo<c.hi).sort((a,b)=>a.i-b.i||a.lo-b.lo)
+ }).filter(c=>c.lo<c.hi)
+ // Only the derived surface combines full and hand-painted cuts. Removing
+ // a full return reveals the original strokes and individual landing flags.
+ const stationAt=x=>Math.min(end,Math.ceil(half(g)+x-g.h-g.r))
+ for(const i of fullCorners)cuts.push({i,
+  lo:-stationAt(reach(g,(i+1)%4,'A')),hi:stationAt(reach(g,i,'B'))})
+ cuts.sort((a,b)=>a.i-b.i||a.lo-b.lo)
  const merged=[]
  for(const cut of cuts){
   const last=merged[merged.length-1]
@@ -110,5 +144,5 @@ function guide(item,start,end,widthMm){
  return Array.from({length:n+1},(_,j)=>world(item,i,point(g,lo+(hi-lo)*j/n,0)))
 }
 
-root.AtlasCornerCuts={hit,range,apply,guide,read,point,fall,diagonal,wing,limit}
+root.AtlasCornerCuts={hit,range,apply,guide,read,point,fall,diagonal,wing,limit,full,readFull,reach}
 })(globalThis)

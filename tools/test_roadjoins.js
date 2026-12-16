@@ -57,6 +57,57 @@ G.settle(area.filter(o=>o!==stroke),stroke,null)
 assert.equal(person.position[2],150)
 const ink={innerWidth:15,outerWidth:30,innerStroke:'#777',outerStroke:'#222',mode:'original'}
 const style={roadFill:'#ccc',laneMarking:'#fff',sidewalkFill:'#f1f0ee',curbFill:'#ffffff'}
+// The wider incident road drives both halves of a return. Keep the
+// nominal class reference intact even when nearby ends cap the drawing.
+for(const [width,radius] of [[6000,6000],[7200,6000],[8400,6600],[9600,7200],[13200,9000],[19200,12000]]){
+ for(const [kind,count] of [['bend',1],['tee',2],['cross',4]])for(const horizontal of [true,false]){
+  const arm=(id,r,own,other,through)=>{
+   const low=through?-30000:-other/2
+   const mid=(low+30000)/2
+   const o=road(id,r?0:mid,r?mid:0,r,30000-low)
+   o.options.roadWidthMm=own
+   return o
+  }
+  const a=horizontal?width:6000,b=horizontal?6000:width
+  const roads=[arm('a',0,a,b,kind!=='bend'),arm('b',90,b,a,kind==='cross')]
+  const network=J.resolve(roads)
+  assert.equal(network.corners.length,count)
+  assert.equal(network.nodes[0].kind,kind)
+  assert.equal(network.nodes[0].target,6000)
+  assert.equal(network.nodes[0].radius,radius)
+  for(const o of roads){
+   const joins=network.byId.get(o.instanceId)
+   assert.ok(joins.arcs.every(arc=>arc.r===radius))
+   assert.ok(joins.edges.every(edge=>edge.from>=-o.options.lengthMm/2&&edge.to<=o.options.lengthMm/2))
+   for(const angle of [45,135,225,315]){
+    const drawing=AtlasSlabs.draw({...o,joins},angle,style,ink)
+    assert.ok(!/NaN|Infinity/.test(drawing.html)&&drawing.box.every(Number.isFinite))
+   }
+  }
+  // Paint both banks of the positive quadrant and measure the visible
+  // curb across every clipped tile, including the interior row.
+  const x=b/2+1500,y=a/2+1500
+  const tile=R.create('t','sidewalk.paving',x+15000,y)
+  const state=AtlasPaving.start(roads,tile)
+  state.corners=network.corners
+  let length=0
+  for(const p of [[x,y],[x,y+15000]])for(const t of AtlasPaving.extend(state,p).tiles){
+   const curves=AtlasSideCorners.local(t,network.corners)
+   for(const {rim} of AtlasSideCorners.curbs(curves,1500,1500))
+    for(let j=1;j<rim.length;j++)length+=Math.hypot(...rim[j].map((v,i)=>v-rim[j-1][i]))
+  }
+  assert.ok(Math.abs(length-radius*Math.PI/2)<3,kind+' '+width+' curb length: '+length)
+ }
+}
+{
+ const major=road('major',0,0,90,80000,'major')
+ major.options.roadWidthMm=19200
+ const network=J.resolve([major,main])
+ const [node]=network.nodes
+ assert.equal(node.target,15000)
+ assert.equal(node.preferred,21000)
+ assert.equal(node.radius,14400)
+}
 for(const dx of [-1,1])for(const dy of [-1,1])for(const width of G.allowed('road.straight','roadWidthMm')){
  const s=AtlasRoadStroke.start(road('a',0,0,0),[])
  s.first.options={roadWidthMm:width}

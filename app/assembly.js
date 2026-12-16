@@ -8,10 +8,16 @@ const crossing=code=>code===CROSS||code==='crossing.zebra'
 const width=o=>o.options?.roadWidthMm||7200
 const z=o=>o.position[2]||0
 const near=(a,b)=>Math.abs(a-b)<=EPS
-const linked=o=>o.code===ROAD||o.code===PAVING||o.code===JUNCTION
+const linked=o=>o.code===ROAD||o.code===PAVING||o.code===JUNCTION||o.code==='road.alley'
 const contains=(b,[x,y])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]
 const overlap=(a,b,i)=>Math.min(a[i+2],b[i+2])>Math.max(a[i],b[i])
 const edge=code=>code==='sidewalk.border'||/^curb\.(straight|transition)\./.test(code)
+
+// A manual lowering belongs to the pavement carrying its centre.
+function includeRamps(objects,ids){
+  if(!objects.some(o=>o.code===RAMP))return
+  for(const [id,pad] of root.AtlasGround.context(objects).ramps)if(ids.has(pad.id))ids.add(id)
+}
 
 function roadMembers(objects,road,ids){
   const {bounds}=root.AtlasConstraints
@@ -40,23 +46,44 @@ function roadMembers(objects,road,ids){
   }
   // Follow a second paving row only across an actual shared edge, never
   // along a loose extension beyond the selected road's two ends.
-  const attached=[]
+  const attached=[],groups=new Set()
   rows.sort((a,b)=>Math.abs(a.inner-mid)-Math.abs(b.inner-mid))
   for(const row of rows){
     const {o,b,inner,side}=row
     if(!near(inner,mid+side*h)&&!attached.some(t=>t.side===side&&near(t.outer,inner)&&overlap(t.b,b,u)))continue
     ids.add(o.instanceId)
     attached.push(row)
+    if(o.options?.pavingGroup&&!o.options.site)groups.add(o.options.pavingGroup)
   }
-  return attached.map(t=>t.b)
+  const tiles=attached.map(t=>t.b)
+  // A grouped strip can extend beyond this road. Include the entire stroke
+  // after resolving contacts so its far end never captures unrelated rows.
+  if(groups.size){
+    for(const o of objects){
+      if(o.code!==PAVING||!groups.has(o.options?.pavingGroup)||o.options.site||ids.has(o.instanceId))continue
+      ids.add(o.instanceId)
+      tiles.push(bounds(o))
+    }
+    includeRamps(objects,ids)
+  }
+  return tiles
 }
 
+function pavingGroup(objects,item){
+  if(item?.code!==PAVING||!item.options?.pavingGroup)return []
+  return objects.filter(o=>o.code===PAVING&&!!o.options.site===!!item.options.site&&o.options.pavingGroup===item.options.pavingGroup)
+}
 function members(objects,before){
   const ids=new Set([before.instanceId])
   if(!linked(before))return ids
   const rules=root.AtlasConstraints,junction=before.code===JUNCTION
-  const tiles=before.code===ROAD?roadMembers(objects,before,ids):[rules.bounds(before)]
+  for(const item of rules.trafficOn(objects,before))ids.add(item.instanceId)
+  if(before.code==='road.alley')return ids
+  const group=pavingGroup(objects,before)
+  for(const tile of group)ids.add(tile.instanceId)
+  const tiles=before.code===ROAD?roadMembers(objects,before,ids):group.length?group.map(rules.bounds):[rules.bounds(before)]
   if(!tiles.length)return ids
+  if(before.code===PAVING)includeRamps(objects,ids)
   // A junction's square also contains its carriageway and private lots.
   const lots=junction?objects.filter(rules.isBuilding).map(rules.bounds):[]
   for(const o of objects){
@@ -91,8 +118,8 @@ function plan(objects,before,after,memberIds){
     return rules.check(objects,before,after)||{changes:[after]}
   }
   const ids=memberIds||members(objects,before)
-  // Linked roots are all public ground or fixtures. Only the solid lots
-  // can block those edits, and the same fixed lots apply to every member.
+  // Check lots member by member. Street fixtures need the group's final
+  // geometry because their own street can move with them.
   const lots=objects.filter(rules.isBuilding)
   const blocked=rules.check(lots,before,after)
   if(blocked)return blocked
@@ -111,6 +138,8 @@ function plan(objects,before,after,memberIds){
     // before rotating. The crossing stays on the centreline of the deck.
     if(crossing(o.code)){
       if(width(o)!==width(after))options.roadWidthMm=width(after)
+    }else if(offset&&rules.traffic(o)){
+      xy[v]=rules.trafficOffset(before,o,width(after))
     }else if(offset)xy[v]+=Math.sign(xy[v])*offset
     const [x,y]=root.Recipes.rot(xy,turn)
     const position=[after.position[0]+x,after.position[1]+y,z(o)+z(after)-z(before)]
@@ -127,9 +156,26 @@ function plan(objects,before,after,memberIds){
     if(issue)return issue
     changes.push(next)
   }
-  return {changes}
+  if(before.code===PAVING&&(before.options.pavingGroup||before.options.site)){
+    const fixed=objects.filter(o=>!ids.has(o.instanceId))
+    for(const item of changes){
+      if(item.code!==PAVING)continue
+      // Legacy sites may be single ungrouped strips. A building can
+      // stand on one, but another ground surface cannot occupy it.
+      if(item.options.site){
+        const box=rules.bounds(item)
+        const hit=fixed.find(o=>(o.code===PAVING||o.code.startsWith('road.'))&&
+          near(z(o),z(item))&&rules.occupied(o,box)>.001)
+        if(hit)return {message:'다른 대지나 보도, 차도와 겹쳐요. 빈 곳으로 옮겨 주세요.',blockerId:hit.instanceId}
+        continue
+      }
+      const issue=rules.check(fixed,null,item)
+      if(issue)return issue
+    }
+  }
+  return rules.roadsideIssue(objects,changes)||{changes}
 }
 
-root.AtlasAssembly={members,plan}
+root.AtlasAssembly={members,plan,pavingGroup}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasAssembly
 })(globalThis)

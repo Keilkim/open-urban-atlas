@@ -6,7 +6,7 @@ function draw(item,angle,style,ink){
   const view=[45,135,225,315].indexOf(angle)
   if(!item?.through||view<0)return null
   const half=(item.options?.widthMm||3000)/2,H=Math.max(0,item.ramp?.height??0)
-  const rear=-1950,front=1050,kerb=300
+  const front=1050,rear=front-(item.options.walkWidthMm||3000),kerb=300
   const sx=view<2?1:-1,sy=view===0||view===3?1:-1
   const road=ink.fill||style.roadFill,stone=ink.fill||style.curbFill
   const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink

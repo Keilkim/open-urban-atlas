@@ -46,7 +46,8 @@
     const {code, options = {}} = item;
     const road = code === 'road.straight', paving = code === 'sidewalk.paving';
     const ramp = code === 'curb.ramp', curb = Object.hasOwn(edges, code);
-    if (!(road || paving || ramp || curb)) return null;
+    const bus = code === 'road.lane.bus';
+    if (!(road || paving || ramp || curb || bus)) return null;
     const view = [45, 135, 225, 315].indexOf(angle);
     if (view === -1) return null;
 
@@ -54,7 +55,8 @@
     const roadWidth = [3000,4500,6000,7200,8400,9600,13200,19200].includes(options.roadWidthMm) ? options.roadWidthMm : 7200;
     const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
     const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
-    const x = (road && options.lengthMm || repeat * unit) / 2, y = road ? roadWidth / 2 : paving ? 1500 : ramp ? 750 : 150;
+    const x = (bus ? options.widthMm || 7200 : road && options.lengthMm || repeat * unit) / 2;
+    const y = road ? roadWidth / 2 : bus ? 1600 : paving ? (options.walkWidthMm||3000)/2 : ramp ? 750 : 150;
     const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
     const original = ink.mode === 'original' && !ink.fill;
     const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? '#ece6d9' : style.sidewalkFill : style.curbFill);
@@ -63,6 +65,8 @@
     const gaps=[...(item.gaps||[]),...(joins?.edges||[])];
     const curves=item.curves||[],corner=root.AtlasSideCorners;
     const {panels,shared=[]}=item.mask||{};
+    const lowered=paving&&rise?curves.filter(c=>c.lowered):[];
+    let limits=panels;
     let clipping=!!(curves.length||panels);
     function openRuns(cuts){
       const runs=[];
@@ -80,8 +84,12 @@
     // Clip in plan space, then project. The same clipping plane is used
     // for the top surface, paving joints and vertical sides.
     function point(u,v,z=0){return clipping?[u,v,z]:project(u,v,z)}
-    function clipped(vertices){
-      return corner.fragments(vertices,panels,curves).map(part=>part.map(p=>project(...p)));
+    function clipped(vertices,kind){
+      return corner.fragments(vertices,limits,curves).map(part=>{
+        const surface=lowered.length?corner.drape(part,lowered,rise):part;
+        if(kind==='curb-face'&&surface.every(p=>p[2]===0))return [];
+        return surface.map(p=>project(...p));
+      });
     }
     function project(u, v, z = 0) {
       const [a,b] = [[u,v],[-v,u],[-u,-v],[v,-u]][view];
@@ -93,7 +101,7 @@
     function face(vertices, color, shade=1, kind='') {
       if(!ink.fill && shade<1)
         color=color.replace(/[0-9a-f]{2}/gi,v=>Math.round(parseInt(v,16)*shade).toString(16).padStart(2,'0'));
-      for(const poly of clipping?clipped(vertices):[vertices]){
+      for(const poly of clipping?clipped(vertices,kind):[vertices]){
         if(poly.length<3)continue;
         parts.push('<polygon points="'+poly.join(' ')+'" fill="'+color+'"'+
           (kind?' data-ground="'+kind+'"':'')+'/>');
@@ -111,7 +119,35 @@
     const slab = (v1, v2, z1 = 0, z2 = z1) =>
       [point(-x,v1,z1),point(x,v1,z1),point(x,v2,z2),point(-x,v2,z2)];
 
-    if (road) {
+    if (bus) {
+      // Paint on the existing road. Scaling a solid catalogue tile would
+      // produce a second kerb and stretch the bus symbol at every length.
+      const base=ink.fill||(original?'#b85450':ink.mode==='mono'?style.roadFill:'#d6dee5');
+      const paint=style.laneMarking;
+      face(slab(-1350,1350),base,1,'bus-lane');
+      for(const s of [-1,1]){
+        const stripe=slab(s*1440-56,s*1440+56);
+        face(stripe,original?'#4faff8':paint);
+        detail([[stripe[0],stripe[1]],[stripe[2],stripe[3]]],.65);
+      }
+      const stamps=Math.max(1,Math.floor(2*x/12000));
+      const size=Math.min(1,x/2750);
+      for(let i=0;i<stamps;i++){
+        const at=x*((2*i+1)/stamps-1);
+        const stamp=(path,color=paint)=>{
+          const pts=path.map(([a,b])=>point(at+a*size,b*size));
+          face(pts,color,1,'bus-symbol');
+          detail([[...pts,pts[0]]],.6);
+        };
+        stamp([[-2020,-680],[-670,-680],[-530,-515],[-530,515],[-670,680],[-2020,680]]);
+        stamp([[-1460,-545],[-810,-545],[-810,545],[-1460,545]],base);
+        for(const s of [-1,1]){
+          stamp([[-1250,s*680],[-1250,s*826],[-992,s*826],[-992,s*680]]);
+          stamp([[-2200,s*340],[-2020,s*340],[-2020,s*520],[-2200,s*520]]);
+        }
+        stamp([[600,-115],[1650,-115],[1650,-445],[2580,0],[1650,445],[1650,115],[600,115]]);
+      }
+    } else if (road) {
       const [a,b,c,d] = slab(-y,y);
       if(!trims.length)face([a,b,c,d],fill,1,'asphalt');
       else for(const [lo,hi] of openRuns(trims))
@@ -169,11 +205,11 @@
         face([point(lo,-y,rise),point(hi,-y,rise),point(hi,y,rise),point(lo,y,rise)],fill,1,'pavement');
       const joints=[], row = ramp ? 300 : options.site ? 3000 : 500, pitch = ramp ? 300 : options.site ? 3000 : 750;
       for(let v=-y, j=0; v<y; v+=row,j++) {
-        const z=height(v), next=height(v+row);
+        const end=Math.min(y,v+row), z=height(v), next=height(end);
         if (j) for(const [lo,hi] of runs)joints.push([point(lo,v,z),point(hi,v,z)]);
         const step=!ramp && j%2 ? pitch/2 : pitch;
         for(let u=-x+step; u<x; u+=pitch)
-          if(!gaps.some(c=>u>=c.from&&u<=c.to))joints.push([point(u,v,z),point(u,v+row,next)]);
+          if(!gaps.some(c=>u>=c.from&&u<=c.to))joints.push([point(u,v,z),point(u,end,next)]);
       }
       // Continue the brick bond across equal-height tiles. One owner draws
       // the light joint, and neither owner outlines the internal boundary.
@@ -199,6 +235,22 @@
         // Contact coordinates are already local to this pavement, including
         // the road elevation. Only the side facing the viewer is exposed.
         const curbColor = ink.fill || style.curbFill;
+        const exposed=lowered.length?(panels||[[-x,-y,x,y]]).flatMap(([l,t,r,b])=>
+          runs.map(([a,c])=>[Math.max(l,a),t,Math.min(r,c),b]).filter(p=>p[0]<p[2])):null;
+        if(lowered.length){
+          // The apron spans multiple pavers. Clip in plan to this tile's
+          // exposed pavement, then drape its surface and contour joints.
+          limits=exposed;
+          const pairs=chain=>chain.slice(1).map((p,i)=>[chain[i],p])
+            .filter(([a,b])=>a[0]!==b[0]||a[1]!==b[1]);
+          for(const c of lowered){
+            const slope=corner.apron(c,rise);
+            face(slope.top,curbColor,1,'corner-slope');
+            detail(pairs(slope.rear),.84);
+            detail(slope.joints.flatMap(pairs),.44);
+          }
+          limits=panels;
+        }
         for(const axis of ['x','y']) for(const sign of [-1,1]) {
           const alongX=axis==='y', half=alongX?x:y;
           if(!alongX&&gaps.some(c=>sign*x>=c.from&&sign*x<=c.to))continue;
@@ -232,23 +284,33 @@
             face([...rim,back[1],back[0]],curbColor,1,'curb-top');
             lines([rim],outer,outside*.85,'outerStroke');
             detail([back],.84);
+            // Keep the joints local to the exposed curb. A landing or a
+            // clipped corner may interrupt the run anywhere within a slab.
+            const joints=[],count=Math.max(1,Math.round((b-a)/1000));
+            for(let i=0;i<count;i++){
+              const u=a+i*(b-a)/count;
+              const section=[at(u,300),at(u)];
+              if(visible)section.push(at(u,0,baseZ));
+              joints.push(section);
+            }
+            detail(joints,.68);
           }
         }
         if(clipping){
           clipping=false;
           const vx=view<2?1:-1,vy=view===0||view===3?1:-1;
-          for(const run of corner.curbs(curves,x,y)){
+          for(const run of corner.curbs(curves,x,y,exposed)){
             if(run.z>=rise)continue;
-            const top=p=>point(...p,rise),floor=p=>point(...p,run.z);
+            const top=p=>point(...p,run.lowered?run.z:rise),floor=p=>point(...p,run.z);
             const {rim,back,sx,sy}=run;
-            for(let i=1;i<rim.length;i++){
+            for(let i=1;!run.lowered&&i<rim.length;i++){
               const a=rim[i-1],b=rim[i];
               // The outward normal to the arc faces the road.
               if(sx*vx*Math.abs(b[1]-a[1])+sy*vy*Math.abs(b[0]-a[0])>=0)continue;
               face([top(a),top(b),floor(b),floor(a)],curbColor,original?.76:.89,'curved-curb-face');
               outline([[floor(a),floor(b)]]);
             }
-            face(run.top.map(top),curbColor,1,'curved-curb');
+            face(run.top.map(top),curbColor,1,run.lowered?'lowered-curb':'curved-curb');
             if(rim.length>1)lines([rim.map(top)],outer,outside*.85,'outerStroke');
             if(back.length>1)detail([back.map(top)],.84);
           }
@@ -270,6 +332,10 @@
       face([far[0],far[1],near[1],near[0]],fill);
       outline([far,base]);
       const seams=[[far[other],near[other],base[other]],[far[end],near[end]]];
+      for(let i=1;i<repeat;i++){
+        const u=-x+i*unit,h=hLeft+(hRight-hLeft)*i/repeat;
+        seams.push([point(u,-sy*y,h),point(u,sy*y,h),point(u,sy*y)]);
+      }
       if (hLeft || hRight) seams.push(near);
       if (visibleEnd) seams.push([far[end],foot,base[end],near[end]]);
       detail(seams,.67);

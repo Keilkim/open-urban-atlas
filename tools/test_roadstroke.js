@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict')
 const R=require('../app/recipes')
 const S=require('../app/roadstroke')
+require('../app/roadjoins')
 const road=(id='new',x=0,y=0,r=0,options={},z=0)=>R.create(id,'road.straight',x,y,r,z,options)
 function run(path,objects=[],first=road(),snap=true){
  const before=JSON.stringify([first,objects,path])
@@ -102,5 +103,52 @@ assert.ok(long.roads.length>1)
 for(const [i,o] of long.roads.entries()){
  assert.ok(span(o)>=100&&span(o)<=86400)
  if(i>0)assert.equal(range(long.roads[i-1])[1],range(o)[0])
+}
+
+// Closing a loop in several strokes should have exactly the same four
+// bends as a single gesture, including when the last bank is a little short.
+for(const angle of [0,90,180,270]){
+ const xy=(x,y)=>R.rot([x,y],angle).slice(0,2)
+ const end=(id,x,y,r=0)=>road(id,...xy(x,y),(angle+r)%360)
+ const place=(existing,id,from,...points)=>{
+  const {roads,remove}=run(points.map(pt=>xy(...pt)),existing,end(id,...from))
+  return existing.filter(o=>!remove.includes(o.instanceId)).concat(roads.map((o,i)=>({...o,instanceId:o.instanceId||id+i})))
+ }
+ const nodes=objects=>globalThis.AtlasRoadJoins.resolve(objects).nodes
+ const corners=objects=>{
+  const net=nodes(objects)
+  assert.equal(net.length,4)
+  assert.ok(net.every(n=>n.kind==='bend'&&n.radius>=5000))
+ }
+ const start=[-9400,-9400],right=[9400,-9400],bottom=[9400,9400]
+ const elbow=place([],'e',start,right,bottom)
+ const u=place(elbow,'u',[9100,9100],[-9300,9100])
+ corners(place(u,'l',[-9000,9200],[-9000,-8900]))
+ corners(place(elbow,'z',[9200,9400],[-9100,9400],[-9100,-9300]))
+ corners(place([],'o',start,right,bottom,[-8400,9300],[-8400,-10500]))
+ corners(place([],'p',start,right,bottom,[-10500,9400],[-10500,-8100]))
+ const line=place([],'a',start,right)
+ assert.equal(nodes(place(line,'b',[9000,-9000],bottom))[0].kind,'bend')
+ assert.equal(nodes(place(line,'c',[0,-9400],[0,9400]))[0].kind,'tee')
+ assert.equal(nodes(place(line,'d',[0,-19200],[0,9400]))[0].kind,'cross')
+ const neighbor=place([],'n',[8100,0],[15300,0])
+ const connected=place(neighbor,'k',[-9400,0],[1000,-300])
+ assert.equal(connected.length,1)
+ assert.equal(span(connected[0]),31900)
+
+ // The file splits a long road into runs of at most 86.4 m. A seam must
+ // neither truncate the arc nor turn a real branch into two elbows.
+ const corner=place([],'corner',[-6900,-9000],[43500,-9000],[43500,9000])
+ const extended=place(corner,'more',[-6900,-9000],[-43000,-9000])
+ assert.equal(nodes(extended).length,1)
+ assert.equal(nodes(extended)[0].radius,6000)
+ const through=extended.filter(o=>(o.rotation-angle)%180===0)
+ assert.equal(through.length,2)
+ const seam=Math.min(...through.map(o=>range(o)[1]))
+ const atSeam=R.rot(angle%180?[0,seam]:[seam,0],-angle)[0]
+ const tee=place(extended,'stem',[atSeam,-9000],[atSeam,15000])
+ assert.deepEqual(nodes(tee).map(n=>n.kind).sort(),['bend','tee'])
+ const four=place(extended,'vertical',[atSeam,-24000],[atSeam,15000])
+ assert.deepEqual(nodes(four).map(n=>n.kind).sort(),['bend','cross'])
 }
 console.log('PASS · continuous turns, retracing, diagonal jitter, six widths, T/X snapping, collinear joins, custom styles, long drags')
