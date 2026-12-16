@@ -100,7 +100,10 @@ def check(browser, entry):
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
-        chrome = pw.chromium.launch(channel='chrome', headless=True)
+        # Compare exact RGBA values with one rasterizer across all canvases.
+        # The editor and the inline reference must use the same backend.
+        args = [] if '--browser-defaults' in sys.argv else ['--disable-accelerated-2d-canvas']
+        chrome = pw.chromium.launch(channel='chrome', headless=True, args=args)
         try:
             check(chrome, 'index.html')
             if '--index' not in sys.argv:

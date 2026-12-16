@@ -152,6 +152,63 @@ def check(browser, source):
         p.select_option('#roadClass','collector')
         assert '10 m' in p.inner_text('#inspector') and '검토' not in p.inner_text('#inspector')
         assert any(r['options'].get('roadClass')=='collector' for r in capture()['objects'])
+
+        # Fold back in the same drag. The two parallel legs are only 4 m
+        # apart on a 7.2 m road. Dropping must keep the tool ready to retry.
+        reset()
+        brush('road.straight')
+        tight=[(-10000,-3000),(10000,-3000),(10000,1000),(-10000,1000)]
+        draw(*tight)
+        assert '겹쳐요' in p.inner_text('#obstacle')
+        assert not capture()['objects']
+        mouse.move(*pt(*tight[0]))
+        mouse.down()
+        for pair in tight[1:]:
+            mouse.move(*pt(*pair),steps=10)
+        p.wait_for_selector('#snapGuide polygon',state='attached')
+        assert '겹쳐요' in p.inner_text('#obstacle')
+        # Backtrack to the last corner before releasing, increase the
+        # spacing, then complete the same U without lifting the pointer.
+        for pair in [tight[-2],(10000,6400),(-10000,6400)]:
+            mouse.move(*pt(*pair),steps=10)
+        mouse.up()
+        assert p.is_hidden('#obstacle') and not p.locator('#snapGuide polygon').count()
+        corrected=capture()['objects']
+        assert len(corrected)==3 and count('road-bend')==4
+        click('#undo')
+        assert not capture()['objects']
+        click('#redo')
+        assert capture()['objects']==corrected
+
+        # A perpendicular road could previously hide both tiles in a
+        # sidewalk group, leaving them in the export but unselectable.
+        for n in (1500,6000):
+            reset()
+            click('#startWalk')
+            click('#paveArea')
+            draw((-n,0),(n,0))
+            walk=capture()['objects']
+            assert len(walk)==(2 if n==1500 else 5)
+            click('[data-next=road]')
+            draw((0,-8500),(0,8500))
+            if n==1500:
+                assert '전부 가려' in p.inner_text('#obstacle')
+                assert capture()['objects']==walk
+                for tile in walk:
+                    assert p.locator(f'#draw .unit[data-id="{tile["instanceId"]}"]').count()
+                draw((8500,-8500),(8500,8500))
+            else:
+                # Keep normal partial clipping of the longer group.
+                middle=walk[len(walk)//2]
+                assert not p.locator(f'#draw .unit[data-id="{middle["instanceId"]}"]').count()
+            assert p.is_hidden('#obstacle')
+            edited=capture()['objects']
+            assert edited[:-1]==walk and edited[-1]['code']=='road.straight'
+            click('#undo')
+            assert capture()['objects']==walk
+            click('#undo')
+            assert not capture()['objects']
+
         reset()
         brush('road.straight')
         p.keyboard.press('r')

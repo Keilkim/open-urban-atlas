@@ -82,7 +82,11 @@ assert.equal(plan([R.create('house','building.commercial',170,-210)],kerb).issue
 assert(plan([],first,at(first,3600*3000)).issue)
 assert(plan([],planted,at(planted,6000*10000)).issue)
 const busy=Array.from({length:833},(_,i)=>R.create('p'+i,'sidewalk.paving',0,i*3000,0,0,{repeat:12}))
-busy.push(R.create('tree','landscape.ginkgo',0,0,0,0,{guard:true,grate:true}))
+// A fence running through the protected tree must fail even below the cap.
+const tree=R.create('tree','landscape.ginkgo',0,0,0,0,{guard:true,grate:true})
+assert.equal(plan([tree],first).issue.blockerId,'tree')
+// Keep the same part count clear of the test row for the exact limit.
+busy.push({...tree,position:[-6000,0,0]})
 assert.equal(plan(busy,first).issue,null)
 assert(plan(busy,first,at(first,3600)).issue)
 console.log('PASS · 7 module rows, 4 directions, lock, repeat chunks, reverse, retracing, blockers and limits')

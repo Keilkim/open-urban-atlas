@@ -34,6 +34,26 @@ for(const angle of [0,90,180,270]){
  const tile=item('bank',walk,0,5113,{repeat:6})
  const branch=item('branch',road,0,7213,{repeat:3},90)
  assert.equal(C.check([main,tile],null,branch),null)
+ // A T's shared area is 7.2 × 7.2 m. Turning a short arm around
+ // its centre would overlap less, but now the two runs are parallel.
+ for(const offset of [3600,3800,6800]){
+  const arm=item('arm',road,0,13+offset,{lengthMm:7200+offset*2},90)
+  const turned={...arm,rotation:(angle+180)%360}
+  assert.equal(C.check([main],null,arm),null)
+  blocked(C.check([main],arm,turned),'main')
+  blocked(AtlasAssembly.plan([main,arm],arm,turned),'main')
+  assert.equal(C.check([main],arm,{...turned,position:at(0,7213)}),null)
+ }
+ const wide=item('wide',road,0,0,{repeat:4,roadWidthMm:19200})
+ const short=item('short',road,0,0,{},90)
+ const outside={...short,position:at(0,13600)}
+ blocked(C.check([wide],outside,short),'wide')
+ blocked(C.check([short],null,wide),'short')
+ assert.equal(C.check([wide],short,outside),null)
+ assert.equal(C.check([wide],null,{...short,position:at(0,6500)}),null)
+ assert.equal(C.check([wide],null,{...short,position:at(0,0,150)}),null)
+ const narrow=item('narrow',road,0,-5600,{repeat:4,roadWidthMm:3000})
+ blocked(C.planWidth([narrow,short],narrow,{...wide,instanceId:'narrow',position:narrow.position}),'short')
  const square=item('square',walk,0,5113)
  assert.equal(C.check([main,square],null,branch),null)
  blocked(C.check([square],null,branch),'square')

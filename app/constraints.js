@@ -64,39 +64,49 @@ const area=(a,b)=>Math.max(0,overlap(a,b,0))*Math.max(0,overlap(a,b,1))
 // the asphalt changes the next drag, without adding IDs to old scene files.
 const traffic=o=>o.code==='road.lane.bike'||o.code.startsWith('vehicle.')
 const trafficHost=o=>o.code===ROAD||o.code===JUNCTION||o.code==='road.alley'
+const onDeck=(box,p)=>p[0]>=box[0]&&p[0]<box[2]&&p[1]>=box[1]&&p[1]<box[3]
 function trafficOn(objects,road){
   if(!trafficHost(road))return []
   const box=bounds(road),axis=along(road),hub=road.code===JUNCTION
   const G=global.AtlasGround
-  let shaped
+  let shaped,aligned
   return objects.filter(o=>{
     if(!traffic(o)||o.options?.mount||!sameLevel(road,o))return false
     const p=o.position
-    // At a seam, the segment starting here owns the anchor. Two crossing
-    // roads only carry traffic aligned to their own direction.
-    if(p[0]<box[0]||p[0]>=box[2]||p[1]<box[1]||p[1]>=box[3])return false
-    if(!hub&&along(o)!==axis)return false
+    // At a seam, the segment starting here owns the anchor. Prefer the
+    // aligned arm at a junction. If that arm is deleted, the surviving
+    // deck must carry the remaining vehicle even if it is facing across it.
+    if(!onDeck(box,p))return false
+    if(!hub&&along(o)!==axis){
+      aligned??=objects.filter(r=>trafficHost(r)&&sameLevel(r,road)&&
+        (r.code===JUNCTION||along(r)!==axis)).map(r=>({r,b:bounds(r)}))
+      if(aligned.some(({r,b})=>onDeck(b,p)&&(r.code!==JUNCTION||G?.support(r,p)?.priority===1)))return false
+    }
     if(road.code==='road.alley')return true
     if(!G?.support)return !hub||Math.min(Math.abs(p[0]-road.position[0]),Math.abs(p[1]-road.position[1]))<width(road)/2
     shaped??=road.code===ROAD&&global.AtlasRoadJoins?G.attach(road,G.context(objects)):road
     return G.support(shaped,p)?.priority===1
   })
 }
-function lostTraffic(objects,removed){
-  const attached=trafficOn(objects,removed)
+function lostTraffic(objects,removed,attached=trafficOn(objects,removed)){
   if(!attached.length)return []
   const remaining=objects.filter(o=>o.instanceId!==removed.instanceId&&trafficHost(o))
-  return attached.filter(item=>!remaining.some(host=>{
-    if(!sameLevel(item,host)||!contains(bounds(host),item.position))return false
+  // The fallback for moving a surviving deck is not permission to delete
+  // an independently oriented vehicle with it.
+  return attached.filter(item=>(removed.code===JUNCTION||along(item)===along(removed))&&!remaining.some(host=>{
+    if(!sameLevel(item,host)||!onDeck(bounds(host),item.position))return false
     return host.code!==JUNCTION||global.AtlasGround.support(host,item.position)?.priority===1
   }))
 }
 // Keep traffic in world space as long as it fits. On a narrower roadway,
 // move only what would protrude and never push one lane into another.
-function trafficOffset(road,item,mm){
-  const v=1-along(item),b=bounds(item),distance=item.position[v]-road.position[v]
-  const limit=(mm-(b[v+2]-b[v]))/2
-  return Math.sign(distance)*Math.min(Math.abs(distance),Math.max(0,limit))
+function trafficFit(road,item,mm){
+  const axis=1-along(road.code===JUNCTION?item:road),b=bounds(item)
+  const limit=(mm-(b[axis+2]-b[axis]))/2
+  if(limit<0&&mm<width(road))
+    return fail(item,'차량이나 자전거 통행로가 차도 폭보다 넓어요. 방향을 바꾸거나 먼저 옮겨 주세요.')
+  const distance=item.position[axis]-road.position[axis]
+  return {axis,offset:Math.sign(distance)*Math.min(Math.abs(distance),Math.max(0,limit))}
 }
 function trafficCollision(objects,changes){
   const moved=changes.filter(traffic)
@@ -105,7 +115,6 @@ function trafficCollision(objects,changes){
   const original=new Map(objects.filter(traffic).map(o=>[o.instanceId,o]))
   for(const item of moved){
     const prev=original.get(item.instanceId)
-    if(!prev)continue
     const b=bounds(item)
     for(const old of original.values()){
       if(old===prev)continue
@@ -113,7 +122,7 @@ function trafficCollision(objects,changes){
       if(!sameLevel(item,next))continue
       if(item.code==='road.lane.bike'&&old.code==='vehicle.bicycle'||old.code==='road.lane.bike'&&item.code==='vehicle.bicycle')continue
       const hit=area(b,bounds(next))
-      if(hit>.001&&hit>area(bounds(prev),bounds(old))+.001)
+      if(hit>.001&&(!prev||!sameLevel(prev,old)||hit>area(bounds(prev),bounds(old))+.001))
         return fail(old,'차량이나 자전거 통행로가 겹쳐요. 위치를 옮기거나 차도 폭을 늘려 주세요.')
     }
   }
@@ -222,6 +231,8 @@ function streetPlan(roads){
   }
 }
 const asphalt=objects=>streetPlan(objects.filter(carriageway))
+const coversRoad=(outer,inner)=>outer[0]<=inner[0]+EPS&&outer[1]<=inner[1]+EPS&&
+  outer[2]>=inner[2]-EPS&&outer[3]>=inner[3]-EPS
 // The renderer clips paving at junctions. Do not use that clipping to
 // conceal a misplaced slab, a parallel carriageway or an existing ramp.
 function streetOverlap(objects,before,after){
@@ -231,7 +242,16 @@ function streetOverlap(objects,before,after){
   for(const o of objects){
     if(o.instanceId===after.instanceId||!sameLevel(o,after))continue
     if(o.code===ROAD){
-      if(!paving&&along(o)!==u)continue
+      if(!paving&&along(o)!==u){
+        // A perpendicular approach needs some exposed road of its own.
+        // Test both directions: the wide road may be the one being moved.
+        const fixed=bounds(o)
+        const legacy=old&&along(before)===u&&sameLevel(o,before)
+        if(coversRoad(fixed,box)&&!(legacy&&coversRoad(fixed,old))||
+           coversRoad(box,fixed)&&!(legacy&&coversRoad(old,fixed)))
+          return fail(o,'한쪽 차도가 전부 가려져요. 길을 더 길게 그리거나 두 길을 떨어뜨려 주세요.')
+        continue
+      }
     }else if(!paving&&o.code===PAVING&&!o.options?.site){
       // A perpendicular branch may pass through a bank. A moving street
       // may graze a paving edge, but cannot consume the row's centreline.
@@ -239,7 +259,11 @@ function streetOverlap(objects,before,after){
       if(along(o)!==u&&(repeat(o)>1||o.options?.pavingGroup))continue
     }else if(paving||o.code!==RAMP)continue
     const fixed=bounds(o),hit=area(box,fixed)
-    if(hit<=.001||old&&sameLevel(o,before)&&area(old,fixed)+.001>=hit)continue
+    if(hit<=.001)continue
+    // A junction shares asphalt by design. Turning its branch parallel
+    // must not count that square as an existing overlap to preserve.
+    const wasJunction=!paving&&o.code===ROAD&&before&&along(before)!==u
+    if(!wasJunction&&old&&sameLevel(o,before)&&area(old,fixed)+.001>=hit)continue
     if(paving){
       // Existing strips can turn across a road around a fixed sidewalk
       // anchor. The clipped portion is restored on the next rotation.
@@ -266,8 +290,21 @@ function streetOverlap(objects,before,after){
 // Reserve the foot of a tree or pole, not its crown or projecting lights.
 // A bench and passengers may use a shelter. A mast cannot pierce it.
 const fixedBase=o=>!o.options?.mount&&(Object.hasOwn(bases,o.code)||o.code==='street_furniture.shade')
-const stopOrSeat=o=>['transit.bus_stop.assembly','transit.bus_stop.shelter','street_furniture.bench'].includes(o.code)
-const obstacle=o=>fixedBase(o)||stopOrSeat(o)
+const stops=new Set(['transit.bus_stop.assembly','transit.bus_stop.shelter','transit.bus_stop.platform'])
+const waitingArea=new Set(['street_furniture.bench','street_furniture.bin','street_furniture.planter',
+  'transit.bus_stop.sign','transit.bus_stop.display'])
+const solidFixtures=new Set(['street_furniture.bike_rack','street_furniture.fence','landscape.hedge',
+  'landscape.green_strip','utility.cabinet','utility.hydrant','utility.vent','transit.subway_stairs',
+  'transit.subway_elevator','transit.subway_entrance','transit.subway_vent'])
+const rowFixtures=new Set(['street_furniture.fence','landscape.hedge','landscape.green_strip'])
+const obstacle=o=>fixedBase(o)||!o.options?.mount&&(stops.has(o.code)||waitingArea.has(o.code)||solidFixtures.has(o.code))
+function sharedSpace(a,b){
+  // A platform supports a shelter and waiting furniture. Two complete
+  // shelters or two benches may not occupy the same space.
+  if(stops.has(a)&&waitingArea.has(b)||stops.has(b)&&waitingArea.has(a))return true
+  return a==='transit.bus_stop.platform'&&b==='transit.bus_stop.shelter'||
+    b==='transit.bus_stop.platform'&&a==='transit.bus_stop.shelter'
+}
 // Compare the actual posts and benches, not the kit's empty space.
 // Expanded IDs are stable across moves. Keep the owning record as the
 // blocker so the warning can highlight an editable object.
@@ -277,7 +314,7 @@ function fixtureParts(o){
   return []
 }
 function fixtureOverlap(objects,changes){
-  const moving=changes.flatMap(fixtureParts)
+  const moving=changes.flatMap(root=>fixtureParts(root).map(part=>({part,root})))
   if(!moving.length)return null
   const ids=new Set(changes.map(o=>o.owner||o.instanceId))
   const fixed=[],previous=new Map()
@@ -286,23 +323,94 @@ function fixtureOverlap(objects,changes){
     const changed=ids.has(root.owner||root.instanceId)
     for(const part of fixtureParts(root)){
       if(changed)previous.set(part.instanceId,part)
-      else fixed.push({root,part})
+      else fixed.push({root,part,footprint:base(part)})
     }
   }
-  if(!fixed.length)return null
-  for(const next of moving){
+  for(const {part:next,root:owner} of moving){
     const box=base(next),prev=previous.get(next.instanceId)
-    for(const {root,part:other} of fixed){
-      if(!fixedBase(next)&&!fixedBase(other))continue
+    for(const {root,part:other,footprint} of fixed){
+      if(root===owner||sharedSpace(next.code,other.code))continue
+      // Row modules on separate mounting planes have independent grids.
+      if(next.code===other.code&&rowFixtures.has(next.code)&&!sameLevel(next,other))continue
       if(Math.abs(next.position[2]-other.position[2])>200)continue
-      const footprint=base(other),hit=area(box,footprint)
-      if(hit<=.001||prev&&area(base(prev),footprint)+.001>=hit)continue
+      const hit=area(box,footprint)
+      if(hit<=.001)continue
+      const prior=previous.get(other.instanceId)||other
+      if(prev&&Math.abs(prev.position[2]-prior.position[2])<=200&&area(base(prev),base(prior))+.001>=hit)continue
       return fail(root,(meta(other)?.nameKo||'시설물')+' 자리에 겹쳐요. 조금 옆에 놓으세요.')
+    }
+    // A width change can displace two rows by different amounts. Compare
+    // their final positions against one another, not just fixed neighbours.
+    fixed.push({root:owner,part:next,footprint:box})
+  }
+  return null
+}
+// A tree can stand in a private court or between apartment blocks. Only
+// compare the installed base with actual building bodies, excluding yards.
+function buildingBodies(o){
+  const parts=global.AtlasBuildings?.blocks(o.options)
+  if(!parts?.length)return [bounds({...o,options:{...o.options,frontDepthMm:0}})]
+  return parts.map(({x,y,w,d})=>{
+    const [dx,dy]=global.Recipes.rot([x,y],o.rotation)
+    const p=[o.position[0]+dx,o.position[1]+dy]
+    return along(o)?rect(p,d,w):rect(p,w,d)
+  })
+}
+function buildingFixtureOverlap(objects,changes){
+  const houses=changes.filter(building)
+  if(!houses.length&&!changes.some(roadside))return null
+  const changed=new Set(changes.map(o=>o.instanceId))
+  const fixed=objects.filter(o=>!changed.has(o.instanceId))
+  const lots=houses.concat(fixed.filter(building))
+  if(!lots.length)return null
+  const fixtures=[]
+  for(const root of houses.length?changes.concat(fixed):changes){
+    if(!roadside(root))continue
+    for(const part of fixtureParts(root))fixtures.push({root,part,box:base(part)})
+  }
+  if(!fixtures.length)return null
+  const moving=fixtures.filter(f=>changed.has(f.root.instanceId))
+  for(const house of lots){
+    const edited=changed.has(house.instanceId),bodies=buildingBodies(house)
+    for(const {root,part,box} of edited?fixtures:moving){
+      if(Math.abs(house.position[2]-part.position[2])>200)continue
+      const hit=bodies.reduce((sum,b)=>sum+area(b,box),0)
+      if(hit<=.001)continue
+      // An older drawing may already overlap. Permit edits that reduce
+      // the overlap and edits such as changing floors that leave it alone.
+      const oldHouse=edited?objects.find(o=>o.instanceId===house.instanceId):house
+      const oldRoot=changed.has(root.instanceId)?objects.find(o=>o.instanceId===root.instanceId):root
+      const oldPart=oldRoot&&fixtureParts(oldRoot).find(o=>o.instanceId===part.instanceId)
+      if(oldHouse&&oldPart&&Math.abs(oldHouse.position[2]-oldPart.position[2])<=200&&
+        buildingBodies(oldHouse).reduce((sum,b)=>sum+area(b,base(oldPart)),0)+.001>=hit)continue
+      return fail(edited?root:house,'건물과 '+(meta(part)?.nameKo||'시설물')+' 자리가 겹쳐요. 위치나 크기를 바꿔 주세요.')
     }
   }
   return null
 }
-function roadsideIssue(objects,changes){
+// The road renderer clips paving to the asphalt, including rounded
+// corners. A cut through a row is fine while a visible piece remains
+// selectable. streetOverlap handles single squares, including the
+// existing exception for the mouth of a perpendicular branch.
+function pavingLoss(before,after){
+  if(!global.AtlasRoadJoins||!global.AtlasSideCorners||!global.AtlasGround?.context)return null
+  const walks=after.filter(o=>o.code===PAVING&&!o.options?.site&&(o.options?.pavingGroup||repeat(o)>1))
+  if(!walks.length)return null
+  const covered=global.AtlasGround.context(after).network.covered
+  if(!covered.size)return null
+  const visible=new Set()
+  for(const o of walks)if(!covered.has(o.instanceId)&&o.options.pavingGroup)visible.add(o.options.pavingGroup)
+  let previous
+  for(const o of walks){
+    if(!covered.has(o.instanceId)||visible.has(o.options.pavingGroup))continue
+    previous??=global.AtlasGround.context(before).network.covered
+    if(!previous.has(o.instanceId))return fail(o,'보도가 전부 가려져요. 차도를 옆으로 옮기거나 보도를 더 길게 그려 주세요.')
+  }
+  return null
+}
+function roadsideIssue(objects,changes,{stroke=false}={}){
+  const bodyIssue=buildingFixtureOverlap(objects,changes)
+  if(bodyIssue)return bodyIssue
   const trafficIssue=trafficCollision(objects,changes)
   if(trafficIssue)return trafficIssue
   const collision=fixtureOverlap(objects,changes)
@@ -314,8 +422,23 @@ function roadsideIssue(objects,changes){
     const fixed=objects.filter(o=>!moved.has(o.instanceId)&&[ROAD,PAVING,RAMP].includes(o.code))
     const previous=new Map(objects.map(o=>[o.instanceId,o]))
     for(const o of changes){
-      const issue=streetOverlap(fixed,previous.get(o.instanceId),o)
+      const prev=previous.get(o.instanceId)
+      const issue=streetOverlap(fixed,prev,o)
       if(issue)return issue
+      // Dragging the asphalt can carry a whole sidewalk into a different
+      // bank even when neither carriageway touches the other street.
+      if(o.code!==PAVING||!prev)continue
+      const dest=bounds(o),old=bounds(prev)
+      for(const other of fixed){
+        if(other.code!==PAVING||!sameLevel(other,o))continue
+        const box=bounds(other),hit=area(dest,box)
+        if(hit>.001&&(!sameLevel(other,prev)||hit>area(old,box)+.001))
+          return fail(other,'함께 옮길 바닥이 다른 보도나 대지와 겹쳐요. 간격을 더 벌려 주세요.')
+      }
+    }
+    if(!stroke&&changes.some(o=>o.code===ROAD)){
+      const loss=pavingLoss(objects,objects.filter(o=>!moved.has(o.instanceId)).concat(changes))
+      if(loss)return loss
     }
   }
   const fixtures=changes.filter(roadside),changedRoads=changes.filter(carriageway)
@@ -343,7 +466,7 @@ function roadsideIssue(objects,changes){
   }
   return null
 }
-function check(objects,before,after){
+function check(objects,before,after,options){
   if(!after)return null
   if(before?.code===ROAD&&after.code===ROAD&&(after.options?.lengthMm!==before.options?.lengthMm||repeat(after)!==repeat(before))){
     const axis=along(before),from=bounds(before),to=bounds(after)
@@ -357,9 +480,17 @@ function check(objects,before,after){
   }
   const conflict=streetOverlap(objects,before,after)
   if(conflict)return conflict
+  if(traffic(after)){
+    const issue=trafficCollision(objects,[after])
+    if(issue)return issue
+  }
   if(roadside(after))return roadsideIssue(objects,[after])
   if(!building(after)&&!ground(after))return null
   const movingBuilding=building(after)
+  if(movingBuilding){
+    const issue=buildingFixtureOverlap(objects,[after])
+    if(issue)return issue
+  }
   // A strip placed or widened with the inspector bypasses the single-tile
   // brush. Do not stack the new cells over a neighbour or the carriageway.
   // A new road may still cut through paving to form a junction.
@@ -368,8 +499,10 @@ function check(objects,before,after){
   const old=extending&&before&&bounds(before)
   if(extending)for(const other of objects){
     if(other.instanceId===after.instanceId||other.code!==PAVING&&!street(other)||!sameLevel(other,after))continue
-    if(occupied(other,box)>(old?occupied(other,old):0)+.001)
-      return fail(other,after.options?.pavingGroup&&!before?'보도 묶음이 다른 보도나 차도와 겹쳐요.':label(other)+'와 겹쳐 바닥을 더 늘릴 수 없습니다.')
+    if(occupied(other,box)>(old?occupied(other,old):0)+.001){
+      const surface=other.code!==PAVING?'차도':other.options.site?'대지':'보도'
+      return fail(other,surface+'와 겹쳐요. 빈 공간으로 옮기거나 길이를 줄여 주세요.')
+    }
   }
   if(after.code===PAVING&&after.options?.site)return null
   for(const other of objects){
@@ -387,7 +520,7 @@ function check(objects,before,after){
       const tile=objects.find(o=>o.options?.mount&&global.AtlasMounts?.walk(o.code)&&occupied(after,bounds(o))>.001)
       if(tile)return fail(tile,'점자블록이 차도와 겹쳐요. 먼저 점자블록을 옮겨 주세요.')
     }
-    return roadsideIssue(objects,[after])
+    return roadsideIssue(objects,[after],options)
   }
   return null
 }
@@ -435,6 +568,19 @@ function reflow(objects,changes,pushes,fixed){
   const edited=new Set(updates.keys())
   const bodies=objects.filter(o=>!updates.has(o.instanceId)&&!fixed?.has(o.instanceId)&&(building(o)||o.code===PAVING||border(o)))
     .map(o=>({o,b:bounds(o),offset:[0,0]}))
+  // A short frontage can push one end of a much longer neighbouring
+  // stroke. Carry all of that stroke, including the far end's contacts.
+  // A row being resized or refitted around a block already has its own plan.
+  const groupKey=o=>o.code===PAVING&&o.options.pavingGroup&&
+    [!!o.options.site,o.position[2],o.options.pavingGroup].join('/')
+  const reserved=new Set(changes.map(groupKey).filter(Boolean)),groups=new Map()
+  for(const body of bodies){
+    const key=groupKey(body.o)
+    if(!key||reserved.has(key))continue
+    if(!groups.has(key))groups.set(key,[])
+    body.group=groups.get(key)
+    body.group.push(body)
+  }
   const queue=pushes.slice(),moved=[]
   for(const {axis,sign,from,delta,lo,hi,reach=0,source} of queue){
     if(!delta)continue
@@ -447,15 +593,34 @@ function reflow(objects,changes,pushes,fixed){
       // intentional overlap and both representations must travel together.
       const linked=source&&(o.options?.site||source.o.options?.site)&&area(b,source.b)>0
       if(!linked&&(gap < -EPS||gap>Math.max(EPS,reach)&&gap>=sign*delta))continue
-      if(!offset[0]&&!offset[1])moved.push(body)
-      offset[axis]=delta
-      if(!border(o))queue.push({axis,sign,from:b[outer],delta,lo:b[u],hi:b[u+2],source:body})
+      for(const part of body.group||[body]){
+        if(!part.offset[0]&&!part.offset[1])moved.push(part)
+        part.offset[axis]=delta
+        if(!border(part.o))queue.push({axis,sign,from:part.b[outer],delta,lo:part.b[u],hi:part.b[u+2],source:part})
+      }
     }
   }
   for(const {o,offset} of moved){
     const next=copy(o)
     for(const i of [0,1])next.position[i]+=offset[i]
     updates.set(o.instanceId,next)
+  }
+  // Narrowing can pull an overhanging group into an unrelated tile on
+  // the far side of a gap. Check the completed layout, not the preview.
+  if(moved.some(({group})=>group)){
+    const floors=objects.filter(o=>o.code===PAVING).map(o=>({
+      o,b:bounds(o),dest:bounds(updates.get(o.instanceId)||o)
+    }))
+    for(const {o,b,group} of moved){
+      if(!group)continue
+      const dest=bounds(updates.get(o.instanceId))
+      for(const other of floors){
+        if(other.o===o||!sameLevel(other.o,o))continue
+        const hit=area(dest,other.dest)
+        if(hit>.001&&hit>area(b,other.b)+.001)
+          return fail(other.o,'함께 움직일 바닥이 다른 보도나 대지와 겹쳐요. 표시된 칸을 먼저 옮겨 주세요.')
+      }
+    }
   }
   for(const o of objects)if(!updates.has(o.instanceId)&&fixture(o)){
     const support=moved.find(({b})=>contains(b,o.position))
@@ -471,20 +636,34 @@ function reflow(objects,changes,pushes,fixed){
 
 // A perpendicular branch may end at either edge of the selected road.
 // Preserve the far ends unless the entire exposed arm would disappear.
-function adjustArm(o,center,half,shift){
+function adjustArm(o,center,half,shift,objects){
   const axis=along(o),b=bounds(o),low=b[axis],high=b[axis+2]
   if(low>center+half+EPS||high<center-half-EPS)return
   const limit=global.AtlasGround?.roadLength||{min:100,max:86400}
   const edge=x=>{
     const gap=Math.abs(x-center)-half,side=Math.sign(x-center)
     if(near(gap,0))return x+side*shift
-    if(gap>EPS&&gap<=shift+EPS)return center+side*(half+shift+limit.min)
+    // With snapping off the end of a T can lie anywhere inside the
+    // through road. If the near edge retreats past it, the branch breaks
+    // away. At the far edge the same edit exposes a phantom fourth arm.
+    if(gap<0&&gap>shift&&(low<center-half-EPS||high>center+half+EPS))
+      return x+Math.round(side*(shift-gap))
+    // If widening consumes the entire exposed arm, preserve its former
+    // visible length instead of leaving a 100 mm fragment at the corner.
+    if(gap>EPS&&gap<=shift+EPS)return x+side*shift
     return x
   }
   const a=edge(low),z=edge(high)
   if(a===low&&z===high)return
   const len=Math.round(z-a)
   if(len<limit.min||len>limit.max)return fail(o,label(o)+'의 연결 길이를 먼저 조정하세요.')
+  if(shift<0&&(a>low||z<high)){
+    for(const vehicle of trafficOn(objects,o)){
+      const box=bounds(vehicle)
+      if(a>low&&box[axis]<a||z<high&&box[axis+2]>z)
+        return fail(vehicle,'차도를 좁히면 연결된 길의 차량이나 자전거 통행로가 밖에 남아요. 먼저 옮겨 주세요.')
+    }
+  }
   const next=copy(o)
   next.position[axis]=(a+z)/2
   next.options.lengthMm=len
@@ -556,8 +735,15 @@ function planWidth(objects,before,after,{section=false}={}){
   }
   for(const o of roads){
     const axis=along(o),t=o.position[1-axis]
-    if(junction?!near(t,before.position[1-axis]):axis!==v||t<lo-EPS||t>hi+EPS)continue
-    const next=adjustArm(o,before.position[axis],half+(junction?15000:0),shift)
+    if(junction?!near(t,before.position[1-axis]):axis!==v)continue
+    if(!junction&&(t<lo-EPS||t>hi+EPS)){
+      // A branch may end on the near half of the through road. Its
+      // centreline need not reach the other centreline to form a T.
+      // A mere corner scrape has no full-width mouth to maintain.
+      const b=bounds(o)
+      if(b[u]>hi+EPS||b[u+2]<lo-EPS||b[v]>center-half+EPS||b[v+2]<center+half-EPS)continue
+    }
+    const next=adjustArm(o,before.position[axis],half+(junction?15000:0),shift,objects)
     if(!next)continue
     if(next.message)return next
     changes.push(next)
@@ -579,7 +765,9 @@ function planWidth(objects,before,after,{section=false}={}){
     for(const host of objects){
       if(!edited.has(host.instanceId)||armOffsets.has(host.instanceId)||!trafficHost(host))continue
       for(const item of trafficOn(objects,host)){
-        const axis=1-along(item),offset=trafficOffset(host,item,width(after))
+        const fit=trafficFit(host,item,width(after))
+        if(fit.message)return fit
+        const {axis,offset}=fit
         const value=host.position[axis]+offset
         if(value===item.position[axis])continue
         const next=copy(item)
@@ -622,10 +810,24 @@ function splitWidth(objects,road,a,b,widthMm,ids=[]){
   if(hi-lo<G.roadLength.min||cuts.some(x=>Math.min(end-x,x-start)<G.roadLength.min))
     return {message:'나뉘는 차도는 각각 10cm 이상이어야 해요.'}
   if(objects.length+cuts.length>3000)return {message:'한 장면에는 물체를 3,000개까지 놓을 수 있습니다.'}
+  // Widening can reach a previously separate side street. Check the new
+  // mouth and both returns before a short segment clips their geometry.
+  const expansion=(widthMm-width(road))/2
+  let newCorners
   for(const other of objects)if(other.code===ROAD&&along(other)===v&&sameLevel(road,other)){
-    const arm=bounds(other)
-    if(overlap(box,arm,v)>=-EPS&&cuts.some(x=>x>=arm[u]-EPS&&x<=arm[u+2]+EPS))
+    const arm=bounds(other),gap=-overlap(box,arm,v)
+    if(gap<=EPS&&cuts.some(x=>x>=arm[u]-EPS&&x<=arm[u+2]+EPS))
       return fail(other,'교차로를 가로질러 나눌 수 없어요. 교차로 바깥에서 구간을 정하세요.')
+    if(!cuts.length||gap<=EPS||gap>expansion+EPS||arm[u]>=hi||arm[u+2]<=lo)continue
+    if(!newCorners){
+      const wider=copy(road)
+      wider.options.roadWidthMm=widthMm
+      const nodes=G.context(objects.map(o=>o===road?wider:o)).network.nodes
+      newCorners=new Map(nodes.filter(n=>n.ids[u]===road.instanceId).map(n=>[n.ids[v],n.radius]))
+    }
+    const r=newCorners.get(other.instanceId)
+    if(r===undefined||cuts.some(x=>x>arm[u]-r&&x<arm[u+2]+r))
+      return fail(other,'넓힌 차도가 옆길의 코너에 걸쳐요. 옆길 양쪽까지 구간을 늘려 주세요.')
   }
   // A return extends beyond the intersecting road's rectangular footprint.
   // Cutting its arc would silently reduce the radius to the remaining stub.
@@ -688,7 +890,7 @@ function splitWidth(objects,road,a,b,widthMm,ids=[]){
   return {objects:next,selected:mid.instanceId}
 }
 
-global.AtlasConstraints={check,planWidth,splitWidth,partCount,reflow,bounds,occupied,asphalt,roadsideIssue,isBuilding:building,isFixture:movable,
-  traffic,trafficOn,lostTraffic,trafficOffset}
+global.AtlasConstraints={check,planWidth,splitWidth,partCount,reflow,bounds,occupied,asphalt,roadsideIssue,pavingLoss,isBuilding:building,isFixture:movable,
+  traffic,trafficOn,lostTraffic,trafficFit}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)

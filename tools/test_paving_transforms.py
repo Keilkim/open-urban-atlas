@@ -36,6 +36,22 @@ def check(browser):
             click('#categories [data-shelf="road"]')
         click(f'#tiles [data-code="{code}"]')
 
+    def grip(key, x, y):
+        box = page.locator(f'#highlight [data-grip="{key}"][data-side="1"]').bounding_box()
+        a, b = box['x'] + box['width']/2, box['y'] + box['height']/2
+        dx, dy = [v-u for v, u in zip(point(x, y), point(0, 0))]
+        mouse.move(a, b)
+        mouse.down()
+        mouse.move(a+dx, b+dy, steps=8)
+        mouse.up()
+
+    def staggered():
+        click('#blank')
+        click('#startWalk')
+        drag((-3000, 0), (0, 0))
+        pick(WALK)
+        drag((-3000, 3000), (6000, 3000))
+
     def objects():
         click('#save')
         with page.expect_download() as output:
@@ -118,6 +134,81 @@ def check(browser):
         assert objects() == before
         click('#redo')
         assert objects() == after
+
+        # The first row only touches half the next group. Its far end
+        # touches a third row carrying a bench. Move all three in one edit.
+        staggered()
+        pick(WALK)
+        drag((3000, 6000), (6000, 6000))
+        page.fill('#query', '벤치')
+        pick('street_furniture.bench')
+        mouse.click(*point(6000, 6000, 150))
+        start = objects()
+        assert len(start) == 9 and start[-1]['position'] == [6000, 6000, 150]
+        click('#pointer')
+        mouse.click(*point(-3000, 0, 150))
+        grip('walkWidthMm', 0, 1500)
+        wide = objects()
+        assert all(o['options']['walkWidthMm'] == 4500 for o in wide[:2])
+        for old, new in zip(start[2:], wide[2:]):
+            x, y, z = old['position']
+            assert new == {**old, 'position': [x, y+1500, z]}
+        mouse.click(*point(0, 4500, 150))
+        grip('repeat', 3000, 0)
+        longer = objects()
+        assert longer[:-1] == wide and longer[-1]['position'] == [9000, 4500, 0]
+        grip('repeat', -3000, 0)
+        assert objects() == wide
+        drag((0, 4500, 150), (0, 500, 150), blocked=True)
+        assert objects() == wide
+        click('#undo')
+        assert objects() == longer
+        click('#redo')
+        assert objects() == wide
+
+        # A narrowing would pull the far end into an isolated square.
+        staggered()
+        pick(WALK)
+        mouse.click(*point(6000, 0))
+        crowded = objects()
+        click('#pointer')
+        mouse.click(*point(-3000, 0, 150))
+        grip('walkWidthMm', 0, -1000)
+        assert page.is_visible('#obstacle') and objects() == crowded
+
+        # A widening must not push either group onto the other street.
+        staggered()
+        for y in (-5100, 8100):
+            pick(ROAD)
+            drag((-9000, y), (11000, y))
+        blocked = objects()
+        assert len(blocked) == 8
+        click('#pointer')
+        mouse.click(*point(-3000, 0, 150))
+        grip('walkWidthMm', 0, 1500)
+        assert page.is_visible('#obstacle') and objects() == blocked
+
+        # Both site strips follow the far edge. A failed copy can be
+        # retried directly on open ground and must remain one undo step.
+        staggered()
+        click('#tiles [data-brush="site"]')
+        drag((3000, 6000), (6000, 9000))
+        click('#pointer')
+        mouse.click(*point(-3000, 0, 150))
+        grip('walkWidthMm', 0, 1500)
+        estate = objects()
+        assert [o['position'][1] for o in estate if o['options'].get('site')] == [7500, 10500]
+        mouse.click(*point(0, 4500, 150))
+        if not page.is_visible('#copy'):
+            click('#toggleProperties')
+        click('#copy')
+        mouse.click(*point(3000, 7500))
+        assert '대지' in page.inner_text('#obstacle') and objects() == estate
+        mouse.click(*point(0, -7500))
+        copied = objects()
+        assert copied[:-4] == estate and group(copied[-4:], 4) != group(estate[2:6], 4)
+        click('#undo')
+        assert objects() == estate
         assert not errors, errors
         print('PASS · blocked group drop, duplicate crossing, copy, delete, connected road, undo and redo')
     finally:

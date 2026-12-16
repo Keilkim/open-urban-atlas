@@ -1,4 +1,5 @@
 """Check bounded scene and drawing history with real browser keyboard events."""
+import json
 from pathlib import Path
 import sys
 
@@ -6,6 +7,88 @@ from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_grid_recovery(browser, source):
+    """Switch sheets with different grids, then reopen the same file by mistake."""
+    p = browser.new_page(viewport={'width': 1440, 'height': 930}, offline=True, accept_downloads=True)
+    p.set_default_timeout(7000)
+    click = p.click
+
+    def export():
+        click('#save')
+        with p.expect_download() as event:
+            click('#jsonOut')
+        return json.loads(event.value.path().read_bytes())
+
+    def load(data, name='street.json'):
+        p.set_input_files('#sceneFile', dict(name=name, mimeType='application/json',
+                                             buffer=json.dumps(data).encode()))
+        p.locator('#hint').filter(has_text='작업본을 열었습니다').wait_for(state='attached')
+
+    def grid(step):
+        click('#snapStepButton')
+        click(f'#choiceList [data-value="{step}"]')
+        click('#gridBtn')
+
+    try:
+        p.goto((ROOT / source).as_uri(), timeout=30000)
+        click('#blank')
+        click('#startRoad')
+        p.mouse.move(555, 404)
+        p.mouse.down()
+        p.mouse.move(997, 664, steps=11)
+        p.mouse.up()
+        click('#pointer')
+        grid(300)
+        click('#snap')
+        original = export()
+        assert len(original['objects']) == 1
+        assert original['grid'] == dict(stepMm=300, snap=False, visible=True)
+        click('#blank')
+        grid(600)
+        second = export()
+        assert not second['objects'] and second['grid'] == dict(stepMm=600, snap=True, visible=False)
+        for _ in range(2):
+            click('#undo')
+            assert export() == original
+            click('#redo')
+            assert export() == second
+
+        # Reopening the same geometry with only the grid changed must still
+        # allow the user to undo the file replacement.
+        load(original)
+        grid(1200)
+        changed = export()
+        assert changed['grid'] == dict(stepMm=1200, snap=True, visible=False)
+        load(original)
+        assert export()['grid'] == original['grid']
+        click('#undo')
+        assert export() == changed
+        click('#blank')
+        assert export()['grid'] == changed['grid']
+        click('#undo')
+        assert export() == changed
+        # Identical contents do not make two file destinations interchangeable.
+        # The previous file's pending delete must not run in the new one.
+        load(original, 'one.json')
+        click('#pointer')
+        p.locator('#draw [data-ground="asphalt"]').first.click()
+        p.keyboard.press('Delete')
+        assert not export()['objects']
+        click('#undo')
+        assert p.is_enabled('#redo') and export() == original
+        load(original, 'two.json')
+        assert p.is_disabled('#redo')
+        p.keyboard.press('Control+y')
+        assert export() == original
+        click('#undo')
+        assert export() == original
+        click('#undo')
+        assert export() == changed
+        print('PASS ·', source, '· grid recovery across blank sheets, file replacement, undo and redo')
+    finally:
+        p.close()
 
 
 def check(browser, source):
@@ -139,6 +222,7 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(channel='chrome', headless=True)
         try:
             for entry in (['index.html'] if '--index' in sys.argv else ['index.html','Open-Urban-Atlas.html']):
+                check_grid_recovery(browser, entry)
                 check(browser,entry)
         finally:
             browser.close()

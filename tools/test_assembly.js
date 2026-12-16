@@ -89,7 +89,10 @@ assert.equal(get(edits,'layer-4').options.roadWidthMm,4500)
 // Selecting only the sidewalk leaves the road and the crossing in place.
 const tile=get(layers,'layer-1')
 assert.deepEqual(members(layers,tile),new Set(['layer-1','layer-5','layer-6','layer-7','layer-9']))
-const turn=plan(layers,tile,{...tile,rotation:90}).changes
+// This 21 m strip would land on the opposite sidewalk. Check that it is
+// blocked there, and still carries its own fixtures when the bank is clear.
+blocked(plan(layers,tile,{...tile,rotation:90}),'layer-2')
+const turn=plan(layers.filter(o=>o.instanceId!=='layer-2'),tile,{...tile,rotation:90}).changes
 assert.deepEqual(get(turn,'layer-5').position,[-450,-900,0])
 assert.equal(get(turn,'layer-5').rotation,90)
 assert.deepEqual(get(turn,'layer-6').position,[0,3300,150])
@@ -106,6 +109,24 @@ const onCross=make('turning','vehicle.taxi',-1200,0,90)
 const across=make('across',road,0,0,90)
 const elevated={...across,position:[0,0,4000]}
 assert.deepEqual(AtlasConstraints.lostTraffic([r,onRoad,onCross,across],r),[])
+assert.deepEqual(AtlasConstraints.trafficOn([r,onRoad,onCross,across],across),[onCross])
+assert.deepEqual(AtlasConstraints.trafficOn([onRoad,onCross,across],across),[onRoad,onCross])
+assert.deepEqual(AtlasConstraints.trafficOn([elevated,onRoad,across],elevated),[])
+blocked(AtlasConstraints.planWidth([across,onRoad],across,{...across,options:{roadWidthMm:3000}}),'moving')
+// Snapping an entire street to a narrower end must apply the same width
+// limit as the inspector, even when that move also turns the street.
+const shortDeck=make('short',road,0,0,0,{repeat:2})
+const narrowDeck=make('narrow',road,22000,0,0,{repeat:2,roadWidthMm:3000})
+const sideways=make('sideways','vehicle.car',0,0,90)
+for(const rotation of [0,90]){
+  const dest={...narrowDeck,rotation}
+  const position=rotation?[22000,-14400,0]:[7600,0,0]
+  const next={...shortDeck,...AtlasSnap.resolve({...shortDeck,position},[dest],100,300)}
+  assert.equal(next.options.roadWidthMm,3000)
+  assert.equal(next.rotation,rotation)
+  blocked(plan([shortDeck,sideways,dest],shortDeck,next),'sideways')
+  assert.equal(plan([shortDeck,onRoad,dest],shortDeck,next).changes.length,2)
+}
 assert.deepEqual(AtlasConstraints.lostTraffic([r,onRoad,onCross,elevated],r),[onRoad])
 assert.deepEqual(AtlasConstraints.lostTraffic([r,onRoad,onCross],r),[onRoad])
 const samples=[r,make('tile',paving,0,5100,0,{repeat:2}),make('outer',paving,0,8100),
@@ -119,7 +140,9 @@ const samples=[r,make('tile',paving,0,5100,0,{repeat:2}),make('outer',paving,0,8
 assert.deepEqual(members(samples,r),new Set(samples.slice(0,9).map(o=>o.instanceId)))
 assert.deepEqual(members(samples,samples[4]),new Set(['pole']))
 const detached=make('detached','people.standing',0,15100)
-assert.equal(get(plan([...samples,detached],r,{...r,position:[0,10000,0]}).changes,'detached'),undefined)
+blocked(plan([...samples,detached],r,{...r,position:[0,10000,0]}),'gap')
+const clear=samples.filter(o=>o.instanceId!=='gap')
+assert.equal(get(plan([...clear,detached],r,{...r,position:[0,10000,0]}).changes,'detached'),undefined)
 
 // The road itself still clears all four private lots. Moving its sidewalk
 // one millimetre into the forecourts must veto the entire group.
@@ -154,12 +177,13 @@ for(const shift of [[0,0,0],[3100,-8200,0]]){
   const initial=scramble.map(o=>pose(o,0,shift))
   let scene=structuredClone(initial)
   const lots=initial.filter(C.isBuilding).map(C.bounds)
-  const fixed=['i-16','i-18','i-19','i-20','i-33','i-35','i-38','i-39','i-40','i-41','i-42','i-46']
+  // i-21 clears the wall by 100 mm at 270°, but its base extends 480 mm.
+  const fixed=['i-16','i-18','i-19','i-20','i-21','i-33','i-35','i-38','i-39','i-40','i-41','i-42','i-46']
   for(let i=0;i<4;i++){
     const current=get(scene,'i-1'),group=members(scene,current)
     const next={...current,rotation:(current.rotation+90)%360}
     const {changes}=plan(scene,current,next,group)
-    assert.equal(changes.length,29)
+    assert.equal(changes.length,28)
     const edited=changes.flatMap(o=>[get(scene,o.instanceId),o])
     scene=replace(scene,changes)
     AtlasGround.settleMany(scene,edited)

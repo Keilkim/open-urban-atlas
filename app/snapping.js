@@ -97,13 +97,55 @@ function overlappingCrossing(item,objects,before,originals){
   }
 }
 
+// Painted bands can meet while a signal base would stand on the neighbouring
+// slope. Reserve the same mast slot even when sidewalks are drawn last.
+function signalConflict(item,objects,before,originals){
+  const G=global.AtlasGround
+  if(!G?.expand||!G.support)return
+  const peers=objects.filter(o=>o.code===CROSSING&&o.instanceId!==item.instanceId&&
+    Math.abs(o.position[2]-item.position[2])<.01)
+  if(!peers.length)return
+  const gap=(a,b)=>Math.hypot(a.position[0]-b.position[0],a.position[1]-b.position[1])-
+    ((a.options.widthMm||3000)+(b.options.widthMm||3000))/2
+  const conflicts=(a,b,layout)=>{
+    const v=a.rotation%180?0:1
+    const needsSlot=(signal,walk)=>signal.options.signals!==false&&walk.options.lowering!=='off'
+    // The mast centre is 1450 mm beyond the stripe with a 190 mm base
+    // radius. A raised sidewalk adds a 1200 mm shoulder on the other cut.
+    if(a.rotation%180===b.rotation%180&&Math.abs(a.position[v]-b.position[v])<.01&&
+       roadWidth(a)===roadWidth(b)&&gap(a,b)<1450+190+1200&&
+       (needsSlot(a,b)||needsSlot(b,a)))return true
+    const first=G.attach(a,layout),second=G.attach(b,layout)
+    function obstructs(root,other){
+      return G.expand(root).parts.some(part=>{
+        if(part.code!=='traffic_control.signal.pole')return false
+        const p=part.position,axis=other.rotation%180?1:0
+        const edge=[...p]
+        edge[axis]+=Math.sign(other.position[axis]-p[axis])*190
+        return G.support(other,edge)?.priority===4
+      })
+    }
+    return obstructs(first,second)||obstructs(second,first)
+  }
+  let layout
+  for(const other of peers){
+    if(item.rotation%180!==other.rotation%180||gap(item,other)>2900)continue
+    layout??=G.context(objects.filter(o=>o.instanceId!==item.instanceId).concat(item))
+    if(!conflicts(item,other,layout))continue
+    const oldPeer=originals?originals.get(other.instanceId):other
+    if(before&&oldPeer&&gap(before,oldPeer)<=gap(item,other)&&
+       conflicts(before,oldPeer,G.context(originals?[...originals.values()]:objects)))continue
+    return other
+  }
+}
+
 // The whole painted width needs straight pavement. Join collinear modules
 // before checking the ends, and exclude the openings at bends and junctions.
 // The placement hint and the fit below must agree on usable roads.
 const hasRoad=objects=>objects.some(o=>o.code===ROAD)
-function crossingFit(candidate,objects,step=0,tolerance=0,checkJoins=true){
+function crossingFit(candidate,objects,step=0,tolerance=0,checkJoins=true,network){
   const p=candidate.position,half=(candidate.options?.widthMm||3000)/2
-  let best,score=Infinity,network
+  let best,score=Infinity
   for(const road of objects){
     if(road.code!==ROAD)continue
     const r=road.rotation||0,u=r%180?1:0,v=1-u,q=road.position
@@ -154,18 +196,23 @@ function crossingFit(candidate,objects,step=0,tolerance=0,checkJoins=true){
 // A crossing can straddle the seam between two straight modules. Compare
 // the entire supporting deck before and after an edit, not a single host ID.
 // A different corner radius at a nearby junction must never delete a kit.
-function lostCrossings(before,after){
+function lostCrossings(before,after,checkJoins=false){
   const walks=before.filter(o=>o.code===CROSSING)
   if(!walks.length)return []
   const roads=before.filter(o=>o.code===ROAD),next=after.filter(o=>o.code===ROAD)
-  const supported=(walk,all)=>{
+  // Deletion cares only about the supporting deck. During road edits,
+  // use the whole network for corner cuts, but only the aligned deck for
+  // support. A perpendicular street cannot take over an existing crossing.
+  const oldJoins=checkJoins?global.AtlasGround?.context(roads).network:undefined
+  const newJoins=checkJoins?global.AtlasGround?.context(next).network:undefined
+  const supported=(walk,all,network)=>{
     const v=walk.rotation%180?0:1
     const aligned=all.filter(o=>o.rotation%180===walk.rotation%180&&roadWidth(o)===roadWidth(walk)&&
       o.position[v]===walk.position[v]&&o.position[2]===walk.position[2])
-    return crossingFit(walk,aligned,0,0,false)
+    return crossingFit(walk,aligned,0,0,checkJoins,network)
   }
   const updates=new Map(after.filter(o=>o.code===CROSSING).map(o=>[o.instanceId,o]))
-  return walks.filter(o=>updates.has(o.instanceId)&&supported(o,roads)&&!supported(updates.get(o.instanceId),next))
+  return walks.filter(o=>updates.has(o.instanceId)&&supported(o,roads,oldJoins)&&!supported(updates.get(o.instanceId),next,newJoins))
 }
 
 function resolve(candidate,objects,step=100,reach=600){
@@ -292,7 +339,7 @@ function resolve(candidate,objects,step=100,reach=600){
   return best||result
 }
 
-const api={resolve,size,grid,gridPoint,crossingFit,overlappingCrossing,lostCrossings,hasRoad}
+const api={resolve,size,grid,gridPoint,crossingFit,overlappingCrossing,signalConflict,lostCrossings,hasRoad}
 global.AtlasSnap=api
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 })(typeof window!=='undefined'?window:globalThis)

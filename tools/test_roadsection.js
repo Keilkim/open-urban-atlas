@@ -94,6 +94,56 @@ for(const turn of [0,90,180,270]){
  assert.equal(node.radius,6000)
  const raised={...branch,position:at(9200,2800,150)}
  assert.ok(segment(5300,[leg,raised]).objects)
+
+ // Without snapping, a branch can end inside either half of the through
+ // deck. Keep the T and its far endpoint when narrowing, then widening.
+ const v=1-u
+ for(const tip of [2500,-2600])for(const sign of [-1,1]){
+  const spur=item('spur',road,at(0,sign*(tip+10800)),(turn+90)%360,{repeat:3})
+  const auto=item('auto','vehicle.car',at(1300,sign*10500),(turn+90)%360)
+  const layout=[main,spur,auto]
+  const narrowed=split(-11200,11200,3000,layout)
+  assert.ok(!narrowed.message,narrowed.message)
+  const validate=(list,w)=>{
+   const [n,...other]=AtlasRoadJoins.resolve(list).nodes
+   assert.equal(other.length,0)
+   assert.equal(n.kind,'tee')
+   assert.equal(n.radius,6000)
+   const b=C.bounds(list.find(o=>o.instanceId==='spur'))
+   const axis=a=>at(0,a)[v]
+   assert.deepEqual([b[v],b[v+2]],[axis(sign*Math.sign(tip)*w/2),axis(sign*(tip+21600))].sort((a,b)=>a-b))
+   assert.deepEqual(list.find(o=>o.instanceId==='auto'),auto)
+   reload(list)
+  }
+  validate(narrowed.objects,3000)
+  let deck=main,world=layout
+  for(const w of [3000,7200]){
+   const updated={...deck,options:{...deck.options,roadWidthMm:w}}
+   const result=C.planWidth(world,deck,updated)
+   assert.ok(!result.message,result.message)
+   world=world.map(o=>result.changes.find(c=>c.instanceId===o.instanceId)||o)
+   validate(world,w)
+   deck=updated
+  }
+  if(tip<0){
+   const atMouth={...auto,position:at(1300,sign*250)}
+   assert.equal(split(-11200,11200,3000,[main,spur,atMouth]).blockerId,'auto')
+  }
+ }
+ // A wider stretch can reach a side road that previously had no contact.
+ // Neither slicing the opening nor shaving the whole corner away is safe.
+ for(const x of [9400,7500]){
+  const side=item('side',road,at(x,15300),(turn+90)%360,{repeat:3})
+  const streets=[main,side]
+  assert.match(split(-11200,11200,13200,streets).message,/코너/)
+  const retry=split(-11200,18000,13200,streets)
+  assert.ok(!retry.message,retry.message)
+  const [joint]=AtlasRoadJoins.resolve(retry.objects).nodes
+  assert.equal(joint.kind,'tee')
+  assert.ok(joint.radius>0)
+  reload(retry.objects)
+  assert.ok(split(-9000,2000,13200,streets).objects)
+ }
 }
 // Preserve the corner setting on the new run containing the old junction.
 const west=item('original',road,[0,0,0],0,{lengthMm:60000,intersections:[{roadId:'arm',fullCorners:[0]}]})

@@ -94,7 +94,7 @@ function station(r,n,half){
 // incoming run to the far curb and clamp the joint inside a short end.
 function align(leg,existing,half){
  const {u,a,b,n}=leg
- let nearest=Infinity,parallel=null
+ let nearest=Infinity,parallel=null,through=null
  for(const r of existing){
   if(u===r.u){
    const d=Math.abs(n-r.n)
@@ -107,6 +107,14 @@ function align(leg,existing,half){
   }
   if(r.hi-r.lo<half*2||n<r.lo-700||n>r.hi+700)continue
   const cap=width(r.o)/2
+  // Crossing the tip of a road can leave a tiny fourth arm even though
+  // both pointer endpoints are far from that road. Align the near edge
+  // to the open end without shortening the through stroke.
+  if(Math.min(a,b)<r.n-cap&&Math.max(a,b)>r.n+cap){
+   const end=station(r,n,half),distance=Math.abs(end.n-n)
+   if(end.side&&distance<=700&&distance<(through?.distance??Infinity))
+    through={...end,distance}
+  }
   for(const end of ['a','b']){
    const distance=Math.abs(leg[end]-r.n)
    if(distance>cap+700||distance>=(leg[end+'Hit']?.distance??Infinity))continue
@@ -123,6 +131,7 @@ function align(leg,existing,half){
  }
  else if(aHit?.side||bHit?.side)leg.n=aHit?.side?aHit.n:bHit.n
  else if(hit)leg.n=hit.n
+ else if(through)leg.n=through.n
 }
 
 function segments(state){

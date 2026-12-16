@@ -100,11 +100,15 @@ function members(objects,before){
 // Test the entire orbit for every quarter-turn, including turns from a
 // previously rotated scene. Otherwise the group would lose a fixture each
 // time its centre disappeared under a building or its private forecourt.
-function crossesLot(xy,pivot,boxes){
+function crossesLot(item,xy,pivot,boxes,lots){
   for(const angle of [0,90,180,270]){
     const [x,y]=root.Recipes.rot(xy,angle)
-    const anchor=[pivot[0]+x,pivot[1]+y]
-    if(boxes.some(b=>contains(b,anchor)))return true
+    const position=[pivot[0]+x,pivot[1]+y,z(item)]
+    if(boxes.some(b=>contains(b,position)))return true
+    // The anchor may clear a facade while the base still cuts through it.
+    // Leave that fixture fixed for the full orbit, including the first turn.
+    if(root.AtlasConstraints.isFixture(item.code)&&
+      root.AtlasConstraints.check(lots,item,{...item,position,rotation:(item.rotation+angle)%360}))return true
   }
   return false
 }
@@ -132,14 +136,16 @@ function plan(objects,before,after,memberIds){
   for(const o of objects){
     if(o.instanceId===before.instanceId||!ids.has(o.instanceId)||rules.isBuilding(o))continue
     const xy=[o.position[0]-before.position[0],o.position[1]-before.position[1]]
-    if(boxes.length&&!translated&&turn&&crossesLot(xy,before.position,boxes))continue
+    if(boxes.length&&!translated&&turn&&crossesLot(o,xy,before.position,boxes,lots))continue
     const options={...o.options}
     // Apply a snap-induced change of carriageway width in the old plane
     // before rotating. The crossing stays on the centreline of the deck.
     if(crossing(o.code)){
       if(width(o)!==width(after))options.roadWidthMm=width(after)
     }else if(offset&&rules.traffic(o)){
-      xy[v]=rules.trafficOffset(before,o,width(after))
+      const fit=rules.trafficFit(before,o,width(after))
+      if(fit.message)return fit
+      xy[v]=fit.offset
     }else if(offset)xy[v]+=Math.sign(xy[v])*offset
     const [x,y]=root.Recipes.rot(xy,turn)
     const position=[after.position[0]+x,after.position[1]+y,z(o)+z(after)-z(before)]

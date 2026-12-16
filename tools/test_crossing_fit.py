@@ -221,6 +221,76 @@ def check(browser, source, diagnostics=False):
         page.mouse.up()
         assert '겹쳐' in page.inner_text('#obstacle') and objects() == before
 
+        # Two kits can have disjoint stripes and still put a mast on the
+        # other automatic landing. Retry farther away, then widen in place.
+        page.click('#blank')
+        page.click('#startRoad')
+        for _ in range(3):
+            page.click('#decrease')
+        drag((-18500, 0), (18000, 0))
+        for y in (-5100, 5100):
+            choose('보도블록', 'sidewalk.paving')
+            drag((-13200, y), (13200, y))
+        choose('횡단보도', kit)
+        page.mouse.click(*point(0, 0))
+        page.click('#pointer')
+        one = objects()
+        assert one[-1]['code'] == kit
+        choose('횡단보도', kit)
+        page.mouse.click(*point(3200, 0))
+        assert '신호기' in page.inner_text('#obstacle') and objects() == one
+        page.mouse.click(*point(6000, 0))
+        page.click('#pointer')
+        two = objects()
+        assert two[:-1] == one and two[-1]['code'] == kit
+        page.mouse.click(*point(5900, 0))
+        if not page.is_visible('#widen'):
+            page.click('#toggleProperties')
+        page.click('#widen')
+        assert '턱낮춤' in page.inner_text('#obstacle') and objects() == two
+        page.click('#undo')
+        assert objects() == one
+
+        # Reversing the order of drawing must not let an intersection
+        # grow over a valid kit. Moving the branch clear still works.
+        choose('연속 차도', 'road.straight')
+        drag((0, -16000), (0, 16000))
+        assert '횡단보도' in page.inner_text('#obstacle') and objects() == one
+        drag((12300, -16000), (12300, 16000))
+        joined = objects()
+        assert joined[:-1] == one and joined[-1]['code'] == 'road.straight'
+        page.click('#undo')
+        assert objects() == one
+        page.click('#redo')
+        assert objects() == joined
+
+        # With sidewalks added last, reserve the mast locations too.
+        # Two explicitly unsignalled crossings need no such reservation.
+        page.click('#blank')
+        page.click('#startRoad')
+        drag((-11500, 0), (11500, 0))
+        choose('횡단보도', kit)
+        page.mouse.click(*point(0, 0))
+        page.click('#pointer')
+        one = objects()
+        choose('횡단보도', kit)
+        page.mouse.click(*point(3200, 0))
+        assert '신호기' in page.inner_text('#obstacle') and objects() == one
+        page.click('#pointer')
+        page.mouse.click(*point(0, 0))
+        if not page.is_visible('#signals'):
+            page.click('#toggleProperties')
+        page.uncheck('#signals')
+        choose('횡단보도', kit)
+        if not page.is_visible('#signals'):
+            page.click('#pickSettings')
+        page.uncheck('#signals')
+        if page.is_visible('#exitInspect'):
+            page.click('#exitInspect')
+        page.mouse.click(*point(3200, 0))
+        unlit = objects()
+        assert len(unlit) == 3 and all(o['options']['signals'] is False for o in unlit[1:])
+
         # Preserve old overlapping crossings until the user edits them.
         duplicate = dict(crossing, instanceId='old-copy', position=[0, 600, 0])
         old = dict(fixture, objects=[fixture['objects'][0], crossing, duplicate])

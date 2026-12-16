@@ -1,0 +1,233 @@
+"""Turn a T into three parallel roads, deliberately missing on each edit."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from playwright.sync_api import sync_playwright
+
+from portable import build
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(browser, source):
+    page = browser.new_page(viewport={'width': 1480, 'height': 960}, offline=True, accept_downloads=True)
+    page.set_default_timeout(8000)
+    errors = []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    click, mouse = page.click, page.mouse
+
+    def point(x, y):
+        return page.locator('#world').evaluate("""(world, [x,y])=>{
+            const q = new DOMPoint((x-y)*.8660254,(x+y)/2).matrixTransform(world.getScreenCTM())
+            return [Math.round(q.x),Math.round(q.y)]
+        }""", [x, y])
+
+    def drag(start, end):
+        mouse.move(*point(*start))
+        mouse.down()
+        mouse.move(*point(*end), steps=14)
+        mouse.up()
+
+    def pick(code):
+        page.fill('#query', page.evaluate('key=>ATLAS.items[key].nameKo', code))
+        click(f'#tiles [data-code="{code}"]')
+
+    def fresh():
+        click('#blank')
+        if page.get_attribute('#snap', 'aria-pressed') != 'true':
+            click('#snap')
+        for _ in range(2):
+            click('#decrease')
+
+    def save():
+        click('#save')
+        with page.expect_download() as result:
+            click('#jsonOut')
+        return json.loads(result.value.path().read_bytes())['objects']
+
+    def rejected(previous, reason='나란한 차도'):
+        # After clicking the floating turn button, the captured pointer
+        # leaves the canvas and its warning is retained in the status line.
+        message = page.inner_text('#obstacle' if page.is_visible('#obstacle') else '#hint')
+        assert reason in message, message
+        assert save() == previous
+
+    try:
+        page.goto(source.as_uri(), timeout=40000)
+        click('#blank')
+        if page.get_attribute('#snap', 'aria-pressed') == 'false':
+            click('#snap')
+        click('#startRoad')
+        drag((-13000, 0), (13000, 0))
+        click('#pointer')
+        click('[data-brush="road.straight"]')
+        drag((0, 0), (0, 7600))
+        junction = save()
+        assert [o['rotation'] for o in junction] == [0, 90]
+        click('#pointer')
+        mouse.click(*point(0, 6600))
+        click('#turnObject')
+        rejected(junction)
+
+        # Moving the arm away first should permit the same quarter-turn.
+        click('#pointer')
+        drag((0, 6600), (0, 14200))
+        moved = save()
+        assert moved[0] == junction[0] and moved[1]['position'][1] > 11000
+        click('#turnObject')
+        turned = save()
+        assert turned[1]['rotation'] == 180
+        if not page.is_visible('#copy'):
+            click('#toggleProperties')
+        click('#copy')
+        mouse.click(*point(0, 0))
+        rejected(turned)
+        mouse.click(*point(0, -10500))
+        triple = save()
+        assert len(triple) == 3 and triple[:2] == turned
+
+        click('#pointer')
+        mouse.click(*point(0, 0))
+        click('#groundMode')
+        page.select_option('#roadWidth', '19200')
+        rejected(triple)
+        page.select_option('#roadWidth', '13200')
+        wider = save()
+        assert wider[0]['options']['roadWidthMm'] == 13200 and wider[1:] == triple[1:]
+
+        # Only successful operations should consume a history entry.
+        for expected in (triple, turned, moved, junction):
+            page.keyboard.press('Control+z')
+            assert save() == expected
+        for expected in (moved, turned, triple, wider):
+            page.keyboard.press('Control+y')
+            assert save() == expected
+
+        # A short perpendicular street must keep an exposed arm when
+        # the wider street moves or grows across it. Test both sides
+        # of the boundary with ordinary 100 mm snapping enabled.
+        for y in (-5600, -6500):
+            click('#blank')
+            click('#startRoad')
+            drag((-13000, y), (13000, y))
+            click('#pointer')
+            mouse.click(*point(-10000, y))
+            click('#groundMode')
+            page.select_option('#roadWidth', '3000')
+            click('#pointer')
+            click('[data-brush="road.straight"]')
+            drag((0, 0), (0, 1100))
+            pair = save()
+            assert [o['rotation'] for o in pair] == [0, 90]
+            click('#pointer')
+            mouse.click(*point(-10000, y))
+            click('#groundMode')
+            page.select_option('#roadWidth', '19200')
+            if y == -5600:
+                rejected(pair, '전부 가려져요')
+                continue
+            connected = save()
+            assert connected[0]['options']['roadWidthMm'] == 19200
+            assert connected[1] == pair[1]
+            click('#pointer')
+            drag((-10000, y), (-10000, 0))
+            rejected(connected, '전부 가려져요')
+
+        # The asphalt clears the other road. Its five attached paving
+        # cells, however, would cover most of the opposing sidewalk.
+        fresh()
+        for y in (-8600, 8600):
+            pick('road.straight')
+            drag((-14400, y), (13600, y))
+        for y in (-3500, 3500):
+            pick('sidewalk.paving')
+            drag((-6000, y), (6000, y))
+        click('#pointer')
+        banks = save()
+        assert len(banks) == 12
+        click('#snap')
+        drag((-9000, -8600), (-9000, -2600))
+        rejected(banks, '다른 보도')
+        drag((-9000, -8600), (-9000, -5600))
+        closer = save()
+        assert closer[1] == banks[1] and closer[7:] == banks[7:]
+        dy = closer[0]['position'][1] - banks[0]['position'][1]
+        assert 2900 < dy < 3100
+        assert all(closer[i]['position'][1] - banks[i]['position'][1] == dy for i in range(2, 7))
+        page.keyboard.press('Control+z')
+        assert save() == banks
+        page.keyboard.press('Control+y')
+        assert save() == closer
+
+        # Two separate crossings look valid on their own. On snapping
+        # the roads together a signal base would block the opposite cut.
+        fresh()
+        for start, end in [(-20200, -6200), (6000, 19900)]:
+            pick('road.straight')
+            drag((start, 0), (end, 0))
+        left, right = save()
+        edge = left['position'][0] + left['options']['repeat'] * 3600
+        other = right['position'][0] - right['options']['repeat'] * 3600
+        for x in (edge - 1900, other + 1900):
+            pick('crossing.assembly')
+            mouse.click(*point(x, 0))
+        click('#pointer')
+        crossings = save()
+        assert len(crossings) == 4
+        join = (-15500 + other - edge, 0)
+        drag((-15500, 0), join)
+        rejected(crossings, '신호기')
+        drag((edge - 1900, 0), (edge - 5100, 0))
+        spaced = save()
+        assert spaced[:2] == crossings[:2] and spaced[-1] == crossings[-1]
+        assert spaced[2]['position'][0] < edge - 4900
+        drag((-15500, 0), join)
+        joined = save()
+        assert joined[0]['position'][0] - left['position'][0] == other - edge
+        assert joined[2]['position'][0] - spaced[2]['position'][0] == other - edge
+
+        # Remove the aligned arm below a vehicle. The remaining street
+        # keeps its heading and carries the car on the next drag.
+        fresh()
+        pick('road.straight')
+        drag((-14800, 0), (13200, 0))
+        pick('road.straight')
+        drag((0, -14200), (0, 13000))
+        pick('vehicle.car')
+        mouse.click(*point(-900, 1700))
+        click('#pointer')
+        original = save()
+        mouse.click(*point(-11000, 0))
+        page.keyboard.press('Delete')
+        remaining = save()
+        assert remaining == original[1:] and len(remaining) == 2
+        drag((0, 9600), (9900, 9600))
+        moved = save()
+        assert moved[0]['position'][0] > 9500
+        for axis in (0, 1):
+            assert moved[1]['position'][axis] - moved[0]['position'][axis] == (
+                remaining[1]['position'][axis] - remaining[0]['position'][axis])
+        click('#groundMode')
+        page.select_option('#roadWidth', '3000')
+        rejected(moved, '차도 폭보다 넓어요')
+        for expected in (remaining, original):
+            page.keyboard.press('Control+z')
+            assert save() == expected
+        for expected in (remaining, moved):
+            page.keyboard.press('Control+y')
+            assert save() == expected
+        assert not errors, errors
+        print('PASS', source.name, 'T-junction, parallel streets, paving, crossings, traffic and undo/redo')
+    finally:
+        page.close()
+
+
+if __name__ == '__main__':
+    with TemporaryDirectory() as folder, sync_playwright() as pw:
+        portable = Path(folder) / 'portable.html'
+        portable.write_text(build(), encoding='utf-8')
+        with pw.chromium.launch(channel='chrome') as browser:
+            check(browser, ROOT / 'index.html')
+            check(browser, portable)

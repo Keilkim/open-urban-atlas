@@ -13,7 +13,9 @@ function frame(o){
 function resolve(objects){
  const roads=objects.filter(o=>o.code==='road.straight').map(frame)
  const byId=new Map(),corners=[],nodes=[]
- const vertical=roads.filter(o=>o.u===1).sort((a,b)=>a.p[0]-b.p[0])
+ // The early exit compares the left edge. A wider section can reach
+ // this road even if a narrower section on the same axis falls short.
+ const vertical=roads.filter(o=>o.u===1).sort((a,b)=>(a.p[0]-a.h)-(b.p[0]-b.h))
  for(const a of roads)if(!a.u)for(const b of vertical){
   const x=b.p[0],y=a.p[1]
   if(x-b.h>a.high+eps)break
@@ -34,17 +36,25 @@ function resolve(objects){
   b.nodes.push({node,t:y,h:a.h,arms:Y,other:X})
   nodes.push(node)
  }
- // Two nearby junctions share their intervening straight section.
+ // Only turns on the same bank share room. Staggered T junctions have
+ // independent kerbs, even when their mouths almost face one another.
+ // A bend trims the full deck, so reserve its space on both banks.
  for(const road of roads){
   const list=road.nodes.sort((a,b)=>a.t-b.t)
-  for(const [i,n] of list.entries()){
-   let room=Infinity
-   for(const s of n.arms){
-    const next=list[i+s]
-    const d=next?(s*(next.t-n.t)-next.h-n.h)/2:s*(s>0?road.high-n.t:road.low-n.t)-n.h
-    room=Math.min(room,d)
+  for(const s of [-1,1]){
+   const nearest=new Map()
+   for(let i=s>0?list.length-1:0;i>=0&&i<list.length;i-=s){
+    const n=list[i],banks=n.node.kind==='bend'?[-1,1]:n.other
+    if(n.arms.includes(s)){
+     let room=s*((s>0?road.high:road.low)-n.t)-n.h
+     for(const bank of banks){
+      const next=nearest.get(bank)
+      if(next)room=Math.min(room,(s*(next.t-n.t)-next.h-n.h)/2)
+     }
+     n.node.radius=Math.max(0,Math.min(n.node.radius??n.node.preferred,Math.floor(room/100)*100))
+    }
+    for(const bank of banks)nearest.set(bank,n)
    }
-   n.node.radius=Math.max(0,Math.min(n.node.radius??n.node.preferred,Math.floor(room/100)*100))
   }
  }
  for(const road of roads){

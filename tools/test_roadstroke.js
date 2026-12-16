@@ -75,6 +75,17 @@ assert.equal(branch([10700,-20000],[10700,0],false).position[0],10700)
 assert.equal(branch([10700,-20000],[10700,0],true,[{...main,position:[0,0,80]}]).position[0],10700)
 const crossed=branch([0,-14400],[0,14400])
 assert.deepEqual(range(crossed),[-18000,18000])
+// A through stroke passes an open end without either pointer endpoint
+// touching the original street. Do not keep a 30 cm phantom fourth arm.
+for(const side of [-1,1])for(const dir of [-1,1]){
+ const cross=(n,snap=true)=>branch([side*n,dir*14400],[side*n,-dir*14400],snap)
+ const edge=cross(6900)
+ assert.equal(edge.position[0],side*7200)
+ assert.deepEqual(range(edge),[-18000,18000])
+ assert.equal(AtlasRoadJoins.resolve([main,edge]).nodes[0].kind,'tee')
+ assert.equal(cross(6900,false).position[0],side*6900)
+ assert.equal(AtlasRoadJoins.resolve([main,cross(6300)]).nodes[0].kind,'cross')
+}
 
 const old=road('old',0,0,0,{repeat:2})
 assert.deepEqual(run([], [old]),{roads:[],remove:[]})
