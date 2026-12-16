@@ -151,9 +151,10 @@ function elevator(p){
 }
 
 // Plane clipping keeps the descending steps inside the opening. Follow the
-// current isometric sight line from each tread up to the pavement surface.
+// current sight line from each tread up to the pavement surface.
 function stairs(p){
-  const {sx,sy,dx,dy}=p
+  const {sx,sy,runPerRise}=p
+  const dx=p.dx*runPerRise,dy=p.dy*runPerRise
   p.layer?.('rear')
   const edge=1600
   function flight(){
@@ -163,17 +164,19 @@ function stairs(p){
     // against the near side and back as well as the slope of the flight.
     const wall=(y,d)=>[dx*d-sx*edge,y+dy*d,0]
     const limit=2*edge/Math.abs(dx)
-    const depth=y=>Math.min((2100-y)/2,dy<0?(y+3000)/-dy:2550,limit)
-    const dmax=Math.min(5100/(2-Math.min(0,dy)),limit)
-    const tail=2100-2*dmax,start=-3000-Math.min(0,dy)*dmax
+    // Below the flight's slope the entrance lip hides every tread.
+    const runPerDrop=Math.max(2,dy)
+    const depth=y=>Math.min((2100-y)/runPerDrop,dy<0?(y+3000)/-dy:2550,limit)
+    const dmax=Math.min(5100/(runPerDrop-Math.min(0,dy)),limit)
+    const tail=2100-runPerDrop*dmax,start=-3000-Math.min(0,dy)*dmax
     const face=[wall(-3000,0),wall(2100,0),wall(tail,dmax)]
     if(tail>start+.01)face.push(wall(start,dmax))
     p.poly(face,'#9baeb1',12)
     for(let y=-2460;y<2100;y+=760)p.line([wall(y,0),wall(y,depth(y))],joint,9)
     for(const d of [440,960,1480,2000]){
-      if(d<dmax)p.line([wall(-3000-Math.min(0,dy)*d,d),wall(2100-2*d,d)],joint,9)
+      if(d<dmax)p.line([wall(-3000-Math.min(0,dy)*d,d),wall(2100-runPerDrop*d,d)],joint,9)
     }
-    if(sy>0&&p.view%90===45){
+    if(sy>0&&p.view%90===45&&runPerRise===1){
       p.poly([[-1600,-3000,0],[1600,-3000,0],[1600,-450,0],[950,-450,0]],'#5b747a',9)
       p.line([[-1330,-2730,0],[1570,-2730,0]],steel,29)
       p.line([[-1270,-2670,0],[1570,-2670,0]],frame,17)
@@ -185,7 +188,7 @@ function stairs(p){
       for(const d of [270,330])p.line([wall(-3000,d),back(d)],d===270?steel:frame,d===270?29:17)
       p.poly(panel(620),ink,12)
     }
-    for(let i=0;i<17;i++){
+    for(let i=0;i<17&&dy<2;i++){
       const run=300*i,drop=150*(i+1)
       const front=2100-run+dy*drop,back=Math.max(-3000,front-300)
       if(front<=-3000||drop>=limit)break
@@ -202,9 +205,14 @@ function stairs(p){
     warning(p,10,2390,0)
     for(const x of [-sx*1470,0]){
       const sideLimit=(edge-sx*x)/Math.abs(dx)
-      const end=Math.max(sy>0?-2500:-1800,260-2*sideLimit)
+      // Intersect the sloping handrail with the visible stair opening.
+      const stop=dy<0?(6000+260*dy)/(dy-2):dy>2?2100-1840*dy/(dy-2):-3000
+      const end=Math.max(sy>0?-2500:-1800,260-2*sideLimit,stop)
       for(const y of [2150,1010,-130,-1270,end]){
-        const z=Math.min(0,(y-2100)/2),foot=Math.max(z,dy<0?(y+3000)/dy:-2600,-sideLimit)
+        if(y<end)continue
+        const z=Math.min(0,(y-2100)/2)
+        const floor=dy<0?(y+3000)/dy:dy>2&&y<2100?(y-2100)/dy:-2600
+        const foot=Math.min(z+910,Math.max(z,floor,-sideLimit))
         rail(p,[[x,y,foot],[x,y,z+910]],54)
       }
       rail(p,[[x,2290,770],[x,2290,885],[x,2240,920],[x,2100,920],[x,end,920+(end-2100)/2]],64)

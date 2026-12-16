@@ -167,9 +167,9 @@ function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes),co
 
 function render(shapes,index,side,walk,view,joins,budget,p){
  const [sx,sy]=globalThis.AtlasBearing?.camera(view)||[view<180?1:-1,view===45||view===315?1:-1]
- const rise=walk.walkHeightMm
+ const rise=walk.walkHeightMm,{g=1,h=1}=globalThis.AtlasBearing||{}
  const project=([x,y],z=rise)=>Math.round(.8660254*(sy*x-sx*y))+' '+
-  Math.round(.5*(sx*x+sy*y)-z-(budget.terrain?AtlasTerrain.height(budget.terrain,[x,y]):0))
+  Math.round(.5*g*(sx*x+sy*y)-h*(z+(budget.terrain?AtlasTerrain.height(budget.terrain,[x,y]):0)))
  let top='',rim='',outer='',joints='',back='',blocks='',base=''
  const curbs=['',''],faces=['',''],ends=new Map()
  // Stroke only the runs that border open ground. Compute intersections
@@ -294,7 +294,7 @@ function draw(shapes,joins,view,scene,custom,contacts=globalThis.AtlasMapWalkJoi
    banks.push([i,side,road.walks[side]])
   }
  }
- const key=JSON.stringify([view,scene.style,scene.ink,banks])
+ const key=JSON.stringify([view,globalThis.AtlasBearing?.pitch,scene.style,scene.ink,banks])
  const prev=cache.get(joins)
  if(prev?.key===key&&prev.contacts===contacts&&prev.terrain===scene.terrain)return prev.html
  const budget={contacts,left:40000,steps:detail(shapes),terrain:scene.terrain}

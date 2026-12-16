@@ -117,7 +117,8 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
  const joined=tiled&&(code==='sidewalk.paving'||code==='road.straight')
  // Keep one complete symbol for thumbnails and export. The scene can also
  // reference its individual walls without duplicating their geometry.
- const layers=model?model.layers:window.AtlasShelter.layers(code,angle)
+ // A deferred baked tile may finish loading after the camera has moved.
+ const layers=model?model.layers:window.AtlasShelter.layers(code,angle,false)
  // Baked edge paths cannot be reused at another bearing. Underpaint
  // the silhouette in each depth layer, then cover its interior with
  // the actual faces. No SVG filter or bitmap is needed on export.
@@ -197,20 +198,21 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
  }
  finishContour()
  const outline=!rawLines&&outside&&!joined&&path?stroke(outer,outside,'outerStroke'):''
- if(layers)fragments.push('</g>',window.AtlasShelter.faces(id,code,angle,outline))
+ if(layers)fragments.push('</g>',window.AtlasShelter.faces(id,code,angle,outline,layers))
  if(outline)fragments.push('<path d="'+path+'" fill="none"'+outline+'/>')
  return fragments.join('')
 }
 function special(options,scene,ink,angle){
+ const groundScale=window.AtlasBearing?.g??1
  const {style}=scene
  if(options.round){
-  return '<ellipse rx="2572" ry="1485" fill="'+(ink.fill||style.curbFill)+'" stroke="'+ink.outerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.outerWidth:105)+'"/>'+
-   '<ellipse rx="2270" ry="1310" fill="'+(ink.fill||style.vegetationFill)+'" stroke="'+ink.innerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.innerWidth:0)+'"/>'
+  return '<ellipse rx="2572" ry="'+(1485*groundScale)+'" fill="'+(ink.fill||style.curbFill)+'" stroke="'+ink.outerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.outerWidth:105)+'"/>'+
+   '<ellipse rx="2270" ry="'+(1310*groundScale)+'" fill="'+(ink.fill||style.vegetationFill)+'" stroke="'+ink.innerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.innerWidth:0)+'"/>'
  }
  // The plain centre of a junction is a square in the street plane.
  const [u,v]=window.AtlasBearing.camera(angle)
  const corners=[[-3605,-3605],[3605,-3605],[3605,3605],[-3605,3605]]
- const path=corners.map(([x,y])=>Math.round((v*x-u*y)*.8660254)+' '+Math.round((u*x+v*y)/2)).join('L')
+ const path=corners.map(([x,y])=>Math.round((v*x-u*y)*.8660254)+' '+Math.round((u*x+v*y)/2*groundScale)).join('L')
  return '<path d="M'+path+'Z" fill="'+(ink.fill||style.roadFill)+'"/>'
 }
 // Curbs, stripes and road slabs end at two stations. Move each end along the ground
@@ -228,6 +230,7 @@ function stretchGround(node,{shift,slope}){
 // Only build definitions for visible projections. Raw thumbnails remain tied to the source pack.
 function library(host){
  const raw={style:colors},cache=new Map()
+ const pitchSuffix=()=>window.AtlasBearing?.tilted?'-pitch'+String(window.AtlasBearing.pitch).replace('.','_'):''
  let generation=0,signature='',compoundId=0
  function refresh(scene){
   const sig=JSON.stringify([scene.style,scene.ink,scene.strokeScale])
@@ -241,7 +244,7 @@ function library(host){
  }
  function symbol(scene,p,angle,vi,root,preview,stretch){
   angle=window.AtlasBearing?.normal(angle)??angle
-  const oblique=angle%90!==45
+  const oblique=angle%90!==45||!!window.AtlasBearing?.tilted
   const rawPreview=preview===true
   if(rawPreview)scene=raw
   const local=root.ink,ink=effective(scene,p.code,local)
@@ -252,7 +255,7 @@ function library(host){
   if(!variants[p.code]||ink.mode!=='original'||ink.fill)vi=0
   const override=local?[ink.fill||'multi',ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#',''):''
   const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),String(angle).replace('.','_'),vi,tile?'tile':'',kind,rider?'rider':'',
-   stretch||oblique&&p.options.widthMm?p.options.widthMm:'',override].filter(v=>v!=='').join('-')
+   stretch||oblique&&p.options.widthMm?p.options.widthMm:'',override].filter(v=>v!=='').join('-')+pitchSuffix()
   let entry=cache.get(id)
   if(!entry){
    const node=document.createElementNS(ns,'g')
@@ -265,7 +268,7 @@ function library(host){
    const model=(oblique||rider)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
    const draw=()=>{
     node.innerHTML=kind?special(p.options,scene,ink,angle):body(p.code,angle,vi,scene,ink,tile,id,model)
-    if(stretch)stretchGround(node,stretch)
+    if(stretch&&!oblique)stretchGround(node,stretch)
    }
    if(oblique||rider||kind||!window.AtlasArtwork?.lazy)draw()
    else{
@@ -288,7 +291,7 @@ function library(host){
   const {buildingType,widthMm,depthMm,floors}=item.options
   const ink=effective(scene,item.code,item.ink)
   const base=['lot',buildingType,widthMm,depthMm,floors,item.options.frontage,item.options.gateWidthMm,item.approachDropMm||0,String(angle).replace('.','_'),ink.fill||'auto',
-   ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#','')
+   ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#','')+pitchSuffix()
   const layout=item.options.compound
   const cacheKey=layout?base+JSON.stringify(layout):base
   let entry=cache.get(cacheKey)

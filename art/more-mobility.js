@@ -303,7 +303,7 @@ function stroller(p){
     side.poly(arc,'#f29056',12);
     for(let j=0;j<arc.length-1;j++){
       const [ax,az]=arc[j],[bx,bz]=arc[j+1];
-      if((bz-az)*p.dx>(bx-ax))continue;
+      if((bz-az)*p.dx*p.runPerRise>(bx-ax))continue;
       p.poly([[ax,-324,az],[bx,-324,bz],[bx,324,bz],[ax,324,az]],j%2?'#ffb271':'#ff9757',12);
     }
     for(const [x,z] of arc.slice(1,4))p.line([[785,p.sy*324,782],[x,p.sy*324,z]],'#c26342',14);

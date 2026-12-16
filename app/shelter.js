@@ -4,15 +4,15 @@ window.AtlasShelter=(()=>{
 'use strict'
 const shelter='transit.bus_stop.shelter'
 const A=window.AtlasAvenue
-function layers(code,angle){
+function layers(code,angle,tilted=window.AtlasBearing?.tilted){
  const baked=window.AtlasShelterParts[code]
- return baked&&(baked[angle]||window.AtlasMapModels.draw(code,angle)?.layers)
+ return baked&&(!tilted&&baked[angle]||window.AtlasMapModels.draw(code,angle)?.layers)
 }
 const openSide=angle=>angle<90||angle>=270
-function faces(id,code,angle,stroke){
+function faces(id,code,angle,stroke,parts=layers(code,angle)){
  // Split the outside stroke too. The visible lower edge of the bench
  // belongs behind a passenger viewed through the opening.
- const {edges}=layers(code,angle)
+ const {edges}=parts
  const face=(key,names)=>{
   const html=names.map(name=>'<use href="#'+id+'-part-'+name+'"/>').join('')
   const d=edges?names.map(name=>edges[name]).join(''):''
@@ -68,12 +68,13 @@ function passenger(stop,item){
  const sx=stop.angle<180?1:-1,sy=openSide(stop.angle)?1:-1
  const u=sx*1600,v=sy>0?2100:-3000,k=item.options.size||1
  const [a,b]=window.AtlasBearing?.camera(stop.angle)||[sx,sy]
+ const groundScale=window.AtlasBearing?.g??1
  const x=(stop.x-item.x+(b*u-a*v)*.8660254)/k
- const y=(stop.y-item.y+(a*u+b*v)/2)/k
+ const y=(stop.y-item.y+(a*u+b*v)/2*groundScale)/k
  const id='stair-cut-'+item.instanceId.replaceAll('/','.')
  // The two clipping edges recede along the stair's own ground axes.
- const left=[x-b*sx*17320.508,y-Math.abs(a)*10000]
- const right=[x+a*sy*17320.508,y-Math.abs(b)*10000]
+ const left=[x-b*sx*17320.508,y-Math.abs(a)*10000*groundScale]
+ const right=[x+a*sy*17320.508,y-Math.abs(b)*10000*groundScale]
  const outline=[[x,y],left,[left[0],y-30000],[right[0],y-30000],right]
  const clip='<clipPath id="'+id+'"><path d="M'+outline.map(p=>p.join(' ')).join('L')+'Z"/></clipPath>'
  return {...item,html:clip+'<use href="#'+item.key+'" clip-path="url(#'+id+')"/>'}

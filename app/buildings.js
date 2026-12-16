@@ -125,6 +125,8 @@
     // A surveyed footprint has its own frontage axis. Project equipment
     // in that frame, and use each wall's actual tangent for its windows.
     const [X,Y]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
+    const groundScale=root.AtlasBearing?.g??1,lift=root.AtlasBearing?.h??1
+    const runPerRise=lift/groundScale
     const [u,v]=plan?plan.axis:[1,0]
     const bx=(X*u+Y*v)*.5,by=(Y*u-X*v)*.5
     const sx=Math.sign(bx)||1,sy=Math.sign(by)||1
@@ -145,8 +147,8 @@
       x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)
       return X+' '+Y
     }
-    const project=(x,y,z=0)=>screen(ox+ax*x+ay*y,oy+bx*x+by*y-z)
-    const footprint=z=>'M'+plan.base.map(([x,y])=>screen(x,y-z)).join(' ')+'Z'
+    const project=(x,y,z=0)=>screen(ox+ax*x+ay*y,oy+bx*x*groundScale+by*y*groundScale-z*lift)
+    const footprint=z=>'M'+plan.base.map(([x,y])=>screen(x,y-z*lift)).join(' ')+'Z'
     function path(data,fill='none',scale=0,part='',out=false,room=null){
       const width=out?O:I*scale
       if(!data||(!width&&fill==='none'&&room===null))return
@@ -173,10 +175,10 @@
     function facade(b,front,side){
       const span=side?side.span:front?b.w:b.d,sign=side?1:front?sy:sx
       const dx=side?(side.b[0]-side.a[0])/span:front?ax:ay
-      const dy=side?(side.b[1]-side.a[1])/span:front?bx:by
-      // Positive r points out from the wall. In this isometric basis a
-      // quarter turn maps (dx,dy) to (-2*iso*dy,dx/(2*iso)).
-      const point=side?(u,z,r=0)=>screen(side.a[0]+dx*u-2*iso*dy*r,side.a[1]+dy*u+dx*r/(2*iso)-z):
+      const dy=side?(side.b[1]-side.a[1])/span:(front?bx:by)*groundScale
+      // Positive r points out from the wall. Unproject the plan tangent
+      // before its quarter turn, then apply the current slope again.
+      const point=side?(u,z,r=0)=>screen(side.a[0]+dx*u-2*iso*dy*r/groundScale,side.a[1]+dy*u+dx*r*groundScale/(2*iso)-z*lift):
         (u,z,r=0)=>front?project(b.x+u-span/2,b.y+sy*(b.d/2+r),z):
         project(b.x+sx*(b.w/2+r),b.y+u-span/2,z)
       const batch=new Map()
@@ -192,10 +194,10 @@
         const hash=n(u*17+z*29+b.x*5+b.y*7+(front?1:13)+sign*3)
         const room=['door','storefront','entry'].includes(part)?4:
           ['pane','stair-window','clerestory','office-light'].includes(part)?[3,0,1,2,0,3,1][Math.abs(hash)%7]:null
-        add('M'+point(u,z)+'l'+a+' '+dyWall+'v-'+n(h)+'l'+(-a)+' '+(-dyWall)+'Z',c,k,part,room)
+        add('M'+point(u,z)+'l'+a+' '+dyWall+'v-'+n(h*lift)+'l'+(-a)+' '+(-dyWall)+'Z',c,k,part,room)
       }
       function line(u,z,w,h=0,k=.58,part='frame'){
-        if(I)add('M'+point(u,z)+(w?'l'+n(dx*w)+' '+n(dy*w-h):'v'+n(-h)),'none',k,part)
+        if(I)add('M'+point(u,z)+(w?'l'+n(dx*w)+' '+n(dy*w-h*lift):'v'+n(-h*lift)),'none',k,part)
       }
       function flush(){
         for(const {data,fill,scale,part,room} of batch.values())path(data.join(''),fill,scale,part,false,room)
@@ -491,7 +493,7 @@
         const py=y+(j/(ny-1)-.5)*(d-760)
         // A column entirely behind the soffit cannot appear in this projection.
         if(plan?!plan.fits(px,py,440,440):
-          w/2-(px-x)*sx>2*Math.abs(bx)*z+220&&d/2-(py-y)*sy>2*Math.abs(by)*z+220)continue
+          w/2-(px-x)*sx>2*Math.abs(bx)*z*runPerRise+220&&d/2-(py-y)*sy>2*Math.abs(by)*z*runPerRise+220)continue
         if(core&&Math.abs(px-core.x)<core.w/2+250&&Math.abs(py-core.y)<core.d/2+250)continue
         solids.push({x:px,y:py,w:440,d:440})
       }
@@ -524,8 +526,8 @@
         if(q)features.push(q)
       }
       for(const q of features.sort(order)){
-        const exposed=(w-q.w)/2+(q.x-x)*sx<2*Math.abs(bx)*q.h||
-          (d-q.d)/2+(q.y-y)*sy<2*Math.abs(by)*q.h
+        const exposed=(w-q.w)/2+(q.x-x)*sx<2*Math.abs(bx)*q.h*runPerRise||
+          (d-q.d)/2+(q.y-y)*sy<2*Math.abs(by)*q.h*runPerRise
         prism(q.x,q.y,q.w,q.d,top,q.h,q.vent?steel:wall,q.vent?'air-unit':'roof-core',exposed,trim)
         if(q.vent){
           const r=q.d*.34,count=q.w>=q.d*1.75?2:1
@@ -588,7 +590,7 @@
       if(villa)parking(b)
       for(const side of plan.walls){
         const {a,b:end,span,i}=side
-        const wallPoint=(q,z)=>screen(q[0],q[1]-z)
+        const wallPoint=(q,z)=>screen(q[0],q[1]-z*lift)
         path('M'+[wallPoint(a,bottom),wallPoint(end,bottom),wallPoint(end,top),wallPoint(a,top)].join(' ')+'Z',
           tint(wall,end[1]>a[1]?.94:.84),1,'shell',true)
         if(end[0]-a[0]<span*.05||span<1600)continue
@@ -631,7 +633,7 @@
       const [u,v]=project(x,y).split(' ').map(Number)
       const facing=root.AtlasBearing?.normal(angle+rotation)??(angle+rotation)%360,m=root.ATLAS?.items?.[code]
       const size=heightMm&&m?heightMm/m.design.dimensions[2]:1
-      const view=m?.views[facing]||root.AtlasMapModels?.draw(code,facing)
+      const view=!root.AtlasBearing?.tilted&&m?.views[facing]||root.AtlasMapModels?.draw(code,facing)
       if(view){
         const [a,b,width,depth]=view.bounds
         x0=Math.min(x0,Math.floor(u+a*size));x1=Math.max(x1,Math.ceil(u+(a+width)*size))

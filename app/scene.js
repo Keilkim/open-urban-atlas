@@ -58,8 +58,13 @@ function decode(input){
  result.view=input.view
  if(Object.hasOwn(input,'viewOffsetDeg')){
   const offset=input.viewOffsetDeg
-  if(!Number.isInteger(offset)||offset%15||offset< -45||offset>=45)throw Error('장면 시점을 확인하세요.')
+  if(!Number.isInteger(offset)||offset< -45||offset>=45)throw Error('장면 시점을 확인하세요.')
   result.view+=offset
+ }
+ if(Object.hasOwn(input,'pitchDeg')){
+  const pitch=input.pitchDeg
+  if(!Number.isInteger(pitch)||pitch<15||pitch>80)throw Error('내려다보는 각도를 확인하세요.')
+  result.pitchDeg=pitch
  }
  if(Object.hasOwn(input,'environment'))result.environment=globalThis.AtlasDaylight.read(input.environment)
  if([100,300,600,1200].includes(input.grid?.stepMm)){

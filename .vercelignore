@@ -9,6 +9,8 @@
 !/api/map.mjs
 !/api/_tiles.mjs
 !/api/_tiledata.mjs
+!/api/_places.mjs
+!/api/_places.json
 !/app
 /app/*
 !/app/*.js

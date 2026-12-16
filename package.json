@@ -2,7 +2,8 @@
   "name": "open-urban-atlas",
   "private": true,
   "scripts": {
-    "build": "node tools/build-web.mjs"
+    "build": "node tools/build-web.mjs",
+    "preview:map": "node tools/build-web.mjs && node tools/preview-map.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "3.0.0",

@@ -32,6 +32,8 @@
 #finderResults{display:grid;gap:3px;max-height:185px;overflow-y:auto;scrollbar-width:thin}
 #finderResults:not(:empty){margin-bottom:12px;border-bottom:1px solid var(--edge);padding-bottom:10px}
 #finderResults button{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;font-size:13px}
+#finderLocal{font-size:11px;color:#4c6279;margin:0 0 12px}
+#finderAddress{display:block;padding:7px 10px;background:#eff5fa;color:#1b5fa3;font-size:12px;margin-top:5px}
 #mapDialog #finderNotice{color:#125d85;margin:10px 0}
 #mapDialog #finderNotice[data-error=true]{color:#a13e13}
 #finderFetch,#finderTilesFetch{width:100%;min-height:42px;font-size:14px;margin:2px 0 0}

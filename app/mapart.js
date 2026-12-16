@@ -7,7 +7,7 @@ const length=([x,y],[a,b])=>Math.hypot(x-a,y-b)
 const pt=([x,y])=>n(x)+' '+n(y)
 const path=points=>'M'+points.map(pt).join(' ')
 const poly=points=>path(points)+'Z'
-const lift=([x,y],z)=>[x,y-z]
+const lift=([x,y],z)=>[x,y-z*(globalThis.AtlasBearing?.h??1)]
 const mix=([x,y],[a,b],t)=>[x+(a-x)*t,y+(b-y)*t]
 const next=(a,i)=>a[(i+1)%a.length]
 const isClockwise=ring=>ring.reduce((v,[x,y],i)=>{
@@ -100,11 +100,12 @@ function entrance(ring,[x,y],streets){
 function facade(shape,side,p,limit,front){
  const {a,b,span,i}=side,{draw,shade,window,glass,roof,accent}=p
  const {style,floors}=shape,top=height(shape),[ground,step]=storey(shape)
+ const {g=1,h:vertical=1}=globalThis.AtlasBearing||{}
  const dx=(b[0]-a[0])/span,dy=(b[1]-a[1])/span
- const at=(u,z)=>[a[0]+dx*u,a[1]+dy*u-z]
- const line=(u,z,w,h=0)=>'M'+pt(at(u,z))+'l'+pt([dx*w,dy*w-h])
- const rect=(u,z,w,h)=>line(u,z,w)+'v-'+n(h)+'l'+pt([-dx*w,-dy*w])+'Z'
- const face=shade(dy>0?.125:dy<-.25?.015:.055)
+ const at=(u,z)=>[a[0]+dx*u,a[1]+dy*u-z*vertical]
+ const line=(u,z,w,h=0)=>'M'+pt(at(u,z))+'l'+pt([dx*w,dy*w-h*vertical])
+ const rect=(u,z,w,h)=>line(u,z,w)+'v-'+n(h*vertical)+'l'+pt([-dx*w,-dy*w])+'Z'
+ const face=shade(dy>0?.125:dy<-.25*g?.015:.055)
  let html=draw(poly([a,b,lift(b,top),lift(a,top)]),face,1,true)
  if(dx<.09||span<1550)return html
  const shop=style==='retail',office=style==='office',apartment=style==='apartment'
@@ -208,8 +209,9 @@ function stairwell(ring,base,top,p){
  const o=lift(center(base),top),a=base[edge],b=next(base,edge)
  const span=length(ring[edge],next(ring,edge))
  const dx=(b[0]-a[0])/span,dy=(b[1]-a[1])/span
- // Rotate an in-plane unit vector by 90° in the isometric projection.
- const point=(u,v)=>[o[0]+r*(u*dx-v*dy*iso*2),o[1]+r*(u*dy+v*dx/(iso*2))]
+ // Rotate by 90 degrees on the ground plane before foreshortening.
+ const aspect=iso*2/(globalThis.AtlasBearing?.g??1)
+ const point=(u,v)=>[o[0]+r*(u*dx-v*dy*aspect),o[1]+r*(u*dy+v*dx/aspect)]
  const corners=[point(-.72,-.5),point(.72,-.5),point(.72,.5),point(-.72,.5)]
  const upper=corners.map(q=>lift(q,Math.min(1500,r*.62)))
  let html=''
@@ -326,16 +328,24 @@ function ribbon(points,radius,start,end,drape){
  }
  return d
 }
+// Preview the full width on both sides of the road. Even a short drag
+// can move one bank onto a different slope from its centreline.
+function roadGuide(shape,terrain,view){
+ const project=q=>AtlasTerrain.project(terrain,q,view)
+ project.line=(a,b)=>AtlasTerrain.sample(terrain,[a,b]).map(project)
+ return ribbon(shape.points,shape.widthMm/2,false,false,project)
+}
 const cache=new WeakMap()
 function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
  const [sx,sy]=globalThis.AtlasBearing?.camera(view)||[view<180?1:-1,view===45||view===315?1:-1]
- const project=([x,y])=>[iso*(sy*x-sx*y),.5*(sx*x+sy*y)]
- const matrix=[sy*iso,.5*sx,-sx*iso,.5*sy,0,0].join(' ')
+ const {g=1,h=1}=globalThis.AtlasBearing||{}
+ const project=([x,y])=>[iso*(sy*x-sx*y),.5*g*(sx*x+sy*y)]
+ const matrix=[sy*iso,.5*g*sx,-sx*iso,.5*g*sy,0,0].join(' ')
  const scene={style,ink,terrain}
  // The road group already applies the camera matrix. Moving a plan point
  // back along the view ray shifts only its projected Y.
  const drape=terrain&&(([x,y])=>{
-  const z=AtlasTerrain.height(terrain,[x,y])
+  const z=AtlasTerrain.height(terrain,[x,y])*h/g
   return [x-sx*z,y-sy*z]
  })
  if(drape){
@@ -425,7 +435,7 @@ function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
   if(shape.crossings?.length)svg+=AtlasMapZebra.draw(shape,scene,view,joins,index,asset)
   return svg+'</g>'
  }
- const colors=JSON.stringify([view,budget,style,ink])
+ const colors=JSON.stringify([view,g,h,budget,style,ink])
  return shapes.map((shape,index)=>{
   const ring=shape.points,flat=shape.kind==='road',site=shape.kind==='site',base=ring.map(project),p=pens[index]
   const range=(ps,j)=>[Math.min(...ps.map(q=>q[j])),Math.max(...ps.map(q=>q[j]))]
@@ -438,7 +448,7 @@ function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
   const assembly=shape.crossings?.some(c=>c.assembly)
   const radius=flat?shape.widthMm/2+walk:0
   const pad=n(((flat?radius+(assembly?3000:0):860)+Math.max(p.I,p.O))*(terrain&&flat?1.85:1.23))+3
-  const z=height(shape),rise=z+(assembly?4700:flat||site?0:1940)
+  const z=height(shape),rise=(z+(assembly?4700:flat||site?0:1940))*h
   let html
   if(flat)html=road(shape,index)
   else if(site)html=AtlasMapSites.draw(shape,surface,p,budget,terrain)
@@ -452,7 +462,7 @@ function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
     cache.set(shape,{key,html})
    }
   }
-  const dz=foundation?.z??0
+  const dz=(foundation?.z??0)*h
   if(foundation){
    const wall=p.draw(foundation.d,p.tint(p.colors.curbFill,p.inside,.16),.68,true,' data-foundation=""')
    html=wall+'<g transform="translate(0 '+(-dz)+')">'+html+'</g>'
@@ -460,9 +470,9 @@ function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
   return {instanceId:'mapshape/'+index,mapIndex:index,owner:null,shape,position,x,y:y-dz,
    code:AtlasMapPresets.code(shape),rotation:0,angle:view,ground:site?-2:flat?0:5,depth:flat?index:y,
    options:{heightMm:z,widthMm:b-a+2*radius,depthMm:d-c+2*radius},
-   box:[l-pad,t-pad-rise-dz,r-l+2*pad,u-t+2*pad+rise+dz-(foundation?.low??0)],trans:'translate(0 0)',
+   box:[l-pad,t-pad-rise-dz,r-l+2*pad,u-t+2*pad+rise+dz-(foundation?.low??0)*h],trans:'translate(0 0)',
    html:'<g class="cityShape" stroke-linejoin="round" stroke-linecap="round">'+html+'</g>'}
  })
 }
-return {parts,height}
+return {parts,height,roadGuide}
 })()

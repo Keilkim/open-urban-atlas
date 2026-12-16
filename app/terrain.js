@@ -131,16 +131,19 @@ function camera(view){
   [Math.SQRT2*Math.sin(view*deg),Math.SQRT2*Math.cos(view*deg)]
 }
 function project(t,[x,y,z=0],view){
- const [sx,sy]=camera(view)
- return [iso*(sy*x-sx*y),.5*(sx*x+sy*y)-z-height(t,[x,y])]
+ const [sx,sy]=camera(view),{g=1,h=1}=globalThis.AtlasBearing||{}
+ return [iso*(sy*x-sx*y),.5*g*(sx*x+sy*y)-h*(z+height(t,[x,y]))]
 }
 // p is the pointer ray's intersection with the original horizontal plane.
 // Solve for height along the ray. A bounded search also handles a sharp ridge.
 function unproject(t,p,view){
  if(!t)return p
  const [x,y,z=0]=p,[sx,sy]=camera(view),m=info(t)
- const at=d=>[x+d*sx,y+d*sy,z]
- if(m.plane)return at(height(t,p)/(1-sx*m.gx-sy*m.gy))
+ // A height difference h in projection moves the ground intersection
+ // along the viewing ray by h/g. Keep the bisection in terrain mm.
+ const {g=1,h=1}=globalThis.AtlasBearing||{},ray=h/g
+ const at=d=>[x+d*ray*sx,y+d*ray*sy,z]
+ if(m.plane)return at(height(t,p)/(1-ray*(sx*m.gx+sy*m.gy)))
  let l=m.min,r=m.max
  for(let i=0;i<32&&r-l>.005;i++){
   const d=(l+r)/2
@@ -157,7 +160,8 @@ function gripTravel(t,view,item,info,side,dx,dy){
  const front=info.axis===1&&side>0?item.options.frontDepthMm||0:0
  const d=side?(info.pivot||0)+side*info.length/2+front:0
  const x=item.position[0]+d*u,y=item.position[1]+d*v
- const [sx,sy]=camera(view),a=dx/(2*iso),b=dy-height(t,[x,y])
+ const {g=1,h=1}=globalThis.AtlasBearing||{}
+ const [sx,sy]=camera(view),a=dx/(2*iso),b=(dy-h*height(t,[x,y]))/g
  const end=unproject(t,[x+sy*a+sx*b,y-sx*a+sy*b],view)
  const [px,py]=project(null,[end[0]-x,end[1]-y],view)
  const [ux,uy]=project(null,[u,v],view)
@@ -195,11 +199,11 @@ function foundation(t,ring,view){
   const [a,b]=samples.at(i-1)
   z=Math.max(z,h[i]);low=Math.min(low,h[i]);area+=a*y-b*x
  }
- const faces=[]
+ const faces=[],lift=globalThis.AtlasBearing?.h??1
  if(z-low>1)for(let i=0;i<base.length;i++){
   const j=(i+1)%base.length,[x,y]=base[i],[u,v]=base[j]
   if((u-x)*area>=0||z-Math.min(h[i],h[j])<.5)continue
-  const face=poly([[x,y-z],[u,v-z],[u,v-h[j]],[x,y-h[i]]])
+  const face=poly([[x,y-z*lift],[u,v-z*lift],[u,v-h[j]*lift],[x,y-h[i]*lift]])
   faces.push({face,front:(y+v)/2})
  }
  const d=faces.sort((a,b)=>a.front-b.front).map(f=>f.face).join('')
@@ -208,7 +212,8 @@ function foundation(t,ring,view){
 
 function part(t,view){
  const m=info(t)
- if(m.view===view&&m.part)return m.part
+ const {g=1,h:lift=1}=globalThis.AtlasBearing||{}
+ if(m.view===view&&m.g===g&&m.lift===lift&&m.part)return m.part
  const {l,a,r,b,min,max}=m,[sx,sy]=camera(view)
  const w=r-l,h=b-a,range=max-min
  // An adaptive contour interval preserves detail in a short hillside crop
@@ -220,7 +225,7 @@ function part(t,view){
  const foot=min-Math.max(550,Math.min(w,h)*.02)
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
  function screen(x,y,z){
-  const u=iso*(sy*x-sx*y),v=.5*(sx*x+sy*y)-z
+  const u=iso*(sy*x-sx*y),v=.5*g*(sx*x+sy*y)-z*lift
   left=Math.min(left,u);right=Math.max(right,u);top=Math.min(top,v);bottom=Math.max(bottom,v)
   return [u,v]
  }
@@ -266,7 +271,7 @@ function part(t,view){
   html+='<path data-contour-mm="'+(i?step*5:step)+'" d="'+d+'" stroke="#72866f" fill="none" stroke-opacity="'+
    (i?.54:.34)+'" stroke-width="'+stroke*(i?1.25:.75)+'"/>'
  html+='<path d="'+poly(rim)+'" fill="none" stroke="#94a289" stroke-width="'+stroke+'"/></g>'
- m.view=view
+ m.view=view;m.g=g;m.lift=lift
  return m.part={instanceId:'/terrain',code:'terrain',owner:null,options:{},position:[0,0,0],x:0,y:0,
   angle:view,ground:-10,depth:0,box:[left-stroke,top-stroke,right-left+2*stroke,bottom-top+2*stroke],
   trans:'translate(0 0)',html}
@@ -284,7 +289,8 @@ function gradient(t,[x,y]){
 }
 function groundMatrix(t,point,view){
  const [gx,gy]=gradient(t,point),[sx,sy]=camera(view)
- return [1,(gy*sx-gx*sy)/(2*iso),0,1-gx*sx-gy*sy]
+ const {g=1,h=1}=globalThis.AtlasBearing||{}
+ return [1,(gy*sx-gx*sy)*h/(2*iso),0,1-(gx*sx+gy*sy)*h/g]
 }
 // Catalogue vehicles are already projected. Fit the projected longitudinal
 // axis to the two axle heights, while retaining the perpendicular dimension.
@@ -293,9 +299,10 @@ function vehicleMatrix(t,p,view){
  const half=(globalThis.ATLAS?.items[p.code]?.design.dimensions[0]||4200)*.32
  const front=height(t,[x+dx*half,y+dy*half]),back=height(t,[x-dx*half,y-dy*half])
  const pitch=clamp((front-back)/(2*half),-.65,.65)
- const [a,b]=camera(p.angle),u=iso*b,v=a*.5
+ const {g=1,h=1}=globalThis.AtlasBearing||{}
+ const [a,b]=camera(p.angle),u=iso*b,v=a*.5*g
  const c=1/Math.hypot(1,pitch),norm=u*u+v*v
- const ax=u*(c-1)/norm,ay=(v*(c-1)-pitch*c)/norm
+ const ax=u*(c-1)/norm,ay=(v*(c-1)-pitch*c*h)/norm
  return [1+ax*u,ay*u,ax*v,1+ay*v]
 }
 function lot(t,p,view){
@@ -328,8 +335,9 @@ function place(t,p,view,root=p,find){
   anchor=[position[0]-Math.cos(angle)*offset,position[1]-Math.sin(angle)*offset]
  }
  const support=ground>=5&&lot(t,host||p,view)
- const z=support?support.z:height(t,anchor)
- const unit={...p,y:y-z,terrainZ:z,trans:'translate(0 '+(-z)+') '+p.trans}
+ const terrainZ=support?support.z:height(t,anchor)
+ const lift=globalThis.AtlasBearing?.h??1,z=terrainZ*lift
+ const unit={...p,y:y-z,terrainZ,trans:'translate(0 '+(-z)+') '+p.trans}
  const [l,a,w,h]=p.box
  unit.box=[l,a-z,w,h]
  if(support?.d&&!host&&!p.sitePlan&&p.key){
@@ -337,7 +345,7 @@ function place(t,p,view,root=p,find){
   // already in world screen coordinates and needs only the support offset.
   unit.html='<path data-foundation="" d="'+support.d+'" fill="#c3c3bb" stroke="#858786" stroke-width="30" transform="translate('+
    (-x)+' '+(z-y)+')"/><use href="#'+p.key+'"/>'
-  unit.box[3]+=z-support.low
+  unit.box[3]+=z-support.low*lift
  }
  const vehicle=code.startsWith('vehicle.')
  if(ground<5||vehicle||code==='landscape.grass'){

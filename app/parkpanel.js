@@ -74,7 +74,7 @@ function open(scene,download,apply){
   $('parkStatus').dataset.error=String(error)
   $('parkStatus').textContent=s||('영역 '+plan.areas.length+'개 · 길 '+plan.paths.length+'개 · 출입구 '+plan.entrances.length+'개'+(added.length?' · 추가 에셋 '+added.length+'개':''))
  }
- function update(fn){
+ function update(fn,keepInputs=false){
   const before=record()
   try{
    plan=structuredClone(plan)
@@ -84,7 +84,7 @@ function open(scene,download,apply){
    if(past.length>24)past.shift()
    future.length=0
    resetAnalysis()
-   render()
+   render(keepInputs)
    return true
   }catch(e){
    ;({plan,terrain,added,selected}=before)
@@ -204,10 +204,16 @@ function open(scene,download,apply){
    '<details><summary>시설부지 산정과 법령 기준</summary><p>입력한 값이 우선입니다. 빈칸이면 시설부지·운동장·놀이터로 그린 영역 중 공원 안에 들어오는 부분을 합산합니다. 산책로 등 다른 시설의 부지는 별도로 반영하세요.</p>'+
    '<p>계획 검토용 일반 기준입니다. 예외와 조례, 최신 결정고시를 확인하세요. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1026069817" target="_blank" rel="noopener noreferrer">공원녹지법 제15조</a> · <a href="https://www.law.go.kr/lsInfoP.do?lsiSeq=289033" target="_blank" rel="noopener noreferrer">시행규칙 제6·9·11조</a></p></details>'
  }
- function detail(){
+ function detail(keepInputs){
   const box=$('parkDetail'),a=current(),items=entries(plan)
   $('parkList').innerHTML=option('','대상 선택')+items.map((o,i)=>option(o.id,describe(o,i))).join('')
   $('parkList').value=selected||''
+  // A text/number change runs on blur, before the next click. Keep the next
+  // control alive and refresh just the calculations that depend on the edit.
+  if(keepInputs&&a&&!drawing){
+   if($('parkMetrics'))$('parkMetrics').innerHTML=parkStats(a)
+   return
+  }
   if(!a||drawing){
    box.innerHTML=drawing?'<h3>'+esc(P.areas[drawing.kind]||P.paths[drawing.kind]||'출입구')+' 그리기</h3><p>위치를 차례로 찍으세요. 선택을 누르면 그리기를 취소합니다.</p>':
     '<h3>계획할 공간을 선택하세요</h3><p>그리기를 눌러 새 공원, 산책로, 출입구를 추가하세요. 기존 영역을 선택하면 법정 유형과 시설부지 비율을 검토할 수 있습니다.</p><p>파란 점선은 계획 공원, 초록색 실선은 기존 공원입니다.</p>'
@@ -224,7 +230,7 @@ function open(scene,download,apply){
     (a.type&&!A.types.includes(a.type)?option(a.type,a.type):'')+'</select></label>'+
     '<label><input type="checkbox" id="parkProposed" '+(a.proposed?'checked':'')+'> 신규 계획안에만 포함</label>'+
     '<label>시설부지 (㎡)<input id="parkFacility" type="number" min="0" max="400000000" step="any" placeholder="도면 기준" value="'+(a.facilityMm2==null?'':a.facilityMm2/1e6)+'"></label>'
-   html+='<p>'+esc(source[a.source]||'로컬 도면')+(a.holes?.length?' · 내부 제외 영역 '+a.holes.length+'곳':'')+'</p>'+parkStats(a)
+   html+='<p>'+esc(source[a.source]||'로컬 도면')+(a.holes?.length?' · 내부 제외 영역 '+a.holes.length+'곳':'')+'</p><div id="parkMetrics">'+parkStats(a)+'</div>'
    if(['wood','park','grass'].includes(a.kind)){
     html+='<hr><h3>에셋 배치</h3><label>나무 간격 (m)<input id="parkSpacing" type="number" step=".5" min="2.5" max="50" value="'+spacing+'"></label>'+
      '<div class="parkActions"><button id="parkGrow">나무 심기</button><button id="parkFurnish">벤치·가로등 놓기</button></div>'+
@@ -269,7 +275,7 @@ function open(scene,download,apply){
     if(area&&row.kind!=='park'){
      delete row.type;delete row.proposed;delete row.facilityMm2
     }
-   })
+   },el.type==='text'||el.type==='number')
   }
   field('parkKind','kind',e=>e.value,a.kind)
   field('parkName','name',e=>e.value.trim())
@@ -283,7 +289,7 @@ function open(scene,download,apply){
    const input=$('parkSpacing')
    if(!input.value||!input.reportValidity())return
    spacing=input.valueAsNumber
-   const placed=P.plant(working(),[a],spacing,mode)
+   const placed=P.plant(working(),[current()],spacing,mode)
    if(!placed.length){status('놓을 공간이 부족합니다. 간격과 영역을 확인하세요.',true);return}
    update(()=>{added=added.concat(placed)})
   }
@@ -322,7 +328,7 @@ function open(scene,download,apply){
     ...(scene.openFreeMap===true?{openFreeMap:true,attribution:AtlasMapImport.attribution(true)}:
      scene.mapSource?{attribution:'© OpenStreetMap contributors · https://www.openstreetmap.org/copyright'}:{})})],{type:'application/json'}),'atlas-park-analysis.json')
  }
- function render(){
+ function render(keepInputs=false){
   status()
   for(const el of tabs)el.setAttribute('aria-pressed',String(el.dataset.parkTab===tab))
   $('parkEdit').hidden=tab!=='edit'
@@ -339,7 +345,7 @@ function open(scene,download,apply){
    drawing.points.length+'점 · '+(P.areas[drawing.kind]?'세 점 이상 찍고 첫 점을 누르거나 완료하세요.':'두 점 이상 찍고 완료하세요.'):
    tab==='terrain'?'도면을 누르면 해당 지점의 높이를 확인합니다.':tab==='access'?'공원별 사각 경계의 중심에서 잰 원과 실제 이동 경로를 비교하세요.':
    '빈 곳을 끌어 이동 · 큰 점을 끌어 수정 · 작은 점을 눌러 추가'
-  if(tab==='edit')detail()
+  if(tab==='edit')detail(keepInputs===true)
   if(tab==='terrain')terrainDetails()
   if(tab==='access')showResult()
   paint()

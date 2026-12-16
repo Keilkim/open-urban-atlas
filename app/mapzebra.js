@@ -145,12 +145,14 @@ function draw(shape,scene,view=45,joins,index,asset){
   const {c,s,x,y}=f
   const ink=AtlasInks.effective(scene,code,crossing.ink)
   const root={code,options:{widthMm:crossing.widthMm,roadWidthMm:shape.widthMm}}
-  if(scene.terrain){
+  if(scene.terrain||globalThis.AtlasBearing?.tilted){
    // This group already sits inside the plan-to-camera transformation.
-   const [sx,sy]=AtlasBearing.camera(view)
+   const [sx,sy]=globalThis.AtlasBearing?.camera(view)||Recipes.rot([1,1],45-view)
+   const {g=1,h=1}=globalThis.AtlasBearing||{}
    const project=(a,b)=>{
-    const u=x+c*a-s*b,v=y+s*a+c*b,h=AtlasTerrain.height(scene.terrain,[u,v])
-    return [u-sx*h,v-sy*h]
+    const u=x+c*a-s*b,v=y+s*a+c*b
+    const shift=scene.terrain?AtlasTerrain.height(scene.terrain,[u,v])*h/g:0
+    return [u-sx*shift,v-sy*shift]
    }
    html+='<g data-map-crossing="'+i+'" data-code="'+code+'">'+
     AtlasJunction.draw(root,45,scene.style,ink,project).html+'</g>'
@@ -168,10 +170,10 @@ function draw(shape,scene,view=45,joins,index,asset){
 }
 function preview(shape,crossing,view,blocked=false,terrain){
  const f=frame(shape,crossing)
- const rot=globalThis.AtlasBearing?.rot||Recipes.rot
+ const {g=1,h:lift=1,rot=Recipes.rot}=globalThis.AtlasBearing||{}
  const project=p=>{
   const [u,v]=rot(p,view-45)
-  return Math.round((u-v)*.8660254)+' '+Math.round((u+v)*.5-(terrain?AtlasTerrain.height(terrain,p):0))
+  return Math.round((u-v)*.8660254)+' '+Math.round((u+v)*.5*g-(terrain?lift*AtlasTerrain.height(terrain,p):0))
  }
  const color=blocked?'#b33a25':'#147668'
  const pen=' stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>'

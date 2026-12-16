@@ -2,10 +2,12 @@
 // have fixed positions in space. Reproject their contours for each view.
 'use strict'
 const tau=2*Math.PI,leaf='vegetationFill',bark='#90654b'
-const depth=(p,[x,y,z])=>x*p.dx+y*p.dy+z*.84
+const depth=(p,[x,y,z])=>x*p.dx+y*p.dy+z*.84/p.runPerRise
 const ordered=(p,rows)=>rows.slice().sort((a,b)=>depth(p,a)-depth(p,b))
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
-const point=(p,[x,y,z],u,v)=>[x+p.dy*u/Math.sqrt(3),y-p.dx*u/Math.sqrt(3),z-v]
+// Branch thickness and foliage contours are specified in the image plane.
+// Undo the projected vertical scale only for these local stroke offsets.
+const point=(p,[x,y,z],u,v)=>[x+p.dy*u/Math.sqrt(3),y-p.dx*u/Math.sqrt(3),z-v/p.lift]
 const panel=(p,centre,points)=>points.map(([u,v])=>point(p,centre,u,v))
 const shift=(a,t,z)=>[a[0]*t,a[1]*t,z]
 
@@ -15,8 +17,8 @@ function wood(p,nodes,c=bark,weight=13){
  const edges=nodes.map((a,i)=>{
   const [x,y,z]=nodes[i-1]||a,[X,Y,Z]=nodes[i+1]||a
   const u=.8660254*((X-x)*p.dy-(Y-y)*p.dx)
-  const v=.5*((X-x)*p.dx+(Y-y)*p.dy)-(Z-z)
-  const k=a[3]/(2*Math.hypot(u,v))
+  const v=.5*((X-x)*p.dx+(Y-y)*p.dy)*p.groundScale-(Z-z)*p.lift
+  const k=a[3]/(2*Math.hypot(u,v)||1)
   return [point(p,a,v*k,-u*k),point(p,a,-v*k,u*k)]
  })
  const edge=t=>edges.map(([a,b])=>blend(a,b,t))

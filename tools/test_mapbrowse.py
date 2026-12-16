@@ -48,13 +48,15 @@ def run(browser, origin, mobile=False):
             return
         body=req.post_data_json
         api.append((req.method,req.headers.get('origin'),req.headers.get('x-atlas-request'),body))
-        if body['action']=='search':
+        if body['action']=='address':
+            route.fulfill(status=504,json={'error':'지도 조회 시간이 초과됐습니다.'})
+        elif body['action']=='search':
             if body['query']=='빈결과':
                 route.fulfill(json={'results':[]})
             elif body['query']=='오류':
                 route.fulfill(status=429,json={'error':'잠시 후 다시 시도하세요.'})
             else:
-                route.fulfill(json={'results':[dict(name='서울숲 (공원)',lat=37.544,lon=127.039)]})
+                route.fulfill(json={'snapshot':'2026-12-15','results':[dict(name='서울숲 · 공원',lat=37.544,lon=127.039)]})
         elif body['action']=='tiles':
             path=sample(body['bbox'])['elements'][1]['geometry']
             route.fulfill(json=dict(source='OpenStreetMap',provider='OpenFreeMap',bbox=body['bbox'],
@@ -76,10 +78,14 @@ def run(browser, origin, mobile=False):
     page.fill('#finderQuery','서울숲')
     assert not api
     click('#finderSearch')
+    expect(page.locator('#finderDate')).to_contain_text('2026-12-15')
+    click('#finderAddress')
+    expect(page.locator('#finderNotice')).to_contain_text('시간이 초과')
     click('#finderResults button')
+    expect(page.locator('#finderLocal')).to_be_hidden()
     expect(page.locator('#finderName')).to_contain_text('서울숲')
     assert len(tiles) and all(t==origin+'/' for t in tiles),tiles[:2]
-    assert api==[('POST',origin,'map',dict(action='search',query='서울숲'))],api
+    assert api==[('POST',origin,'map',dict(action=a,query='서울숲')) for a in ['search','address']],api
     draw=page.locator('#finderCanvas')
     def tap(x,y):
         box=draw.bounding_box()

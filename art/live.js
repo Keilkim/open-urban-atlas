@@ -7,7 +7,8 @@ module.exports=function catalogue(pen,models){
        !Number.isFinite(scaleX)||scaleX<=0)return null
     view=(view%360+360)%360
     const rider=code==='vehicle.bicycle'&&options?.rider===true
-    const key=code+'@'+view+'/'+scaleX+(rider?'/rider':'')
+    const camera=globalThis.AtlasBearing
+    const key=code+'@'+view+'/'+scaleX+'/'+(camera?.g??1)+'/'+(camera?.h??1)+(rider?'/rider':'')
     let result=cache.get(key)
     if(result)cache.delete(key)
     else{

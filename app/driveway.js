@@ -6,6 +6,7 @@ function draw(item,angle,style,ink){
   if(!item?.through||!Number.isFinite(angle)||(!root.AtlasBearing&&![45,135,225,315].includes(angle)))return null
   const half=(item.options?.widthMm||3000)/2,H=Math.max(0,item.ramp?.height??0)
   const front=1050,rear=front-(item.options.walkWidthMm||3000),kerb=300
+  const groundScale=root.AtlasBearing?.g??1,lift=root.AtlasBearing?.h??1
   const [dx,dy]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
   const sx=Math.sign(dx)||1
   const road=ink.fill||style.roadFill,stone=ink.fill||style.curbFill
@@ -16,7 +17,7 @@ function draw(item,angle,style,ink){
   const parts=[]
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
   function point(x,y,z=0){
-    const u=+((dy*x-dx*y)*.8660254).toFixed(2),v=+((dx*x+dy*y)/2-z).toFixed(2)
+    const u=+((dy*x-dx*y)*.8660254).toFixed(2),v=+((dx*x+dy*y)/2*groundScale-z*lift).toFixed(2)
     x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)
     return u+' '+v
   }

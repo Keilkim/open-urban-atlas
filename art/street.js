@@ -38,7 +38,7 @@ function trunk(p){
   }
   // A faceted broadleaf crown, composed in screen order for each direction.
   const lobes=[[-530,-545,2860,960],[470,-580,2900,1040],[580,510,2680,840],[-600,480,2710,950],[40,0,3620,1180]]
-  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7
+  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7/p.runPerRise
   for(const [x,y,z,r] of lobes.sort((a,b)=>depth(a)-depth(b))){
     const r0=p.ring(x,y,z,r,8),r1=p.ring(x,y,z+r*.64,r*.68,8)
     for(let i=0;i<8;i++){

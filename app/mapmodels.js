@@ -25,10 +25,11 @@ function pen(view,layers,scaleX=1) {
   const sx=view<180?1:-1,sy=view<90||view>=270?1:-1
   const dx=quarter?sx:view%180===0?0:Math.SQRT2*Math.sin(t)
   const dy=quarter?sy:view%180===90?0:Math.SQRT2*Math.cos(t)
+  const groundScale=globalThis.AtlasBearing?.g??1,lift=globalThis.AtlasBearing?.h??1
   const parts=[], points=[]
   function project(x,y,z=0) {
     x*=scaleX
-    const pt=[n((x*dy-y*dx)*.8660254),n((x*dx+y*dy)*.5-z)]
+    const pt=[n((x*dy-y*dx)*.8660254),n((x*dx+y*dy)*.5*groundScale-z*lift)]
     if(!pt.every(Number.isFinite))throw Error('Invalid vertex')
     points.push(pt)
     return pt
@@ -71,7 +72,7 @@ function pen(view,layers,scaleX=1) {
     if(!k)return
     const width=quarter&&scaleX===1?'.866':Math.abs(u-a)/1000
     const str=String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    parts.push('<text text-anchor="middle" dominant-baseline="central" transform="matrix('+width+' '+(k*(v-b)/1000)+' 0 1 '+a+' '+b+')" font-size="'+size+'" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="800" '+paint(c)+'>'+str+'</text>')
+    parts.push('<text text-anchor="middle" dominant-baseline="central" transform="matrix('+width+' '+(k*(v-b)/1000)+' 0 '+lift+' '+a+' '+b+')" font-size="'+size+'" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="800" '+paint(c)+'>'+str+'</text>')
   }
   function finish(){
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity
@@ -83,7 +84,7 @@ function pen(view,layers,scaleX=1) {
   }
   // Record the first SVG child of a logical part without emitting extra markup.
   const layer=layers?name=>{layers[name]=parts.length}:undefined
-  return {box,poly,cyl,text,line,ring,view,sx,sy,dx,dy,finish,layer}
+  return {box,poly,cyl,text,line,ring,view,sx,sy,dx,dy,groundScale,lift,runPerRise:lift/groundScale,finish,layer}
 }
 return {pen,colors,shade}
 })()
@@ -129,7 +130,7 @@ function trunk(p){
   }
   // A faceted broadleaf crown, composed in screen order for each direction.
   const lobes=[[-530,-545,2860,960],[470,-580,2900,1040],[580,510,2680,840],[-600,480,2710,950],[40,0,3620,1180]]
-  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7
+  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7/p.runPerRise
   for(const [x,y,z,r] of lobes.sort((a,b)=>depth(a)-depth(b))){
     const r0=p.ring(x,y,z,r,8),r1=p.ring(x,y,z+r*.64,r*.68,8)
     for(let i=0;i<8;i++){
@@ -2146,7 +2147,7 @@ function stroller(p){
     side.poly(arc,'#f29056',12);
     for(let j=0;j<arc.length-1;j++){
       const [ax,az]=arc[j],[bx,bz]=arc[j+1];
-      if((bz-az)*p.dx>(bx-ax))continue;
+      if((bz-az)*p.dx*p.runPerRise>(bx-ax))continue;
       p.poly([[ax,-324,az],[bx,-324,bz],[bx,324,bz],[ax,324,az]],j%2?'#ffb271':'#ff9757',12);
     }
     for(const [x,z] of arc.slice(1,4))p.line([[785,p.sy*324,782],[x,p.sy*324,z]],'#c26342',14);
@@ -2423,10 +2424,12 @@ return {
 // have fixed positions in space. Reproject their contours for each view.
 'use strict'
 const tau=2*Math.PI,leaf='vegetationFill',bark='#90654b'
-const depth=(p,[x,y,z])=>x*p.dx+y*p.dy+z*.84
+const depth=(p,[x,y,z])=>x*p.dx+y*p.dy+z*.84/p.runPerRise
 const ordered=(p,rows)=>rows.slice().sort((a,b)=>depth(p,a)-depth(p,b))
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
-const point=(p,[x,y,z],u,v)=>[x+p.dy*u/Math.sqrt(3),y-p.dx*u/Math.sqrt(3),z-v]
+// Branch thickness and foliage contours are specified in the image plane.
+// Undo the projected vertical scale only for these local stroke offsets.
+const point=(p,[x,y,z],u,v)=>[x+p.dy*u/Math.sqrt(3),y-p.dx*u/Math.sqrt(3),z-v/p.lift]
 const panel=(p,centre,points)=>points.map(([u,v])=>point(p,centre,u,v))
 const shift=(a,t,z)=>[a[0]*t,a[1]*t,z]
 
@@ -2436,8 +2439,8 @@ function wood(p,nodes,c=bark,weight=13){
  const edges=nodes.map((a,i)=>{
   const [x,y,z]=nodes[i-1]||a,[X,Y,Z]=nodes[i+1]||a
   const u=.8660254*((X-x)*p.dy-(Y-y)*p.dx)
-  const v=.5*((X-x)*p.dx+(Y-y)*p.dy)-(Z-z)
-  const k=a[3]/(2*Math.hypot(u,v))
+  const v=.5*((X-x)*p.dx+(Y-y)*p.dy)*p.groundScale-(Z-z)*p.lift
+  const k=a[3]/(2*Math.hypot(u,v)||1)
   return [point(p,a,v*k,-u*k),point(p,a,-v*k,u*k)]
  })
  const edge=t=>edges.map(([a,b])=>blend(a,b,t))
@@ -2810,9 +2813,10 @@ function elevator(p){
 }
 
 // Plane clipping keeps the descending steps inside the opening. Follow the
-// current isometric sight line from each tread up to the pavement surface.
+// current sight line from each tread up to the pavement surface.
 function stairs(p){
-  const {sx,sy,dx,dy}=p
+  const {sx,sy,runPerRise}=p
+  const dx=p.dx*runPerRise,dy=p.dy*runPerRise
   p.layer?.('rear')
   const edge=1600
   function flight(){
@@ -2822,17 +2826,19 @@ function stairs(p){
     // against the near side and back as well as the slope of the flight.
     const wall=(y,d)=>[dx*d-sx*edge,y+dy*d,0]
     const limit=2*edge/Math.abs(dx)
-    const depth=y=>Math.min((2100-y)/2,dy<0?(y+3000)/-dy:2550,limit)
-    const dmax=Math.min(5100/(2-Math.min(0,dy)),limit)
-    const tail=2100-2*dmax,start=-3000-Math.min(0,dy)*dmax
+    // Below the flight's slope the entrance lip hides every tread.
+    const runPerDrop=Math.max(2,dy)
+    const depth=y=>Math.min((2100-y)/runPerDrop,dy<0?(y+3000)/-dy:2550,limit)
+    const dmax=Math.min(5100/(runPerDrop-Math.min(0,dy)),limit)
+    const tail=2100-runPerDrop*dmax,start=-3000-Math.min(0,dy)*dmax
     const face=[wall(-3000,0),wall(2100,0),wall(tail,dmax)]
     if(tail>start+.01)face.push(wall(start,dmax))
     p.poly(face,'#9baeb1',12)
     for(let y=-2460;y<2100;y+=760)p.line([wall(y,0),wall(y,depth(y))],joint,9)
     for(const d of [440,960,1480,2000]){
-      if(d<dmax)p.line([wall(-3000-Math.min(0,dy)*d,d),wall(2100-2*d,d)],joint,9)
+      if(d<dmax)p.line([wall(-3000-Math.min(0,dy)*d,d),wall(2100-runPerDrop*d,d)],joint,9)
     }
-    if(sy>0&&p.view%90===45){
+    if(sy>0&&p.view%90===45&&runPerRise===1){
       p.poly([[-1600,-3000,0],[1600,-3000,0],[1600,-450,0],[950,-450,0]],'#5b747a',9)
       p.line([[-1330,-2730,0],[1570,-2730,0]],steel,29)
       p.line([[-1270,-2670,0],[1570,-2670,0]],frame,17)
@@ -2844,7 +2850,7 @@ function stairs(p){
       for(const d of [270,330])p.line([wall(-3000,d),back(d)],d===270?steel:frame,d===270?29:17)
       p.poly(panel(620),ink,12)
     }
-    for(let i=0;i<17;i++){
+    for(let i=0;i<17&&dy<2;i++){
       const run=300*i,drop=150*(i+1)
       const front=2100-run+dy*drop,back=Math.max(-3000,front-300)
       if(front<=-3000||drop>=limit)break
@@ -2861,9 +2867,14 @@ function stairs(p){
     warning(p,10,2390,0)
     for(const x of [-sx*1470,0]){
       const sideLimit=(edge-sx*x)/Math.abs(dx)
-      const end=Math.max(sy>0?-2500:-1800,260-2*sideLimit)
+      // Intersect the sloping handrail with the visible stair opening.
+      const stop=dy<0?(6000+260*dy)/(dy-2):dy>2?2100-1840*dy/(dy-2):-3000
+      const end=Math.max(sy>0?-2500:-1800,260-2*sideLimit,stop)
       for(const y of [2150,1010,-130,-1270,end]){
-        const z=Math.min(0,(y-2100)/2),foot=Math.max(z,dy<0?(y+3000)/dy:-2600,-sideLimit)
+        if(y<end)continue
+        const z=Math.min(0,(y-2100)/2)
+        const floor=dy<0?(y+3000)/dy:dy>2&&y<2100?(y-2100)/dy:-2600
+        const foot=Math.min(z+910,Math.max(z,floor,-sideLimit))
         rail(p,[[x,y,foot],[x,y,z+910]],54)
       }
       rail(p,[[x,2290,770],[x,2290,885],[x,2240,920],[x,2100,920],[x,end,920+(end-2100)/2]],64)
@@ -3149,7 +3160,8 @@ return (function catalogue(pen,models){
        !Number.isFinite(scaleX)||scaleX<=0)return null
     view=(view%360+360)%360
     const rider=code==='vehicle.bicycle'&&options?.rider===true
-    const key=code+'@'+view+'/'+scaleX+(rider?'/rider':'')
+    const camera=globalThis.AtlasBearing
+    const key=code+'@'+view+'/'+scaleX+'/'+(camera?.g??1)+'/'+(camera?.h??1)+(rider?'/rider':'')
     let result=cache.get(key)
     if(result)cache.delete(key)
     else{

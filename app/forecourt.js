@@ -27,7 +27,9 @@
     const {widthMm:w,depthMm:d,frontDepthMm:L=lengths[type]}=o
     if(![w,d,L].every(Number.isFinite)||w<6000||w>108000||d<=0||L<900||L>12000)return null
     const half=w/2,gate=o.gateWidthMm===3600?1800:1500
+    const groundScale=root.AtlasBearing?.g??1,lift=root.AtlasBearing?.h??1
     const [u,v]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
+    const runPerRise=lift/groundScale
     const sx=Math.sign(u)||1,sy=Math.sign(v)||1
     const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink
     const color=(diagram,original,key='sidewalkFill')=>ink.fill||
@@ -40,7 +42,7 @@
     const result=[]
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
     function point([x,t,z=0]){
-      const y=d/2+t,X=n((v*x-u*y)*iso),Y=n((u*x+v*y)/2-z)
+      const y=d/2+t,X=n((v*x-u*y)*iso),Y=n((u*x+v*y)/2*groundScale-z*lift)
       x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)
       return X+' '+Y
     }
@@ -98,8 +100,8 @@
       if(type==='garage')wall.push(at(far,start))
       path(face(wall),'access-curb',joint,.72)
       path(face([at(-gate,start),at(gate,start),at(gate,L),at(-gate,L)]),'road-link',lane)
-      const inset=near+u*road
-      path(rect(near,start-Math.abs(v)*road,inset,L),'shoulder',slab)
+      const inset=near+u*road*runPerRise
+      path(rect(near,start-Math.abs(v)*road*runPerRise,inset,L),'shoulder',slab)
       if(v>0)path(face([[near,L],[inset,L],at(near,L)]),'corner-return',curb,.54)
       lines(edge([near,start],[near,L],at(near,L))+edge(at(far,start),at(far,L)),'cut-edge',.74)
     }
@@ -191,12 +193,12 @@
       const {low,high,drop,z}=profile(o,road)
       const mouth=color('#46535e','#26343b','shadowFill')
       const wall=color('#bbc0c2','#8c989a','curbFill')
-      // A point below grade projects onto the ground at (x-u*z,t-v*z).
+      // Follow the viewing ray to the ground before clipping the ramp.
       // Clip there against the actual hole. This makes the near return hide
       // the ramp, also when seen from behind, without per-instance SVG IDs.
       function clipped(coords){
-        let pts=coords.map(([x,t,h=0])=>[x-u*h,t-v*h])
-        for(const [axis,side,bound] of [[0,-1,-gate],[0,1,gate],[1,-1,0],[1,1,high+Math.abs(v)*road]]){
+        let pts=coords.map(([x,t,h=0])=>[x-u*h*runPerRise,t-v*h*runPerRise])
+        for(const [axis,side,bound] of [[0,-1,-gate],[0,1,gate],[1,-1,0],[1,1,high+Math.abs(v)*road*runPerRise]]){
           if(!pts.length)return ''
           const output=[]
           let p=pts[pts.length-1]

@@ -15,9 +15,11 @@
 #mapCredit{pointer-events:auto;background:#ffffffed;padding:2px 7px;border-radius:6px;font-size:11px}
 #mapCredit a,#mapDialog #mapSourceCredit a{color:inherit;text-underline-offset:3px}
 #mapFootnote{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
-#mapRoadView,#mapOverlap,#mapCheckAssets{pointer-events:auto;padding:6px 10px;font-size:12px;color:#145ea9;background:#fff;border:1px solid #b7d1eb}
+#mapRoadView,#mapOverlap,#mapCheckAssets,#mapStreetView{pointer-events:auto;padding:6px 10px;font-size:12px;color:#145ea9;background:#fff;border:1px solid #b7d1eb}
 #mapOverlap,#mapCheckAssets{color:#954515;background:#fff6e8;border-color:#e6bf8c}
-#mapRoadView[aria-pressed=true]{background:#145ea9;color:#fff}
+#mapRoadView[aria-pressed=true],#mapStreetView[aria-pressed=true]{background:#145ea9;color:#fff}
+#workspace #canvas.streetPicking,#workspace #canvas.streetPicking *{cursor:crosshair}
+#streetViewGuide{stroke-linecap:round;stroke-linejoin:round}
 #canvas.mapRoadView .mapUnit[data-kind=building],#canvas.mapRoadView #draw .unit{opacity:.12;pointer-events:none}
 #canvas.mapRoadView #draw .unit *{pointer-events:none}
 /* At phone scale a real 80 mm outline can be under 0.15 px. Only

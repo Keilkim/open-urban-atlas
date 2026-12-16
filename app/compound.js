@@ -146,7 +146,7 @@ function open(scene,item,symbols,apply){
  }
  function point(e){
   const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
-  return top?[x,y]:bearing.rot([y+x/Math.sqrt(3),y-x/Math.sqrt(3)],45-angle)
+  return top?[x,y]:bearing.rot([y/bearing.g+x/Math.sqrt(3),y/bearing.g-x/Math.sqrt(3)],45-angle)
  }
  const snap=v=>Math.round(v/100)*100
  map.onpointerdown=e=>{
