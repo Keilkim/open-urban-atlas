@@ -71,7 +71,22 @@ function strips(shapes,index,side,walk,joins,steps,strip){
   corner(arc,end,walk,other,steps,strip)
  }
 }
-function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes)){
+// A return between unlike kerbs shares the renderer's height samples.
+// Interpolate between the radial sections bracketing the anchor.
+function slope(samples,[x,y]){
+ const side=([a,b,u,v])=>(x-a)*v-(y-b)*u
+ let d=side(samples[0])
+ for(let i=1;i<samples.length;i++){
+  const e=side(samples[i])
+  if(d*e<=0){
+   const z=samples[i-1][5]
+   return Math.round(z+(samples[i][5]-z)*d/(d-e||1))
+  }
+  d=e
+ }
+ return Math.round((Math.abs(d)<Math.abs(side(samples[0]))?samples.at(-1):samples[0])[5])
+}
+function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes),collect){
  const rings=[]
  strips(shapes,index,side,walk,joins,20,(samples,width)=>{
   const points=samples.map(s=>at(s,0)).concat(samples.map(s=>at(s,width)).reverse())
@@ -79,7 +94,10 @@ function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes)){
    const [u,v]=points.at(i-1)
    return Math.hypot(x-u,y-v)>1e-6
   })
-  if(ring.length>=3)rings.push(ring)
+  if(ring.length>=3){
+   const heightAt=collect&&samples[0][5]!==samples.at(-1)[5]?p=>slope(samples,p):null
+   rings.push(collect?collect(ring,heightAt):ring)
+  }
   return 0
  })
  return rings

@@ -104,7 +104,7 @@ function attach(download,apply,current){
   $('mapBlocks').setAttribute('aria-pressed',!original)
   $('mapAlignLabel').hidden=original
   $('mapMethodNote').textContent=original?
-   '도로와 건물의 각도와 윤곽을 유지합니다. 보도블록은 길 가장자리에, 횡단보도 단품은 차도 위에 맞춰 놓을 수 있어요.':
+   '지도 각도를 유지합니다. 대지 바닥으로 길 안쪽을 채우고 차도에 보도와 횡단보도를 붙일 수 있어요.':
    '직각에 맞춰 기존 차도와 건물로 조립합니다. 교차로와 보도 연결 도구를 쓸 수 있어요.'
   $('mapFixturesLabel').hidden=true
   try{
@@ -255,7 +255,8 @@ function attach(download,apply,current){
  $('mapApply').onclick=()=>{
   if(!hasContent()||pending)return
   try{
-   apply({objects:layout.objects||[],shapes:layout.shapes,osm:data.osm,title:$('mapSample').hidden?title:'지도 작업본'})
+   const bounds=[-crop.w,-crop.h,crop.w,crop.h].map(n=>Math.round(n*500))
+   apply({objects:layout.objects||[],shapes:layout.shapes,bounds,osm:data.osm,title:$('mapSample').hidden?title:'지도 작업본'})
    dialog.close()
   }catch(err){error(err.message)}
  }

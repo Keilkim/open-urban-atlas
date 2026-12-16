@@ -20,8 +20,8 @@ function runs(points,cuts,crossings){
   if(closed&&b>length)gaps.push([0,b-length])
  }
  // Interrupt paint only, preserving the actual carriageway and pavement.
- for(const {at,widthMm} of crossings||[]){
-  const h=widthMm/2+160
+ for(const {at,widthMm,assembly} of crossings||[]){
+  const h=widthMm/2+(assembly?1100:160)
   gaps.push([Math.max(0,at*length-h),Math.min(length,at*length+h)])
  }
  if(!gaps.length)return {length,paths:[points]}

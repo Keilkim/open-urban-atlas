@@ -24,6 +24,12 @@ function decode(input){
  const result=clone(A.scene)
  // Keep credit through round trips without accepting arbitrary links or coordinates.
  if(input.mapSource==='OpenStreetMap')result.mapSource=input.mapSource
+ if(Object.hasOwn(input,'mapBounds')){
+  const rect=input.mapBounds
+  if(!Array.isArray(rect)||rect.length!==4||!rect.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=1e7)||
+    rect[0]>=rect[2]||rect[1]>=rect[3])throw Error('지도 범위를 확인하세요.')
+  result.mapBounds=rect.slice()
+ }
  if(Object.hasOwn(input,'mapShapes'))result.mapShapes=globalThis.AtlasMapShapes.read(input.mapShapes)
  if(Object.hasOwn(input,'drawings'))result.drawings=Drawing.library(input.drawings)
  result.sceneId=input.sceneId===A.scene.sceneId?input.sceneId:'SC-LOCAL'
@@ -82,7 +88,7 @@ function decode(input){
    if(opt.lengthMm)delete opt.repeat
    if(Avenue.isTree(o.code))Object.assign(opt,Avenue.read(o.code,params))
    Object.assign(opt,Lots.read(o.code,params))
-   if(params.directionLocked===true&&(Front.supports({code:o.code,options:opt})||o.code==='road.straight'||globalThis.AtlasModuleRow?.supports(o.code)))opt.directionLocked=true
+   if(params.directionLocked===true&&(Front.supports({code:o.code,options:opt})||globalThis.AtlasMapOrient?.supports({code:o.code,options:opt})||o.code==='road.straight'||globalThis.AtlasModuleRow?.supports(o.code)))opt.directionLocked=true
    const item=R.create(o.instanceId,o.code,...o.position.slice(0,2),o.rotation,o.position[2],opt)
    total+=m.recipeId?(m.layout?.length??R.expand(item).parts.length):(opt.repeat||1)+Number(!!opt.guard)+Number(!!opt.grate)
    if(total>10000)throw Error('장면에 부품이 너무 많습니다.')

@@ -3,12 +3,12 @@
 window.AtlasMapTools=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
-function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,position,place,readout,styles,aimMap}){
+function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,position,place,readout,styles,aimMap,fill}){
  const bar=$('objectTools'),panel=$('inspector'),layer=$('highlight'),H=AtlasHandles
  const F=AtlasMapFittings
  let points=false,open=false,part=null,anchor
  const fitting=()=>part==null?null:F.get(selected(),part)
- const activeCode=()=>part==null?AtlasMapPresets.code(selected()):F.code(part)
+ const activeCode=()=>part==null?AtlasMapPresets.code(selected()):F.code(part,selected())
  let index=-1,point=null,plan,hits=[],cursor=0,checks,assets=[],assetCursor=0
  function sync(){
   const {mapShapes,objects}=current()
@@ -79,7 +79,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
  }
  const metres=v=>Number((v/1000).toFixed(3))+' m'
  const degrees=v=>Number(v.toFixed(3))%360
- const label=(shape,f)=>shape.kind==='road'?'폭 '+metres(f.widthMm):shape.floors+'층'
+ const label=(shape,f)=>shape.kind==='site'?'대지 '+degrees(f.angle)+'°':shape.kind==='road'?'폭 '+metres(f.widthMm):shape.floors+'층'
  function controls(shape,grips){
   const road=shape.kind==='road'
   const shared=road&&point!=null&&current().mapShapes.some((s,i)=>i!==index&&s.kind==='road'&&
@@ -116,6 +116,20 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   if(part!=null)anchor=F.isWalk(part)?pos||F.station(road,.5):F.station(road,fitting().at)
   inspect();mark()
  }
+ function placeSite({index:i,shape,issue,bounds}){
+  if(issue){tip(issue);return}
+  try{
+   if(i==null){
+    const plan=current().mapShapes
+    i=plan.length
+    commit(plan.concat(AtlasMapShapes.read([shape])),bounds)
+   }
+   done()
+   index=i
+   selectPart(null)
+   tip(shape.seed?'도로 안쪽을 채웠어요. 손잡이를 끌면 대지 경계를 직접 바꿀 수 있어요.':'대지 바닥을 선택했어요. 손잡이로 폭과 깊이를 바꿀 수 있어요.')
+  }catch(err){tip(err.message)}
+ }
  function placePart({index:i,key,value,issue},pos){
   if(issue){tip(issue);return}
   const road=current().mapShapes[i]
@@ -149,10 +163,12 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const height=n=>n?'턱 '+n/10+' cm':'평면'
   const dims=walk?'<div class="row"><label for="mapWalkWidth">보도 폭 (m)</label><input type="number" class="lotNumber" id="mapWalkWidth" min="'+widths.min/1000+'" max="'+widths.max/1000+'" step="'+widths.step/1000+'" value="'+width/1000+'"></div>'+
    '<label class="row">높이<select id="mapWalkHeight">'+options(G.allowed(code,'walkHeightMm'),value.walkHeightMm,height)+'</select></label>':
-   '<label class="row">횡단 폭<select id="mapCrossWidth">'+options(Recipes.widths,width,metres)+'</select></label>'
+   '<label class="row">횡단 폭<select id="mapCrossWidth">'+options(Recipes.widths,width,metres)+'</select></label>'+
+    (value.assembly?'<label class="row">신호기 포함<input type="checkbox" id="mapSignals" '+(value.signals!==false?'checked':'')+'></label>'+
+     (!selected().walks?'<small>보도를 붙이면 그쪽에 신호기와 점자블록을 설치합니다.</small>':''):'')
   panel.classList.add('mapInspector')
   panel.dataset.code=code
-  panel.innerHTML='<div class="row"><h2>'+(walk?F.sideName(part)+' 보도블록':'횡단보도 단품')+'</h2><button class="sq" id="exitInspect" aria-label="닫기">'+AtlasInterface.icon('close')+
+  panel.innerHTML='<div class="row"><h2>'+(walk?F.sideName(part)+' 보도블록':value.assembly?'횡단보도 세트':'횡단보도 단품')+'</h2><button class="sq" id="exitInspect" aria-label="닫기">'+AtlasInterface.icon('close')+
    '</button></div><small>'+code+'</small><div class="lotForm mapDims">'+dims+'</div>'+
    '<button id="objectPaint" class="wide">채움과 선</button><div class="row"><button id="mapParent">차도 선택</button><button class="delete" id="remove">삭제</button></div>'
   const set=patch=>edit(F.change(selected(),part,{...value,...patch}))
@@ -162,6 +178,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
    $('mapWalkHeight').onchange=e=>set({walkHeightMm:Number(e.target.value)})
   }else $('mapCrossWidth').onchange=e=>set({widthMm:Number(e.target.value)})
+  if(value.assembly)$('mapSignals').onchange=e=>set({signals:e.target.checked})
   $('exitInspect').onclick=()=>properties(false)
   $('mapParent').onclick=()=>selectPart(null)
   $('objectPaint').onclick=()=>styles(true)
@@ -175,7 +192,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   if(!open)return
   if(part!=null)return inspectFitting()
   const shape=selected(),f=AtlasMapEdits.frame(shape)
-  const road=shape.kind==='road',code=AtlasMapPresets.code(shape)
+  const road=shape.kind==='road',site=shape.kind==='site',code=AtlasMapPresets.code(shape)
   const name=ATLAS.items[code].nameKo
   const same=panel.dataset.editing===shape.assetId,keep=same?panel.scrollTop:0
   panel.dataset.editing=shape.assetId
@@ -198,11 +215,16 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
     '<div class="row mapBanks">보도블록<button id="mapWalkLeft"></button><button id="mapWalkRight"></button></div>'+
     row('도로 기능','mapRoadClass')+row('가장자리 선','mapEdges')+
     '<label class="row">중앙선<input type="checkbox" id="mapCenterLine"></label>':
+    site?field('widthMm','폭')+field('depthMm','깊이')+row('대지 높이','mapSiteHeight')+
+     '<small>'+(shape.seed?'도로 경계에 연결됨 · 크기나 윤곽을 바꾸면 직접 편집한 모양을 유지해요.':'직접 편집한 경계')+'</small>'+
+     '<button id="mapBanks" class="wide">안쪽 보도 깔기</button>':
     row('건물 종류','mapStyle')+field('widthMm','정면 폭')+field('depthMm','깊이')+field('floors','층수',true))+
    '</div><div class="mapBearing"><label class="row">회전 각도 (°)<input class="lotNumber" type="number" id="mapAngleInput" step="any" value="'+degrees(f.angle)+'"></label>'+
    '<div class="row"><button id="mapTurnLeft">−5°</button><button id="mapOriginalAngle" title="처음 각도 '+degrees(shape.sourceAngleDeg)+'°로 돌리기">원래 각도</button><button id="mapTurnRight">+5°</button></div></div>'+
+   (site?'':'<button id="mapFill" class="wide">안쪽 대지 채우기</button>')+
    '<button id="objectPaint" class="wide">채움과 선</button><div class="row"><button id="copy">복제</button><button class="delete" id="remove">삭제</button></div>'
-  panel.querySelector('h2').textContent=name
+  panel.querySelector('h2').textContent=site?'대지 바닥':name
+  if(!site)$('mapFill').onclick=fill
   $('exitInspect').onclick=()=>properties(false)
   $('objectPaint').onclick=()=>styles(true)
   $('remove').onclick=()=>edit({type:'delete'})
@@ -220,10 +242,12 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
     edit({type:'resize',[key]:n})
    }
   }
-  $('mapLess').disabled=road?shape.widthMm<=1200:shape.floors<=1
-  $('mapMore').disabled=road?shape.widthMm>=19200:shape.floors>=24
-  $('mapLess').onclick=()=>step(-1)
-  $('mapMore').onclick=()=>step(1)
+  if(!site){
+   $('mapLess').disabled=road?shape.widthMm<=1200:shape.floors<=1
+   $('mapMore').disabled=road?shape.widthMm>=19200:shape.floors>=24
+   $('mapLess').onclick=()=>step(-1)
+   $('mapMore').onclick=()=>step(1)
+  }
   const select=(id,values,initial,change)=>{
    const el=$(id)
    for(const [v,label] of values)el.add(new Option(label,v))
@@ -247,6 +271,26 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    $('mapCenterLine').checked=shape.centerLine!==false&&shape.widthMm>=6000
    $('mapCenterLine').disabled=shape.widthMm<6000
    $('mapCenterLine').onchange=e=>edit({type:'set',centerLine:e.target.checked})
+  }else if(site){
+   select('mapSiteHeight',AtlasGround.allowed(code,'walkHeightMm').map(v=>[v,v?v+' mm':'평면']),shape.walkHeightMm,
+    v=>edit({type:'set',walkHeightMm:Number(v)}))
+   const plan=current().mapShapes
+   const banks=AtlasMapBlocks.banks(plan,shape).filter(({index,key})=>!plan[index].walks?.[key])
+   $('mapBanks').hidden=!banks.length
+   $('mapBanks').onclick=()=>{
+    if(!ready())return
+    try{
+     let next=plan
+     for(const {index:i,key} of banks){
+      const walk={walkWidthMm:3000,walkHeightMm:shape.walkHeightMm}
+      if(AtlasMapWalkArt.footprints(plan,i,key,walk).length)
+       next=AtlasMapEdits.modify(next,i,F.change(next[i],key,walk))
+     }
+     if(next===plan){tip('안쪽에 보도를 놓을 공간이 없어요.');return}
+     update(next)
+     tip('대지 안쪽에 보도를 깔았어요. 길을 선택해 보도 폭을 바꿀 수 있어요.')
+    }catch(err){tip(err.message)}
+   }
   }else{
    select('mapStyle',[['house','주택'],['villa','필로티 빌라'],['retail','가로 상가'],['office','업무용 빌딩'],
     ['officetel','오피스텔'],['apartment','아파트 동']],shape.style,style=>edit({type:'set',style}))
@@ -256,6 +300,12 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
  function axes(shape){
   const f=AtlasMapEdits.frame(shape),theta=f.angle*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta)
   const horizontal=[c,s],vertical=[-s,c],common={centered:true,step:100,min:100,max:20000000}
+  if(shape.kind==='site')return [
+   {...common,key:'widthMm',label:'폭',length:f.widthMm,axis:0,direction:horizontal},
+   {...common,key:'depthMm',label:'깊이',length:f.depthMm,axis:1,direction:vertical},
+   {key:'walkHeightMm',label:'대지 높이',length:shape.walkHeightMm,axis:2,extra:true,
+    values:AtlasGround.allowed('sidewalk.paving','walkHeightMm')}
+  ]
   return shape.kind==='road'?[
    {...common,key:'lengthMm',label:'길이',length:f.lengthMm,axis:0,direction:horizontal},
    {...common,key:'roadWidthMm',label:'차도 폭',length:f.widthMm,axis:1,direction:vertical,min:1200,max:19200}
@@ -275,8 +325,9 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const projectAt=h=>shape.points.map(([x,y])=>project([x,y,h],current().view))
   const vertices=projectAt(z)
   const line=points=>'M'+points.map(p=>p.join(' ')).join('L')+(road?'':'Z')
-  let result='<path d="'+line(vertices)+'" stroke="'+accent+'" stroke-width="'+2/s+'" fill="'+
-   (road?'none':accent)+'" fill-opacity=".14"/>'
+  const holes=(shape.holes||[]).map(h=>line(h.map(([x,y])=>project([x,y,z],current().view)))).join('')
+  let result='<path fill-rule="evenodd" d="'+line(vertices)+holes+'" stroke="'+accent+'" stroke-width="'+2/s+'" fill="'+
+   (road||shape.kind==='site'?'none':accent)+'" fill-opacity=".14"/>'
   if(!road){
    const floor=projectAt(0)
    result+='<path d="'+line(floor)+floor.map((p,i)=>'M'+p.join(' ')+'L'+vertices[i].join(' ')).join('')+
@@ -352,7 +403,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   }
   const info=hit.grip&&axes(shape).find(a=>a.key===hit.grip)
   if(info)readout(event,H.label(AtlasMapPresets.placement(shape),info))
-  if(!points)tip(shape.kind==='road'?'초록 길이 · 파랑 차도 폭 · 점 편집으로 굽은 길 조절':
+  if(!points)tip(shape.kind==='site'?'초록 폭 · 파랑 깊이 · 주황 높이 · 점 편집으로 경계 조절':shape.kind==='road'?'초록 길이 · 파랑 차도 폭 · 점 편집으로 굽은 길 조절':
    '초록 정면 폭 · 파랑 깊이 · 주황 층수 · 점 편집으로 윤곽 조절')
   return {pos,before,vertex:point,inserted:before!==plan,info,side:hit.side,start:[event.clientX,event.clientY]}
  }
@@ -372,7 +423,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   }
   const key=info.key==='roadWidthMm'?'widthMm':info.key,value=result.options[info.key]
   readout(e,info.label+' '+(key==='floors'?value+'층':metres(value)))
-  return {type:'resize',[key]:value}
+  return {type:key==='walkHeightMm'?'set':'resize',[key]:value}
  }
  function preview(next,before,active){
   const shape=next[active]
@@ -399,6 +450,10 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
     value.walkWidthMm=Math.max(min,Math.min(max,value.walkWidthMm+delta))
     readout(event,'보도 폭 '+metres(value.walkWidthMm))
    }else value.at=F.nearest(road,pos).at
+   if(value.assembly){
+    const fitted=AtlasMapZebra.approach(road,value,AtlasMapJoins.cached(before),index,part)
+    if(fitted)value.at=fitted.at
+   }
    if(!F.isWalk(part)&&!AtlasMapZebra.fits(road,value,AtlasMapJoins.cached(before),index,part)){
     layer.innerHTML=AtlasMapZebra.preview(road,value,current().view,true)
     tip(F.blocked)
@@ -406,7 +461,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    }
    if(!finish){layer.innerHTML=F.preview(current(),{index,key:part,value});return}
    if(!F.isWalk(part))anchor=F.station(road,value.at)
-   update(AtlasMapEdits.modify(before,index,F.change(road,part,value)))
+   try{update(AtlasMapEdits.modify(before,index,F.change(road,part,value)))}catch(err){tip(err.message)}
    return
   }
   let next=before
@@ -455,7 +510,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   if(points)tip('파란 점을 끌어 모양을 바꾸세요. ＋로 점을 추가하고 이어진 길은 함께 움직여요.')
  }
  $('mapRemovePoint').onclick=()=>edit({type:'remove',vertex:point})
- return {mark,clear,hit,start,drag,selected,edit,sync,inspect,properties,aim,placePart,fitting,activeCode,
+ return {mark,clear,hit,start,drag,selected,edit,sync,inspect,properties,aim,placeSite,placePart,fitting,activeCode,
   owns:hit=>hit.index===index&&(hit.part??null)===part}
 }
 return {attach}

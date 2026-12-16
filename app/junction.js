@@ -56,7 +56,7 @@ function joined(points,pad,y,closed){
  }
  return pieces
 }
-function draw(root,angle,style,ink){
+function draw(root,angle,style,ink,projectPlan){
  const customRamp=root.ramp&&G.landing(root,-1)
  const slab=customRamp?null:global.AtlasSlabs.draw(root.ramp?{...root,options:{...root.options,walkHeightMm:0}}:root,angle,style,ink,root.contacts)
  if(slab)return slab
@@ -70,7 +70,9 @@ function draw(root,angle,style,ink){
  let turn=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
  function project([x,y,z=0]){
   const [a,b]=R.rot([x,customRamp?y-h-1050:y],(angle-45+turn)%360)
-  const u=n((a-b)*.8660254),v=n((a+b)*.5-z)
+  // A surveyed street supplies its actual tangent before projection.
+  // Keep the same heights and winding tests for the kerb and ramp faces.
+  const [u,v]=projectPlan?projectPlan(a,b,z):[n((a-b)*.8660254),n((a+b)*.5-z)]
   x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)
   return [u,v]
  }

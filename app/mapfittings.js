@@ -5,7 +5,7 @@ globalThis.AtlasMapFittings=(()=>{
 const paving='sidewalk.paving',zebra='crossing.zebra'
 const sideName=side=>side==='left'?'왼쪽':'오른쪽'
 const isWalk=key=>key==='left'||key==='right'
-const code=key=>isWalk(key)?paving:zebra
+const code=(key,road)=>isWalk(key)?paving:road?.crossings?.[key]?.assembly?Recipes.crossing:zebra
 const get=(road,key)=>isWalk(key)?road.walks?.[key]:road.crossings?.[key]
 function readWalks(input){
  const valid=v=>v&&typeof v==='object'&&!Array.isArray(v)
@@ -28,6 +28,33 @@ function check(shapes){
  const joins=AtlasMapJoins.cached(shapes)
  for(const [i,s] of shapes.entries())if(s.crossings?.some((c,j)=>!AtlasMapZebra.fits(s,c,joins,i,j)))
   throw Error(blocked)
+}
+// Edits can widen a neighbouring road or move a shared vertex. Preserve
+// the stations that still fit, then resolve each displaced assembly once.
+// File loading uses strict check() instead and never moves saved assets.
+function refit(shapes){
+ if(!shapes.some(s=>s.crossings?.some(c=>c.assembly)))return shapes
+ const joins=AtlasMapJoins.cached(shapes)
+ let next=shapes
+ for(const [i,road] of shapes.entries()){
+  if(!road.crossings?.some(c=>c.assembly))continue
+  const test={...road,crossings:road.crossings.filter(c=>!c.assembly)},pending=[]
+  for(const [j,c] of road.crossings.entries())if(c.assembly){
+   if(AtlasMapZebra.fits(test,c,joins,i))test.crossings.push(c)
+   else pending.push(j)
+  }
+  if(!pending.length)continue
+  const crossings=road.crossings.slice()
+  for(const j of pending){
+   const adjusted=AtlasMapZebra.approach(test,crossings[j],joins,i)
+   if(!adjusted)throw Error(blocked)
+   crossings[j]=adjusted
+   test.crossings.push(adjusted)
+  }
+  if(next===shapes)next=shapes.slice()
+  next[i]={...road,crossings}
+ }
+ return next
 }
 function change(road,key,value){
  if(isWalk(key)){
@@ -57,8 +84,9 @@ function nearest({points},[x,y]){
  return best
 }
 function find(shapes,pos,pick,draft,slack){
- if(!shapes?.length||draft.site||draft.repeat>1||draft.directionLocked||pick!==paving&&pick!==zebra)return
- let best,score=Infinity
+ const assembly=pick===Recipes.crossing
+ if(!shapes?.length||draft.site||draft.repeat>1||draft.directionLocked||pick!==paving&&pick!==zebra&&!assembly)return
+ let best,rejected,score=Infinity
  for(const [index,road] of shapes.entries()){
   if(road.kind!=='road')continue
   const q=nearest(road,pos),gap=q.distance-road.widthMm/2
@@ -66,6 +94,23 @@ function find(shapes,pos,pick,draft,slack){
   const value=pick===paving?road.walks?.[side]||{walkWidthMm:draft.walkWidthMm??3000,
    walkHeightMm:draft.walkHeightMm??AtlasGround.defaults.walkHeightMm}:{at:q.at,widthMm:draft.widthMm??3000}
   if(gap>(pick===paving?value.walkWidthMm:0)+slack)continue
+  if(assembly){
+   const key=road.crossings?.length||0
+   value.assembly=true
+   value.signals=draft.signals!==false
+   const adjusted=AtlasMapZebra.approach(road,value,AtlasMapJoins.cached(shapes),index)
+   if(!adjusted){
+    rejected??={index,key,value,issue:key>=24?'한 길에 횡단보도를 24개까지 놓을 수 있어요.':blocked}
+    continue
+   }
+   const [x,y]=AtlasMapZebra.station(road,adjusted.at)
+   const rank=Math.hypot(x-pos[0],y-pos[1])
+   if(rank<score){
+    score=rank
+    best={index,key,value:adjusted,adjusted:adjusted!==value}
+   }
+   continue
+  }
   const rank=pick===paving?Math.abs(gap):q.distance
   if(rank>=score)continue
   score=rank
@@ -76,7 +121,7 @@ function find(shapes,pos,pick,draft,slack){
   if(key>=24)best.issue='한 길에 횡단보도를 24개까지 놓을 수 있어요.'
   else if(!AtlasMapZebra.fits(shapes[index],value,AtlasMapJoins.cached(shapes),index))best.issue=blocked
  }
- return best
+ return best||rejected
 }
 function preview(scene,{index,key,value,issue}){
  return isWalk(key)?AtlasMapWalkArt.preview(scene.mapShapes,index,key,value,scene.view):
@@ -89,7 +134,8 @@ function grips(road,key,pos){
  const frame=!walk&&AtlasMapZebra.frame(road,options)
  const direction=walk?[-sign*q.v,sign*q.u]:[frame.c,frame.s]
  const d=walk?(road.widthMm+options.walkWidthMm)/2:0
- const item={code:code(key),options,rotation:0,position:[q.x+d*direction[0],q.y+d*direction[1],0]}
+ const position=walk?[q.x+d*direction[0],q.y+d*direction[1],0]:[frame.x,frame.y,0]
+ const item={code:code(key,road),options,rotation:0,position}
  const axes=AtlasHandles.spans(item).filter(info=>info.key!=='repeat')
  for(const axis of axes)if(axis.axis!==2){
   axis.direction=direction
@@ -97,5 +143,5 @@ function grips(road,key,pos){
  }
  return {item,axes}
 }
-return {readWalks,check,change,get,code,sideName,isWalk,find,nearest,preview,grips,station:AtlasMapZebra.station,blocked}
+return {readWalks,check,refit,change,get,code,sideName,isWalk,find,nearest,preview,grips,station:AtlasMapZebra.station,blocked}
 })()
