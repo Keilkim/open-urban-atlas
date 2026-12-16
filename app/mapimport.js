@@ -54,7 +54,9 @@ function table(id,rows){
 }
 function attach(download,apply,current){
  const dialog=$('mapDialog'),preview=$('mapPreview')
+ const body=dialog.querySelector('.mapBody'),sampleButton=$('mapSample')
  let data,crop,layout,review,survey=false,pending=null,original=true
+ let retrySample=false
  const hasContent=()=>!!(layout?.objects?.length||layout?.shapes?.length)
  const map=window.AtlasMapCanvas.attach($('mapCanvas'),(rect,commit)=>{
   $('mapSize').textContent=Math.round(rect.w)+' × '+Math.round(rect.h)+' m'
@@ -102,7 +104,7 @@ function attach(download,apply,current){
   $('mapBlocks').setAttribute('aria-pressed',!original)
   $('mapAlignLabel').hidden=original
   $('mapMethodNote').textContent=original?
-   '기존 차도와 건물에 지도 각도와 윤곽을 적용합니다. 손잡이로 크기를 바꾸거나 점 편집으로 굽이를 고칠 수 있어요.':
+   '도로와 건물의 각도와 윤곽을 유지합니다. 보도블록은 길 가장자리에, 횡단보도 단품은 차도 위에 맞춰 놓을 수 있어요.':
    '직각에 맞춰 기존 차도와 건물로 조립합니다. 교차로와 보도 연결 도구를 쓸 수 있어요.'
   $('mapFixturesLabel').hidden=true
   try{
@@ -138,9 +140,10 @@ function attach(download,apply,current){
  }
  function load(source,name,sample=false){
   data=source
+  body.hidden=false
   $('mapSourceCredit').hidden=!data.osm
   $('mapName').textContent=name
-  $('mapSample').hidden=sample
+  sampleButton.hidden=sample
   area(false)
   const {w,h}=source
   const size=Math.min(160,w,h)
@@ -149,20 +152,58 @@ function attach(download,apply,current){
   map.load(source,rect)
   mode(false)
  }
- const sample=()=>load(Data.sample(),title,true)
+ async function sample(){
+  stop()
+  // The local and portable editors already include the extract. A
+  // verified web response can also be reused after opening another file.
+  if(window.ATLAS_HAEBANGCHON){load(Data.sample(),title,true);return}
+  const request=pending=new AbortController()
+  const timeout=setTimeout(()=>request.abort(),15000)
+  error()
+  body.hidden=!data
+  body.inert=true
+  $('mapApply').disabled=true
+  sampleButton.hidden=false
+  sampleButton.disabled=true
+  sampleButton.textContent='해방촌 예제 불러오는 중…'
+  try{
+   const {url,integrity}=window.AtlasMapSample
+   if(!integrity)throw Error()
+   const response=await fetch(url,{integrity,signal:request.signal,credentials:'omit',mode:'same-origin',
+    redirect:'error',cache:retrySample?'reload':'default'})
+   if(!response.ok)throw Error()
+   const extract=await response.json()
+   if(pending!==request||!dialog.open)return
+   window.ATLAS_HAEBANGCHON=extract
+   load(Data.sample(),title,true)
+  }catch{
+   if(pending!==request||!dialog.open)return
+   retrySample=true
+   delete window.ATLAS_HAEBANGCHON
+   error('해방촌 예제를 받지 못했습니다. 예제를 다시 누르거나 지도 파일을 여세요.')
+  }finally{
+   clearTimeout(timeout)
+   if(pending===request)stop()
+  }
+ }
  function open(source,name){
+  // The close event may still be queued when the dialog is reopened.
+  if(!dialog.open||source)stop()
   if(!dialog.open)dialog.showModal()
   if(source)load(source,name)
-  else if(!data)sample()
+  else if(!data&&!pending)sample()
  }
  function stop(){
   pending?.abort()
   pending=null
+  body.inert=false
+  sampleButton.disabled=false
+  sampleButton.textContent='해방촌 예제'
   $('mapFetch').textContent='주변 450 m 불러오기'
   $('mapApply').disabled=!hasContent()
  }
- dialog.addEventListener('close',stop)
- $('mapSample').onclick=()=>{stop();sample()}
+ dialog.addEventListener('close',()=>{if(!dialog.open)stop()})
+ sampleButton.onclick=sample
  $('mapOther').onclick=()=>{stop();area($('mapArea').hidden)}
  $('mapBrowse').onclick=()=>$('mapFile').click()
  $('mapFile').onchange=async e=>{
@@ -178,7 +219,7 @@ function attach(download,apply,current){
    if(pending!==request)return
    const source=text.trimStart().startsWith('<')?Data.parseXML(text):Data.parse(JSON.parse(text))
    load(source,file.name)
-  }catch(err){error(err instanceof SyntaxError?'OSM XML, GeoJSON 또는 Overpass JSON을 확인하세요.':err.message)}
+  }catch(err){if(pending===request)error(err instanceof SyntaxError?'OSM XML, GeoJSON 또는 Overpass JSON을 확인하세요.':err.message)}
   finally{if(pending===request)stop()}
  }
  $('mapOnline').hidden=!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')

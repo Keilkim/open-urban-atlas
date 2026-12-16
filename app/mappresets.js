@@ -11,6 +11,7 @@ function code(shape){
  return AtlasLots.types[family[shape.style]].code
 }
 function identify(shapes,objects){
+ if(shapes.some(s=>s.crossings?.length))AtlasMapFittings.check(shapes)
  const taken=new Set(objects.map(o=>o.instanceId))
  for(const shape of shapes)if(shape.assetId){
   if(taken.has(shape.assetId))throw Error('지도 에셋 ID가 중복되었습니다.')
@@ -37,6 +38,8 @@ function placement(shape){
  if(shape.roadClass)options.roadClass=shape.roadClass
  if(shape.centerLine===false)options.centerLines=false
  if(shape.edgeLines)options.edgeLines=shape.edgeLines
+ if(shape.walks)options.walks=shape.walks
+ if(shape.crossings)options.crossings=shape.crossings
  const key=code(shape),{version,sha256}=ATLAS.items[key]
  const item=Recipes.create(shape.assetId,key,round(x),round(y),0,0,options)
  if(shape.ink)item.ink={...shape.ink}
@@ -59,6 +62,7 @@ function unpack(item){
   if(Object.hasOwn(o,'roadClass'))shape.roadClass=o.roadClass
   if(Object.hasOwn(o,'centerLines'))shape.centerLine=o.centerLines
   if(Object.hasOwn(o,'edgeLines'))shape.edgeLines=o.edgeLines
+  for(const k of ['walks','crossings'])if(Object.hasOwn(o,k))shape[k]=o[k]
  }else{
   const style=Object.keys(family).find(k=>family[k]===o.buildingType)
   if(!style)invalid()

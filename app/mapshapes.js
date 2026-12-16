@@ -78,6 +78,8 @@ function read(shapes){
   if(road){
    if(points.length<2||!integer(widthMm,1200,19200))invalid()
    row.widthMm=widthMm
+   if(Object.hasOwn(shape,'walks'))row.walks=root.AtlasMapFittings.readWalks(shape.walks)
+   if(Object.hasOwn(shape,'crossings'))row.crossings=root.AtlasMapZebra.read(shape.crossings)
    if(Object.hasOwn(shape,'roadClass')){
     if(!['local','collector','minor','major'].includes(shape.roadClass))invalid()
     row.roadClass=shape.roadClass
@@ -188,16 +190,22 @@ function surface(shapes,network){
    blocked:root.AtlasMapClearance.prepare([{kind:'building',points}])})
  }
  function contact(points,tolerance=.5){
-  const box=root.AtlasMapLayout.envelope(points)
-  for(const {index,a,b,r,x,y,w,h,strip,start,end} of roads){
-   if(Math.abs(x-2*box.x)>=w+box.w||Math.abs(y-2*box.y)>=h+box.h)continue
+  const {x,y,w,h}=root.AtlasMapLayout.envelope(points),bx=2*x,by=2*y
+  for(const s of roads){
+   if(Math.abs(s.x-bx)>=s.w+w||Math.abs(s.y-by)>=s.h+h)continue
+   const {index,a,b,r,strip,start,end}=s
    if(strip){
     if(strip(points))return index
     for(const p of [start?null:a,end?null:b])if(p&&(contains(points,p)||
      points.some((q,i)=>pointDistance(p,q,points[(i+1)%points.length])<r-tolerance)))return index
    }else if(contains(points,a)||points.some((p,i)=>clearance(a,b,p,points[(i+1)%points.length])<r-tolerance))return index
   }
-  return returns.find(c=>c.blocked(points))?.index
+  // Reuse the footprint bounds for all corners. Exact polygon tests
+  // otherwise remeasure each building for every return in the district.
+  for(const {index,box,blocked} of returns){
+   if(Math.abs(2*box.x-bx)>=box.w+w||Math.abs(2*box.y-by)>=box.h+h)continue
+   if(blocked(points))return index
+  }
  }
  function supports([x,y,X,Y]){
   const bx=x+X,by=y+Y,w=X-x,h=Y-y

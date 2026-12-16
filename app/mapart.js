@@ -49,7 +49,8 @@ function palette(style,ink){
  }
  const yellow=ink.mode==='original'&&!fill?'#ffc555':stripe
  const colors={buildingFill:wall,roofFill:roof,glassFill:glass,windowFill:window,
-  metalFill:paint('metalFill','#f7f9fc'),sidewalkFill:paint('sidewalkFill','#f1f0ee')}
+  metalFill:paint('metalFill','#f7f9fc'),sidewalkFill:paint('sidewalkFill','#f1f0ee'),
+  curbFill:paint('curbFill','#ffffff'),sharedSeam:hex(style.sharedSeam,'#e6e5e3')}
  const pen={mode:ink.mode,fill,innerWidth:I,outerWidth:O,innerStroke:inside,outerStroke:outside}
  return {draw,shade,tint,wall,roof,glass,window,road,stripe,yellow,accent,inside,outside,I,O,colors,pen}
 }
@@ -319,7 +320,8 @@ function parts(shapes,view,style={},ink={}){
  const budget=Math.min(2000,Math.floor(40000/Math.max(1,shapes.length)))
  // Paint the entire road casing first. Every lane then covers the casing
  // at crossings, bends and junctions, including joins of unequal widths.
- const {corners,cuts,edges}=AtlasMapJoins.plan(shapes)
+ const joins=AtlasMapJoins.cached(shapes)
+ const {corners,cuts,edges}=joins
  const casing=new Map(),streets=[],ends=new Map()
  const butt=' stroke-linecap="butt"'
  const cap=([x,y],w,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+w/2+'" fill="'+fill+'"/>'
@@ -348,7 +350,10 @@ function parts(shapes,view,style={},ink={}){
  let first=true
  function road(shape,index){
   const p=pens[index]
-  let svg='<g transform="matrix('+matrix+')" fill="none">'
+  // Place all walks below every asphalt path, including roads that cross
+  // without a shared vertex. The walk itself records its owning street.
+  let svg=first&&shapes.some(s=>s.walks)?AtlasMapWalkArt.draw(shapes,joins,view,scene,custom):''
+  svg+='<g transform="matrix('+matrix+')" fill="none">'
   for(const {w,d,color,flat} of casing.values())svg+='<path pointer-events="none" d="'+d+'" stroke="'+color+
    '" stroke-width="'+w+'"'+(flat?butt:'')+'/>'
   casing.clear()
@@ -380,6 +385,7 @@ function parts(shapes,view,style={},ink={}){
   if(ends.get(index))svg+=cap(ends.get(index),shape.widthMm,p.road)
   svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index))
   if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,i=>pens[i])
+  if(shape.crossings?.length)svg+=AtlasMapZebra.draw(shape,scene)
   return svg+'</g>'
  }
  const colors=JSON.stringify([view,budget,style,ink])
@@ -389,7 +395,8 @@ function parts(shapes,view,style={},ink={}){
   const [a,b]=range(ring,0),[c,d]=range(ring,1)
   const [l,r]=range(base,0),[t,u]=range(base,1)
   const position=[(a+b)/2,(c+d)/2,0],[x,y]=project(position)
-  const radius=flat?shape.widthMm/2:0
+  const walk=Math.max(shape.walks?.left?.walkWidthMm||0,shape.walks?.right?.walkWidthMm||0)
+  const radius=flat?shape.widthMm/2+walk:0
   const pad=n(((flat?radius:860)+Math.max(p.I,p.O))*1.23)+3
   const z=height(shape),rise=z+(flat?0:1940)
   let html

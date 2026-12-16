@@ -76,7 +76,7 @@ function place(data,crop,shapes=[]){
    if(bases.some(([l,t,r,s])=>l<c&&a<r&&t<d&&b<s))continue
    const ring=[[a,b],[c,b],[c,d],[a,d]]
    if(inBuilding(ring))continue
-   deck??=AtlasMapShapes.surface(shapes,AtlasMapJoins.plan(shapes))
+   deck??=AtlasMapShapes.surface(shapes,AtlasMapJoins.cached(shapes))
    if(deck.contact(ring,1e-6)!=null)continue
    objects.push({...o,version:item.version,sha256:item.sha256})
    bases.push([a,b,c,d])

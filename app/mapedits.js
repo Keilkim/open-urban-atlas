@@ -168,10 +168,10 @@ function modify(shapes,index,action){
    break
   }
   case 'set':{
-   const keys=fields(road?['widthMm','roadClass','centerLine','edgeLines','ink']:['floors','style','ink'])
+   const keys=fields(road?['widthMm','roadClass','centerLine','edgeLines','ink','walks','crossings']:['floors','style','ink'])
    const item={...shape}
    for(const k of keys)item[k]=action[k]
-   if(item.ink===null)delete item.ink
+   for(const k of ['ink','walks','crossings'])if(item[k]===null)delete item[k]
    update(index,item)
    break
   }

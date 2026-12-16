@@ -1,0 +1,101 @@
+// A kerb belongs to one bank along the whole surveyed way. A zebra is
+// stationed along that way. Neither becomes an axis-aligned grid object.
+globalThis.AtlasMapFittings=(()=>{
+'use strict'
+const paving='sidewalk.paving',zebra='crossing.zebra'
+const sideName=side=>side==='left'?'왼쪽':'오른쪽'
+const isWalk=key=>key==='left'||key==='right'
+const code=key=>isWalk(key)?paving:zebra
+const get=(road,key)=>isWalk(key)?road.walks?.[key]:road.crossings?.[key]
+function readWalks(input){
+ const valid=v=>v&&typeof v==='object'&&!Array.isArray(v)
+ const invalid=()=>{throw Error('보도 방향, 폭과 턱 높이를 확인하세요.')}
+ if(!valid(input)||!Object.keys(input).length)invalid()
+ const walks={}
+ for(const [side,raw] of Object.entries(input)){
+  if(!isWalk(side)||!valid(raw))invalid()
+  const {walkWidthMm,walkHeightMm}=raw
+  const walk=AtlasGround.read(paving,{walkWidthMm,walkHeightMm})
+  if(Object.hasOwn(raw,'ink'))walk.ink=AtlasInks.readInk(raw.ink)
+  walks[side]=walk
+ }
+ return walks
+}
+const blocked='횡단보도가 교차로나 길 끝, 급한 굽이 또는 다른 횡단보도와 겹칩니다. 위치나 폭을 바꿔 주세요.'
+function check(shapes){
+ const count=shapes.reduce((n,s)=>n+(s.crossings?.length||0),0)
+ if(count>500)throw Error('지도에 붙인 횡단보도는 500개까지 저장할 수 있어요.')
+ const joins=AtlasMapJoins.cached(shapes)
+ for(const [i,s] of shapes.entries())if(s.crossings?.some((c,j)=>!AtlasMapZebra.fits(s,c,joins,i,j)))
+  throw Error(blocked)
+}
+function change(road,key,value){
+ if(isWalk(key)){
+  const walks={...road.walks}
+  if(value)walks[key]=value
+  else delete walks[key]
+  return {type:'set',walks:Object.keys(walks).length?walks:null}
+ }
+ const crossings=[...road.crossings||[]]
+ if(value)crossings[key]=value
+ else crossings.splice(key,1)
+ return {type:'set',crossings:crossings.length?crossings:null}
+}
+// Project onto each finite segment in the world plane. The local tangent,
+// not the chord joining the road ends, determines the outward normal.
+function nearest({points},[x,y]){
+ let best,total=0
+ for(let i=1;i<points.length;i++){
+  const [a,b]=points[i-1],dx=points[i][0]-a,dy=points[i][1]-b,len=Math.hypot(dx,dy)
+  const u=dx/len,v=dy/len
+  const along=(x-a)*u+(y-b)*v,offset=(y-b)*u-(x-a)*v
+  const t=Math.max(0,Math.min(len,along)),distance=Math.hypot(along-t,offset)
+  if(!best||distance<best.distance)best={distance,offset,u,v,x:a+u*t,y:b+v*t,at:total+t}
+  total+=len
+ }
+ best.at/=total
+ return best
+}
+function find(shapes,pos,pick,draft,slack){
+ if(!shapes?.length||draft.site||draft.repeat>1||draft.directionLocked||pick!==paving&&pick!==zebra)return
+ let best,score=Infinity
+ for(const [index,road] of shapes.entries()){
+  if(road.kind!=='road')continue
+  const q=nearest(road,pos),gap=q.distance-road.widthMm/2
+  const side=q.offset<0?'left':'right'
+  const value=pick===paving?road.walks?.[side]||{walkWidthMm:draft.walkWidthMm??3000,
+   walkHeightMm:draft.walkHeightMm??AtlasGround.defaults.walkHeightMm}:{at:q.at,widthMm:draft.widthMm??3000}
+  if(gap>(pick===paving?value.walkWidthMm:0)+slack)continue
+  const rank=pick===paving?Math.abs(gap):q.distance
+  if(rank>=score)continue
+  score=rank
+  best={index,key:pick===paving?side:road.crossings?.length||0,value}
+ }
+ if(best&&pick===zebra){
+  const {index,key,value}=best
+  if(key>=24)best.issue='한 길에 횡단보도를 24개까지 놓을 수 있어요.'
+  else if(!AtlasMapZebra.fits(shapes[index],value,AtlasMapJoins.cached(shapes),index))best.issue=blocked
+ }
+ return best
+}
+function preview(scene,{index,key,value,issue}){
+ return isWalk(key)?AtlasMapWalkArt.preview(scene.mapShapes,index,key,value,scene.view):
+  AtlasMapZebra.preview(scene.mapShapes[index],value,scene.view,!!issue)
+}
+// Reuse the paving and crossing handles, in the local road frame.
+function grips(road,key,pos){
+ const options=get(road,key),walk=isWalk(key)
+ const q=nearest(road,pos),sign=key==='left'?-1:1
+ const frame=!walk&&AtlasMapZebra.frame(road,options)
+ const direction=walk?[-sign*q.v,sign*q.u]:[frame.c,frame.s]
+ const d=walk?(road.widthMm+options.walkWidthMm)/2:0
+ const item={code:code(key),options,rotation:0,position:[q.x+d*direction[0],q.y+d*direction[1],0]}
+ const axes=AtlasHandles.spans(item).filter(info=>info.key!=='repeat')
+ for(const axis of axes)if(axis.axis!==2){
+  axis.direction=direction
+  if(!walk)axis.centered=true
+ }
+ return {item,axes}
+}
+return {readWalks,check,change,get,code,sideName,isWalk,find,nearest,preview,grips,station:AtlasMapZebra.station,blocked}
+})()

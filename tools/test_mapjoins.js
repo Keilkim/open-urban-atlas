@@ -185,6 +185,22 @@ assert.equal(updated.corners.length,2)
 assert.deepEqual(radii(plan(source)),[6000,6000])
 assert.equal(JSON.stringify(source),original)
 
+// Reuse the same immutable plan for drawing and collision checks. A
+// building move can open a corner even though neither road has changed.
+{
+ const {cached}=AtlasMapJoins
+ const lot={kind:'building',floors:2,style:'house',points:[[3600,3600],[5600,3600],[5600,5600],[3600,5600]]}
+ const blocked=[...source,lot],previous=cached(blocked)
+ assert.equal(cached(blocked),previous)
+ assert.deepEqual(radii(previous),[6000])
+ const clear=modify(blocked,2,{type:'move',dx:2100,dy:2100})
+ assert.equal(blocked[0],clear[0])
+ assert.deepEqual(radii(cached(clear)),[6000,6000])
+ assert.deepEqual(radii(cached(wider)),[9000,9000])
+ assert.deepEqual(cached(moved),updated)
+ assert.equal(cached(blocked),previous)
+}
+
 const data=AtlasMapData.sample()
 const {shapes}=AtlasMapShapes.convert(data,{x:0,y:0,w:data.w,h:data.h})
 const before=JSON.stringify(shapes),map=plan(shapes)

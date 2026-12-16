@@ -8,7 +8,7 @@ const coords=([x,y])=>Math.round(x)+' '+Math.round(y)
 
 // A junction can cover several short segments near a bend. Merge exclusions
 // along the entire path before calculating the offsets of the open runs.
-function runs(points,cuts){
+function runs(points,cuts,crossings){
  const at=[0]
  for(let i=1;i<points.length;i++)at.push(at[i-1]+distance(points[i-1],points[i]))
  const length=at.at(-1),closed=same(points[0],points.at(-1)),gaps=[]
@@ -18,6 +18,11 @@ function runs(points,cuts){
   gaps.push([a,b])
   if(closed&&a<0)gaps.push([length+a,length])
   if(closed&&b>length)gaps.push([0,b-length])
+ }
+ // Interrupt paint only, preserving the actual carriageway and pavement.
+ for(const {at,widthMm} of crossings||[]){
+  const h=widthMm/2+160
+  gaps.push([Math.max(0,at*length-h),Math.min(length,at*length+h)])
  }
  if(!gaps.length)return {length,paths:[points]}
  const paths=[]
@@ -92,7 +97,7 @@ function draw(shape,cuts,palette,edges){
  if(shape.kind!=='road'||points.length<2)return ''
  const centers=shape.centerLine??(widthMm>=6000)
  if(!centers&&!edge(shape,1)&&!edge(shape,-1))return ''
- const {paths,length}=runs(points,cuts)
+ const {paths,length}=runs(points,cuts,shape.crossings)
  if(!paths.length&&!edges)return ''
  const curves=paths.map(segments)
  const half=widthMm/2,lanes=globalThis.AtlasStriping.lanes(half)
@@ -112,7 +117,7 @@ function draw(shape,cuts,palette,edges){
   // At a tee the unbroken bank has no cuts. The other bank stops
   // exactly where the curved stripe becomes tangent to its edge.
   if(edge(shape,sign)){
-   const bank=edges?runs(points,edges[sign]).paths.map(segments):curves
+   const bank=edges?runs(points,edges[sign],shape.crossings).paths.map(segments):curves
    paint(sign<0?'edge-left':'edge-right',sign*(half-300),90,stripe,false,bank)
   }
   // Native SVG dashes keep the markup proportional to the point count.
@@ -147,5 +152,5 @@ function returns(corners,shapes,palette){
   html+='<path d="'+d+'" stroke="'+c+'" stroke-width="90" pointer-events="none" data-map-mark="edge-curve"/>'
  return html
 }
-return {draw,returns}
+return {draw,returns,runs,segments,offset}
 })()

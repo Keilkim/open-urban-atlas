@@ -33,6 +33,12 @@ assert.equal(deck.check({...bin,options:{mount:{}}}),undefined)
 assert.equal(AtlasMapContacts.prepare([main]).check(bin),undefined)
 assert.equal(AtlasMapContacts.prepare([branch]).check(bin),undefined)
 assert.equal(deck.check(bin).issue,'차도와 겹침') // Only in the fillet.
+// A large footprint can touch a return with its centre far beyond the
+// corner box. An overlapping box alone cannot prove a collision either.
+const surface=AtlasMapShapes.surface(source,AtlasMapJoins.cached(source))
+const lot=start=>[[start,start],[24000,start],[24000,24000],[start,24000]]
+assert.equal(surface.contact(lot(4250)),0)
+assert.equal(surface.contact(lot(6500)),undefined)
 const widen=AtlasMapEdits.modify(source,0,{type:'set',widthMm:13200})
 const updated=AtlasMapContacts.prepare(widen)
 assert.equal(updated.assets([paving,tree,taxi]).length,2)

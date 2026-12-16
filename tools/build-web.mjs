@@ -94,14 +94,24 @@ assert.equal(new Set(scripts).size, scripts.length, 'Duplicate script in index.h
 
 const catalog = read(scripts[0])
 const manifest = bundleArt(dataFor(catalog, 'ATLAS'))
+// Only the hosted build fetches the survey when the map dialog opens.
+// Preserve the extract's credit when removing its JavaScript wrapper.
+const sampleSource = 'app/haebangchon.js'
+assert(scripts.includes(sampleSource))
+const sample = JSON.stringify({
+  ...dataFor(read(sampleSource), 'ATLAS_HAEBANGCHON'),
+  attribution: '© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
+})
+const sampleFile = { url: emit('json', sample), integrity: integrity(sample) }
 const boot = [
   'window.VIEWS={};',
   'window.OUTLINES={};',
   'window.INNER_EDGES={};',
+  'window.AtlasMapSample=' + JSON.stringify(sampleFile) + ';',
   'window.AtlasArtFiles=' + JSON.stringify(manifest) + ';',
   'window.AtlasArtIntegrity=' + JSON.stringify(artIntegrity) + ';'
 ].join('\n')
-const js = scripts.slice(1).filter(name => name !== 'app/outlines.js')
+const js = scripts.slice(1).filter(name => name !== 'app/outlines.js' && name !== sampleSource)
   .map(name => name === 'app/views.js' ? boot : read(name))
   .join('\n;\n')
 new Script(js, { filename: 'editor.js' }) // Check syntax after joining classic scripts.
@@ -168,4 +178,5 @@ function report(label, bodies) {
   console.log(label + ' (' + bodies.length + ' files)  ' + kib(raw) + ' raw  ' + kib(gzip) + ' gzip')
 }
 report('Initial HTML, CSS and JS', [output, ...[...files].filter(([k]) => !k.endsWith('.json')).map(([, v]) => v)])
-report(Object.keys(manifest).length + ' assets × 4 views', [...files].filter(([k]) => k.endsWith('.json')).map(([, v]) => v))
+report(Object.keys(manifest).length + ' assets × 4 views', Object.keys(artIntegrity).map(url => files.get(url.slice('./static/'.length))))
+report('Haebangchon sample', [sample])

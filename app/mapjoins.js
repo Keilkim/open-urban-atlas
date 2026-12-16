@@ -164,5 +164,13 @@ function plan(shapes){
  }
  return {nodes,corners,cuts,edges}
 }
-return {plan}
+// Editor edits replace the shape array, including changes to buildings
+// that constrain a return. Share its plan across drawing and hit checks.
+// Call plan() for mutable input or if the result needs to be modified.
+const plans=new WeakMap()
+function cached(shapes){
+ if(!plans.has(shapes))plans.set(shapes,plan(shapes))
+ return plans.get(shapes)
+}
+return {plan,cached}
 })()

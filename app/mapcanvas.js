@@ -187,7 +187,7 @@ function preview(canvas,objects,shapes,scene){
   path(pen,points);pen.closePath();pen.fillStyle=color;pen.fill()
   if(stroke){pen.strokeStyle=style.outerStroke;pen.lineWidth=.6/s;pen.stroke()}
  }
- if(shapes)for(const {p,arc} of AtlasMapJoins.plan(shapes).corners)
+ if(shapes)for(const {p,arc} of AtlasMapJoins.cached(shapes).corners)
   face([p,...arc].map(point=>project(point,0)),asphalt,false)
  for(const {height,base:b,roof:r,shape} of items.sort((a,b)=>a.depth-b.depth)){
   if(!height){
