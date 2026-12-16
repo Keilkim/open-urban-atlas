@@ -31,6 +31,7 @@ urban-atlas-analysis.json
 urban-atlas-analysis.sql
 atlas-labels.json
 atlas-worksets.json
+atlas-trace-*.json
 /labels.csv
 /observations.csv
 /SET-*.csv

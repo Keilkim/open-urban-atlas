@@ -747,6 +747,7 @@ function unpack({drawings,json}){
 function remember(before,compare=true){
  if(compare&&before.drawings===scene.drawings&&before.json===snapshot().json)return
  history.push(before)
+ window.AtlasDiagnostics?.edit()
  if(history.length>100)history.shift()
  future.length=0
  if(compare&&!before.replaced)saving.changed()
@@ -772,6 +773,7 @@ function restore(from,to){
   latest.work=saving.switchTo(previous.work)
  }
  to.push(latest);scene=unpack(previous)
+ window.AtlasDiagnostics?.edit()
  if(!previous.replaced){scene.view=view;saving.changed()}
  render(!!previous.replaced)
 }
@@ -780,12 +782,20 @@ function freshId(){
  return 'i-'+counter
 }
 function clearObstacle(){
+ window.AtlasDiagnostics?.block(null)
  if($('obstacle').hidden)return
  $('obstacle').hidden=true
  $('blockedEdge').replaceChildren()
 }
 function obstacle(issue){
  if(!issue){clearObstacle();return false}
+ // Keep the diagnostic vocabulary separate from messages containing
+ // imported object names, IDs and other project-specific details.
+ window.AtlasDiagnostics?.block(issue.existing?'existing':
+  issue.message==='이미 낮춘 구간입니다.'?'lowered':
+  issue.message==='같은 턱을 따라 끌어 주세요.'?'different-curb':
+  pick===ramp||obj()?.code===ramp?'curb':
+  pick&&Mount.label(pick)?'mount':issue.blockerId?'overlap':'placement')
  const node=$('obstacle')
  node.hidden=false
  if(node.textContent!==issue.message)node.textContent=issue.message
@@ -2818,6 +2828,11 @@ const saving=window.AtlasSaving.attach({
   tip('이 브라우저에 저장한 작업을 열었습니다. 폴더에 저장하려면 저장 위치를 지정하세요.')
  }
 })
+window.AtlasDiagnostics?.connect(()=>({
+ tool,pick,site:draft.site,selectedCode:obj()?.code,selection:selected,part:piece?.kind,
+ turn,view:scene.view,zoom:Math.round(scale/base*100),objects:scene.objects.length,units:parts.length,
+ offset:offset.map(Math.round),mode:action?.mode,aim:!!aim
+}))
 render(true);setTool('pointer')
 saving.init()
 new ResizeObserver(()=>{
