@@ -10,13 +10,22 @@ const Facility=window.AtlasFacility
 const {read,library,sizes,minSize,max,step,dimensions,axisKey}=Facility
 const snap=n=>Math.round(n/step)*step
 const rectangle=()=>[[0,0],[1,0],[1,1],[0,1]]
+// Exact width edits keep the opposite end on its original world point,
+// just like the one enabled drag handle on a directional placement.
+function anchor(model,item,previousWidth){
+ const sign=model.extend==='left'?-1:model.extend==='right'?1:0
+ if(!sign||previousWidth===item.options.widthMm)return
+ const delta=window.Recipes.rot([sign*(item.options.widthMm-previousWidth)/2,0,0],item.rotation)
+ item.position=item.position.map((v,i)=>v+delta[i])
+}
 function controls(model,options){
  const labels={widthMm:'폭',heightMm:'높이',depthMm:'깊이'}
  const fields=Object.keys(dimensions).map(key=>'<label class="row">'+labels[key]+' (m)'+
   '<input class="lotNumber drawingNumber" type="number" data-dimension="'+key+'" min="'+minSize(model,key)/1000+
   '" max="'+max/1000+'" step=".1" value="'+options[key]/1000+'"></label>').join('')
  const s=model.stretch
- const note=s?(s.axis==='x'?'좌우':'상하')+' '+s.startMm/10+' · '+(s.baseMm-s.endMm)/10+' cm 고정':'10 cm 단위로 조절'
+ const band=s?(s.axis==='x'?'좌우':'상하')+' '+s.startMm/10+' · '+(s.baseMm-s.endMm)/10+' cm 고정':'10 cm 단위로 조절'
+ const note=model.extend?'정면 기준 '+Facility.faces[model.extend]+'으로만 폭 조절 · '+band:band
  return '<section class="lotForm"><div class="lotGuide">몸체를 끌어 이동 · 초록은 폭, 파랑은 깊이, 주황은 높이</div>'+
   '<details class="exactSize"><summary>세부 치수</summary>'+fields+'<small>'+note+'</small></details>'+
   '<button class="wide" id="editDrawing">도면 편집 · 시설물 저장</button></section>'
@@ -53,6 +62,7 @@ function sheet(o){
 
 let state,source,selected,drag,frame,cropping,commit,save,job=0
 const undo=[],redo=[]
+const faceJobs=new Map()
 const visible=o=>o.hideDetails?{...o,details:[]}:o
 const model=()=>visible(state.o)
 function warn(message=''){
@@ -77,6 +87,11 @@ function restore(from,to){
  state=from.pop();selected=-1;cropping=false;warn();sync()
 }
 function setReady(ready){
+ if(ready&&$('Ai').open){
+  // Switching to a local file or the sample cancels a pending analysis.
+  clearPhotos()
+  $('Ai').open=false
+ }
  dialog.classList.toggle('editing',ready)
  $('Start').hidden=ready
  $('Work').hidden=$('Replace').hidden=dialog.querySelector('.drawingActions').hidden=!ready
@@ -97,6 +112,8 @@ function sync(){
   showSize(id)
  }
  $('Stretch').value=s?.axis||''
+ $('Extend').value=o.extend||'both'
+ syncFaces()
  $('Band').hidden=!s
  if(s){
   const limit=Math.min(o[axisKey(s.axis)],s.baseMm)-step,tail=s.baseMm-s.endMm
@@ -122,7 +139,7 @@ function sync(){
  dialog.classList.toggle('lighting',placingLights)
  stage.setAttribute('aria-label',placingLights?'불빛 위치 편집 · 방향키로 이동, Enter로 켜고 끄기':'정면 윤곽과 치수 편집')
  stage.classList.toggle('cropping',cropping)
- for(const id of ['Place','Rect','Glb','Svg','Plan','Trace','Facility'])$(id).disabled=cropping
+ for(const id of ['Place','Rect','Glb','Svg','Plan','Trace','Facility'])$(id).disabled=cropping||!!faceJobs.size
  render()
 }
 function render(o=model()){
@@ -443,6 +460,11 @@ $('Name').onchange=()=>edit(()=>state.o.nameKo=$('Name').value)
 $('Opacity').oninput=drawStage
 $('Details').onchange=()=>edit(()=>state.o.hideDetails=!$('Details').checked)
 $('Color').onchange=()=>edit(()=>state.o.color=$('Color').value)
+$('Extend').onchange=()=>edit(()=>{
+ const side=$('Extend').value
+ if(side==='both')delete state.o.extend
+ else state.o.extend=side
+})
 function showSize(id){
  const slider=$(id+'Scale'),text=slider.value+' cm'
  $(id+'Size').textContent=text
@@ -506,6 +528,7 @@ function trace(manual=null){
  setReady(true);sync()
 }
 function fromCanvas(canvas,title){
+ faceJobs.clear()
  const {width,height}=canvas
  source={pixels:canvas.getContext('2d').getImageData(0,0,width,height),url:canvas.toDataURL('image/png'),title}
  placingLights=false;lightCursor=null
@@ -513,33 +536,238 @@ function fromCanvas(canvas,title){
  trace()
  dialog.scrollTop=0
 }
+async function thumbnail(file){
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20000000)
+  throw Error('20 MB 이하의 PNG, JPG, WebP 이미지를 선택하세요.')
+ let image
+ try{
+  image=await createImageBitmap(file)
+  const scale=Math.min(1,512/Math.max(image.width,image.height))
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+  return canvas
+ }catch{throw Error('이미지를 읽지 못했습니다. 다른 PNG, JPG, WebP 파일을 선택하세요.')}
+ finally{image?.close()}
+}
 async function upload(file){
  if(!file)return
  const token=++job
- if(!state&&/\.json$/i.test(file.name)){
-  try{
+ try{
+  if(!state&&/\.json$/i.test(file.name)){
    if(file.size>Facility.maxBytes)throw Error('시설물 파일은 64 KB까지 열 수 있습니다.')
    const model=Facility.parse(await file.text())
-   if(token!==job||!dialog.open)return
-   loadModel(model)
-  }catch(error){if(token===job)warn(error.message)}
-  return
- }
- if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20000000){
-  warn('20 MB 이하의 PNG, JPG, WebP 이미지를 선택하세요.');return
- }
- try{
-  const image=await createImageBitmap(file)
-  try{
-   if(token!==job||!dialog.open)return
-   const scale=Math.min(1,512/Math.max(image.width,image.height))
-   const canvas=document.createElement('canvas')
-   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
-   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
-   fromCanvas(canvas,file.name.replace(/\.[^.]*$/,'').trim().slice(0,40)||'새 도면')
-  }finally{image.close()}
- }catch(err){if(token===job)warn('이미지를 읽지 못했습니다. 다른 PNG, JPG, WebP 파일을 선택하세요.')}
+   if(token===job&&dialog.open)loadModel(model)
+   return
+  }
+  const canvas=await thumbnail(file)
+  if(token!==job||!dialog.open)return
+  fromCanvas(canvas,file.name.replace(/\.[^.]*$/,'').trim().slice(0,40)||'새 도면')
+ }catch(error){if(token===job)warn(error.message)}
 }
+// Only the colour and largest rectangular patches belong to a side. Never
+// put the File, its name, pixel data or a blob URL into a history snapshot.
+const faceRows=new Map()
+for(const [key,label] of Object.entries(Facility.faces)){
+ const row=document.createElement('div')
+ row.className='faceRow'
+ row.innerHTML='<input hidden type="file" accept="image/jpeg,image/png,image/webp" data-face-file="'+key+'">'+
+  '<svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>'+
+  '<b>'+label+'</b><button data-face="'+key+'"></button>'+
+  '<button data-clear-face="'+key+'" aria-label="'+label+' 무늬 삭제">삭제</button>'
+ const [file,swatch,,button,clear]=row.children
+ faceRows.set(key,{button,swatch,clear})
+ button.onclick=()=>file.click()
+ file.onchange=()=>{
+  const photo=file.files[0]
+  file.value=''
+  if(photo)uploadFace(key,photo)
+ }
+ clear.onclick=()=>edit(()=>{
+  delete state.o.faces[key]
+  if(!Object.keys(state.o.faces).length)delete state.o.faces
+  warn()
+ })
+ $('FaceList').append(row)
+}
+function syncFaces(){
+ const faces=state.o.faces||{}
+ $('FaceCount').textContent=Object.keys(faces).length+' / '+faceRows.size
+ for(const [key,{button,swatch,clear}] of faceRows){
+  const face=faces[key],pending=faceJobs.has(key)
+  button.disabled=clear.disabled=pending||cropping
+  button.textContent=pending?'처리 중':face?'변경':'사진 선택'
+  button.setAttribute('aria-label',Facility.faces[key]+' '+button.textContent)
+  clear.hidden=!face
+  swatch.innerHTML=face?box(0,0,1,1,'fill="'+face.color+'"')+
+   face.details.map(d=>box(d.x,d.y,d.w,d.h,'fill="'+d.color+'"')).join(''):''
+ }
+}
+async function uploadFace(key,file){
+ if(!state||drag||cropping)return
+ const token=Symbol()
+ faceJobs.set(key,token)
+ warn();sync()
+ try{
+  const canvas=await thumbnail(file)
+  if(!dialog.open||faceJobs.get(key)!==token)return
+  const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height)
+  const {color,details}=window.AtlasTrace.analyze(pixels)
+  faceJobs.delete(key)
+  edit(()=>{
+   state.o.faces??={}
+   state.o.faces[key]={color,details:details.slice(0,24)}
+  })
+ }catch(error){
+  if(faceJobs.get(key)===token){
+   faceJobs.delete(key)
+   warn(Facility.faces[key]+' · '+error.message)
+   sync()
+  }
+ }
+}
+// Network processing is an explicit, separate action. The original files,
+// canvas, scene and local trace stay out of both the request and storage.
+const service='/api/facility',photos=new Map()
+let request
+function busy(value){
+ $('Stop').hidden=!value
+ $('Analyze').disabled=value||!photos.get('front')?.data||[...photos.values()].some(p=>p.pending)
+ for(const photo of photos.values())photo.button.disabled=value||photo.pending
+}
+function clearPhotos(){
+ request?.abort()
+ request=null
+ $('Code').value=$('Result').textContent=''
+ $('Photos').replaceChildren()
+ photos.clear()
+ busy(false)
+}
+function photoSlots(){
+ clearPhotos()
+ for(const [face,title] of Object.entries({front:'정면',...Facility.faces})){
+  const input=document.createElement('input'),button=document.createElement('button')
+  input.type='file';input.accept=$('File').accept;input.hidden=true;input.dataset.photo=face
+  const slot={button}
+  photos.set(face,slot)
+  const refresh=()=>{
+   const icon=document.createElement(slot.data?'img':'i')
+   if(slot.data){icon.src='data:image/jpeg;base64,'+slot.data;icon.alt=''}
+   else icon.textContent='+'
+   button.replaceChildren(icon,title+(slot.data?' ×':''))
+   button.setAttribute('aria-label',title+(slot.data?' 사진 제거':' 사진 선택'))
+   busy(false)
+  }
+  refresh()
+  button.onclick=()=>{
+   if(!slot.data){input.click();return}
+   delete slot.data
+   refresh()
+  }
+  input.onchange=async()=>{
+   const file=input.files[0]
+   if(!file)return
+   input.value=''
+   slot.pending=button.disabled=true
+   $('Analyze').disabled=true
+   $('Result').textContent=''
+   try{
+    const canvas=await thumbnail(file)
+    if(photos.get(face)!==slot)return
+    const ctx=canvas.getContext('2d')
+    ctx.globalCompositeOperation='destination-over'
+    ctx.fillStyle='#fff'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    slot.data=canvas.toDataURL('image/jpeg',.9).split(',')[1]
+   }catch(error){if(photos.get(face)===slot)$('Result').textContent=error.message}
+   finally{
+    if(photos.get(face)===slot){slot.pending=false;refresh()}
+   }
+  }
+  $('Photos').append(input,button)
+ }
+}
+$('Ai').ontoggle=async()=>{
+ const online=$('Online'),note=$('Service')
+ if(!$('Ai').open){clearPhotos();online.hidden=true;return}
+ $('Manual').open=false
+ note.textContent='분석 서비스 확인 중…'
+ const control=request=new AbortController()
+ try{
+  if(!/^https?:$/.test(location.protocol))throw Error()
+  const result=await fetch(service,{signal:AbortSignal.any([control.signal,AbortSignal.timeout(6000)]),redirect:'error'})
+  if(!result.ok)throw Error()
+  const data=await result.json()
+  if(control!==request||!dialog.open)return
+  if(!data.configured)throw Error()
+  note.textContent='사진 분석을 누르면 선택한 사진의 축소본만 이 사이트를 거쳐 '+data.provider+'에 전송됩니다. 공유 가능한 사진을 사용하세요.'
+  $('Lock').hidden=!data.locked
+  online.hidden=false
+  photoSlots()
+ }catch{
+  if(request!==control)return
+  note.textContent='이 환경에서는 직접 분석을 사용할 수 없어요. 아래 요청문과 사진으로 도면을 만들어 붙여 넣으세요.'
+  $('Manual').open=true
+ }
+}
+$('Stop').onclick=()=>{
+ request?.abort()
+ request=null
+ busy(false)
+ $('Result').textContent='분석 요청을 중단했습니다.'
+}
+$('Analyze').onclick=async()=>{
+ const control=request=new AbortController(),token=++job
+ const pending=[...photos].filter(([,p])=>p.data).map(([face,p])=>({face,data:p.data}))
+ busy(true)
+ $('Result').textContent='사진에서 윤곽과 무늬, 불빛 위치를 찾는 중…'
+ try{
+  const headers={'Content-Type':'application/json','X-Atlas-Request':'facility'}
+  if(!$('Lock').hidden)headers['X-Atlas-Code']=encodeURIComponent($('Code').value.trim())
+  const result=await fetch(service,{method:'POST',headers,body:JSON.stringify({photos:pending}),
+   signal:AbortSignal.any([control.signal,AbortSignal.timeout(58000)]),redirect:'error'})
+  const text=await result.text()
+  if(request!==control||job!==token||!dialog.open)return
+  if(!result.ok){$('Result').textContent=JSON.parse(text).message||'분석을 완료하지 못했어요.';return}
+  if(importDraft(text)){
+   $('Help').textContent='AI 초안입니다. 기본 치수와 늘릴 방향을 확인하고 불빛을 눌러 위치를 조절하세요.'
+  }
+ }catch{
+  if(request===control&&token===job)$('Result').textContent='분석 서비스에 연결할 수 없어요. 잠시 후 다시 시도하세요.'
+ }finally{if(request===control){request=null;busy(false)}}
+}
+$('CopyPrompt').onclick=async()=>{
+ const text=Facility.prompt()
+ $('Prompt').hidden=true
+ try{
+  await navigator.clipboard.writeText(text)
+  $('CopyNotice').textContent='요청문을 복사했습니다.'
+ }catch{
+  $('CopyNotice').textContent='아래 요청문을 직접 복사해 주세요.'
+  $('Prompt').value=text
+  $('Prompt').hidden=false
+  $('Prompt').select()
+ }
+}
+function importDraft(text){
+ // Accept a single Markdown fence around the result. Never extract fragments
+ // from a reply with prose or bypass the same validator used for files.
+ const input=String(text).trim()
+ const fence=input.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)
+ try{
+  const data=Facility.parse(fence?fence[1]:input)
+  job++
+  loadModel(data)
+  $('Options').open=true
+  dialog.scrollTop=0
+  return true
+ }catch(error){
+  warn(error.message+' AI의 답변에서 시설물 JSON 전체를 복사했는지 확인하세요.')
+  $('Error').scrollIntoView({block:'nearest'})
+  return false
+ }
+}
+$('ReadAi').onclick=()=>importDraft($('AiJson').value)
 $('Browse').onclick=()=>$('Import').click()
 $('Import').onchange=$('File').onchange=e=>{upload(e.target.files[0]);e.target.value=''}
 $('Drop').onclick=$('Replace').onclick=()=>$('File').click()
@@ -579,7 +807,9 @@ $('Facility').onclick=()=>output(o=>{
 },true)
 $('Place').onclick=()=>output(o=>{commit(o);dialog.close()},true)
 dialog.onclose=()=>{
- job++;source=state=commit=save=drag=null;undo.length=redo.length=0
+ clearPhotos()
+ job++;faceJobs.clear();source=state=commit=save=drag=null;undo.length=redo.length=0
+ $('AiJson').value=$('Prompt').value=$('CopyNotice').textContent=''
  dialog.classList.remove('lighting')
  stage.replaceChildren();$('Views').replaceChildren();$('Name').value=''
 }
@@ -591,7 +821,8 @@ function loadModel(model){
 function open(onApply,download,initial=null,button='장면에 배치'){
  commit=onApply;save=download;placingLights=false;lightCursor=null
  state=source=drag=null;undo.length=redo.length=0;selected=-1;cropping=false
- $('Options').open=$('Contribute').open=false
+ $('Options').open=$('Contribute').open=$('Faces').open=$('Ai').open=false
+ $('Prompt').hidden=true
  for(const id of Object.values(dimensions))$(id+'Scale').max=''
  warn();setReady(!!initial)
  $('Place').textContent=button
@@ -599,5 +830,5 @@ function open(onApply,download,initial=null,button='장면에 배치'){
  dialog.scrollTop=0
  if(initial)loadModel(initial)
 }
-return {open,read,library,controls,sizes,visible,minSize,max,step}
+return {open,read,library,controls,sizes,visible,minSize,max,step,anchor,importDraft}
 })()

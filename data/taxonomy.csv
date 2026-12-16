@@ -52,6 +52,8 @@ traffic_control.sign,교통안전표지,asset,통행 규제·주의·지시 등 
 street_furniture.bollard,볼라드,asset,차량 진입을 막거나 공간을 구분하는 독립 기둥,가로대가 연결된 보호펜스 기둥과 구별,material|shape,single,P0
 street_furniture.streetlight,가로등,asset,도로 또는 보도를 비추는 조명 기구와 전용 지주,전주 겸용이면 전주에 조명 기구를 부착,headCount|mountType,two_angles,P0
 street_furniture.fence,보호펜스,asset,기둥과 가로재가 반복되는 보행 공간 경계,독립 볼라드나 건물 옥상 난간은 제외,material|bayCount|heightMm,context_detail,P1
+street_furniture.construction_fence,공사장 울타리,asset,공사장 경계에 이어 세우는 임시 가설 패널 한 구간,보행자용 보호펜스와 공사 차량 출입문은 별도,material|panelCount|heightMm,context_detail,P1
+street_furniture.construction_gate,공사장 입구,asset,현장 차량이 드나드는 문주와 상부 안내판,울타리 본체와 차량은 별도,material|openingCount|heightMm,front_side,P1
 street_furniture.bench,벤치,asset,따로 배치하는 공용 좌석,쉘터 일체형 좌석은 교체 가능한 경우에만 분리,material|seatCount|backrest,front_side,P1
 street_furniture.bin,쓰레기통,asset,가로에 놓인 폐기물 수거 용기,전기함과 구별하고 분리수거 구획 수를 기록,material|openingCount,front_side,P1
 street_furniture.bike_rack,자전거 거치대,asset,자전거를 세우거나 고정하는 거치 구조,놓인 자전거는 별도 차량,material|bayCount|mountType,front_side,P1
@@ -93,6 +95,7 @@ building.house,단독주택,asset,하나의 주택으로 구성된 독립 건물
 building.office,업무용 건물,asset,업무 공간 중심의 반복 외피를 갖춘 건물,상점 입점만으로 상가로 바꾸지 않음,floorCount|roofType|pattern,facade,P1
 building.school,학교 건물,asset,학교의 독립 교사동 외피,캠퍼스 전체나 교문 안내판은 제외,floorCount|roofType,facade,P2
 building.industrial,공장·창고,asset,생산 또는 보관 공간의 큰 개구부와 지붕을 갖춘 외피,현장 근거가 없으면 세부 업종을 추정하지 않음,floorCount|roofType|openingCount,facade,P2
+building.construction,공사 중인 건물,asset,콘크리트 골조와 외부 비계 및 가림망이 드러난 건축물,완공 후 층수나 용도는 추정하지 않음,floorCount|material|heightMm,facade,P1
 building.storefront,점포 전면,asset,건물에 붙이는 교체 가능한 출입문과 진열창 모듈,편의점 등은 점포 유형으로 구분하고 간판은 분리,storeType|bayCount,front_side,P1
 building.rooftop.tank,옥상 물탱크,asset,옥상 위 물 저장 용기 외형,기능이 확인되지 않은 원통은 보류,shape|material,two_angles,P2
 building.rooftop.antenna,옥상 안테나,asset,옥상 부착 안테나 외형,가공선과 지상 전주는 제외,shape|mountType,two_angles,P2

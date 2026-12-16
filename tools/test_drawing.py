@@ -33,21 +33,21 @@ def illustration(page):
     return {'name': 'reference-only.png', 'mimeType': 'image/png', 'buffer': base64.b64decode(data)}
 
 
-def check_glb(data, original):
+def check_glb(data, original, texture_size=(512, 512)):
     magic, version, length, size, kind = struct.unpack_from('<4sIII4s', data)
     assert (magic, version, length, kind) == (b'glTF', 2, len(data), b'JSON')
     model = json.loads(data[20:20+size])
     assert model['meshes'][0]['primitives'] and original not in data
     assert data[24+size:28+size] == b'BIN\x00'
-    # The generated front texture is a rasterization of the editable patches.
-    # Only the synthetic 512² texture should travel with this textured model.
+    # The generated texture is a rasterization of editable patches.
+    # Additional faces use a 3 × 2 atlas of 512 px cells.
     image, = model['images']
     assert image['mimeType'] == 'image/png' and 'uri' not in image
     view = model['bufferViews'][image['bufferView']]
     assert 'uri' not in model['buffers'][view['buffer']]
     offset = 28+size+view.get('byteOffset', 0)
     png = data[offset:offset+view['byteLength']]
-    assert png.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack_from('>II', png, 16) == (512, 512)
+    assert png.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack_from('>II', png, 16) == texture_size
 
 
 def check(browser, source):

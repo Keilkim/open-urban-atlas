@@ -1,0 +1,133 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-CONSTRUCTION_FENCE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.construction_fence",
+  "nameKo": "공사장 울타리",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-CONSTRUCTION_FENCE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      2400,
+      240,
+      2400
+    ],
+    "attributes": {
+      "material": {
+        "value": "metal",
+        "status": "known",
+        "basis": "designed"
+      },
+      "panelCount": {
+        "value": 4,
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 2400,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1200,
+      -120
+    ],
+    [
+      1200,
+      -120
+    ],
+    [
+      1200,
+      120
+    ],
+    [
+      -1200,
+      120
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "start": [
+      -1200,
+      0,
+      0
+    ],
+    "end": [
+      1200,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 2400,
+    "min": 1,
+    "max": 12
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/construction.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1224,
+        -3140,
+        2449,
+        3882
+      ],
+      "sha256": "39e1eb49bdaa45629f9855e1fc39b8edea690cdaffce3a05a048402d9a5cbf06"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1224,
+        -3140,
+        2449,
+        3882
+      ],
+      "sha256": "db4dab0bcce8fff76c6c33d14ef76c21f0a13a88facdbb08389093873481ef16"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1224,
+        -3140,
+        2449,
+        3882
+      ],
+      "sha256": "ef5c8ad314dc495b1ca96ac08a6bb0eb76b7654fb9aad2b594145cd6af2f46d0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1224,
+        -3140,
+        2449,
+        3882
+      ],
+      "sha256": "111622ef6f926a53f8926acc232efb21d1ced3aa612642e4e6bb556cd054b672"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "innerStroke",
+    "metalFill",
+    "outerStroke"
+  ]
+}

@@ -23,8 +23,8 @@ DESIGN={
     'curb.ramp':([1800,1500,150],['partial',1800,'concrete']),
     'crossing.zebra':([3000,7200,5],[9,'x']),
     'traffic_control.marking.stop_line':([3000,300,5],[300,'x']),
-    'traffic_control.signal.pole':([1400,380,4322],['ground',1]),
-    'traffic_control.signal.head':([444,475,880],['pedestrian',2]),
+    'traffic_control.signal.pole':([760,380,4322],['ground',1]),
+    'traffic_control.signal.head':([444,325,880],['pedestrian',2]),
     'drainage.inlet':([770,480,44],['point','grate']),
     'drainage.trench':([1800,300,44],['grate',300]),
     'drainage.manhole':([724,724,21],['round','steel']),
@@ -42,7 +42,7 @@ DESIGN={
     'vehicle.taxi':([4500,1800,1600],['sedan','pos_x']),
 }
 MODULES={code:'city' if code.startswith('building.') else 'mobility' if code.startswith(('vehicle.','transit.')) else 'street' for code in DESIGN}
-for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk'):
+for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction'):
     extra=json.loads((ROOT/'art'/(module+'.json')).read_text())
     assert not set(extra).intersection(DESIGN)
     MODULES.update({code:module for code in extra})
@@ -60,7 +60,8 @@ RECIPE_PARAMS={
     'people.accompanied_child':{'direction':'pos_x','spacingMm':580}
 }
 REPEAT={'curb.straight.high','curb.straight.low','road.straight','sidewalk.paving',
-        'drainage.trench','sidewalk.tactile.line','sidewalk.tactile.dot','landscape.green_strip'}
+        'drainage.trench','sidewalk.tactile.line','sidewalk.tactile.dot','landscape.green_strip',
+        'street_furniture.construction_fence'}
 
 def table(name):
     with (ROOT/'data'/(name+'.csv')).open(encoding='utf-8-sig',newline='') as f:
@@ -76,14 +77,14 @@ def write(path,data):
     path.write_bytes(data.encode('utf-8'))
     return sha(path.read_bytes())
 
-def anchors(code,w,d):
+def anchors(code,w,d,signal_reach):
     points={'origin':[0,0,0]}
-    if code in REPEAT or code.startswith('curb.transition'):
+    if code in REPEAT or code.startswith('curb.transition') or code=='street_furniture.construction_gate':
         points.update(start=[-w//2,0,0],end=[w//2,0,0])
     if code=='curb.ramp':
         points.update(sidewalkCenter=[0,-750,150],roadCenter=[0,750,25])
     if code=='traffic_control.signal.pole':
-        points['head']=[1145,0,3800]
+        points['head']=[signal_reach,0,3800]
     if code=='traffic_control.signal.head':
         points['mount']=[0,0,880]
     if code=='street_furniture.shade':
@@ -120,7 +121,7 @@ def build():
                   published=False,evidenceIds=[],lineageGroupId='LINEAGE-'+ident,rotationPolicy='fourWay',
                   design=dict(unit='mm',basis='designed',dimensions=dims,attributes=labels),
                   footprint=[[-w//2,-d//2],[w//2,-d//2],[w//2,d//2],[-w//2,d//2]],
-                  anchors=anchors(code,w,d),stretchPolicy={'mode':'tile','axis':'x','stepMm':w,'min':1,'max':12} if code in REPEAT else {'mode':'fixed'},
+                  anchors=anchors(code,w,d,baked['signalReach']),stretchPolicy={'mode':'tile','axis':'x','stepMm':w,'min':1,'max':12} if code in REPEAT else {'mode':'fixed'},
                   plannedProductionId=pilot.get(code,{}).get('production_id'),productionId='A02',
                   sourceModule='art/'+MODULES[code]+'.js',
                   photoProtocol=tax[code]['photo_protocol'],views={},semanticRoles=[])
@@ -161,7 +162,7 @@ def build():
         meta=dict(recipeId=ident,version=VERSION,categoryCode=code,nameKo=tax[code]['name_ko'],
                   taxonomyVersion=VERSION,design={'unit':'mm','basis':'designed','attributes':labels},evidenceIds=[],
                   state='draft',verification='concept' if code.startswith('people.') else 'unverified',published=False,
-                  inputs={'widthMm':3000,'signals':True} if controls else {},widthChoicesMm=[2400,3000,3600,4200] if controls else [],
+                  inputs={'widthMm':3000,'signals':True} if controls else {},widthChoicesMm=raw['widthChoicesMm'] if controls else [],
                   dependencies={c:items[c]['sha256'] for c in sorted(deps)},
                   generator='app/recipes.js',generatorSha256=sha((ROOT/'app/recipes.js').read_bytes()))
         path=ROOT/'recipes'/ident/VERSION/'recipe.json'

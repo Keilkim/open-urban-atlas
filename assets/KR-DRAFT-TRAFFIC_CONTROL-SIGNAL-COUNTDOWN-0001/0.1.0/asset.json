@@ -72,7 +72,7 @@
         755,
         868
       ],
-      "sha256": "a7d2dd288fcd850d85ca7a2b792d2f5a385ed93303e9d3adb6d8fcfec6c0915b"
+      "sha256": "615f67bfbdd8b959852e2f24ff649eaa576975518f8993da46228a06991eede4"
     },
     "135": {
       "file": "views/135.svg",
@@ -102,7 +102,7 @@
         755,
         868
       ],
-      "sha256": "2b5a3152196d9ba38da2247984b4a2db4937555d96de87f3216b35b4ee440bff"
+      "sha256": "ae7b5e09cc1848c58391d64a9958eef2e06cde5a33e91350def63a3c103b84e5"
     }
   },
   "semanticRoles": [

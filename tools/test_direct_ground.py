@@ -74,13 +74,18 @@ def run(browser, entry):
             warning = page.inner_text('#obstacle')
         return warning.strip()
 
-    def widen(instance):
+    def widen(instance, symmetric=True):
         select(instance, (0, 0))
-        # Both edges move about the centre. Drag the positive Y edge by
-        # 600 mm in the current camera transform for a 1200 mm width step.
+        # The same 600 mm drag moves one edge, or both while holding Alt.
         x0, y0 = point(0, 0)
         x1, y1 = point(0, 600)
-        return drag(WIDTH, x1-x0, y1-y0)
+        if symmetric:
+            page.keyboard.down('Alt')
+        try:
+            return drag(WIDTH, x1-x0, y1-y0)
+        finally:
+            if symmetric:
+                page.keyboard.up('Alt')
 
     def slopes():
         return page.locator('#draw [data-ground="slope"]').count()
@@ -91,6 +96,14 @@ def run(browser, entry):
         initial = items(layers)
         assert initial['layer-3']['options']['roadWidthMm'] == 7200
         assert slopes() == 2
+        assert not widen('layer-3', symmetric=False)
+        one = items(save())
+        for key in ('layer-3','layer-4'):
+            assert one[key]['options']['roadWidthMm'] == 7800 and one[key]['position'][1] == 300
+        assert one['layer-1'] == initial['layer-1']
+        assert one['layer-2']['position'][1] == 5700 and slopes() == 2
+        page.click('#undo')
+        assert items(save()) == initial
         assert not widen('layer-3')
         # Reuse the exact linked-object and ramp-profile expectations of
         # the numeric width test, while changing width only via the grip.

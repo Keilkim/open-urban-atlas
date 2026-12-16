@@ -163,6 +163,22 @@ def check(browser, source, diagnostics=False):
         # Reproduce a second tap with a small miss, then try using the other
         # palette item to paint the same crossing. Start with a drawn road.
         kit, stripe = 'crossing.assembly', 'crossing.zebra'
+        for code in [kit, stripe]:
+            page.click('#blank')
+            choose('연속 차도', 'road.straight')
+            drag((0, -16500), (0, 16500))
+            choose('횡단보도', code)
+            drag((0, 0), (0, 4800))
+            road, band = objects()
+            assert band['options']['widthMm'] == 7800 and abs(band['position'][1] - 2400) <= 1, band
+            if code == stripe:
+                assert band['options']['mount']['id'] == road['instanceId']
+            saved = dict(fixture, objects=[road, band])
+            assert page.evaluate('o=>AtlasScene.decode(o).objects[1]', saved) == band
+            page.click('#undo')
+            assert objects() == [road]
+            page.click('#redo')
+            assert objects() == [road, band]
         for first, second in [(kit, stripe), (stripe, kit)]:
             page.click('#blank')
             choose('연속 차도', 'road.straight')

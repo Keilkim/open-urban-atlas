@@ -33,7 +33,7 @@ const buttons={
  startRoad:'차도 그리기 시작',startWalk:'보도 깔기',startSite:'대지 깔기',startKits:'세트 보기',gridBtn:'격자 표시',peekBtn:'가린 곳 보기',zoomPct:'기본 배율',
  used:'사용 중인 물체',mine:'내 도면',communityFilter:'공용 시설물',motionFilterButton:'조절 가능 여부',
  exitInspect:'속성 닫기',endDetails:'목록으로 돌아가기',environment:'낮과 밤',sunPad:'빛의 방향과 높이',
- noLight:'기본 도면',closeLight:'환경 닫기'
+ noLight:'효과 끄기',closeLight:'환경 닫기'
 }
 const sizes={roadWidthMm:'차도 폭',walkWidthMm:'보도 폭',widthMm:'폭',depthMm:'깊이',heightMm:'높이',floors:'층수',lengthMm:'길이'}
 const modes={standard:'일반 횡단',diagonal:'대각 횡단',scramble:'스크램블'}
@@ -53,8 +53,8 @@ function target(node){
  if(d.variant==='complex')return '아파트 단지'
  if(a.id==='finishPick'||a.id==='exitPick')return $('finishPick').textContent==='취소'?'배치 취소':'배치 완료'
  if(d.code)return asset(d.code)
- if(d.sky)return ({day:'낮',dusk:'노을',night:'밤'})[d.sky]||'시간대'
- if(d.light)return ({time:'시간대',shadow:'그림자 농도',lamps:'가로등과 불빛',windows:'실내등',tint:'조명 색'})[d.light]||'빛 조절'
+ if(d.sky||d.quickSky)return ({day:'낮',dusk:'노을',night:'밤',off:'효과 끄기'})[d.sky||d.quickSky]||'시간대'
+ if(d.light)return ({time:'시간대',height:'빛 높이',shadow:'그림자 농도',lamps:'가로등과 불빛',windows:'실내등',tint:'조명 색'})[d.light]||'빛 조절'
  if(d.shelf)return '분류 · '+({all:'기본',road:'길',building:'건물',nature:'나무',transit:'교통',people:'사람',stuff:'시설',kits:'세트'})[d.shelf]
  if(d.grip||d.dimension)return sizes[d.grip||d.dimension]||'크기'
  if(d.part)return ({ramp:'턱낮춤',walk:'횡단보도',paving:'코너 보도',diagonal:'대각 횡단보도'})[d.part]||'교차로 일부'

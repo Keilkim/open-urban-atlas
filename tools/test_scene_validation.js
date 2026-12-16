@@ -29,6 +29,17 @@ for(const name of examples){
 const base=ATLAS.scene
 const item=base.objects.find(o=>o.code==='people.walking')
 const load=(...objects)=>decode({...base,objects})
+// The old projecting arm was replaced with a short side bracket.
+const oldPole={...Recipes.create('pole','traffic_control.signal.pole',0,0),version:'0.1.0',
+ sha256:'5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3'}
+const oldHead={...Recipes.create('head','traffic_control.signal.head',1145,0,0,2920,{mount:{id:'pole'}}),version:'0.1.0',
+ sha256:'765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0'}
+const updated=load(oldPole,oldHead)
+assert.deepEqual(updated.objects[1].position,[Recipes.signalReach,0,2920])
+for(const o of updated.objects)assert.equal(o.sha256,ATLAS.items[o.code].sha256)
+assert.deepEqual(decode(updated),updated)
+for(const sha256 of [oldHead.sha256,'0'.repeat(64),undefined])
+ assert.throws(()=>load({...oldPole,sha256}),/해시/)
 const {version,sha256}=ATLAS.items['vehicle.car']
 const car={...Recipes.create('car','vehicle.car',16550,-2977,270,0,{directionLocked:true}),version,sha256}
 assert.deepEqual(load(car).objects[0],car)

@@ -150,7 +150,7 @@ function block(objects,road){
 // Normal road reflow pushes touching rows in sequence. On a closed block
 // that would carry both sidewalks all the way through the opposite road.
 // Only intervene for a complete, still matching, single generated group.
-function fitBlock(objects,road,shift,changes){
+function fitBlock(objects,road,shift,changes,centerShift=0){
  if(!root.AtlasRoadJoins||!objects.some(o=>o.options?.pavingGroup))return
  const box=blockBounds(objects,road)
  if(!box)return
@@ -168,6 +168,8 @@ function fitBlock(objects,road,shift,changes){
  if(old.some((o,i)=>!o||o.code!==PAVING||isSite(o)||o.options.repeat>1||
   o.rotation!==ring[i].rotation||o.options.walkWidthMm!==ring[i].options.walkWidthMm))return
  const v=road.rotation%180?0:1,sign=road.position[v]<box[v]?1:-1,edge=sign>0?v:v+2
+ shift+=sign*centerShift
+ if(!shift)return
  const near=box[edge]+sign*HALF,lo=box[v]+STEP,hi=box[v+2]-STEP
  box[edge]+=sign*shift
  const next=perimeter(box,z,counts)
@@ -465,11 +467,65 @@ function oriented(tile,objects){
  return turn===tile.rotation?tile:{...tile,rotation:turn}
 }
 
+// Resolve the actual kerb at pointer-down, including the inner row of a
+// wide stroke grabbed by its outer row. Never infer contact from a group
+// bounding box, which would bridge holes and the inside of an L.
+function roadEdge(tile,objects,point=tile.position){
+ if(tile.code!==PAVING||tile.options.site)return
+ const {bounds}=root.AtlasConstraints,key=tile.options.pavingGroup
+ const rows=key?objects.filter(o=>o.code===PAVING&&!o.options.site&&o.options.pavingGroup===key&&
+   o.position[2]===tile.position[2]).map(bounds):[bounds(tile)]
+ let best,distance=Infinity
+ for(const road of objects){
+  if(road.code!=='road.straight'||road.position[2]!==tile.position[2])continue
+  const b=bounds(road),u=road.rotation%180?1:0,v=1-u
+  for(const row of rows){
+   const lo=Math.max(b[u],row[u]),hi=Math.min(b[u+2],row[u+2])
+   if(hi-lo<=10)continue
+   const sign=row[v]>=road.position[v]?1:-1,edge=b[sign>0?v+2:v]
+   if(Math.abs(edge-row[sign>0?v:v+2])>10)continue
+   const d=Math.hypot(Math.max(0,lo-point[u],point[u]-hi),point[v]-edge)
+   if(d>=distance)continue
+   const side=sign*root.Recipes.rot([0,1],road.rotation)[v]
+   best={road,u,v,sign,side}
+   distance=d
+  }
+ }
+ return best
+}
+
 // A row may be a single strip or many separately painted tiles. Resolve
 // neighbours in the original plane, never from an intermediate drag frame.
-function planWidth(objects,before,after){
+function planWidth(objects,before,after,side){
+ // An Alt drag on a rectangle changes the two outer rows by the same
+ // distance. Keep every internal seam fixed. Validate the second edge in
+ // the first edge's proposed scene, then commit or reject both together.
+ if(side===0&&before.options.pavingGroup){
+  const shape=grid(objects.filter(o=>o.code===PAVING&&!isSite(o)&&o.options.pavingGroup===before.options.pavingGroup))
+  if(shape?.rows.length>1){
+   const delta=after.options.walkWidthMm-(before.options.walkWidthMm??STEP)
+   const {min,max}=widthLimits(),updates=new Map()
+   let stage=objects
+   for(const sign of [-1,1]){
+    const row=sign<0?shape.rows[0]:shape.rows.at(-1)
+    const tile=row.cells[Math.floor(shape.cols/2)].tile
+    const width=row.width+delta
+    if(width<min||width>max)return {message:'양쪽 보도 폭을 더 조절할 수 없습니다.'}
+    const next={...tile,options:{...tile.options,walkWidthMm:width}}
+    const result=planRow(stage,tile,next,sign,true)
+    if(result.message)return result
+    for(const part of result.changes)updates.set(part.instanceId,part)
+    if(sign<0)stage=objects.map(o=>updates.get(o.instanceId)||o)
+   }
+   const changes=[...updates.values()]
+   return root.AtlasConstraints.roadsideIssue(objects,changes)||{changes}
+  }
+ }
+ return planRow(objects,before,after,side)
+}
+function planRow(objects,before,after,side,grouped=false){
  const rules=root.AtlasConstraints,R=root.Recipes
- const start=oriented(before,objects),u=start.rotation%180?1:0,v=1-u
+ const start=grouped?before:oriented(before,objects),u=start.rotation%180?1:0,v=1-u
  const center=before.position[v],z=before.position[2],old=before.options.walkWidthMm??STEP
  const width=after.options.walkWidthMm,diff=width-old,b=rules.bounds(before)
  let lo=b[u],hi=b[u+2]
@@ -489,20 +545,25 @@ function planWidth(objects,before,after){
  }
  const local=R.rot([0,1],start.rotation)[v]
  let sign=Math.sign((after.position[v]-center)/diff)||local
- // Pin the curb even when the user grabbed the handle nearer the road.
- let best=Infinity
+ // Numeric edits keep the kerb fixed. Direct edits name the moving edge.
+ let best=Infinity,road
  for(const o of objects){
   if(o.code!=='road.straight'||o.position[2]!==z||(o.rotation-start.rotation)%180)continue
   const box=rules.bounds(o)
   if(box[u]>=hi||box[u+2]<=lo)continue
   const d=center-o.position[v],gap=Math.abs(d)-(old+box[v+2]-box[v])/2
-  if(gap>=-10&&gap<=10+STEP&&gap<best){sign=Math.sign(d);best=gap}
+  if(gap>=-10&&gap<=10+STEP&&gap<best){sign=Math.sign(d);best=gap;road=o}
  }
- const delta=sign*diff,from=center+sign*old/2,changes=[]
+ const edge=side===undefined?sign:side*local
+ const shift=edge*diff/2,changes=[]
+ const pushes=(edge?[edge]:[-1,1]).map(sign=>({
+  axis:v,sign,from:center+sign*old/2,delta:shift+sign*diff/2,lo,hi
+ }))
+ const curb=best<=10&&pushes.find(p=>p.sign===-sign)
  const turn=o=>(o.rotation-start.rotation)%180?start.rotation:o.rotation
  for(const o of row.values()){
   const position=o.position.slice()
-  position[v]+=delta/2
+  position[v]+=shift
   const rotation=turn(o)
   const options={...o.options,walkWidthMm:width}
   changes.push({...o,position,rotation,options})
@@ -512,25 +573,37 @@ function planWidth(objects,before,after){
   if(host){
    // Keep surface details at their world station. Edge hardware follows
    // the lip in AtlasMounts, which also checks the usable width of each pad.
-   changes.push(keepStation(o,host,turn(host),v,delta/2))
+   changes.push(keepStation(o,host,turn(host),v,shift))
   }else if(o.code==='curb.ramp'&&o.position[u]>=lo&&o.position[u]<=hi&&o.position[2]===z){
    const normal=R.rot([0,1],o.rotation)[v]
-   if(normal===sign&&Math.abs(o.position[v]+normal*1050-from)<=10){
+   const push=pushes.find(p=>normal===p.sign&&Math.abs(o.position[v]+normal*1050-p.from)<=10)
+   if(push&&push!==curb){
     const position=o.position.slice()
-    position[v]+=delta
+    position[v]+=push.delta
     changes.push({...o,position})
    }
   }else if(diff<0&&!m&&rules.isFixture(o.code)&&o.position[u]>=lo&&o.position[u]<=hi){
    // Pull loose furniture inside the new back edge when narrowing.
-   const gap=sign*(from-o.position[v])
-   if(gap>=0&&gap< -diff+300&&gap<=old){
-    const position=o.position.slice()
-    position[v]=from+delta-sign*Math.min(300+gap,width/2)
-    changes.push({...o,position})
+   for(const {sign,from,delta} of pushes){
+    const gap=sign*(from-o.position[v])
+    if(gap>=0&&gap<Math.abs(delta)+300&&gap<=old){
+     const position=o.position.slice()
+     position[v]=from+delta-sign*Math.min(300+gap,width/2)
+     changes.push({...o,position})
+     break
+    }
    }
   }
  }
- const plan=rules.reflow(objects,changes,[{axis:v,sign,from,delta,lo,hi}])
+ if(curb){
+  const mm=(road.options.roadWidthMm||7200)+sign*curb.delta
+  if(root.AtlasGround.dragWidth(mm)!==mm)
+   return {message:'연결된 차도 폭은 3~19.2 m까지 조절할 수 있습니다.',blockerId:road.instanceId}
+  const next={...road,options:{...road.options,roadWidthMm:mm}}
+  return rules.planWidth(objects,road,next,{side:sign*R.rot([0,1],road.rotation)[v],
+   walk:{changes,pushes:pushes.filter(p=>p!==curb)}})
+ }
+ const plan=rules.reflow(objects,changes,pushes)
  // The remote edge of a pushed row can reach another street.
  return plan.changes&&rules.roadsideIssue(objects,plan.changes)||plan
 }
@@ -659,13 +732,14 @@ function grid(group){
 }
 function columns(objects,shape,side,target,makeId){
  const delta=target-shape.cols,removed=[],added=[]
- if(!Number.isInteger(target)||target<1||objects.length+shape.rows.length*delta>LIMIT)return full()
- for(const {cells} of shape.rows){
-  const edge=side>0?cells.at(-1):cells[0]
-  if(delta<0){
-   for(const c of side>0?cells.slice(target):cells.slice(0,-delta))removed.push(c.tile)
-  }else for(let i=1;i<=delta;i++){
-   const offset=root.Recipes.rot([i*side*STEP,0],shape.rotation)
+ const sides=side?[side]:[-1,1],count=delta/sides.length
+ if(!Number.isInteger(count)||target<1||objects.length+shape.rows.length*delta>LIMIT)return full()
+ for(const {cells} of shape.rows)for(const sign of sides){
+  const edge=sign>0?cells.at(-1):cells[0]
+  if(count<0){
+   for(const c of sign>0?cells.slice(count):cells.slice(0,-count))removed.push(c.tile)
+  }else for(let i=1;i<=count;i++){
+   const offset=root.Recipes.rot([i*sign*STEP,0],shape.rotation)
    const tile={...edge.tile,instanceId:makeId(),options:{...edge.tile.options},
     position:edge.tile.position.map((v,j)=>v+offset[j])}
    const issue=root.AtlasConstraints.check(objects,null,tile)
@@ -694,6 +768,6 @@ function copyGroup(group,objects,origin,entry){
  }
  return {changes}
 }
-root.AtlasPaving={start,extend,area,rangeKey,rectangle,oriented,planWidth,grid,columns,copyGroup,block,fitBlock}
+root.AtlasPaving={start,extend,area,rangeKey,rectangle,oriented,roadEdge,planWidth,grid,columns,copyGroup,block,fitBlock}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasPaving
 })(globalThis)

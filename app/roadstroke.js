@@ -185,7 +185,8 @@ function style(o){
  let edge=options.edgeLines??(marked?'both':'none')
  if(o.rotation>=180&&['left','right'].includes(edge))edge=edge==='left'?'right':'left'
  return JSON.stringify([options.roadClass||'local',width(o),options.centerLines??marked,edge,
-  !!options.directionLocked,!!options.unmarked,options.trafficIslands!==false,o.ink||null])
+  !!options.directionLocked,!!options.unmarked,options.trafficIslands!==false,
+  options.islandLengthPct,options.islandWidthPct,o.ink||null])
 }
 // Different road classes, markings or custom ink must survive a redraw.
 // Remove only the already occupied portion of the proposed new stroke.

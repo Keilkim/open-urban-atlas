@@ -9,11 +9,11 @@ module.exports={
  'traffic_control.signal.countdown'(p){
    p.box(-217,-94,0,434,178,400,black,7)
    if(p.sy>0){
-     p.box(-201,84,20,402,6,360,dark,0)
+     p.poly([[-201,90,20],[201,90,20],[201,90,380],[-201,90,380]],dark,0)
      p.box(-217,88,381,434,68,19,'#455968',3)
      const ranges=[[[0,1],[1,1]],[[1,1],[1,.5]],[[1,.5],[1,0]],[[0,0],[1,0]],[[0,0],[0,.5]],[[0,.5],[0,1]],[[0,.5],[1,.5]]]
      for(const [x,segments] of [[-153,[1,2]], [46,[0,1,3,4,6]]])
-       for(const i of segments)p.line(ranges[i].map(([a,b])=>[x+a*94,95,86+b*223]),'#53e5a1',23)
+       for(const i of segments)p.line(ranges[i].map(([a,b])=>[x+a*94,95,86+b*223]),'#36f3bd',25)
    }else p.box(-40,-117,53,80,25,294,'metalFill',3)
  },
  'traffic_control.signal.button'(p){

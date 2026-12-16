@@ -12,7 +12,8 @@ const seed=(code,angle=0,options={})=>R.create('pending',code,170,-210,angle,150
 const at=(o,x,y=0)=>[o.position[0]+x,o.position[1]+y,o.position[2]]
 for(const code of ['road.straight','street_furniture.bench','__proto__'])assert(!supports(code))
 
-for(const [code,length,tile] of [[fence,3600,false],[hedge,2200,false],[strip,6000,true],['road.lane.bike',4800,false],
+for(const [code,length,tile] of [[fence,3600,false],['street_furniture.construction_fence',2400,true],
+ [hedge,2200,false],[strip,6000,true],['road.lane.bike',4800,false],
  [trench,1800,true],[high,1200,true],[low,1200,true]]){
  assert(supports(code))
  for(const angle of [0,90,180,270]){
@@ -89,4 +90,4 @@ assert.equal(plan([tree],first).issue.blockerId,'tree')
 busy.push({...tree,position:[-6000,0,0]})
 assert.equal(plan(busy,first).issue,null)
 assert(plan(busy,first,at(first,3600)).issue)
-console.log('PASS · 7 module rows, 4 directions, lock, repeat chunks, reverse, retracing, blockers and limits')
+console.log('PASS · 8 module rows, 4 directions, lock, repeat chunks, reverse, retracing, blockers and limits')

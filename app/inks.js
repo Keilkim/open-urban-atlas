@@ -106,6 +106,7 @@ function body(code,angle,vi,scene,ink,tiled,id){
   ink.innerStroke===colors.innerStroke&&ink.outerStroke===colors.outerStroke)
  const palette=variantColors(code,vi),path=window.OUTLINES[code][angle]
  const person=code.startsWith('people.'),building=code.startsWith('building.')
+ const signal=code==='traffic_control.signal.head'||code==='traffic_control.signal.countdown'
  const facade=building||code.startsWith('vehicle.')
  const {innerWidth:inside,outerWidth:outside,innerStroke:inner,outerStroke:outer}=ink
  const fragments=[]
@@ -129,6 +130,18 @@ function body(code,angle,vi,scene,ink,tiled,id){
    continue
   }
   const role=faceRole(code,p)
+  // Retain the dark lenses in line drawings. Active LEDs stay luminous
+  // at night, outside the six-digit scene material replacement table.
+  if(signal&&(p.fill==='#36f3bd'||p.stroke==='#36f3bd')){
+   const led=ink.mode==='mono'?paper:'rgb(54,243,189)'
+   fragments.push(p.tag==='polyline'?'<polyline points="'+p.points+'" fill="none"'+stroke(led,p.width,'signal')+'/>':
+     '<polygon points="'+p.points+'" fill="'+led+'"/>')
+   continue
+  }
+  if(signal&&['#101c25','#15242d','#38444d','#172533'].includes(p.fill)){
+   fragments.push('<polygon points="'+p.points+'" fill="'+(ink.mode==='mono'?inner:p.fill)+'"/>')
+   continue
+  }
   const fill=flat?(ink.fill||style[role]||paper):
     (p.face?shade(style[p.face],p.shade):palette.get(p.fill)||p.fill)
   if(p.tag==='polyline'){
@@ -147,7 +160,7 @@ function body(code,angle,vi,scene,ink,tiled,id){
   }
   if(flat&&building&&brick.has(p.fill))continue
   // Keep the glass and its reflections translucent in diagrams too.
-  const tint=p.opacity&&(!flat||layers||code===window.AtlasAvenue.vent)?' opacity="'+p.opacity+'"':''
+  const tint=p.opacity&&(!flat||layers||code===window.AtlasAvenue.vent||code==='building.construction')?' opacity="'+p.opacity+'"':''
   let line='',detail=''
   if(rawLines){
    if(p.width)line=stroke(style[p.line]||p.stroke,p.width*(scene.strokeScale||1),p.line)
@@ -193,7 +206,7 @@ function stretchGround(node,{shift,slope}){
 // Only build definitions for visible projections. Raw thumbnails remain tied to the source pack.
 function library(host){
  const raw={style:colors},cache=new Map()
- let generation=0,signature=''
+ let generation=0,signature='',compoundId=0
  function refresh(scene){
   const sig=JSON.stringify([scene.style,scene.ink,scene.strokeScale])
   const changed=signature!==sig
@@ -247,25 +260,43 @@ function library(host){
  function building(scene,item,angle,preview){
   const {buildingType,widthMm,depthMm,floors}=item.options
   const ink=effective(scene,item.code,item.ink)
-  const key=['lot',buildingType,widthMm,depthMm,floors,item.options.frontage,item.options.gateWidthMm,item.approachDropMm||0,angle,ink.fill||'auto',
+  const base=['lot',buildingType,widthMm,depthMm,floors,item.options.frontage,item.options.gateWidthMm,item.approachDropMm||0,angle,ink.fill||'auto',
    ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#','')
-  let entry=cache.get(key)
+  const layout=item.options.compound
+  const cacheKey=layout?base+JSON.stringify(layout):base
+  let entry=cache.get(cacheKey)
   if(!entry){
-   const shape=window.AtlasBuildings.draw(item,angle,scene.style,ink)
+   const key=layout?base+'-custom-'+(++compoundId):base
+   const children=new Set()
+   const shape=window.AtlasBuildings.draw(item,angle,scene.style,ink,(code,facing)=>{
+    const ref=symbol(scene,{code,options:{}},facing,0,item,preview)
+    children.add(ref)
+    return '<use href="#'+ref+'"/>'
+   })
    const court=window.AtlasForecourt.draw(item,angle,scene.style,ink)
+   let apron=''
    if(court){
     const [a,b,w,h]=shape.box,[c,d,u,v]=court.box
     const x=Math.min(a,c),y=Math.min(b,d)
     shape.box=[x,y,Math.max(a+w,c+u)-x,Math.max(b+h,d+v)-y]
-    shape.html=court.html+window.AtlasDaylight.apron(item,angle)+shape.html
+    apron=court.html+window.AtlasDaylight.apron(item,angle)
    }
+   // Tile previews can use the whole drawing. In the scene, sunlight and
+   // shadows land on the paved court before towers and trees occlude them.
+   const html=shape.sitePlan?'<g class="cityShape" id="'+key+'-ground">'+apron+shape.ground+'</g>'+
+    '<g class="cityShape" id="'+key+'-solids">'+shape.solids+'</g>':apron+shape.html
    const node=document.createElementNS(ns,'g')
    node.id=key;node.setAttribute('class','cityShape')
-   node.innerHTML=shape.html.replace(/fill="(none|#[a-f0-9]{6})"( data-part="[^"]+" data-room="([0-4])")/gi,
+   node.innerHTML=html.replace(/fill="(none|#[a-f0-9]{6})"( data-part="[^"]+" data-room="([0-4])")/gi,
     (_,fill,part,room)=>'fill="var(--room'+room+','+fill+')"'+part)
    host.append(node)
-   entry={node,box:shape.box,key,lot:true}
-   cache.set(key,entry)
+   entry={node,box:shape.box,key,lot:true,children,sitePlan:shape.sitePlan}
+   cache.set(cacheKey,entry)
+  }
+  for(const ref of entry.children){
+   const child=cache.get(ref)
+   child.generation=generation
+   if(preview)child.retained=true
   }
   entry.generation=generation
   if(preview)entry.retained=true
@@ -277,7 +308,7 @@ function library(host){
    if(entry.retained){
     if(!entry.lot)continue
     referenced??=new Set(Array.from(document.querySelectorAll('#tiles use, .ouam use'),u=>u.getAttribute('href')))
-    if(referenced.has('#'+key))continue
+    if(referenced.has('#'+entry.key))continue
    }
    entry.node.remove();cache.delete(key)
   }

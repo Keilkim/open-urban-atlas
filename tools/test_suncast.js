@@ -51,7 +51,7 @@ for(const view of views)for(const rot of [0,90,180,270])for(const [u,v] of sun){
  custom.position[2]+=245
  assert.deepEqual(draw([custom],view,u,v).box,expected(custom,view,u,v,[{x:0,y:0,w:1050,d:1900}],4225,245))
  const head=Recipes.expand(unit('traffic_control.signal.assembly',rot)).parts.find(p=>p.code.endsWith('.head'))
- assert.deepEqual(draw([{...head,ground:5}],view,u,v).box,expected(head,view,u,v,[{x:0,y:0,w:444,d:475}],880,2920))
+ assert.deepEqual(draw([{...head,ground:5}],view,u,v).box,expected(head,view,u,v,[{x:0,y:0,w:444,d:325}],880,2920))
  const pole=unit('traffic_control.signal.pole',rot)
  const fitted={...head,owner:'extra',instanceId:'extra',ground:5,options:{mount:{id:pole.instanceId}}}
  assert.deepEqual(draw([pole,fitted],view,u,v),draw([pole,{...head,ground:5}],view,u,v))

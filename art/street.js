@@ -1,4 +1,5 @@
 const {shade}=require('./pen')
+const {signalReach}=require('../app/recipes')
 const slab=(p,x,y,z,w,d,c,stroke=0)=>p.box(x,y,z,w,d,0,c,stroke)
 function curb(p,h,t=h){
   const a=-600,b=600,d=150,Y=d*p.sy,X=p.sx>0?b:a,T=p.sx>0?t:h
@@ -114,24 +115,53 @@ module.exports={
     p.poly(p.ring(0,0,21,87),'metalFill',8)
   },
   'traffic_control.signal.pole'(p){
-    p.box(-186,-186,0,372,372,142,'metalFill',14)
-    p.cyl(0,0,142,96,4180,'#405769',15)
-    for(let z=481;z<1080;z+=266)p.cyl(0,0,z,99,133,'#f7bb36',4)
-    p.cyl(0,0,3970,118,242,'#526975',12)
-    p.box(0,-63,3990,1200,126,132,'#435665',15)
-    p.line([[0,0,3590],[760,0,4000]],'#304853',67)
-    p.cyl(1145,0,3800,43,210,'#304853',11)
+    const steel='#465865',cap='#687b85'
+    p.cyl(0,0,0,186,66,steel,9)
+    for(let i=0;i<4;i++)p.cyl(0,0,66+i*57,175-i*17,57,steel,5)
+    p.cyl(0,0,294,105,3988,steel,11)
+    p.cyl(0,0,4282,115,40,cap,8)
+    for(const z of [840,1680])p.cyl(0,0,z,111,41,cap,5)
+    for(const z of [2900,3820]){
+      p.cyl(0,0,z-48,120,96,cap,6)
+      p.box(96,-30,z-20,signalReach-66,60,40,steel,6)
+    }
   },
   'traffic_control.signal.head'(p){
-    p.box(-222,-140,0,444,280,880,'#273c48',21)
-    if(p.sy>0){
-      for(const z of [225,655]){
-        const face=(r,y)=>p.ring(0,0,0,r,22).map(([x,v])=>[x,y,v+z])
-        p.poly(face(181,143),'#132631',11)
-        p.poly(face(137,147),z>300?'#ff5649':'#199381',10)
-        p.box(-178,142,z+163,356,153,23,'#273c48',13)
+    // Viewed from +Y. Only the lower walking figure is illuminated.
+    // Keep the unlit upright figure visible behind the upper visor.
+    const caseColor='#273743',visor='#21303a'
+    for(const z of [220,660]){
+      const hood=()=>{
+        const edge=211*p.sx
+        // At this projection an overlong hood would hide the figure's head.
+        p.poly([[edge,96,z+62],[edge,145,z+176],[edge,145,z+204],[edge,96,z+204]],visor,6)
+        p.box(-211,96,z+198,422,49,16,caseColor,7)
       }
-    }else p.box(-92,-168,319,184,28,230,'metalFill',9)
+      if(p.sy<0)hood()
+      p.box(-222,-138,z-220,444,234,440,caseColor,10)
+      if(p.sy<0){
+        p.box(-166,-152,z-165,332,14,330,'#435866',5)
+        p.box(-42,-180,z-178,84,28,356,'metalFill',5)
+        continue
+      }
+      const face=(points,c,w=0)=>p.poly(points.map(([x,v])=>[x,98,z+v]),c,w)
+      const circle=(x,v,r,c)=>face(p.ring(x,v,0,r,20),c)
+      face([[-199,-198],[199,-198],[199,198],[-199,198]],'#101c25',6)
+      circle(0,0,181,'#15242d')
+      if(z>440){
+        const off='#38444d'
+        circle(0,112,28,off)
+        face([[-31,73],[31,73],[54,57],[64,-32],[44,-36],[30,33],[32,-135],
+          [6,-135],[0,-42],[-6,-135],[-32,-135],[-30,33],[-44,-36],[-64,-32],[-54,57]],off)
+      }else{
+        const walk='#36f3bd'
+        circle(16,107,30,walk)
+        face([[-18,65],[30,65],[51,21],[98,-3],[87,-28],[31,-8],[16,18],[12,-21],
+          [69,-103],[90,-106],[90,-135],[52,-135],[-8,-61],[-65,-135],[-100,-135],
+          [-100,-109],[-84,-105],[-37,-13],[-32,26],[-68,-5],[-102,-7],[-106,15],[-79,21]],walk)
+      }
+      hood()
+    }
   },
   'street_furniture.bollard'(p){
     p.cyl(0,0,0,142,72,'metalFill',11)

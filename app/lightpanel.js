@@ -1,4 +1,4 @@
-// Sky presets are one tap. Drag the light over a miniature park to place it.
+// Sky presets are one tap. Drag the light over the dial to place it.
 // Preview on input, then commit a single scene history step on release.
 window.AtlasLightPanel=(()=>{
 'use strict'
@@ -28,115 +28,63 @@ function skyPoint(p){
  const up=Math.max(0,(ry*z-rz*y)/rx)
  return [Math.atan2(ry*y+rz*z,rx*x),Math.acos(Math.min(1,up/Math.max(1,d)))/quarter]
 }
-const park=`
+const dial=`
 <svg id="sunPad" viewBox="0 0 300 178" tabindex="0" role="group" aria-label="빛의 방향과 높이" aria-describedby="lightTip padKeys">
  <defs>
-  <linearGradient id="parkSky" x2="0" y2="1">
+  <linearGradient id="dialSky" x2="0" y2="1">
    <stop stop-color="var(--sky-top)"/><stop offset="1" stop-color="var(--sky-edge)"/>
   </linearGradient>
-  <linearGradient id="parkGrass" x2="0" y2="1">
-   <stop stop-color="var(--grass-top)"/><stop offset="1" stop-color="var(--grass-edge)"/>
-  </linearGradient>
-  <radialGradient id="parkLamp">
-   <stop stop-color="var(--shine)"/><stop offset="1" stop-color="var(--shine)" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="skyDome" cx=".36" cy=".25" r=".75">
-   <stop stop-color="#fff" stop-opacity=".03"/><stop offset=".85" stop-color="#fff" stop-opacity=".19"/>
-   <stop offset="1" stop-color="#fafcff" stop-opacity=".42"/>
-  </radialGradient>
-  <clipPath id="parkClip"><ellipse cx="150" cy="122" rx="105" ry="31"/></clipPath>
+  <clipPath id="dialClip"><ellipse cx="150" cy="122" rx="105" ry="31"/></clipPath>
  </defs>
- <rect width="300" height="135" fill="url(#parkSky)"/>
- <path fill="white" opacity="var(--clouds)" d="M-5 34h58q-2-9-13-7a14 14 0 0 0-26-2Q-2 22-5 34m148-11h35q-1-5-9-5a9 9 0 0 0-17 0q-8-1-9 5"/>
- <g fill="white" opacity="var(--stars)">
-  <path d="m48 14 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm150 9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Zm71-9 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
-  <path d="M17 26h2v2h-2zm63-13h2v2h-2zm-11 21h2v2h-2zm36-15h2v2h-2zm37 23h2v2h-2zm28-30h2v2h-2zm39 4h2v2h-2zm46 20h2v2h-2zm30-10h2v2h-2z"/>
+ <rect width="300" height="178" fill="url(#dialSky)"/>
+ <g stroke="var(--axis)" stroke-width="1" fill="none">
+  <ellipse cx="150" cy="122" rx="105" ry="31" fill="var(--ground)"/>
+  <path d="M45 122a105 105 0 0 1 210 0"/>
+  <path d="M45 122h210M150 17v136${arc(quarter/2,-1)} ${arc(-quarter/2,-1)}" opacity=".65" stroke-dasharray="3 4"/>
+  <path d="M45 118v8m210-8v8M150 149v7m0-69v7"/>
  </g>
- <g transform="translate(0 43)">
- <path fill="var(--hills)" d="M0 56Q28 30 63 48T127 52Q170 60 204 47T257 46Q282 52 300 40V76H0Z"/>
- <g fill="var(--city)">
-  <path d="M0 69v-8h10V51h7V37h12v23h7v-6h6V44h10v18h11V51h7v7h12v7h13V51h12v-8h8v20h7v-9h14v12h7V49h15v12h16V52h9V40h10v25h11v-8h14v5h14V45h11v15h6V50h11v14h8V51h9V38h14v22h9v11Z"/>
-  <path d="M225 48h3l-1-16h3l1-7h-4V10h-1v15h-4l1 7h3Z"/>
- </g>
- <circle cx="226.5" cy="10" r="1.4" fill="#ff9f84" opacity="var(--rooms)"/>
- <path stroke="var(--shine)" opacity="var(--rooms)" stroke-width="2" stroke-dasharray="2 3" d="M20 41h8m-8 4h8M44 51h7m-6 4h7m13 0h4m29 1h6m8-10h3m32 9h9m30-10h6m-5 4h4m45 0h6m12 7h6m20-13h9m-9 4h9"/>
- </g>
- <path fill="var(--hills)" d="M0 109Q66 103 150 109T300 104V178H0Z"/>
- <ellipse cx="151" cy="137" rx="113" ry="29" fill="#162d4f" opacity=".14"/>
- <path d="M45 122a105 31 0 0 0 210 0v8a105 31 0 0 1-210 0Z" fill="var(--shrub)"/>
- <ellipse cx="150" cy="122" rx="105" ry="31" fill="url(#parkGrass)"/>
- <g stroke="white" stroke-width="1.15" fill="none">
-  <path d="M45 122a105 105 0 0 1 210 0a105 31 0 0 1-210 0Z" fill="url(#skyDome)" opacity=".85"/>
-  <path d="M45 122a105 31 0 0 1 210 0" stroke-dasharray="4 4" opacity=".85"/>
-  <ellipse cx="150" cy="51" rx="74" ry="22" opacity=".42"/>
-  <path d="${arc(quarter/2,-1)} ${arc(-quarter/2,-1)}" opacity=".52" stroke-dasharray="2 4"/>
- </g>
- <path id="sunArc" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".9"/>
- <g clip-path="url(#parkClip)">
-  <path fill="none" stroke="var(--path)" stroke-width="9" d="M32 134Q87 121 114 136T199 137T276 121M143 146l3-24"/>
-  <path id="sunBearing" fill="none" stroke="#163451" opacity=".35" stroke-width="1.6" stroke-dasharray="3 3"/>
+ <path id="sunArc" fill="none" stroke="var(--guide)" stroke-width="1.6" stroke-linecap="round"/>
+ <g clip-path="url(#dialClip)">
+  <path id="sunBearing" fill="none" stroke="var(--guide)" stroke-width="1.5" stroke-dasharray="3 3"/>
   <g transform="translate(42 46) scale(.72)">
- <g fill="#122544" id="dialShade">
-  <path id="houseShade"/><path id="treeShade" stroke="#122544" stroke-width="6" stroke-linecap="round"/>
-  <ellipse id="crownShade" rx="15" ry="7"/><path id="postShade" stroke="#122544" stroke-width="3"/>
- </g>
+   <g fill="#193551" id="dialShade">
+    <path id="houseShade"/><path id="treeShade" stroke="#193551" stroke-width="4"/>
+    <ellipse id="crownShade" rx="12" ry="5"/>
+    <path id="postShade" stroke="#193551" stroke-width="3"/>
+   </g>
   </g>
  </g>
- <g transform="translate(42 46) scale(.72)">
- <g transform="translate(-25 0)" opacity="var(--lamps)">
-  <ellipse cx="73" cy="112" rx="45" ry="22" fill="url(#parkLamp)"/>
-  <path fill="var(--shine)" opacity=".15" d="M72 81h5l28 33q-30 12-62 0Z"/>
- </g>
- <path fill="var(--shrub)" d="M15 96a6 6 0 0 1 7-6 9 9 0 0 1 16 1 5 5 0 0 1 7 5Zm239 12a9 9 0 0 1 11-9 10 10 0 0 1 18 4 7 7 0 0 1 9 5Z"/>
- <path fill="none" stroke="var(--bark)" stroke-width="4" stroke-linecap="round" d="M213 105V85m0 9-7-7"/>
- <path fill="var(--tree)" d="M210 92q-15 1-13-12l4-13q7-18 20-5l8 16Q236 96 210 92Z"/>
- <path fill="var(--shrub)" d="M215 58q5 26-17 28 2 8 20 6 18-1 11-15l-7-14q-2-4-7-5"/>
- <g transform="translate(-25 0)">
- <g stroke="var(--bark)" stroke-width="3" stroke-linecap="round" fill="none"><path d="M83 112V79q0-7-8-7t-8 7"/><path stroke-width="6" d="M83 112v-3"/></g>
- <path d="M60 80q0-6 7-6t7 6" fill="var(--bark)"/>
- <g opacity="var(--lamps)">
-  <circle cx="67" cy="81" r="23" fill="url(#parkLamp)"/><rect x="61" y="79" width="12" height="4" rx="2" fill="var(--shine)"/>
- </g>
- </g>
- <path d="M128 77v27l28 11V87l-14-23Z" fill="var(--wall)"/>
- <path d="m156 87 19-11v27l-19 12Z" fill="var(--side)"/>
- <path d="m142 63 20-8 18 22-23 13Z" fill="var(--roof)"/>
- <path d="m124 79 18-16 15 25" stroke="var(--rim)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="4"/>
- <path d="m133 106 7 3V94l-7-3Z" fill="var(--bark)"/>
- <path d="m144 91 8 3v9l-8-3Zm17 3 4-3v10l-4 3Zm7-4 4-3v10l-4 3Z" fill="var(--glass)"/>
- <g opacity="var(--rooms)">
-  <ellipse cx="150" cy="99" rx="16" ry="17" fill="url(#parkLamp)" opacity=".6"/>
-  <path d="m144 91 8 3v9l-8-3Zm17 3 4-3v10l-4 3Zm7-4 4-3v10l-4 3Z" fill="var(--shine)"/>
- </g>
- </g>
- <g fill="none" stroke="white">
-  <path d="M45 122a105 31 0 0 0 210 0" stroke-width="2"/>
-  <path d="M45 118v8m210-8v8M150 149v7" stroke-width="2.5" stroke-linecap="round"/>
+ <g transform="translate(42 46) scale(.72)" stroke="var(--edge-ink)" stroke-linejoin="round" stroke-width="1.4">
+  <path d="M128 104V65l28 11v39Z" fill="var(--wall)"/>
+  <path d="M156 115V76l19-12v39Z" fill="var(--side)"/>
+  <path d="M128 65l19-12 28 11-19 12Z" fill="var(--roof)"/>
+  <path d="M128 78l28 11 19-12m-47 14 28 11 19-12" fill="none"/>
+  <path d="M134 72l16 6m-16 7 16 6m-16 7 16 6" stroke="var(--shine)" stroke-width="5" opacity="var(--rooms)"/>
+  <path d="M213 105V87" stroke-width="3"/>
+  <ellipse cx="213" cy="80" rx="12" ry="15" fill="var(--side)"/>
+  <path d="M58 112V78h12" stroke-width="3" fill="none"/>
+  <path d="M62 80h10" stroke="var(--shine)" stroke-width="6" opacity="var(--lamps)"/>
  </g>
  <ellipse id="sunRing" cx="150" cy="122" rx="105" ry="31" fill="none" stroke="transparent" stroke-width="20"/>
- <path id="sunDrop" stroke="#fff" stroke-dasharray="2 4" stroke-width="2" stroke-linecap="round"/>
- <circle id="sunFoot" r="4.5" fill="var(--knob)" stroke="white" stroke-width="2"/>
+ <path id="sunDrop" stroke="var(--guide)" stroke-dasharray="2 4" stroke-width="1.5" stroke-linecap="round"/>
+ <circle id="sunFoot" r="4" fill="var(--guide)" stroke="white" stroke-width="1.5"/>
  <g id="sunKnob">
-  <circle r="29" fill="url(#parkLamp)" opacity=".6" pointer-events="none"/>
-  <circle r="23" fill="transparent"/>
-  <circle r="18" fill="var(--knob)" stroke="white" stroke-width="2.5"/>
+  <circle r="24" fill="transparent"/>
+  <circle r="15" fill="var(--knob)" stroke="white" stroke-width="2"/>
   <g id="padSun">
-   <circle r="8" fill="#fff396"/>
-   <path stroke="white" stroke-width="2.1" stroke-linecap="round" d="M0-13v2M0 11v2M11 0h2m-26 0h2m2-9 1.4 1.4M9 9 7.6 7.6M9-9 7.6-7.6M-9 9l1.4-1.4"/>
+   <circle r="5.6" fill="white"/>
+   <path stroke="white" stroke-width="1.7" stroke-linecap="round" d="M0-11v2M0 9v2M9 0h2m-22 0h2m1-8 1.5 1.5M8 8 6.5 6.5M8-8 6.5-6.5M-8 8l1.5-1.5"/>
   </g>
-  <g id="padMoon">${moon}</g>
+  <g id="padMoon" transform="scale(.72)">${moon}</g>
  </g>
 </svg>`
-// Interpolate the small scene independently of the global palette so that
-// scrubbing the time and dimming individual lights are visible even on a blank map.
+// The preview uses the editor's restrained diagram palette.
 const palette={
- 'sky-top':['70bbff','9182d5','12183d'],'sky-edge':['e0f6ff','ffbd73','6672bd'],
- hills:['add3da','de8b85','414e8a'],city:['8fbed0','a77587','303b72'],
- 'grass-top':['c8eeac','ffcc93','426489'],'grass-edge':['80ca93','eca184','233762'],
- path:['f9edca','ffdaa9','677f9f'],tree:['54b875','b48856','315d77'],shrub:['318463','94624e','1c3a55'],
- bark:['545469','694960','1c2144'],wall:['fff9f2','ffeac7','8da6dc'],side:['b9d6e2','cb92a4','4c5c94'],
- roof:['ff805d','ee6b62','80547e'],rim:['b44841','a64259','503563'],glass:['7caebb','887595','253757'],
- knob:['ffa928','ff7c38','435db2']
+ 'sky-top':['edf3fc','f8e6db','28354d'],'sky-edge':['f9fbfe','fff8ef','42587a'],
+ 'axis':['b0bfd4','cbb5ad','8198b8'],guide:['2168bb','b45426','a5d6ff'],
+ 'edge-ink':['455f81','79564e','a3bfe7'],ground:['e7eef7','ebdfda','314764'],
+ wall:['fbfdff','fffbf3','3e5577'],side:['bacde5','dcb5a7','223854'],roof:['d9e7f8','f5cfad','5c779f'],
+ knob:['e99510','dd6c31','3951a3']
 }
 function tint(colors,t){
  const start=t<50?0:1,f=t/50-start
@@ -145,11 +93,11 @@ function tint(colors,t){
   return Math.round(n(start)*(1-f)+n(start+1)*f)
  }).join(',')+')'
 }
-// The projected silhouette is the convex hull of the footprint, eaves
-// and ridge. A fixed ordering would fold into itself for some sun angles.
+// The projected silhouette is the convex hull of the footprint and
+// roof. A fixed ordering would fold into itself for some sun angles.
 function houseShade(dx,dy){
  const base=[[128,104],[156,115],[175,103],[147,92]]
- const points=base.concat(base.map(([x,y])=>[x+dx*.62,y+dy*.62]),[[142+dx,109+dy],[161+dx,98+dy]])
+ const points=base.concat(base.map(([x,y])=>[x+dx*.78,y+dy*.78]))
  points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
  function edge(order){
   const line=[]
@@ -165,18 +113,22 @@ function houseShade(dx,dy){
  }
  return 'M'+edge(points).concat(edge(points.reverse())).join('L')+'Z'
 }
-function range(key,label){
- return '<label class="lightRow"><span>'+label+'</span><input aria-label="'+label+'" id="light-'+key+'" data-light="'+key+'" type="range" min="0" max="100"></label>'
+function range(key,label,percent=false){
+ const readout=percent?'<output for="light-'+key+'"></output>':''
+ return '<label class="lightRow"><span>'+label+'</span><input aria-label="'+label+'" id="light-'+key+'" data-light="'+key+'" type="range" min="0" max="100">'+readout+'</label>'
 }
 function attach({current,ready,snapshot,preview,finish}){
- const toggle=$('environment'),panel=$('lightPanel')
- panel.innerHTML='<div class="lightTitle"><h2>하늘과 빛</h2><button id="noLight">기본 도면</button><button class="sq" id="closeLight" aria-label="환경 닫기">'+
+ const toggle=$('environment'),panel=$('lightPanel'),quick=$('quickSky')
+ quick.innerHTML='<button data-quick-sky="off" title="조명 효과 끄기">'+AtlasInterface.icon('layers')+'도면</button>'+
+  Object.keys(labels).map(k=>'<button data-quick-sky="'+k+'" title="'+labels[k]+' 환경 적용">'+glyph(k,'icon')+labels[k]+'</button>').join('')
+ panel.innerHTML='<div class="lightTitle"><h2>빛과 그림자</h2><button id="noLight">효과 끄기</button><button class="sq" id="closeLight" aria-label="환경 닫기">'+
   AtlasInterface.icon('close')+'</button></div><div class="lightTiles">'+
   Object.keys(labels).map(k=>'<button data-sky="'+k+'">'+glyph(k,'skyPicture')+labels[k]+'</button>').join('')+
-  '</div>'+park+'<p id="lightTip"></p>'+
+  '</div>'+dial+'<p id="lightTip"></p>'+
   '<span class="srOnly" id="padKeys">좌우 키로 방향을 돌리고 위아래 키로 높이를 바꾸세요. Home은 가장 높게, End는 가장 낮게 설정합니다.</span>'+
-  '<details id="lightingDetails"><summary>'+AtlasInterface.icon('settings')+'빛 조절</summary>'+
-  range('time','시간대')+range('shadow','그림자 농도')+
+  range('height','빛 높이',true)+range('shadow','그림자 농도',true)+
+  '<details id="lightingDetails"><summary>'+AtlasInterface.icon('settings')+'시간과 조명</summary>'+
+  range('time','시간대')+
   '<div class="lightDivider"></div>'+range('lamps','가로등과 불빛')+range('windows','실내등')+
   '<div class="lightTint">'+range('tint','조명 색')+'<input type="color" id="lampColor" aria-label="조명 색 직접 선택" title="직접 색 선택 · 색띠를 움직이면 기본 색으로 돌아갑니다"></div>'+
   '<p>내 그림에 조명을 넣으려면 ‘만들기’에서 ‘불빛’을 누른 뒤 위치를 찍으세요.</p></details>'
@@ -185,20 +137,30 @@ function attach({current,ready,snapshot,preview,finish}){
  function sync(){
   const scene=current(),e=scene.environment||light.presets.day
   const period=e.time<26?'day':e.time<75?'dusk':'night'
-  const symbol=scene.environment?period:'day'
+  const symbol=scene.environment?period:'off'
   if(toggle.dataset.skyIcon!==symbol){
    toggle.dataset.skyIcon=symbol
-   toggle.querySelector('.icon').outerHTML=glyph(symbol,'icon')
+   toggle.querySelector('.icon').outerHTML=symbol==='off'?AtlasInterface.icon('sun'):glyph(symbol,'icon')
+   for(const button of quick.children)button.setAttribute('aria-pressed',button.dataset.quickSky===symbol)
   }
   if(panel.hidden)return
   $('noLight').disabled=!scene.environment
+  $('noLight').textContent=scene.environment?'효과 끄기':'효과 꺼짐'
+  const [x,y]=light.pad(e,scene.view)
+  radius=Math.min(1,Math.hypot(x,y)/100)
+  if(radius)azimuth=Math.atan2(y,x)
   const color=light.lampColor(e)
   if($('lampColor').value!==color)$('lampColor').value=color
   for(const button of panel.querySelectorAll('[data-sky]'))
    button.setAttribute('aria-pressed',!!scene.environment&&button.dataset.sky===period)
   for(const el of fields){
-   const k=el.dataset.light,v=e[k]
+   const k=el.dataset.light,v=k==='height'?Math.round(100-radius*100):e[k]
    el.value=v
+   if(el.nextElementSibling){
+    el.nextElementSibling.value=v+'%'
+    el.setAttribute('aria-valuetext',v+'%')
+    continue
+   }
    el.setAttribute('aria-valuetext',k==='time'?labels[period]:
     k==='tint'?v<36?'따뜻한 색':v>65?'차가운 색':'중간색':
     v===0?'꺼짐':v<36?'약하게':v>65?'강하게':'보통')
@@ -206,19 +168,14 @@ function attach({current,ready,snapshot,preview,finish}){
   if(pad.dataset.time!==String(e.time)){
    pad.dataset.time=e.time
    for(const [k,colors] of Object.entries(palette))pad.style.setProperty('--'+k,tint(colors,e.time))
-   pad.style.setProperty('--clouds',.8-e.time*.008)
-   pad.style.setProperty('--stars',Math.max(0,e.time-50)/50)
    const night=period==='night'
    $('padSun').style.display=night?'none':''
    $('padMoon').style.display=night?'':'none'
-   $('lightTip').textContent=(night?'달을':'해를')+' 좌우로 돌리고 위아래로 높이를 바꿔요.'
+   $('lightTip').textContent=(night?'달을':'해를')+' 끌어 방향을 바꿔 보세요.'
   }
   pad.style.setProperty('--shine',color)
   pad.style.setProperty('--rooms',e.windows/100)
   pad.style.setProperty('--lamps',e.lamps/100)
-  const [x,y]=light.pad(e,scene.view)
-  radius=Math.min(1,Math.hypot(x,y)/100)
-  if(radius)azimuth=Math.atan2(y,x)
   const point=project(azimuth,radius),foot=project(azimuth,1)
   knob.setAttribute('transform','translate('+point.join(' ')+')')
   $('sunArc').setAttribute('d',arc(azimuth))
@@ -228,7 +185,7 @@ function attach({current,ready,snapshot,preview,finish}){
   $('sunFoot').setAttribute('cy',foot[1])
   const bearing=Math.round(azimuth*180/Math.PI+360)%360
   pad.setAttribute('aria-label','빛의 방향 '+bearing+'도, 높이 '+Math.round(100-radius*100)+'%')
-  // Project the roof and tree crown onto the lawn opposite the light.
+  // Project the roof and tree crown onto the ground opposite the light.
   const u=-x*.63,v=-y*.365
   $('houseShade').setAttribute('d',houseShade(u,v))
   $('treeShade').setAttribute('d','M213 105l'+u*.75+' '+v*.75)
@@ -271,10 +228,13 @@ function attach({current,ready,snapshot,preview,finish}){
  }
  toggle.onclick=ev=>{if(ready())show(panel.hidden,!ev.detail)}
  $('closeLight').onclick=()=>show(false,true)
- $('noLight').onclick=()=>{apply(null);end()}
- for(const button of panel.querySelectorAll('[data-sky]')){
-  button.onclick=()=>{apply({...light.presets[button.dataset.sky]});end()}
+ function choose(key){
+  apply(key==='off'?null:{...light.presets[key]})
+  end()
  }
+ $('noLight').onclick=()=>choose('off')
+ for(const button of quick.children)button.onclick=()=>choose(button.dataset.quickSky)
+ for(const button of panel.querySelectorAll('[data-sky]'))button.onclick=()=>choose(button.dataset.sky)
  function edit(values){
   apply({...current().environment||light.presets.day,...values})
  }
@@ -288,6 +248,7 @@ function attach({current,ready,snapshot,preview,finish}){
   el.oninput=()=>{
    if(el.type==='color'){edit({color:el.value});return}
    const key=el.dataset.light,v=Number(el.value)
+   if(key==='height'){orient(azimuth,1-v/100);return}
    const e=current().environment||light.presets.day,values={...e,[key]:v}
    if(key==='tint')delete values.color
    if(key==='time')for(const k of ['lamps','windows']){

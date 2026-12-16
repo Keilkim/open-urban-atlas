@@ -14,7 +14,7 @@
     "unit": "mm",
     "basis": "designed",
     "dimensions": [
-      1400,
+      760,
       380,
       4322
     ],
@@ -56,7 +56,7 @@
       0
     ],
     "head": [
-      1145,
+      540,
       0,
       3800
     ]
@@ -72,46 +72,45 @@
     "45": {
       "file": "views/045.svg",
       "bounds": [
-        -403,
-        -4470,
-        1578,
-        4738
+        -308,
+        -4484,
+        910,
+        4697
       ],
-      "sha256": "23232c57aecb17eade272279d1590e4706129e7aeb94762e17c8682bf5100c49"
+      "sha256": "3f1b1c3943c6a28eda53cc58abec300b7c6ce99bae9eddb5913795973b2a4ff4"
     },
     "135": {
       "file": "views/135.svg",
       "bounds": [
-        -1174,
-        -4470,
-        1578,
-        4738
+        -600,
+        -4484,
+        910,
+        4697
       ],
-      "sha256": "fba34f13589cb819bf7febfceec0c3bd44a85d8782529eb5c9af60c43a49d4d8"
+      "sha256": "08a72559c2f4467a457714b60e99d0b9e4e5a106ecc0e8d7e4b1cce019960376"
     },
     "225": {
       "file": "views/225.svg",
       "bounds": [
-        -1174,
-        -4834,
-        1578,
-        5102
+        -600,
+        -4484,
+        910,
+        4697
       ],
-      "sha256": "a8245963d261a7b770521e622df45e0f305656ce91137deab6fe6b4f064a99ee"
+      "sha256": "adee515e600df0ce74975d7a88ab4176a7df52a5bce19b1d239700d687dfd793"
     },
     "315": {
       "file": "views/315.svg",
       "bounds": [
-        -403,
-        -4834,
-        1578,
-        5102
+        -308,
+        -4484,
+        910,
+        4697
       ],
-      "sha256": "cb876f33c40761712a07229fdbeb127384c00d2d89d264b9ca7fbb18143cd414"
+      "sha256": "89aee73cb138e0b3892adf51d150c774d3445ccafa18bfbb3b350ae11402dcbc"
     }
   },
   "semanticRoles": [
-    "metalFill",
     "outerStroke"
   ]
 }

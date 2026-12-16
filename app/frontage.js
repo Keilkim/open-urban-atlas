@@ -3,12 +3,14 @@
 (function(root){
 'use strict'
 const road='road.straight',walk='sidewalk.paving',junction='road.intersection.four_way'
+const bike='road.lane.bike',trench='drainage.trench',rack='street_furniture.bike_rack'
 const entrances=new Set(['transit.subway_entrance','transit.subway_stairs','transit.subway_elevator'])
-const strips=new Set(['transit.subway_vent','landscape.green_strip','street_furniture.fence','transit.bus_stop.platform'])
+const strips=new Set([trench,'transit.subway_vent','landscape.green_strip','street_furniture.fence','transit.bus_stop.platform'])
 // The signal lenses, open side of a shelter and seat of a bench face +Y.
-const roadFacing=new Set(['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench',
+const roadFacing=new Set([rack,'transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench',
+ 'street_furniture.construction_fence','street_furniture.construction_gate','building.construction',
  'traffic_control.signal.pole','traffic_control.signal.assembly'])
-const laneAligned=new Set(['vehicle.car','vehicle.taxi','vehicle.bus','vehicle.truck','vehicle.motorcycle','vehicle.bicycle','road.lane.bike'])
+const laneAligned=new Set(['vehicle.car','vehicle.taxi','vehicle.bus','vehicle.truck','vehicle.motorcycle','vehicle.bicycle',bike])
 const crossings=new Set(['crossing.assembly','crossing.zebra','curb.ramp','sidewalk.tactile.dot','sidewalk.tactile.line'])
 const facesStreet=code=>roadFacing.has(code)||!!root.AtlasKits?.items[code]
 const supports=item=>!!item?.options?.buildingType||laneAligned.has(item?.code)||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
@@ -21,10 +23,22 @@ const contains=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]
 // arrows in striping.js regardless of which way the street was drawn.
 function laneDirection(item,objects,previous){
  const p=item.position
+ // A manually reversed cycle path carries its own traffic direction, even
+ // where the wider street underneath it has arrows in the opposite sense.
+ if(item.code==='vehicle.bicycle'){
+  const path=objects.find(o=>o.code===bike&&Math.abs(o.position[2]-p[2])<=eps&&contains(root.AtlasConstraints.bounds(o),p))
+  if(path){
+   const u=axis(path),b=root.AtlasConstraints.bounds(path)
+   const guide=[b[u],b[u+2]].map(n=>{const q=[...path.position];q[u]=n;return q})
+   const position=[...path.position]
+   position[u]=p[u]
+   return {rotation:path.rotation,position,targetId:path.instanceId,guide,label:'자전거 통행로 진행 방향'}
+  }
+ }
  let match
  for(const o of objects){
   const c=o.code
-  const lane=c==='road.lane.bus'&&!o.options?.mount||c==='road.lane.bike'&&item.code==='vehicle.bicycle'
+  const lane=c==='road.lane.bus'&&!o.options?.mount&&item.code!==bike
   if(c!==road&&c!==junction&&c!=='road.alley'&&!lane)continue
   const b=root.AtlasConstraints.bounds(o)
   if(!contains(b,p))continue
@@ -48,6 +62,7 @@ function laneDirection(item,objects,previous){
   let rotation=c===junction?u*90:o.rotation
   if(divided&&Math.abs(offset)>150)rotation=u*90+(forward?0:180)
   else if(!lane&&previous%180===u*90)rotation=previous
+  if(item.code===trench)rotation=previous%180===u*90?previous:turn(previous,90)
   if(match&&match.rotation!==rotation)return null
   if(!match||String(o.instanceId)<String(match.targetId)){
    const guide=[b[u],b[u+2]].map(n=>{
@@ -55,6 +70,10 @@ function laneDirection(item,objects,previous){
     return q
    })
    match={rotation,targetId:o.instanceId,guide,label:'차도 진행 방향'}
+   if(item.code===trench||item.code===bike){
+    const half=(c===junction?(o.options?.roadWidthMm||7200):b[v+2]-b[v])/2
+    match.band=[o.position[v]-half,o.position[v]+half]
+   }
   }
  }
  return match||null
@@ -167,7 +186,12 @@ function orient(item,objects,options={}){
  if(!supports(item)||(options.locked??item.options?.directionLocked))return null
  const building=!!item.options?.buildingType,entrance=entrances.has(item.code)
  const previous=options.previous??item.rotation??0,p=item.position
- if(laneAligned.has(item.code))return laneDirection(item,objects,previous)
+ if(laneAligned.has(item.code)||item.code===trench){
+  const lane=laneDirection(item,objects,previous)
+  if(lane||item.code!==bike&&item.code!==trench)return lane
+ }
+ const run=[bike,trench,rack,'kit.bike'].includes(item.code)&&root.AtlasSnap?.walkRun(p,objects)
+ if(item.code===bike&&!run)return null
  const facing=facesStreet(item.code)
  const footprint=item.code==='transit.bus_stop.assembly'?'transit.bus_stop.platform':
   item.code==='traffic_control.signal.assembly'?'traffic_control.signal.pole':item.code
@@ -186,7 +210,8 @@ function orient(item,objects,options={}){
   const gap=d-front
   const limit=building?(paved?4200:map.bounded?36000:12000):paved?2000:6200
   if(gap>limit||building&&gap < -reach)continue
-  const aligned=building||facing&&!paved?side*90:turn(previous,(previous/90%2===(entrance?1-u:u))?0:90)
+  const track=paved&&run&&run.axis!=null?run.axis:u
+  const aligned=building||facing&&!paved?side*90:turn(previous,(previous/90%2===(entrance?1-track:track))?0:90)
   let score=Math.max(0,gap)+offset*2+(1-e.overlap/(2*span))*400
   if(building){
    // Do not recommend a frontage that opens through a neighbouring lot.
@@ -213,6 +238,12 @@ function orient(item,objects,options={}){
  for(const {e,aligned} of choices){
   const {target,u,v,edge,paved,span}=e
   const rotation=entrance?entranceRotation(e,p,size,previous,map):aligned
+  if(run){
+   const a=rotation%180?1:0,b=1-a,box=run.bounds
+   const guide=[box[a],box[a+2]].map(n=>{const q=[...p];q[a]=n;q[2]=run.top;return q})
+   return {rotation,targetId:paved?run.host.instanceId:target.instanceId,guide,band:[box[b],box[b+2]],
+     label:facing&&!paved?'차도 쪽 정면':'보도와 나란히'}
+  }
   if(building){
    if(!checked.has(rotation)){
     const facing=fits?.[e.side].entry??{...item,rotation}

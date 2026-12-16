@@ -37,14 +37,14 @@ function geometry(item,selection){
  const world=p=>R.rot(p,turn).map((n,j)=>n+item.position[j])
  const sections=[],axes=[]
  let x=a.center,y=0,z=0,title,shape,hint='',active=true
- const width=(key,length,step,min,max,label)=>axes.push({key,axis:0,length,step,min,max,label,centered:true})
+ const width=(key,length,step,min,max,label)=>axes.push({key,axis:0,length,step,min,max,label})
  if(kind==='walk'){
   title=(i+1)+'번 횡단보도'
   active=a.enabled
   shape=rect(a.widthMm,g.h*2)
   if(active){
    width('widthMm',a.widthMm,600,2400,4200,'횡단 폭')
-   hint='몸체를 도로 방향으로 끌어 이동 · 양 끝은 횡단 폭'
+   hint='몸체를 끌어 이동 · 손잡이로 한쪽 폭 조절 · Alt 양쪽 대칭'
   }
   sections.push(button('enabled',active?'숨기기':'표시'))
  }else if(kind==='ramp'){
@@ -92,14 +92,27 @@ function geometry(item,selection){
  const controls='<span>'+title+'</span>'+sections.join('')
  return {a,kind,points,target,axes,active,controls,hint}
 }
-function drag(item,selection,info,sign,dx,dy,view,scale,project,step){
+function drag(item,selection,info,sign,dx,dy,view,scale,project,step,symmetric=false){
  const {target,a}=geometry(item,selection),index=selection.i
  const delta=H.delta(target,info?.axis||0,dx,dy,view,scale,project)
  const next={...item,position:[...item.position],options:{...item.options}}
  if(info){
-  const value=H.resized(target,info,sign,delta,dy).options[info.key]
-  if(value!==info.length)G.editArm(next,index,{[info.key]:value})
-  return {next,label:H.label(next,{...info,length:value})}
+  const grip=symmetric&&info.axis===0?{...info,centered:true}:info
+  const value=H.resized(target,grip,sign,delta,dy).options[info.key]
+  if(value!==info.length){
+   const patch={[info.key]:value}
+   if(info.axis===0){
+    const bank=selection.kind==='ramp'?(selection.side<0?'A':'B'):''
+    const key='setback'+bank+'Mm'
+    // An independent ramp must remember its new centre. A linked one
+    // keeps following its crossing after a symmetric width adjustment.
+    const center=a[key]+(symmetric?0:sign*(value-info.length)/2)
+    if(!symmetric)patch[key]=center
+    const result=G.editArm(next,index,patch)
+    if(result[key]!==center)return {next:item,label:'모서리 여유 공간이 부족합니다.'}
+   }else G.editArm(next,index,patch)
+  }
+  return {next,label:H.label(next,{...info,length:value})+(grip.centered?' · 양쪽 대칭':'')}
  }
  const offset=root.AtlasSnap.grid(Math.round(delta),step)
  const k=selection.kind==='ramp'?(selection.side<0?'A':'B'):''

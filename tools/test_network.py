@@ -32,11 +32,11 @@ def run(browser, url):
     page.click('#more')
     page.click('#analyze')
     assert page.inner_text('#objectCount')=='47'
-    assert page.locator('#networkDetail .networkPeer').count()==44
+    assert page.locator('#networkDetail .networkPeer').count()==45
     page.click('#networkDetail summary')
     assert page.locator('.networkEdge').count()>80
     page.click('#onlyIsolated')
-    assert page.locator('.networkItem').count()==2
+    assert page.locator('.networkItem').count()==1
     page.fill('#networkSearch','invalid key')
     assert page.locator('.networkItem').count()==0
     page.click('#network [data-close]')

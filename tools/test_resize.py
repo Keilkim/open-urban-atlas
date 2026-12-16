@@ -147,9 +147,25 @@ def check(browser, source):
         click('#pickSettings')
         click('#narrow')
         assert p.is_disabled('#narrow') and not p.locator('#signals').count()
-        for _ in range(3):
+        for _ in range(16):
             click('#widen')
         assert p.is_disabled('#widen')
+        assert '12000 mm' in p.inner_text('#inspector')
+
+        load(('road.island', {}))
+        drag('widthMm', 90, 52)
+        drag('depthMm', -30, 17)
+        island, = save()
+        assert island['options']['widthMm'] > 4200 and island['options']['depthMm'] > 1800
+        click('#toggleProperties')
+        assert fill('[data-island=widthMm]', 8.6) == 8.6
+        assert fill('[data-island=depthMm]', 2.3) == 2.3
+        sized, = save()
+        assert sized['options'] == {'widthMm': 8600, 'depthMm': 2300}
+        click('#undo')
+        assert save()[0]['options']['depthMm'] == island['options']['depthMm']
+        click('#redo')
+        assert save() == [sized]
 
         click('#blank')
         click('#build')

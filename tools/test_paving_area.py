@@ -31,16 +31,20 @@ def check(browser, file):
             click('#jsonOut')
         return json.loads(out.value.path().read_bytes())
 
-    def grip(key, side, x, y, cancel=False):
+    def grip(key, side, x, y, cancel=False, alt=False):
         box = page.locator(f'#highlight [data-grip="{key}"][data-side="{side}"]').bounding_box()
         a, b = box['x']+box['width']/2, box['y']+box['height']/2
         dx, dy = [u-v for u,v in zip(pt(x,y), pt(0,0))]
+        if alt:
+            page.keyboard.down('Alt')
         mouse.move(a, b)
         mouse.down()
         mouse.move(a+dx, b+dy, steps=11)
         if cancel:
             page.keyboard.press('Escape')
         mouse.up()
+        if alt:
+            page.keyboard.up('Alt')
 
     try:
         for angle in (45, 135, 225, 315):
@@ -66,6 +70,17 @@ def check(browser, file):
                 (x,y,0) for x in range(-6000,3001,3000) for y in range(-3000,3001,3000)}
             click('#pointer')
             mouse.click(*pt(3000,0,150))
+            grip('repeat', 1, -3000, 0, alt=True)
+            inside = save()['objects']
+            assert inside == [o for o in tiles if o['position'][0] in (-3000,0)], angle
+            click('#undo')
+            assert save()['objects']==tiles
+            mouse.click(*pt(-3000,0,150))
+            grip('repeat', -1, -3000, 0, alt=True)
+            ends = save()['objects']
+            assert len(ends)==18 and {o['position'][0] for o in ends}==set(range(-9000,6001,3000)),angle
+            click('#undo')
+            mouse.click(*pt(3000,0,150))
             grip('repeat', 1, -3000, 0, cancel=True)
             assert save()['objects'] == tiles
             mouse.click(*pt(3000,0,150))
@@ -85,6 +100,14 @@ def check(browser, file):
             grip('walkWidthMm', 1, 0, -700)
             narrow = save()
             assert sum(o['options'].get('walkWidthMm') == 2300 for o in narrow['objects']) == 4, angle
+            # The second drag must stop when the narrower row reaches 1.8 m.
+            mouse.click(*pt(-3000,0,150))
+            grip('walkWidthMm', -1, 0, 800, alt=True)
+            symmetric = save()['objects']
+            assert {(o['position'][1],o['options'].get('walkWidthMm',3000)) for o in symmetric} == {
+                (-2750,2500),(0,3000),(2400,1800)}, (angle,symmetric)
+            click('#undo')
+            assert save()['objects']==narrow['objects']
             click('#blank')
             page.set_input_files('#sceneFile', {'name':'paving.json','mimeType':'application/json',
                                                 'buffer':json.dumps(narrow).encode()})

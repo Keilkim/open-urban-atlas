@@ -43,7 +43,7 @@
     "traffic_control.marking.arrow": "2343049ca185d9120480abf7106eb14359576357b3409c2bcc053977ce0e8ad4"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
   "parts": [
     {
       "instanceId": "recipe3/hub",

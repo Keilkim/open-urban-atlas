@@ -2,9 +2,14 @@
 (function(global){
 'use strict'
 const crossing='crossing.assembly',junction='road.intersection.four_way'
+// Short side brackets, shared with the pole artwork and mounted fittings.
+const signalReach=540
 const rot=([x,y,z=0],r)=>[[x,y,z],[-y,x,z],[-x,-y,z],[y,-x,z]][((r/90)%4+4)%4]
 const create=(id,code,x,y,rotation=0,z=0,options={})=>({instanceId:id,code,position:[x,y,z],rotation,options})
 const widths=[2400,3000,3600,4200]
+// Compact junction approaches have less room than an open stretch of road.
+const bandWidths=Array.from({length:17},(_,i)=>2400+i*600)
+const widthsFor=code=>code===crossing||code==='crossing.zebra'?bandWidths:widths
 function expand(root) {
   const parts=[],relations=[]
   function visit(obj){
@@ -16,7 +21,7 @@ function expand(root) {
       return inst.instanceId
     }
     function link(type,a,b){relations.push({type,a,b,basis:'generated'})}
-    const w=widths.includes(options.widthMm)?options.widthMm:3000
+    const w=widthsFor(code).includes(options.widthMm)?options.widthMm:3000
     if(['road.intersection.three_way','road.intersection.irregular','road.intersection.roundabout'].includes(code)){
       const round=code.endsWith('roundabout'),offset=code.endsWith('irregular')
       const center=add('hub','road.straight',0,0,0,0,{unmarked:true})
@@ -39,7 +44,7 @@ function expand(root) {
     }
     if(code==='traffic_control.signal.assembly'){
       const pole=add('pole','traffic_control.signal.pole',0,0)
-      for(const [part,x,y,z] of [['head',1145,0,2920],['button',0,146,970],['audible',0,218,1630],['countdown',1145,0,2490]]){
+      for(const [part,x,y,z] of [['head',signalReach,0,2920],['button',0,146,970],['audible',0,218,1630],['countdown',signalReach,0,2490]]){
         const device=add(part,'traffic_control.signal.'+part,x,y,0,z)
         link('attached',device,pole)
       }
@@ -88,11 +93,11 @@ function expand(root) {
           link('guides-to',dot,bars)
         }
         link('guides-to',guide,bars)
-        const inlet=slot('inlet','drainage.inlet',-2820,3160)
+        const inlet=slot('inlet','drainage.inlet',-w/2-1320,3160)
         link('adjacent',inlet,left)
         if(options.signals!==false){
-          const pole=slot('pole','traffic_control.signal.pole',-2860,4310,0,150)
-          const head=slot('head','traffic_control.signal.head',-1715,4310,0,3070)
+          const pole=slot('pole','traffic_control.signal.pole',-w/2-1360,4310,0,150)
+          const head=slot('head','traffic_control.signal.head',-w/2-1360+signalReach,4310,0,3070)
           link('attached',head,pole)
         }
       }
@@ -122,7 +127,7 @@ function expand(root) {
     if(repeats>1){
       const step={'road.straight':7200,'sidewalk.paving':3000,'curb.straight.high':1200,
         'curb.straight.low':1200,'drainage.trench':1800,'sidewalk.tactile.dot':600,
-        'sidewalk.tactile.line':600}[code]
+        'sidewalk.tactile.line':600,'street_furniture.construction_fence':2400}[code]
       if(step){
         for(let i=0;i<repeats;i++)add('repeat'+i,code,(i-(repeats-1)/2)*step,0)
         return
@@ -168,7 +173,7 @@ function demo(){
   add('people.standing',12000,6050,90)
   return objects
 }
-const api={expand,rot,create,demo,widths,crossing,junction}
+const api={expand,rot,create,demo,widths,widthsFor,crossing,junction,signalReach}
 if(typeof module!=='undefined'&&module.exports) module.exports=api
 else global.Recipes=api
 })(globalThis)

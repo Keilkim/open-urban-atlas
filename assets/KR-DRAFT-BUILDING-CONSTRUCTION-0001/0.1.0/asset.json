@@ -1,0 +1,119 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-CONSTRUCTION-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.construction",
+  "nameKo": "공사 중인 건물",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-CONSTRUCTION-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      14400,
+      9600,
+      10900
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "concrete",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 10900,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -7200,
+      -4800
+    ],
+    [
+      7200,
+      -4800
+    ],
+    [
+      7200,
+      4800
+    ],
+    [
+      -7200,
+      4800
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/construction.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -10421,
+        -16155,
+        20843,
+        22207
+      ],
+      "sha256": "7995efcec4a4a01c9bd74c5dd3a47413b62c6b23e9c39de88e6d8881cffd7ace"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -10421,
+        -16155,
+        20843,
+        22207
+      ],
+      "sha256": "aef3dcea342c46f19a33c163caf14cd68dec4ee3c4c2acc951eead0038325b00"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -10421,
+        -16155,
+        20843,
+        22207
+      ],
+      "sha256": "89059c1a4725e5f98cd1396ff53f5899d73a64f22d310733b3e0aac7d9f0ee04"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -10421,
+        -16155,
+        20843,
+        22207
+      ],
+      "sha256": "5a95e790939c7e8294d2b8cf59d2358425202effd2728fa2f2faf6ee624ce9a2"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "glassFill",
+    "outerStroke",
+    "roofFill"
+  ]
+}

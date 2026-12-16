@@ -25,10 +25,17 @@ function resolve(candidate,objects,step=100,reach=250){
   // 30–40 cm of the roadway. Prefer the actual kerb to the tile centre.
   const station=candidate.code.startsWith('transit.subway_')||candidate.code==='kit.metro'||
     candidate.code==='transit.bus_stop.assembly'||candidate.code==='transit.bus_stop.platform'
+  let pavement
   for(const t of objects){
     if(t===candidate||candidate.instanceId!=null&&candidate.instanceId===t.instanceId)continue
     if(junction(t.code)||Math.abs(z-(t.position[2]||0))>300)continue
-    const b=footprint(t)
+    // A fixture on continuous paving can meet the outside edge. Individual
+    // 3 m tile centres and hidden joints should never pull it off course.
+    const walk=t.code==='sidewalk.paving'&&!t.options?.site&&(!ground||candidate.code==='road.lane.bike')&&
+      !candidate.options?.buildingType
+    if(walk&&pavement===undefined)pavement=root.AtlasSnap.walkRun(candidate.position,objects)
+    if(walk&&pavement&&t!==pavement.host)continue
+    const b=walk&&pavement?pavement.bounds:footprint(t)
     if(station&&t.code==='road.straight'){
       const u=t.rotation%180?1:0,v=1-u
       const sign=candidate.position[v]<t.position[v]?-1:1
@@ -59,7 +66,7 @@ function resolve(candidate,objects,step=100,reach=250){
         if(best&&(score>best.score||score===best.score&&(!mid||best.mid)))return
         matches[i]={id:t.instanceId,delta,at:to,mid,score,b}
       }
-      offer(center(a,i),center(b,i),true)
+      if(!walk)offer(center(a,i),center(b,i),true)
       offer(a[i],b[i],false)
       offer(a[i+2],b[i+2],false)
       offer(a[i],b[i+2],false)
@@ -70,7 +77,7 @@ function resolve(candidate,objects,step=100,reach=250){
         const precise=Math.min(90,limit*.5)
         for(const side of [i,i+2]){
           offer(center(a,i),b[side],false,precise)
-          offer(a[side],center(b,i),true,precise)
+          if(!walk)offer(a[side],center(b,i),true,precise)
         }
       }
     }

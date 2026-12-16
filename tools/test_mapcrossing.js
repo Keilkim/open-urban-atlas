@@ -71,6 +71,11 @@ const tooShort=[{...street([[0,0],[2800,0]]),crossings:[assembly]}]
 assert.throws(()=>F.refit(tooShort),/횡단보도/)
 
 const host={...street([[0,0],[20820,27760]]),walks:{left:walk,right:walk}}
+for(const widthMm of Recipes.widthsFor(kit)){
+ const wide=place([host],[10410,13880],{widthMm})
+ assert.ok(wide&&!wide.issue)
+ assert.equal(attach([host],wide)[0].crossings[0].widthMm,widthMm)
+}
 const fit=place([host],[10410,13880],{widthMm:4200,signals:false})
 assert.deepEqual(fit.value,{...assembly,widthMm:4200,signals:false})
 assert.equal(fit.adjusted,false)
@@ -93,6 +98,14 @@ for(const view of [45,135,225,315]){
  assert.equal(svg.match(/data-ground="stop"/g).length,2)
  assert.equal(svg.match(/data-code="traffic_control.signal.pole"/g).length,2)
  assert.equal(svg.match(/data-code="traffic_control.signal.head"/g).length,2)
+ // Measure the head from its own projected pole, including the 2920 mm rise.
+ const anchors=[...svg.matchAll(/data-code="traffic_control\.signal\.(?:pole|head)"[^>]*translate\(([-\d.]+) ([-\d.]+)\)/g)]
+ assert.equal(anchors.length,4)
+ for(const i of [0,2]){
+  const [,x,y]=anchors[i],[,a,b]=anchors[i+1]
+  assert.ok(Math.abs(Math.abs(a-x)-Recipes.signalReach*.8660254)<.02)
+  assert.ok(Math.abs(Math.abs(b-y+2920)-Recipes.signalReach*.5)<.02)
+ }
  assert.equal(svg.match(/data-code="sidewalk.tactile.dot"/g).length,14)
  assert.equal(svg.match(/data-code="drainage.inlet"/g).length,2)
  assert.match(svg,/fill="#fb9e7c"/)

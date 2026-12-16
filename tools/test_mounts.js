@@ -45,6 +45,21 @@ assert.throws(()=>read(devices),/대상/)
 const legacy=item('old',signal+'head',100,500,90,777)
 assert.deepEqual(read([legacy]).objects,[legacy])
 const junction=item('junction',R.junction)
+// The nearer and farther signals must face one another, including at a
+// corner where both poles move outside the diagonal pedestrian landing.
+for(const crossingMode of ['standard','scramble'])for(const rotation of [0,90,180,270]){
+ const {parts}=G.expand({...junction,rotation,options:{crossingMode}})
+ const heads=parts.filter(p=>p.code===signal+'head')
+ assert.equal(heads.length,8)
+ for(const head of heads){
+  const support=parts.find(p=>p.instanceId===head.instanceId.replace(/head$/,'pole'))
+  const actual=mount('attached',signal+'head',support)
+  assert.deepEqual(actual.position,head.position)
+  assert.equal(actual.rotation,head.rotation)
+  const [x,y]=R.rot([0,1],head.rotation)
+  assert.ok(x*head.position[0]+y*head.position[1]<0)
+ }
+}
 const arm=G.expand(junction).parts.find(p=>p.code===pole.code)
 const button=mount('pedestrian',signal+'button',arm)
 assert.deepEqual(read([junction,button]).objects[1].position,button.position)

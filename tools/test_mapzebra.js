@@ -73,10 +73,10 @@ const custom=draw({...diagonal,crossings:[crossing(.2),{...local,at:.8}]},scene)
 assert.match(custom,/data-map-crossing="1"/)
 assert.match(custom,/fill="#f1abef" stroke="#ae8522"/)
 assert.match(custom,/fill="#ffffff" stroke="#171e25"/)
-for(const mode of ['original','diagram','mono'])for(const width of Recipes.widths){
+for(const mode of ['original','diagram','mono'])for(const width of Recipes.widthsFor('crossing.zebra')){
  const style=AtlasInks.preset(mode)
  const before=structuredClone(style)
- const host={...diagonal,crossings:[crossing(.5,width)]}
+ const host={...road([[0,0],[12000,16000]]),crossings:[crossing(.5,width)]}
  const root={code:'crossing.zebra',options:{widthMm:width,roadWidthMm:host.widthMm}}
  const native=AtlasJunction.draw(root,45,style.style,AtlasInks.effective(style,root.code)).html
  assert.ok(draw(host,style).includes(native))

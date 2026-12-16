@@ -6,11 +6,13 @@ const G=root.AtlasGround,R=root.Recipes,Buildings=root.AtlasBuildings,Lots=root.
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 function spans(item,model,variant){
  const {code,options:o}=item
+ if(code==='road.island')return G.islandAxes.map(a=>({...a,length:o[a.key]??a.length}))
  if(root.AtlasAvenue?.isTree(code))return [root.AtlasAvenue.span(item,variant)]
  if(model){
   const D=root.AtlasDrawing
   return ['widthMm','depthMm','heightMm'].map((key,axis)=>({
-   axis,key,label:['폭','깊이','높이'][axis],length:o[key],step:D.step,min:D.minSize(model,key),max:D.max
+   axis,key,label:['폭','깊이','높이'][axis],length:o[key],step:D.step,min:D.minSize(model,key),max:D.max,
+   onlySide:axis===0&&model.extend?(model.extend==='left'?-1:1):0
   }))
  }
  if(o.buildingType){
@@ -27,7 +29,8 @@ function spans(item,model,variant){
  const axes=[]
  if(code===R.junction||code===R.crossing||code==='crossing.zebra'){
   const g=G.settings(item)
-  axes.push({axis:0,key:'widthMm',label:'횡단 폭',length:g.w,pivot:g.center,step:600,min:R.widths[0],max:R.widths.at(-1),centered:code===R.junction})
+  const widths=R.widthsFor(code)
+  axes.push({axis:0,key:'widthMm',label:'횡단 폭',length:g.w,pivot:g.center,step:600,min:widths[0],max:widths.at(-1),centered:code===R.junction})
  }else if(code==='curb.ramp'){
   axes.push({axis:0,key:'widthMm',label:'낮춤 폭',length:o.widthMm||1800,...G.rampWidth})
  }else if(code==='road.straight'&&o.lengthMm!=null){
@@ -39,7 +42,9 @@ function spans(item,model,variant){
   const {stepMm:step,min,max}=root.ATLAS.items[code].stretchPolicy
   axes.push({axis:0,key:'repeat',label:'길이',length:(o.repeat||1)*step,step,min:step*min,max:step*max})
  }
- if(code==='road.straight'||code===R.junction){
+ if(code==='road.straight'){
+  axes.push({axis:1,key:'roadWidthMm',label:'차도 폭',length:o.roadWidthMm??G.defaults.roadWidthMm,...G.roadWidth,extra:true})
+ }else if(code===R.junction){
   axes.push({axis:1,key:'roadWidthMm',label:'차도 폭',length:o.roadWidthMm??G.defaults.roadWidthMm,centered:true,
    values:G.allowed(code,'roadWidthMm'),extra:true})
  }
@@ -99,15 +104,18 @@ function label(item,info){
 function draw(item,info,view,scale,project,grips,placeGrip){
  const {axis,extra,key}=info
  const {ends,angle}=endpoints(item,info,view,scale,project)
- for(let i=axis===2?1:0;i<2;i++){
+ const show=i=>axis===2?i:!info.onlySide||info.onlySide===(i?1:-1)
+ for(let i=0;i<2;i++)if(show(i)){
   ends[i]=placeGrip(ends[i],axis)
   grips.push(ends[i])
  }
  const color=['#12695e','#315790','#a35e0a'][axis]
+ const instruction=axis===2?'위아래로 끌기':info.centered?'가운데 기준으로 조절':
+  info.onlySide?'반대편 고정':'이쪽 끝만 조절 · Alt(Option)를 누르면 양쪽 대칭'
  const line='<path d="M'+ends[0].join(' ')+'L'+ends[1].join(' ')+'" stroke="'+color+'" stroke-dasharray="'+5/scale+' '+4/scale+'" stroke-width="'+1.6/scale+'"/>'
- return line+ends.map((p,i)=>axis===2&&!i?'':'<g transform="translate('+p.join(' ')+') scale('+1/scale+') rotate('+angle*180/Math.PI+')" data-axis="'+axis+'" data-grip="'+key+'" data-side="'+(i?1:-1)+'" '+
+ return line+ends.map((p,i)=>!show(i)?'':'<g transform="translate('+p.join(' ')+') scale('+1/scale+') rotate('+angle*180/Math.PI+')" data-axis="'+axis+'" data-grip="'+key+'" data-side="'+(i?1:-1)+'" '+
   (extra?'':'data-end="'+(i?1:-1)+'" ')+'pointer-events="all" class="extent">'+
-  '<title>'+label(item,info)+' · '+(axis===2?'위아래로':'양쪽으로')+' 끌기</title><circle r="14" fill="transparent"/>'+
+  '<title>'+label(item,info)+' · '+instruction+'</title><circle r="14" fill="transparent"/>'+
   '<circle r="9" fill="'+color+'" stroke="#fff" stroke-width="2"/><path d="M-2 -3 -5 0 -2 3M2 -3 5 0 2 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>').join('')
 }
 // Project screen motion onto the true unpadded axis. For single-ended

@@ -61,6 +61,26 @@ assert.doesNotMatch(paint,/arrow-left-right/)
 assert.equal(plan([road('arm',16800,0,0,{lengthMm:52800}),stem]).length,0)
 const four=plan([h,v])
 assert.equal(four.length,4)
+const scaled=plan([road('h',0,0,0,{islandLengthPct:60,islandWidthPct:80}),v])
+for(const [i,island] of scaled.entries()){
+ clear(island,[0,0,0],G.context([h,v]).network.nodes[0].radius)
+ for(const k of [0,1]){
+  const length=o=>Math.max(...o.points.map(p=>Math.abs(p[k])))-Math.min(...o.points.map(p=>Math.abs(p[k])))
+  assert.ok(Math.abs(length(island)/length(four[i])-(k ? .8 : .6))<.02)
+ }
+}
+for(const tag of ['islandLengthPct','islandWidthPct']){
+ assert.throws(()=>G.read(h.code,{[tag]:39}))
+ assert.deepEqual(G.read(h.code,{[tag]:80}),{[tag]:80})
+}
+for(const rotation of [0,90,180,270]){
+ const item=R.create('oval','road.island',0,0,rotation,0,{widthMm:9700,depthMm:2200})
+ assert.deepEqual(G.read(item.code,item.options),item.options)
+ assert.equal(G.support(item,R.rot([4800,0],rotation)).z,150)
+ assert.equal(G.support(item,R.rot([4800,900],rotation)),null)
+ const shape=I.capsule(item,project,45,preset.style,AtlasInks.effective(preset,item.code))
+ assert.doesNotMatch(shape.html,/NaN|undefined|Infinity/)
+}
 require('../app/analysis')
 const graph=AtlasAnalysis.build({objects:[h,v]})
 assert.equal(graph.nodes.filter(n=>n.code==='road.island'&&n.kind==='part').length,4)

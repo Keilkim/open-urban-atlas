@@ -52,12 +52,15 @@ function additions(host){
  })
  if(host.code==='road.intersection.four_way'||walk&&(host.options.walkHeightMm??150)>0)tools.unshift('curb.ramp')
  if(host.code==='road.straight')tools.unshift('sidewalk.paving','crossing.assembly')
+ if(walk||['road.straight','road.alley','road.intersection.four_way'].includes(host.code))tools.push('road.lane.bike','drainage.trench')
+ if(host.code==='road.lane.bike')tools.push('vehicle.bicycle')
  return tools
 }
 function matches(shelf,code,group){
  if(shelf==='all')return true
  if(shelf==='kits')return !!ATLAS.items[code]?.recipeId
  if(code==='street_furniture.planter')return shelf==='nature'
+ if(code.startsWith('street_furniture.construction_')&&shelf==='building')return true
  if(code==='traffic_control.signal.assembly'&&shelf==='transit')return true
  return (families[group]||'stuff')===shelf
 }

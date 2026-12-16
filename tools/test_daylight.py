@@ -40,6 +40,17 @@ def check(browser, source):
         page.goto(source if source.startswith('http') else (ROOT / source).as_uri(), timeout=35000)
         page.wait_for_selector('html[data-art-loading]', state='detached')
         assert page.locator('[data-shadow]').count() == 0
+        # Header presets work without opening the panel. Imported scenes
+        # with effects disabled remain unlit until a preset is chosen.
+        assert page.get_attribute('[data-quick-sky=off]', 'aria-pressed') == 'true'
+        click('[data-quick-sky=night]')
+        assert page.is_hidden('#lightPanel') and shadow()
+        assert page.get_attribute('[data-quick-sky=night]', 'aria-pressed') == 'true'
+        click('#undo')
+        assert not page.locator('[data-shadow]').count()
+        click('[data-quick-sky=day]')
+        click('[data-quick-sky=off]')
+        assert not page.locator('[data-shadow]').count()
         click('#chooseView')
         open_panel()
         assert page.is_hidden('#paletteDirections')
@@ -47,6 +58,14 @@ def check(browser, source):
         click('[data-sky=day]')
         assert page.is_visible('#padSun') and page.is_hidden('#padMoon')
         first = shadow()
+        assert int(page.input_value('#light-height'))>60
+        set_slider('height',100)
+        assert first!=shadow()
+        assert page.inner_text('output[for=light-height]')=='100%'
+        set_slider('shadow',0)
+        assert not page.locator('[data-shadow]').count()
+        click('[data-sky=day]')
+        assert shadow()==first
         miniature = page.get_attribute('#houseShade','d')
         area = page.locator('#sunPad').bounding_box()
         mouse.move(area['x'] + 51, area['y'] + 48)

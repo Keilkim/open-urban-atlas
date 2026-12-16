@@ -157,7 +157,8 @@ def examples(open_tab):
     click('#startBlank')
     assert page.is_hidden('#exampleNote') and page.is_visible('#startFolder')
     fresh = export(page)
-    assert not fresh['objects'] and fresh['ink']['mode']=='diagram' and 'environment' not in fresh
+    assert not fresh['objects'] and fresh['ink']['mode']=='diagram'
+    assert fresh['environment']==page.evaluate('AtlasDaylight.presets.day')
     click('#undo')
     state(page, 'example')
     click('#redo')

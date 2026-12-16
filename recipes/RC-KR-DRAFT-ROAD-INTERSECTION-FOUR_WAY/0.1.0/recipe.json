@@ -40,7 +40,7 @@
     4200
   ],
   "dependencies": {
-    "crossing.assembly": "1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e",
+    "crossing.assembly": "3c87b62b231a8c6b16e9df27c0a9138983fd92438ff3ad46af62d4d1b4eb4743",
     "crossing.zebra": "a6859505b5bf2459d6504b81e8f76861d5cbe5fe8cfdc1dba60016236d7c7d34",
     "curb.ramp": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad",
     "curb.straight.high": "24aa4cb0ac92ba26b36e0a8befeec42f76bfaff5c64d126b28be0381150bcbe1",
@@ -53,11 +53,11 @@
     "sidewalk.tactile.dot": "c0ea04e3000a4fdfe0340bb2a01c9d9b2cbd65a4aa8f9d6d96f81bb1baaad166",
     "sidewalk.tactile.line": "454ac20c8b98f65d2b7fe9de18d06431887a0458453b112b9cd7689ef8f67fa7",
     "traffic_control.marking.stop_line": "dbbee8b58d92a945bdcc467fadaf02686ca1831bc6e394d4939bac9e64517cc2",
-    "traffic_control.signal.head": "765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0",
-    "traffic_control.signal.pole": "5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3"
+    "traffic_control.signal.head": "09da97e842b2cea044c9869ea214c9ae2abcea6cf448487bff83c7730bbec270",
+    "traffic_control.signal.pole": "96f3790bc1115c962cb90e2600bea5e2d25530215282bb56a26e3cde973f2a1b"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
   "parts": [
     {
       "instanceId": "recipe1/center",
@@ -633,7 +633,7 @@
       "instanceId": "recipe1/E-walk/B-head",
       "code": "traffic_control.signal.head",
       "position": [
-        9515,
+        10120,
         4310,
         3070
       ],
@@ -805,7 +805,7 @@
       "instanceId": "recipe1/E-walk/A-head",
       "code": "traffic_control.signal.head",
       "position": [
-        6085,
+        5480,
         -4310,
         3070
       ],
@@ -1374,7 +1374,7 @@
       "code": "traffic_control.signal.head",
       "position": [
         -4310,
-        9515,
+        10120,
         3070
       ],
       "rotation": 270,
@@ -1546,7 +1546,7 @@
       "code": "traffic_control.signal.head",
       "position": [
         4310,
-        6085,
+        5480,
         3070
       ],
       "rotation": 90,
@@ -2113,7 +2113,7 @@
       "instanceId": "recipe1/W-walk/B-head",
       "code": "traffic_control.signal.head",
       "position": [
-        -9515,
+        -10120,
         -4310,
         3070
       ],
@@ -2285,7 +2285,7 @@
       "instanceId": "recipe1/W-walk/A-head",
       "code": "traffic_control.signal.head",
       "position": [
-        -6085,
+        -5480,
         4310,
         3070
       ],
@@ -2854,7 +2854,7 @@
       "code": "traffic_control.signal.head",
       "position": [
         4310,
-        -9515,
+        -10120,
         3070
       ],
       "rotation": 90,
@@ -3026,7 +3026,7 @@
       "code": "traffic_control.signal.head",
       "position": [
         -4310,
-        -6085,
+        -5480,
         3070
       ],
       "rotation": 270,

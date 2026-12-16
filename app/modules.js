@@ -19,6 +19,8 @@ function label(c,count=1){
 }
 function guide(c){
  if(Path.supports(c))return c.endsWith('.line')?'드래그를 따라 돌기가 나란히 놓이고 꺾이는 칸은 점형으로 바뀝니다.':'드래그하면 빈 칸에만 점형 블록이 놓입니다.'
+ if(c===Row.bike)return '차도나 보도를 따라 끌어 이어 놓으세요. 자전거와 화살표는 '+length(step(c)*Row.markEvery)+'마다 표시합니다.'
+ if(c==='drainage.trench')return '차도나 보도 방향에 맞춰집니다. 길게 끌면 같은 간격으로 이어집니다.'
  return '첫 칸에서 끌어 길이를 정하세요. 반대로 끌면 줄어듭니다.'
 }
 // Moving or copying a cell must not stack it over an occupied one.
@@ -36,9 +38,10 @@ function conflict(item,objects){
    return {blockerId:other.instanceId,message:'이미 채운 칸과 겹칩니다. 빈 칸이나 줄 끝으로 옮기세요.'}
  }
 }
+const siteFence='street_furniture.construction_fence',siteGate='street_furniture.construction_gate'
 function join(candidate,targets,reach){
  const {code,position:p,options}=candidate
- if(!supports(code))return
+ if(!supports(code)&&code!==siteGate)return
  const tactile=Path.supports(code),n=step(code)
  let best,score=Infinity
  function offer(o,q,rotation,label,penalty=0){
@@ -67,22 +70,41 @@ function join(candidate,targets,reach){
    offer(o,q,candidate.rotation,label,tile?board:0)
    continue
   }
-  if(o.code!==code)continue
+  const joint=code===siteFence&&o.code===siteGate||code===siteGate&&o.code===siteFence
+  if(!joint&&(o.code!==code||code===siteGate))continue
   const axis=o.rotation%180?1:0,across=1-axis
   const raw=p[axis]-a[axis],dir=raw<0?-1:1
   if(options.directionLocked&&candidate.rotation%180!==o.rotation%180)continue
-  const count=o.options.repeat||1,edge=count*n/2
-  if(Math.abs(p[across]-a[across])>Math.min(reach,n*.4))continue
+  const count=o.options.repeat||1,edge=count*step(o.code)/2
+  const delta=p[across]-a[across]
+  if(code===Row.bike){
+   // The full path width is a continuous target at every zoom. Outside
+   // that width allow a second parallel lane to meet the first edge.
+   const width=root.ATLAS.items[code].design.dimensions[1]
+   if(Math.abs(delta)>width/2){
+    if(Math.abs(delta)<=width&&Math.abs(raw)<edge&&candidate.rotation%180===o.rotation%180){
+     const q=[...p];q[across]=a[across]+Math.sign(delta)*width
+     offer(o,q,candidate.rotation,'자전거 통행로 나란히')
+    }
+    continue
+   }
+  }else if(Math.abs(delta)>Math.min(reach,n*.4))continue
   const rotation=options.directionLocked?candidate.rotation:o.rotation
   const q=[...a];q[2]=p[2]
-  if(Math.abs(raw)<edge&&!(options.repeat>1)){
+  if(joint){
+   // Align a single gate to the end of a wall or continue from either jamb.
+   const end=edge+n*(options.repeat||1)/2
+   if(Math.abs(Math.abs(raw)-end)>reach)continue
+   q[axis]+=dir*end
+   offer(o,q,rotation,'공사장 입구와 울타리 연결')
+  }else if(Math.abs(raw)<edge&&!(options.repeat>1)){
    q[axis]=a[axis]-edge+(Math.floor((raw+edge)/n)+.5)*n
    offer(o,q,rotation,'기존 칸에서 이어 놓기')
   }else{
    const end=edge+n*(options.repeat||1)/2
    if(Math.abs(Math.abs(raw)-end)>Math.max(n/2,Math.min(reach,n*.7)))continue
    q[axis]+=dir*end
-   offer(o,q,rotation,'끝에서 이어 놓기')
+   offer(o,q,rotation,'끝에서 이어 놓기',.01)
   }
  }
  return best

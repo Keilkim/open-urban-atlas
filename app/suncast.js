@@ -103,8 +103,7 @@ function draw(list,view,dx,dy,variant=()=>0){
  }
  function shape(code,o,w,d,h){
   if(o.buildingType){
-   const roof=B.height(o)
-   for(const b of B.blocks(o))box(b.x,b.y,b.w,b.d,roof)
+   for(const b of B.blocks(o))box(b.x,b.y,b.w,b.d,B.height(o,b))
   }else if(A.isTree(code))tree(code,w,d,h)
   else if(code.startsWith('people.'))person(code,h)
   else if(code===A.strip){
@@ -134,10 +133,11 @@ function draw(list,view,dx,dy,variant=()=>0){
    rod([0,290,5280],[0,1280,5590],136)
    box(0,1443,404,846,h,5450)
   }else if(code==='traffic_control.signal.pole'){
-   rod([0,0,0],[0,0,h],192)
-   box(600,0,1200,126,4122,3990)
-   rod([0,0,3590],[760,0,4000],67)
-   rod([1145,0,3800],[1145,0,4010],86)
+   rod([0,0,0],[0,0,h],210)
+   for(const z of [2900,3820])rod([0,0,z],[R.signalReach,0,z],46)
+  }else if(code==='street_furniture.construction_gate'){
+   for(const x of [-3300,3300])box(x,0,600,d,h)
+   box(0,0,w,d,h,4800)
   }else if(code==='utility.pole'){
    rod([0,0,0],[0,0,h],318)
    for(const z of [4880,6000])box(0,0,w,122,z+115,z)
@@ -202,7 +202,19 @@ function draw(list,view,dx,dy,variant=()=>0){
    }
   }
  }
- if(Number.isFinite(dx)&&Number.isFinite(dy))for(const p of list){
+ // A compound stays a single placement. Project each internal fixture with
+ // precisely the same world-space transform as an independent catalogue item.
+ function* casters(){
+  for(const p of list){
+   yield p
+   if(!p.sitePlan)continue
+   for(const [i,f] of p.sitePlan.fixtures.entries()){
+    const position=R.rot([f.x,f.y],p.rotation).map((n,i)=>n+p.position[i])
+    yield {instanceId:p.instanceId+'/fixture'+i,code:f.code,position,rotation:(f.rotation+p.rotation)%360,ground:5,options:{heightMm:f.heightMm}}
+   }
+  }
+ }
+ if(Number.isFinite(dx)&&Number.isFinite(dy))for(const p of casters()){
   if(p.ground<5||p.mesh||p.code==='crossing.raised_deck'||p.code==='landscape.grass')continue
   const {code,position,options:o={}}=p
   if(p.shape?.kind==='road')continue
@@ -229,6 +241,12 @@ function draw(list,view,dx,dy,variant=()=>0){
   X=iso*(x-y)+(ax*u+bx*v)*lift/scale
   Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale
   shape(code,o,width,depth,height)
+  if(p.sitePlan?.gate){
+   const {x,y}=p.sitePlan.gate
+   box(x+900,y,8400,2320,4520,3800)
+   box(x+3640,y,2100,1800,2770)
+   for(const sign of sides)box(x+sign*1900,y,860,1350,3800)
+  }
  }
  if(!paths.length)return {html:'',box:null}
  return {html:'<path d="'+paths.join('')+'"/>',box:[left,top,right-left,bottom-top]}

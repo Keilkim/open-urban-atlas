@@ -62,6 +62,13 @@ def check(browser, source):
         street,*path=placements()
         assert len(path)==5 and all(o['code']=='road.lane.bike' and o['rotation']==180 for o in path),path
         assert [o['position'][0] for o in path]==[-9600,-4800,0,4800,9600]
+        def symbols():
+            assert page.locator('#draw [data-ground="bike-lane"]').count()==5
+            for role in ['bike-symbol','bike-arrow']:
+                ids=page.locator(f'#draw [data-stroke="{role}"]').evaluate_all(
+                    "nodes=>nodes.map(n=>n.closest('.unit').dataset.id)")
+                assert set(ids)=={path[0]['instanceId'],path[-1]['instanceId']},ids
+        symbols()
         for o in path:
             hit=page.evaluate('([x,y])=>document.elementFromPoint(x,y)?.closest("#draw .unit")?.dataset.id',
                               pt(*o['position']))
@@ -70,6 +77,31 @@ def check(browser, source):
         assert placements()==[street]
         press('Control+y')
         assert placements()==[street,*path]
+        symbols()
+        restore(save())
+        symbols()
+        # The two edges of the open gate accept multi-panel fence strokes.
+        click('#blank')
+        page.fill('#query','공사장')
+        fence='street_furniture.construction_fence'
+        gate='street_furniture.construction_gate'
+        frame='building.construction'
+        assert set(page.locator('.tile').evaluate_all('(els)=>els.map(e=>e.dataset.code)'))=={fence,gate,frame}
+        choose('공사장 입구',gate)
+        mouse.click(*pt(0,3000))
+        choose('공사장 울타리',fence)
+        for sign in (1,-1):
+            drag(pt(sign*4840,3190),pt(sign*9560,3130))
+        choose('공사중인 건물',frame)
+        mouse.click(*pt(0,-3000))
+        choose('보행신호기','traffic_control.signal.assembly')
+        mouse.click(*pt(0,6500))
+        press('Escape')
+        site=save()
+        rows=site['objects']
+        assert [o['code'] for o in rows]==[gate,fence,fence,frame,'traffic_control.signal.assembly']
+        assert [(o['position'],o['options']['repeat']) for o in rows[1:3]]==[([7200,3000,0],3),([-7200,3000,0],3)]
+        restore(site)
         click('#blank')
         click('#gridBtn')
         assert page.is_visible('#gridLegend')
