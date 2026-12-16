@@ -26,6 +26,11 @@ const outer=footprints([bend],0,'left',left)
 const inner=footprints([bend],0,'right',right)
 assert.deepEqual(inner[0].slice(1,3),[[16400,3600],[14600,5400]])
 assert.deepEqual(inner[1][3],[14600,5400])
+// Extra survey vertices inside a miter cannot make the strip disappear
+// or let an untrimmed straight run spill onto the next leg of asphalt.
+const split=street([[0,0],[19500,0],[20000,0],[20000,500],[20000,18000]])
+assert.deepEqual(footprints([split],0,'right',right),inner)
+assert.deepEqual(split.points[1],[19500,0])
 assert.equal(outer.length,3)
 outer[1].forEach(([x,y],i,p)=>close(Math.hypot(x-20000,y),i<p.length/2?3600:6600))
 const loop=street([...bend.points,[0,18000],[0,0]])
@@ -70,6 +75,49 @@ for(const view of [45,135,225,315]){
  assert.equal(art(tee,view)[0].html,html)
 }
 assert.deepEqual(tee,before)
+
+// Across a 4 m alley the 6 m return used to swallow the extra width
+// of a 12 m walk, leaving a pointed hole next to the 1.8 m bank.
+const size=walkWidthMm=>({walkWidthMm,walkHeightMm:150})
+const through=[[0,-30000],[0,0],[0,30000]],cross=[[-30000,0],[0,0],[30000,0]]
+for(const backwards of [false,true]){
+ const side=backwards?'right':'left'
+ const line=points=>backwards?points.slice().reverse():points
+ const block=[street(line(through),{[side]:size(1800)},4000),street(line(cross),{[side]:size(12000)},4000)]
+ const joins=AtlasMapJoins.cached(block)
+ const banks=block.flatMap((s,i)=>footprints(block,i,side,s.walks[side]))
+ const covered=(x,y)=>banks.some(r=>AtlasMapShapes.contains(r,[x,y]))
+ // True width on both sides, full corner and no intrusion into asphalt.
+ for(const x of [3900,5500,7500,8800])for(const y of [-13900,-11700,-8100,-7900])
+  assert.ok(covered(x,y),[backwards,x,y])
+ assert.ok(covered(3700,-14100)&&!covered(3900,-14100))
+ const deck=AtlasMapShapes.surface(block,joins)
+ for(const ring of banks)assert.ok(deck.contact(ring,1e-6)==null)
+ // A lone wide bank fills to its adjacent tangent without crossing it.
+ assert.ok(covered(-2100,-13500)&&!covered(-1900,-13500))
+ const straights=AtlasMapWalkArt.straights(block,0,side,block[0].walks[side])
+ assert.equal(straights.length,2)
+ for(const {a,b,width} of straights){
+  close(a[0],2000);close(b[0],2000)
+  assert.equal(b[1]>a[1],!backwards)
+  assert.equal(width,1800)
+ }
+ for(const view of [45,135,225,315]){
+  const result=art(block,view)[0].html
+  valid(result)
+  assert.match(result,/data-ground="curved-curb"/)
+  valid(preview(block,1,side,block[1].walks[side],view))
+ }
+}
+// Do not project the cap across the other carriageway at an acute fork.
+for(const angle of [15,22,45,65,90,115,145,165]){
+ const t=angle*Math.PI/180
+ const pair=[street([[0,0],[45000,0]],{right:size(12000)},4000),
+  street([[0,0],[45000*Math.cos(t),45000*Math.sin(t)]],{},4000)]
+ const cap=footprints(pair,0,'right',pair[0].walks.right).at(-1)
+ assert.equal(cap.length,4)
+ assert.ok(AtlasMapShapes.surface(pair,AtlasMapJoins.cached(pair)).contact(cap,1e-6)==null)
+}
 // A single 3 m module has six staggered rows and three 1 m curb stones.
 const unit=street([[0,0],[3000,0]],{left})
 const html=art([unit])[0].html

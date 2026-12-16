@@ -78,7 +78,7 @@ function endpoints(item,info,view,scale,project){
  if(axis===2){
   // Separate the grip from the two planar axes at every zoom.
   ends[1][1]-=Math.max(0,(key==='walkHeightMm'?47:54)-gap)/scale
- }else{
+ }else if(!info.fixedStart){
   const push=Math.max(0,32-gap/2)/scale
   for(const [i,p] of ends.entries()){
    p[0]+=(i?1:-1)*Math.cos(angle)*push
@@ -107,13 +107,13 @@ function label(item,info){
 function draw(item,info,view,scale,project,grips,placeGrip){
  const {axis,extra,key}=info
  const {ends,angle}=endpoints(item,info,view,scale,project)
- const show=i=>axis===2?i:!info.onlySide||info.onlySide===(i?1:-1)
+ const show=i=>axis===2||info.fixedStart?i:!info.onlySide||info.onlySide===(i?1:-1)
  for(let i=0;i<2;i++)if(show(i)){
   ends[i]=placeGrip(ends[i],axis)
   grips.push(ends[i])
  }
  const color=['#12695e','#315790','#a35e0a'][axis]
- const instruction=axis===2?'위아래로 끌기':info.centered?'가운데 기준으로 조절':
+ const instruction=axis===2?'위아래로 끌기':info.fixedStart?'차도 쪽은 고정하고 바깥쪽 폭 조절':info.centered?'가운데 기준으로 조절':
   info.onlySide?'반대편 고정':'이쪽 끝만 조절 · Alt(Option)를 누르면 양쪽 대칭'
  const line='<path d="M'+ends[0].join(' ')+'L'+ends[1].join(' ')+'" stroke="'+color+'" stroke-dasharray="'+5/scale+' '+4/scale+'" stroke-width="'+1.6/scale+'"/>'
  return line+ends.map((p,i)=>!show(i)?'':'<g transform="translate('+p.join(' ')+') scale('+1/scale+') rotate('+angle*180/Math.PI+')" data-axis="'+axis+'" data-grip="'+key+'" data-side="'+(i?1:-1)+'" '+

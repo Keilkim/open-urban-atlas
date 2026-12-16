@@ -309,7 +309,7 @@ function building(shape,base,p,budget,front,view,project){
  return html
 }
 const cache=new WeakMap()
-function parts(shapes,view,style={},ink={},asset){
+function parts(shapes,view,style={},ink={},asset,walkContacts){
  const sx=view<180?1:-1,sy=view===45||view===315?1:-1
  const project=([x,y])=>[iso*(sy*x-sx*y),.5*(sx*x+sy*y)]
  const matrix=[sy*iso,.5*sx,-sx*iso,.5*sy,0,0].join(' ')
@@ -353,7 +353,7 @@ function parts(shapes,view,style={},ink={},asset){
   const p=pens[index]
   // Place all walks below every asphalt path, including roads that cross
   // without a shared vertex. The walk itself records its owning street.
-  let svg=first&&shapes.some(s=>s.walks)?AtlasMapWalkArt.draw(shapes,joins,view,scene,custom):''
+  let svg=first&&shapes.some(s=>s.walks)?AtlasMapWalkArt.draw(shapes,joins,view,scene,custom,walkContacts):''
   svg+='<g transform="matrix('+matrix+')" fill="none">'
   for(const {w,d,color,flat} of casing.values())svg+='<path pointer-events="none" d="'+d+'" stroke="'+color+
    '" stroke-width="'+w+'"'+(flat?butt:'')+'/>'

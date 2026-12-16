@@ -56,12 +56,13 @@ function prepare(shapes,hit){
  for(const shape of shapes)if(shape.kind==='building')
   sites.push({...bounds(shape.points),points:shape.points,shape})
  sites.sort((a,b)=>a.left-b.left)
- return polygon=>{
+ return (polygon,include)=>{
   const {left,right,top,bottom}=bounds(polygon)
   let fill
   for(const site of sites){
    if(site.left>=right-eps)break
    if(site.right<=left+eps||site.bottom<=top+eps||site.top>=bottom-eps)continue
+   if(include&&!include(site.shape))continue
    // Only decompose nearby outlines, once per prepared set of buildings.
    fill??=spans(polygon)
    site.spans??=spans(site.points)

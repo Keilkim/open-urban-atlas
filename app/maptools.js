@@ -146,7 +146,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    index=i
    selectPart(key,pos)
    if(hits.some(h=>h.road===i&&h.side===key))tip('보도가 건물과 겹쳐요. 보도 폭을 줄이거나 겹친 건물을 확인하세요.')
-   else tip(F.isWalk(key)?'파란 손잡이로 보도 폭을, 주황 손잡이로 턱 높이를 바꾸세요.':'횡단보도를 끌어 위치를 옮기거나 초록 손잡이로 폭을 바꾸세요.')
+   else tip(F.isWalk(key)?'파란 손잡이를 바깥으로 끌면 보도가 넓어져요. 주황 손잡이로 턱 높이를 조절하세요.':'횡단보도를 끌어 위치를 옮기거나 초록 손잡이로 폭을 바꾸세요.')
   }catch(err){tip(err.message)}
  }
  function removeFitting(){
@@ -345,6 +345,20 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   }
   return result
  }
+ function fittingControls(item,axes,grips){
+  const s=scale()
+  // A vertical screen projection can put the height grip directly on
+  // top of the width grip. Keep the width handle on the outer edge.
+  function placeHandle(point,axis){
+   const p=place(point,axis)
+   if(axis===2){
+    const near=grips.find(([x,y])=>Math.hypot(p[0]-x,p[1]-y)*s<30)
+    if(near)return place([p[0]+(p[0]<near[0]?-32:32)/s,p[1]],axis)
+   }
+   return p
+  }
+  return axes.map(info=>H.draw(item,info,current().view,s,project,grips,placeHandle)).join('')
+ }
  function mark(){
   const shape=selected()
   if(!shape)return false
@@ -360,9 +374,9 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   }
   const grips=points?shape.points.map(([x,y])=>project([x,y,AtlasMapArt.height(shape)],current().view)):[]
   if(part!=null){
-   const {item,axes}=F.grips(shape,part,anchor)
+   const {item,axes}=F.grips(shape,part,anchor,plan,index)
    layer.innerHTML=F.preview(current(),{index,key:part,value:fitting()})+
-    axes.map(info=>H.draw(item,info,current().view,scale(),project,grips,place)).join('')
+    fittingControls(item,axes,grips)
   }else layer.innerHTML=warning+guide(shape,points)+(points?'':resizeControls(shape,grips))
   controls(shape,grips)
   return true
@@ -389,10 +403,9 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const plan=current().mapShapes
   if(hit.part!=null){
    if(!hit.grip)selectPart(hit.part,pos)
-   const {item,axes}=F.grips(shape,part,anchor)
-   const info=axes.find(a=>a.key===hit.grip)
-   const q=F.nearest(shape,pos)
-   return {pos,before:plan,info,item,q,side:hit.side,start:[event.clientX,event.clientY]}
+   const {item,axes}=F.grips(shape,part,anchor,plan,index)
+   const info=axes.find(a=>a.key===hit.grip||!hit.grip&&a.fixedStart)
+   return {pos,before:plan,info,item,side:hit.side??1,start:[event.clientX,event.clientY]}
   }
   let before=plan
   if(hit.edge!=null){
@@ -418,7 +431,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   }
   const result=H.resized(item,info,side,travel,dy)
   if(state.item){
-   readout(e,H.label(result,{...info,length:result.options[info.key]}))
+   if(!info.fixedStart)readout(e,H.label(result,{...info,length:result.options[info.key]}))
    return result.options
   }
   const key=info.key==='roadWidthMm'?'widthMm':info.key,value=result.options[info.key]
@@ -443,13 +456,29 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    if(!moved)return
    const road=before[index],value={...state.item.options}
    if(info)Object.assign(value,resize(state,event))
-   else if(F.isWalk(part)){
-    const {min,max,step}=AtlasGround.walkWidth,{u,v}=state.q
-    const travel=(pos[1]-state.pos[1])*u-(pos[0]-state.pos[0])*v
-    const delta=Math.round(travel/step)*step*(part==='left'?-1:1)
-    value.walkWidthMm=Math.max(min,Math.min(max,value.walkWidthMm+delta))
-    readout(event,'보도 폭 '+metres(value.walkWidthMm))
-   }else value.at=F.nearest(road,pos).at
+   else value.at=F.nearest(road,pos).at
+   if(info?.fixedStart){
+    const {item}=state,initial=item.options.walkWidthMm
+    let snapped=false
+    if(step&&value.walkWidthMm>initial){
+     const tolerance=Math.min(350,Math.max(100,5/scale()))
+     const width=window.AtlasMapWalkJoins?.snap(before,index,part,value,item,info.direction,current().objects,tolerance)
+     if(width!=null&&width>initial){value.walkWidthMm=width;snapped=true}
+    }
+    const width=value.walkWidthMm
+    const message=H.label(item,{...info,length:width})+(snapped?' · 보도에 맞춤':'')
+    readout(event,message)
+    if(!finish){
+     // Use the original kerb station throughout the drag. Increasing the
+     // width shifts its midpoint by half the change, never the kerb.
+     const [x,y,z]=item.position,[u,v]=info.direction,d=(width-initial)/2
+     const grip={...item,options:value,position:[x+d*u,y+d*v,z]}
+     layer.innerHTML=F.preview(current(),{index,key:part,value})+fittingControls(grip,[{...info,length:width}],[])
+     return
+    }
+    if(width===info.max||snapped)tip(message)
+    if(width===initial)return
+   }
    if(value.assembly){
     const fitted=AtlasMapZebra.approach(road,value,AtlasMapJoins.cached(before),index,part)
     if(fitted)value.at=fitted.at
