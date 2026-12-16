@@ -134,3 +134,31 @@
 }
 #inspector.mapInspector .mapBanks button{font-size:12px;padding:7px;background:var(--tint);color:var(--accent)}
 #canvas[data-tool=pointer] [data-map-walk]{cursor:ew-resize}
+/* A separate tool row leaves every point of the loaded survey accessible. */
+#mapRegionTools{
+ display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;
+ background:#f5f8fb;border-bottom:1px solid var(--edge)
+}
+#mapRegionTools button{font-size:12px;line-height:1.25;padding:8px 12px;min-height:34px;color:#25486b}
+#mapRegionTools [data-map-region]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:56px}
+#mapRegionTools [data-map-region]::before{content:"";width:12px;height:12px;box-sizing:border-box;border:1.6px solid currentColor}
+#mapRegionTools [data-map-region=circle]::before{border-radius:50%}
+#mapRegionTools [data-map-region=polygon]::before{
+ background:currentColor;clip-path:polygon(45% 0,100% 37%,85% 100%,8% 83%,0 24%,45% 0,45% 16%,14% 31%,20% 72%,74% 84%,85% 43%,45% 16%)
+}
+#mapRegionTools [aria-pressed=true],#mapRegionTools #mapRegionFinish{background:var(--accent);color:white}
+#mapRegionTools :is(#mapRegionUndo,#mapRegionRestart){margin-left:auto}
+#mapRegionTools #mapRegionRestart{background:#e3edf8;color:#164e89}
+#mapRegionTools button:disabled{opacity:.48}
+#mapInstruction[data-error=true]{color:#a43916}
+@media(max-width:900px){
+ #mapRegionTools{padding:5px 7px;gap:2px}
+ #mapRegionTools button{padding:6px 8px;min-height:36px}
+ #mapRegionTools [data-map-region]{min-width:40px;gap:4px}
+}
+@media(max-width:490px){
+ #mapRegionTools button{padding-inline:6px;font-size:11px;min-height:38px}
+ #mapRegionTools [data-map-region]::before{display:none}
+ #mapRegionTools [data-map-region]{min-width:35px}
+ .mapCaption{min-height:48px}
+}

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="app/compound.css">
   <link rel="stylesheet" href="app/mapimport.css">
   <link rel="stylesheet" href="app/parks.css">
+  <link rel="stylesheet" href="app/mapbrowse.css">
 </head>
 <body>
 <header class="topbar">
@@ -184,6 +185,7 @@
   </div>
   <div class="mapSource">
     <strong id="mapName"></strong>
+    <button id="mapFind" hidden class="mainAction" data-icon="map">OSM 장소 검색</button>
     <button id="mapSample" hidden>해방촌 예제</button>
     <button id="mapBrowse" data-icon="open">지도 파일 열기</button>
     <input hidden type="file" id="mapFile" accept=".osm,.xml,.geojson,.json">
@@ -199,6 +201,49 @@
     </div>
   </section>
   <p id="mapError" role="alert" hidden></p>
+  <section id="mapFinder" aria-label="OSM 장소 검색과 영역 선택" hidden>
+    <div class="finderTop">
+      <button id="finderBack">← 돌아가기</button>
+      <input id="finderQuery" type="search" placeholder="장소·주소 또는 위도, 경도" aria-label="장소·주소 또는 위도, 경도 검색" maxlength="200" autocomplete="off">
+      <button id="finderSearch" class="mainAction">검색</button>
+    </div>
+    <div class="finderGrid">
+      <div class="finderView">
+        <div id="finderTiles" aria-hidden="true"></div>
+        <canvas id="finderCanvas" tabindex="0" aria-label="지도에서 영역 선택" aria-describedby="finderGuide"></canvas>
+        <div class="finderTools" role="group" aria-label="선택 모양">
+          <button data-region="move" aria-pressed="false">이동</button>
+          <button data-region="rect" aria-pressed="true">사각형</button>
+          <button data-region="circle" aria-pressed="false">원</button>
+          <button data-region="polygon" aria-pressed="false">다각형</button>
+        </div>
+        <div class="finderZoom">
+          <button id="finderPlus" aria-label="검색 지도 확대">＋</button>
+          <button id="finderMinus" aria-label="검색 지도 축소">−</button>
+        </div>
+        <div id="finderScale"></div>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+        <span id="finderTileError" role="status" hidden>배경지도를 불러오지 못했습니다. 위치와 연결을 확인하세요.</span>
+      </div>
+      <section class="finderPanel" aria-label="검색 결과와 선택 구역">
+        <div id="finderResults"></div>
+        <h3 id="finderName"></h3>
+        <p id="finderPosition"></p>
+        <div class="finderRule"></div>
+        <strong id="finderSize"></strong>
+        <p id="finderGuide"></p>
+        <div class="finderActions">
+          <button id="finderUndo" hidden>한 점 취소</button>
+          <button id="finderFinish" hidden>다각형 완성</button>
+          <button id="finderReset">가운데 재설정</button>
+        </div>
+        <p id="finderNotice" role="status"></p>
+        <button class="mainAction" id="finderFetch">선택 영역 불러오기</button>
+        <p>도로·건물·공원·숲·산책로와 시설물을 함께 조회합니다. 한 변 최대 1.5 km입니다.</p>
+        <p>검색어는 Photon 등 검색 서비스에, 선택한 영역의 사각 범위는 Overpass에 전달됩니다. 지도 이미지는 OSM에서 받습니다. 검색어에 개인정보를 넣지 마세요.</p>
+      </section>
+    </div>
+  </section>
   <div class="mapBody">
     <section class="mapSelection" aria-label="지도 영역 선택">
       <div class="mapFrame">
@@ -606,6 +651,7 @@
 <script src="app/mapcontacts.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/mappresets.js"></script><script src="app/mapassets.js"></script><script src="app/mapblocks.js"></script><script src="app/mapsites.js"></script><script src="app/maporient.js"></script><script src="app/maptools.js"></script>
 <script src="app/terrain.js"></script><script src="app/parkimport.js"></script><script src="app/parkanalysis.js"></script>
 <script src="app/parks.js"></script><script src="app/parkpanel.js"></script>
+<script src="app/mapregion.js"></script><script src="app/mapbrowse.js"></script>
 <script src="app/mapreview.js"></script><script src="app/mapcanvas.js"></script><script src="app/mapimport.js"></script>
 <script src="app/localdiagnostics.js"></script>
 <script src="app/roadsection.js"></script><script src="app/editor.js"></script>
