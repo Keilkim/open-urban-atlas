@@ -35,6 +35,27 @@ for(const code of ['vehicle.bus','people.walking','traffic_control.marking.arrow
   assert.equal(check([street],null,at(code)),null,code)
 for(const angle of [0,90,180,270]){
   const turn=o=>rotate(o,angle)
+  const shelter=turn(R.create('shelter','transit.bus_stop.shelter',0,0))
+  // Embedded fixtures reserve their actual rotated feet. Both placement
+  // orders must report the root ID rather than a generated child path.
+  for(const stop of [shelter,turn(bus)]){
+    for(const [code,x,y] of [['kit.tree',1100,0],['kit.shade',-3000,0],['kit.shade',3050,0],
+                            ['kit.taxi',3350,400],['street_furniture.shade',2350,0]]){
+      const kit=turn(at(code,x,y))
+      assert.equal(check([stop],null,kit)?.blockerId,stop.instanceId,code)
+      assert.equal(check([kit],null,stop)?.blockerId,kit.instanceId,code)
+      assert.equal(check([kit],kit,turn(at(code,x+100,y))),null)
+    }
+    assert.equal(check([stop],null,turn(at('kit.bus'))),null)
+    assert.equal(check([stop],null,turn(at('people.walking'))),null)
+  }
+  const waiting=turn(at('kit.bus')),poleAt=(x,y)=>turn(R.create('post','utility.pole',x,y))
+  assert.equal(check([waiting],null,poleAt(-550,-400))?.blockerId,'item')
+  assert.equal(check([waiting],null,poleAt(2000,-400)),null)
+  const partial=turn(at('kit.tree',3000)),inside=turn(at('kit.tree',1100))
+  assert.equal(check([shelter,inside],inside,partial),null)
+  assert.equal(check([shelter,partial],partial,inside)?.blockerId,'shelter')
+  assert.equal(check([shelter],null,turn(at('street_furniture.shade',4800))),null)
   const roads=[turn(street),turn(walk)]
   assert.equal(check(roads,null,turn(at('street_furniture.shade',0,5100))),null)
   assert.ok(check(roads,null,turn(at('street_furniture.shade',0,5100,90))))

@@ -59,6 +59,25 @@ for(const turn of [0,90,180,270]){
  assert.ok(split(0,10500,9700).message)
  assert.deepEqual(objects,original)
 
+ // A road can narrow around an occupied lane, never through a vehicle
+ // or into an adjacent cycleway. Endpoints and nearby roads stay fixed.
+ const car=item('car','vehicle.car',at(0,1750),turn)
+ const bike=item('bike','road.lane.bike',at(0,-2200),(turn+180)%360)
+ const traffic=[main,car,bike]
+ const narrow=split(-4800,4800,6000,traffic)
+ assert.ok(!narrow.message,narrow.message)
+ assert.deepEqual(narrow.objects.find(o=>o.instanceId==='bike').position,at(0,-2100))
+ assert.deepEqual(narrow.objects.find(o=>o.instanceId==='car'),car)
+ reload(narrow.objects)
+ assert.match(split(-4800,4800,3000,traffic).message,/겹쳐/)
+ assert.match(split(0,4800,6000,traffic).message,/걸쳐/)
+ const neighbour=item('next',road,at(21600),turn)
+ const far=item('far','vehicle.taxi',at(21600,-2600),turn)
+ const widthPlan=C.planWidth([main,neighbour,far],main,{...main,options:{...main.options,roadWidthMm:6000}})
+ assert.deepEqual(widthPlan.changes.find(o=>o.instanceId==='far').position,at(21600,-2100))
+ assert.deepEqual(far.position,at(21600,-2600))
+ assert.deepEqual(bike.position,at(0,-2200))
+
  // Cutting 300 mm before the side road's edge used to shrink the entire
  // 6 m bend to 300 mm. The protected interval ends exactly at its tangent.
  const leg=item('leg',road,at(-2600,-9200),turn,{lengthMm:30800})

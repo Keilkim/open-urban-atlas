@@ -8,7 +8,7 @@ const crossing=code=>code===CROSS||code==='crossing.zebra'
 const width=o=>o.options?.roadWidthMm||7200
 const z=o=>o.position[2]||0
 const near=(a,b)=>Math.abs(a-b)<=EPS
-const linked=o=>o.code===ROAD||o.code===PAVING||o.code===JUNCTION
+const linked=o=>o.code===ROAD||o.code===PAVING||o.code===JUNCTION||o.code==='road.alley'
 const contains=(b,[x,y])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]
 const overlap=(a,b,i)=>Math.min(a[i+2],b[i+2])>Math.max(a[i],b[i])
 const edge=code=>code==='sidewalk.border'||/^curb\.(straight|transition)\./.test(code)
@@ -77,6 +77,8 @@ function members(objects,before){
   const ids=new Set([before.instanceId])
   if(!linked(before))return ids
   const rules=root.AtlasConstraints,junction=before.code===JUNCTION
+  for(const item of rules.trafficOn(objects,before))ids.add(item.instanceId)
+  if(before.code==='road.alley')return ids
   const group=pavingGroup(objects,before)
   for(const tile of group)ids.add(tile.instanceId)
   const tiles=before.code===ROAD?roadMembers(objects,before,ids):group.length?group.map(rules.bounds):[rules.bounds(before)]
@@ -136,6 +138,8 @@ function plan(objects,before,after,memberIds){
     // before rotating. The crossing stays on the centreline of the deck.
     if(crossing(o.code)){
       if(width(o)!==width(after))options.roadWidthMm=width(after)
+    }else if(offset&&rules.traffic(o)){
+      xy[v]=rules.trafficOffset(before,o,width(after))
     }else if(offset)xy[v]+=Math.sign(xy[v])*offset
     const [x,y]=root.Recipes.rot(xy,turn)
     const position=[after.position[0]+x,after.position[1]+y,z(o)+z(after)-z(before)]

@@ -156,7 +156,7 @@ def run(browser, entry, screenshots=None):
         turned=objects()
         for index,(old,new) in enumerate(zip(original,turned)):
             x,y,z=old['position']
-            if index<11:
+            if index<11 or old["code"]=="vehicle.car":
                 assert new['position']==[-y,x,z] and new['rotation']==(old['rotation']+90)%360,(old,new)
             else:
                 assert new==old,(old,new)
@@ -171,7 +171,7 @@ def run(browser, entry, screenshots=None):
         moved=objects()
         for index,(old,new) in enumerate(zip(original,moved)):
             x,y,z=old['position']
-            assert new['position']==([x+1200,y+600,z] if index<11 else old['position']),(old,new)
+            assert new['position']==([x+1200,y+600,z] if index<11 or old["code"]=="vehicle.car" else old['position']),(old,new)
         click('#undo')
         assert objects()==original
         mouse.click(*point(0,0))
@@ -179,7 +179,10 @@ def run(browser, entry, screenshots=None):
         mouse.move(*point(-900,600))
         page.wait_for_selector('#ghost > *')
         mouse.click(*point(-900,600))
-        for old,new in zip(original[:11],objects()[:11]):
+        for old,new in zip(original,objects()):
+            if old['instanceId'] in ('layer-12', 'layer-13'):
+                assert old == new
+                continue
             x,y,z=old['position']
             assert new['position']==[x-900,y+600,z],(old,new)
         click('#undo')

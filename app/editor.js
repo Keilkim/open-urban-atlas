@@ -375,6 +375,8 @@ function compactTools(){return canvas.clientWidth<=720||matchMedia('(pointer: co
 function selectionHint(item){
  if(item.options.site)return item.options.pavingGroup?'대지 바닥 · 끌어서 함께 이동 · 묶음 풀기로 줄별 편집':'대지 바닥 · 끌어서 이동 · 초록 길이 · 주황 높이'
  if(item.options.pavingGroup)return '보도 묶음 · 끌어서 함께 이동 · 손잡이로 크기 조절 · 묶음 풀기로 개별 편집'
+ const traffic=Rules.trafficOn(scene.objects,item)
+ if(traffic.length&&!junctionRef?.ids)return '차량·자전거 통행로 '+traffic.length+'개 함께 이동 · 차도와 함께 삭제 · 각각 선택해 옮길 수 있어요.'
  if(item.code===R.junction)return '가운데에서 횡단 방식과 전체 턱낮춤을 고르세요. 모서리를 누르면 한 곳만 바꿀 수 있어요.'
  if(item.options.mount)return name(item.code)+' · '+Mount.label(item.code)+'에 연결됨 · 끌어서 옮기기'
  if(junctionRef?.target===item.instanceId&&junctionRef.corner!=null)return '이 코너만 낮추거나 교차로의 모든 코너를 함께 바꿀 수 있어요.'
@@ -1048,7 +1050,9 @@ function remove(id){
  if(!obj(id))return
  const old=obj(id),count=scene.objects.length
  const removed=old.options.pavingGroup?Assembly.pavingGroup(scene.objects,old):[old]
+ const traffic=Rules.lostTraffic(scene.objects,old)
  const ids=new Set(removed.map(o=>o.instanceId))
+ for(const item of traffic)ids.add(item.instanceId)
  change(()=>{
   const previous=scene.objects
   scene.objects=previous.filter(x=>!ids.has(x.instanceId))
@@ -1057,7 +1061,7 @@ function remove(id){
    const lost=new Set(crossings)
    scene.objects=scene.objects.filter(o=>!lost.has(o))
   }
-  G.settleMany(scene.objects,removed.concat(crossings))
+  G.settleMany(scene.objects,removed.concat(crossings,traffic))
   if(old.code==='road.straight')Inter.rebind(previous,scene.objects,[old])
  })
  const fittings=count-scene.objects.length-removed.length
@@ -2575,6 +2579,14 @@ canvas.onpointerdown=e=>{
    action.origin=clone(obj())
    action.side=Number(handle.dataset.side)
    action.info=resizeGrip(obj(),handle.dataset.grip,action.side)
+   // At low zoom a touch grip can cover most of the next sidewalk.
+   // Only consider the top visible unit, never a tile under a shelter.
+   if(e.pointerType==='touch'&&action.origin.code==='road.straight'){
+    const hit=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.closest('#draw .unit'))
+    const walk=hit&&obj(hit.closest('.unit').dataset.id)
+    if(walk?.code===paving&&!walk.options.site&&walk.position[2]===action.origin.position[2]&&
+      Assembly.members([action.origin,walk],action.origin).has(walk.instanceId))action.tapWalk=walk.instanceId
+   }
    action.shape=Paver.grid(Assembly.pavingGroup(action.old.objects,action.origin))
    if(action.shape){
     const {rows,cols,rotation}=action.shape
@@ -2671,7 +2683,9 @@ function flushMove(){
  else if(action.mode==='modules')paintModules(e)
  else if(action.mode==='pave')action.area?previewArea(e):paintPath(action.path.splice(0))
  else if(action.mode==='lot')dragLot(e)
- else if(action.mode==='resize')resizeSelected(e)
+ else if(action.mode==='resize'){
+  if(!action.tapWalk||action.moved)resizeSelected(e)
+ }
  else if(action.mode==='run'&&action.moved){
    workspace.classList.add('manipulating')
    resizeSelected(e,true)
@@ -2764,6 +2778,13 @@ canvas.onpointerup=e=>{
  if((action.mode==='move'||action.mode==='resize')&&(lastX!==e.clientX||lastY!==e.clientY)){
   pendingMove=e
   flushMove()
+ }
+ if(action.mode==='resize'&&action.tapWalk&&!action.moved){
+  selected=action.tapWalk
+  piece=null
+  junctionRef=pickIntersection(e,obj())
+  inspect();tip(selectionHint(obj()))
+  endGesture();return
  }
  if(action.mode==='section'){
   if(action.moved)dragSection(e)

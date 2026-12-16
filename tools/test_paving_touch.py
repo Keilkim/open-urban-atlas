@@ -70,6 +70,27 @@ def check(browser, width, height):
         assert page.inner_text('#groundMode') != '폭 3 m'
         page.tap('#splitGround')
         assert not page.is_visible('#splitGround')
+        if width == 390:
+            # At 64% the road's width grip covers the middle of the neighboring sidewalk.
+            page.tap('#blank')
+            page.tap('#startWalk')
+            page.tap('#decrease')
+            page.tap('#decrease')
+            drag(point(-3000, 0), point(0, 0), point(3000, 0))
+            page.tap('[data-next="road"]')
+            drag(point(-5250, -5100), point(0, -5100), point(4850, -5100))
+            center = point(0, 0, 150)
+            assert page.evaluate("""([x,y])=>document.elementFromPoint(x,y)
+                ?.closest('[data-grip]')?.dataset.grip""", center) == 'roadWidthMm'
+            page.touchscreen.tap(*center)
+            assert page.is_visible('[data-next="lower"]')
+            page.tap('#pointer')
+            page.touchscreen.tap(*point(-1650, -5100))
+            assert page.is_visible('[data-grip="roadWidthMm"]')
+            old = page.inner_text('#groundMode')
+            drag(center, point(0, 900, 150), point(0, 1600, 150))
+            assert page.is_visible('[data-grip="roadWidthMm"]')
+            assert page.inner_text('#groundMode') != old
         assert not errors, errors
         print('PASS', width, height, 'paving modes, grouped drag, width handle and ungroup')
     finally:
