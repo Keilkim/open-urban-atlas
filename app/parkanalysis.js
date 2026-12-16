@@ -578,5 +578,5 @@ function analyze(scene,{limitM=500,stepFree=false}={}){
   return {...make(),incomplete:true,warnings:['보행망이 복잡해 계산을 중단했습니다. 구역을 줄여 다시 분석하세요.']}
  }
 }
-return {types,rule,check,analyze}
+return {types,rule,check,analyze,areaOf}
 })()
