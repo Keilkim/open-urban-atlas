@@ -79,8 +79,14 @@ function attach(canvas,change){
   canvas.setAttribute('aria-label','지도에서 '+modes[mode]+' 선택. '+keys)
   hint.dataset.error=String(!!error)
   hint.textContent=error||help
-  if(draft)document.getElementById('mapSize').textContent=draft.length<2?'선택 중':
-   (({w,h})=>Math.round(w)+' × '+Math.round(h)+' m')(polygon(draft))
+  if(draft){
+   const size=document.getElementById('mapSize')
+   if(draft.length<2)size.textContent='선택 중'
+   else{
+    const {w,h}=polygon(draft)
+    size.textContent=Math.round(w)+' × '+Math.round(h)+' m'
+   }
+  }
  }
  const middle=({x,y,w,h})=>[x+w/2,y+h/2]
  function circle([cx,cy],radius){
