@@ -163,7 +163,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const height=n=>n?'턱 '+n/10+' cm':'평면'
   const dims=walk?'<div class="row"><label for="mapWalkWidth">보도 폭 (m)</label><input type="number" class="lotNumber" id="mapWalkWidth" min="'+widths.min/1000+'" max="'+widths.max/1000+'" step="'+widths.step/1000+'" value="'+width/1000+'"></div>'+
    '<label class="row">높이<select id="mapWalkHeight">'+options(G.allowed(code,'walkHeightMm'),value.walkHeightMm,height)+'</select></label>':
-   '<label class="row">횡단 폭<select id="mapCrossWidth">'+options(Recipes.widths,width,metres)+'</select></label>'+
+   '<label class="row">횡단 폭<select id="mapCrossWidth">'+options(Recipes.widthsFor(code),width,metres)+'</select></label>'+
     (value.assembly?'<label class="row">신호기 포함<input type="checkbox" id="mapSignals" '+(value.signals!==false?'checked':'')+'></label>'+
      (!selected().walks?'<small>보도를 붙이면 그쪽에 신호기와 점자블록을 설치합니다.</small>':''):'')
   panel.classList.add('mapInspector')

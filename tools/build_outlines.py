@@ -23,7 +23,7 @@ ANGLES = ("45", "135", "225", "315")
 LINE_ONLY = {"traffic_control.marking.safety_zone", "utility.wire", "micro_detail.paving_crack"}
 SLABS = {"road.straight", "road.lane.bus", "road.lane.bike", "road.alley", "road.curve"}
 STRUCTURAL = {"building.rooftop.antenna", "building.rooftop.railing", "building.awning",
-              "traffic_control.signal.pole", "transit.subway_entrance"}
+              "traffic_control.signal.pole", "transit.subway_entrance", "building.construction"}
 
 
 def parts(geometry, kind):

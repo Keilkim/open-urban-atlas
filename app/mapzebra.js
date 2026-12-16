@@ -3,7 +3,7 @@
 globalThis.AtlasMapZebra=(()=>{
 'use strict'
 const code='crossing.zebra',limit=24,eps=1e-6
-const valid=c=>c&&Number.isFinite(c.at)&&c.at>=0&&c.at<=1&&Recipes.widths.includes(c.widthMm)
+const valid=c=>c&&Number.isFinite(c.at)&&c.at>=0&&c.at<=1&&Recipes.widthsFor(c.assembly?Recipes.crossing:code).includes(c.widthMm)
 function read(crossings){
  if(!Array.isArray(crossings)||crossings.length>limit)throw Error('한 도로에 횡단보도는 24개까지 놓을 수 있어요.')
  return Array.from(crossings,c=>{

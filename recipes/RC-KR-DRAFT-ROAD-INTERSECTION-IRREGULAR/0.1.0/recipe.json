@@ -40,7 +40,7 @@
     "road.straight": "7658b937cffc87fb9a563c3ac94cc91cfc027eaa200c94202411818f0e71555c"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
   "parts": [
     {
       "instanceId": "recipe4/hub",

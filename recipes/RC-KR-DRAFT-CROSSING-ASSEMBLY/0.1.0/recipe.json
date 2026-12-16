@@ -35,7 +35,20 @@
     2400,
     3000,
     3600,
-    4200
+    4200,
+    4800,
+    5400,
+    6000,
+    6600,
+    7200,
+    7800,
+    8400,
+    9000,
+    9600,
+    10200,
+    10800,
+    11400,
+    12000
   ],
   "dependencies": {
     "crossing.zebra": "a6859505b5bf2459d6504b81e8f76861d5cbe5fe8cfdc1dba60016236d7c7d34",
@@ -47,11 +60,11 @@
     "sidewalk.tactile.dot": "c0ea04e3000a4fdfe0340bb2a01c9d9b2cbd65a4aa8f9d6d96f81bb1baaad166",
     "sidewalk.tactile.line": "454ac20c8b98f65d2b7fe9de18d06431887a0458453b112b9cd7689ef8f67fa7",
     "traffic_control.marking.stop_line": "dbbee8b58d92a945bdcc467fadaf02686ca1831bc6e394d4939bac9e64517cc2",
-    "traffic_control.signal.head": "765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0",
-    "traffic_control.signal.pole": "5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3"
+    "traffic_control.signal.head": "09da97e842b2cea044c9869ea214c9ae2abcea6cf448487bff83c7730bbec270",
+    "traffic_control.signal.pole": "96f3790bc1115c962cb90e2600bea5e2d25530215282bb56a26e3cde973f2a1b"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
   "parts": [
     {
       "instanceId": "recipe0/bars",
@@ -231,7 +244,7 @@
       "instanceId": "recipe0/B-head",
       "code": "traffic_control.signal.head",
       "position": [
-        1715,
+        2320,
         4310,
         3070
       ],
@@ -403,7 +416,7 @@
       "instanceId": "recipe0/A-head",
       "code": "traffic_control.signal.head",
       "position": [
-        -1715,
+        -2320,
         -4310,
         3070
       ],

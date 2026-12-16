@@ -36,6 +36,8 @@ function roadMembers(objects,road,ids){
         const low=[0,270].includes(o.rotation||0)?1:-1
         if(low===-side&&near(Math.abs(d),h+1050))ids.add(o.instanceId)
       }
+    }else if(code==='drainage.trench'){
+      if((o.rotation-road.rotation)%180===0&&near(z(o),z(road))&&contains(deck,p))ids.add(o.instanceId)
     }else if(code===PAVING||edge(code)){
       const b=bounds(o)
       if(!overlap(b,deck,u))continue
@@ -142,7 +144,7 @@ function plan(objects,before,after,memberIds){
     // before rotating. The crossing stays on the centreline of the deck.
     if(crossing(o.code)){
       if(width(o)!==width(after))options.roadWidthMm=width(after)
-    }else if(offset&&rules.traffic(o)){
+    }else if(offset&&rules.traffic(o)&&Math.abs(xy[v])<width(before)/2){
       const fit=rules.trafficFit(before,o,width(after))
       if(fit.message)return fit
       xy[v]=fit.offset

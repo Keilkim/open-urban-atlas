@@ -137,7 +137,9 @@ def check(browser, name):
     assert page.is_visible('#filters') and page.is_hidden('#choiceList')
     click('#motionFilterButton')
     click('#choiceList [data-value="dynamic"]')
-    assert cards.count() == 17 + approved
+    assert cards.count() == 19 + approved
+    for code in ['road.island', 'street_furniture.construction_fence']:
+        assert page.locator(f'#tiles .tile[data-code="{code}"]').count() == 1
     assert cards.evaluate_all('els=>els.every(el=>AtlasPalette.dynamic(el.dataset.code))')
     click('#filterToggle')
     assert page.is_hidden('#filters') and page.get_attribute('#filterToggle','aria-label') == '필터 적용 중'

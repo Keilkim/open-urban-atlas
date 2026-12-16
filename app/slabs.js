@@ -46,17 +46,17 @@
     const {code, options = {}} = item;
     const road = code === 'road.straight', paving = code === 'sidewalk.paving';
     const ramp = code === 'curb.ramp', curb = Object.hasOwn(edges, code);
-    const bus = code === 'road.lane.bus';
-    if (!(road || paving || ramp || curb || bus)) return null;
+    const bus = code === 'road.lane.bus', bike = code === 'road.lane.bike';
+    if (!(road || paving || ramp || curb || bus || bike)) return null;
     const view = [45, 135, 225, 315].indexOf(angle);
     if (view === -1) return null;
 
     const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
-    const roadWidth = [3000,4500,6000,7200,8400,9600,13200,19200].includes(options.roadWidthMm) ? options.roadWidthMm : 7200;
+    const roadWidth = options.roadWidthMm || 7200;
     const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
     const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
-    const x = (bus ? options.widthMm || 7200 : road && options.lengthMm || repeat * unit) / 2;
-    const y = road ? roadWidth / 2 : bus ? 1600 : paving ? (options.walkWidthMm||3000)/2 : ramp ? 750 : 150;
+    const x = (bike ? 4800 : bus ? options.widthMm || 7200 : road && options.lengthMm || repeat * unit) / 2;
+    const y = road ? roadWidth / 2 : bike ? 900 : bus ? 1600 : paving ? (options.walkWidthMm||3000)/2 : ramp ? 750 : 150;
     const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
     const original = ink.mode === 'original' && !ink.fill;
     const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? '#ece6d9' : style.sidewalkFill : style.curbFill);
@@ -119,7 +119,32 @@
     const slab = (v1, v2, z1 = 0, z2 = z1) =>
       [point(-x,v1,z1),point(x,v1,z1),point(x,v2,z2),point(-x,v2,z2)];
 
-    if (bus) {
+    if (bike) {
+      // Each segment remains selectable. Draw only longitudinal edges so
+      // adjoining segments read as a continuous painted lane in every view.
+      const base=ink.fill||(original?'#408d7c':ink.mode==='mono'?style.roadFill:'#c1dfd4');
+      const paint=original?style.laneMarking:inner;
+      face(slab(-y,y),base,1,'bike-lane');
+      for(const sign of [-1,1]){
+        const stripe=slab(sign*810-35,sign*810+35);
+        face(stripe,style.laneMarking,1,'bike-edge');
+        detail([[stripe[0],stripe[1]],[stripe[2],stripe[3]]],.48);
+      }
+      if(options.bikeMark!==false){
+        const wheel=x=>Array.from({length:25},(_,i)=>{
+          const t=i*Math.PI/12;
+          return point(x+322*Math.cos(t),182+322*Math.sin(t));
+        });
+        const path=pts=>pts.map(([u,v])=>point(u,v));
+        const weight=original?65:2*inside;
+        lines([wheel(-1230),wheel(20),
+          path([[-1230,182],[-855,-235],[-604,182],[-1230,182]]),
+          path([[-938,-394],[-855,-235],[-182,-235],[-604,182]]),
+          path([[-1100,-394],[-772,-394]]),
+          path([[20,182],[-258,-437],[-68,-437]])],paint,weight,'bike-symbol');
+        lines([1040,1415].map(u=>path([[u,-360],[u+310,0],[u,360]])),paint,weight*1.6,'bike-arrow');
+      }
+    } else if (bus) {
       // Paint on the existing road. Scaling a solid catalogue tile would
       // produce a second kerb and stretch the bus symbol at every length.
       const base=ink.fill||(original?'#b85450':ink.mode==='mono'?style.roadFill:'#d6dee5');

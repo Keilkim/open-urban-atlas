@@ -74,7 +74,7 @@ function draw(road,crossing,i,f,scene,view,joins,index,asset){
   let pos=project(a,b,z)
   const signal=part.code.startsWith('traffic_control.signal.')
   if(part.code==='traffic_control.signal.head'){
-   const [arm]=Recipes.rot([1145,0],part.rotation)
+   const [arm]=Recipes.rot([Recipes.signalReach,0],part.rotation)
    const [x,y]=project(a-arm,b,z),[dx,dy]=rotate(Recipes.rot([arm,0],turn))
    pos=[round(x+(dx-dy)*iso),round(y+(dx+dy)/2)]
   }

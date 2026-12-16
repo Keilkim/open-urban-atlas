@@ -73,7 +73,13 @@ def run(browser,entry,screenshots=None):
         mouse.click(*part('walk'))
         choices('enabled')
         screenshot('crossing-edit')
+        drag(grip('widthMm'),600)
+        assert arms()=={'0':{'widthMm':3600,'setbackMm':6300}},arms()
+        click('#undo')
+        mouse.click(*part('walk'))
+        p.keyboard.down('Alt')
         drag(grip('widthMm'),300)
+        p.keyboard.up('Alt')
         assert arms()=={'0':{'widthMm':3600}},arms()
         drag(part('walk'),1200)
         assert arms()=={'0':{'widthMm':3600,'setbackMm':7200}},arms()
@@ -81,6 +87,12 @@ def run(browser,entry,screenshots=None):
         choices('slope')
         assert '횡단' not in p.inner_text('#partTools')
         drag(grip('widthAMm'),-300)
+        assert arms()['0']['setbackAMm']==7050 and arms()['0']['widthAMm']==3300
+        click('#undo')
+        mouse.click(*part('ramp',0,-1))
+        p.keyboard.down('Alt')
+        drag(grip('widthAMm'),-300)
+        p.keyboard.up('Alt')
         assert arms()['0']['widthAMm']==3000
         drag(part('ramp',0,-1),1250)
         moved=arms()['0']

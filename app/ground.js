@@ -29,6 +29,14 @@ function allowed(code,key,current){
 const roadLength={min:100,max:86400,step:100}
 const walkWidth={min:1800,max:12000,step:100}
 const rampWidth={min:600,max:86400,step:300}
+const islandAxes=[
+ {axis:0,key:'widthMm',label:'길이',length:4200,min:1200,max:30000,step:100},
+ {axis:1,key:'depthMm',label:'폭',length:1800,min:600,max:12000,step:100}
+]
+function islandContains(o,x,y){
+ const w=(o.widthMm||4200)/2,d=(o.depthMm||1800)/2,r=Math.min(w,d)
+ return Math.hypot(Math.max(0,Math.abs(x)-w+r),Math.max(0,Math.abs(y)-d+r))<=r
+}
 function fields(code){
  return Object.keys(choices).filter(k=>k==='roadWidthMm'?[road,C,J,zebra].includes(code):
   k==='walkHeightMm'?base.includes(code)&&code!==road&&code!==C&&code!==zebra:
@@ -98,6 +106,18 @@ function read(code,params){
  if(code===J&&Object.hasOwn(params,'cuts'))
   output.cuts=global.AtlasCornerCuts.read(params.cuts,settings({code,options:output}))
  if([road,J].includes(code)&&params.trafficIslands===false)output.trafficIslands=false
+ if([road,J].includes(code))for(const key of ['islandLengthPct','islandWidthPct']){
+  const n=params[key]
+  if(!Object.hasOwn(params,key))continue
+  if(!Number.isInteger(n)||n<40||n>100)throw Error('자동 교통섬 비율을 확인하세요.')
+  if(n!==100)output[key]=n
+ }
+ if(code==='road.island')for(const {key,min,max,step} of islandAxes){
+  if(!Object.hasOwn(params,key))continue
+  const n=params[key]
+  if(!Number.isInteger(n)||n<min||n>max||n%step)throw Error('교통섬 치수를 확인하세요.')
+  output[key]=n
+ }
  if(code===paving&&params.site===true){
   output.site=true
   // A fitted site can absorb up to 250 mm at each boundary. Keep ignoring
@@ -110,7 +130,7 @@ function read(code,params){
   if(!Number.isInteger(n)||n<walkWidth.min||n>walkWidth.max||n%walkWidth.step)throw Error('보도 폭을 확인하세요.')
   output.walkWidthMm=n
  }
- if(code===zebra&&R.widths.includes(params.widthMm))output.widthMm=params.widthMm
+ if(code===zebra&&R.widthsFor(code).includes(params.widthMm))output.widthMm=params.widthMm
  if(code==='curb.ramp'&&Number.isInteger(params.widthMm)&&params.widthMm>=rampWidth.min&&params.widthMm<=rampWidth.max&&params.widthMm%rampWidth.step===0)output.widthMm=params.widthMm
  if(mounted(code)&&Object.hasOwn(params,'liftMm')){
   if(!Number.isInteger(params.liftMm)||params.liftMm<0||params.liftMm>1000)throw Error('설치 높이는 0~1000 mm 사이입니다.')
@@ -260,7 +280,7 @@ function level(q,g){
  return profile(inset(x,y,g),Math.max(x,y),x-y,g)
 }
 function mounted(c){
- if(c.startsWith('drawing.')||global.AtlasKits?.items[c])return true
+ if(c.startsWith('drawing.')||global.AtlasKits?.items[c]||c==='road.lane.bike'||c==='drainage.trench')return true
  return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
   c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
 }
@@ -429,6 +449,7 @@ function support(root,point){
  // Its shelter and signs have no walkable surface of their own.
  const item=global.ATLAS.items[c===stop?platform:c]
  const dims=item.design.dimensions
+ if(c==='road.island')return islandContains(o,x,y)?surface(dims[2],item.nameKo,3):null
  const width=c==='curb.ramp'?o.widthMm||1800:dims[0]
  const length=c===road&&o.lengthMm||width*(o.repeat||1)
  if(x>length/2||y>(c===road?o.roadWidthMm||7200:c===paving?o.walkWidthMm||3000:dims[1])/2)return
@@ -712,7 +733,8 @@ function expand(root){
    }
    if(root.options.signals!==false&&(regular||(corner?.diagonalEnabled??diagonal))){
     // On a scramble, keep both masts outside the two adjacent slopes.
-    const direction=full||(corner?.diagonalEnabled??diagonal)&&regular?1:s,orientation=direction===1?180:0
+    // Moving the mast to the outer corner must not turn its face away from the crossing.
+    const direction=full||(corner?.diagonalEnabled??diagonal)&&regular?1:s,orientation=s===1?180:0
     let x=regular?center+direction*(w/2+1450):h+Math.max(3600,g.r)
     if(hasSlope&&Math.abs(x-rampCenter)<rampWidth/2+1450){
      x=rampCenter+(regular?direction:1)*(rampWidth/2+1450)
@@ -725,7 +747,7 @@ function expand(root){
     if(!fits(x,190,968))continue
     const poleZ=g.cornerCuts?Math.round(level(rot([x,s*(h+780)],angle),g)):top(x)
     const pole=add(side+'pole','traffic_control.signal.pole',x,s*(h+780),orientation,poleZ)
-    const head=add(side+'head','traffic_control.signal.head',x-direction*1145,s*(h+780),orientation,poleZ+2920)
+    const head=add(side+'head','traffic_control.signal.head',x-s*R.signalReach,s*(h+780),orientation,poleZ+2920)
     link('attached',head,pole)
    }
   }
@@ -741,5 +763,5 @@ function expand(root){
  }
  return {parts,relations}
 }
-global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,roadWidth,dragWidth,walkWidth,rampWidth,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,roadWidth,dragWidth,walkWidth,rampWidth,islandAxes,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
 })(globalThis)

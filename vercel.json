@@ -3,6 +3,9 @@
   "framework": null,
   "buildCommand": "node tools/build-web.mjs",
   "outputDirectory": "dist",
+  "functions": {
+    "api/facility.mjs": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",

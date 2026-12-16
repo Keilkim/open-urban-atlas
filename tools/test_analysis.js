@@ -96,11 +96,13 @@ const fixtures={
  station:[32,23,9,25],street:[70,2,0,1],widths:[32,57,27,73]
 }
 if(fs.existsSync(__dirname+'/../scenes/kiosk.json'))fixtures.kiosk=[8,0,0,0]
-const supports={block:37,diagram:44,frontage:21,intersection:39,layers:9,paving:0,
- scramble:44,shelter:3,station:25,street:57,widths:18,kiosk:6}
+const supports={block:37,diagram:45,frontage:21,intersection:40,layers:9,paving:0,
+ scramble:45,shelter:3,station:25,street:57,widths:18,kiosk:6}
 for(const [name,counts] of Object.entries(fixtures)){
  const scene=freeze(require('../scenes/'+name+'.json'))
  const graph=verify(scene,counts)
+ if(['diagram','intersection','scramble'].includes(name))
+  assert(graph.edges.some(e=>e.basis==='surface'&&e.type==='supported-by'&&e.a==='i-12'&&e.b==='i-1'))
  assert.equal(graph.edges.filter(e=>e.basis==='surface'&&e.type==='supported-by').length,supports[name],name)
  // Imported relations can be missing, stale or deliberately forged.
  const forged=[{type:'attached',a:'not-real',b:scene.objects[0].instanceId,basis:'generated'}]

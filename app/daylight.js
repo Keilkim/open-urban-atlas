@@ -3,7 +3,7 @@
 globalThis.AtlasDaylight=(()=>{
 'use strict'
 const presets={
- day:{time:0,sunX:-63,sunY:14,shadow:38,lamps:0,windows:0,tint:26},
+ day:{time:0,sunX:-37,sunY:9,shadow:23,lamps:0,windows:0,tint:26},
  dusk:{time:50,sunX:-92,sunY:25,shadow:53,lamps:58,windows:56,tint:13},
  night:{time:100,sunX:-38,sunY:26,shadow:20,lamps:92,windows:88,tint:24}
 }
@@ -44,16 +44,20 @@ function materials(list){
  if(result&&!result.pending)return result
  result=new Set()
  const seen=new Set()
- for(const p of list){
-  if(seen.has(p.key||p.html))continue
-  seen.add(p.key||p.html)
-  const node=p.key&&document.getElementById(p.key)
+ function scan(key,html){
+  if(seen.has(key||html))return
+  seen.add(key||html)
+  const node=key&&document.getElementById(key)
   if(node?.hasAttribute('data-art-pending'))result.pending=true
-  const markup=p.html||node?.innerHTML||''
+  const markup=html||node?.innerHTML||''
   for(const match of markup.matchAll(/ (?:fill|stroke)="(#[a-f0-9]{6})"/gi)){
    result.add(match[1])
    if(result.size>400)break
   }
+ }
+ for(const p of list){
+  scan(p.key,p.html)
+  if(p.children)for(const ref of p.children)scan(ref)
   if(result.size>400)break
  }
  catalogue.set(list,result)
@@ -178,7 +182,10 @@ function lighting(scene,list,project,variant){
   }
   if(e.windows&&p.options.buildingType){
    const {type,w,d}=AtlasBuildings.spec(p.options)
-   if(type==='complex')continue
+   if(type==='complex'){
+    for(const b of p.sitePlan?.blocks||[])pool(local(p,b.x,b.y+b.d/2,0),2190,'shopPool',e.windows*.0034)
+    continue
+   }
    const shops=type==='retail'||type==='officetel'
    const count=shops?Math.max(1,Math.round(w/4250)):1
    for(let i=0;i<count;i++)pool(local(p,w*((i+.5)/count-.5),d/2,0),shops?3330:2190,'shopPool',e.windows*(shops?.0057:.0034))

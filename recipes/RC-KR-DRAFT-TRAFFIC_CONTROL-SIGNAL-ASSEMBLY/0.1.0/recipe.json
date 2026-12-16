@@ -39,12 +39,12 @@
   "dependencies": {
     "traffic_control.signal.audible": "7090444b11322b4d52fe9f27f91ba7f334b37695e1706240b51e23e70795aa3b",
     "traffic_control.signal.button": "d1194753eaa8b7b2351cb5cc5423ce070ceb2924f8bc1477b2de7ad4277dced6",
-    "traffic_control.signal.countdown": "dbf3ba08838804e3656bb19b33c16a3bf2061d346e46f357175f23b8d884e011",
-    "traffic_control.signal.head": "765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0",
-    "traffic_control.signal.pole": "5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3"
+    "traffic_control.signal.countdown": "36cdaed6b9e3525a571dc0369efcf264006539f9a5c6552c8d5fdb4af686f072",
+    "traffic_control.signal.head": "09da97e842b2cea044c9869ea214c9ae2abcea6cf448487bff83c7730bbec270",
+    "traffic_control.signal.pole": "96f3790bc1115c962cb90e2600bea5e2d25530215282bb56a26e3cde973f2a1b"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "94e6e5c28d7f579dddf5656e7c357c21da2bba2d5ba2eccc623cbbb7ee16db28",
+  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
   "parts": [
     {
       "instanceId": "recipe6/pole",
@@ -62,7 +62,7 @@
       "instanceId": "recipe6/head",
       "code": "traffic_control.signal.head",
       "position": [
-        1145,
+        540,
         0,
         2920
       ],
@@ -98,7 +98,7 @@
       "instanceId": "recipe6/countdown",
       "code": "traffic_control.signal.countdown",
       "position": [
-        1145,
+        540,
         0,
         2490
       ],

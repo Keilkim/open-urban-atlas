@@ -1,0 +1,5 @@
+{
+  "street_furniture.construction_fence": [[2400,240,2400], ["metal",4,2400]],
+  "street_furniture.construction_gate": [[7200,800,5700], ["steel",1,5700]],
+  "building.construction": [[14400,9600,10900], [3,"concrete",10900]]
+}

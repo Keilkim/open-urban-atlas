@@ -8,10 +8,10 @@ const key=(ids,sx,sy)=>ids.join('/')+'/traffic-island/'+sx+'/'+sy
 
 // Round the three noses inside the original triangle. All vertices, including
 // the control points, stay on the clear side of the turning channel.
-function rounded(lo,hi){
- const v=[[lo,lo],[hi,lo],[lo,hi]],points=[]
+function rounded(lo,w,d){
+ const v=[[lo,lo],[lo+w,lo],[lo,lo+d]],points=[]
  for(let i=0;i<3;i++){
-  const p=v[i],cut=Math.min((hi-lo)*.2,i===0?320:720)
+  const p=v[i],cut=Math.min(Math.min(w,d)*.2,i===0?320:720)
   const toward=q=>{
    const k=cut/Math.hypot(q[0]-p[0],q[1]-p[1])
    return p.map((a,j)=>a+(q[j]-a)*k)
@@ -37,6 +37,13 @@ function plan(objects,layout){
   // curb return by 3.6 m. Clip long islands before the crossing approach.
   const lo=-2700,hi=Math.min(limit,2*r-Math.SQRT2*(r+3600)-lo)
   if(hi-lo<2600)return
+  // Each approach can limit its own local axes. Taking the tighter
+  // limit keeps both road settings intact when the other one changes.
+  const size=axis=>(hi-lo)*Math.min(...ids.map(id=>{
+   const o=byId.get(id),along=(o.rotation%180?1:0)===axis
+   return o.options[along?'islandLengthPct':'islandWidthPct']??100
+  }))/100
+  const w=size(0),depth=size(1)
   // A road already clips the paving beneath its return. For everything
   // else, test the actual proposed triangle against the object's plan box.
   blocks??=objects.flatMap(o=>{
@@ -49,11 +56,11 @@ function plan(objects,layout){
    if(ids.includes(b.id)||b.z<z||b.z>=z+height||b.clipped&&ids.length===2)continue
    const [a,c,d,e]=b.box
    const u=sx*((sx>0?a:d)-x),v=sy*((sy>0?c:e)-y)
-   if(u+d-a>=lo&&v+e-c>=lo&&Math.max(lo,u)+Math.max(lo,v)<=lo+hi)return
+   if(u+d-a>=lo&&v+e-c>=lo&&Math.max(0,u-lo)/w+Math.max(0,v-lo)/depth<=1)return
   }
   const world=([u,v])=>[x+sx*u,y+sy*v,z]
-  const center=lo+(hi-lo)/(2+Math.SQRT2)
-  const points=rounded(lo,hi).map(world)
+  const center=lo+(w+depth-Math.hypot(w,depth))/2
+  const points=rounded(lo,w,depth).map(world)
   if(sx*sy<0)points.reverse()
   const owner=ids[0],instanceId=key(ids,sx,sy)
   list.push({owner,instanceId,ids,position:world([center,center]),points})
@@ -98,6 +105,36 @@ function attach(o,islands){
  return o
 }
 
+// Generate in plan coordinates so changing either dimension preserves
+// circular ends, the 150 mm kerb and the size of the paving joints.
+function capsule(item,project,view,style,ink){
+ const {position,rotation,options}=item
+ const [w,d]=G.islandAxes.map(a=>(options[a.key]??a.length)/2)
+ const r=Math.min(w,d),a=w-r,b=d-r
+ const world=(u,v)=>R.rot([u,v,0],rotation).map((x,i)=>position[i]+x)
+ function contour(radius){
+  const points=[]
+  for(let i=0;i<4;i++)for(let j=0;j<=9;j++){
+   const t=(i+j/9)*Math.PI/2
+   points.push(world((i===0||i===3?a:-a)+radius*Math.cos(t),(i<2?b:-b)+radius*Math.sin(t)))
+  }
+  return points
+ }
+ const shape=draw({...item,points:contour(r),inset:contour(r-150)},project,view,style,ink)
+ const xy=(u,v)=>project(world(u,v),view).map((n,i)=>+(n-(i?height:0)).toFixed(2)).join(' ')
+ const span=(x,max)=>Math.sqrt(Math.max(0,(r-150)**2-Math.max(0,Math.abs(x)-max)**2))
+ let joints=''
+ for(let y=150-d,row=0;y<d-150;y+=300,row++){
+  const end=Math.min(d-150,y+300),edge=a+span(y,b)
+  if(row)joints+='M'+xy(-edge,y)+'L'+xy(edge,y)
+  for(let x=150-w+(row%2?300:600);x<w-150;x+=600){
+   const t=b+span(x,a),u=Math.max(-t,y),v=Math.min(t,end)
+   if(v>u)joints+='M'+xy(x,u)+'L'+xy(x,v)
+  }
+ }
+ const lines='<path d="'+joints+'" fill="none" stroke="'+style.sharedSeam+'" stroke-width="'+Math.min(12,ink.innerWidth)+'"/>'
+ return {...shape,...item,angle:(view+rotation)%360,html:shape.html+lines}
+}
 function draw(island,project,view,style,ink){
  const {instanceId,owner,position,points}=island
  const [x,y]=project(position,view),base=points.map(p=>project(p,view))
@@ -108,7 +145,8 @@ function draw(island,project,view,style,ink){
  const i=xs.indexOf(a),j=xs.indexOf(b)
  const chain=(pts,l,r)=>l<=r?pts.slice(l,r+1):[...pts.slice(l),...pts.slice(0,r+1)]
  const rim=chain(top,i,j).concat(chain(base,j,i))
- const inset=top.map(([u,v])=>[x+.82*(u-x),y-height+.82*(v-y+height)])
+ const inset=island.inset?island.inset.map(p=>{const [u,v]=project(p,view);return [u,v-height]}):
+  top.map(([u,v])=>[x+.82*(u-x),y-height+.82*(v-y+height)])
  const polygon=(pts,fill,stroke,width)=>'<polygon points="'+pts.map(([u,v])=>+u.toFixed(2)+' '+ +v.toFixed(2)).join(' ')+
   '" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'
  const curb=ink.fill||style.curbFill,pad=Math.max(ink.innerWidth,ink.outerWidth)
@@ -118,5 +156,5 @@ function draw(island,project,view,style,ink){
  return {instanceId,owner,position,code:'road.island',options:{},rotation:0,ground:2.5,depth:y+position[2],
   x,y,html,box:[a-pad,c-pad,b-a+2*pad,d-c+2*pad],trans:'translate(0 0)'}
 }
-global.AtlasIslands={plan,attach,draw}
+global.AtlasIslands={plan,attach,draw,capsule}
 })(globalThis)

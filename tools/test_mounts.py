@@ -69,19 +69,19 @@ def run(browser, source, touch=False):
             return
         scene=data()
         pole,head,button=scene['objects']
-        assert head['position']==[1145,0,2920] and button['position']==[0,146,970]
+        assert head['position']==[540,0,2920] and button['position']==[0,146,970]
         assert all(o['options']['mount']['id']==pole['instanceId'] for o in (head,button))
         assert len([r for r in scene['relations'] if r['b']==pole['instanceId']])==2
         reload(scene)
         mouse.click(*pt(0,0,2270))
         page.keyboard.press('r')
         after=data()['objects']
-        assert after[1]['position']==[0,1145,2920] and after[2]['position']==[-146,0,970]
+        assert after[1]['position']==[0,540,2920] and after[2]['position']==[-146,0,970]
         click('#moveHere')
         mouse.click(*pt(3000,-3000))
         moved=data()['objects']
-        assert moved[1]['position']==[3000,-1855,2920]
-        mouse.click(*pt(3000,-1855,3300))
+        assert moved[1]['position']==[3000,-2460,2920]
+        mouse.click(*pt(3000,-2460,3300))
         assert page.is_hidden('#turnObject')
         click('#moveHere')
         mouse.click(*pt(-5500,4000))

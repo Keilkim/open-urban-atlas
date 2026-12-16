@@ -4,7 +4,7 @@
 'use strict'
 const ROAD='road.straight',JUNCTION='road.intersection.four_way',CROSS='crossing.assembly'
 const PAVING='sidewalk.paving',RAMP='curb.ramp',EPS=10
-const solids=new Set(['villa','office','apartment','commercial','house','school','industrial'].map(s=>'building.'+s))
+const solids=new Set(['villa','office','apartment','commercial','house','school','industrial','construction'].map(s=>'building.'+s))
 const building=o=>solids.has(o?.code)
 const street=o=>o.code.startsWith('road.')
 const crossing=o=>o.code===CROSS||o.code==='crossing.zebra'
@@ -183,7 +183,8 @@ const bases={
 }
 // Bollards can deliberately restrict traffic. The existing pedestrian
 // conflict warning, like that for drains, must still work at a crossing.
-const roadsideCodes=new Set([...Object.keys(bases),'traffic_control.sign','signage.wayfinding',
+const temporary=['street_furniture.construction_fence','street_furniture.construction_gate']
+const roadsideCodes=new Set([...Object.keys(bases),...temporary,'traffic_control.sign','signage.wayfinding',
   'utility.cabinet','utility.hydrant','utility.vent','landscape.tree_guard','landscape.tree_grate',
   'landscape.hedge','landscape.green_strip','street_furniture.bench','street_furniture.fence',
   'street_furniture.bike_rack','street_furniture.bin','street_furniture.planter','street_furniture.shade'])
@@ -293,10 +294,10 @@ const fixedBase=o=>!o.options?.mount&&(Object.hasOwn(bases,o.code)||o.code==='st
 const stops=new Set(['transit.bus_stop.assembly','transit.bus_stop.shelter','transit.bus_stop.platform'])
 const waitingArea=new Set(['street_furniture.bench','street_furniture.bin','street_furniture.planter',
   'transit.bus_stop.sign','transit.bus_stop.display'])
-const solidFixtures=new Set(['street_furniture.bike_rack','street_furniture.fence','landscape.hedge',
+const solidFixtures=new Set([...temporary,'street_furniture.bike_rack','street_furniture.fence','landscape.hedge',
   'landscape.green_strip','utility.cabinet','utility.hydrant','utility.vent','transit.subway_stairs',
   'transit.subway_elevator','transit.subway_entrance','transit.subway_vent'])
-const rowFixtures=new Set(['street_furniture.fence','landscape.hedge','landscape.green_strip'])
+const rowFixtures=new Set(['street_furniture.fence','street_furniture.construction_fence','landscape.hedge','landscape.green_strip'])
 const obstacle=o=>fixedBase(o)||!o.options?.mount&&(stops.has(o.code)||waitingArea.has(o.code)||solidFixtures.has(o.code))
 function sharedSpace(a,b){
   // A platform supports a shelter and waiting furniture. Two complete
@@ -525,7 +526,7 @@ function check(objects,before,after,options){
   return null
 }
 
-const movable=code=>!!global.AtlasKits?.items[code]||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
+const movable=code=>code==='road.lane.bike'||!!global.AtlasKits?.items[code]||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
   ['traffic_control.sign','signage.wayfinding','utility.pole','utility.cabinet','utility.hydrant','transit.taxi_stand'].includes(code)
 
 const contains=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]
@@ -636,21 +637,22 @@ function reflow(objects,changes,pushes,fixed){
 
 // A perpendicular branch may end at either edge of the selected road.
 // Preserve the far ends unless the entire exposed arm would disappear.
-function adjustArm(o,center,half,shift,objects){
+function adjustArm(o,center,half,shift,objects,centerShift=0){
   const axis=along(o),b=bounds(o),low=b[axis],high=b[axis+2]
   if(low>center+half+EPS||high<center-half-EPS)return
   const limit=global.AtlasGround?.roadLength||{min:100,max:86400}
   const edge=x=>{
     const gap=Math.abs(x-center)-half,side=Math.sign(x-center)
-    if(near(gap,0))return x+side*shift
+    const travel=shift+side*centerShift
+    if(near(gap,0))return x+side*travel
     // With snapping off the end of a T can lie anywhere inside the
     // through road. If the near edge retreats past it, the branch breaks
     // away. At the far edge the same edit exposes a phantom fourth arm.
-    if(gap<0&&gap>shift&&(low<center-half-EPS||high>center+half+EPS))
-      return x+Math.round(side*(shift-gap))
+    if(gap<0&&gap>travel&&(low<center-half-EPS||high>center+half+EPS))
+      return x+Math.round(side*(travel-gap))
     // If widening consumes the entire exposed arm, preserve its former
     // visible length instead of leaving a 100 mm fragment at the corner.
-    if(gap>EPS&&gap<=shift+EPS)return x+side*shift
+    if(gap>EPS&&gap<=travel+EPS)return x+side*travel
     return x
   }
   const a=edge(low),z=edge(high)
@@ -670,8 +672,8 @@ function adjustArm(o,center,half,shift,objects){
   delete next.options.repeat
   return next
 }
-function planWidth(objects,before,after,{section=false}={}){
-  const changes=[copy(after)]
+function planWidth(objects,before,after,{section=false,side=0,walk}={}){
+  const changes=[copy(after),...(walk?.changes||[])]
   if(!before||width(before)===width(after)||![ROAD,JUNCTION].includes(after.code))
     return check(objects,before,after)||{changes}
   const junction=before.code===JUNCTION
@@ -679,7 +681,11 @@ function planWidth(objects,before,after,{section=false}={}){
   const others=objects.filter(o=>o.instanceId!==before.instanceId)
   const roads=others.filter(o=>o.code===ROAD&&sameLevel(o,before))
   const u=along(before),v=1-u,center=before.position[v],initial=bounds(before)
-  const pushes=[],armOffsets=new Map()
+  // A signed grip refers to local Y. Shift the centreline half as far
+  // as the moving kerb and keep the other one fixed, even on reversed roads.
+  const centerShift=junction?0:side*shift*([0,270].includes(before.rotation)?1:-1)
+  changes[0].position[v]=center+centerShift
+  const pushes=walk?.pushes.slice()||[],armOffsets=new Map()
   let lo=initial[u],hi=initial[u+2]
   if(junction){
     // Each plateau block translates diagonally with its two kerbs.
@@ -714,21 +720,23 @@ function planWidth(objects,before,after,{section=false}={}){
         connected.add(o)
         const next=copy(o)
         next.options.roadWidthMm=width(after)
+        next.position[v]+=centerShift
         changes.push(next)
         grew=true
       }
     }while(grew)
-    for(const sign of [-1,1])pushes.push({axis:v,sign,from:center+sign*half,delta:sign*shift,lo,hi})
+    for(const sign of [-1,1])pushes.push({axis:v,sign,from:center+sign*half,delta:sign*shift+centerShift,lo,hi})
     for(const o of others){
       if(along(o)!==u||o.position[u]<lo-EPS||o.position[u]>hi+EPS)continue
       const d=o.position[v]-center,side=Math.sign(d)
       if(crossing(o)&&near(d,0)&&sameLevel(o,before)){
         const next=copy(o)
         next.options.roadWidthMm=width(after)
+        next.position[v]+=centerShift
         changes.push(next)
       }else if(o.code===RAMP&&near(Math.abs(d),half+1050)&&([0,270].includes(o.rotation||0)?1:-1)===-side){
         const next=copy(o)
-        next.position[v]+=side*shift
+        next.position[v]+=side*shift+centerShift
         changes.push(next)
       }
     }
@@ -743,7 +751,7 @@ function planWidth(objects,before,after,{section=false}={}){
       const b=bounds(o)
       if(b[u]>hi+EPS||b[u+2]<lo-EPS||b[v]>center-half+EPS||b[v+2]<center+half-EPS)continue
     }
-    const next=adjustArm(o,before.position[axis],half+(junction?15000:0),shift,objects)
+    const next=adjustArm(o,before.position[axis],half+(junction?15000:0),shift,objects,centerShift)
     if(!next)continue
     if(next.message)return next
     changes.push(next)
@@ -764,11 +772,13 @@ function planWidth(objects,before,after,{section=false}={}){
     const edited=new Set(changes.map(o=>o.instanceId))
     for(const host of objects){
       if(!edited.has(host.instanceId)||armOffsets.has(host.instanceId)||!trafficHost(host))continue
+      const shifted=copy(host)
+      shifted.position[v]+=centerShift
       for(const item of trafficOn(objects,host)){
-        const fit=trafficFit(host,item,width(after))
+        const fit=trafficFit(shifted,item,width(after))
         if(fit.message)return fit
         const {axis,offset}=fit
-        const value=host.position[axis]+offset
+        const value=shifted.position[axis]+offset
         if(value===item.position[axis])continue
         const next=copy(item)
         next.position[axis]=value
@@ -776,7 +786,7 @@ function planWidth(objects,before,after,{section=false}={}){
       }
     }
   }
-  const block=!junction&&global.AtlasPaving?.fitBlock(objects,before,shift,changes)
+  const block=!junction&&global.AtlasPaving?.fitBlock(objects,before,shift,changes,centerShift)
   if(block?.message)return block
   const plan=reflow(objects,changes,pushes,block?.fixed)
   if(junction&&plan.changes){

@@ -28,6 +28,21 @@ function apply(objects,plan){
 for(const turn of [0,90,180,270])for(const side of [-1,1]){
  const at=(x,y,z=0)=>R.rot([x,side*y,z],turn).map((v,i)=>v+[320,-530,0][i])
  const road=item('road',street,at(0,0),turn,{lengthMm:40000})
+ // Alt changes only the outer rows of a rectangle. The moving kerb
+ // adjusts the neighbouring road, leaving its opposite edge fixed.
+ const tiles=[0,1,2].flatMap(j=>[-3000,0,3000].map(x=>
+   item('p'+j+x,path,at(x,5100+3000*j),turn,{pavingGroup:'g'})))
+ const bankScene=[road,...tiles],outer=tiles[7]
+ const both=P.planWidth(bankScene,outer,{...outer,options:{...outer.options,walkWidthMm:3500}},0)
+ assert.equal(both.changes.length,7)
+ const [narrowRoad,...bankTiles]=apply(bankScene,both)
+ assert.equal(narrowRoad.options.roadWidthMm,6700)
+ assert.deepEqual(narrowRoad.position,at(0,-250))
+ assert.deepEqual(bankTiles.slice(3,6),tiles.slice(3,6))
+ for(const i of [0,1,2,6,7,8]){
+  assert.equal(bankTiles[i].options.walkWidthMm,3500)
+  assert.deepEqual(bankTiles[i].position,at((i%3-1)*3000,i<3?4850:11350))
+ }
  const tile=item('tile',path,at(0,5100),turn)
  const end=item('end',path,at(4500,5100),(turn+180)%360,{repeat:2})
  const left=item('left',path,at(-3000,5100),(turn+90)%360)
@@ -56,6 +71,19 @@ for(const turn of [0,90,180,270])for(const side of [-1,1]){
  assert.equal(G.context(changed).ramps.get('back').depth,3600)
  const rows=[road,tile,end,left,beyond,bank,lot,home,slope,block,drain]
  const saved=JSON.stringify(rows)
+ // Dragging the inside grip moves the kerb into the carriageway. The
+ // opposite bank, outward edge, lot and house must stay in place.
+ const inside=P.planWidth(rows,tile,{...tile,options:{walkWidthMm:3600}},-side)
+ const inner=apply(rows,inside)
+ assert.equal(inner[0].options.roadWidthMm,6600)
+ assert.deepEqual(inner[0].position,at(0,-300))
+ assert.deepEqual(inner[1].position,at(0,4800))
+ assert.deepEqual(inner[4].position,at(-9100,4500)) // separate strip on the same kerb
+ assert.deepEqual(inner.slice(5,8),[bank,lot,home])
+ assert.deepEqual(inner[8].position,at(4800,4050))
+ assert.deepEqual(inner[9].position,block.position)
+ assert.deepEqual(inner[10].position,at(0,3150,0))
+ assert.equal(JSON.stringify(rows),saved)
  for(const width of [1800,3100,4700,12000]){
   const info=AtlasHandles.spans(tile).find(s=>s.key==='walkWidthMm')
   const after=AtlasHandles.resized(tile,info,-side,-side*(width-3000),0)

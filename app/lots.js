@@ -56,6 +56,64 @@ function preset(buildingType,previous={}){
  }
  return options
 }
+const amenities=['street_furniture.bench','street_furniture.planter','street_furniture.bike_rack',
+ 'street_furniture.bin','street_furniture.shade','landscape.hedge','people.walking','people.standing','vehicle.bicycle']
+const maxFixtures=96
+// Read only catalogue codes and dimensions. This also runs in the offline
+// analysis tool, which has no DOM or editor state.
+function readPlan(raw){
+ const fail=()=>{throw Error('단지 안의 동, 정문 또는 시설 배치를 확인하세요.')}
+ const numeric=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max
+ const {widthMm:w,depthMm:d,blocks,gate,fixtures}=raw||{}
+ if(!numeric(w,36000,108000)||!numeric(d,22000,80000)||!Array.isArray(blocks)||
+  ![2,3,4,6].includes(blocks.length)||!Array.isArray(fixtures)||fixtures.length>maxFixtures)fail()
+ function point(p){
+  if(!numeric(p?.x,-w/2,w/2)||!numeric(p?.y,-d/2,d/2))fail()
+  return {x:p.x,y:p.y}
+ }
+ const list=blocks.map(b=>{
+  const pos=point(b)
+  if(!numeric(b.w,6000,60000)||!numeric(b.d,5000,38000))fail()
+  if(b.floors!=null&&!numeric(b.floors,4,24))fail()
+  if(b.fill!=null&&!(typeof b.fill==='string'&&/^#[0-9a-f]{6}$/i.test(b.fill)))fail()
+  return {...pos,w:b.w,d:b.d,...(b.floors?{floors:b.floors}:{}),...(b.fill?{fill:b.fill}:{})}
+ })
+ const items=fixtures.map(f=>{
+  const pos=point(f),{code,rotation}=f,tree=root.AtlasAvenue.isTree(code)
+  if(!tree&&!amenities.includes(code)||![0,90,180,270].includes(rotation))fail()
+  const item={code,...pos,rotation}
+  if(tree){
+   item.heightMm=root.AtlasAvenue.read(code,f).heightMm
+   if(!item.heightMm)fail()
+  }
+  return item
+ })
+ const plan={widthMm:w,depthMm:d,blocks:list,gate:gate===null?null:point(gate),fixtures:items}
+ if(planIssue(plan))fail()
+ return plan
+}
+function bases(plan){
+ const boxes=plan.blocks.map((b,i)=>({...b,key:'b'+i}))
+ if(plan.gate)boxes.push({key:'gate',x:plan.gate.x+900,y:plan.gate.y,w:8400,d:2320})
+ for(const [i,p] of plan.fixtures.entries()){
+  // A tree's canopy can hang over a path. Reserve only the trunk and pit.
+  const [w,d]=p.heightMm?[960,960]:root.ATLAS.items[p.code].design.dimensions
+  boxes.push({key:'f'+i,x:p.x,y:p.y,w:p.rotation%180?d:w,d:p.rotation%180?w:d})
+ }
+ return boxes
+}
+function planIssue(plan){
+ const list=bases(plan)
+ for(const [i,a] of list.entries()){
+  if(2*Math.abs(a.x)+a.w>plan.widthMm+2||2*Math.abs(a.y)+a.d>plan.depthMm+2||
+    a.w>60000||a.d>38000||a.key[0]==='b'&&(a.w<6000||a.d<5000))return '단지 크기 안에 들어오도록 배치해 주세요.'
+  for(let j=0;j<i;j++){
+   const b=list[j]
+   if(Math.abs(a.x-b.x)*2<a.w+b.w-2&&Math.abs(a.y-b.y)*2<a.d+b.d-2)return '다른 동이나 시설과 겹쳐요. 빈 곳으로 옮겨 주세요.'
+  }
+ }
+ return ''
+}
 function read(code,raw){
  if(!Object.hasOwn(raw,'buildingType'))return {}
  const type=raw.buildingType
@@ -69,7 +127,13 @@ function read(code,raw){
     raw.gateWidthMm!=null&&![3000,3600].includes(raw.gateWidthMm)||
     raw.passage!=null&&!['over','cut'].includes(raw.passage)||
     raw.curbAccess!=null&&typeof raw.curbAccess!=='boolean')throw Error('건물 앞 바닥이나 차량 진입 폭을 확인하세요.')
- return preset(type,{...raw,frontage:raw.frontage??'none'})
+ const options=preset(type,{...raw,frontage:raw.frontage??'none'})
+ if(type==='complex'&&Object.hasOwn(raw,'compound')){
+  options.compound=readPlan(raw.compound)
+  const issue=planIssue(root.AtlasBuildings.courtyard(options).plan)
+  if(issue)throw Error(issue)
+ }
+ return options
 }
 const metre=n=>+(n/1000).toFixed(3)
 function size(o){
@@ -146,5 +210,5 @@ function example(){
  place('walk-2','people.standing',-675,4700,0)
  return {...A.scene,...root.AtlasInks.preset('diagram'),sceneId:'SC-LOCAL',view:45,objects}
 }
-root.AtlasLots={types,fronts,choice,aliases,preset,read,fit,controls,size,summary,setFront,vehicle,example}
+root.AtlasLots={amenities,maxFixtures,bases,planIssue,types,fronts,choice,aliases,preset,read,fit,controls,size,summary,setFront,vehicle,example}
 })(globalThis)

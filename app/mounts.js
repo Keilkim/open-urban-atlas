@@ -33,7 +33,8 @@ function accepts(code,host){
  if(code===wire||code==='utility.pole_attachment')return c===post
  if(code===camera&&poles.includes(c))return true
  if(code.startsWith(mark))return [road,'road.alley',R.junction].includes(c)
- return building(host)&&(!roof(code)||code==='building.rooftop.antenna'||!pitches.includes(c))
+ // The unfinished frame has neither finished walls nor a rooftop.
+ return c!=='building.construction'&&building(host)&&(!roof(code)||code==='building.rooftop.antenna'||!pitches.includes(c))
 }
 // Static illustrations include rooftop equipment in their catalogue heights.
 // Match the terrace and wall planes in art/city.js and art/more-city.js.
@@ -46,10 +47,10 @@ const shells={
 function shell(host){
  if(host.options.buildingType){
   const B=globalThis.AtlasBuildings
-  return {blocks:B.blocks(host.options),top:B.height(host.options)}
+  return B.blocks(host.options).map(b=>({...b,top:B.height(host.options,b)}))
  }
  const [w,d,top,y=0]=shells[host.code]
- return {blocks:[{x:0,y,w,d}],top}
+ return [{x:0,y,w,d,top}]
 }
 function roofSpot(host,b,m,w,d){
  const x=constrain(m.x,b.w-w-420),y=pitches.includes(host.code)?0:constrain(m.y,b.d-d-420)
@@ -74,13 +75,13 @@ const local=(host,point)=>R.rot(point.map((v,i)=>v-host.position[i]),-host.rotat
 // Intersect the view ray with the two visible walls and the terrace. The
 // nearest apartment block wins in a compound. Store the face in local axes.
 function buildingContact(host,code,point,view){
- const {blocks,top}=shell(host),[x,y]=local(host,point)
+ const blocks=shell(host),[x,y]=local(host,point)
  const [sx,sy]=R.rot([1,1],45-view-host.rotation)
  let best,score=Infinity
  for(const [i,b] of blocks.entries()){
   const a=x-b.x,t=y-b.y
   const dx=b.w/2-a*sx,dy=b.d/2-t*sy
-  const level=clamp(Math.min(dx,dy),0,top)
+  const level=clamp(Math.min(dx,dy),0,b.top)
   const u=a+level*sx,v=t+level*sy
   const distance=Math.hypot(Math.max(0,Math.abs(u)-b.w/2),Math.max(0,Math.abs(v)-b.d/2))
   if(distance>=score)continue
@@ -380,7 +381,7 @@ function pose(code,m,host,end,options={}){
  else if(code===camera&&!building(host))offset=[0,host.code===post?345:284,host.code===pole?2700:3550]
  else if(building(host)){
   if(m.block==null)return
-  const {blocks,top}=shell(host),b=blocks[Math.min(m.block,blocks.length-1)]
+  const blocks=shell(host),b=blocks[Math.min(m.block,blocks.length-1)],top=b.top
   const [w,d,h]=dimensions(code)
   if(roof(code)&&code!==railing){
    const spot=roofSpot(host,b,m,w,d)
@@ -537,7 +538,8 @@ function sizeIssue(objects,host){
   const before=objects.find(o=>o.instanceId===host.instanceId)
   const parent=objects.find(o=>o.instanceId===host.options.mount.id)
   if(!parent)return
-  if(before&&before.options.widthMm!==host.options.widthMm){
+  if(before&&(before.options.widthMm!==host.options.widthMm||
+    before.options.mount?.id===parent.instanceId&&before.position.some((v,i)=>v!==host.position[i]))){
    // A grip moves the centre to preserve the opposite end. Save this
    // adjusted station so follow() does not pull it back on release.
    const m={...host.options.mount}

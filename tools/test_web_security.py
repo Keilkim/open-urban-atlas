@@ -178,7 +178,13 @@ def check_map_sample(browser, origin):
                 const json = response.json.bind(response)
                 response.json = async () => {
                     const result = await json()
-                    await new Promise(resolve => window.releaseSample = resolve)
+                    await new Promise(resolve => {
+                        document.documentElement.dataset.sampleHeld = 'yes'
+                        window.releaseSample = () => {
+                            delete document.documentElement.dataset.sampleHeld
+                            resolve()
+                        }
+                    })
                     return result
                 }
             }
@@ -186,7 +192,7 @@ def check_map_sample(browser, origin):
         }
     }""")
     page.goto(origin + '/#map')
-    page.wait_for_function('!!window.releaseSample')
+    expect(page.locator('html')).to_have_attribute('data-sample-held', 'yes')
     line = dict(type='LineString', coordinates=[[126.984, 37.544], [126.985, 37.544]])
     page.set_input_files('#mapFile', dict(name='local.geojson', mimeType='application/json',
                                          buffer=json.dumps(dict(type='Feature', geometry=line)).encode()))
@@ -195,7 +201,7 @@ def check_map_sample(browser, origin):
     expect(page.locator('#mapApply')).to_be_enabled()
     expect(page.locator('#mapName')).to_have_text('local.geojson')
     page.click('#mapSample')
-    page.wait_for_function('!!window.releaseSample')
+    expect(page.locator('html')).to_have_attribute('data-sample-held', 'yes')
     page.keyboard.press('Escape')
     page.evaluate('releaseSample()')
     page.click('#more')

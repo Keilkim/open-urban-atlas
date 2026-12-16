@@ -2,12 +2,35 @@
 // A preview is a fresh plan from the gesture origin, independent of event rate.
 (function(root){
 'use strict'
-const codes=new Set(['street_furniture.fence','landscape.hedge','landscape.green_strip',
+const bike='road.lane.bike',markEvery=4
+// Derive paint in the direction of travel. Consecutive presses, backwards
+// drags, scene reloads and quarter turns give the same spacing. A real gap
+// or a change of direction starts a new sequence.
+function bikeMarks(objects){
+ const rows=new Map(),marks=new Set(),step=root.ATLAS.items[bike].design.dimensions[0]
+ for(const o of objects){
+  if(o.code!==bike)continue
+  const u=o.rotation%180?1:0,p=o.position
+  const key=[o.rotation,p[1-u],p[2]].join('/')
+  if(!rows.has(key))rows.set(key,[])
+  rows.get(key).push({id:o.instanceId,at:p[u]*(o.rotation>=180?-1:1)})
+ }
+ for(const lane of rows.values()){
+  let end=-Infinity,i=0
+  for(const {at,id} of lane.sort((a,b)=>a.at-b.at)){
+   if(Math.abs(at-end)>1)i=0
+   if(i++%markEvery===0)marks.add(id)
+   end=at+step
+  }
+ }
+ return marks
+}
+const codes=new Set(['street_furniture.fence','street_furniture.construction_fence','landscape.hedge','landscape.green_strip',
  'road.lane.bike','drainage.trench','curb.straight.high','curb.straight.low'])
 const supports=code=>codes.has(code)
 const reject=(message,blockerId)=>({items:[],existing:null,issue:blockerId?{message,blockerId}:{message}})
 const limit=()=>reject('한 장면에는 물체 3,000개, 부품 10,000개까지 놓을 수 있습니다.')
-function plan(objects,seed,point=seed.position){
+function plan(objects,seed,point=seed.position,layout){
  const {code,options={},position:p}=seed
  if(!supports(code))return reject('줄로 놓을 수 없는 시설입니다.')
  const catalogue=root.ATLAS.items,meta=catalogue[code],rules=root.AtlasConstraints
@@ -18,7 +41,8 @@ function plan(objects,seed,point=seed.position){
  const dx=[point[0]-p[0],point[1]-p[1]]
  // Keep the facing of a snapped or manually turned strip when drawing backwards.
  // A click, small pointer jitter or a diagonal tie keeps the preview orientation.
- if(!options.directionLocked&&Math.abs(dx[across])>Math.max(300,Math.abs(dx[along])))
+ const threshold=code===bike||code==='drainage.trench'?step/2:300
+ if(!options.directionLocked&&Math.abs(dx[across])>Math.max(threshold,Math.abs(dx[along])))
   rotation=(rotation+90)%360
  const u=rotation%180?1:0,v=1-u,sign=Math.sign(dx[u])||1
  const count=1+Math.round(Math.abs(dx[u])/step)
@@ -56,6 +80,7 @@ function plan(objects,seed,point=seed.position){
   const position=[...p],item={code,options:{...options},position,rotation}
   position[u]+=sign*step*(i+(repeat-1)/2)
   if(tile)item.options.repeat=repeat
+  if(layout)position[2]=root.AtlasGround.surface(objects,position,null,layout).z+(options.liftMm||0)
   const issue=rules.check(objects,null,item)
   if(issue)return {items:[],issue,existing:null}
   items.push(item)
@@ -63,6 +88,6 @@ function plan(objects,seed,point=seed.position){
  }
  return {items,issue:null,existing:items.length?null:existing}
 }
-root.AtlasModuleRow={supports,plan}
+root.AtlasModuleRow={supports,plan,bike,bikeMarks,markEvery}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasModuleRow
 })(globalThis)

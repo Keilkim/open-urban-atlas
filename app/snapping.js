@@ -15,7 +15,10 @@ const tiles={
   'drainage.trench':[1800,300]
 }
 const axis=r=>[[1,0],[0,1],[-1,0],[0,-1]][((r/90)%4+4)%4]
-const roadWidth=o=>widths.includes(o.options?.roadWidthMm)?o.options.roadWidthMm:7200
+const roadWidth=o=>{
+  const w=o.options?.roadWidthMm
+  return widths.includes(w)||Number.isInteger(w)&&global.AtlasGround?.dragWidth?.(w)===w?w:7200
+}
 const lengthToExit=o=>roadWidth(o)/2+15000
 const isRoad=c=>c===ROAD||c===JUNCTION
 const isCrossing=c=>c===CROSSING||c===ZEBRA
@@ -64,12 +67,46 @@ function localSize(o){
   const count=repeat?Math.min(12,Math.max(1,Math.trunc(opt.repeat)||1)):1
   const scale=global.AtlasAvenue?.isTree(code)&&opt.heightMm?opt.heightMm/base[2]:opt.size>0?opt.size:1
   const length=code===ROAD?7200:opt.widthMm||base[0]
-  return [length*count*scale,(code===ROAD?width:code===PAVING?opt.walkWidthMm||3000:opt.buildingType?opt.depthMm:base[1])*scale]
+  return [length*count*scale,(code===ROAD?width:code===PAVING?opt.walkWidthMm||3000:code==='road.island'?opt.depthMm||base[1]:opt.buildingType?opt.depthMm:base[1])*scale]
 }
 
 function size(o){
   const [w,d]=localSize(o)
   return o.rotation%180?[d,w]:[w,d]
+}
+
+// Follow the two lines through the pointer to their exposed edges. A paved
+// strip may be one long repeat, many square tiles, or several adjacent rows.
+// Do not use the bounding rectangle of a whole L-shaped paving group.
+function walkRun(point,objects){
+  const rows=[[],[]]
+  let host
+  for(const o of objects){
+    if(o.code!==PAVING||o.options?.site)continue
+    const [x,y,z=0]=o.position,[w,d]=size(o),top=z+(o.options?.walkHeightMm??150)
+    const b=[x-w/2,y-d/2,x+w/2,y+d/2]
+    const hitX=b[0]<=point[0]&&point[0]<=b[2],hitY=b[1]<=point[1]&&point[1]<=b[3]
+    if(hitX&&hitY&&(!host||top>host.top||top===host.top&&o.instanceId<host.o.instanceId))host={o,top}
+    if(hitY)rows[0].push({lo:b[0],hi:b[2],top})
+    if(hitX)rows[1].push({lo:b[1],hi:b[3],top})
+  }
+  if(!host)return null
+  const bounds=[]
+  for(const u of [0,1]){
+    let start=-Infinity,end=-Infinity
+    for(const {lo,hi,top} of rows[u].sort((a,b)=>a.lo-b.lo)){
+      if(top!==host.top)continue
+      if(lo>end+1){
+        if(end>=point[u])break
+        start=lo
+      }
+      end=Math.max(end,hi)
+    }
+    bounds[u]=start
+    bounds[u+2]=end
+  }
+  const x=bounds[2]-bounds[0],y=bounds[3]-bounds[1]
+  return {bounds,host:host.o,top:host.top,axis:x>1.25*y?0:y>1.25*x?1:null}
 }
 
 // A bare zebra and a crossing kit paint the same band. Compare their
@@ -265,7 +302,7 @@ function resolve(candidate,objects,step=100,reach=600){
     if(isRoad(code)){
       if(!isRoad(c))continue
       const w=roadWidth(target)
-      if(code===JUNCTION&&w<6000)continue
+      if(code===JUNCTION&&(w<6000||!widths.includes(w)))continue
       const arm=c===JUNCTION?lengthToExit(target):localSize(target)[0]/2
       const extension=code===JUNCTION?w/2+15000:length/2
       // A straight module has two ends. A junction has one exit per local direction.
@@ -339,7 +376,7 @@ function resolve(candidate,objects,step=100,reach=600){
   return best||result
 }
 
-const api={resolve,size,grid,gridPoint,crossingFit,overlappingCrossing,signalConflict,lostCrossings,hasRoad}
+const api={resolve,size,grid,gridPoint,walkRun,crossingFit,overlappingCrossing,signalConflict,lostCrossings,hasRoad}
 global.AtlasSnap=api
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 })(typeof window!=='undefined'?window:globalThis)

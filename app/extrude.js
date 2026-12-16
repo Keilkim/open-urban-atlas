@@ -115,6 +115,20 @@ function visibleSides(p,sx){
 }
 
 const hex=(s,defaultColor)=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:defaultColor
+// Convert each photograph (viewed from outside) to a common frame.
+// Depth runs from the back towards the front. Apply the stretch in the
+// same physical coordinates on the SVG strips and the GLB texture atlas.
+function surfacePoint(o,face,x,y){
+  if(face==='top')return [map(o,[x,0])[0]/o.widthMm,y]
+  if(face==='left'||face==='right')return [face==='right'?1-x:x,map(o,[0,y])[1]/o.heightMm]
+  const [u,v]=map(o,[face==='back'?1-x:x,y])
+  return [u/o.widthMm,v/o.heightMm]
+}
+function patch(o,face,d){
+  const a=surfacePoint(o,face,d.x,d.y),b=surfacePoint(o,face,d.x+d.w,d.y+d.h)
+  return [[Math.min(a[0],b[0]),a[1]],[Math.max(a[0],b[0]),b[1]]]
+}
+const sideName=(dx,dy)=>Math.abs(dx)>=Math.abs(dy)?(dx>0?'top':'bottom'):dy>0?'right':'left'
 function draw(o,angle,ink={}){
   const sx=angle<180?1:-1,sy=angle===45||angle===315?1:-1
   const p=contour(o),out=[],sides=visibleSides(p,sx)
@@ -143,14 +157,28 @@ function draw(o,angle,ink={}){
   for(const i of sides){
     const j=(i+1)%p.length,a=front[i],b=front[j],c=back[j],d=back[i]
     const dx=p[j][0]-p[i][0],dy=p[j][1]-p[i][1]
-    fill([a,b,c,d],tint(.78+.41*dx/Math.hypot(dx,dy)))
+    const name=sideName(dx,dy),face=o.faces?.[name]
+    fill([a,b,c,d],face&&!override?hex(face.color,base):tint(.78+.41*dx/Math.hypot(dx,dy)))
+    if(face&&!override){
+      const roof=name==='top',k=roof?0:1,span=roof?o.widthMm:o.heightMm
+      const start=p[i][k]/span,end=p[j][k]/span
+      const point=(u,v)=>project(mix(p[i],p[j],((roof?u:v)-start)/(end-start)),sy*(2*(roof?v:u)-1))
+      for(const detail of face.details){
+        const [lo,hi]=patch(o,name,detail)
+        lo[k]=Math.max(lo[k],Math.min(start,end))
+        hi[k]=Math.min(hi[k],Math.max(start,end))
+        if(hi[k]<=lo[k])continue
+        fill([point(...lo),point(hi[0],lo[1]),point(...hi),point(lo[0],hi[1])],hex(detail.color,base))
+      }
+    }
     line(segment(c,d),true)
     line(segment(a,d),!sides.includes((i+p.length-1)%p.length))
     line(segment(b,c),!sides.includes(j))
   }
-  fill(front,sy>0?base:tint(.93))
-  if(sy>0)for(const d of o.details||[]){
-    const lo=map(o,[d.x,d.y]),hi=map(o,[d.x+d.w,d.y+d.h])
+  const face=sy>0?o:o.faces?.back
+  fill(front,sy>0||override?base:hex(face?.color,tint(.93)))
+  for(const d of face?.details||[]){
+    const [lo,hi]=patch(o,sy>0?'front':'back',d).map(([u,v])=>[u*o.widthMm,v*o.heightMm])
     const face=clip(p,lo,hi)
     if(face.length<3||area(face)<1e-8)continue
     fill(face.map(a=>project(a)),override?base:hex(d.color,base))
@@ -175,20 +203,31 @@ function draw(o,angle,ink={}){
     box:[x,y,Math.ceil(Math.max(...xs))+pad-x,Math.ceil(Math.max(...ys))+pad-y]}
 }
 
-// Bake the editable colour patches only. A strip of the base colour is
-// reserved for the sides and rear. No uploaded pixels enter the GLB.
+// Bake only vector patches. Leave a gutter around each atlas cell to
+// avoid bleeding between neighbouring faces when sampling the GLB.
+const panels=['front','back','left','right','top','bottom']
+const uvPoint=(face,x,y,multi)=>{
+  if(!multi)return face==='front'?[(4+504*x)/512,(4+496*y)/512]:[.5,506/512]
+  const i=panels.indexOf(face)
+  return [(i%3*512+4+504*x)/1536,(Math.floor(i/3)*512+4+504*y)/1024]
+}
 function texture(o,color){
-  if(!o.details?.length||typeof document==='undefined')return null
+  if(!o.details?.length&&!o.faces||typeof document==='undefined')return null
   const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=512
+  canvas.width=o.faces?1536:512;canvas.height=o.faces?1024:512
   const ctx=canvas.getContext('2d')
-  ctx.fillStyle=color
-  ctx.fillRect(0,0,512,512)
-  ctx.scale(512/o.widthMm,496/o.heightMm)
-  for(const d of o.details){
-    const [x,y]=map(o,[d.x,d.y]),[r,b]=map(o,[d.x+d.w,d.y+d.h])
-    ctx.fillStyle=hex(d.color,color)
-    ctx.fillRect(x,y,r-x,b-y)
+  for(const [i,name] of panels.entries()){
+    if(i&&!o.faces)break
+    const face=name==='front'?o:o.faces?.[name]
+    const x=i%3*512,y=Math.floor(i/3)*512
+    ctx.fillStyle=hex(face?.color,color)
+    ctx.fillRect(x,y,512,512)
+    for(const d of face?.details||[]){
+      const [[u,v],[r,b]]=patch(o,name,d)
+      ctx.fillStyle=hex(d.color,color)
+      const h=o.faces?504:496
+      ctx.fillRect(x+4+504*u,y+4+h*v,504*(r-u),h*(b-v))
+    }
   }
   return Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0))
 }
@@ -199,15 +238,19 @@ function glb(o){
   for(const [a,b,c] of triangles){
     // glTF uses metres, Y up, +Z front. Reverse winding after exchanging Y and Z.
     const tri=[a,c,b].map(i=>vertices[i])
-    const onFront=tri.every(v=>v[1]>0)
     const points=tri.map(([x,y,z])=>[x/1000,z/1000,y/1000])
     const u=points[1].map((x,k)=>x-points[0][k]),v=points[2].map((x,k)=>x-points[0][k])
     const n=u.map((_,i)=>next(u,i)*next(v,i+1)-next(u,i+1)*next(v,i))
     const normal=n.map(x=>x/Math.hypot(...n))
+    const face=n[2]?(n[2]>0?'front':'back'):sideName(n[1],n[0])
     for(let i=0;i<3;i++){
-      const [x,,z]=tri[i]
+      const [x,y,z]=tri[i]
       pos.push(...points[i]);normals.push(...normal)
-      if(png)uv.push(...(onFront?[x/o.widthMm+.5,(1-z/o.heightMm)*496/512]:[.5,504/512]))
+      if(png){
+        const depth=y/o.depthMm+.5
+        uv.push(...uvPoint(face,face==='left'||face==='right'?depth:x/o.widthMm+.5,
+          face==='top'?depth:1-z/o.heightMm,!!o.faces))
+      }
     }
   }
   const chunks=[],bufferViews=[],accessors=[],attributes={}

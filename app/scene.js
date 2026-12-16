@@ -8,6 +8,23 @@ const Lots=globalThis.AtlasLots,Front=globalThis.AtlasFrontage
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 const clone=o=>JSON.parse(JSON.stringify(o))
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
+// Previous draft fingerprints, pinned by code. Rebuilding the shared
+// recipe generator also changes the hashes of otherwise unchanged kits.
+// A successful load rewrites these references using the current catalogue.
+const priorDraft={
+ 'traffic_control.signal.pole':'5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3',
+ 'traffic_control.signal.head':'765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0',
+ 'traffic_control.signal.countdown':'dbf3ba08838804e3656bb19b33c16a3bf2061d346e46f357175f23b8d884e011',
+ 'crossing.assembly':'1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e',
+ 'road.intersection.four_way':'c8149901b2e2526f570fb05a80f37d822a1e976f5701a954567861588d364aee',
+ 'road.intersection.three_way':'773ade1777e20f3b1acca871180aeed54332c7b442903702ef35da1e4070369c',
+ 'road.intersection.roundabout':'91b78640c736141a5c04cc16186cf59a6e1f8e85fd970877f56ce6ef4e3a91b5',
+ 'road.intersection.irregular':'8463b3033a8645bd897da67b37f46ef8cf3daeced8156a4fab5b383f7945cc6e',
+ 'crossing.refuge':'e824983b077167037017b90be4b8e11c45afaea05f56fa0d703b9e7cf0e36636',
+ 'traffic_control.signal.assembly':'5439838f0e0e694c9891e401b82d23c6c53a1bd4cf95c8ba726cd6a350525b0e',
+ 'transit.bus_stop.assembly':'f0f242bc2eaa2394a509b5f6670d5e1eb5bc3fb627c429af49381ab69a786f97',
+ 'people.accompanied_child':'efe9ba86e33db40ed9896a606604c324c49d76a3f84820fa16ccc2bd6ca03ccd'
+}
 // Check the browser's File metadata before allocating text. Files identified
 // by their contents instead of their name still go through AtlasFacility.parse.
 function checkFile(file){
@@ -59,7 +76,8 @@ function decode(input){
    const custom=result.drawings&&Object.hasOwn(result.drawings,o.code)
    if(!custom&&!Object.hasOwn(A.items,o.code))throw Error('알 수 없는 에셋입니다.')
    const m=custom?result.drawings[o.code]:A.items[o.code]
-   if(!custom&&(o.version!==m.version||o.sha256!==m.sha256))throw Error('현재 에셋 버전이나 해시와 다른 장면입니다.')
+   const compatible=o.version==='0.1.0'&&Object.hasOwn(priorDraft,o.code)&&priorDraft[o.code]===o.sha256
+   if(!custom&&(o.version!==m.version||o.sha256!==m.sha256&&!compatible))throw Error('현재 에셋 버전이나 해시와 다른 장면입니다.')
    if(!Array.isArray(o.position)||o.position.length!==3||!o.position.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e7)||
       ![0,90,180,270].includes(o.rotation))throw Error('배치 좌표나 방향을 확인하세요.')
    const opt={},params=o.options??{}
@@ -73,7 +91,7 @@ function decode(input){
    }
    if(custom)Object.assign(opt,Drawing.sizes(m,params))
    else if(m.recipeId&&m.widthChoicesMm.length){
-     opt.widthMm=R.widths.includes(params.widthMm)?params.widthMm:3000
+     opt.widthMm=R.widthsFor(o.code).includes(params.widthMm)?params.widthMm:3000
      opt.signals=params.signals!==false
    }else if(m.stretchPolicy?.mode==='tile'&&Number.isInteger(params.repeat)){
      opt.repeat=clamp(params.repeat,1,12)
@@ -91,6 +109,7 @@ function decode(input){
    if(params.directionLocked===true&&(Front.supports({code:o.code,options:opt})||globalThis.AtlasMapOrient?.supports({code:o.code,options:opt})||o.code==='road.straight'||globalThis.AtlasModuleRow?.supports(o.code)))opt.directionLocked=true
    const item=R.create(o.instanceId,o.code,...o.position.slice(0,2),o.rotation,o.position[2],opt)
    total+=m.recipeId?(m.layout?.length??R.expand(item).parts.length):(opt.repeat||1)+Number(!!opt.guard)+Number(!!opt.grate)
+   if(opt.compound)total+=opt.compound.blocks.length+opt.compound.fixtures.length+Number(!!opt.compound.gate)
    if(total>10000)throw Error('장면에 부품이 너무 많습니다.')
    if(!custom)Object.assign(item,{version:m.version,sha256:m.sha256})
    if(Object.hasOwn(o,'ink'))item.ink=Ink.readInk(o.ink)

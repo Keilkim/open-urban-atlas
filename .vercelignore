@@ -1,7 +1,10 @@
 /*
 !/vercel.json
 !/index.html
-!/app/
+!/api
+/api/*
+!/api/facility.mjs
+!/app
 /app/*
 !/app/*.js
 !/app/*.css
@@ -12,6 +15,6 @@
 /app/tracepanel.js
 /app/tracepanel.css
 /app/localdiagnostics.js
-!/tools/
+!/tools
 /tools/*
 !/tools/build-web.mjs

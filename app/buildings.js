@@ -23,18 +23,73 @@
     return {type,w,d,floors,base,step,top}
   }
   // Occupied storeys only, excluding parapets and rooftop equipment.
-  const height=options=>spec(options)?.top||0
+  const height=(options,block)=>block?.floors?spec(options).step*block.floors:spec(options)?.top||0
+  // Manual layouts use local coordinates. Resizing scales the plan, leaving
+  // tree heights and furniture dimensions in real millimetres. Block indices
+  // remain stable for fittings already mounted on a wall or roof.
+  function grid({w,d},layout){
+    const count=layout?.blocks.length
+    const cols=count?(count%3?2:3):w>=78000?3:2
+    const rows=count?count/cols:d>=46000?2:1
+    return {cols,rows,dx:w/cols,dy:d/rows}
+  }
+  const scaled=({w,d},layout,p)=>({...p,x:n(p.x*w/layout.widthMm),y:n(p.y*d/layout.depthMm)})
   function blocks(options){
     const config=spec(options)
     if(!config)return []
     const {type,w,d}=config
     if(type!=='complex')return [{x:0,y:0,w,d}]
-    const cols=w>=78000?3:2, rows=d>=46000?2:1
-    const result=[],dx=w/cols,dy=d/rows
-    const bw=Math.min(28600,n(dx*.725)),bd=Math.min(15500,n(dy*.48))
+    const layout=options.compound
+    if(layout)return layout.blocks.map(b=>({...scaled(config,layout,b),
+      w:n(b.w*w/layout.widthMm),d:n(b.d*d/layout.depthMm)}))
+    const {cols,rows,dx,dy}=grid(config)
+    const result=[],bw=Math.min(28600,n(dx*.725)),bd=Math.min(15500,n(dy*.48))
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)
       result.push({x:n((i+.5)*dx-w/2),y:n((j+.42)*dy-d/2),w:bw,d:bd})
     return result
+  }
+  // One plan drives the isometric drawing and the overhead editing view.
+  function courtyard(options){
+    const config=spec(options),{w,d}=config,layout=options.compound
+    const list=blocks(options),{cols,rows,dx,dy}=grid(config,layout)
+    const entrance={x:n(dx-w/2),y:n(d/2-1550)},fixtures=[],paths=[]
+    const path=(part,x,y,w,d)=>paths.push({part,x,y,w,d})
+    const tree=(x,y,r)=>fixtures.push({code:'landscape.tree',x:n(x),y:n(y),rotation:0,
+      heightMm:Math.max(3000,n(r*.032)*100)})
+    for(let j=0;j<rows;j++){
+      const y=(j+.82)*dy-d/2
+      path('walk',0,y,w-2300,2300)
+      for(let i=0;i<cols;i++){
+        const b=list[j*cols+i],x=b.x,near=b.y+b.d/2
+        if(y-1150>near)path('access',x,(near+y-1150)/2,2250,y-1150-near)
+        const depth=Math.min(3300,dy*.08)
+        for(const s of [-1,1]){
+          const mid=(i+.5+s*.256)*dx-w/2,cy=y+1450+depth/2
+          let left=mid-dx*.125,right=mid+dx*.125
+          if(cy+depth/2>entrance.y-1450){
+            if(mid<entrance.x)right=Math.min(right,entrance.x-3650)
+            else left=Math.max(left,entrance.x+5450)
+          }
+          const length=right-left,cx=(left+right)/2
+          if(length<800)continue
+          path('garden',cx,cy,length,depth)
+          const count=Math.max(1,n(length/3660))
+          for(let k=0;k<count;k++)tree(cx+length*((k+.5)/count-.5),cy,Math.min(length/count*.45,depth*.6,1090+(i+k+j)*97))
+        }
+      }
+    }
+    for(let i=1;i<cols;i++){
+      const x=i*dx-w/2
+      path('promenade',x,0,2400,d)
+      for(let j=0;j<rows;j++)path('junction',x,(j+.82)*dy-d/2,2400,2300)
+      for(let j=0;j<rows*3;j++)for(const s of [-1,1]){
+        const xOffset=(dx-list[0].w)/4+500
+        tree(x+s*xOffset,(j+.28)*dy/3-d/2,Math.min(1260,dx*.05))
+      }
+    }
+    const gate=layout?layout.gate&&scaled(config,layout,layout.gate):entrance
+    const items=layout?layout.fixtures.map(p=>scaled(config,layout,p)):fixtures
+    return {paths,plan:{widthMm:w,depthMm:d,blocks:list,gate,fixtures:items}}
   }
   // Both drawing and host-aware placement use the same terrace equipment.
   function roofFeatures({x,y,w,d},type){
@@ -56,12 +111,15 @@
     }
     return features
   }
-  function draw(item,angle,style,ink,plan){
+  function draw(item,angle,style,ink,asset,plan){
+    // Map footprints and catalogue fixture callbacks both use slot five.
+    if(asset&&typeof asset==='object'){plan=asset;asset=null}
     const house=plan&&item.options.buildingType==='house'
     const g=house?{type:'house',base:2950,step:2950,floors:item.options.floors,top:plan.height}:spec(item.options)
     const view=[45,135,225,315].indexOf(angle)
     if(!g||view<0)return null
-    const {type,w,d,floors,base,step,top}=g,site=type==='complex'
+    const {type,w,d,base,step}=g,site=type==='complex'
+    let {floors,top}=g
     const vehicle=!site&&['drive','garage'].includes(item.options.frontage)
     const gate=item.options.gateWidthMm===3600?1800:1500
     const access=f=>vehicle&&f.front&&f.sign>0&&f.span===w
@@ -76,7 +134,8 @@
     const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink
     const original=ink.mode==='original'&&!ink.fill
     const paint=key=>ink.fill||style[key]||'#ffffff'
-    const wall=paint('buildingFill'),roof=paint('roofFill'),pane=paint('windowFill')
+    let wall=paint('buildingFill')
+    const roof=paint('roofFill'),pane=paint('windowFill')
     const glass=paint('glassFill'),steel=paint('metalFill'),white=ink.fill||'#ffffff'
     const tint=(c,f)=>original?c.replace(/[0-9a-f]{2}/gi,v=>n(parseInt(v,16)*f).toString(16).padStart(2,'0')):c
     const accent=original?'#397986':roof,trim=original?'#fff5df':steel
@@ -543,7 +602,10 @@
       }
     }
     function building(b){
-      output.push('<g data-part="block">')
+      floors=b.floors||g.floors
+      top=height(item.options,b)
+      wall=ink.fill||b.fill||paint('buildingFill')
+      output.push('<g data-part="block" data-member="b'+(b.number-1)+'">')
       const villa=type==='piloti',bottom=villa?base-240:0
       if(villa)parking(b)
       prism(b.x,b.y,b.w,b.d,bottom,top-bottom,wall,'shell',false,trim)
@@ -560,23 +622,27 @@
     }
 
     const order=(a,b)=>(a.x-b.x)*bx+(a.y-b.y)*by
-    function tree({x,y,r}){
-      const color=original?paint('vegetationFill'):paint('curbFill')
-      const base=project(x,y,0),neck=project(x,y,r*1.25)
-      path('M'+base+' '+neck,'none',1,'trunk')
-      const crown=[[-.96,1.8],[-.56,2.58],[-.12,2.88],[.49,2.68],[.95,2.07],
-        [1,1.46],[.43,1.04],[-.16,.9],[-.72,1.17]]
-      // Face the crown to the camera; its screen-space radius is bounded by r.
-      const at=([u,v])=>project(x+u*r*ax/1.5,y+u*r*ay/1.5,v*r)
-      path('M'+crown.map(at).join(' ')+'Z',color,.81,'tree')
-      path('M'+[crown[6],[.29,1.63],[.11,2.05]].map(at).join(' '),'none',.45)
+    function fixture(p){
+      const {x,y,code,rotation,heightMm}=p
+      const [u,v]=project(x,y).split(' ').map(Number)
+      const facing=(angle+rotation)%360,m=root.ATLAS?.items?.[code]
+      const size=heightMm&&m?heightMm/m.design.dimensions[2]:1
+      if(m){
+        const [a,b,width,depth]=m.views[facing].bounds
+        x0=Math.min(x0,Math.floor(u+a*size));x1=Math.max(x1,Math.ceil(u+(a+width)*size))
+        y0=Math.min(y0,Math.floor(v+b*size));y1=Math.max(y1,Math.ceil(v+(b+depth)*size))
+      }
+      const art=asset?asset(code,facing):root.VIEWS?.[code]?.[facing]||''
+      output.push('<g data-part="'+(heightMm?'tree':'fixture')+'" data-member="f'+p.index+
+        '" data-code="'+code+'" transform="translate('+u+' '+v+') scale('+size+')">'+art+'</g>')
     }
     // A shared gate spans the 2.4 m promenade. Both column shoes and
     // the glazed guard room stand outside the clear pedestrian route.
     function portal({x,y}){
+      wall=paint('buildingFill')
       const booth={x:x+3640,y,w:2100,d:1800}
       const posts=[-1,1].map(s=>({x:x+s*1900,y,w:860,d:1350}))
-      output.push('<g data-part="complex-entrance">')
+      output.push('<g data-part="complex-entrance" data-member="gate">')
       for(const q of [...posts,booth].sort(order)){
         if(q===booth){
           prism(q.x,y,q.w,q.d,0,2580,wall,'guard-booth',true)
@@ -609,60 +675,35 @@
       f.flush()
       output.push('</g>')
     }
-    function courtyard(list){
-      const cols=w>=78000?3:2,rows=d>=46000?2:1,dx=w/cols,dy=d/rows
-      path(ring(0,0,w,d),paint('sidewalkFill'),0,'courtyard',true)
-      const entrance={x:dx-w/2,y:d/2-1550,portal:true},trees=[]
-      for(let j=0;j<rows;j++){
-        const y=(j+.82)*dy-d/2
-        path(ring(0,y,w-2300,2300),paint('curbFill'),.65,'walk')
-        for(let i=0;i<cols;i++){
-          const b=list[j*cols+i],x=b.x
-          const near=b.y+b.d/2
-          path(ring(x,(near+y-1150)/2,2250,y-1150-near),paint('curbFill'),.64,'access')
-          const depth=Math.min(3300,dy*.08)
-          for(const s of [-1,1]){
-            const mid=x+s*dx*.256,cy=y+1450+depth/2
-            let left=mid-dx*.125,right=mid+dx*.125
-            if(cy+depth/2>entrance.y-1450){
-              if(mid<entrance.x)right=Math.min(right,entrance.x-3650)
-              else left=Math.max(left,entrance.x+5450)
-            }
-            const length=right-left,cx=(left+right)/2
-            if(length<800)continue
-            path(ring(cx,cy,length,depth),original?'#c5d9a7':paint('glassFill'),.58,'garden')
-            const count=Math.max(1,n(length/3660))
-            for(let k=0;k<count;k++)trees.push({
-              x:cx+length*((k+.5)/count-.5),y:cy,r:Math.min(length/count*.45,depth*.6,1090+(i+k+j)*97)
-            })
-          }
-        }
-      }
-      for(let i=1;i<cols;i++){
-        const x=i*dx-w/2
-        path(ring(x,0,2400,d),paint('curbFill'),.68,'promenade')
-        for(let j=0;j<rows;j++){
-          const y=(j+.82)*dy-d/2
-          path(ring(x,y,2400,2300),paint('curbFill'),0,'junction')
-        }
-        for(let j=0;j<rows*3;j++)for(const s of [-1,1]){
-          const xOffset=(dx-list[0].w)/4+500
-          trees.push({x:x+s*xOffset,y:(j+.28)*dy/3-d/2,r:Math.min(1260,dx*.05)})
-        }
-      }
-      return trees.concat(entrance)
-    }
+    let sitePlan,ground=''
     if(plan)surveyed(plan.block)
-    else{
-      const list=blocks(item.options).map((b,i)=>({...b,number:i+1}))
-      const objects=site?list.concat(courtyard(list)):list
-      for(const item of objects.sort(order))item.r?tree(item):item.portal?portal(item):building(item)
-    }
+    else if(site){
+      const {paths,plan}=courtyard(item.options)
+      sitePlan=plan
+      path(ring(0,0,w,d),paint('sidewalkFill'),0,'courtyard',true)
+      for(const {part,x,y,w,d} of paths){
+        const garden=part==='garden'
+        const color=garden?original?'#c5d9a7':paint('glassFill'):paint('curbFill')
+        path(ring(x,y,w,d),color,part==='junction'?0:garden?.58:.65,part)
+      }
+      ground=output.splice(0).join('')
+      const objects=plan.blocks.map((b,i)=>({...b,number:i+1}))
+      if(plan.gate)objects.push({...plan.gate,portal:true})
+      objects.push(...plan.fixtures.map((p,index)=>({...p,index})))
+      for(const member of objects.sort(order)){
+        if(member.code)fixture(member)
+        else if(member.portal)portal(member)
+        else building(member)
+      }
+    }else building({x:0,y:0,w,d,number:1})
     const pad=Math.ceil(Math.max(I,O)/2)+3
+    const wrap=body=>'<g data-building="'+type+'" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'
+    const solids=output.join('')
     return {
-      html:'<g data-building="'+type+'" stroke-linejoin="round" stroke-linecap="round">'+output.join('')+'</g>',
+      html:wrap(ground+solids),
+      ...(site?{sitePlan,ground:wrap(ground),solids:wrap(solids)}:{}),
       box:[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2]
     }
   }
-  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures}
+  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures,courtyard}
 })(globalThis)

@@ -73,6 +73,18 @@ function check(o){
 for(const o of [box,wide,tall,{...box,profile:arch},{...box,profile:[...arch].reverse()},
   {...box,profile:[[0,0],[.3,0],[1,0],[1,1],[0,1]]}])check(o)
 
+const faces=Object.fromEntries(['left','right','top','back'].map((key,i)=>[key,{
+  color:'#a0000'+i,details:[{x:.1,y:.2,w:.3,h:.4,color:'#d0000'+i}]
+}]))
+for(const angle of [45,135,225,315]){
+  const {html}=draw({...box,faces,widthMm:5700,stretch},angle)
+  const visible=[angle<180?'right':'left','top',...([135,225].includes(angle)?['back']:[])]
+  for(const [name,face] of Object.entries(faces)){
+    assert.equal(html.includes(face.color),visible.includes(name))
+    assert.equal(html.includes(face.details[0].color),visible.includes(name))
+  }
+}
+
 async function checkGlb(o){
   const result=glb(o),data=Buffer.from(await result.arrayBuffer())
   assert.equal(result.type,'model/gltf-binary')
