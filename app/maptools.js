@@ -487,7 +487,7 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
     if(fitted)value.at=fitted.at
    }
    if(!F.isWalk(part)&&!AtlasMapZebra.fits(road,value,AtlasMapJoins.cached(before),index,part)){
-    layer.innerHTML=AtlasMapZebra.preview(road,value,current().view,true)
+    layer.innerHTML=AtlasMapZebra.preview(road,value,current().view,true,current().terrain)
     tip(F.blocked)
     return
    }
