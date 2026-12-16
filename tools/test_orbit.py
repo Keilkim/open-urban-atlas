@@ -9,6 +9,32 @@ from test_map_controls import save
 from test_mapimport import ROOT, download, upload
 
 
+def paving_grips(p, click):
+    # At 0° and 180° the width grip used to sit under the orange grip.
+    # A quarter turn later the same thing happened to the length grip.
+    data = p.evaluate("""()=>{
+      const code='sidewalk.paving',{version,sha256}=ATLAS.items[code]
+      const tile=Recipes.create('tile',code,0,0,0,0,{walkWidthMm:1800,walkHeightMm:150})
+      return {...ATLAS.scene,view:45,viewOffsetDeg:-45,objects:[{...tile,version,sha256}]}
+    }""")
+    upload(p, '#sceneFile', 'tile.json', json.dumps(data).encode())
+    click('#draw [data-id="tile"]')
+    expect(p.locator('#highlight [data-grip]')).to_have_count(5)
+    hidden = p.evaluate("""()=>{
+      const result=[]
+      for(let i=0;i<24;i++){
+        for(const grip of document.querySelectorAll('#highlight [data-grip]')){
+          const {x,y,width,height}=grip.getBoundingClientRect()
+          if(document.elementFromPoint(x+width/2,y+height/2)?.closest('[data-grip]')!==grip)
+            result.push([degrees.textContent,grip.dataset.grip,grip.dataset.side])
+        }
+        document.querySelector('.orbitRight button:last-child').click()
+      }
+      return result
+    }""")
+    assert not hidden, hidden
+
+
 def check(browser, name, touch=False):
     size = dict(width=390, height=844) if touch else dict(width=1330, height=820)
     p = browser.new_page(viewport=size, is_mobile=touch, has_touch=touch, offline=True)
@@ -57,6 +83,7 @@ def check(browser, name, touch=False):
     expect(angle).to_have_text('45°')
     assert dist(camera(), before) < .001 and p.is_disabled('#undo')
     if touch:
+        paving_grips(p, click)
         assert not errors, errors
         p.close()
         return
@@ -129,6 +156,7 @@ def check(browser, name, touch=False):
     click('#resetView')
     restored = save(p)
     assert restored['view'] == 45 and 'viewOffsetDeg' not in restored
+    paving_grips(p, click)
     assert not errors, errors
     p.close()
 

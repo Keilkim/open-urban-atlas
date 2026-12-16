@@ -467,7 +467,21 @@ function mark(){
  const focus=focusConflict?.owner===selected&&parts.includes(focusConflict)?focusConflict:null
  const ring=focus?'<circle data-conflict cx="'+focus.x+'" cy="'+focus.y+'" r="'+20/scale+'" stroke="#ca4b19" stroke-width="'+2/scale+'" fill="none"/>':''
  const taps=CurbPanel.targets(target,junction).map(p=>project(p,scene.view)).sort((a,b)=>b[1]-a[1])
- const place=(p,axis)=>placeGrip(p,axis,taps)
+ function place(p,axis){
+  const at=placeGrip(p,axis,taps)
+  if(axis!==2)return at
+  // A plan axis can point straight up when the camera turns. Keep its
+  // ends usable and move only the height control, within the canvas.
+  const blocked=([x,y])=>grips.some(([u,v])=>Math.hypot(x-u,y-v)*scale<30)
+  if(!blocked(at))return at
+  const [x,y]=at,u=x*scale+offset[0],step=u<canvas.clientWidth/2?32:-32
+  for(const dx of [step,-step,step*2,-step*2]){
+   if(u+dx<16||u+dx>canvas.clientWidth-16)continue
+   const next=placeGrip([x+dx/scale,y],axis,taps)
+   if(!blocked(next))return next
+  }
+  return at
+ }
  $('highlight').innerHTML=border+ring+CurbPanel.trace(junction,q=>project(q,scene.view),scale)+axes.map(info=>H.draw(handleTarget,info,scene.view,scale,project,grips,place)).join('')
  if(workspace.classList.contains('manipulating'))return
  bar.classList.toggle('partial',!!piece)
