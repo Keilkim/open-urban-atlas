@@ -124,7 +124,7 @@ try{
  assert.deepEqual(body.bbox,bbox)
  assert(!JSON.stringify(body).includes(secret))
  assert(!Object.hasOwn(body.elements[1],'nodes'))
- assert.equal(targets.at(-1).url.host,'overpass.private.coffee')
+ assert.equal(targets.at(-1).url.href,'https://maps.vk.com/osm/tools/overpass/api/interpreter')
  const request=requests.at(-1),query=new URLSearchParams(request.body).get('data')
  assert.equal(request.method,'POST')
  assert.match(request.headers['content-type'],/application\/x-www-form-urlencoded/)
@@ -168,8 +168,11 @@ try{
  mock={features:[{properties:{name:'무효'},geometry:{type:'Point',coordinates:[127,99]}}]}
  await expectError(post(search),502)
  assert.equal(targets.at(-1).url.hostname,'demo.example.test')
+ const name='나'.repeat(80)
+ const full={elements:Array.from({length:8000},(_,i)=>({type:'node',id:i+1,lat:37,lon:127,tags:{name,'name:ko':name}}))}
+ assert(Buffer.byteLength(JSON.stringify(full))>4000000)
  for(const [up,content,expected] of [
-  [200,'<html>'+secret+'</html>',502],[200,{remark:'runtime error: Query timed out',elements:[]},504],
+  [200,full,413],[200,'<html>'+secret+'</html>',502],[200,{remark:'runtime error: Query timed out',elements:[]},504],
   [200,{remark:secret,elements:[]},502],[200,{elements:[{...osm.elements[1],geometry:[a,null]}]},502],
   [200,{elements:[{...osm.elements[0],lat:91}]},502],[200,{elements:Array(10001).fill({})},413],
   [200,{elements:Array.from({length:10},(_,i)=>({...osm.elements[1],id:i+1,geometry:Array(4001).fill(a)}))},413],

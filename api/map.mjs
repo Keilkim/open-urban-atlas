@@ -3,7 +3,8 @@
 // separately hosted MAP_NOMINATIM_URL for sustained use. The shared OSMF
 // Nominatim service is not an upstream of this distributed application.
 // https://operations.osmfoundation.org/policies/nominatim/
-// https://github.com/komoot/photon  •  https://overpass.private.coffee/
+// https://github.com/komoot/photon
+// https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage
 import {createHash} from 'node:crypto'
 
 const userAgent='OpenUrbanAtlas/1.0 (+https://open-urban-atlas.vercel.app)'
@@ -65,7 +66,7 @@ function validate(body){
 function provider(action){
  const nominatim=process.env.MAP_NOMINATIM_URL?.trim()
  const type=action==='area'?'overpass':nominatim?'nominatim':'photon'
- const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||'https://overpass.private.coffee/api/interpreter':
+ const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||'https://maps.vk.com/osm/tools/overpass/api/interpreter':
   nominatim||process.env.MAP_PHOTON_URL?.trim()||'https://photon.komoot.io/api/'
  let url
  try{url=new URL(address)}catch{}
@@ -181,7 +182,11 @@ async function upstream({type,url},input,signal){
  const res=await fetch(url,options)
  if(!res.ok){
   res.body?.cancel().catch(()=>{})
-  if(res.status===429)retry(Math.max(30,Math.ceil(Number(res.headers.get('retry-after'))||30)))
+  if(res.status===429){
+   const hint=res.headers.get('retry-after')||''
+   const wait=/^\d{1,6}$/.test(hint)?Number(hint):(Date.parse(hint)-Date.now())/1000
+   retry(Number.isFinite(wait)?Math.max(30,Math.ceil(wait)):30)
+  }
   if(res.status===504||res.status===408)timeout()
   if(res.status===413)smaller()
   fail(502,'지도 서비스에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
