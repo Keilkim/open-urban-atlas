@@ -154,6 +154,8 @@ function arrange(objects,view,preview=false,others=scene.objects){
   const root=islands.length?window.AtlasIslands.attach(base,islands):base
   return (preview===true&&!A.items[root.code]?.layout?R:G).expand(root).parts.map(o=>location(o,view,root,preview))
  })
+ if(!previewing&&scene.mapShapes?.length)
+  list.push(...window.AtlasMapArt.parts(scene.mapShapes,view,scene.style,Ink.current(scene)))
  for(const island of islands){
   const host=objects.find(o=>o.instanceId===island.owner)
   if(host)list.push({...window.AtlasIslands.draw(island,project,view,scene.style,Ink.effective(scene,'road.island',host.ink)),islandRoads:island.ids})
@@ -197,6 +199,12 @@ function patchDraw(list){
  }
  const drawPart=p=>{
   const n=keepNode(p.instanceId,p.html||'<use href="#'+p.key+'"/>',p.trans,p.owner)
+  if(p.mapIndex!=null){
+   n.removeAttribute('pointer-events')
+   n.setAttribute('class','mapUnit')
+   n.dataset.id=p.instanceId
+   n.dataset.kind=p.shape.kind
+  }
   n.atlasPart=p.instanceId
   n.canPeek=p.ground>=5&&!p.code.startsWith('people.')&&(p.options.heightMm||A.items[p.code]?.design?.dimensions?.[2]||0)>1750
  }
@@ -217,7 +225,7 @@ function patchDraw(list){
 }
 function shadowLayer(list){
  const ellipses=[]
- for(const p of list)if(p.ground>=5&&p.code!=='traffic_control.signal.head'&&!p.options.mount){
+ for(const p of list)if(p.mapIndex==null&&p.ground>=5&&p.code!=='traffic_control.signal.head'&&!p.options.mount){
   const [w,d]=drawing(p.code)?[p.options.widthMm,p.options.depthMm]:A.items[p.code].design.dimensions
   const size=Avenue.isTree(p.code)?Avenue.height(p,variant(p))/Avenue.base(p.code):1
   const rx=Math.max(100,(w+d)*.29*size)
@@ -403,6 +411,7 @@ function mark(){
  if(detailShelf&&!pick&&detailShelf.id!==selected)closeDetails()
  bar.hidden=!sub.length
  if(!sub.length){
+  if(mapTools.mark())return
   if(pick===ramp)showCurbs()
   else $('highlight').replaceChildren()
   return
@@ -643,6 +652,19 @@ function illuminate(){
  patchDraw(parts)
  currentBox=bounds(lighting?parts.concat(lighting.boxes.map(box=>({box}))):parts)
 }
+function roadView(on){
+ canvas.classList.toggle('mapRoadView',on)
+ $('mapRoadView').setAttribute('aria-pressed',on)
+ $('mapRoadView').textContent=on?'전체 다시 보기':scene.objects.length?'길만 선택':'건물 흐리게'
+}
+$('mapRoadView').onclick=()=>{
+ if(action)return
+ const on=!canvas.classList.contains('mapRoadView')
+ if(tool!=='pointer'||mapTools.selected()?.kind!=='road')setTool('pointer')
+ peek.clear()
+ roadView(on)
+ tip(on?'건물과 에셋 뒤의 지도 도로를 선택할 수 있어요. 저장한 그림에는 모두 보입니다.':'건물과 에셋을 다시 선택할 수 있어요.')
+}
 function render(refit=false){
  curbState=null
  nextAnchor=undefined
@@ -659,8 +681,17 @@ function render(refit=false){
  focusConflict=null;conflictIndex=0
  $('warning').hidden=!conflicts.length
  $('warning').textContent=conflicts.length?'보행 구간과 겹친 시설 '+conflicts.length+'개 · 위치 보기 →':''
- $('startHere').hidden=!!scene.objects.length||tool!=='pointer'||saving.isExample
- $('summary').textContent=scene.objects.length+'개 배치 · '+parts.length+'개 부품'
+ $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||tool!=='pointer'||saving.isExample
+ $('mapCredit').hidden=scene.mapSource!=='OpenStreetMap'
+ mapTools.sync()
+ const roads=scene.mapShapes?.filter(shape=>shape.kind==='road').length||0
+ const buildings=(scene.mapShapes?.length||0)-roads
+ $('mapRoadView').hidden=!roads||!(buildings||scene.objects.length)
+ if(!canvas.classList.contains('mapRoadView'))$('mapRoadView').textContent=scene.objects.length?'길만 선택':'건물 흐리게'
+ $('mapFootnote').hidden=$('mapRoadView').hidden&&$('mapCredit').hidden&&$('mapCheckAssets').hidden
+ if($('mapRoadView').hidden&&canvas.classList.contains('mapRoadView'))roadView(false)
+ $('summary').textContent=scene.mapShapes?.length?'길 '+roads+'개 · 건물 '+buildings+'동'+(scene.objects.length?' · 에셋 '+scene.objects.length+'개':''):
+  scene.objects.length+'개 배치 · '+parts.length+'개 부품'
  syncHistoryButtons()
  if(refit)fit()
  mark()
@@ -843,6 +874,8 @@ function refreshTile(code){
  tile.outerHTML=window.scenePreview(code,scene.view,active?turn:0,options)
 }
 function setTool(mode,code=null,variant=null){
+ mapTools.clear()
+ if(code&&canvas.classList.contains('mapRoadView'))roadView(false)
  code=Avenue.placeCode(code)
  if(Shelves.automatic(code))return
  section=null;$('sectionTools').hidden=true
@@ -880,7 +913,7 @@ function setTool(mode,code=null,variant=null){
   const [widthMm,depthMm,heightMm]=A.items[code].design.dimensions
   makeRoom({widthMm,depthMm,heightMm})
  }
- $('startHere').hidden=!!scene.objects.length||tool!=='pointer'||saving.isExample
+ $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||tool!=='pointer'||saving.isExample
  canvas.dataset.tool=tool
  for(const k of ['pointer','pan'])$(k).setAttribute('aria-pressed',String(tool===k))
  $('inspector').hidden=true;$('paint').setAttribute('aria-pressed','false');$('ghost').replaceChildren()
@@ -968,6 +1001,7 @@ function restore(from,to){
  // Camera position belongs to the workspace, except when replacing a whole file.
  const view=scene.view
  if(previous.replaced){
+  roadView(false)
   latest.replaced=true
   latest.work=saving.switchTo(previous.work)
  }
@@ -1116,7 +1150,7 @@ function inspect(){
   const disabled=k==='cornerRadiusMm'&&options.cornerStyle==='square'
   const {min,step}=G.rampWidth
   const max=(k==='widthMm'&&object&&Curb.maxWidth(scene.objects,object))||G.rampWidth.max
-  const choices=G.allowed(code,k)||Array.from({length:1+(max-min)/step},(_,i)=>min+i*step)
+  const choices=G.allowed(code,k,value)||Array.from({length:1+(max-min)/step},(_,i)=>min+i*step)
   const auto=k==='cornerRadiusMm'?'<option value="auto" '+(options[k]==null?'selected':'')+'>자동'+(disabled?'':' · '+G.cornerRadius({...options,cornerRadiusMm:null})/1000+' m')+'</option>':''
   return '<label class="row">'+name+'<select id="'+id+'" '+(disabled?'disabled':'')+'>'+auto+choices.map(n=>
    '<option value="'+n+'" '+(n===value&&(!auto||options[k]!=null)?'selected':'')+'>'+(k==='roadWidthMm'&&n>=6000?n/1000+' m · 왕복 '+(2*window.AtlasStriping.lanes(n/2))+'차로':optionLabel[n]||(n<1000?n+' mm':n/1000+' m'))+'</option>').join('')+'</select></label>'
@@ -1429,6 +1463,7 @@ function inspect(){
  }
 }
 function styles(local=false){
+ mapTools.clear()
  if(!local&&tool!=='pointer')setTool('pointer')
  const object=obj()
  const close=()=>{
@@ -1947,6 +1982,7 @@ function aimAt(e,commit){
 }
 function rotateOnce(){
  if(aim||action||piece)return
+ if(mapTools.selected()){mapTools.edit({type:'rotate',degrees:5});return}
  if(pick){
   if(draft.site)return
   $('rotate')?.click()
@@ -2595,7 +2631,22 @@ canvas.onpointerdown=e=>{
  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;pendingMove=null}
  if(aim){if(e.button===0)aimAt(e,true);return}
  clearObstacle()
- const id=peek.behind(e,e.target.closest('.unit')?.dataset.id)
+ const selecting=tool==='pointer'&&!section&&e.button===0
+ // Chrome can retarget a touch on a map vertex or street to a nearby car.
+ // Prefer the visible geometry at the contact, retaining native resize grips.
+ const precise=selecting&&e.pointerType==='touch'&&scene.mapShapes?.length&&!e.target.closest('[data-grip]')
+  ?document.elementFromPoint(e.clientX,e.clientY):null
+ const target=precise?.closest('.unit,.mapUnit')||e.target.closest('.unit,.mapUnit')
+ const id=peek.behind(e,target?.dataset.id)
+ const hit=selecting&&mapTools.hit(e,id,precise)
+ if(hit){
+  setTool('pointer')
+  action={mode:'map',pointer:e.pointerId,start:[e.clientX,e.clientY],old:scene,
+   drag:mapTools.start(hit,plane(e))}
+  canvas.setPointerCapture(e.pointerId)
+  return
+ }
+ mapTools.clear()
  const handle=e.target.closest('[data-grip]')
  const mode=section?'section':tool==='pan'||e.button===1?'pan':pick?(draft.buildingType?'lot':'place'):handle?'resize':id?'move':'pan'
  peek.clear()
@@ -2725,6 +2776,10 @@ function flushMove(){
  action.lastPoint=[e.clientX,e.clientY]
  const dx=e.clientX-action.start[0],dy=e.clientY-action.start[1]
  if(Math.hypot(dx,dy)>4)action.moved=true
+ if(action.mode==='map'){
+  mapTools.drag(action.drag,plane(e),snapStep(e),false,action.moved)
+  return
+ }
  if(action.mode==='piece'){
   dragPart(e,dx,dy)
   if(action.mode==='piece')return
@@ -2849,6 +2904,12 @@ canvas.onpointerup=e=>{
   return
  }
  if(animationFrame){cancelAnimationFrame(animationFrame);flushMove()}
+ if(action.mode==='map'){
+  const moved=action.moved||Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4
+  mapTools.drag(action.drag,plane(e),snapStep(e),true,moved)
+  endGesture()
+  return
+ }
  // A fast lift can arrive at a different coordinate from the final move
  // sample. Validate the actual drop before accepting the preview.
  const [lastX,lastY]=action.lastPoint||action.start
@@ -2959,6 +3020,7 @@ canvas.onpointercancel=()=>{
  pendingMove=null
  if(action){
   const {pointer,old}=action
+  if(action.mode==='map')mapTools.clear()
   if(section&&action.rangeBefore)Object.assign(section,action.rangeBefore)
   if(canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer)
   if(action.parent){selected=action.parent.id;piece=action.parent.piece}
@@ -3049,6 +3111,7 @@ function gridSettings(){
 }
 function documentData(){
  const output=clone(scene)
+ if(output.mapSource==='OpenStreetMap')output.attribution='© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
  output.grid=gridSettings()
  const relations=[],layout=G.context(scene.objects)
  for(const item of output.objects){
@@ -3067,7 +3130,8 @@ async function saveImage(png){
  const [x,y,w,h]=currentBox,margin=Math.max(w,h)*.035
  const box=[x-margin,y-margin,w+2*margin,h+2*margin]
  const scale=3600/Math.max(box[2],box[3])
- const width=Math.round(box[2]*scale),height=Math.round(box[3]*scale)
+ const width=Math.round(box[2]*scale)
+ let height=Math.round(box[3]*scale)
  const keys=new Set(parts.map(p=>p.key).filter(Boolean))
  const defs=[...keys].map(k=>$(k))
  if(defs.some(node=>node.hasAttribute('data-art-pending'))){
@@ -3097,8 +3161,18 @@ async function saveImage(png){
   return copy.outerHTML
  }).join(''):draw.innerHTML
  const background=lighting?'<rect x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" fill="'+lighting.c.sky+'"/>':''
+ // Put the credit in its own margin, including when rasterizing the SVG.
+ let credit=''
+ if(scene.mapSource==='OpenStreetMap'){
+  const font=Math.min(28,width/36)/scale
+  const top=box[1]+box[3]
+  credit='<rect x="'+box[0]+'" y="'+top+'" width="'+box[2]+'" height="'+2*font+'" fill="white"/>'+
+   '<text x="'+(box[0]+box[2]/2)+'" y="'+(top+1.35*font)+'" fill="#263b53" font-family="sans-serif" text-anchor="middle" font-size="'+font+'">© OpenStreetMap contributors · openstreetmap.org/copyright</text>'
+  box[3]+=2*font
+  height=Math.ceil(box[3]*scale)
+ }
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box.join(' ')+'"><defs>'+
-   (lighting?.gradients||'')+Daylight.bake(library,lighting)+'</defs>'+background+Daylight.bake(body,lighting)+'</svg>'
+   (lighting?.gradients||'')+Daylight.bake(library,lighting)+'</defs>'+background+Daylight.bake(body,lighting)+credit+'</svg>'
  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
  if(!png){download(blob,'urban-atlas.svg');return}
  const img=new Image(),buffer=document.createElement('canvas')
@@ -3121,6 +3195,7 @@ function applyGrid(grid){
 }
 function replaceScene(next,work,startup=false){
  if(action)return
+ roadView(false)
  setTool('pointer')
  const before=snapshot()
  before.replaced=true
@@ -3142,9 +3217,18 @@ $('sceneFile').onchange=async e=>{
  if(!f)return
  try{
    window.AtlasScene.checkFile(f)
-   const text=await f.text(),input=JSON.parse(text)
+   const text=await f.text()
+   if(/\.(osm|xml)$/i.test(f.name)){
+    mapImport.open(window.AtlasMapData.parseXML(text),f.name)
+    return
+   }
+   const input=JSON.parse(text)
    if(/\.facility\.json$/i.test(f.name)||input?.format===window.AtlasFacility.format){
     editDrawing(null,null,{},window.AtlasFacility.parse(text))
+    return
+   }
+   if(Array.isArray(input?.elements)||input?.type==='FeatureCollection'||input?.type==='Feature'||/\.geojson$/i.test(f.name)){
+    mapImport.open(window.AtlasMapData.parse(input),f.name)
     return
    }
    const next=window.AtlasScene.decode(input)
@@ -3348,11 +3432,44 @@ $('paint').onclick=()=>{
  else styles()
 }
 $('blank').onclick=()=>{
- const {drawings,relations,...settings}=scene
+ const {drawings,relations,mapSource,mapShapes,...settings}=scene
  if(saving.isExample)delete settings.environment
  replaceScene({...settings,sceneId:'SC-LOCAL',objects:[]})
 }
 $('reset').onclick=()=>replaceScene(example(),saving.example('서울 사거리'))
+const mapTools=window.AtlasMapTools.attach({
+ current:()=>scene,ready:()=>!action,project,scale:()=>scale,tip,
+ done:()=>setTool('pointer'),
+ focusAsset(id,issue){
+  const visible=parts.filter(p=>p.owner===id)
+  if(!visible.length)return
+  roadView(false)
+  selected=id;propertiesHidden=true
+  const [x,y,w,h]=bounds(visible),W=canvas.clientWidth,H=canvas.clientHeight
+  scale=clamp(Math.min(W*.65/Math.max(w,5000),H*.5/Math.max(h,5000)),base*.3,base*12)
+  offset=[W/2-(x+w/2)*scale,H*.49-(y+h/2)*scale]
+  setTransform();mark();inspect()
+  tip(name(obj().code)+' · '+issue+' · 위치나 도로 폭을 확인하세요.')
+ },
+ focus(index){
+  roadView(false)
+  const [x,y,w,h]=parts.find(p=>p.mapIndex===index).box
+  const W=canvas.clientWidth,H=canvas.clientHeight
+  scale=clamp(Math.min(W*.65/w,H*.52/h),base*.3,base*12)
+  offset=[W/2-(x+w/2)*scale,H*.51-(y+h/2)*scale]
+  setTransform()
+ },
+ commit:shapes=>change(()=>{scene.mapShapes=shapes})
+})
+const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,osm,title})=>{
+ if(action)return
+ const next=window.AtlasScene.decode({...A.scene,...Ink.mapPreset(),sceneId:'SC-LOCAL',view:45,
+  objects,...(shapes?{mapShapes:shapes}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
+ replaceScene(next,saving.project(title))
+ saving.changed()
+ tip(shapes?'길이나 건물을 눌러 보세요. 파란 점을 끌어 모양을 바꿀 수 있어요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
+})
+$('openMap').onclick=$('startMap').onclick=()=>{if(!action)mapImport.open()}
 $('analyze').onclick=()=>{
  if(action)return
  const reveal=id=>{
@@ -3410,6 +3527,7 @@ document.addEventListener('keydown',e=>{
  }
  if(action||aim)return
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='r'&&!e.repeat){e.preventDefault();rotateOnce()}
+ if(['Backspace','Delete'].includes(e.key)&&mapTools.selected()){e.preventDefault();mapTools.edit({type:'delete'})}
  if(['Backspace','Delete'].includes(e.key)&&selected){e.preventDefault();piece?removePart():remove(selected)}
 })
 const environment=window.AtlasLightPanel.attach({
@@ -3434,6 +3552,7 @@ window.AtlasDiagnostics?.connect(()=>({
 }))
 render(true);setTool('pointer')
 saving.init()
+if(window.location.hash==='#map'&&!window.history.state?.atlasDraft)mapImport.open()
 new ResizeObserver(()=>{
  measureTools()
  if(canvas.clientWidth<840){

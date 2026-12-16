@@ -22,6 +22,8 @@ function open(scene,selected,download,reveal){
  $('pairCount').textContent=pairs
  $('isolatedCount').textContent=rows.filter(r=>!r.neighbours.size).length
  $('networkError').hidden=true
+ $('networkScope').textContent=scene.mapShapes?.length?
+  '원래 각도를 유지한 지도 도형은 분석에서 제외됩니다.':'분석 파일에는 장면 전체의 물체와 부품이 포함됩니다.'
  search.value=''
  filter.setAttribute('aria-pressed','false')
  function choose(id,follow=false){

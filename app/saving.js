@@ -135,7 +135,7 @@ function attach({capture,open,ready}){
   check(w)
   try{
    const {data,label}=capture()
-   const details={title:w.title||label,count:data.objects.length}
+   const details={title:w.title||label,count:data.objects.length+(data.mapShapes?.length||0)}
    w.pendingText=JSON.stringify(data)
    pointTo(w.meta)
    w.next={version,details,text:w.pendingText,writer:w.writer}

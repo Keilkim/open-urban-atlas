@@ -19,6 +19,15 @@ function preset(mode){
  }
  return {ink:{mode,innerWidth,outerWidth},style,strokeScale:1}
 }
+// Imported plans start on white paper. Give thin lane markings their own
+// neutral line weight so they remain legible on unfilled streets.
+function mapPreset(){
+ const presetInk=preset('mono')
+ Object.assign(presetInk.style,{innerStroke:'#414141',outerStroke:'#151515',
+  sharedSeam:'#dedede',laneMarking:'#585858'})
+ Object.assign(presetInk.ink,{innerWidth:45,outerWidth:80})
+ return presetInk
+}
 function hex(value){
  if(typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value))throw Error('색상은 #과 6자리 16진수로 입력하세요.')
  return value.toLowerCase()
@@ -284,5 +293,5 @@ function library(host){
  }
  return {refresh,symbol,building,prune}
 }
-return {preset,current,effective,hex,readInk,library}
+return {preset,mapPreset,current,effective,hex,readInk,library}
 })()

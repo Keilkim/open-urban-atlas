@@ -7,6 +7,7 @@ import { parse } from 'node:path'
 globalThis.window=globalThis
 const require=createRequire(import.meta.url)
 globalThis.Recipes=require('../app/recipes.js')
+require('../app/mapshapes.js')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners','lots','forecourt','access','ground',
  'constraints','islands','cornercuts','intersections','scramble','frontage','modulerow','extrude','facility','daylight','buildings','mounts','scene','analysis'])require('../app/'+name+'.js')
 
@@ -24,6 +25,7 @@ function main(files){
    if(!stat.isFile()||stat.size>15_000_000)throw Error('15 MB 이하의 장면 파일이 필요합니다.')
    const input=JSON.parse(readFileSync(file,'utf8'))
    const scene=AtlasScene.decode(input)
+   if(scene.mapShapes?.length)console.error(file+' · 원래 각도를 유지한 지도 도형은 연결 분석에서 제외됩니다.')
    return {key,graph:AtlasAnalysis.build(scene)}
   }catch(error){throw Error(file+' · '+error.message)}
  })

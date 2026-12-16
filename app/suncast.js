@@ -21,12 +21,37 @@ function draw(list,view,dx,dy,variant=()=>0){
  // Work in the local ground plane until the last projection. Consistent
  // winding keeps overlapping solids opaque inside the single SVG path.
  const at=(x,y,z)=>[x+u*z,y+v*z]
- function point([x,y]){
-  const px=Math.round(X+ax*x+bx*y),py=Math.round(Y+ay*x+by*y)
+ function projected(px,py){
   left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py)
   return px+' '+py
  }
+ const point=([x,y])=>projected(Math.round(X+ax*x+bx*y),Math.round(Y+ay*x+by*y))
  const polygon=pts=>paths.push('M'+pts.map(point).join(' ')+'Z')
+ // Map outlines are already in world coordinates. Sweep their actual walls
+ // so recesses remain open until the shadow reaches across them. Use the
+ // rounded screen vertices for winding, even for nearly edge-on faces.
+ function mapBuilding(ring,height){
+  const level=z=>ring.map(([x,y])=>{
+   const [a,b]=R.rot([x+dx*z,y+dy*z],view-45)
+   return [Math.round(iso*(a-b)),Math.round((a+b)/2)]
+  })
+  function face(points){
+   let area=0
+   for(let i=0,j=points.length-1;i<points.length;j=i++)
+    area+=points[j][0]*points[i][1]-points[j][1]*points[i][0]
+   if(!area)return
+   const path=points.map(([x,y])=>projected(x,y))
+   if(area<0)path.reverse()
+   paths.push('M'+path.join(' ')+'Z')
+  }
+  const base=level(0)
+  face(base)
+  if(!dx&&!dy)return
+  const roof=level(height)
+  face(roof)
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++)
+   face([base[j],base[i],roof[i],roof[j]])
+ }
  // Six outer corners of the swept footprint of a rectangular prism.
  function box(x,y,w,d,h,z=0){
   const a=u<0?-w/2:w/2,b=v<0?-d/2:d/2
@@ -180,6 +205,11 @@ function draw(list,view,dx,dy,variant=()=>0){
  if(Number.isFinite(dx)&&Number.isFinite(dy))for(const p of list){
   if(p.ground<5||p.mesh||p.code==='crossing.raised_deck'||p.code==='landscape.grass')continue
   const {code,position,options:o={}}=p
+  if(p.shape?.kind==='road')continue
+  if(p.shape?.kind==='building'){
+   mapBuilding(p.shape.points,o.heightMm)
+   continue
+  }
   const host=o.mount&&hosts.get(o.mount.id)
   if(host&&code===M.wire){
    const other=hosts.get(o.mount.end)

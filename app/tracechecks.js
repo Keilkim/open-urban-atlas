@@ -52,7 +52,7 @@ function inspect(expectedUnits){
  const draw=byId('draw')
  if(draw&&Number.isInteger(expectedUnits)&&draw.childElementCount<4000){
   let rendered=0
-  for(const node of draw.children)if(node.classList.contains('unit'))rendered++
+  for(const node of draw.children)if(node.classList.contains('unit')||node.classList.contains('mapUnit'))rendered++
   if(rendered!==expectedUnits)report('scene-mismatch','편집기에 있는 부품 수와 화면에 그려진 부품 수가 달라요.')
  }
  if(canvas.dataset.tool==='pointer'&&byId('readout')?.hidden!==false){

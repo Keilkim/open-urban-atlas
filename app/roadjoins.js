@@ -3,6 +3,12 @@
 (function(root){
 'use strict'
 const classes={local:['국지도로',6000],collector:['집산도로',10000],minor:['보조간선도로',12000],major:['주간선도로',15000]}
+// Both straight recipes and imported streets use this before limiting a
+// return to the clear space along its two banks. All lengths are in mm.
+function design(kind,classRadius,halfWidth){
+ const target=kind==='bend'?classes.local[1]:classRadius
+ return {target,preferred:target+Math.max(0,halfWidth-3600)}
+}
 const eps=10
 function frame(o){
  const u=o.rotation%180?1:0,v=1-u
@@ -29,8 +35,7 @@ function resolve(objects){
   const kind=['bend','tee','cross'][X.length+Y.length-2]
   // Keep the class reference separate from the drawing preference. Each
   // metre added on one side of the widest road adds a metre to the return.
-  const target=kind==='bend'?6000:Math.max(a.r,b.r)
-  const preferred=target+Math.max(0,Math.max(a.h,b.h)-3600)
+  const {target,preferred}=design(kind,Math.max(a.r,b.r),Math.max(a.h,b.h))
   const node={x,y,z:a.p[2],kind,ids:[a.id,b.id],target,preferred}
   a.nodes.push({node,t:x,h:b.h,arms:X,other:Y})
   b.nodes.push({node,t:y,h:a.h,arms:Y,other:X})
@@ -151,5 +156,5 @@ function alignPaving(entry,network,targetId){
  }
  if(best)entry.position=best
 }
-root.AtlasRoadJoins={classes,resolve,draw,outside,alignPaving}
+root.AtlasRoadJoins={classes,design,resolve,draw,outside,alignPaving}
 })(globalThis)

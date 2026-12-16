@@ -3,6 +3,7 @@ window.AtlasInterface=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
 const icons={
+ map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
  all:'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 6.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM6.5 14l4 7h-8ZM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z',
  tree:'M7 16a4 4 0 0 1-2-7 5 5 0 0 1 3-4 4.5 4.5 0 0 1 8 0 5 5 0 0 1 3 4 4 4 0 0 1-2 7ZM12 22V10m0 4 3-3m-3 4-3-3M8 22h8',
  bus:'M8 3h8q4 0 4 4v9q0 3-3 3H7q-3 0-3-3V7q0-4 4-4ZM4 7h16M4 13h16M7 16h1m8 0h1M7 19v2M17 19v2',

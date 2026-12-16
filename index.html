@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="app/lightpanel.css">
   <link rel="stylesheet" href="app/firstuse.css">
   <link rel="stylesheet" href="app/saving.css">
+  <link rel="stylesheet" href="app/mapimport.css">
 </head>
 <body>
 <header class="topbar">
@@ -21,6 +22,7 @@
     <button id="saveStatus" data-state="idle" aria-haspopup="dialog" title="자동 저장 위치와 최근 작업">저장 위치</button>
     <button id="more" class="sq" data-icon="more" aria-label="추가 도구" aria-expanded="false" aria-controls="secondary"></button>
     <div id="secondary">
+      <button id="openMap" data-icon="map" aria-haspopup="dialog">지도에서 만들기</button>
       <button id="reset" data-icon="reset" title="서울 사거리 예제 열기">예제 열기</button>
       <button id="manage" data-icon="layers">에셋 관리</button>
       <button id="analyze" data-icon="graph" aria-haspopup="dialog">연결 분석</button>
@@ -29,7 +31,7 @@
     </div>
     <span class="rule"></span>
     <button id="blank" data-icon="new" title="자동 저장되는 빈 화면 열기">새 화면</button>
-    <button id="load" data-icon="open" title="장면 또는 시설물 JSON 열기">열기</button><input type="file" hidden id="sceneFile" accept=".json,application/json">
+    <button id="load" data-icon="open" title="장면, 시설물 또는 지도 열기">열기</button><input type="file" hidden id="sceneFile" accept=".json,.geojson,.osm,.xml,application/json">
     <button id="save" class="mainAction" data-icon="save" aria-haspopup="dialog" aria-keyshortcuts="Control+s Meta+s" title="저장 위치와 내보내기">저장</button>
   </nav>
 </header>
@@ -72,7 +74,7 @@
         <button id="startWalk" data-icon="layers">보도 깔기</button>
         <button id="startSite" data-icon="layers">대지 깔기</button>
       </div>
-      <button id="startKits">사거리 등 세트 보기</button>
+      <div><button id="startKits">사거리 등 세트 보기</button><button id="startMap" aria-haspopup="dialog">지도에서 만들기</button></div>
       <p id="startMessage">이 브라우저에 자동 저장됩니다.</p>
       <div id="startStorage"><button id="startFolder" data-icon="open">폴더 지정</button>
         <button id="startLocal">이 브라우저에만 저장</button></div>
@@ -91,6 +93,22 @@
     </div>
     <section id="lightPanel" class="popup" aria-label="환경" hidden></section>
     <div id="inspector" hidden></div>
+    <div id="mapTools" class="floating" role="toolbar" aria-label="지도 도형 편집" hidden>
+      <select id="mapStyle" aria-label="건물 종류">
+        <option value="house">주택</option><option value="villa">빌라</option><option value="retail">상가</option>
+        <option value="office">업무 시설</option><option value="apartment">아파트</option>
+      </select>
+      <select id="mapRoadClass" aria-label="도로 기능" hidden></select>
+      <select id="mapRoadLabel" aria-label="도로 폭 바로 선택" title="폭을 고르거나 옆에서 20 cm씩 조절하세요"></select>
+      <button id="mapLess" aria-label="층수 또는 도로 폭 줄이기">−</button>
+      <output id="mapMeasure"></output>
+      <button id="mapMore" aria-label="층수 또는 도로 폭 늘리기">＋</button>
+      <button id="mapTurnLeft" aria-label="왼쪽 5도 회전" title="왼쪽 5° 회전">↶ 5°</button>
+      <button id="mapTurnRight" aria-label="오른쪽 5도 회전" title="오른쪽 5° 회전">↷ 5°</button>
+      <button id="mapRemovePoint" hidden>점 삭제</button>
+      <button id="mapDelete">삭제</button>
+      <button id="mapDone">완료</button>
+    </div>
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
       <div class="actionRow">
       <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
@@ -130,6 +148,12 @@
     <button id="cancelMove" data-icon="close"><span id="cancelMoveLabel">이동 취소</span></button>
     <div class="canvasNotes">
       <div id="hint"></div>
+      <div id="mapFootnote" hidden>
+        <button id="mapOverlap" hidden title="도로와 겹쳐 보이는 건물을 차례로 확대합니다"></button>
+        <button id="mapCheckAssets" hidden title="지도에서 배치를 확인할 에셋을 차례로 확대합니다"></button>
+        <button id="mapRoadView" hidden aria-pressed="false">건물 흐리게</button>
+        <a id="mapCredit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+      </div>
       <div id="exampleNote" role="status" hidden>예제는 자동 저장되지 않아요. <strong>‘새 화면’</strong>을 눌러 시작하세요.</div>
     </div>
     <div class="floating zoom">
@@ -151,6 +175,79 @@
     </div>
   </main>
 </div>
+<dialog id="mapDialog" aria-labelledby="mapTitle">
+  <div class="dialogHead">
+    <h2 id="mapTitle" data-icon="map">지도에서 만들기</h2>
+    <button class="sq" data-close data-icon="close" aria-label="지도 닫기"></button>
+  </div>
+  <div class="mapSource">
+    <strong id="mapName"></strong>
+    <button id="mapSample" hidden>해방촌 예제</button>
+    <button id="mapBrowse" data-icon="open">지도 파일 열기</button>
+    <input hidden type="file" id="mapFile" accept=".osm,.xml,.geojson,.json">
+    <button id="mapOther" aria-expanded="false" aria-controls="mapArea">다른 지역 찾기</button>
+  </div>
+  <section id="mapArea" hidden>
+    <p><a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener noreferrer">OpenStreetMap에서 지역 선택 ↗</a> 후 작은 구역을 내보내고 ‘지도 파일 열기’로 불러오세요. OSM XML, Overpass JSON, GeoJSON을 15 MB까지 읽습니다.</p>
+    <div id="mapOnline" hidden>
+      <label for="mapCenter">지도 중심</label>
+      <input id="mapCenter" type="text" maxlength="500" placeholder="위도, 경도 또는 OSM 지도 주소" autocomplete="off">
+      <button id="mapFetch">주변 450 m 불러오기</button>
+      <p>누르면 중심 주변의 사각 범위를 Overpass API에 전송합니다.</p>
+    </div>
+  </section>
+  <p id="mapError" role="alert" hidden></p>
+  <div class="mapBody">
+    <section class="mapSelection" aria-label="지도 영역 선택">
+      <div class="mapFrame">
+        <canvas id="mapCanvas" tabindex="0" aria-label="지도에서 끌어 범위 지정. 방향키로 이동, Shift와 방향키로 크기 조절" aria-describedby="mapInstruction"></canvas>
+        <div class="mapNavigation">
+          <button id="mapFocus" data-icon="fit">선택 확대</button>
+          <button id="mapAll">전체 선택</button>
+        </div>
+        <a id="mapSourceCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+      </div>
+      <div class="mapCaption">
+        <span id="mapInstruction">대각선으로 끌어 구역을 정하세요. 한 번 누르면 선택이 이동합니다.</span>
+        <strong id="mapSize"></strong>
+      </div>
+    </section>
+    <section class="mapPanel" aria-label="선택 영역 결과">
+      <div class="mapModes">
+        <button id="mapPlan" aria-pressed="true">장면 미리보기</button>
+        <button id="mapSurvey" aria-pressed="false">에셋 조사</button>
+      </div>
+      <div class="mapScroll">
+        <section id="mapSettings">
+          <div id="mapMethod" role="group" aria-label="도로와 건물 변환 방식">
+            <button id="mapOriginal" aria-pressed="true">원래 각도 유지</button>
+            <button id="mapBlocks" aria-pressed="false">직각 블록</button>
+          </div>
+          <canvas id="mapPreview" aria-label="변환 후 예상되는 도로와 건물의 배치"></canvas>
+          <strong id="mapCount" role="status"></strong>
+          <p id="mapOmitted"></p>
+          <label for="mapWidth">폭 정보가 없는 골목의 기준 폭 <output id="mapWidthLabel" for="mapWidth"></output></label>
+          <input type="range" id="mapWidth" min="3" max="8" step="0.5" value="4">
+          <label id="mapAlignLabel" hidden><input type="checkbox" id="mapAlign" checked> 주된 도로 방향에 맞추기 <span id="mapAngle"></span></label>
+          <p id="mapMethodNote"></p>
+        </section>
+        <section id="mapResults" hidden>
+          <h3>부족한 에셋 후보</h3>
+          <div id="mapGaps"></div>
+          <details id="mapAvailable"><summary>현재 에셋으로 표현 가능</summary><div id="mapMatches"></div></details>
+          <h3 id="mapStreetTitle">Google 스트리트 뷰</h3>
+          <p id="mapNotice"></p>
+          <button id="mapReport" data-icon="save">좌표 포함 조사표 저장 · JSON</button>
+          <div id="mapLinks"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p>별도 작업으로 열립니다. 실행 취소로 이전 장면에 돌아갈 수 있어요.</p>
+    <button id="mapApply" class="mainAction">새 장면 만들기</button>
+  </footer>
+</dialog>
 <dialog id="network" aria-labelledby="networkTitle">
   <div class="dialogHead">
     <h2 id="networkTitle" data-icon="graph">연결 분석</h2>
@@ -172,7 +269,7 @@
     <section id="networkDetail" aria-label="물체의 연결 정보"></section>
   </div>
   <footer>
-    <p>인접은 보행 가능 여부를 뜻하지 않습니다.<br>분석 파일에는 장면 전체의 물체와 부품이 포함됩니다.</p>
+    <p>인접은 보행 가능 여부를 뜻하지 않습니다.<br><span id="networkScope">분석 파일에는 장면 전체의 물체와 부품이 포함됩니다.</span></p>
     <div>
       <button id="analysisJson" data-icon="save" title="편집용 장면과 별도로 분석 데이터 저장">분석 JSON</button>
       <button id="analysisSql" data-icon="save" class="mainAction" title="PostgreSQL 또는 SQLite용 SQL 파일 저장">SQL 저장</button>
@@ -360,6 +457,10 @@
 <script src="app/modulepath.js"></script><script src="app/modulerow.js"></script><script src="app/modules.js"></script>
 <script src="app/drafts.js"></script><script src="app/folder.js"></script><script src="app/saving.js"></script>
 <script src="app/interface.js"></script><script src="app/touchview.js"></script>
+<script src="app/haebangchon.js"></script><script src="app/mapdata.js"></script><script src="app/maplayout.js"></script>
+<script src="app/mapshapes.js"></script><script src="app/mapclearance.js"></script><script src="app/mapjoins.js"></script><script src="app/mapmarkings.js"></script>
+<script src="app/mapcontacts.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/maptools.js"></script>
+<script src="app/mapreview.js"></script><script src="app/mapcanvas.js"></script><script src="app/mapimport.js"></script>
 <script src="app/localdiagnostics.js"></script>
 <script src="app/roadsection.js"></script><script src="app/editor.js"></script>
 </body>

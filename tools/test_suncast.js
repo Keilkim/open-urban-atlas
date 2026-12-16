@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','avenue','buildings','lots','mounts','suncast'])require('../app/'+name)
+for(const name of ['catalog','avenue','buildings','lots','mounts','suncast','striping','roadjoins',
+ 'mapclearance','mapjoins','mapmarkings','mapart'])require('../app/'+name)
 const {draw}=AtlasSunCast
 const views=[45,135,225,315],sun=[[0,0],[1,0],[0,-1],[-1.35,-.8],[.55,1.26]]
 const unit=(code,rotation=0,options={})=>({...Recipes.create('id',code,1615,-2600,rotation,150,options),ground:5})
@@ -70,4 +71,45 @@ assert.ok(size(tree,0)<size(tree,3))
 assert.ok(Math.abs(size({...tree,options:{heightMm:9412}})-size(tree)*2)<=2)
 assert.ok(size(unit('people.walking',0,{size:.68}))<size(unit('people.walking')))
 assert.notEqual(size(unit('street_furniture.streetlight')),size(unit('street_furniture.streetlight',180)))
-console.log('PASS · sun projections, bounds and winding, 4 views, complex blocks, mounting, trees and child scales')
+
+// An offset, tilted L has a large recess that a bounding-box shadow would
+// cover. The same vertices may have either winding after a manual edit.
+const world=([x,y])=>[16000+x-y*.25,-5300+y+x*.25]
+const ring=[[0,0],[20000,0],[20000,5000],[5000,5000],[5000,20000],[0,20000]].map(world)
+function casts(html,[x,y]){
+ for(const [,path] of html.matchAll(/M([ 0-9-]+)Z/g)){
+  const coords=path.split(' ').map(Number)
+  let inside=false
+  for(let i=0,j=coords.length-2;i<coords.length;j=i,i+=2){
+   const a=coords[i],b=coords[i+1],c=coords[j],d=coords[j+1]
+   if((b>y)!==(d>y)&&x<a+(c-a)*(y-b)/(d-b))inside=!inside
+  }
+  if(inside)return true
+ }
+ return false
+}
+for(const view of views)for(const points of [ring,ring.slice().reverse()]){
+ const shape={kind:'building',points,style:'villa',floors:1}
+ const [house,road]=AtlasMapArt.parts([shape,{kind:'road',points:ring.slice(0,2),widthMm:4200}],view)
+ assert.deepEqual(draw([{...road,ground:5}],view,1,1),empty)
+ function project(p){
+  const [a,b]=Recipes.rot(p,view-45)
+  return [Math.round((a-b)*.8660254),Math.round((a+b)/2)]
+ }
+ for(const [dx,dy] of sun){
+  const result=draw([road,house],view,dx,dy)
+  validate(result)
+  const h=AtlasMapArt.height(shape)
+  const roof=points.map(([x,y])=>[x+h*dx,y+h*dy])
+  assert.deepEqual(result.box,extent(points.concat(roof).map(project)))
+  assert.ok(casts(result.html,project(world([2000,12000]))))
+  assert.ok(!casts(result.html,project(world([14000,14000]))))
+  if(!dx&&!dy)assert.equal((result.html.match(/M/g)||[]).length,1)
+ }
+ // For a long shadow, a location between the base and projected roof
+ // must still be covered by a swept wall.
+ const long=draw([house],view,3,0)
+ validate(long)
+ assert.ok(casts(long.html,project(world([7500,12000]))))
+}
+console.log('PASS · sun projections, bounds and winding, 4 views, map footprints, complex blocks, mounting, trees and child scales')

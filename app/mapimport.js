@@ -1,0 +1,216 @@
+// Files stay in this tab. Only an explicit online lookup sends a bounding box.
+// The single-file and hosted builds keep their original connection policies.
+window.AtlasMapImport=(()=>{
+'use strict'
+const $=id=>document.getElementById(id)
+const Data=window.AtlasMapData
+const title='해방촌 · 신흥시장'
+function bounds(input){
+ const text=input.trim()
+ const match=text.match(/^([+-]?\d+(?:\.\d+)?)[,\s]+([+-]?\d+(?:\.\d+)?)$/)||
+  text.match(/^https:\/\/(?:www\.)?openstreetmap\.org\/[^#]*#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)(?:&.*)?$/i)
+ if(!match)throw Error('위도, 경도 또는 OpenStreetMap의 #map 주소를 입력하세요.')
+ const lat=Number(match[1]),lon=Number(match[2])
+ if(!(Math.abs(lat)<85&&Math.abs(lon)<179.97))throw Error('위도와 경도 순서를 확인하세요.')
+ const dy=225/111000,dx=225/(111320*Math.cos(lat*Math.PI/180))
+ return [lon-dx,lat-dy,lon+dx,lat+dy].map(v=>Number(v.toFixed(7)))
+}
+async function lookup(bbox,signal){
+ const [w,s,e,n]=bbox
+ const query='[out:json][timeout:20][bbox:'+[s,w,n,e].join(',')+'];'+
+  '(way[highway];way[building];way[amenity];way[barrier];way[leisure];node[highway];node[amenity];'+
+  'node[shop];node[public_transport];node[natural];node[power];node[barrier];node[leisure];node[man_made];node[railway];);out geom;'
+ let input
+ try{
+  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),
+   {credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal})
+  if(!res.ok||Number(res.headers.get('content-length'))>Data.maxBytes)throw Error()
+  const reader=res.body.getReader(),chunks=[]
+  let size=0
+  for(;;){
+   const {value,done}=await reader.read()
+   if(done)break
+   size+=value.byteLength
+   if(size>Data.maxBytes){reader.cancel();throw Error()}
+   chunks.push(value)
+  }
+  input=JSON.parse(await new Blob(chunks).text())
+ }catch{
+  throw Error('Overpass에서 지도를 받지 못했습니다. 잠시 후 다시 시도하거나 지도 파일을 여세요.')
+ }
+ return Data.parse(input,bbox)
+}
+function table(id,rows){
+ const target=$(id)
+ target.replaceChildren()
+ if(!rows.length)target.textContent='이 구역에서 찾은 항목이 없습니다.'
+ for(const {label,count,basis} of rows){
+  const row=document.createElement('div'),value=document.createElement('span')
+  row.className='mapRow'
+  value.textContent=(basis==='shape'?'형태 추정 · ':'')+count+'건'
+  row.append(label,value)
+  target.append(row)
+ }
+}
+function attach(download,apply){
+ const dialog=$('mapDialog'),preview=$('mapPreview')
+ let data,crop,layout,review,survey=false,pending=null,original=true
+ const hasContent=()=>!!(layout?.objects?.length||layout?.shapes?.length)
+ const map=window.AtlasMapCanvas.attach($('mapCanvas'),(rect,commit)=>{
+  $('mapSize').textContent=Math.round(rect.w)+' × '+Math.round(rect.h)+' m'
+  if(!commit){$('mapApply').disabled=true;return}
+  crop=rect
+  refresh()
+ })
+ function error(message=''){
+  $('mapError').hidden=!message
+  $('mapError').textContent=message
+ }
+ function overlay(){
+  map.overlay(survey?[]:layout?.skippedBuildings||[],survey?review.locations:[])
+ }
+ function showReview(){
+  table('mapGaps',review.gaps)
+  table('mapMatches',review.matches)
+  $('mapAvailable').hidden=!review.matches.length
+  $('mapSurvey').textContent='에셋 조사'+(review.gaps.length?' · '+review.gaps.length:'')
+  $('mapStreetTitle').textContent='Google 스트리트 뷰 · '+review.locations.length+'곳'
+  $('mapNotice').textContent=review.locations.length?
+   '누르면 Google에 위치와 방향을 보내 새 탭에서 엽니다. 주변 영상 유무는 미확인입니다.':'선택한 구역에 조사할 길이 없습니다.'
+  const links=$('mapLinks')
+  links.replaceChildren()
+  review.locations.forEach(({url,label,heading},i)=>{
+   const a=document.createElement('a'),number=document.createElement('b')
+   a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+   number.textContent=i+1
+   a.append(number,label+' · '+heading+'°')
+   a.onfocus=a.onmouseenter=()=>map.highlight(i)
+   a.onblur=a.onmouseleave=()=>map.highlight(-1)
+   links.append(a)
+  })
+ }
+ function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes)}
+ new ResizeObserver(drawPreview).observe(preview)
+ function options(){return {width:$('mapWidth').valueAsNumber,align:!original&&$('mapAlign').checked}}
+ function refresh(){
+  error()
+  review=window.AtlasMapReview.scan(data,crop,window.ATLAS,{free:original})
+  showReview()
+  layout=null
+  $('mapWidthLabel').textContent=options().width.toFixed(1)+' m'
+  $('mapOriginal').setAttribute('aria-pressed',original)
+  $('mapBlocks').setAttribute('aria-pressed',!original)
+  $('mapAlignLabel').hidden=original
+  $('mapMethodNote').textContent=original?
+   '길의 굽이와 건물 윤곽을 유지합니다. 도로 폭을 바꾸면 차선과 교차로 모서리가 함께 바뀝니다. 보도는 따로 놓아 주세요.':
+   '직각에 맞춰 기존 차도와 건물로 조립합니다. 교차로와 보도 연결 도구를 쓸 수 있어요.'
+  try{layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(data,crop,options())}
+  catch(err){error(err.message)}
+  const stats=layout?.stats
+  $('mapCount').textContent=stats?'차도 '+stats.roads+'구간 · 건물 '+stats.buildings+'동':'범위를 줄여 주세요.'
+  $('mapOmitted').textContent=!hasContent()?'차도나 건물이 있는 곳을 선택하세요.':
+   (stats.skipped?'주황색 건물 '+stats.skipped+'동 제외 · ':'')+'폭과 층수, 용도는 정보가 없으면 추정합니다.'
+  $('mapAngle').textContent=layout&&options().align?(-layout.angle).toFixed(1)+'°':''
+  $('mapApply').disabled=!hasContent()||!!pending
+  drawPreview()
+  overlay()
+ }
+ function mode(show){
+  survey=show
+  $('mapPlan').setAttribute('aria-pressed',!show)
+  $('mapSurvey').setAttribute('aria-pressed',show)
+  $('mapResults').hidden=!show
+  $('mapSettings').hidden=show
+  dialog.querySelector('.mapScroll').scrollTop=0
+  if(data){overlay();drawPreview()}
+ }
+ function area(show){
+  $('mapOther').setAttribute('aria-expanded',show)
+  $('mapArea').hidden=!show
+ }
+ function load(source,name,sample=false){
+  data=source
+  $('mapSourceCredit').hidden=!data.osm
+  $('mapName').textContent=name
+  $('mapSample').hidden=sample
+  area(false)
+  const {w,h}=source
+  const size=Math.min(160,w,h)
+  const rect=sample?{x:160,y:100,w:145,h:130}:Math.max(w,h)<=220?
+   {x:0,y:0,w,h}:{x:(w-size)/2,y:(h-size)/2,w:size,h:size}
+  map.load(source,rect)
+  mode(false)
+ }
+ const sample=()=>load(Data.sample(),title,true)
+ function open(source,name){
+  if(!dialog.open)dialog.showModal()
+  if(source)load(source,name)
+  else if(!data)sample()
+ }
+ function stop(){
+  pending?.abort()
+  pending=null
+  $('mapFetch').textContent='주변 450 m 불러오기'
+  $('mapApply').disabled=!hasContent()
+ }
+ dialog.addEventListener('close',stop)
+ $('mapSample').onclick=()=>{stop();sample()}
+ $('mapOther').onclick=()=>{stop();area($('mapArea').hidden)}
+ $('mapBrowse').onclick=()=>$('mapFile').click()
+ $('mapFile').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(!file)return
+  stop()
+  const request=pending=new AbortController()
+  $('mapApply').disabled=true
+  try{
+   if(file.size>Data.maxBytes)throw Error('15 MB 이하의 지도 파일을 선택하세요.')
+   const text=await file.text()
+   if(pending!==request)return
+   const source=text.trimStart().startsWith('<')?Data.parseXML(text):Data.parse(JSON.parse(text))
+   load(source,file.name)
+  }catch(err){error(err instanceof SyntaxError?'OSM XML, GeoJSON 또는 Overpass JSON을 확인하세요.':err.message)}
+  finally{if(pending===request)stop()}
+ }
+ $('mapOnline').hidden=!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')
+ $('mapCenter').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('mapFetch').click()}
+ $('mapFetch').onclick=async()=>{
+  if(pending){stop();return}
+  const request=pending=new AbortController()
+  const timeout=setTimeout(()=>request.abort(),45000)
+  $('mapFetch').textContent='조회 중지'
+  $('mapApply').disabled=true
+  error()
+  try{
+   const bbox=bounds($('mapCenter').value)
+   const source=await lookup(bbox,request.signal)
+   if(pending===request)load(source,'OpenStreetMap · 450 m')
+  }catch(err){if(pending===request)error(err.message)}
+  finally{clearTimeout(timeout);if(pending===request)stop()}
+ }
+ $('mapPlan').onclick=()=>mode(false)
+ $('mapSurvey').onclick=()=>mode(true)
+ $('mapOriginal').onclick=()=>{original=true;refresh()}
+ $('mapBlocks').onclick=()=>{original=false;refresh()}
+ $('mapWidth').oninput=$('mapAlign').onchange=refresh
+ $('mapReport').onclick=()=>{
+  const {x,y,w,h}=crop
+  const [west,north]=data.lonLat(x,y),[east,south]=data.lonLat(x+w,y+h)
+  const report={format:'atlas-map-review/1',bbox:[west,south,east,north],
+   source:data.osm?'© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright':'GeoJSON',
+   method:original?'footprints':'blocks',options:options(),stats:layout?.stats,rotationDegrees:layout&&-layout.angle,
+   coverage:'unverified',...review}
+  download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'atlas-map-review.json')
+ }
+ $('mapApply').onclick=()=>{
+  if(!hasContent()||pending)return
+  try{
+   apply({objects:layout.objects||[],shapes:layout.shapes,osm:data.osm,title:$('mapSample').hidden?title:'지도 작업본'})
+   dialog.close()
+  }catch(err){error(err.message)}
+ }
+ return {open}
+}
+return {attach}
+})()

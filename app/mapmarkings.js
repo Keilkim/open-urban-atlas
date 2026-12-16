@@ -1,0 +1,128 @@
+// Markings for imported streets, in the same local mm as their asphalt.
+// The parent applies one camera transform to both pavement and paint.
+globalThis.AtlasMapMarkings=(()=>{
+'use strict'
+const distance=([x,y],[u,v])=>Math.hypot(u-x,v-y)
+const same=(a,b)=>distance(a,b)<1e-5
+const coords=([x,y])=>Math.round(x)+' '+Math.round(y)
+
+// A junction can cover several short segments near a bend. Merge exclusions
+// along the entire path before calculating the offsets of the open runs.
+function runs(points,cuts){
+ const at=[0]
+ for(let i=1;i<points.length;i++)at.push(at[i-1]+distance(points[i-1],points[i]))
+ const length=at.at(-1),closed=same(points[0],points.at(-1)),gaps=[]
+ for(const [i,{before=0,after=0}] of cuts||[]){
+  if(at[i]==null||before+after<=0)continue
+  const a=at[i]-before,b=at[i]+after
+  gaps.push([a,b])
+  if(closed&&a<0)gaps.push([length+a,length])
+  if(closed&&b>length)gaps.push([0,b-length])
+ }
+ if(!gaps.length)return {length,paths:[points]}
+ const paths=[]
+ let start=0,i=1
+ function point(d){
+  const [x,y]=points[i-1],[u,v]=points[i]
+  const t=(d-at[i-1])/(at[i]-at[i-1])
+  return [x+(u-x)*t,y+(v-y)*t]
+ }
+ gaps.sort((a,b)=>a[0]-b[0])
+ gaps.push([length,length])
+ for(const [end,until] of gaps){
+  if(end>start){
+   while(at[i]<=start)i++
+   const path=[point(start)]
+   while(at[i]<end)path.push(points[i++])
+   path.push(point(end))
+   paths.push(path)
+  }
+  start=Math.max(start,until)
+ }
+ if(closed&&paths.length>1&&same(paths[0][0],paths.at(-1).at(-1))){
+  paths[0]=paths.pop().slice(0,-1).concat(paths[0])
+ }
+ return {length,paths}
+}
+
+function segments(points){
+ const list=[]
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],length=distance(a,b)
+  if(length>1e-5)list.push({a,b,length,x:(b[0]-a[0])/length,y:(b[1]-a[1])/length})
+ }
+ return {list,closed:same(points[0],points.at(-1))}
+}
+// The outside of a turn is a circular arc, like the asphalt's round join.
+// On the inside, trim each tangent to its intersection with the next one.
+// Skip inverted pieces at hairpins instead of painting a spike off the road.
+function offset({list,closed},side){
+ const joins=[]
+ for(let i=0;i<list.length;i++){
+  const a=list[i],b=list[i+1]||(closed?list[0]:null)
+  if(!b)break
+  const cross=a.x*b.y-a.y*b.x,dot=a.x*b.x+a.y*b.y
+  const trim=dot<-.999999?Infinity:Math.max(0,side*cross/(1+dot))
+  const arc=side*cross<-.001?'A'+Math.abs(side)+' '+Math.abs(side)+' 0 0 '+Number(cross>0)+' ':''
+  joins.push({trim,arc})
+ }
+ let path='',connected=false,first
+ for(const [i,s] of list.entries()){
+  const prior=i?joins[i-1]:closed?joins.at(-1):null
+  const start=prior?.trim||0,end=joins[i]?.trim||0
+  if(start+end>=s.length){connected=false;continue}
+  const shift=([x,y],t)=>coords([x-side*s.y+t*s.x,y+side*s.x+t*s.y])
+  const a=shift(s.a,start),b=shift(s.b,-end)
+  if(!i)first=a
+  if(!connected)path+='M'+a
+  else if(prior.arc)path+=prior.arc+a
+  path+='L'+b
+  connected=true
+ }
+ if(closed&&connected&&first&&joins.at(-1).arc)path+=joins.at(-1).arc+first
+ return path
+}
+
+function draw(shape,cuts,palette,edges){
+ const {widthMm,points}=shape
+ if(shape.kind!=='road'||widthMm<6000||points.length<2)return ''
+ const {paths,length}=runs(points,cuts)
+ if(!paths.length&&!edges)return ''
+ const curves=paths.map(segments)
+ const half=widthMm/2,lanes=globalThis.AtlasStriping.lanes(half)
+ const {stripe,yellow=stripe,inside,I}=palette
+ const detail=Math.round(I*(yellow===stripe ? .55 : .25))
+ let html=''
+ function paint(kind,side,width,color,dashed=false,lines=curves){
+  const d=lines.map(curve=>offset(curve,side)).join('')
+  if(!d)return
+  const path='<path d="'+d+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"'+
+   (dashed?' stroke-dasharray="3000 5000"':'')
+  if(inside&&detail)html+=path+' stroke="'+inside+'" stroke-width="'+(width+detail)+'"/>'
+  html+=path+' stroke="'+color+'" stroke-width="'+width+'" data-map-mark="'+kind+'"/>'
+ }
+ for(const sign of [-1,1]){
+  paint('center-line',sign*93,94,yellow)
+  // At a tee the unbroken bank has no cuts. The other bank stops
+  // exactly where the curved stripe becomes tangent to its edge.
+  const bank=edges?runs(points,edges[sign]).paths.map(segments):curves
+  paint(sign<0?'edge-left':'edge-right',sign*(half-300),90,stripe,false,bank)
+  // Native SVG dashes keep the markup proportional to the point count.
+  if(palette.dashes!==false&&length<1e8)for(let i=1;i<lanes;i++)
+   paint('lane-divider',sign*i*half/lanes,110,stripe,true)
+ }
+ return html
+}
+function returns(corners,shapes,palette){
+ let d=''
+ for(const {arc,center:[x,y],r,ids} of corners){
+  const [a,b]=ids.map(i=>shapes[i].widthMm>=6000)
+  if(!a&&!b)continue
+  const half=Math.floor(arc.length/2)
+  const points=arc.slice(a?0:half,b?arc.length:half+1)
+  d+='M'+points.map(([u,v])=>coords([u+(u-x)*300/r,v+(v-y)*300/r])).join('L')
+ }
+ return d?'<path d="'+d+'" stroke="'+palette.stripe+'" stroke-width="90" pointer-events="none" data-map-mark="edge-curve"/>':''
+}
+return {draw,returns}
+})()

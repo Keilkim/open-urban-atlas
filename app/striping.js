@@ -102,7 +102,8 @@
     return marks;
   }
 
-  const api = {diagonals,diagonalWidth,entry,lanes,approach};
+  const roadType = width => width < 6000 ? '골목' : '왕복 '+(2*lanes(width/2))+'차로';
+  const api = {diagonals,diagonalWidth,entry,lanes,approach,roadType};
   root.AtlasStriping = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);
