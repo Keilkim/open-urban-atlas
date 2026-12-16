@@ -425,22 +425,12 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
   const item=state.item||AtlasMapPresets.placement(before[index])
   const dx=e.clientX-start[0],dy=e.clientY-start[1]
   let travel=-dy/scale()
-  if(info.direction){
-   const {view,terrain}=current()
+  const {view,terrain}=current()
+  if(info.direction&&terrain){
+   travel=AtlasTerrain.gripTravel(terrain,view,item,info,side,dx/scale(),dy/scale())
+  }else if(info.direction){
    const [u,v]=flatProject([...info.direction,0],view)
-   let px=dx/scale(),py=dy/scale()
-   if(terrain){
-    // Follow the actual end of the dimension, regardless of the visual
-    // grip padding or kerb height. Undo the change in ground elevation
-    // before measuring the displacement along the original screen axis.
-    const d=(info.pivot||0)+side*info.length/2
-    const x=item.position[0]+d*info.direction[0],y=item.position[1]+d*info.direction[1]
-    const a=px/1.7320508,b=py-AtlasTerrain.height(terrain,[x,y])
-    const [sx,sy]=AtlasBearing.rot([b+a,b-a],45-view)
-    const end=AtlasTerrain.unproject(terrain,[x+sx,y+sy],view)
-    ;[px,py]=flatProject([end[0]-x,end[1]-y,0],view)
-   }
-   travel=(px*u+py*v)/(u*u+v*v)
+   travel=(dx*u+dy*v)/(scale()*(u*u+v*v))
   }
   const result=H.resized(item,info,side,travel,dy)
   if(state.item){

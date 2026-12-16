@@ -12,7 +12,7 @@ function circle(n){
 // Offsets above the supporting pole, matching the generated signal assembly.
 const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.countdown':2490,
  'traffic_control.signal.button':970,'traffic_control.signal.audible':1630}
-function draw(list,view,dx,dy,variant=()=>0){
+function draw(list,view,dx,dy,variant=()=>0,terrain){
  const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,AtlasMounts:M,AtlasBearing,ATLAS}=globalThis
  const rot=AtlasBearing?.rot||R.rot,angle=AtlasBearing?.angle||(p=>p.rotation)
  const hosts=list.some(p=>p.options?.mount)?new Map(list.map(p=>[p.instanceId,p])):null
@@ -33,8 +33,9 @@ function draw(list,view,dx,dy,variant=()=>0){
  // rounded screen vertices for winding, even for nearly edge-on faces.
  function mapBuilding(ring,height){
   const level=z=>ring.map(([x,y])=>{
-   const [a,b]=rot([x+dx*z,y+dy*z],view-45)
-   return [Math.round(iso*(a-b)),Math.round((a+b)/2)]
+   const q=[x+dx*z,y+dy*z]
+   const [a,b]=rot(q,view-45)
+   return [Math.round(iso*(a-b)),Math.round((a+b)/2-(terrain?AtlasTerrain.height(terrain,q):0))]
   })
   function face(points){
    let area=0
@@ -211,7 +212,8 @@ function draw(list,view,dx,dy,variant=()=>0){
     const t=i/12,mix=(x,y)=>x+(y-x)*t
     const [x,y,z]=rot(start.map((n,j)=>mix(n,end[j])),view-45)
     const ground=mix(base(a),base(b)),h=z-ground-4*t*(1-t)*M.wireSag
-    const next=[x+h*vx-ground,y+h*vy-ground,0]
+    const floor=ground+(terrain?AtlasTerrain.height(terrain,rot([x+h*vx,y+h*vy],45-view)):0)
+    const next=[x+h*vx-floor,y+h*vy-floor,0]
     if(last)rod(last,next,46)
     last=next
    }
@@ -254,8 +256,15 @@ function draw(list,view,dx,dy,variant=()=>0){
   const lift=host?position[2]-host.position[2]+(host.options.liftMm||0):
    p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
   const [x,y,z]=rot(position,view-45)
+  // Project the shadow onto the local terrain tangent. The caster itself
+  // remains vertical and keeps its mounting offset relative to this surface.
+  if(terrain){
+   const [,g,,k]=AtlasTerrain.groundMatrix(terrain,position,view)
+   ay=g*ax+k*ay
+   by=g*bx+k*by
+  }
   X=iso*(x-y)+(ax*u+bx*v)*lift/scale
-  Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale
+  Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale-(terrain?AtlasTerrain.height(terrain,position):0)
   shape(code,o,width,depth,height)
   if(p.sitePlan?.gate){
    const {x,y}=p.sitePlan.gate

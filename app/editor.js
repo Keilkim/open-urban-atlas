@@ -752,7 +752,15 @@ function resizeSelected(e,placing=false){
  let {origin,info,start}=action
  const dx=e.clientX-start[0],dy=e.clientY-start[1]
  const oriented=info.orientation!=null?{...origin,rotation:info.orientation}:origin
- let travel=H.delta(oriented,info.axis,dx,dy,scene.view,scale,flatProject)
+ let travel
+ if(scene.terrain&&info.axis!==2){
+  // A grouped grip belongs to the whole footprint, even when only its
+  // outer row is being resized. New placements start at the pointer.
+  const group=action.shape
+  const target=group?{...oriented,position:group.position}:oriented
+  const grip=group&&info.key==='walkWidthMm'?{...info,length:group.depth}:info
+  travel=AtlasTerrain.gripTravel(scene.terrain,scene.view,target,grip,placing?0:action.side,dx/scale,dy/scale)
+ }else travel=H.delta(oriented,info.axis,dx,dy,scene.view,scale,flatProject)
  action.resizeAlt=e.altKey
  if(action.shape&&info.key==='repeat')return resizeColumns(e,travel)
  const side=placing?(info.onlySide||Math.sign(travel)||1):action.side

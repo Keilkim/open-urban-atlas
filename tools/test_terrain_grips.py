@@ -67,9 +67,33 @@ def run(browser, url):
             walk = row['walks']['right']
             assert abs(walk['walkWidthMm']-after) <= 100, (view, slope, walk)
             assert walk['walkHeightMm'] == 150 and row['roadWidthMm'] == 4000
+
+        # Place an independent catalogue tile over the same ground. Its
+        # padded handle can be well outside the physical edge at low zoom.
+        data.pop('mapShapes')
+        data['objects'] = p.evaluate("""()=>{
+          const code='sidewalk.paving',{version,sha256}=ATLAS.items[code]
+          const options={repeat:4,walkWidthMm:1800,walkHeightMm:150}
+          return [{...Recipes.create('tile',code,0,2900,0,0,options),version,sha256}]
+        }""")
+        upload(p, '#sceneFile', 'tile.json', json.dumps(data).encode())
+        expect(p.locator('#draw [data-id=tile]').first).to_be_visible()
+        p.mouse.click(*point(900))
+        expect(grip).to_have_count(2)
+        box = p.locator('#highlight [data-grip=walkWidthMm][data-side="1"]').bounding_box()
+        x, y = box['x']+box['width']/2, box['y']+box['height']/2
+        start, end = point(1800), point(4800)
+        p.mouse.move(x, y)
+        p.mouse.down()
+        p.mouse.move(x+end[0]-start[0], y+end[1]-start[1], steps=6)
+        p.mouse.up()
+        tile, = save(p)['objects']
+        width = tile['options']['walkWidthMm']
+        assert abs(width-4800) <= 100, (view, slope, tile)
+        assert tile['position'][1]-width/2 == 2000 and tile['options']['walkHeightMm'] == 150
     assert not errors, errors
     p.close()
-    print('PASS · uphill and downhill walk drags, sampled ridge, fixed kerb and oblique camera')
+    print('PASS · native and mapped paving drags, uphill, downhill, sampled ridge and oblique camera')
 
 
 if __name__ == '__main__':

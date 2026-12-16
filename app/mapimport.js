@@ -99,6 +99,33 @@ function attach(download,apply,current){
  function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes,current(),layout?.parkPlan)}
  new ResizeObserver(drawPreview).observe(preview)
  function options(){return {width:$('mapWidth').valueAsNumber,align:!original&&$('mapAlign').checked}}
+ function includeParks(){
+  let plan
+  try{plan=AtlasParkImport.convert(data,crop)}
+  catch(err){
+   // A bad ring need not prevent importing the ordinary roads and buildings.
+   $('mapParksLabel').hidden=false
+   $('mapParksCount').textContent='공원·산책로 함께 가져오기'
+   if($('mapParks').checked)throw err
+   return '공원과 산책로 제외'
+  }
+  let summary=[plan.areas.length&&'공원·녹지 등 '+plan.areas.length+'곳',
+   plan.paths.length&&'산책로 등 '+plan.paths.length+'구간',plan.entrances.length&&'입구 '+plan.entrances.length+'곳']
+   .filter(Boolean).join(' · ')
+  $('mapParksLabel').hidden=!summary
+  $('mapParksCount').textContent=summary+' 함께 가져오기'
+  if(!summary||!$('mapParks').checked)return ''
+  layout.parkPlan=plan
+  if(plan.areas.some(a=>a.kind==='wood')){
+   $('mapPlantLabel').hidden=false
+   if($('mapPlant').checked){
+    const trees=AtlasParks.forest({objects:layout.objects,mapShapes:layout.shapes,parkPlan:plan})
+    layout.objects.push(...trees)
+    summary+=' · 추정 식재 '+trees.length+'그루'
+   }
+  }
+  return summary
+ }
  function refresh(){
   error()
   review=window.AtlasMapReview.scan(data,crop,window.ATLAS,{free:original})
@@ -122,24 +149,7 @@ function attach(download,apply,current){
     $('mapFixturesLabel').hidden=!objects.length
     $('mapFixtureCount').textContent='지도에 표시된 시설물 '+objects.length+'개 함께 배치'
     layout.objects=$('mapFixtures').checked?objects:[]
-    const plan=AtlasParkImport.convert(data,crop)
-    const counts=[plan.areas.length&&'공원·녹지 등 '+plan.areas.length+'곳',
-     plan.paths.length&&'산책로 등 '+plan.paths.length+'구간',plan.entrances.length&&'입구 '+plan.entrances.length+'곳']
-     .filter(Boolean).join(' · ')
-    $('mapParksLabel').hidden=!counts
-    $('mapParksCount').textContent=counts+' 함께 가져오기'
-    if(counts&&$('mapParks').checked){
-     summary=counts
-     layout.parkPlan=plan
-     if(plan.areas.some(a=>a.kind==='wood')){
-      $('mapPlantLabel').hidden=false
-      if($('mapPlant').checked){
-       const trees=AtlasParks.forest({objects:layout.objects,mapShapes:layout.shapes,parkPlan:plan})
-       layout.objects.push(...trees)
-       summary+=' · 추정 식재 '+trees.length+'그루'
-      }
-     }
-    }
+    summary=includeParks()
    }
   }catch(err){layout=null;error(err.message)}
   const stats=layout?.stats
@@ -168,8 +178,8 @@ function attach(download,apply,current){
  }
  function load(source,name,sample=false){
   data=source
-  if(source.areas.length||source.roads.some(r=>AtlasParkImport.pathKinds.has(r.tags.highway))&&
-     !source.buildings.length&&!source.roads.some(r=>AtlasMapLayout.roadTypes.has(r.tags.highway)))original=true
+  if(!source.buildings.length&&!source.roads.some(r=>AtlasMapLayout.roadTypes.has(r.tags.highway))&&
+     (source.areas?.length||source.roads.some(r=>AtlasParkImport.pathKinds.has(r.tags.highway))))original=true
   $('mapOverlayNote').textContent='OSM · WGS84 GeoJSON · 공원명, 공원구분, 경도, 위도가 있는 CSV'
   body.hidden=false
   $('mapSourceCredit').hidden=!data.osm

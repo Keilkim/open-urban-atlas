@@ -79,7 +79,7 @@ function parse(text,bounds){
  const header=Object.create(null)
  const tokens=text.matchAll(/\S+/g)
  const number=s=>{
-  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s))invalid()
+  if(!s||s.length>64||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))invalid()
   return Number(s)
  }
  let entry=tokens.next()
@@ -148,6 +148,20 @@ function unproject(t,p,view){
   else r=d
  }
  return at((l+r)/2)
+}
+// Follow the real end of a dimension, ignoring handle padding. Reconstruct
+// the pointer ray at its new location, then measure travel along the same
+// screen axis as on flat ground. Changes of grade can occur mid-drag.
+function gripTravel(t,view,item,info,side,dx,dy){
+ const [u,v]=info.direction||AtlasBearing.rot([1,0],AtlasBearing.angle(item)+info.axis*90)
+ const front=info.axis===1&&side>0?item.options.frontDepthMm||0:0
+ const d=side?(info.pivot||0)+side*info.length/2+front:0
+ const x=item.position[0]+d*u,y=item.position[1]+d*v
+ const [sx,sy]=camera(view),a=dx/(2*iso),b=dy-height(t,[x,y])
+ const end=unproject(t,[x+sy*a+sx*b,y-sx*a+sy*b],view)
+ const [px,py]=project(null,[end[0]-x,end[1]-y],view)
+ const [ux,uy]=project(null,[u,v],view)
+ return (px*ux+py*uy)/(ux*ux+uy*uy)
 }
 // Match long street edges, paths and foundation walls to the DEM. Keep a
 // hard cap per segment so a very dense drawing has bounded rendering work.
@@ -337,5 +351,5 @@ function place(t,p,view,root=p,find){
  }
  return unit
 }
-return {maxBytes,read,parse,slope,height,project,unproject,steps,sample,foundation,part,place,groundMatrix}
+return {maxBytes,read,parse,slope,height,project,unproject,gripTravel,steps,sample,foundation,part,place,groundMatrix}
 })()

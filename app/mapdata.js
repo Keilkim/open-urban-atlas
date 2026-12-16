@@ -141,8 +141,9 @@ function geojson(input,add){
   const planned=type==='Polygon'&&Object.keys(raw).some(k=>
    /^(FIG_.*_CD|DGM_?AR_?CODE|도형.*코드|시설종류|시설세분|공원구분|공원유형)$/i.test(k)||
    typeof raw[k]==='string'&&/^UQT\d{3}$/i.test(raw[k]))
-  if(type==='LineString'&&!tags.highway&&window.AtlasParkImport?.pathKinds.has(raw.kind))tags.highway=raw.kind
-  if(type==='Point'&&raw.kind==='entrance')tags['park:entrance']='yes'
+  const category=raw.kind||raw.type
+  if(type==='LineString'&&!tags.highway&&window.AtlasParkImport?.pathKinds.has(category))tags.highway=category
+  if(type==='Point'&&category==='entrance')tags['park:entrance']='yes'
   // Only infer roads/footprints for plain geometry. A park or a waterway
   // should not silently become a building or road.
   if(!land&&!planned&&!Object.keys(tags).some(k=>classes.has(k))&&!raw.type&&!raw.class&&!raw.category&&!raw.kind){

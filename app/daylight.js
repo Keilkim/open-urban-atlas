@@ -152,8 +152,9 @@ function lighting(scene,list,project,variant){
  const c=colors(scene,list),{rules,values}=stylesheet(c)
  let gradients=gradient('lightPool',c.light,false)+gradient('lampGlow',c.light,true)+gradient('shopPool',c.room,false)
  const cached=materials(list),key=[scene.view,e.sunX,e.sunY].join()
- if(e.shadow&&cached.key!==key){
-  cached.cast=AtlasSunCast.draw(list,scene.view,-e.sunX*.014,-e.sunY*.014,variant)
+ if(e.shadow&&(cached.key!==key||cached.terrain!==scene.terrain)){
+  cached.cast=AtlasSunCast.draw(list,scene.view,-e.sunX*.014,-e.sunY*.014,variant,scene.terrain)
+  cached.terrain=scene.terrain
   cached.key=key
  }
  const cast=e.shadow?cached.cast:null
@@ -162,8 +163,14 @@ function lighting(scene,list,project,variant){
   floor.push('<g data-shadow="sun" fill="#0b1731" opacity="'+e.shadow*.0065+'">'+cast.html+'</g>')
   boxes.push(cast.box)
  }
- const local=(p,u,v,z)=>{
+ const offset=(p,u,v,z)=>{
   const [x,y]=project([u,v,z],p.angle)
+  if(!p.vehicleMatrix)return [x,y]
+  const [a,b,c,d]=p.vehicleMatrix
+  return [a*x+c*y,b*x+d*y]
+ }
+ const local=(p,u,v,z)=>{
+  const [x,y]=offset(p,u,v,z)
   return [Math.round(p.x+x),Math.round(p.y+y)]
  }
  function pool([x,y],w,kind,gain){
@@ -179,7 +186,7 @@ function lighting(scene,list,project,variant){
    vehicleGradients=true
   }
   const {front,rear,reach,core}=vehicleLamps[p.code]
-  const [ux,uy]=project([1,0,0],p.angle),[vx,vy]=project([0,1,0],p.angle)
+  const [ux,uy]=offset(p,1,0,0),[vx,vy]=offset(p,0,1,0)
   // Project each pool with the roadway. The offset focus places its brightest
   // point just ahead of the bumper. Include the rotated extents in exports.
   const rx=reach/2,ry=reach*.23,cx=front[0]+rx
@@ -194,11 +201,12 @@ function lighting(scene,list,project,variant){
    ')" fill="url(#headlightPool)" opacity="'+e.lamps*.0055+'">'+beams+'</g>')
   // Only the facing lenses shine through. In profile, show the near corner
   // of each end without projecting the far light through the body.
-  const profile=Math.abs(uy)<1e-8
+  const facing=p.vehicleMatrix?project([1,0,0],p.angle)[1]:uy
+  const profile=Math.abs(facing)<1e-8
   let glow=''
   for(const end of [front,rear]){
    const tail=end===rear,[x,z,offsets]=end
-   if(!profile&&(tail?uy>0:uy<0))continue
+   if(!profile&&(tail?facing>0:facing<0))continue
    const r=core*(tail?6:9),half=offsets.length===1?0:core
    for(const y of offsets){
     if(profile&&y*vy<0)continue
