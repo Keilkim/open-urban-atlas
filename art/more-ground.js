@@ -14,7 +14,7 @@ function solid(p, xy, bottom, top, color, stroke=8){
   const z = (x,y) => typeof top==='function'?top(x,y):top
   xy.forEach(([x,y],i)=>{
     const [u,v]=xy[(i+1)%xy.length]
-    if((v-y)*p.sx-(u-x)*p.sy>0)
+    if((v-y)*p.dx-(u-x)*p.dy>0)
       p.poly([[x,y,bottom],[u,v,bottom],[u,v,z(u,v)],[x,y,z(x,y)]],color,0,.76+.1*Math.abs(v-y)/Math.hypot(v-y,u-x))
   })
   flat(p,xy,top,color,stroke)
@@ -128,7 +128,7 @@ function islandRim(p){
   for(const [ring,height,sign] of [[inner,150,-1],[outer,90,1]]){
     ring.forEach(([x,y],i)=>{
       const [u,v]=ring[(i+1)%ring.length]
-      if(sign*((v-y)*p.sx-(u-x)*p.sy)>0)
+      if(sign*((v-y)*p.dx-(u-x)*p.dy)>0)
         p.poly([[x,y,0],[u,v,0],[u,v,height],[x,y,height]],'curbFill',0,sign>0?.76:.63)
     })
   }

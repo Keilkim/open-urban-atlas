@@ -73,8 +73,13 @@ function sedan(p, taxi) {
     const j=(idx+1)%8;
     p.poly([a[idx],a[j],b[j],b[idx]],fill,stroke);
   }
-  for (const i of [sideIndex,endIndex,chamfer]){
-    join(bottom,middle,i,i===chamfer ? edge:shadow);
+  // Exactly three facets face the viewer at the four saved angles. At a
+  // shallower angle, a second bevel is visible on the opposite corner.
+  const visible=[sideIndex,endIndex,chamfer];
+  const along=Math.abs(p.dx)-Math.abs(p.dy);
+  if(along)visible.unshift((chamfer+(along>0?-2:2)*sx*sy+8)%8);
+  for (const i of visible){
+    join(bottom,middle,i,i%2 ? edge:shadow);
     join(middle,belt,i,i===sideIndex ? body:shadow);
   }
   for(let i=0;i<8;i++)join(belt,deck,i,i===endIndex?body:high,9);

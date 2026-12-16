@@ -4,15 +4,18 @@ window.AtlasShelter=(()=>{
 'use strict'
 const shelter='transit.bus_stop.shelter'
 const A=window.AtlasAvenue
-function layers(code,angle){return window.AtlasShelterParts[code]?.[angle]}
-const openSide=angle=>angle===45||angle===315
+function layers(code,angle){
+ const baked=window.AtlasShelterParts[code]
+ return baked&&(baked[angle]||window.AtlasMapModels.draw(code,angle)?.layers)
+}
+const openSide=angle=>angle<90||angle>=270
 function faces(id,code,angle,stroke){
  // Split the outside stroke too. The visible lower edge of the bench
  // belongs behind a passenger viewed through the opening.
  const {edges}=layers(code,angle)
  const face=(key,names)=>{
   const html=names.map(name=>'<use href="#'+id+'-part-'+name+'"/>').join('')
-  const d=names.map(name=>edges[name]).join('')
+  const d=edges?names.map(name=>edges[name]).join(''):''
   const line=stroke?'<path d="'+d+'" fill="none"'+stroke+'/>':''
   return '<g id="'+id+'-'+key+'" stroke-linejoin="round" stroke-linecap="round">'+html+line+'</g>'
  }
@@ -31,7 +34,7 @@ function overlaps([x,y,w,h],[a,b,u,v]){
 }
 function bucket(stop,item){
  const [a,b,z]=stop.position,[u,v,h]=item.position
- const [x,y]=window.Recipes.rot([u-a,v-b],-stop.rotation)
+ const [x,y]=(window.AtlasBearing||window.Recipes).rot([u-a,v-b],-stop.rotation-(stop.options?.mapAngleDeg||0))
  const side=stop.angle<180?x:-x,open=openSide(stop.angle)
  if(stop.code===A.guard){
   if(A.isTree(item.code)&&Math.hypot(x,y)<500)return 'inside'
@@ -64,10 +67,15 @@ function passenger(stop,item){
  // figure. Project their common corner in the figure's own SVG space.
  const sx=stop.angle<180?1:-1,sy=openSide(stop.angle)?1:-1
  const u=sx*1600,v=sy>0?2100:-3000,k=item.options.size||1
- const x=(stop.x-item.x+(sy*u-sx*v)*.8660254)/k
- const y=(stop.y-item.y+(sx*u+sy*v)/2)/k
+ const [a,b]=window.AtlasBearing?.camera(stop.angle)||[sx,sy]
+ const x=(stop.x-item.x+(b*u-a*v)*.8660254)/k
+ const y=(stop.y-item.y+(a*u+b*v)/2)/k
  const id='stair-cut-'+item.instanceId.replaceAll('/','.')
- const clip='<clipPath id="'+id+'"><path d="M'+x+' '+y+'l-17320.508 -10000v-10000h34641.016v10000Z"/></clipPath>'
+ // The two clipping edges recede along the stair's own ground axes.
+ const left=[x-b*sx*17320.508,y-Math.abs(a)*10000]
+ const right=[x+a*sy*17320.508,y-Math.abs(b)*10000]
+ const outline=[[x,y],left,[left[0],y-30000],[right[0],y-30000],right]
+ const clip='<clipPath id="'+id+'"><path d="M'+outline.map(p=>p.join(' ')).join('L')+'Z"/></clipPath>'
  return {...item,html:clip+'<use href="#'+item.key+'" clip-path="url(#'+id+')"/>'}
 }
 function order(list){

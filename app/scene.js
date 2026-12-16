@@ -106,6 +106,21 @@ function decode(input){
    if(opt.lengthMm)delete opt.repeat
    if(Avenue.isTree(o.code))Object.assign(opt,Avenue.read(o.code,params))
    Object.assign(opt,Lots.read(o.code,params))
+   // Preserve only a bounded local correction. The base rotation still
+   // indexes the four authored presets in old scenes and recipes.
+   if(!opt.mount&&(Object.hasOwn(params,'mapAngleDeg')||Object.hasOwn(params,'mapRoadId'))){
+    if(!globalThis.AtlasMapOrient?.supports({code:o.code,options:opt}))
+     throw Error('이 에셋에 지도 방향을 적용할 수 없습니다.')
+    if(Object.hasOwn(params,'mapAngleDeg')){
+     const value=params.mapAngleDeg
+     if(!Number.isFinite(value)||Math.abs(value)>45)throw Error('지도 방향 보정값을 확인하세요.')
+     if(value)opt.mapAngleDeg=Math.round(value*100)/100
+    }
+    if(Object.hasOwn(params,'mapRoadId')&&params.directionLocked!==true){
+     if(typeof params.mapRoadId!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(params.mapRoadId))throw Error('지도 방향 기준을 확인하세요.')
+     opt.mapRoadId=params.mapRoadId
+    }
+   }
    if(params.directionLocked===true&&(Front.supports({code:o.code,options:opt})||globalThis.AtlasMapOrient?.supports({code:o.code,options:opt})||o.code==='road.straight'||globalThis.AtlasModuleRow?.supports(o.code)))opt.directionLocked=true
    const item=R.create(o.instanceId,o.code,...o.position.slice(0,2),o.rotation,o.position[2],opt)
    total+=m.recipeId?(m.layout?.length??R.expand(item).parts.length):(opt.repeat||1)+Number(!!opt.guard)+Number(!!opt.grate)
@@ -120,6 +135,8 @@ function decode(input){
   result.mapShapes=presets
  }
  if(result.mapShapes?.length)AtlasMapPresets.identify(result.mapShapes,result.objects)
+ const hosts=new Set(result.mapShapes?.filter(s=>s.kind!=='building').map(s=>s.assetId))
+ for(const o of result.objects)if(o.options.mapRoadId&&!hosts.has(o.options.mapRoadId))delete o.options.mapRoadId
  if(result.objects.some(o=>o.options.mount))globalThis.AtlasMounts.follow(result.objects,true)
  return result
 }

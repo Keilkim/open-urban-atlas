@@ -3,6 +3,17 @@
 (function(root){
 'use strict'
 const bike='road.lane.bike',markEvery=4
+// Use one frame for the stroke, its snap targets and the footprint guide.
+// Coordinates here stay in millimetres until the editor projects them.
+function frame(item,rotation=item.rotation){
+ const [x,y,z]=item.position
+ const angle=(rotation+(item.options?.mapAngleDeg||0)+360)%360
+ const [u,v]=(root.AtlasBearing||root.Recipes).rot([1,0],angle)
+ const local=([a,b])=>[(a-x)*u+(b-y)*v,(b-y)*u-(a-x)*v]
+ const world=(along,across=0,h=z)=>[x+u*along-v*across,y+v*along+u*across,h]
+ const parallel=other=>Math.abs(u*other.v-v*other.u)<1e-9
+ return {u,v,angle,local,world,parallel}
+}
 // Derive paint in the direction of travel. Consecutive presses, backwards
 // drags, scene reloads and quarter turns give the same spacing. A real gap
 // or a change of direction starts a new sequence.
@@ -10,10 +21,12 @@ function bikeMarks(objects){
  const rows=new Map(),marks=new Set(),step=root.ATLAS.items[bike].design.dimensions[0]
  for(const o of objects){
   if(o.code!==bike)continue
-  const u=o.rotation%180?1:0,p=o.position
-  const key=[o.rotation,p[1-u],p[2]].join('/')
+  const {angle,u,v}=frame(o),[x,y,z]=o.position
+  // Round only the lookup key. Pairs of oblique placements can share a
+  // centreline even when their dot products differ by machine precision.
+  const key=[angle,Math.round((u*y-v*x)*1000),z].join('/')
   if(!rows.has(key))rows.set(key,[])
-  rows.get(key).push({id:o.instanceId,at:p[u]*(o.rotation>=180?-1:1)})
+  rows.get(key).push({id:o.instanceId,at:u*x+v*y})
  }
  for(const lane of rows.values()){
   let end=-Infinity,i=0
@@ -36,21 +49,26 @@ function plan(objects,seed,point=seed.position,layout){
  const catalogue=root.ATLAS.items,meta=catalogue[code],rules=root.AtlasConstraints
  const [step,depth]=meta.design.dimensions
  const tile=meta.stretchPolicy.mode==='tile',max=tile?meta.stretchPolicy.max:1
- let rotation=seed.rotation
- const along=rotation%180?1:0,across=1-along
- const dx=[point[0]-p[0],point[1]-p[1]]
+ let rotation=seed.rotation,axis=frame(seed)
+ const [along,across]=axis.local(point)
  // Keep the facing of a snapped or manually turned strip when drawing backwards.
  // A click, small pointer jitter or a diagonal tie keeps the preview orientation.
  const threshold=code===bike||code==='drainage.trench'?step/2:300
- if(!options.directionLocked&&Math.abs(dx[across])>Math.max(threshold,Math.abs(dx[along])))
+ if(!options.directionLocked&&!options.mapAngleDeg&&!options.mapRoadId&&Math.abs(across)>Math.max(threshold,Math.abs(along))){
   rotation=(rotation+90)%360
- const u=rotation%180?1:0,v=1-u,sign=Math.sign(dx[u])||1
- const count=1+Math.round(Math.abs(dx[u])/step)
+  axis=frame(seed,rotation)
+ }
+ const distance=axis.local(point)[0],sign=Math.sign(distance)||1
+ const count=1+Math.round(Math.abs(distance)/step+1e-10)
  if(!Number.isFinite(count)||count>10000)return limit()
 
  // Project existing footprints into module coordinates once. Retracing aligned
  // cells fills only gaps. A partial overlap cannot be fixed by trimming a unit.
  const occupied=new Set()
+ const position=axis.world(sign*step*(count-1)/2)
+ const row={...seed,position,rotation}
+ const [w,d]=rotation%180?[depth,step*count]:[step*count,depth]
+ const [x,y]=position,rowBox=[x-w/2,y-d/2,x+w/2,y+d/2]
  let existing=null,parts=0
  for(const o of objects){
   const m=catalogue[o.code]
@@ -58,14 +76,14 @@ function plan(objects,seed,point=seed.position,layout){
    (o.options?.repeat||1)+Number(!!o.options?.guard)+Number(!!o.options?.grate)
   const same=o.code===code
   if((!same&&!(code.startsWith('curb.')&&o.code.startsWith('curb.straight.')))||o.position[2]!==p[2])continue
-  const b=rules.bounds(o)
-  if(b[v]>=p[v]+depth/2||b[v+2]<=p[v]-depth/2)continue
-  const start=(b[sign>0?u:u+2]-p[u])*sign/step+.5
-  const end=(b[sign>0?u+2:u]-p[u])*sign/step+.5
-  if(end<=0||start>=count)continue
-  if(same&&count===1&&p[u]>b[u]&&p[u]<b[u+2]&&p[v]>b[v]&&p[v]<b[v+2])
+  if(rules.overlapArea(row,o,rowBox)<=.001)continue
+  const other=frame(o),repeat=o.options?.repeat||1
+  const [u,v]=other.local(p)
+  if(same&&count===1&&Math.abs(u)<step*repeat/2&&Math.abs(v)<depth/2)
    return {items:[],issue:null,existing:o.instanceId}
-  if(!same||p[v]!==o.position[v]||!Number.isInteger(start)||!Number.isInteger(end))
+  const [at,offset]=axis.local(o.position)
+  const first=sign*at/step-(repeat-1)/2,start=Math.round(first),end=start+repeat
+  if(!same||!axis.parallel(other)||Math.abs(offset)>1e-6||Math.abs(start-first)>1e-9)
    return reject(catalogue[o.code].nameKo+'와 겹칩니다. 끝에 맞춰 시작하세요.',o.instanceId)
   if(start<=0&&end>0)existing=o.instanceId
   for(let i=Math.max(0,start);i<Math.min(count,end);i++)occupied.add(i)
@@ -77,8 +95,7 @@ function plan(objects,seed,point=seed.position,layout){
   if(objects.length+items.length>=3000)return limit()
   let repeat=1
   while(repeat<max&&i+repeat<count&&!occupied.has(i+repeat))repeat++
-  const position=[...p],item={code,options:{...options},position,rotation}
-  position[u]+=sign*step*(i+(repeat-1)/2)
+  const position=axis.world(sign*step*(i+(repeat-1)/2)),item={code,options:{...options},position,rotation}
   if(tile)item.options.repeat=repeat
   if(layout)position[2]=root.AtlasGround.surface(objects,position,null,layout).z+(options.liftMm||0)
   const issue=rules.check(objects,null,item)
@@ -88,6 +105,6 @@ function plan(objects,seed,point=seed.position,layout){
  }
  return {items,issue:null,existing:items.length?null:existing}
 }
-root.AtlasModuleRow={supports,plan,bike,bikeMarks,markEvery}
+root.AtlasModuleRow={supports,plan,bike,bikeMarks,markEvery,frame}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasModuleRow
 })(globalThis)

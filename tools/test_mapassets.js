@@ -6,7 +6,7 @@ globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
  'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow','extrude',
  'facility','daylight','buildings','mounts','scene','haebangchon','mapdata','maplayout',
- 'mapshapes','mapclearance','mapjoins','mapcontacts','mapedits','mappresets','mapassets'])require('../app/'+name)
+ 'mapshapes','mapclearance','mapjoins','mapcontacts','mapedits','mappresets','mapzebra','mapfittings','maporient','mapassets'])require('../app/'+name)
 
 const {place,maxObjects}=AtlasMapAssets
 const crop={x:37,y:12,w:100,h:100}
@@ -67,6 +67,26 @@ assert.deepEqual(placed.map(o=>[o.code,o.position,o.rotation]),[
 ])
 const directions=['N','91','S','W'].map((direction,i)=>point(10*i,-12,{amenity:'bench',direction}))
 assert.deepEqual(place({features:directions},crop,[through]).map(o=>o.rotation),[180,270,0,90])
+// Preserve fractions and intercardinal directions relative to true north,
+// and keep these observed directions locked independently of the nearest road.
+const observed=validate({features:['91.25','sse','NE','0','360'].map((direction,i)=>
+ point(7*i,-12,{amenity:'bench',direction}))},crop,[through])
+assert.deepEqual(observed.map(o=>(360+o.rotation+(o.options.mapAngleDeg||0))%360),[271.25,337.5,225,180,180])
+assert.ok(observed.every(o=>o.options.directionLocked&&!o.options.mapRoadId))
+
+// A rotated bench fits just 80 mm from the road. Another can stand behind
+// it even though the axis-aligned boxes overlap. A third overlapping one
+// and one straddling the road must still be rejected.
+const incline={...road([-32000,-24000],[32000,24000]),assetId:'street'}
+const seats=[4,4.8,4.4,3.8].map(d=>point(-.6*d,.8*d,{amenity:'bench'}))
+for(const path of [incline,{...incline,points:incline.points.slice().reverse()}]){
+ const benches=validate({features:seats},crop,[path])
+ assert.deepEqual(benches.map(o=>o.position),[[-2400,3200,0],[-2880,3840,0]])
+ for(const o of benches){
+  assert.equal(o.rotation,180)
+  assert.deepEqual(o.options,{mapAngleDeg:36.87,mapRoadId:'street'})
+ }
+}
 const survey=AtlasMapData.parse({elements:[
  {type:'node',id:1,lon:127,lat:37,tags:{emergency:'fire_hydrant',direction:'280'}},
  {type:'node',id:2,lon:127.0002,lat:37,tags:{amenity:'waste_basket',level:'2'}},
@@ -75,6 +95,7 @@ const survey=AtlasMapData.parse({elements:[
 ]},[126.9999,36.9999,127.0007,37.0001])
 const actual=validate(survey,{x:0,y:0,w:survey.w,h:survey.h},[])
 assert.deepEqual(actual.map(o=>[o.code,o.rotation]),[['utility.hydrant',90]])
+assert.deepEqual(actual[0].options,{mapAngleDeg:10,directionLocked:true})
 const many=Array.from({length:10000},(_,i)=>point(i%100-49.5,Math.floor(i/100)-49.5,{barrier:'bollard'}))
 assert.equal(validate({features:many},crop,[]).length,maxObjects)
 

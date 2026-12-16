@@ -4,14 +4,18 @@
 'use strict'
 const road='road.straight',walk='sidewalk.paving'
 const R=root.Recipes
+const rot=root.AtlasBearing?.rot||R.rot,angle=root.AtlasBearing?.angle||(o=>o.rotation)
 const halfSpan=o=>o.code===road?(o.options.lengthMm??7200*(o.options.repeat||1))/2:1500*(o.options.repeat||1)
 const front=o=>o.depthMm/2+(o.frontDepthMm||0)
-const local=(b,p)=>R.rot([p[0]-b.position[0],p[1]-b.position[1]],-b.rotation)
-const world=(b,x,y,z)=>R.rot([x,y,0],b.rotation).map((n,i)=>i===2?z:n+b.position[i])
+const local=(b,p)=>rot([p[0]-b.position[0],p[1]-b.position[1]],-angle(b))
+const world=(b,x,y,z)=>rot([x,y,0],angle(b)).map((n,i)=>i===2?z:n+b.position[i])
 const walkDepth=(b,p)=>sameAxis(b,p)?p.options.walkWidthMm||3000:3000
 const sameAxis=(a,b)=>(a.rotation-b.rotation)%180===0
 function contact(b,objects,tolerance=10,auto=false){
  const o=b.options,d=front(o)
+ // A modular curb cut requires one common axis along the whole property
+ // edge. A slanted apron touching one corner of a tile doesn't qualify.
+ if(o.mapAngleDeg)return null
  let best=null
  for(const p of objects){
   const alley=p.code===road&&p.options.roadWidthMm<6000

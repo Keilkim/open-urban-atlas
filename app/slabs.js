@@ -48,8 +48,8 @@
     const ramp = code === 'curb.ramp', curb = Object.hasOwn(edges, code);
     const bus = code === 'road.lane.bus', bike = code === 'road.lane.bike';
     if (!(road || paving || ramp || curb || bus || bike)) return null;
-    const view = [45, 135, 225, 315].indexOf(angle);
-    if (view === -1) return null;
+    const view = Math.floor(angle / 90);
+    if (!(view >= 0 && view < 4)) return null;
 
     const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
     const roadWidth = options.roadWidthMm || 7200;
@@ -92,7 +92,7 @@
       });
     }
     function project(u, v, z = 0) {
-      const [a,b] = [[u,v],[-v,u],[-u,-v],[v,-u]][view];
+      const [a,b] = angle%90===45 ? [[u,v],[-v,u],[-u,-v],[v,-u]][view] : root.AtlasBearing.rot([u,v],angle-45);
       const X = +((a-b)*0.8660254).toFixed(2), Y = +((a+b)/2-z).toFixed(2);
       left=Math.min(left,X); right=Math.max(right,X);
       top=Math.min(top,Y); bottom=Math.max(bottom,Y);

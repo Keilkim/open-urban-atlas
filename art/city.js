@@ -267,7 +267,7 @@ function roof(p,w,back,front,z,top) {
       }
     }}
   ];
-  fixtures.sort((a,b) => (a.x-b.x)*p.sx+(a.y-b.y)*p.sy).forEach(v=>v.draw());
+  fixtures.sort((a,b) => (a.x-b.x)*p.dx+(a.y-b.y)*p.dy).forEach(v=>v.draw());
   edge('x',p.sx); edge('y',p.sy);
 }
 

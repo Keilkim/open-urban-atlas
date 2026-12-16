@@ -57,8 +57,50 @@ function bounds(o){
   }
   return b
 }
+// Existing bounds remain in the catalogue frame, including any court
+// extension or offset block. Rotate about the object, not the box centre.
+function footprint(o,box=bounds(o)){
+  const [l,t,r,b]=box,ring=[[l,t],[r,t],[r,b],[l,b]]
+  const deg=o.options?.mapAngleDeg
+  if(!deg)return ring
+  const [x,y]=o.position,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  return ring.map(([u,v])=>[x+(u-x)*c-(v-y)*s,y+(u-x)*s+(v-y)*c])
+}
 const overlap=(a,b,i)=>Math.min(a[i+2],b[i+2])-Math.max(a[i],b[i])
 const area=(a,b)=>Math.max(0,overlap(a,b,0))*Math.max(0,overlap(a,b,1))
+
+// Clip one oriented footprint against the four sides of the other.
+// Use the old rectangle fast path for all ordinary catalogue placements.
+function overlapArea(a,b,boxA=bounds(a),boxB=bounds(b)){
+  if(!a.options?.mapAngleDeg&&!b.options?.mapAngleDeg)return area(boxA,boxB)
+  if(boxA[2]<=boxA[0]||boxA[3]<=boxA[1]||boxB[2]<=boxB[0]||boxB[3]<=boxB[1])return 0
+  let ring=footprint(a,boxA)
+  const clip=footprint(b,boxB)
+  for(let i=0;i<4;i++){
+    const [x,y]=clip[i],[u,v]=clip[(i+1)%4]
+    const side=p=>(u-x)*(p[1]-y)-(v-y)*(p[0]-x)
+    const next=[]
+    let p=ring.at(-1),d=side(p)
+    for(const q of ring){
+      const e=side(q)
+      if((d<0)!==(e<0)){
+        const t=d/(d-e)
+        next.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])
+      }
+      if(e>=0)next.push(q)
+      p=q;d=e
+    }
+    if(next.length<3)return 0
+    ring=next
+  }
+  const [x,y]=ring[0]
+  let sum=0
+  for(let i=2;i<ring.length;i++){
+    const [u,v]=ring[i-1],[s,t]=ring[i]
+    sum+=(u-x)*(t-y)-(v-y)*(s-x)
+  }
+  return Math.abs(sum)/2
+}
 
 // Infer ownership from the original plan. An independent move onto or off
 // the asphalt changes the next drag, without adding IDs to old scene files.
@@ -121,8 +163,8 @@ function trafficCollision(objects,changes){
       const next=updated.get(old.instanceId)||old
       if(!sameLevel(item,next))continue
       if(item.code==='road.lane.bike'&&old.code==='vehicle.bicycle'||old.code==='road.lane.bike'&&item.code==='vehicle.bicycle')continue
-      const hit=area(b,bounds(next))
-      if(hit>.001&&(!prev||!sameLevel(prev,old)||hit>area(bounds(prev),bounds(old))+.001))
+      const hit=overlapArea(item,next,b)
+      if(hit>.001&&(!prev||!sameLevel(prev,old)||hit>overlapArea(prev,old)+.001))
         return fail(old,'차량이나 자전거 통행로가 겹쳐요. 위치를 옮기거나 차도 폭을 늘려 주세요.')
     }
   }
@@ -311,7 +353,7 @@ function sharedSpace(a,b){
 // blocker so the warning can highlight an editable object.
 function fixtureParts(o){
   if(obstacle(o))return [o]
-  if(global.AtlasKits?.items[o.code])return global.AtlasKits.expand(o).parts.filter(obstacle)
+  if(global.AtlasKits?.items[o.code])return (o.options?.mapAngleDeg?global.AtlasGround:global.AtlasKits).expand(o).parts.filter(obstacle)
   return []
 }
 function fixtureOverlap(objects,changes){
@@ -334,10 +376,10 @@ function fixtureOverlap(objects,changes){
       // Row modules on separate mounting planes have independent grids.
       if(next.code===other.code&&rowFixtures.has(next.code)&&!sameLevel(next,other))continue
       if(Math.abs(next.position[2]-other.position[2])>200)continue
-      const hit=area(box,footprint)
+      const hit=overlapArea(next,other,box,footprint)
       if(hit<=.001)continue
       const prior=previous.get(other.instanceId)||other
-      if(prev&&Math.abs(prev.position[2]-prior.position[2])<=200&&area(base(prev),base(prior))+.001>=hit)continue
+      if(prev&&Math.abs(prev.position[2]-prior.position[2])<=200&&overlapArea(prev,prior,base(prev),base(prior))+.001>=hit)continue
       return fail(root,(meta(other)?.nameKo||'시설물')+' 자리에 겹쳐요. 조금 옆에 놓으세요.')
     }
     // A width change can displace two rows by different amounts. Compare
@@ -375,7 +417,7 @@ function buildingFixtureOverlap(objects,changes){
     const edited=changed.has(house.instanceId),bodies=buildingBodies(house)
     for(const {root,part,box} of edited?fixtures:moving){
       if(Math.abs(house.position[2]-part.position[2])>200)continue
-      const hit=bodies.reduce((sum,b)=>sum+area(b,box),0)
+      const hit=bodies.reduce((sum,b)=>sum+overlapArea(house,part,b,box),0)
       if(hit<=.001)continue
       // An older drawing may already overlap. Permit edits that reduce
       // the overlap and edits such as changing floors that leave it alone.
@@ -383,7 +425,7 @@ function buildingFixtureOverlap(objects,changes){
       const oldRoot=changed.has(root.instanceId)?objects.find(o=>o.instanceId===root.instanceId):root
       const oldPart=oldRoot&&fixtureParts(oldRoot).find(o=>o.instanceId===part.instanceId)
       if(oldHouse&&oldPart&&Math.abs(oldHouse.position[2]-oldPart.position[2])<=200&&
-        buildingBodies(oldHouse).reduce((sum,b)=>sum+area(b,base(oldPart)),0)+.001>=hit)continue
+        buildingBodies(oldHouse).reduce((sum,b)=>sum+overlapArea(oldHouse,oldPart,b,base(oldPart)),0)+.001>=hit)continue
       return fail(edited?root:house,'건물과 '+(meta(part)?.nameKo||'시설물')+' 자리가 겹쳐요. 위치나 크기를 바꿔 주세요.')
     }
   }
@@ -509,7 +551,10 @@ function check(objects,before,after,options){
   for(const other of objects){
     if(other.code===PAVING&&other.options?.site)continue
     if(other.instanceId===after.instanceId||!building(other)&&!(movingBuilding&&ground(other)))continue
-    const intersection=o=>movingBuilding?occupied(other,bounds(o)):occupied(o,bounds(other))
+    const intersection=o=>(o.options?.mapAngleDeg||other.options?.mapAngleDeg)&&
+      (building(other)||other.code===ROAD||other.code===PAVING)&&
+      (building(o)||o.code===ROAD||o.code===PAVING)?overlapArea(o,other):
+      movingBuilding?occupied(other,bounds(o)):occupied(o,bounds(other))
     const next=intersection(after)
     if(next>0.001&&next>(before?intersection(before):0)+0.001)
       return fail(other,label(other)+'와 겹치는 면적이 늘어납니다. 위치나 크기를 조정하세요.')
@@ -900,7 +945,7 @@ function splitWidth(objects,road,a,b,widthMm,ids=[]){
   return {objects:next,selected:mid.instanceId}
 }
 
-global.AtlasConstraints={check,base,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,asphalt,roadsideIssue,pavingLoss,isBuilding:building,isFixture:movable,
+global.AtlasConstraints={check,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,asphalt,roadsideIssue,pavingLoss,isBuilding:building,isFixture:movable,
   traffic,trafficOn,lostTraffic,trafficFit}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)

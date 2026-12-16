@@ -6,7 +6,7 @@ const jade='#147e79', leaf='#4f9e69', lime='#93c85d', yellow='#ffbf43', red='#e4
 const tau=2*Math.PI;
 const across=(p,a)=>a.sort((u,v)=>(u-v)*p.sx);
 const depth=(p,a)=>a.sort((u,v)=>(u-v)*p.sy);
-const farFirst=(p,a)=>a.sort((u,v)=>(u[0]-v[0])*p.sx+(u[1]-v[1])*p.sy);
+const farFirst=(p,a)=>a.sort((u,v)=>(u[0]-v[0])*p.dx+(u[1]-v[1])*p.dy);
 const stroke=(p,path,c,w,edge=13)=>{p.line(path,ink,w+edge);p.line(path,c,w);};
 function face(p,axis,at){
   const pt=(u,z)=>axis==='x'?[at,u,z]:[u,at,z];
@@ -267,7 +267,7 @@ function stroller(p){
     side.poly(arc,'#f29056',12);
     for(let j=0;j<arc.length-1;j++){
       const [ax,az]=arc[j],[bx,bz]=arc[j+1];
-      if((bz-az)*p.sx>(bx-ax))continue;
+      if((bz-az)*p.dx>(bx-ax))continue;
       p.poly([[ax,-324,az],[bx,-324,bz],[bx,324,bz],[ax,324,az]],j%2?'#ffb271':'#ff9757',12);
     }
     for(const [x,z] of arc.slice(1,4))p.line([[785,p.sy*324,782],[x,p.sy*324,z]],'#c26342',14);
@@ -446,10 +446,10 @@ function bikeRack(p){
 function crown(p,x,y,z,r,h,c){
   const a=p.ring(x,y,z+h*.24,r*.88,8), b=p.ring(x,y,z+h*.62,r,8);
   const t=p.ring(x,y,z+h,r*.49,8), base=p.ring(x,y,z,r*.52,8);
-  const edges=Array.from({length:8},(_,i)=>i).sort((i,j)=>(b[i][0]-b[j][0])*p.sx+(b[i][1]-b[j][1])*p.sy);
+  const edges=Array.from({length:8},(_,i)=>i).sort((i,j)=>(b[i][0]-b[j][0])*p.dx+(b[i][1]-b[j][1])*p.dy);
   for(const i of edges){
     const j=(i+1)%8;
-    const toward=((a[i][0]+a[j][0]-x*2)*p.sx+(a[i][1]+a[j][1]-y*2)*p.sy)>0;
+    const toward=((a[i][0]+a[j][0]-x*2)*p.dx+(a[i][1]+a[j][1]-y*2)*p.dy)>0;
     if(toward){
       p.poly([base[i],base[j],a[j],a[i]],c,0,.65);
       p.poly([a[i],a[j],b[j],b[i]],c,0,.76+(i%3)*.04);

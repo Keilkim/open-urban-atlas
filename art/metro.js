@@ -153,34 +153,46 @@ function elevator(p){
 // Plane clipping keeps the descending steps inside the opening. Follow the
 // current isometric sight line from each tread up to the pavement surface.
 function stairs(p){
-  const {sx,sy}=p
+  const {sx,sy,dx,dy}=p
   p.layer?.('rear')
   const edge=1600
   function flight(){
     p.box(-edge,-3000,0,3200,5100,0,ink,16)
     // Retaining wall opposite the camera, with joints and a low granite dado.
-    const wall=(y,d)=>[sx*(d-edge),y+sy*d,0]
-    const depth=y=>Math.min((2100-y)/2,sy>0?2550:y+3000)
-    const tail=sy>0?-3000:-1300
-    p.poly([wall(-3000,0),wall(2100,0),wall(tail,depth(tail))],'#9baeb1',12)
+    // A drop of d mm projects to [dx*d,dy*d] at the pavement. Clip it
+    // against the near side and back as well as the slope of the flight.
+    const wall=(y,d)=>[dx*d-sx*edge,y+dy*d,0]
+    const limit=2*edge/Math.abs(dx)
+    const depth=y=>Math.min((2100-y)/2,dy<0?(y+3000)/-dy:2550,limit)
+    const dmax=Math.min(5100/(2-Math.min(0,dy)),limit)
+    const tail=2100-2*dmax,start=-3000-Math.min(0,dy)*dmax
+    const face=[wall(-3000,0),wall(2100,0),wall(tail,dmax)]
+    if(tail>start+.01)face.push(wall(start,dmax))
+    p.poly(face,'#9baeb1',12)
     for(let y=-2460;y<2100;y+=760)p.line([wall(y,0),wall(y,depth(y))],joint,9)
     for(const d of [440,960,1480,2000]){
-      const start=sy>0?-3000:-3000+d
-      if(start<2100-2*d)p.line([wall(start,d),wall(2100-2*d,d)],joint,9)
+      if(d<dmax)p.line([wall(-3000-Math.min(0,dy)*d,d),wall(2100-2*d,d)],joint,9)
     }
-    if(sy>0){
+    if(sy>0&&p.view%90===45){
       p.poly([[-1600,-3000,0],[1600,-3000,0],[1600,-450,0],[950,-450,0]],'#5b747a',9)
       p.line([[-1330,-2730,0],[1570,-2730,0]],steel,29)
       p.line([[-1270,-2670,0],[1570,-2670,0]],frame,17)
       p.poly([[-980,-2380,0],[1600,-2380,0],[1600,-450,0],[950,-450,0]],ink,12)
+    }else if(dy>0){
+      const back=d=>[sx*edge,-3000+dy*d,0]
+      const panel=d=>[wall(-3000,d),back(d),back(dmax),wall(-3000,dmax)]
+      p.poly(panel(0),'#5b747a',9)
+      for(const d of [270,330])p.line([wall(-3000,d),back(d)],d===270?steel:frame,d===270?29:17)
+      p.poly(panel(620),ink,12)
     }
     for(let i=0;i<17;i++){
       const run=300*i,drop=150*(i+1)
-      const front=2100-run+sy*drop,back=Math.max(-3000,front-300)
-      if(front<=-3000)break
-      const left=-sx*(edge-drop),right=sx*edge
-      const lip=front-(sy>0?150:0),seam=lip-38
-      if(sy<0)p.poly([[left,front,0],[right,front,0],[right,front+150,0],[left-sx*150,front+150,0]],'#91a5a9',9,1-i*.04)
+      const front=2100-run+dy*drop,back=Math.max(-3000,front-300)
+      if(front<=-3000||drop>=limit)break
+      const left=dx*drop-sx*edge,right=sx*edge
+      const lip=front-Math.max(0,dy)*150,seam=Math.max(-3000,lip-38)
+      const upper=front-dy*150
+      if(dy<0)p.poly([[left,front,0],[right,front,0],[right,upper,0],[left-dx*150,upper,0]],'#91a5a9',9,1-i*.04)
       p.poly([[left,lip,0],[right,lip,0],[right,back,0],[left,back,0]],'#d4dee1',12,1-i*.04)
       p.line([[left,seam,0],[right,seam,0]],i?'#768991':gold,21)
     }
@@ -189,9 +201,10 @@ function stairs(p){
     p.line([[-1900,2770,0],[1900,2770,0]],joint,11)
     warning(p,10,2390,0)
     for(const x of [-sx*1470,0]){
-      const end=sy>0?-2500:-1800
+      const sideLimit=(edge-sx*x)/Math.abs(dx)
+      const end=Math.max(sy>0?-2500:-1800,260-2*sideLimit)
       for(const y of [2150,1010,-130,-1270,end]){
-        const z=Math.min(0,(y-2100)/2),foot=Math.max(z,sy<0?-3000-y:-2600,sx*x-edge)
+        const z=Math.min(0,(y-2100)/2),foot=Math.max(z,dy<0?(y+3000)/dy:-2600,-sideLimit)
         rail(p,[[x,y,foot],[x,y,z+910]],54)
       }
       rail(p,[[x,2290,770],[x,2290,885],[x,2240,920],[x,2100,920],[x,end,920+(end-2100)/2]],64)

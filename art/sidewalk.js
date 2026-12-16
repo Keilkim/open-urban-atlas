@@ -42,7 +42,7 @@ function shade(p){
   const lower=(pts,h)=>pts.map(([x,y,z])=>[x,y,z-h])
   for(let i=0;i<ribs;i++){
     const a=i*step
-    if(Math.cos(a)*p.sx+Math.sin(a)*p.sy<.01)continue
+    if(Math.cos(a)*p.dx+Math.sin(a)*p.dy<.01)continue
     const top=hem(i)
     p.poly(band(top,lower(top,200)),'#21957e',14)
     p.poly(band(lower(top,157),lower(top,180)),'#e5ffe8',0)
@@ -75,7 +75,7 @@ function shade(p){
 }
 
 function treeGuard(p){
-  const radius=560, eye=Math.atan2(p.sy,p.sx)
+  const radius=560, eye=Math.atan2(p.dy,p.dx)
   // Each rail is an open annulus. Separate the inner wall on the far side
   // from the outer one on the near side so a planted trunk can sit between.
   for(const side of [-1,1]){
@@ -93,7 +93,7 @@ function treeGuard(p){
     for(let i=0;i<12;i++){
       // A quarter-pitch offset keeps the back bars visible in isometric views.
       const a=(i+.25)*tau/12,x=radius*Math.cos(a),y=radius*Math.sin(a)
-      const depth=p.sx*x+p.sy*y
+      const depth=p.dx*x+p.dy*y
       if(side*depth>0)bars.push({x,y,depth,foot:i%3===0})
     }
     for(const {x,y,foot} of bars.sort((a,b)=>a.depth-b.depth)){

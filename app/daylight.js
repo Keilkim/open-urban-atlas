@@ -120,10 +120,11 @@ const gradient=(id,color,hot)=>'<radialGradient id="'+id+'">'+
 // Use the same front plane as AtlasExtrude. A lamp behind the solid casts
 // light on the pavement but its bright centre cannot shine through the back.
 function drawingLights(o,angle){
- const front=angle===45||angle===315
+ const rot=globalThis.AtlasBearing?.rot||Recipes.rot
+ const front=rot([1,1],45-angle)[1]>0
  const core=Math.min(145,Math.min(o.widthMm,o.heightMm)*.042)
  const project=(x,y,z)=>{
-  const [a,b]=Recipes.rot([x,y],angle-45)
+  const [a,b]=rot([x,y],angle-45)
   return [(a-b)*.8660254,(a+b)/2-z]
  }
  return (o.lights||[]).map(point=>{
@@ -216,11 +217,12 @@ function bake(markup,fx){
 }
 // The building's own paving covers the light on the public ground layer.
 function apron(item,angle){
- if(angle!==45&&angle!==315)return ''
+ const rot=globalThis.AtlasBearing?.rot||Recipes.rot
+ if(rot([1,1],45-angle)[1]<=0)return ''
  const {w,d,type}=AtlasBuildings.spec(item.options),shops=['retail','officetel'].includes(type)
  const count=shops?Math.max(1,Math.round(w/4250)):1
  return Array.from({length:count},(_,i)=>{
-  const [x,y]=Recipes.rot([(i+.5)*w/count-w/2,d/2],angle-45)
+  const [x,y]=rot([(i+.5)*w/count-w/2,d/2],angle-45)
   return '<ellipse pointer-events="none" cx="'+Math.round((x-y)*.8660254)+'" cy="'+Math.round((x+y)/2)+
    '" rx="'+(shops?3000:2000)+'" ry="'+(shops?1732:1155)+'" fill="var(--spill,none)" opacity="var(--bounce,0)"/>'
  }).join('')

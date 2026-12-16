@@ -130,7 +130,8 @@ function patch(o,face,d){
 }
 const sideName=(dx,dy)=>Math.abs(dx)>=Math.abs(dy)?(dx>0?'top':'bottom'):dy>0?'right':'left'
 function draw(o,angle,ink={}){
-  const sx=angle<180?1:-1,sy=angle===45||angle===315?1:-1
+  const [sx,sy]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
+  const frontSide=Math.sign(sy)||1
   const p=contour(o),out=[],sides=visibleSides(p,sx)
   const override=ink.fill||(ink.mode==='mono'?'#ffffff':'')
   const base=hex(override||o.color,'#94afc1')
@@ -142,7 +143,7 @@ function draw(o,angle,ink={}){
   const I=ink.innerWidth??Math.min(22,o.widthMm/75,o.heightMm/75)
   const O=ink.outerWidth??I*1.5
   const project=([u,v],sign=1)=>{
-    const x=u-o.widthMm/2,y=sign*sy*o.depthMm/2
+    const x=u-o.widthMm/2,y=sign*frontSide*o.depthMm/2
     return [Math.sqrt(3)/2*(sy*x-sx*y),(sx*x+sy*y)/2+v-o.heightMm]
   }
   const front=p.map(a=>project(a)),back=p.map(a=>project(a,-1))
@@ -162,7 +163,7 @@ function draw(o,angle,ink={}){
     if(face&&!override){
       const roof=name==='top',k=roof?0:1,span=roof?o.widthMm:o.heightMm
       const start=p[i][k]/span,end=p[j][k]/span
-      const point=(u,v)=>project(mix(p[i],p[j],((roof?u:v)-start)/(end-start)),sy*(2*(roof?v:u)-1))
+      const point=(u,v)=>project(mix(p[i],p[j],((roof?u:v)-start)/(end-start)),frontSide*(2*(roof?v:u)-1))
       for(const detail of face.details){
         const [lo,hi]=patch(o,name,detail)
         lo[k]=Math.max(lo[k],Math.min(start,end))
@@ -175,8 +176,8 @@ function draw(o,angle,ink={}){
     line(segment(a,d),!sides.includes((i+p.length-1)%p.length))
     line(segment(b,c),!sides.includes(j))
   }
-  const face=sy>0?o:o.faces?.back
-  fill(front,sy>0||override?base:hex(face?.color,tint(.93)))
+  const face=sy>0?o:sy<0?o.faces?.back:null
+  if(sy)fill(front,sy>0||override?base:hex(face?.color,tint(.93)))
   for(const d of face?.details||[]){
     const [lo,hi]=patch(o,sy>0?'front':'back',d).map(([u,v])=>[u*o.widthMm,v*o.heightMm])
     const face=clip(p,lo,hi)

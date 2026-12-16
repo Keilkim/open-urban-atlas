@@ -22,12 +22,13 @@
     return n(-road*Math.max(0,Math.min(1,(t-start)/(L-start))))||0
   }
   function draw(item,angle,style,ink){
-    const o=item?.options||{},type=o.frontage,view=[45,135,225,315].indexOf(angle)
-    if(view<0||typeof type!=='string'||!Object.hasOwn(lengths,type))return null
+    const o=item?.options||{},type=o.frontage
+    if(!Number.isFinite(angle)||typeof type!=='string'||!Object.hasOwn(lengths,type))return null
     const {widthMm:w,depthMm:d,frontDepthMm:L=lengths[type]}=o
     if(![w,d,L].every(Number.isFinite)||w<6000||w>108000||d<=0||L<900||L>12000)return null
     const half=w/2,gate=o.gateWidthMm===3600?1800:1500
-    const sx=view<2?1:-1,sy=view===0||view===3?1:-1
+    const [u,v]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
+    const sx=Math.sign(u)||1,sy=Math.sign(v)||1
     const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink
     const color=(diagram,original,key='sidewalkFill')=>ink.fill||
       (ink.mode==='mono'?(style[key]||'#ffffff'):ink.mode==='original'?original:diagram)
@@ -39,7 +40,7 @@
     const result=[]
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
     function point([x,t,z=0]){
-      const y=d/2+t,X=n((sy*x-sx*y)*iso),Y=n((sx*x+sy*y)/2-z)
+      const y=d/2+t,X=n((v*x-u*y)*iso),Y=n((u*x+v*y)/2-z)
       x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)
       return X+' '+Y
     }
@@ -97,9 +98,9 @@
       if(type==='garage')wall.push(at(far,start))
       path(face(wall),'access-curb',joint,.72)
       path(face([at(-gate,start),at(gate,start),at(gate,L),at(-gate,L)]),'road-link',lane)
-      const inset=near+sx*road
-      path(rect(near,start-road,inset,L),'shoulder',slab)
-      if(sy>0)path(face([[near,L],[inset,L],at(near,L)]),'corner-return',curb,.54)
+      const inset=near+u*road
+      path(rect(near,start-Math.abs(v)*road,inset,L),'shoulder',slab)
+      if(v>0)path(face([[near,L],[inset,L],at(near,L)]),'corner-return',curb,.54)
       lines(edge([near,start],[near,L],at(near,L))+edge(at(far,start),at(far,L)),'cut-edge',.74)
     }
     function paving(){
@@ -190,12 +191,12 @@
       const {low,high,drop,z}=profile(o,road)
       const mouth=color('#46535e','#26343b','shadowFill')
       const wall=color('#bbc0c2','#8c989a','curbFill')
-      // A point below grade projects onto the ground at (x-sx*z,t-sy*z).
+      // A point below grade projects onto the ground at (x-u*z,t-v*z).
       // Clip there against the actual hole. This makes the near return hide
       // the ramp, also when seen from behind, without per-instance SVG IDs.
       function clipped(coords){
-        let pts=coords.map(([x,t,h=0])=>[x-sx*h,t-sy*h])
-        for(const [axis,side,bound] of [[0,-1,-gate],[0,1,gate],[1,-1,0],[1,1,high+road]]){
+        let pts=coords.map(([x,t,h=0])=>[x-u*h,t-v*h])
+        for(const [axis,side,bound] of [[0,-1,-gate],[0,1,gate],[1,-1,0],[1,1,high+Math.abs(v)*road]]){
           if(!pts.length)return ''
           const output=[]
           let p=pts[pts.length-1]
@@ -219,7 +220,7 @@
       path(clipped([[wallX,0],[wallX,high],...shoulder,[wallX,low,-drop],[wallX,0,-drop]]),
         'retaining-wall',wall,.83)
       const portal=(a,b,c,e)=>clipped([[a,0,b],[c,0,b],[c,0,e],[a,0,e]])
-      if(sy>0){
+      if(v>0){
         path(portal(-gate,-drop,gate,0),'garage-mouth',mouth,.89)
         const height=Math.min(200,drop*.16),margin=Math.min(155,drop*.15)
         let stripes='',posts='',shadow=''

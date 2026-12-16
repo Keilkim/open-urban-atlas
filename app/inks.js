@@ -66,13 +66,13 @@ function variantColors(code,n){
  return swatches
 }
 // Read each projection once. Preserve drawing order so an opaque front face still hides the back.
-const shapes=new Map()
-function source(code,angle){
- const key=code+angle
- if(shapes.has(key))return shapes.get(key)
+const shapes=new Map(),oriented=new WeakMap()
+function source(code,angle,model){
+ const key=model||code+angle, cache=model?oriented:shapes
+ if(cache.has(key))return cache.get(key)
  const svg=document.createElementNS(ns,'svg')
- svg.innerHTML=window.VIEWS[code][angle]
- const cut=window.INNER_EDGES[code]?.[angle]
+ svg.innerHTML=model?model.body:window.VIEWS[code][angle]
+ const cut=model?null:window.INNER_EDGES[code]?.[angle]
  let index=0
  const list=Array.from(svg.firstElementChild.children,el=>{
   const tag=el.localName
@@ -82,7 +82,7 @@ function source(code,angle){
    face:el.dataset.fill,line:el.dataset.stroke,shade:Number(el.dataset.fillShade||1),
    opacity:el.getAttribute('opacity'),text:tag==='text'?el.outerHTML:''}
  })
- shapes.set(key,list)
+ cache.set(key,list)
  return list
 }
 const brick=new Set(['#ad604a','#ba705a','#914c3b','#e8966c','#f0ad7b','#be6045'])
@@ -99,12 +99,12 @@ function faceRole(code,p){
  }
  return ''
 }
-function body(code,angle,vi,scene,ink,tiled,id){
+function body(code,angle,vi,scene,ink,tiled,id,model){
  const {style}=scene,flat=ink.mode!=='original'||ink.fill
  const legacy=!scene.ink&&!ink.fill&&!ink.local
  const rawLines=legacy||(!flat&&ink.innerWidth===22&&ink.outerWidth===34&&
   ink.innerStroke===colors.innerStroke&&ink.outerStroke===colors.outerStroke)
- const palette=variantColors(code,vi),path=window.OUTLINES[code][angle]
+ const palette=variantColors(code,vi),path=!model&&window.OUTLINES[code][angle]
  const person=code.startsWith('people.'),building=code.startsWith('building.')
  const signal=code==='traffic_control.signal.head'||code==='traffic_control.signal.countdown'
  const facade=building||code.startsWith('vehicle.')
@@ -115,14 +115,25 @@ function body(code,angle,vi,scene,ink,tiled,id){
  const joined=tiled&&(code==='sidewalk.paving'||code==='road.straight')
  // Keep one complete symbol for thumbnails and export. The scene can also
  // reference its individual walls without duplicating their geometry.
- const layers=window.AtlasShelter.layers(code,angle)
+ const layers=model?model.layers:window.AtlasShelter.layers(code,angle)
+ // Baked edge paths cannot be reused at another bearing. Underpaint
+ // the silhouette in each depth layer, then cover its interior with
+ // the actual faces. No SVG filter or bitmap is needed on export.
+ const contours=model&&!rawLines&&outside&&!joined
+ let contour='',start=0
+ function finishContour(){
+  if(contour)fragments[start]='<path d="'+contour+'" fill="none"'+stroke(outer,outside,'outerStroke')+'/>'
+  contour=''
+ }
+ if(contours&&!layers)fragments.push('')
  let index=0
- for(const p of source(code,angle)){
+ for(const p of source(code,angle,model)){
   if(layers){
    const layer=layers.starts[index++]
    if(layer){
-    if(index>1)fragments.push('</g>')
+    if(index>1){finishContour();fragments.push('</g>')}
     fragments.push('<g id="'+id+'-part-'+layer+'">')
+    if(contours)start=fragments.push('')-1
    }
   }
   if(p.tag==='text'){
@@ -174,10 +185,12 @@ function body(code,angle,vi,scene,ink,tiled,id){
    if(flat&&code==='sidewalk.tactile.dot'&&p.fill==='#ffe57b')line=stroke(inner,inside*.25)
    if(flat&&code==='road.straight'&&role==='laneMarking')line=stroke(inner,inside*.55)
   }
+  if(contours)contour+='M'+p.points+'Z'
   const material=building&&role==='windowFill'?'var(--room2,'+fill+')':
     code==='street_furniture.streetlight'&&p.fill==='#ffe8a3'?'var(--bulb,'+fill+')':fill
   fragments.push('<polygon points="'+p.points+'" fill="'+material+'"'+line+tint+'/>',detail)
  }
+ finishContour()
  const outline=!rawLines&&outside&&!joined&&path?stroke(outer,outside,'outerStroke'):''
  if(layers)fragments.push('</g>',window.AtlasShelter.faces(id,code,angle,outline))
  if(outline)fragments.push('<path d="'+path+'" fill="none"'+outline+'/>')
@@ -218,6 +231,8 @@ function library(host){
   return changed
  }
  function symbol(scene,p,angle,vi,root,preview,stretch){
+  angle=window.AtlasBearing?.normal(angle)??angle
+  const oblique=angle%90!==45
   const rawPreview=preview===true
   if(rawPreview)scene=raw
   const local=root.ink,ink=effective(scene,p.code,local)
@@ -226,8 +241,8 @@ function library(host){
   const kind=p.options.round?'round':p.options.unmarked?'unmarked':''
   if(!variants[p.code]||ink.mode!=='original'||ink.fill)vi=0
   const override=local?[ink.fill||'multi',ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#',''):''
-  const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),angle,vi,tile?'tile':'',kind,
-   stretch?p.options.widthMm:'',override].filter(v=>v!=='').join('-')
+  const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),String(angle).replace('.','_'),vi,tile?'tile':'',kind,
+   stretch||oblique&&p.options.widthMm?p.options.widthMm:'',override].filter(v=>v!=='').join('-')
   let entry=cache.get(id)
   if(!entry){
    const node=document.createElementNS(ns,'g')
@@ -236,11 +251,13 @@ function library(host){
    node.setAttribute('stroke-linecap','round')
    node.setAttribute('stroke-linejoin','round')
    host.append(node)
+   const ratio=oblique&&p.options.widthMm?p.options.widthMm/window.ATLAS.items[p.code].design.dimensions[0]:1
+   const model=oblique&&window.AtlasMapModels.draw(p.code,angle,ratio)
    const draw=()=>{
-    node.innerHTML=kind?special(p.options,scene,ink):body(p.code,angle,vi,scene,ink,tile,id)
+    node.innerHTML=kind?special(p.options,scene,ink):body(p.code,angle,vi,scene,ink,tile,id,model)
     if(stretch)stretchGround(node,stretch)
    }
-   if(kind||!window.AtlasArtwork?.lazy)draw()
+   if(oblique||kind||!window.AtlasArtwork?.lazy)draw()
    else{
     if(!window.VIEWS[p.code]){
      const [x,y,w,h]=window.ATLAS.items[p.code].views[angle].bounds
@@ -248,7 +265,7 @@ function library(host){
     }
     window.AtlasArtwork.bind(node,p.code,draw)
    }
-   entry={node,preview:rawPreview}
+   entry={node,preview:rawPreview,key:id,oblique,bounds:model?.bounds}
    cache.set(id,entry)
   }
   if(preview)entry.retained=true
@@ -260,7 +277,7 @@ function library(host){
  function building(scene,item,angle,preview){
   const {buildingType,widthMm,depthMm,floors}=item.options
   const ink=effective(scene,item.code,item.ink)
-  const base=['lot',buildingType,widthMm,depthMm,floors,item.options.frontage,item.options.gateWidthMm,item.approachDropMm||0,angle,ink.fill||'auto',
+  const base=['lot',buildingType,widthMm,depthMm,floors,item.options.frontage,item.options.gateWidthMm,item.approachDropMm||0,String(angle).replace('.','_'),ink.fill||'auto',
    ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#','')
   const layout=item.options.compound
   const cacheKey=layout?base+JSON.stringify(layout):base
@@ -306,14 +323,18 @@ function library(host){
   let referenced=null
   for(const [key,entry] of cache)if(entry.generation!==generation){
    if(entry.retained){
-    if(!entry.lot)continue
-    referenced??=new Set(Array.from(document.querySelectorAll('#tiles use, .ouam use'),u=>u.getAttribute('href')))
+    if(!entry.lot&&!entry.oblique)continue
+    if(!referenced){
+     referenced=new Set(Array.from(document.querySelectorAll('#tiles use, .ouam use'),u=>u.getAttribute('href')))
+     for(const lot of cache.values())if(lot.lot&&referenced.has('#'+lot.key))
+      for(const id of lot.children)referenced.add('#'+id)
+    }
     if(referenced.has('#'+entry.key))continue
    }
    entry.node.remove();cache.delete(key)
   }
  }
- return {refresh,symbol,building,prune}
+ return {refresh,symbol,building,prune,bounds:key=>cache.get(key)?.bounds}
 }
 return {preset,current,effective,hex,readInk,library}
 })()

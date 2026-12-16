@@ -87,7 +87,7 @@ assert.deepEqual(grips.item.position,[10410,13880,0])
 assert.ok(Math.abs(grips.axes[0].direction[0]-.6)<1e-9&&Math.abs(grips.axes[0].direction[1]-.8)<1e-9)
 assert.deepEqual(grips.axes.map(a=>a.key),['widthMm'])
 const symbol=(part,angle,root)=>{
- assert.ok([45,135,225,315].includes(angle))
+ assert.ok(Number.isFinite(angle)&&angle>=0&&angle<360)
  assert.equal(root.code,kit)
  return part.code+'-'+angle
 }
@@ -103,8 +103,9 @@ for(const view of [45,135,225,315]){
  assert.equal(anchors.length,4)
  for(const i of [0,2]){
   const [,x,y]=anchors[i],[,a,b]=anchors[i+1]
-  assert.ok(Math.abs(Math.abs(a-x)-Recipes.signalReach*.8660254)<.02)
-  assert.ok(Math.abs(Math.abs(b-y+2920)-Recipes.signalReach*.5)<.02)
+  const [u,v]=Recipes.rot([.6,.8],view-45)
+  assert.ok(Math.abs(Math.abs(a-x)-Recipes.signalReach*Math.abs(u-v)*.8660254)<.02)
+  assert.ok(Math.abs(Math.abs(b-y+2920)-Recipes.signalReach*Math.abs(u+v)*.5)<.02)
  }
  assert.equal(svg.match(/data-code="sidewalk.tactile.dot"/g).length,14)
  assert.equal(svg.match(/data-code="drainage.inlet"/g).length,2)

@@ -405,14 +405,14 @@ function support(root,point){
   return {id:root.instanceId,z:root.position[2]+z,priority:3,label:z<0&&o.frontage==='garage'?'지하 진입 경사로':'건물 앞 사유지'}
  }
  if(!surfaces.includes(c))return
- const [X,Y]=rot([point[0]-root.position[0],point[1]-root.position[1]],360-root.rotation)
+ const [X,Y]=(o.mapAngleDeg?global.AtlasBearing.rot:rot)([point[0]-root.position[0],point[1]-root.position[1]],360-root.rotation-(o.mapAngleDeg||0))
  const x=Math.abs(X),y=Math.abs(Y),z=root.position[2],H=o.walkHeightMm??150
  const surface=(height,label,priority)=>({z:Math.round(z+height),label,priority,id:root.instanceId})
  if(c===metro){
   // Only the two entrances support people. Keep the open gap at pavement height.
   const [w,d]=global.AtlasKits.items[c].design.dimensions
   if(x>w/2||y>d/2)return
-  for(const part of global.AtlasKits.expand(root).parts){
+  for(const part of expand(root).parts){
    const hit=support(part,point)
    if(hit)return {...hit,id:root.instanceId}
   }
@@ -626,6 +626,10 @@ function unit(root,code,id,x,y,r,z,options={}){
 // Retain the pack's stable child IDs for fittings, with fresh positions for each approach.
 // A single continuous mesh replaces overlapping road, slab and curb drawings.
 function expand(root){
+ const plan=assemble(root)
+ return root.options?.mapAngleDeg?global.AtlasBearing.parts(root,plan):plan
+}
+function assemble(root){
  if(root.options?.mount){
   const part={...root,owner:root.instanceId}
   if(root.code===zebra)Object.assign(part,{mesh:true,checks:[],members:[zebra]})

@@ -3,6 +3,7 @@
 globalThis.AtlasMounts=(()=>{
 'use strict'
 const R=globalThis.Recipes,G=globalThis.AtlasGround
+const rot=globalThis.AtlasBearing?.rot||R.rot,angle=globalThis.AtlasBearing?.angle||(o=>o.rotation)
 const signal='traffic_control.signal.',pole=signal+'pole',post='utility.pole',wire='utility.wire'
 const camera='utility.camera',road='road.straight',mark='traffic_control.marking.'
 const treeDrain='drainage.tree_pit'
@@ -71,21 +72,26 @@ function roofSpot(host,b,m,w,d){
  }
  return best
 }
-const local=(host,point)=>R.rot(point.map((v,i)=>v-host.position[i]),-host.rotation)
+const local=(host,point)=>rot(point.map((v,i)=>v-host.position[i]),-angle(host))
 // Intersect the view ray with the two visible walls and the terrace. The
 // nearest apartment block wins in a compound. Store the face in local axes.
 function buildingContact(host,code,point,view){
  const blocks=shell(host),[x,y]=local(host,point)
- const [sx,sy]=R.rot([1,1],45-view-host.rotation)
- let best,score=Infinity
+ const [sx,sy]=rot([1,1],45-view-angle(host))
+ // sx,sy are the offsets per millimetre of height. A wall parallel to
+ // the view ray is never a target, including at an exact diagonal.
+ const crossing=(x,span,step)=>step?(Math.sign(step)*span/2-x)/step:Infinity
+ let best,score=Infinity,nearest=-Infinity
  for(const [i,b] of blocks.entries()){
   const a=x-b.x,t=y-b.y
-  const dx=b.w/2-a*sx,dy=b.d/2-t*sy
+  const dx=crossing(a,b.w,sx),dy=crossing(t,b.d,sy)
   const level=clamp(Math.min(dx,dy),0,b.top)
   const u=a+level*sx,v=t+level*sy
   const distance=Math.hypot(Math.max(0,Math.abs(u)-b.w/2),Math.max(0,Math.abs(v)-b.d/2))
-  if(distance>=score)continue
-  score=distance
+  // When two towers overlap on screen, several intersections may have
+  // zero miss distance. The highest point on the ray is in front.
+  if(distance>score+.001||Math.abs(distance-score)<=.001&&level<=nearest)continue
+  score=distance;nearest=level
   const face=dx<dy?(sx>0?270:90):(sy>0?0:180)
   const along=R.rot([u,v],-face)[0]
   best=roof(code)&&code!==railing?
@@ -144,7 +150,7 @@ function surfaceAccepts(c,h){
  if(c===bus||c===deck||c===zebra)return h.code===road||h.code===R.junction
  return roadHost(h)
 }
-const world=(h,offset)=>R.rot(offset,h.rotation).map((v,i)=>v+h.position[i])
+const world=(h,offset)=>rot(offset,angle(h)).map((v,i)=>v+h.position[i])
 const worldHit=(h,x,y)=>G.support(h,world(h,[x,y]))
 const roadHalf=h=>(h.code==='road.alley'?dimensions(h.code)[1]:h.options.roadWidthMm||7200)/2
 const halfDepth=h=>(h.options.walkWidthMm||3000)/2
@@ -166,7 +172,7 @@ function surfaceContact(code,host,point,view,rotation){
  const walkable=walkHost(host)&&(host.code===paving||worldHit(host,x,y)?.priority!==1)
  const height=walkable?(worldHit(host,x,y)?.z??host.position[2]+(host.options.walkHeightMm??150))-host.position[2]-z:0
  if(height){
-  const [dx,dy]=R.rot([height,height],45-view-host.rotation)
+  const [dx,dy]=rot([height,height],45-view-angle(host))
   x+=dx;y+=dy
  }
  if(code===border||code===opening){
@@ -411,7 +417,11 @@ function pose(code,m,host,end,options={}){
   turn=face+(stop?90:code===mark+'arrow'&&m.y<0?180:0)
  }
  if(!offset)return
- return {position:R.rot(offset,host.rotation).map((v,i)=>v+host.position[i]),rotation:(host.rotation+turn)%360}
+ // Wall signs, roof equipment and pole fittings share their support's
+ // residual rotation. Only the local face is stored as a quarter turn.
+ if(host.options?.mapAngleDeg)options.mapAngleDeg=host.options.mapAngleDeg
+ else delete options.mapAngleDeg
+ return {position:world(host,offset),rotation:(host.rotation+turn)%360}
 }
 function read(code,raw){
  const error=()=>{throw Error('부착 위치와 대상 정보를 확인하세요.')}
@@ -475,7 +485,7 @@ function follow(objects,strict=false){
    if(strict)throw Error('부착할 대상을 찾을 수 없거나 설치할 공간이 부족합니다.')
    // Deleting a support also removes its fittings on the same undo entry.
    objects.splice(i,1)
-  }else if(next.rotation!==o.rotation||o.position.some((n,j)=>n!==next.position[j])||
+  }else if(next.rotation!==o.rotation||o.options.mapAngleDeg!==options.mapAngleDeg||o.position.some((n,j)=>n!==next.position[j])||
      o.options.widthMm!==options.widthMm||o.options.roadWidthMm!==options.roadWidthMm)
    objects[i]={...o,...next,options}
  }
@@ -568,7 +578,7 @@ function relations(item){
 // Use the same span and sag for the conductors and their projected shadows.
 const wireSag=460
 function wireSpans(a,b){
- const anchor=(o,v)=>R.rot([v,0,6200],o.rotation).map((n,i)=>n+o.position[i])
+ const anchor=(o,v)=>world(o,[v,0,6200])
  return [-760,0,760].map(v=>[anchor(a,v),anchor(b,v)])
 }
 // The control point offsets a quadratic by twice its sag at mid-span.

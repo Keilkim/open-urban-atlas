@@ -2,7 +2,7 @@
 // Dimensions are editable design parameters in millimetres, not survey data.
 (function (root) {
 'use strict'
-const rot=(p,r)=>root.Recipes.rot(p,r)
+const rot=(p,r)=>(root.AtlasBearing||root.Recipes).rot(p,r)
 function kind(family,name,shape,front,depth,levels,aliases){
  return {code:'building.'+family,name,shape,limits:{widthMm:front,depthMm:depth,floors:levels},aliases}
 }
@@ -146,11 +146,12 @@ function summary(o){
 // Dragging defines two plan corners, including when the front is rotated.
 // Never grow the selected lot beyond the rectangle the user actually drew.
 function fit(origin,last,item){
- const [dx,dy]=rot([last[0]-origin[0],last[1]-origin[1]],-item.rotation)
+ const angle=item.rotation+(item.options.mapAngleDeg||0)
+ const [dx,dy]=rot([last[0]-origin[0],last[1]-origin[1]],-angle)
  const o={...item.options},rule=types[o.buildingType].limits
  const front=o.frontDepthMm||0
  o.widthMm=Math.abs(Math.round(dx));o.depthMm=Math.abs(Math.round(dy))-front
- const [x,y]=rot([dx/2,dy/2-front/2],item.rotation)
+ const [x,y]=rot([dx/2,dy/2-front/2],angle)
  const entry={...item,position:[origin[0]+x,origin[1]+y,0],options:o}
  const errors=[]
  for(const [key,label] of [['widthMm','폭'],['depthMm','깊이']]){

@@ -234,8 +234,9 @@ function surface(shapes,network){
    if(blocked(points))return index
   }
  }
- function supports([x,y,X,Y]){
-  const bx=x+X,by=y+Y,w=X-x,h=Y-y
+ function supports([x,y,X,Y],corners=[[x,y],[X,y],[X,Y],[x,Y]]){
+  const {x:cx,y:cy,w,h}=root.AtlasMapLayout.envelope(corners)
+  const bx=cx*2,by=cy*2
   const strips=roads.filter(s=>Math.abs(s.x-bx)<=s.w+w&&Math.abs(s.y-by)<=s.h+h)
   const turns=returns.filter(({box:b})=>Math.abs(2*b.x-bx)<=b.w+w&&Math.abs(2*b.y-by)<=b.h+h)
   function inside({a,b,r,dx,dy,start,end},p){
@@ -244,7 +245,6 @@ function surface(shapes,network){
    return pointDistance(p,a,b)<=r+1e-6
   }
   const covered=p=>strips.some(s=>inside(s,p))||turns.some(c=>contains(c.points,p))
-  const corners=[[x,y],[X,y],[X,Y],[x,Y]]
   // The stroke of a single straight segment is convex. A vehicle wholly
   // supported by it needs no subdivision. Across multiple carriageways
   // or a curved return, check finer intervals only near ambiguous edges.
@@ -259,9 +259,10 @@ function surface(shapes,network){
   }
   if(!corners.every((p,i)=>edge(p,corners[(i+1)%4])))return false
   // An island can be entirely inside the body even if all sides pass.
-  const nx=Math.max(2,Math.ceil(w/500)),ny=Math.max(2,Math.ceil(h/500))
+  const nx=Math.max(2,Math.ceil((X-x)/500)),ny=Math.max(2,Math.ceil((Y-y)/500))
+  const [a,b,,d]=corners
   for(let i=1;i<nx;i++)for(let j=1;j<ny;j++)
-   if(!covered([x+w*i/nx,y+h*j/ny]))return false
+   if(!covered(a.map((p,k)=>p+(b[k]-p)*i/nx+(d[k]-p)*j/ny)))return false
   return true
  }
  return {contact,supports}

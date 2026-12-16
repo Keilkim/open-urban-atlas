@@ -4,8 +4,10 @@ const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 require('../app/catalog')
+require('../app/bearing')
 require('../app/constraints')
-const {supports,plan}=require('../app/modulerow')
+const {supports,plan,bike,bikeMarks}=require('../app/modulerow')
+for(const name of ['snapping','modulepath','modules'])require('../app/'+name)
 const fence='street_furniture.fence',hedge='landscape.hedge',strip='landscape.green_strip'
 const trench='drainage.trench',high='curb.straight.high',low='curb.straight.low'
 const seed=(code,angle=0,options={})=>R.create('pending',code,170,-210,angle,150,options)
@@ -90,4 +92,54 @@ assert.equal(plan([tree],first).issue.blockerId,'tree')
 busy.push({...tree,position:[-6000,0,0]})
 assert.equal(plan(busy,first).issue,null)
 assert(plan(busy,first,at(first,3600)).issue)
-console.log('PASS · 8 module rows, 4 directions, lock, repeat chunks, reverse, retracing, blockers and limits')
+
+// A slanted map host defines the row axis. A large cross-track movement
+// must neither rotate it to the next quadrant nor inflate the repeat count.
+const {outline,join,conflict}=AtlasModules
+const close=(p,q)=>assert(Math.hypot(p[0]-q[0],p[1]-q[1])<1e-6,[p,q].join(' vs '))
+for(const [rotation,mapAngleDeg] of [[0,22.12],[90,-45],[180,0],[270,-13.68],[0,-32.01]]){
+ const options={mapAngleDeg,mapRoadId:'survey'}
+ const t=(rotation+mapAngleDeg)*Math.PI/180,c=Math.cos(t),s=Math.sin(t)
+ const pos=(u,v=0)=>[170+c*u-s*v,-210+s*u+c*v,150]
+ for(const sign of [-1,1]){
+  const seedStrip=seed(strip,rotation,options)
+  const row=plan([],seedStrip,pos(sign*6000*25,200000))
+  assert.equal(row.issue,null)
+  assert.deepEqual(row.items.map(o=>o.options.repeat),[12,12,2])
+  row.items.forEach((o,i)=>{
+   assert.equal(o.rotation,rotation)
+   assert.equal(o.options.mapAngleDeg,mapAngleDeg)
+   assert.equal(o.options.mapRoadId,'survey')
+   close(o.position,pos(sign*6000*[5.5,17.5,24.5][i]))
+   o.instanceId='strip'+i
+  })
+  const retrace=plan([row.items[1]],seedStrip,pos(sign*6000*25))
+  assert.equal(retrace.issue,null)
+  assert.deepEqual(retrace.items.map(o=>o.options.repeat),[12,2])
+  assert(!conflict(row.items[0],row.items.slice(1)))
+  const overlap={...row.items[0],position:pos(sign*6000*5.5+sign*10)}
+  assert.equal(conflict(overlap,row.items.slice(1)).blockerId,'strip1')
+  const probe={...seed(strip),position:pos(sign*6000*26+88,120)}
+  const snap=join(probe,row.items,300)
+  assert.equal(snap.rotation,rotation)
+  assert.equal(snap.options.mapRoadId,'survey')
+  assert.equal(snap.options.mapAngleDeg||0,mapAngleDeg)
+  assert.equal(snap.options.repeat,undefined)
+  close(snap.position,pos(sign*6000*26))
+  const lane=plan([],seed(bike,rotation,options),pos(sign*4800*9,323)).items
+  assert.equal(lane.length,10)
+  lane.forEach((o,i)=>{o.instanceId='bike'+i;close(o.position,pos(sign*4800*i))})
+  assert.deepEqual([...bikeMarks(lane)],sign>0?['bike0','bike4','bike8']:['bike9','bike5','bike1'])
+ }
+ const panel=seed(fence,rotation,options),width=ATLAS.items[fence].design.dimensions[1]
+ const points=[]
+ outline(panel,p=>{points.push(p);return p},45,1)
+ assert.equal(points.length,12)
+ close(points[0],pos(-5400,-width/2))
+ close(points[8],pos(-1800,-width/2))
+ close(points[10],pos(1800,width/2))
+ const rotated={...panel,rotation:(rotation+90)%360,instanceId:'turned',position:pos(3400)}
+ assert.equal(plan([rotated],panel,pos(7200)).issue.blockerId,'turned')
+ assert.equal(join({...panel,options:{...options,directionLocked:true}},[rotated],900),undefined)
+}
+console.log('PASS · 8 module rows, 4 directions, map bearings, lock, joins, repeat, bike marks, retracing and limits')

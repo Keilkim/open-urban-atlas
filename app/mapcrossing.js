@@ -62,23 +62,14 @@ function draw(road,crossing,i,f,scene,view,joins,index,asset){
  let html='<g data-map-crossing="'+i+'" data-code="'+root.code+'" transform="matrix('+matrix.join(' ')+')">'+
   AtlasJunction.draw(root,45,scene.style,ink,project).html
  if(!asset||!road.walks)return html+'</g>'
- // The editor owns the lazy symbol library. Keep a pole and its head
- // together on one supported catalogue view, and rotate flat elements
- // through the residual ground angle around their actual contact points.
- const turn=Math.round(Math.atan2(s,c)*2/Math.PI)*90
- const [u,v]=Recipes.rot([c,s],-turn)
+ // Project every part in the crossing's frame. The bracket and the
+ // signal head share a world axis, just like the bars and tactile tiles.
+ const turn=Math.atan2(s,c)*180/Math.PI
  for(const part of AtlasGround.expand(root).parts){
   if(part.mesh)continue
   const angle=(view+turn+part.rotation+360)%360
   const [a,b,z]=part.position
-  let pos=project(a,b,z)
-  const signal=part.code.startsWith('traffic_control.signal.')
-  if(part.code==='traffic_control.signal.head'){
-   const [arm]=Recipes.rot([Recipes.signalReach,0],part.rotation)
-   const [x,y]=project(a-arm,b,z),[dx,dy]=rotate(Recipes.rot([arm,0],turn))
-   pos=[round(x+(dx-dy)*iso),round(y+(dx+dy)/2)]
-  }
-  const transform=signal?'translate('+pos.join(' ')+')':'matrix('+[u,v*k,-2*iso*v,u,...pos].join(' ')+')'
+  const transform='translate('+project(a,b,z).join(' ')+')'
   html+='<use data-code="'+part.code+'" href="#'+asset(part,angle,root)+'" transform="'+transform+'"/>'
  }
  return html+'</g>'
