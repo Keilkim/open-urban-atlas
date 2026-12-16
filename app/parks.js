@@ -94,7 +94,8 @@ function plant(scene,selected,spacing=6,mode='trees',limit=120){
  if(!plan||!selected.length)return []
  const R=AtlasConstraints,added=[],ids=new Set((scene.mapShapes||[]).map(o=>o.assetId))
  const solids=[],lanes=[],existing=[]
- const blocker=a=>solids.push({a,box:bounds(a.points)})
+ const cost=a=>rings(a).reduce((sum,ring)=>sum+ring.length,0)
+ const blocker=a=>solids.push({a,box:bounds(a.points),vertices:cost(a)})
  const lane=(p,margin=0)=>lanes.push({p,box:bounds(p.points),r:p.widthMm/2+margin})
  for(const a of plan.areas)if(['water','playground','pitch','facility'].includes(a.kind))blocker(a)
  for(const p of plan.paths)lane(p)
@@ -118,11 +119,14 @@ function plant(scene,selected,spacing=6,mode='trees',limit=120){
   for(let i=closed?0:1;i<ps.length;i++)if(dist(p,nearest(p,ps.at(i-1),ps[i]))<r)return false
   return true
  }
- function available(a,p,r){
-  budget-=solids.length+lanes.length+existing.length+a.points.length+plan.entrances.length
+ function available(a,vertices,p,r){
+  budget-=solids.length+lanes.length+existing.length+vertices+plan.entrances.length
   if(!inside(a,p)||!rings(a).every(ps=>clear(p,ps,r,true)))return false
   if(existing.some(o=>dist(p,o)<Math.max(2600,spacing*680))||plan.entrances.some(o=>dist(p,o)<2200))return false
-  for(const {a:s,box} of solids)if(near(p,box,r)&&(inside(s,p)||!clear(p,s.points,r,true)))return false
+  for(const {a:s,box,vertices} of solids)if(near(p,box,r)){
+   budget-=vertices
+   if(inside(s,p)||!rings(s).every(ps=>clear(p,ps,r,true)))return false
+  }
   for(const {p:s,box,r:w} of lanes)if(near(p,box,w+r)&&!clear(p,s.points,w+r,false))return false
   return true
  }
@@ -136,7 +140,7 @@ function plant(scene,selected,spacing=6,mode='trees',limit=120){
   existing.push(p)
  }
  for(const area of selected){
-  const [l,t,r,b]=bounds(area.points),w=r-l,h=b-t
+  const [l,t,r,b]=bounds(area.points),w=r-l,h=b-t,vertices=cost(area)
   for(const c of area.id)seed=Math.imul(seed^c.charCodeAt(0),16777619)
   const step=Math.max(2500,spacing*1000,Math.sqrt(w*h/1600))
   const amount=Math.max(1,Math.round(w*h/(step*step)))
@@ -144,7 +148,7 @@ function plant(scene,selected,spacing=6,mode='trees',limit=120){
   for(let i=0;i<Math.min(6000,amount*7+32)&&added.length<target;i++){
    if(added.length>=limit||budget<0)return added
    const p=[Math.round(l+random()*w),Math.round(t+random()*h)]
-   if(!available(area,p,mode==='rest'?1400:950))continue
+   if(!available(area,vertices,p,mode==='rest'?1400:950))continue
    if(mode==='rest'){
     const code=added.length%3===2?'street_furniture.streetlight':'street_furniture.bench'
     let best=Infinity,heading=0

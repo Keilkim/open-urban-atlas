@@ -195,6 +195,7 @@ function open(scene,download,apply){
   const {areaM2,rule:r,facilityM2,pct,warnings,manual}=A.check(a,working())
   let html='<div class="parkStats">'+measure(a.clipped?'잘린 면적':'도면 면적',fmt(areaM2)+' ㎡')
   if(a.kind!=='park')return html+'</div>'
+  if(r.type==='소공원')html+=measure('규모·유치거리','제한 없음')
   if(r.minM2)html+=measure('규모 기준',fmt(r.minM2)+' ㎡ 이상')
   if(r.reachM)html+=measure('유치거리',fmt(r.reachM)+' m 이하')
   if(r.maxPct||r.minPct)html+=measure('시설부지 기준',r.maxPct?r.maxPct+'% 이하':r.minPct+'% 이상')
