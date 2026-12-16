@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
+import {gzipSync} from 'node:zlib'
 import service from '../api/map.mjs'
 
 globalThis.window=globalThis
@@ -28,7 +29,7 @@ let mock,status=200,requests=[],extra={},delay
 const source=createServer(async(req,res)=>{
  const entry={url:new URL(req.url,'http://test'),body:await read(req),method:req.method,headers:req.headers}
  requests.push(entry)
- if(delay){delay(res);return}
+ if(delay){delay(res,entry);return}
  res.writeHead(status,{'content-type':'application/json',...extra})
  res.end(typeof mock==='string'?mock:JSON.stringify(mock))
 })
@@ -219,7 +220,86 @@ try{
  }
  advance(1001)
  await expectError(post({...search,query:'공원 11'}),429)
- console.log('PASS · map BFF, HTTP boundary, Korean search, OpenStreetMap geometry, cache, limits, timeout and cancellation')
+ // Four z14 tiles overlap this small crop centered on an exact tile corner.
+ advance()
+ const tiles={action:'tiles',bbox:[-.005,-.005,.005,.005]}
+ const root='https://tiles.openfreemap.org/planet'
+ const build=root+'/20261214_190122_pt/'
+ const pattern=build+'{z}/{x}/{y}.pbf'
+ const start=targets.length
+ await expectError(post({...tiles,url:root}),400)
+ await expectError(post({...tiles,bbox:[0,0,.1,.1]}),413)
+ await expectError(post({...tiles,bbox:[0,84.98,.12,84.992]}),413)
+ assert.equal(targets.length,start)
+ for(const bad of [pattern.replace('org/','org.evil.test/'),pattern+'?s='+secret,
+  pattern.replace('20261214_190122_pt','../elsewhere'),pattern.replace('https:','http:')]){
+  advance()
+  mock={tiles:[bad]}
+  await expectError(post(tiles),502)
+  assert.equal(targets.at(-1).url.href,root)
+ }
+ assert.equal(targets.length,start+4)
+ let busy=0,peak=0
+ const empty=gzipSync(Buffer.alloc(0))
+ let tileBody=empty
+ delay=(res,entry)=>{
+  if(entry.url.pathname==='/planet')return res.end(JSON.stringify({tiles:[pattern]}))
+  peak=Math.max(peak,++busy)
+  setTimeout(()=>{
+   busy--
+   res.writeHead(200,{'content-type':'application/vnd.mapbox-vector-tile','content-encoding':'gzip'})
+   res.end(tileBody)
+  },20)
+ }
+ advance()
+ const before=targets.length
+ const geo={type:'FeatureCollection',features:[],bbox:tiles.bbox,source:'OpenStreetMap',provider:'OpenFreeMap'}
+ assert.deepEqual(await (await post(tiles)).json(),geo)
+ assert(peak>0&&peak<=3)
+ assert.equal(targets[before].url.href,root)
+ assert.deepEqual(targets.slice(before+1).map(t=>t.url.href).sort(),
+  ['8191/8191','8191/8192','8192/8191','8192/8192'].map(id=>build+'14/'+id+'.pbf'))
+ for(const {config} of targets.slice(before)){
+  assert.equal(config.redirect,'error')
+  assert.match(config.headers['User-Agent'],/OpenUrbanAtlas/)
+  assert.equal(config.credentials,'omit')
+ }
+ assert.deepEqual(await (await post(tiles)).json(),geo)
+ await expectError(post({action:'tiles',bbox}),429)
+ assert.equal(targets.length,before+5)
+ // A crop ending exactly at a tile boundary excludes the neighbor.
+ advance()
+ const one={action:'tiles',bbox:[-.005,0,0,.005]}
+ assert.deepEqual(await (await post(one)).json(),{...geo,bbox:one.bbox})
+ assert.equal(targets.length,before+7)
+ assert.equal(targets.at(-1).url.href,build+'14/8191/8191.pbf')
+ // Minimal MVT v2, one poi layer with a bench at pixel (3584,3584) of 4096.
+ advance(301000)
+ tileBody=gzipSync(Buffer.from('1a260a03706f69120d120200001801220509803880381a05636c61737322070a0562656e63687802','hex'))
+ const bench={type:'Feature',geometry:{type:'Point',coordinates:[-.00274658,.00274658]},properties:{amenity:'bench'}}
+ assert.deepEqual(await (await post(one)).json(),{...geo,bbox:one.bbox,features:[bench]})
+ advance(301000)
+ tileBody=gzipSync(Buffer.from([0xff]))
+ await expectError(post(one),502)
+ advance(301000)
+ tileBody=gzipSync(Buffer.alloc(3_001_000))
+ await expectError(post(tiles),413)
+ advance()
+ delay=(res,entry)=>{
+  if(entry.url.pathname==='/planet')return res.end(JSON.stringify({tiles:[pattern]}))
+  res.writeHead(429,{'Retry-After':'90'})
+  res.end(secret)
+ }
+ const throttled=await expectError(post(tiles),429)
+ assert.equal(throttled.headers.get('retry-after'),'90')
+ advance(91000)
+ delay=(res,entry)=>{
+  if(entry.url.pathname==='/planet')res.end(JSON.stringify({tiles:[pattern]}))
+ }
+ AbortSignal.timeout=()=>originalTimeout(100)
+ await expectError(post(tiles),504)
+ assert(targets.at(-1).config.signal.aborted)
+ console.log('PASS · map BFF, Korean search, OpenStreetMap geometry, OpenFreeMap tiles, cache, limits, timeout and cancellation')
 }finally{
  globalThis.fetch=nativeFetch
  Date.now=originalNow

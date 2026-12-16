@@ -5,6 +5,7 @@ globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','ground','constraints','maplayout','haebangchon','mapdata','mapshapes','terrain','parkimport','parkanalysis'])
  require('../app/'+name)
+require('../app/parks')
 const {rule,types,check,analyze}=AtlasParkAnalysis
 const pt=([x,y])=>[x*1000,y*1000]
 const rect=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(pt)
@@ -13,6 +14,16 @@ const way=(kind,points,props={})=>({kind,points:points.map(pt),widthMm:2000,...p
 const house=(id,x,y)=>({kind:'building',assetId:id,points:rect(x,y,4,4)})
 const scene=(mapShapes,areas,paths,entrances=[])=>({mapShapes,parkPlan:{areas,paths,entrances:entrances.map(pt)}})
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' != '+b)
+{
+ const clearings=[{kind:'wood',id:'strip',points:rect(0,0,60,100)},
+  {kind:'wood',id:'main',points:rect(100,0,200,100),holes:[rect(140,20,40,50)]}]
+ const test={...scene([],clearings,[]),objects:[]}
+ const trees=AtlasParks.forest(test)
+ assert.equal(trees.length,120)
+ assert.equal(trees.filter(t=>t.position[0]<100000).length,30)
+ assert(trees.every(t=>clearings.some(a=>AtlasParkImport.contains(a,t.position))))
+ assert.deepEqual(AtlasParks.forest(test),trees)
+}
 const control=[['소공원',null,null,20],['어린이공원',1500,250,60],
  ['근린생활권 근린공원',10000,500,40],['도보권 근린공원',30000,1000,40],
  ['도시지역권 근린공원',100000,null,40],['광역권 근린공원',1000000,null,40]]

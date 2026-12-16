@@ -139,12 +139,20 @@ function plant(scene,selected,spacing=6,mode='trees',limit=120){
   added.push({...o,version:item.version,sha256:item.sha256})
   existing.push(p)
  }
- for(const area of selected){
+ // Share the placement limit across separate woods by net surface area.
+ // A narrow strip on one tile must not exhaust the limit for the whole park.
+ const weights=selected.map(area=>Math.max(0,AtlasParkAnalysis.areaOf(area)))
+ let remaining=weights.reduce((sum,value)=>sum+value,0)
+ for(const [index,area] of selected.entries()){
+  const weight=weights[index]
+  const quota=remaining>0?Math.round((limit-added.length)*weight/remaining):0
+  remaining-=weight
+  if(quota<=0)continue
   const [l,t,r,b]=bounds(area.points),w=r-l,h=b-t,vertices=cost(area)
   for(const c of area.id)seed=Math.imul(seed^c.charCodeAt(0),16777619)
   const step=Math.max(2500,spacing*1000,Math.sqrt(w*h/1600))
   const amount=Math.max(1,Math.round(w*h/(step*step)))
-  const target=added.length+(mode==='rest'?Math.min(20,Math.max(2,Math.ceil(amount/6))):amount)
+  const target=added.length+Math.min(quota,mode==='rest'?Math.min(20,Math.max(2,Math.ceil(amount/6))):amount)
   for(let i=0;i<Math.min(6000,amount*7+32)&&added.length<target;i++){
    if(added.length>=limit||budget<0)return added
    const p=[Math.round(l+random()*w),Math.round(t+random()*h)]

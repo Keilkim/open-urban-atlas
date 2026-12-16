@@ -134,6 +134,26 @@ def check(browser, url, live=False):
     page.keyboard.press('Escape')
     geo = dict(type='FeatureCollection', features=[
         dict(type='Feature', geometry=dict(type='LineString', coordinates=LINE), properties={})])
+    tiles = dict(geo, openFreeMap=True)
+    upload(page, '#sceneFile', 'tiles.geojson', json.dumps(tiles).encode())
+    expect(page.locator('#mapName')).to_have_text('tiles.geojson')
+    links = ['https://openfreemap.org/', 'https://www.openmaptiles.org/', 'https://www.openstreetmap.org/copyright']
+    assert page.locator('#mapSourceCredit a').evaluate_all('links=>links.map(a=>a.href)') == links
+    page.click('#mapSurvey')
+    survey = json.loads(download(page, '#mapReport'))
+    assert survey['openFreeMap'] and all(link in survey['source'] for link in links)
+    page.click('#mapPlan')
+    page.click('#mapApply')
+    page.click('#save')
+    saved = json.loads(download(page, '#jsonOut'))
+    assert saved['openFreeMap'] and saved['attribution'] == survey['source']
+    page.reload()
+    expect(page.locator('#mapCredit a')).to_have_count(3)
+    page.click('#save')
+    svg = download(page, '#svgOut')
+    assert all(link.encode() in svg for link in links)
+    page.click('#save')
+    assert download(page, '#pngOut').startswith(b'\x89PNG')
     upload(page, '#sceneFile', 'test.geojson', json.dumps(geo).encode())
     expect(page.locator('#mapName')).to_have_text('test.geojson')
     expect(page.locator('#mapSourceCredit')).to_be_hidden()

@@ -406,7 +406,7 @@ function overlay(base,extra){
  if(areas.length+roads.length+features.length>10000||
     areas.reduce((n,r)=>n+r.points.length+r.holes.reduce((s,h)=>s+h.length,0),0)+
     roads.reduce((n,r)=>n+r.points.length,0)>100000)limit()
- return {data:{...base,osm:base.osm||extra.osm,areas,roads,features},note:'지도에 '+count+'개 항목 반영'}
+ return {data:{...base,osm:base.osm||extra.osm,...(extra.openFreeMap===true?{openFreeMap:true}:{}),areas,roads,features},note:'지도에 '+count+'개 항목 반영'}
 }
 return {convert,read,describe,contains,overlay,pathKinds}
 })()

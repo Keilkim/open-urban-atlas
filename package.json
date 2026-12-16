@@ -1,0 +1,11 @@
+{
+  "name": "open-urban-atlas",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build-web.mjs"
+  },
+  "dependencies": {
+    "@mapbox/vector-tile": "3.0.0",
+    "pbf": "5.2.1"
+  }
+}

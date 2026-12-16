@@ -33,6 +33,7 @@ def run(browser, origin, mobile=False):
     page=browser.new_page(viewport=size,is_mobile=mobile,has_touch=mobile)
     page.set_default_timeout(8000)
     errors,api,tiles=[],[],[]
+    unavailable=False
     page.on('pageerror', lambda e:errors.append(str(e)))
 
     def mock(route):
@@ -54,6 +55,13 @@ def run(browser, origin, mobile=False):
                 route.fulfill(status=429,json={'error':'잠시 후 다시 시도하세요.'})
             else:
                 route.fulfill(json={'results':[dict(name='서울숲 (공원)',lat=37.544,lon=127.039)]})
+        elif body['action']=='tiles':
+            path=sample(body['bbox'])['elements'][1]['geometry']
+            route.fulfill(json=dict(source='OpenStreetMap',provider='OpenFreeMap',bbox=body['bbox'],
+                type='FeatureCollection',features=[dict(type='Feature',properties=dict(highway='footway'),
+                geometry=dict(type='LineString',coordinates=[[p['lon'],p['lat']] for p in path]))]))
+        elif unavailable:
+            route.fulfill(status=504,json={'error':'조회 시간이 초과됐습니다.'})
         else:
             route.fulfill(json=sample(body['bbox']))
 
@@ -109,6 +117,21 @@ def run(browser, origin, mobile=False):
     for text,message in [('오류','잠시 후'),('빈결과','결과가 없습니다')]:
         page.fill('#finderQuery',text);click('#finderSearch')
         expect(page.locator('#finderNotice')).to_contain_text(message)
+    unavailable=True
+    click('[data-region="circle"]')
+    click('#finderFetch')
+    expect(page.locator('#finderNotice')).to_contain_text('간편 지도')
+    assert api[-1][3]['action']=='area'
+    click('#finderTilesFetch')
+    expect(page.locator('#mapFinder')).to_be_hidden()
+    assert api[-1][3]==dict(action='tiles',bbox=api[-2][3]['bbox'])
+    expect(page.locator('#mapRegion-circle')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('#mapName')).to_contain_text('간편 지도')
+    click('#mapApply')
+    scene=save(page)
+    assert scene['openFreeMap'] and 'OpenFreeMap' in scene['attribution']
+    assert scene['parkPlan']['paths'][0]['kind']=='footway'
+    click('#more');click('#openMap');click('#mapFind')
     click('#finderBack')
     expect(page.locator('#mapApply')).to_be_enabled()
     assert not errors,errors

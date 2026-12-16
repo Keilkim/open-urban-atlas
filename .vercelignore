@@ -1,10 +1,14 @@
 /*
 !/vercel.json
+!/package.json
+!/package-lock.json
 !/index.html
 !/api
 /api/*
 !/api/facility.mjs
 !/api/map.mjs
+!/api/_tiles.mjs
+!/api/_tiledata.mjs
 !/app
 /app/*
 !/app/*.js

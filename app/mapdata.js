@@ -119,10 +119,10 @@ function overpass(elements,add){
   add(area?'Polygon':'LineString','way/'+id,tags,points,[],land)
  }
 }
-function geojson(input,add){
+function geojson(input,add,openFreeMap){
  const rows=input.type==='FeatureCollection'?list(input.features):[input]
  if(rows.length>50000)tooLarge()
- let osm=[input.source,input.copyright,input.attribution,input.generator].some(mentionsOSM)
+ let osm=openFreeMap||[input.source,input.copyright,input.attribution,input.generator].some(mentionsOSM)
  for(const [i,e] of rows.entries()){
   const g=e?.type==='Feature'?e.geometry:e
   if(!record(g)||typeof g.type!=='string'||!Array.isArray(g.coordinates))continue
@@ -189,7 +189,8 @@ function parse(input,bbox=input?.bbox,scale){
  }
  const over=Array.isArray(input.elements)
  if(over)overpass(input.elements,add)
- const osm=over||geojson(input,add)
+ const openFreeMap=input.openFreeMap===true||input.provider==='OpenFreeMap'
+ const osm=over||geojson(input,add,openFreeMap)
  if(!rows.length)throw Error('지도에 도로, 건물 또는 시설이 없습니다. OSM은 좌표를 포함해 내보내세요.')
  if(bbox!=null){
   if(!Array.isArray(bbox)||bbox.length!==4)invalid()
@@ -208,6 +209,7 @@ function parse(input,bbox=input?.bbox,scale){
  const project=([x,y])=>[(x-left)*sx+dx,(top-y)*sy+dy]
  const result={w,h,osm,roads:[],buildings:[],features:[],areas:[],project,
   lonLat:(x,y)=>[left+(x-dx)/sx,top-(y-dy)/sy]}
+ if(openFreeMap)result.openFreeMap=true
  for(const {id,tags,points,building,road,type,land,holes} of rows){
   const local=points.map(project)
   if(land&&!building)result.areas.push({...land,points:local.slice(0,-1),holes:holes.map(h=>h.slice(0,-1).map(project))})
