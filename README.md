@@ -70,7 +70,7 @@
 3. **선택 영역 불러오기**를 누르고 미리보기에서 도로와 건물, 공원과 산책로를 확인하세요. 자료가 너무 많으면 영역을 줄이세요. 상세 조회가 느리거나 실패하면 같은 선택을 유지한 채 **간편 지도로 불러오기**를 누르세요. 간편 지도는 화면 표시용으로 단순화된 자료여서 작은 시설물과 길의 속성, 이름이 생략되거나 경계가 나뉠 수 있습니다.
 4. 원은 64개 점으로 근사하고 다각형은 오목한 모양을 포함해 64점까지 지원합니다. 도로와 길은 중심선, 시설물은 배치 기준점으로 선별하므로 도로 폭이나 나뭇가지가 경계 밖으로 나갈 수 있습니다. 큰 공원의 경계가 보이지 않으면 공원 외곽이 들어오도록 넓혀 보세요.
 
-웹에서는 장소 검색을 열면 보이는 구역의 배경 지도를 [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)에서 받습니다. 직접 입력한 좌표와 지도 주소는 브라우저에서 해석합니다. [지도 API](api/map.mjs)는 버튼을 누를 때 검색어를 [Photon](https://github.com/komoot/photon)에, 상세 조회의 경계 사각형 좌표를 [VK Maps의 Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage)(러시아)에 전달합니다. 간편 조회는 해당 구역의 타일 번호를 [OpenFreeMap](https://openfreemap.org/)에 보냅니다. 두 방식 모두 작업 장면과 다각형의 꼭짓점 목록은 보내지 않습니다. 민감한 위치는 파일로 작업하세요.
+웹에서는 장소 검색을 열면 보이는 구역의 배경 지도를 [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)에서 받습니다. 직접 입력한 좌표와 지도 주소는 브라우저에서 해석합니다. [지도 API](api/map.mjs)는 국내 OSM 장소 목록에서 먼저 찾고 결과 옆에 기준일을 표시합니다. 검색용 중심점이 실제 입구와 다를 수 있습니다. 목록에 없거나 **주소·다른 장소 검색**을 누를 때만 [Photon](https://github.com/komoot/photon)에 검색어를 보냅니다. 상세 조회는 경계 사각형 좌표를 [VK Maps의 Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage)(러시아)에 전달합니다. 간편 조회는 해당 구역의 타일 번호를 [OpenFreeMap](https://openfreemap.org/)에 보냅니다. 두 방식 모두 작업 장면과 다각형의 꼭짓점 목록은 보내지 않습니다. 민감한 위치는 파일로 작업하세요.
 
 간편 지도 자료는 [OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://www.openmaptiles.org/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)에서 제공합니다.
 
@@ -259,7 +259,11 @@ Vercel 프로젝트의 **Settings → Environment Variables**에서 필요한 �
 
 공개 서버는 소규모 수동 조회용입니다. 자체 서비스를 운영하면 서버 환경 변수 `MAP_PHOTON_URL` 또는 `MAP_NOMINATIM_URL`과 `MAP_OVERPASS_URL`에 해당 HTTPS API 주소를 지정하고 검색창의 전송 대상 안내도 갱신하세요. OSM 재단의 공용 Nominatim은 연결하지 않습니다. 정적 서버만 실행한 경우에는 예제나 지도 파일을 열 수 있습니다.
 
+[국내 장소 목록](api/_places.json)은 [Geofabrik 대한민국 추출본](https://download.geofabrik.de/asia/south-korea.html)에서 공원·동네·역 등의 명칭과 위치를 추려 만든 자료입니다. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공합니다. 갱신할 때만 Python 환경에 `osmium`을 설치하고 `python3 tools/build_places.py south-korea-latest.osm.pbf`를 실행하세요. 장소 목록에 경계나 공식 공원 유형은 포함되지 않습니다. `address` 요청은 내부 목록을 건너뛰며 일반 검색과 외부 호출 한도를 공유합니다.
+
 ### 로컬 웹 빌드
+
+장소 검색부터 지도 가져오기까지 실행하려면 `npm ci` 후 `npm run preview:map`을 실행하고 [지도 편집기](http://127.0.0.1:18731/#map)를 엽니다. 이 미리보기는 내 컴퓨터에서만 접속할 수 있고 지도 API만 포함합니다. 종료하려면 터미널에서 Ctrl+C를 누르세요.
 
 로컬에서도 같은 빌드를 확인할 수 있습니다. 저장소 루트에서 실행하고 브라우저로 [로컬 편집기](http://127.0.0.1:8080/)를 엽니다.
 

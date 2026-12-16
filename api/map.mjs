@@ -6,6 +6,7 @@
 // https://github.com/komoot/photon
 // https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage
 import {createHash} from 'node:crypto'
+import {lookup} from './_places.mjs'
 
 const userAgent='OpenUrbanAtlas/1.0 (+https://open-urban-atlas.vercel.app)'
 const maxBytes=4_000_000
@@ -49,7 +50,7 @@ async function bytes(message,limit,tooLarge,signal,budget){
 async function json(...args){return JSON.parse((await bytes(...args)).toString('utf8'))}
 function validate(body){
  if(!record(body)||Object.keys(body).length!==2)fail(400,'지도 검색 또는 구역 조회 요청을 확인하세요.')
- if(body.action==='search'){
+ if(body.action==='search'||body.action==='address'){
   if(typeof body.query!=='string'||/[\x00-\x1f\x7f-\x9f]/.test(body.query))fail(400,'장소나 주소를 입력하세요.')
   const q=body.query.normalize('NFC').trim().replace(/\s+/g,' ')
   if(!q||q.length>100||!/[\p{L}\p{N}]/u.test(q))fail(400,'장소나 주소를 100자 이내로 입력하세요.')
@@ -274,9 +275,16 @@ export default {
    try{body=await json(request,2048,()=>fail(413,'검색 요청이 너무 큽니다.'),signal)}
    catch(e){if(e instanceof Failure)throw e;fail(400,'지도 요청을 읽을 수 없습니다.')}
    const input=validate(body)
-   if(body.action==='search')signal=AbortSignal.any([signal,AbortSignal.timeout(8000)])
+   // Use the Korean index before sending a name off site. Users can also ask
+   // for street addresses and other matches via a separate search button.
+   if(body.action==='search'){
+    const local=lookup(input)
+    if(local.results.length)return response(serialize(local))
+   }
+   const action=body.action==='address'?'search':body.action
+   if(action==='search')signal=AbortSignal.any([signal,AbortSignal.timeout(8000)])
    signal.throwIfAborted()
-   return response(await load(body.action,input,signal))
+   return response(await load(action,input,signal))
   }catch(e){
    const err=signal.aborted?new Failure(504,'지도 요청이 취소되었거나 시간이 초과됐습니다.'):
     e instanceof Failure?e:new Failure(502,'지도 서비스에서 데이터를 받지 못했습니다. 잠시 후 다시 시도하세요.')

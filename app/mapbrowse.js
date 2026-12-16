@@ -134,7 +134,8 @@ function attach(dialog,load){
   $('finderUndo').hidden=!pending
   $('finderFinish').hidden=mode!=='polygon'||!pending
   $('finderFinish').disabled=draft.length<3
-  $('finderSearch').disabled=!!busy&&busy.action!=='search'
+  $('finderSearch').disabled=!!busy&&!['search','address'].includes(busy.action)
+  $('finderAddress').disabled=!!busy
   $('finderName').textContent=name
   const [lon,lat]=geo(center)
   $('finderPosition').textContent='지도 중심 '+lat.toFixed(5)+', '+lon.toFixed(5)
@@ -259,10 +260,11 @@ function attach(dialog,load){
   const controller=new AbortController()
   busy={action,controller}
   root.setAttribute('aria-busy','true')
-  $({search:'finderSearch',area:'finderFetch',tiles:'finderTilesFetch'}[action]).textContent='중지'
-  note(action==='search'?'장소를 찾고 있습니다.':'선택한 구역의 지도 요소를 받고 있습니다.')
+  const searching=action==='search'||action==='address'
+  $(searching?'finderSearch':action==='area'?'finderFetch':'finderTilesFetch').textContent='중지'
+  note(searching?'장소를 찾고 있습니다.':'선택한 구역의 지도 요소를 받고 있습니다.')
   draw()
-  timer=setTimeout(()=>controller.abort(),action==='search'?12000:34000)
+  timer=setTimeout(()=>controller.abort(),searching?12000:34000)
   try{
    const payload=await query(body,controller.signal)
    if(busy?.controller!==controller)return
@@ -270,8 +272,10 @@ function attach(dialog,load){
    done(payload)
   }catch(e){
    if(busy?.controller===controller){
-    const message=controller.signal.aborted?'조회 시간이 초과됐습니다. 범위를 줄여 다시 시도하세요.':e.message
-    note(message+(action==='area'?' 같은 영역을 간편 지도로 열 수도 있습니다.':''),true)
+    const message=controller.signal.aborted?'조회 시간이 초과됐습니다.':e.message
+    const hint=action==='area'?' 같은 영역을 간편 지도로 열 수도 있습니다.':
+     searching?' 지도에서 이동하거나 위도와 경도를 입력할 수도 있습니다.':''
+    note(message+hint,true)
    }
   }finally{if(busy?.controller===controller){cancel();draw()}}
  }
@@ -280,12 +284,13 @@ function attach(dialog,load){
   name=result.name;level=17
   mode='rect'
   hits.replaceChildren()
+  $('finderLocal').hidden=true
   refresh();reset()
  }
- $('finderSearch').onclick=()=>{
+ function search(action){
   if(busy){cancel();note('검색이 취소되었습니다.');draw();return}
   const text=field.value.trim()
-  hits.replaceChildren()
+  if(action==='search'){hits.replaceChildren();$('finderLocal').hidden=true}
   if(!text){note('장소나 주소를 입력하세요.',true);field.focus();return}
   const coords=text.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)||
    text.match(/^https:\/\/(?:www\.)?openstreetmap\.org\/[^#]*#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)(?:&.*)?$/i)
@@ -295,9 +300,12 @@ function attach(dialog,load){
    locate({lat,lon,name:'지정 좌표'});return
   }
   if(text.length>100||text.includes('://')){note('장소명은 100자 이내로, 링크는 OpenStreetMap 지도 주소로 입력하세요.',true);return}
-  request({action:'search',query:text},data=>{
+  request({action,query:text},data=>{
    const rows=data.results?.filter(r=>typeof r?.name==='string'&&valid([r.lon,r.lat])).slice(0,10)
    if(!rows?.length){note('검색 결과가 없습니다. 동 이름이나 도로명을 함께 입력하세요.');return}
+   hits.replaceChildren()
+   $('finderLocal').hidden=!data.snapshot
+   $('finderDate').textContent=data.snapshot?'국내 OSM 장소 · '+data.snapshot+' 기준':''
    for(const row of rows){
     const b=document.createElement('button')
     b.textContent=row.name
@@ -309,6 +317,8 @@ function attach(dialog,load){
    hits.parentElement.scrollTop=0
   })
  }
+ $('finderSearch').onclick=()=>search('search')
+ $('finderAddress').onclick=()=>search('address')
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('finderSearch').click()}}
  function importArea(action){
   if(busy){cancel();draw();note('조회를 중지했습니다.');return}

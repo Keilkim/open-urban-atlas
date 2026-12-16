@@ -227,6 +227,10 @@
       </div>
       <section class="finderPanel" aria-label="검색 결과와 선택 구역">
         <div id="finderResults"></div>
+        <div id="finderLocal" hidden>
+          <span id="finderDate"></span>
+          <button id="finderAddress">주소·다른 장소 검색</button>
+        </div>
         <h3 id="finderName"></h3>
         <p id="finderPosition"></p>
         <div class="finderRule"></div>
@@ -242,7 +246,7 @@
         <p id="finderDetailHint">도로·건물·공원·숲·산책로와 시설물을 함께 조회합니다. 한 변 최대 1.5 km입니다.</p>
         <button id="finderTilesFetch" aria-describedby="finderQuickHint">간편 지도로 불러오기</button>
         <p id="finderQuickHint">상세 조회가 느릴 때 같은 영역을 엽니다. 일부 시설물과 길의 속성이 생략되고 경계가 단순해질 수 있습니다.</p>
-        <p class="finderPrivacy">검색어는 Photon, 상세 조회 범위는 VK Maps의 Overpass(러시아), 간편 지도 구역 번호는 OpenFreeMap에 전달됩니다. 배경지도는 OSM에서 받습니다. 민감한 위치는 입력하지 마세요.</p>
+        <p class="finderPrivacy">국내 장소 목록에 없거나 다른 결과를 찾을 때만 검색어를 Photon에 보냅니다. 상세 범위는 VK Maps의 Overpass(러시아), 간편 지도 구역 번호는 OpenFreeMap에 전달됩니다. 배경지도는 OSM에서 받습니다. 민감한 위치는 입력하지 마세요.</p>
       </section>
     </div>
   </section>

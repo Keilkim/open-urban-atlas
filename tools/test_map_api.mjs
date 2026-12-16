@@ -56,7 +56,7 @@ const headers={origin,'content-type':'application/json','x-atlas-request':'map',
  authorization:'secret-client','cookie':'session=client'}
 const post=(data,override={},signal)=>nativeFetch(origin+'/api/map',
  {method:'POST',headers:{...headers,...override},body:typeof data==='string'?data:JSON.stringify(data),signal})
-const search={action:'search',query:'서울숲'}
+const search={action:'address',query:'서울숲'}
 const bbox=[126.984,37.5449,126.9855,37.546],area={action:'area',bbox}
 async function expectError(response,code){
  const r=await response
@@ -101,6 +101,12 @@ try{
   await expectError(post({action:'area',bbox:box}),413)
  assert.equal(targets.length,0)
  mock=photon
+ const localPlace=await post({action:'search',query:'서울 숲'})
+ assert.equal(localPlace.status,200)
+ const places=await localPlace.json()
+ assert.match(places.snapshot,/^\d{4}-\d\d-\d\d$/)
+ assert(places.results.some(p=>p.name.startsWith('서울숲 · 공원')&&p.lat>37.53&&p.lat<37.56&&p.lon>127.02&&p.lon<127.05))
+ assert.equal(requests.length,0)
  const result=await post(search)
  assert.equal(result.status,200)
  assert.match(result.headers.get('cache-control'),/no-store/)
@@ -216,7 +222,7 @@ try{
  mock={features:[]}
  for(let i=0;i<10;i++){
   advance(1001)
-  assert.deepEqual(await (await post({...search,query:'공원 '+i})).json(),{results:[]})
+  assert.deepEqual(await (await post({action:'search',query:'검색시험없는주소 '+i})).json(),{results:[]})
  }
  advance(1001)
  await expectError(post({...search,query:'공원 11'}),429)
