@@ -3,10 +3,26 @@
 globalThis.AtlasMapContacts=(()=>{
 'use strict'
 const rect=([x,y,u,v])=>[[x,y],[u,y],[u,v],[x,v]]
-function prepare(shapes,joins=AtlasMapJoins.plan(shapes)){
+function prepare(shapes,joins=AtlasMapJoins.cached(shapes)){
  const deck=AtlasMapShapes.surface(shapes,joins)
  const inBuilding=AtlasMapClearance.prepare(shapes)
  const buildings=AtlasMapShapes.overlaps(shapes,deck)
+ // Keep the actual curved outline for reviewing building conflicts.
+ // Walking on a connected pavement is expected. Only flag other paving,
+ // buildings and vehicles that intrude on it.
+ const strips=[]
+ for(const [road,s] of shapes.entries())if(s.walks)
+  for(const [side,walk] of Object.entries(s.walks))
+   for(const points of AtlasMapWalkArt.footprints(shapes,road,side,walk,joins))
+    strips.push({kind:'building',points,road,side})
+ const inWalk=strips.length?AtlasMapClearance.prepare(strips,p=>p):null
+ if(inWalk){
+  const known=new Set(buildings.map(b=>b.index))
+  for(const [index,s] of shapes.entries())if(s.kind==='building'&&!known.has(index)){
+   const hit=inWalk(s.points)
+   if(hit)buildings.push({index,road:hit.road,side:hit.side})
+  }
+ }
  const C=AtlasConstraints
  function check(o){
   if(o.options?.mount||Math.abs(o.position[2])>200)return
@@ -21,7 +37,11 @@ function prepare(shapes,joins=AtlasMapJoins.plan(shapes)){
    const id=o.instanceId
    if(inBuilding(polygon))return {id,issue:'지도 건물과 겹침'}
    const road=deck.contact(polygon,1e-6)
-   if(road==null)continue
+   if(road==null){
+    const walk=(house||vehicle||paving)&&inWalk?.(polygon)
+    if(walk)return {id,road:walk.road,issue:'보도와 겹침'}
+    continue
+   }
    if(!vehicle)return {id,road,issue:'차도와 겹침'}
    // Entirely off-street vehicles may be parked. Only flag straddling.
    if(!deck.supports(box))return {id,road,issue:'차도 경계에 걸침'}

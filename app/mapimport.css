@@ -131,3 +131,5 @@
  #inspector.mapInspector .mapDims select,#inspector.mapInspector .mapDims .row>.lotNumber{width:112px}
  #inspector.mapInspector .numberGroup .lotNumber{width:56px}
 }
+#inspector.mapInspector .mapBanks button{font-size:12px;padding:7px;background:var(--tint);color:var(--accent)}
+#canvas[data-tool=pointer] [data-map-walk]{cursor:ew-resize}

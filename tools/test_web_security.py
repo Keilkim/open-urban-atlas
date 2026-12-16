@@ -56,7 +56,8 @@ def check(browser, origin):
     static = page.evaluate("""() => ({
         ...Object.fromEntries(Array.from(document.querySelectorAll('script[src], link[rel=stylesheet]'),
              el => [el.getAttribute('src') || el.getAttribute('href'), el.integrity])),
-        ...AtlasArtIntegrity
+        ...AtlasArtIntegrity,
+        [AtlasMapSample.url]: AtlasMapSample.integrity
     })""")
     assert static == {'./static/' + file.name: fingerprint(file) for file in (DIST / 'static').iterdir()}
 
@@ -135,6 +136,76 @@ def check_art_retry(browser, origin):
     page.close()
 
 
+def check_map_sample(browser, origin):
+    page = browser.new_page()
+    page.set_default_timeout(10000)
+    errors, urls = [], []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.on('request', lambda req: urls.append(req.url))
+    page.goto(origin + '/', wait_until='networkidle')
+    file = page.evaluate('AtlasMapSample.url')
+    url = origin + file[1:]
+    assert url not in urls and not page.evaluate('!!window.ATLAS_HAEBANGCHON')
+    original = (DIST / file).read_bytes()
+    assert 'openstreetmap.org/copyright' in json.loads(original)['attribution']
+    page.route(url, lambda route: route.fulfill(status=200, content_type='application/json',
+                                                body=original + b'\n'), times=1)
+    page.click('#blank')
+    page.click('#startMap')
+    expect(page.locator('#mapError')).to_be_visible()
+    expect(page.locator('#mapApply')).to_be_disabled()
+    expect(page.locator('#mapAll')).to_be_hidden()
+    assert not page.evaluate('!!window.ATLAS_HAEBANGCHON')
+    page.click('#mapSample')
+    expect(page.locator('#mapSize')).to_have_text('145 × 130 m')
+    expect(page.locator('#mapSourceCredit')).to_be_visible()
+    page.click('#mapAll')
+    page.keyboard.press('Escape')
+    page.click('#startMap')
+    expect(page.locator('#mapSize')).to_have_text('415 × 400 m')
+    assert urls.count(url) == 2 and not errors, errors
+    page.close()
+
+    # Hold the decoded response until a file or dialog dismissal supersedes it.
+    page = browser.new_page()
+    page.set_default_timeout(10000)
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.add_init_script("""{
+        const send = window.fetch
+        window.fetch = async (...args) => {
+            const response = await send(...args)
+            if (args[0] === window.AtlasMapSample?.url) {
+                const json = response.json.bind(response)
+                response.json = async () => {
+                    const result = await json()
+                    await new Promise(resolve => window.releaseSample = resolve)
+                    return result
+                }
+            }
+            return response
+        }
+    }""")
+    page.goto(origin + '/#map')
+    page.wait_for_function('!!window.releaseSample')
+    line = dict(type='LineString', coordinates=[[126.984, 37.544], [126.985, 37.544]])
+    page.set_input_files('#mapFile', dict(name='local.geojson', mimeType='application/json',
+                                         buffer=json.dumps(dict(type='Feature', geometry=line)).encode()))
+    expect(page.locator('#mapName')).to_have_text('local.geojson')
+    page.evaluate('releaseSample(); delete window.releaseSample')
+    expect(page.locator('#mapApply')).to_be_enabled()
+    expect(page.locator('#mapName')).to_have_text('local.geojson')
+    page.click('#mapSample')
+    page.wait_for_function('!!window.releaseSample')
+    page.keyboard.press('Escape')
+    page.evaluate('releaseSample()')
+    page.click('#more')
+    page.click('#openMap')
+    expect(page.locator('#mapName')).to_have_text('local.geojson')
+    assert not page.evaluate('!!window.ATLAS_HAEBANGCHON') and not errors, errors
+    page.close()
+    print('PASS · on-demand OSM sample, integrity rejection and retry, preserved crop and interrupted loads')
+
+
 if __name__ == '__main__':
     with WebServer(('127.0.0.1', 0), partial(StaticFiles, directory=str(DIST))) as server:
         worker = Thread(target=server.serve_forever, daemon=True)
@@ -145,6 +216,7 @@ if __name__ == '__main__':
                 base = f'http://127.0.0.1:{server.server_port}'
                 check(chrome, base)
                 check_art_retry(chrome, base)
+                check_map_sample(chrome, base)
                 chrome.close()
         finally:
             server.shutdown()

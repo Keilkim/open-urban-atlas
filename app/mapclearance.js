@@ -51,9 +51,10 @@ function overlap(a,b){
  }
  return lo<hi
 }
-function prepare(shapes){
+function prepare(shapes,hit){
  const sites=[]
- for(const {kind,points} of shapes)if(kind==='building')sites.push({...bounds(points),points})
+ for(const shape of shapes)if(shape.kind==='building')
+  sites.push({...bounds(shape.points),points:shape.points,shape})
  sites.sort((a,b)=>a.left-b.left)
  return polygon=>{
   const {left,right,top,bottom}=bounds(polygon)
@@ -66,7 +67,7 @@ function prepare(shapes){
    site.spans??=spans(site.points)
    for(const a of fill)for(const b of site.spans){
     if(b.top>=a.bottom-eps)break
-    if(overlap(a,b))return true
+    if(overlap(a,b))return hit?hit(site.shape):true
    }
   }
   return false

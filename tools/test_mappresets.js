@@ -6,7 +6,7 @@ globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
  'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow','extrude',
  'facility','daylight','buildings','mounts','scene','haebangchon','mapdata','maplayout',
- 'mapshapes','mapclearance','mapjoins','mapedits','mapassets','mappresets'])require('../app/'+name)
+ 'mapshapes','mapclearance','mapjoins','mapedits','mapassets','mappresets','mapzebra','mapfittings','mapcontacts','mapwalkart','mapmarkings'])require('../app/'+name)
 
 const {decode}=AtlasScene
 const copy=value=>JSON.parse(JSON.stringify(value))
@@ -92,6 +92,26 @@ assert.deepEqual(reopened.mapShapes.map(o=>o.sourceAngleDeg),originals)
 assert.notEqual(AtlasMapEdits.frame(reopened.mapShapes[0]).angle,originals[0])
 assert.notEqual(reopened.mapShapes[3].axisDeg,originals[3])
 assert.deepEqual(reopened.mapShapes[0].points[1],reopened.mapShapes[1].points[0])
+const curb={walkWidthMm:2800,walkHeightMm:150,ink:{fill:'#bbccee'}}
+const crossing={at:.24,widthMm:3000}
+const fitted={kind:'road',points:[[-42000,0],[0,0],[40000,-11000]],widthMm:7200,
+ walks:{left:curb,right:{walkWidthMm:3000,walkHeightMm:0}},crossings:[crossing]}
+const attached=roundTrip([fitted],ordinary).objects.at(-1)
+const F=AtlasMapFittings
+const candidate=F.find([fitted],[-18000,-4200],'sidewalk.paving',{},10)
+assert.equal(candidate.key,'left')
+assert.deepEqual(candidate.value,curb)
+assert.equal(F.find([fitted],[-18000,-4200],'sidewalk.paving',{site:true},10),undefined)
+assert.equal(F.find([fitted],[-18000,22000],'sidewalk.paving',{},10),undefined)
+assert.equal(F.find([fitted],[20000,-3500],'sidewalk.paving',{},10).key,'right')
+const short=AtlasMapEdits.modify([fitted],0,{type:'resize',lengthMm:4000})
+assert.throws(()=>AtlasMapPresets.identify(short,[]),/횡단보도/)
+const house={kind:'building',points:[[-32000,-5400],[-24000,-5400],[-24000,-9000],[-32000,-9000]]}
+assert.deepEqual(AtlasMapContacts.prepare([fitted,house]).buildings,[{index:1,road:0,side:'left'}])
+assert.deepEqual(AtlasMapContacts.prepare([{...fitted,walks:undefined},house]).buildings,[])
+const clone=AtlasMapEdits.modify([fitted],0,{type:'duplicate',dx:0,dy:18000})
+assert.deepEqual(clone[0].walks,clone[1].walks)
+assert.notEqual(clone[0].walks.left.ink,clone[1].walks.left.ink)
 const normal=decode({...ATLAS.scene,objects:ordinary})
 assert.deepEqual(disk(normal),normal)
 
@@ -101,6 +121,12 @@ function rejects(source,mutate){
  mutate(item,item.options,item.options.mapPreset)
  assert.throws(()=>decode({...base,objects:[...ordinary,item]}),Error)
 }
+for(const row of [null,{},[],{other:curb},{left:null},{left:{...curb,walkWidthMm:1760}},
+ {left:{...curb,walkHeightMm:145}},{left:{...curb,ink:{fill:'red'}}}])
+ rejects(attached,(o,t)=>t.walks=row)
+for(const rows of [null,{},[null],[crossing,crossing],[{at:.01,widthMm:3000}],
+ [{at:.5,widthMm:7000}],[{...crossing,ink:{fill:'<b>'}}]])
+ rejects(attached,(o,t)=>t.crossings=rows)
 for(const value of [-1,360,NaN,Infinity,'90',null])
  rejects(street,(o,options,p)=>p.angleDeg=value)
 for(const value of [-1,360,NaN,Infinity,'90'])

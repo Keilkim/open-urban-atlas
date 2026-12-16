@@ -35,7 +35,8 @@ window.drawInkPanel=({node,scene,object,code=object?.code,local,checkpoint,rende
    '<output id="out-'+width+'">'+(v||'숨김')+'</output></label></section>'
  }
  const heading=local?'선택한 물체':'전체 스타일'
- const customCount=scene.objects.filter(o=>o.ink).length+(scene.mapShapes?.filter(o=>o.ink).length||0)
+ const customCount=scene.objects.filter(o=>o.ink).length+(scene.mapShapes?.reduce((n,o)=>n+Number(!!o.ink)+
+  Object.values(o.walks||{}).filter(w=>w.ink).length+(o.crossings?.filter(c=>c.ink).length||0),0)||0)
  const description=local?title+' · '+(window.ATLAS.items[code]?.recipeId?'조합 전체에 적용':'이 배치에만 적용'):
   customCount?'개별 설정 '+customCount+'건은 유지됩니다.':'새로 배치하는 물체에도 적용됩니다.'
  const accent=!local&&scene.style.personStroke?'<label class="fillSwitch"><input id="accentPeople" type="checkbox" '+

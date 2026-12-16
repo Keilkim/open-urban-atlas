@@ -800,6 +800,8 @@ $('communityFilter').hidden=!approved.size
 function usedCodes(){
  const codes=new Set(scene.objects.map(item=>Avenue.placeCode(item.code)))
  for(const part of parts){
+  if(part.shape?.walks)codes.add(paving)
+  if(part.shape?.crossings?.length)codes.add(zebra)
   if(part.members)for(const code of part.members)codes.add(code)
   else codes.add(part.code)
  }
@@ -881,7 +883,7 @@ function refreshTile(code){
 }
 function setTool(mode,code=null,variant=null){
  mapTools.clear()
- if(code&&canvas.classList.contains('mapRoadView'))roadView(false)
+ if(code&&canvas.classList.contains('mapRoadView')&&(code!==paving&&code!==zebra||variant==='site'))roadView(false)
  code=Avenue.placeCode(code)
  if(Shelves.automatic(code))return
  section=null;$('sectionTools').hidden=true
@@ -951,6 +953,10 @@ function setTool(mode,code=null,variant=null){
  if(P.components(code))tip('한 번에 놓고 선택한 뒤 ‘조합 분리’로 각각 편집할 수 있어요.')
  if(Mount.label(code))tip(Mount.instruction(code))
  if(code===R.crossing)tip(prerequisite?needsRoad:crossingHint)
+ if(snap&&scene.mapShapes?.length&&!draft.site){
+  if(code===paving)tip('지도 길의 한쪽을 누르면 굽이를 따라 보도를 깔아요. 스냅을 끄면 직접 그립니다.')
+  if(code===zebra)tip('지도 길 위에 놓으면 그 지점의 방향과 차도 폭에 맞춰요.')
+ }
  if(code)inspect()
  $('toolNotice').textContent=$('hint').textContent
 }
@@ -1473,8 +1479,8 @@ function styles(local=false){
  const map=mapTools.selected()
  $('inspector').classList.remove('mapInspector')
  if(!local&&tool!=='pointer')setTool('pointer')
- const object=map||obj()
- const code=map?AtlasMapPresets.code(map):object?.code
+ const object=mapTools.fitting()||map||obj()
+ const code=map?mapTools.activeCode():object?.code
  const close=()=>{
   $('paint').setAttribute('aria-pressed','false')
   if(obj()||mapTools.selected())inspect()
@@ -2612,8 +2618,8 @@ $('tiles').addEventListener('pointerdown',e=>{
  const card=e.target.closest('button'),site=card?.dataset.brush==='site'
  const code=site?paving:card?.dataset.code
  if(!code||e.button!==0||action||e.pointerType==='touch')return
- const stroke=code===paving||code==='road.straight'
- if(!stroke&&(!G.mounted(code)&&!Mount.label(code)&&code!==R.crossing||Lots.choice(code)))return
+ const stroke=code==='road.straight'||code===paving&&(site||!scene.mapShapes?.length||!snap)
+ if(!stroke&&code!==paving&&(!G.mounted(code)&&!Mount.label(code)&&code!==R.crossing||Lots.choice(code)))return
  e.preventDefault()
  card.focus({preventScroll:true})
  palettePress={pointer:e.pointerId,code,site,stroke}
@@ -2637,6 +2643,8 @@ function dropTile(e){
  palettePress=null
  if(!entered||pick!==code||action)return
  if(e.type==='pointercancel'||!canvas.contains(e.target)){setTool('pointer');return}
+ const fit=mapFit(e)
+ if(fit){mapTools.placePart(fit,plane(e));return}
  const entry=underPointer(e)
  setTool('pointer')
  const issue=placementIssue(entry)||Modules.conflict(entry,scene.objects)
@@ -2646,6 +2654,29 @@ function dropTile(e){
  inspect();mark();tip(selectionHint(obj()))
 }
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,dropTile,true)
+// Free-angle placement only intercepts these two brushes near an imported
+// road. Ordinary catalogue placement, sites and Alt-drag keep their axes.
+function mapFit(e){
+ if(!snapStep(e)||!scene.mapShapes?.length||pick!==paving&&pick!==zebra)return
+ const target=document.elementFromPoint(e.clientX,e.clientY)
+ const native=target?.closest('.unit')?.dataset.id
+ if(native&&G.base.includes(obj(native)?.code))return
+ const walk=pick===paving&&!draft.site&&target?.closest('[data-map-walk]')?.dataset
+ if(walk){
+  const index=Number(walk.walkIndex),key=walk.mapWalk
+  return {index,key,value:scene.mapShapes[index].walks[key]}
+ }
+ return AtlasMapFittings.find(scene.mapShapes,plane(e),pick,draft,Math.min(650,5/scale))
+}
+function showFit(fit){
+ $('ghost').replaceChildren()
+ Align.clear()
+ clearObstacle()
+ const guide=$('snapGuide')
+ if(!fit){guide.replaceChildren();tip('놓을 길을 선택하세요.');return}
+ guide.innerHTML=AtlasMapFittings.preview(scene,fit)
+ tip(fit.issue||(pick===paving?AtlasMapFittings.sideName(fit.key)+' 보도블록 · 길의 굽이와 차도 폭에 맞춤':'횡단보도 단품 · 길 방향과 폭에 맞춤'))
+}
 function resizeGrip(item,key,side){
  const info=spans(item).find(a=>a.key===key)
  if(item.code===ramp)info.max=Curb.maxWidth(scene.objects,item,side)||info.max
@@ -2657,6 +2688,14 @@ canvas.onpointerdown=e=>{
  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;pendingMove=null}
  if(aim){if(e.button===0)aimAt(e,true);return}
  clearObstacle()
+ const fit=e.button===0&&tool==='place'&&mapFit(e)
+ if(fit){
+  action={mode:'mapFit',pointer:e.pointerId,start:[e.clientX,e.clientY],old:scene}
+  canvas.setPointerCapture(e.pointerId)
+  workspace.classList.add('manipulating')
+  showFit(fit)
+  return
+ }
  const selecting=tool==='pointer'&&!section&&e.button===0
  // Chrome can retarget a touch on a map vertex or street to a nearby car.
  // Prefer the visible geometry at the contact, retaining native resize grips.
@@ -2764,6 +2803,8 @@ function flushMove(){
    peek.hover(e)
    if(pick){
     hoverPoint=e
+    const fit=mapFit(e)
+    if(fit){showFit(fit);return}
     if(pick===ramp){lowerPreview(e);return}
     const next=underPointer(e),brush=pick===paving&&!(draft.repeat>1)
     const stroke=brush&&Paver.start(scene.objects,next,snapStep(e)?plane(e,next.position[2]):null)
@@ -2803,6 +2844,7 @@ function flushMove(){
  action.lastPoint=[e.clientX,e.clientY]
  const dx=e.clientX-action.start[0],dy=e.clientY-action.start[1]
  if(Math.hypot(dx,dy)>4)action.moved=true
+ if(action.mode==='mapFit'){showFit(mapFit(e));return}
  if(action.mode==='map'){
   mapTools.drag(action.drag,plane(e),snapStep(e),false,action.moved,e)
   return
@@ -2931,6 +2973,13 @@ canvas.onpointerup=e=>{
   return
  }
  if(animationFrame){cancelAnimationFrame(animationFrame);flushMove()}
+ if(action.mode==='mapFit'){
+  const fit=mapFit(e),pos=plane(e)
+  endGesture()
+  if(fit)mapTools.placePart(fit,pos)
+  else tip('길에서 벗어나 취소했습니다.')
+  return
+ }
  if(action.mode==='map'){
   const moved=action.moved||Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4
   mapTools.drag(action.drag,plane(e),snapStep(e),true,moved,e)
@@ -3336,9 +3385,11 @@ $('endDetails').onclick=()=>{
  else canvas.focus({preventScroll:true})
 }
 $('addDetail').onclick=()=>{
- if(action||!obj())return
+ const mapped=mapTools.selected()?.kind==='road'&&!mapTools.fitting()
+ if(action||!obj()&&!mapped)return
  if(detailShelf){$('endDetails').click();return}
- const list=$('tiles'),host=parts.find(p=>p.instanceId===selected)||obj(),codes=Shelves.additions(host)
+ const list=$('tiles'),host=mapped?{code:'road.straight'}:parts.find(p=>p.instanceId===selected)||obj()
+ const codes=mapped?[paving,zebra]:Shelves.additions(host)
  if(!codes.length)return
  const label=(groundNames[host.code]||name(host.code))+'에 추가'
  detailShelf={id:selected,codes,scroll:[list.scrollLeft,list.scrollTop]}
@@ -3488,7 +3539,10 @@ const mapTools=window.AtlasMapTools.attach({
   offset=[W/2-(x+w/2)*scale,H*.51-(y+h/2)*scale]
   setTransform()
  },
- commit:shapes=>change(()=>{scene.mapShapes=AtlasMapPresets.identify(shapes,scene.objects)})
+ commit:shapes=>{
+  const next=AtlasMapPresets.identify(shapes,scene.objects)
+  change(()=>{scene.mapShapes=next})
+ }
 })
 const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,osm,title})=>{
  if(action)return
@@ -3512,8 +3566,8 @@ $('analyze').onclick=()=>{
  }
  try{window.AtlasNetwork.open(scene,selected,download,reveal)}catch(error){tip(error.message)}
 }
-$('manage').onclick=()=>window.openManager(mapTools.selected()?AtlasMapPresets.code(mapTools.selected()):obj()?.code||pick||'')
-$('label').onclick=()=>window.openLabels(mapTools.selected()?AtlasMapPresets.code(mapTools.selected()):obj()?.code||pick||'')
+$('manage').onclick=()=>window.openManager(mapTools.selected()?mapTools.activeCode():obj()?.code||pick||'')
+$('label').onclick=()=>window.openLabels(mapTools.selected()?mapTools.activeCode():obj()?.code||pick||'')
 $('help').onclick=()=>$('helpMenu').showModal()
 $('load').onclick=()=>$('sceneFile').click()
 $('jsonOut').onclick=()=>{download(new Blob([JSON.stringify(documentData(),null,2)],{type:'application/json'}),'urban-atlas.json');$('saveMenu').close()}
