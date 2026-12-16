@@ -55,7 +55,7 @@ function frame(shape){
 function modify(shapes,index,action){
  if(!Array.isArray(shapes)||!validIndex(index,shapes.length)||!shapes[index])
   throw Error('편집할 도로나 건물을 선택하세요.')
- const shape=shapes[index],road=shape.kind==='road',points=shape.points
+ const shape=shapes[index],road=shape.kind==='road',site=shape.kind==='site',points=shape.points
  const next=shapes.slice(),changed=[]
  function update(i,value){
   if(next[i]===shapes[i])changed.push(i)
@@ -80,6 +80,7 @@ function modify(shapes,index,action){
  function transform(apply,vertex){
   if(!road){
    replace(points.map((p,i)=>vertex===undefined||vertex===i?apply(p):p))
+   if(shape.holes&&vertex===undefined)next[index].holes=shape.holes.map(h=>h.map(apply))
    return
   }
   // Look up the original coordinates once. A rotation can permute junctions,
@@ -112,6 +113,8 @@ function modify(shapes,index,action){
     if(shapes.length>=globalThis.AtlasMapShapes.maxShapes)throw Error('지도 도형이 너무 많아 복제할 수 없습니다.')
     room(points.length)
     const copy={...shape,points:points.map(move)}
+    if(shape.holes)copy.holes=shape.holes.map(h=>h.map(move))
+    delete copy.seed
     delete copy.assetId
     update(next.length,copy)
    }else transform(move,action.type==='vertex'?vertexIndex():undefined)
@@ -127,7 +130,7 @@ function modify(shapes,index,action){
    break
   }
   case 'resize':{
-   const keys=fields(road?['widthMm','lengthMm']:['widthMm','depthMm','floors'])
+   const keys=fields(road?['widthMm','lengthMm']:site?['widthMm','depthMm']:['widthMm','depthMm','floors'])
    if(keys.some(k=>!Number.isSafeInteger(action[k])||action[k]<=0))throw Error('치수와 층수는 양의 정수로 입력하세요.')
    const f=measure(shape),{x,y}=f
    // Work from the unrounded spans. Re-applying a displayed measurement
@@ -168,7 +171,7 @@ function modify(shapes,index,action){
    break
   }
   case 'set':{
-   const keys=fields(road?['widthMm','roadClass','centerLine','edgeLines','ink','walks','crossings']:['floors','style','ink'])
+   const keys=fields(road?['widthMm','roadClass','centerLine','edgeLines','ink','walks','crossings']:site?['walkHeightMm','ink']:['floors','style','ink'])
    const item={...shape}
    for(const k of keys)item[k]=action[k]
    for(const k of ['ink','walks','crossings'])if(item[k]===null)delete item[k]
@@ -177,6 +180,8 @@ function modify(shapes,index,action){
   }
   default:throw Error('지원하지 않는 지도 편집 작업입니다.')
  }
+ // A manual change to the outline takes ownership of a filled block.
+ if(site&&next[index]!==shape&&action.type!=='set')delete next[index].seed
  // A drag may involve multiple paths. Reject the edit as a unit if even
  // one changed neighbour collapses. Unaffected shapes keep their identity.
  const validated=globalThis.AtlasMapShapes.read(changed.map(i=>next[i]))

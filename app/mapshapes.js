@@ -21,9 +21,9 @@ function intersects(a,b,c,d){
  return Math.sign(cross(a,b,c))*Math.sign(cross(a,b,d))<=0&&
   Math.sign(cross(c,d,a))*Math.sign(cross(c,d,b))<=0
 }
-function simple(points){
+function simple(points,max=maxWallPoints){
  const n=points.length
- if(n<3||n>maxWallPoints||Math.abs(area(points))<2e6)return false
+ if(n<3||n>max||Math.abs(area(points))<2e6)return false
  for(let i=0;i<n;i++){
   const a=points[i],b=points[(i+1)%n],c=points[(i+2)%n]
   // Adjacent edges may continue in a straight line, but cannot double back.
@@ -52,17 +52,24 @@ function read(shapes){
  for(const shape of shapes){
   if(!shape||Array.isArray(shape)||!Array.isArray(shape.points))invalid()
   const {kind,widthMm,floors,style}=shape
-  const road=kind==='road'
-  if(!road&&kind!=='building')invalid()
+  const road=kind==='road',site=kind==='site'
+  if(!road&&!site&&kind!=='building')invalid()
+  const holes=site&&Object.hasOwn(shape,'holes')?shape.holes:[]
+  if(!Array.isArray(holes)||holes.length>128||holes.some(h=>!Array.isArray(h)))invalid()
+  const extra=holes.reduce((n,h)=>n+h.length,0)
+  total+=extra
   total+=shape.points.length
-  if(total>maxPoints||shape.points.length>(road?maxRoadPoints:maxWallPoints))limit()
-  const points=[]
-  for(const p of shape.points){
-   if(!Array.isArray(p)||p.length!==2||!integer(p[0],-1e7,1e7)||!integer(p[1],-1e7,1e7)||
-    points.length&&same(p,points.at(-1)))invalid()
-   points.push([p[0],p[1]])
+  if(total>maxPoints||shape.points.length+extra>(site?512:road?maxRoadPoints:maxWallPoints))limit()
+  function ring(input){
+   const points=[]
+   for(const p of input){
+    if(!Array.isArray(p)||p.length!==2||!integer(p[0],-1e7,1e7)||!integer(p[1],-1e7,1e7)||
+     points.length&&same(p,points.at(-1)))invalid()
+    points.push([p[0],p[1]])
+   }
+   return points
   }
-  const row={kind,points}
+  const points=ring(shape.points),row={kind,points}
   if(Object.hasOwn(shape,'assetId')){
    if(typeof shape.assetId!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(shape.assetId))invalid()
    row.assetId=shape.assetId
@@ -91,6 +98,26 @@ function read(shapes){
    if(Object.hasOwn(shape,'edgeLines')){
     if(!['both','none','left','right'].includes(shape.edgeLines))invalid()
     row.edgeLines=shape.edgeLines
+   }
+  }else if(site){
+   if(!degrees(shape.axisDeg)||![0,100,150,200].includes(shape.walkHeightMm))invalid()
+   row.axisDeg=shape.axisDeg
+   row.walkHeightMm=shape.walkHeightMm
+   const rings=[points,...holes.map(ring)]
+   for(const [i,h] of rings.entries()){
+    if(!simple(h,512))throw Error('대지 경계가 교차하거나 면적이 2 m²보다 작습니다.')
+    if(!i)continue
+    if(!contains(points,h[0]))invalid()
+    for(let j=0;j<i;j++){
+     const other=rings[j]
+     if(j&&(contains(h,other[0])||contains(other,h[0])))invalid()
+     if(other.some((a,k)=>h.some((b,l)=>intersects(a,other.at(k-1),b,h.at(l-1)))))invalid()
+    }
+   }
+   if(holes.length)row.holes=rings.slice(1)
+   if(Object.hasOwn(shape,'seed')){
+    [row.seed]=ring([shape.seed])
+    if(!contains(points,row.seed)||row.holes?.some(h=>contains(h,row.seed)))invalid()
    }
   }else{
    if(!integer(floors,1,24)||!styles.has(style))invalid()
@@ -327,5 +354,5 @@ function convert(data,rect,options={}){
  shapes.push(...buildings)
  return {shapes,stats,skippedBuildings,angle:0}
 }
-root.AtlasMapShapes={convert,read,maxShapes,maxPoints,overlaps,surface}
+root.AtlasMapShapes={convert,read,maxShapes,maxPoints,overlaps,surface,contains}
 })(globalThis)

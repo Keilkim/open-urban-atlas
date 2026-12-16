@@ -25,6 +25,7 @@ function storey(shape){
  return spec?[spec.base,spec.step]:[2950,2950]
 }
 function height(shape){
+ if(shape.kind==='site')return shape.walkHeightMm
  if(shape.kind==='road')return 0
  return AtlasBuildings.height(options(shape))||shape.floors*2950
 }
@@ -308,7 +309,7 @@ function building(shape,base,p,budget,front,view,project){
  return html
 }
 const cache=new WeakMap()
-function parts(shapes,view,style={},ink={}){
+function parts(shapes,view,style={},ink={},asset){
  const sx=view<180?1:-1,sy=view===45||view===315?1:-1
  const project=([x,y])=>[iso*(sy*x-sx*y),.5*(sx*x+sy*y)]
  const matrix=[sy*iso,.5*sx,-sx*iso,.5*sy,0,0].join(' ')
@@ -385,22 +386,24 @@ function parts(shapes,view,style={},ink={}){
   if(ends.get(index))svg+=cap(ends.get(index),shape.widthMm,p.road)
   svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index))
   if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,i=>pens[i])
-  if(shape.crossings?.length)svg+=AtlasMapZebra.draw(shape,scene)
+  if(shape.crossings?.length)svg+=AtlasMapZebra.draw(shape,scene,view,joins,index,asset)
   return svg+'</g>'
  }
  const colors=JSON.stringify([view,budget,style,ink])
  return shapes.map((shape,index)=>{
-  const ring=shape.points,flat=shape.kind==='road',base=ring.map(project),p=pens[index]
+  const ring=shape.points,flat=shape.kind==='road',site=shape.kind==='site',base=ring.map(project),p=pens[index]
   const range=(ps,j)=>[Math.min(...ps.map(q=>q[j])),Math.max(...ps.map(q=>q[j]))]
   const [a,b]=range(ring,0),[c,d]=range(ring,1)
   const [l,r]=range(base,0),[t,u]=range(base,1)
   const position=[(a+b)/2,(c+d)/2,0],[x,y]=project(position)
   const walk=Math.max(shape.walks?.left?.walkWidthMm||0,shape.walks?.right?.walkWidthMm||0)
+  const assembly=shape.crossings?.some(c=>c.assembly)
   const radius=flat?shape.widthMm/2+walk:0
-  const pad=n(((flat?radius:860)+Math.max(p.I,p.O))*1.23)+3
-  const z=height(shape),rise=z+(flat?0:1940)
+  const pad=n(((flat?radius+(assembly?3000:0):860)+Math.max(p.I,p.O))*1.23)+3
+  const z=height(shape),rise=z+(assembly?4700:flat||site?0:1940)
   let html
   if(flat)html=road(shape,index)
+  else if(site)html=AtlasMapSites.draw(shape,project,p,budget)
   else{
    const front=entrance(ring,position,streets)
    const key=colors+JSON.stringify([front,shape.style,shape.floors,ring,shape.ink])
@@ -412,7 +415,7 @@ function parts(shapes,view,style={},ink={}){
    }
   }
   return {instanceId:'mapshape/'+index,mapIndex:index,owner:null,shape,position,x,y,
-   code:AtlasMapPresets.code(shape),rotation:0,angle:view,ground:flat?0:5,depth:flat?index:y,
+   code:AtlasMapPresets.code(shape),rotation:0,angle:view,ground:site?-2:flat?0:5,depth:flat?index:y,
    options:{heightMm:z,widthMm:b-a+2*radius,depthMm:d-c+2*radius},
    box:[l-pad,t-pad-rise,r-l+2*pad,u-t+2*pad+rise],trans:'translate(0 0)',
    html:'<g class="cityShape" stroke-linejoin="round" stroke-linecap="round">'+html+'</g>'}

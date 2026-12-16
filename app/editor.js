@@ -111,7 +111,7 @@ function location(p,view,root,preview){
    const mesh=p.code===root.code?root:p
    const shape=groundDrawing(mesh,angle)
    const [a,b,w,h]=shape.box
-   const ground=mesh.code===R.crossing||mesh.code==='crossing.zebra'||mesh.code.startsWith('curb.')?2:floors[mesh.code]??0
+   const ground=mesh.options.site&&scene.mapShapes?.length?-1:mesh.code===R.crossing||mesh.code==='crossing.zebra'||mesh.code.startsWith('curb.')?2:floors[mesh.code]??0
    return {...p,x,y,angle,ground,depth:y+p.position[2],html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  const [a,b,w,h]=m.views[angle].bounds
@@ -155,7 +155,8 @@ function arrange(objects,view,preview=false,others=scene.objects){
   return (preview===true&&!A.items[root.code]?.layout?R:G).expand(root).parts.map(o=>location(o,view,root,preview))
  })
  if(!previewing&&scene.mapShapes?.length)
-  list.push(...window.AtlasMapArt.parts(scene.mapShapes,view,scene.style,Ink.current(scene)))
+  list.push(...window.AtlasMapArt.parts(scene.mapShapes,view,scene.style,Ink.current(scene),
+   (part,angle,root)=>symbols.symbol(scene,part,angle,0,root,false)))
  for(const island of islands){
   const host=objects.find(o=>o.instanceId===island.owner)
   if(host)list.push({...window.AtlasIslands.draw(island,project,view,scene.style,Ink.effective(scene,'road.island',host.ink)),islandRoads:island.ids})
@@ -691,12 +692,13 @@ function render(refit=false){
  $('mapCredit').hidden=scene.mapSource!=='OpenStreetMap'
  mapTools.sync()
  const roads=scene.mapShapes?.filter(shape=>shape.kind==='road').length||0
- const buildings=(scene.mapShapes?.length||0)-roads
+ const sites=scene.mapShapes?.filter(s=>s.kind==='site').length||0
+ const buildings=(scene.mapShapes?.length||0)-roads-sites
  $('mapRoadView').hidden=!roads||!(buildings||scene.objects.length)
  if(!canvas.classList.contains('mapRoadView'))$('mapRoadView').textContent=scene.objects.length?'길만 선택':'건물 흐리게'
  $('mapFootnote').hidden=$('mapRoadView').hidden&&$('mapCredit').hidden&&$('mapCheckAssets').hidden
  if($('mapRoadView').hidden&&canvas.classList.contains('mapRoadView'))roadView(false)
- $('summary').textContent=scene.mapShapes?.length?'길 '+roads+'개 · 건물 '+buildings+'동'+(scene.objects.length?' · 에셋 '+scene.objects.length+'개':''):
+ $('summary').textContent=scene.mapShapes?.length?'길 '+roads+'개 · 건물 '+buildings+'동'+(sites?' · 대지 '+sites+'개':'')+(scene.objects.length?' · 에셋 '+scene.objects.length+'개':''):
   scene.objects.length+'개 배치 · '+parts.length+'개 부품'
  syncHistoryButtons()
  if(refit)fit()
@@ -801,7 +803,7 @@ function usedCodes(){
  const codes=new Set(scene.objects.map(item=>Avenue.placeCode(item.code)))
  for(const part of parts){
   if(part.shape?.walks)codes.add(paving)
-  if(part.shape?.crossings?.length)codes.add(zebra)
+  for(const c of part.shape?.crossings||[])codes.add(c.assembly?R.crossing:zebra)
   if(part.members)for(const code of part.members)codes.add(code)
   else codes.add(part.code)
  }
@@ -842,7 +844,7 @@ function palette(usage){
   const attrs=code==='building.villa'?' id="build"':[paving,ramp,'road.straight'].includes(code)?' data-brush="'+code+'"':''
   return '<button type="button"'+attrs+' aria-pressed="'+active+'" class="tile '+(active?'active':'')+'" data-code="'+code+'" title="'+title+'">'+thumb+'<span>'+label+'</span>'+P.badge(code)+'</button>'
  })
- if(!detailShelf&&['all','road','building'].includes(shelf)&&!collection&&!usedOnly&&!type&&(!q||'대지 바닥'.includes(q)))
+ if(detailShelf?.mapped||!detailShelf&&['all','road','building'].includes(shelf)&&!collection&&!usedOnly&&!type&&(!q||'대지 바닥'.includes(q)))
   cards.splice(q?0:shelf==='building'?1:2,0,Shelves.siteCard(!!draft.site))
  if(showComplex){
   const active=draft.buildingType==='complex'
@@ -883,7 +885,7 @@ function refreshTile(code){
 }
 function setTool(mode,code=null,variant=null){
  mapTools.clear()
- if(code&&canvas.classList.contains('mapRoadView')&&(code!==paving&&code!==zebra||variant==='site'))roadView(false)
+ if(code&&canvas.classList.contains('mapRoadView')&&code!==paving&&code!==zebra&&code!==R.crossing)roadView(false)
  code=Avenue.placeCode(code)
  if(Shelves.automatic(code))return
  section=null;$('sectionTools').hidden=true
@@ -911,7 +913,7 @@ function setTool(mode,code=null,variant=null){
  if(drawing(code))draft=Drawing.sizes(drawing(code))
  if(code===zebra)draft={widthMm:3000}
  if(code===R.crossing||code===R.junction)draft={widthMm:3000,signals:true}
- if(code===R.crossing&&!scene.objects.some(o=>o.code==='road.straight')||
+ if(code===R.crossing&&!scene.objects.some(o=>o.code==='road.straight')&&!scene.mapShapes?.some(s=>s.kind==='road')||
     code===ramp&&!scene.objects.some(o=>o.code===R.junction||o.code===paving&&!o.options.site&&(o.options.walkHeightMm??150)>0))
   prerequisite={code,options:draft}
  $('snapGuide').replaceChildren()
@@ -953,6 +955,8 @@ function setTool(mode,code=null,variant=null){
  if(P.components(code))tip('한 번에 놓고 선택한 뒤 ‘조합 분리’로 각각 편집할 수 있어요.')
  if(Mount.label(code))tip(Mount.instruction(code))
  if(code===R.crossing)tip(prerequisite?needsRoad:crossingHint)
+ if(scene.mapShapes?.length&&draft.site)tip(AtlasMapSites.hint)
+ if(scene.mapShapes?.length&&code===R.crossing)tip('지도 차도를 누르세요. 교차로에서는 가까운 진입부에 맞춰요.')
  if(snap&&scene.mapShapes?.length&&!draft.site){
   if(code===paving)tip('지도 길의 한쪽을 누르면 굽이를 따라 보도를 깔아요. 스냅을 끄면 직접 그립니다.')
   if(code===zebra)tip('지도 길 위에 놓으면 그 지점의 방향과 차도 폭에 맞춰요.')
@@ -1124,10 +1128,16 @@ function remove(id){
  const group=old.options.site?'대지 바닥 '+removed.length+'줄을 ':'보도 '+removed.length+'칸을 '
  tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+(removed.length>1?group:'')+'삭제했습니다. 실행 취소로 복원할 수 있습니다.')
 }
+function surfaceAt(native,point,shapes=scene.mapShapes){
+  return native.priority===0&&AtlasMapOrient.surface(shapes,point)||native
+}
+function facing(item,targets,options){
+ return Front.orient(item,targets,options)||AtlasMapOrient.orient(item,scene.mapShapes,options)
+}
 function updateHeight(item){
  if(item.options.mount||!G.mounted(item.code))return
  const bank=item.options.buildingType&&Access.contact(item,scene.objects)
- const s=G.foundation(scene.objects,item,bank)
+ const s=surfaceAt(G.foundation(scene.objects,item,bank),item.position)
  item.position[2]=s.z+(item.options.liftMm||0)
  return s
 }
@@ -1136,7 +1146,7 @@ const controls={
  cornerStyle:['cornerStyle','코너 모양'],crossingMode:['crossingMode','횡단 방식'],widthMm:['rampWidth','낮춤 폭'],lowering:['lowering','횡단부 자동 낮춤'],edgeLines:['edgeLines','가장자리 흰선']
 }
 const optionLabel={0:'평면 · 0 mm',auto:'단차가 있을 때',off:'낮추지 않음',both:'양쪽',left:'왼쪽만',right:'오른쪽만',none:'없음',round:'라운드',bevel:'사선 모따기',square:'직각',standard:'일반 횡단',diagonal:'대각선만',scramble:'스크램블 · 전체'}
-const hasAutoDirection=item=>item.code==='road.straight'||Rows.supports(item.code)||Front.supports(item)
+const hasAutoDirection=item=>item.code==='road.straight'||Rows.supports(item.code)||Front.supports(item)||!!scene.mapShapes?.length&&AtlasMapOrient.supports(item)
 function inspect(){
  if(mapTools.selected()){mapTools.inspect();return}
  const object=obj(),code=object?.code||pick,node=$('inspector')
@@ -1205,7 +1215,7 @@ function inspect(){
    '<button id="walkMore" aria-label="보도 폭 10 cm 늘리기" '+(mm>=max?'disabled':'')+'>+</button></div>'+
    '<small>같은 줄의 보도를 넓히면 건물이 뒤로 이동합니다.</small>'+extra
  }
- if(code===paving&&!object)extra='<div class="lotGuide">'+(options.site?'모서리에서 맞은편까지 끌어 건물을 올릴 대지 바닥을 채웁니다.':'한 칸은 클릭하고, 여러 칸은 드래그하세요. 영역은 사각형을 채우고 선은 꺾어 그릴 수 있어요.')+'</div>'+extra
+ if(code===paving&&!object)extra='<div class="lotGuide">'+(options.site?scene.mapShapes?.length?AtlasMapSites.hint:'모서리에서 맞은편까지 끌어 건물을 올릴 대지 바닥을 채웁니다.':'한 칸은 클릭하고, 여러 칸은 드래그하세요. 영역은 사각형을 채우고 선은 꺾어 그릴 수 있어요.')+'</div>'+extra
  if([R.junction,'road.straight'].includes(code)){
   const active=object&&parts.filter(p=>p.code==='road.island'&&p.islandRoads?.includes(object.instanceId)).length
   const expanded=samePanel&&node.querySelector('#roadDetails[open]')
@@ -1249,7 +1259,7 @@ function inspect(){
   extra+='<div id="supportInfo">'+(options.mount?mountLabel+'에 연결 · 높이 '+object.position[2]+' mm':Mount.instruction(code))+'</div>'
  }else if(G.mounted(code)){
   const bank=object&&options.buildingType&&Access.contact(object,scene.objects)
-  const s=object?G.foundation(scene.objects,object,bank):null
+  const s=object?surfaceAt(G.foundation(scene.objects,object,bank),object.position):null
   extra+='<div id="supportInfo">'+(s?s.label+' · 바닥 '+s.z+' mm':'설치면 높이 자동 맞춤')+'</div>'+
    '<details class="exactSize"><summary>설치 높이 조정</summary><label class="row">추가 높이 <input id="lift" type="number" min="0" max="1000" step="5" value="'+(options.liftMm||0)+'"> mm</label></details>'
  }
@@ -1388,8 +1398,8 @@ function inspect(){
   if(e.target.checked){
    delete options.directionLocked
    if(object&&(snap||!code.startsWith('vehicle.'))){
-    const facing=Front.orient(object,scene.objects,{reach:0})
-    if(facing)object.rotation=facing.rotation
+    const face=facing(object,scene.objects,{reach:0})
+    if(face)object.rotation=face.rotation
    }
   }else options.directionLocked=true
  })
@@ -1609,7 +1619,7 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
  const step=snapStep(event)
  const reach=clamp(24/scale,350,1500)
  const candidate={...item,position:point}
- const face=step&&Front.orient(candidate,targets,{reach,previous:item.rotation})
+ const face=step&&facing(candidate,targets,{reach,previous:item.rotation})
  if(face)candidate.rotation=face.rotation
  const crossing=item.code===R.crossing
  let result=crossing
@@ -1646,7 +1656,7 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
   Joins.alignPaving(entry,G.context(targets).network,result.targetId)
  const s=updateHeight(entry)
  if(guide){
-  if(pick&&(Front.supports(item)||Rows.supports(item.code))){
+  if(pick&&hasAutoDirection(item)){
    lastFacing=entry.rotation
    if($('poseAngle'))$('poseAngle').textContent=(item.options.directionLocked?'배치 방향 ':step?'자동 ':'방향 ')+entry.rotation+'°'
   }
@@ -1667,7 +1677,7 @@ function underPointer(e){
  if(G.mounted(pick)){
   // Invert the projection on the surface under the pointer rather than a fixed Z plane.
   for(let i=0;i<4;i++){
-   const z=G.surface(scene.objects,point).z+(draft.liftMm||0)
+   const z=surfaceAt(G.surface(scene.objects,point),point).z+(draft.liftMm||0)
    if(point[2]===z)break
    point=plane(e,z)
   }
@@ -1774,7 +1784,7 @@ function dragLot(e){
    // dimensions again in the chosen local frame, including the court.
    const center=action.corner.map((n,i)=>(n+end[i])/2)
    const probe={...fit.entry,position:center}
-   const face=Front.orient(probe,scene.objects,{reach,previous:turn,fitAt})
+   const face=facing(probe,scene.objects,{reach,previous:turn,fitAt})
    if(face){
     const rotated=fitAt(face.rotation)
     if(!rotated.message||fit.message){fit=rotated;guide=face}
@@ -2304,6 +2314,22 @@ function finishLower(e){
  }else tip('변경하지 않았어요. 다른 구간의 파란색 턱을 눌러 주세요.')
  endGesture()
 }
+function mapSiteBrush(e){
+ return pick===paving&&draft.site&&scene.mapShapes?.length&&!e.altKey
+}
+function previewMapSite(e,state,end,finish=false){
+ const S=AtlasMapSites
+ const result=S.plan(scene.mapShapes,state,draft.walkHeightMm??150,end,finish)
+ $('ghost').replaceChildren()
+ Align.clear()
+ const {shape,issue}=result
+ $('snapGuide').innerHTML=shape?S.guide(shape,scene.view,project,scale):''
+ const label=issue||(result.index!=null?'기존 대지 선택':shape.seed?'안쪽 대지 채우기':'대지 바닥')+
+  ' · '+Number(shape.axisDeg.toFixed(1))+'° · 외곽 '+Math.round(S.area(shape)/1e6)+' m²'
+ if(action)readout(e,label,!!issue)
+ else tip(issue||label+' · 끌어서 범위 지정')
+ return result
+}
 function sitePreview(e){
  const p=plane(e),stroke=action.stroke
  const {tiles,issue,box}=Paver.rectangle(stroke,p)
@@ -2464,7 +2490,7 @@ function paintModules(e){
  for(const [i,item] of items.entries()){
   const {version,sha256}=A.items[item.code]
   Object.assign(item,{instanceId:ids[i]??=freshId(),version,sha256})
-  if(layout&&!item.options.mount)item.position[2]=G.surface(old.objects,item.position,null,layout).z+(item.options.liftMm||0)
+  if(layout&&!item.options.mount)item.position[2]=surfaceAt(G.surface(old.objects,item.position,null,layout),item.position).z+(item.options.liftMm||0)
   count+=item.options.repeat||1
  }
  action.items=items
@@ -2654,13 +2680,13 @@ function dropTile(e){
  inspect();mark();tip(selectionHint(obj()))
 }
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,dropTile,true)
-// Free-angle placement only intercepts these two brushes near an imported
-// road. Ordinary catalogue placement, sites and Alt-drag keep their axes.
+// A full crossing always needs a host. For standalone strips and paving
+// snap-off and Alt keep ordinary catalogue placement available.
 function mapFit(e){
- if(!snapStep(e)||!scene.mapShapes?.length||pick!==paving&&pick!==zebra)return
+ if(!scene.mapShapes?.length||draft.site||pick!==R.crossing&&(!snapStep(e)||pick!==paving&&pick!==zebra))return
  const target=document.elementFromPoint(e.clientX,e.clientY)
  const native=target?.closest('.unit')?.dataset.id
- if(native&&G.base.includes(obj(native)?.code))return
+ if(native&&G.base.includes(obj(native)?.code)&&!obj(native).options.site)return
  const walk=pick===paving&&!draft.site&&target?.closest('[data-map-walk]')?.dataset
  if(walk){
   const index=Number(walk.walkIndex),key=walk.mapWalk
@@ -2675,7 +2701,7 @@ function showFit(fit){
  const guide=$('snapGuide')
  if(!fit){guide.replaceChildren();tip('놓을 길을 선택하세요.');return}
  guide.innerHTML=AtlasMapFittings.preview(scene,fit)
- tip(fit.issue||(pick===paving?AtlasMapFittings.sideName(fit.key)+' 보도블록 · 길의 굽이와 차도 폭에 맞춤':'횡단보도 단품 · 길 방향과 폭에 맞춤'))
+ tip(fit.issue||(pick===paving?AtlasMapFittings.sideName(fit.key)+' 보도블록 · 길의 굽이와 차도 폭에 맞춤':fit.adjusted?'교차로에서 가까운 진입부에 맞춤':pick===R.crossing?'횡단보도 세트 · 길 방향과 폭에 맞춤':'횡단보도 단품 · 길 방향과 폭에 맞춤'))
 }
 function resizeGrip(item,key,side){
  const info=spans(item).find(a=>a.key===key)
@@ -2688,6 +2714,14 @@ canvas.onpointerdown=e=>{
  if(animationFrame){cancelAnimationFrame(animationFrame);animationFrame=0;pendingMove=null}
  if(aim){if(e.button===0)aimAt(e,true);return}
  clearObstacle()
+ if(e.button===0&&tool==='place'&&mapSiteBrush(e)){
+  const state=AtlasMapSites.trace(scene,plane(e))
+  action={mode:'mapSite',state,pointer:e.pointerId,start:[e.clientX,e.clientY],old:scene}
+  canvas.setPointerCapture(e.pointerId)
+  workspace.classList.add('manipulating')
+  previewMapSite(e,state)
+  return
+ }
  const fit=e.button===0&&tool==='place'&&mapFit(e)
  if(fit){
   action={mode:'mapFit',pointer:e.pointerId,start:[e.clientX,e.clientY],old:scene}
@@ -2803,6 +2837,7 @@ function flushMove(){
    peek.hover(e)
    if(pick){
     hoverPoint=e
+    if(mapSiteBrush(e)){previewMapSite(e,AtlasMapSites.trace(scene,plane(e)));return}
     const fit=mapFit(e)
     if(fit){showFit(fit);return}
     if(pick===ramp){lowerPreview(e);return}
@@ -2844,6 +2879,7 @@ function flushMove(){
  action.lastPoint=[e.clientX,e.clientY]
  const dx=e.clientX-action.start[0],dy=e.clientY-action.start[1]
  if(Math.hypot(dx,dy)>4)action.moved=true
+ if(action.mode==='mapSite'){previewMapSite(e,action.state,action.moved?plane(e):null);return}
  if(action.mode==='mapFit'){showFit(mapFit(e));return}
  if(action.mode==='map'){
   mapTools.drag(action.drag,plane(e),snapStep(e),false,action.moved,e)
@@ -2973,6 +3009,13 @@ canvas.onpointerup=e=>{
   return
  }
  if(animationFrame){cancelAnimationFrame(animationFrame);flushMove()}
+ if(action.mode==='mapSite'){
+  const moved=action.moved||Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4
+  const plan=previewMapSite(e,action.state,moved?plane(e):null,true)
+  endGesture()
+  mapTools.placeSite(plan)
+  return
+ }
  if(action.mode==='mapFit'){
   const fit=mapFit(e),pos=plane(e)
   endGesture()
@@ -3209,6 +3252,10 @@ async function saveImage(png){
  const width=Math.round(box[2]*scale)
  let height=Math.round(box[3]*scale)
  const keys=new Set(parts.map(p=>p.key).filter(Boolean))
+ // Signal heads and tactile tiles are nested in their street, not
+ // separate placements in the top-level render list.
+ for(const use of $('draw').querySelectorAll('[data-map-crossing] use[href^="#"]'))
+  keys.add(use.getAttribute('href').slice(1))
  const defs=[...keys].map(k=>$(k))
  if(defs.some(node=>node.hasAttribute('data-art-pending'))){
   window.AtlasArtwork.retry()
@@ -3389,10 +3436,10 @@ $('addDetail').onclick=()=>{
  if(action||!obj()&&!mapped)return
  if(detailShelf){$('endDetails').click();return}
  const list=$('tiles'),host=mapped?{code:'road.straight'}:parts.find(p=>p.instanceId===selected)||obj()
- const codes=mapped?[paving,zebra]:Shelves.additions(host)
+ const codes=mapped?[paving,R.crossing,zebra]:Shelves.additions(host)
  if(!codes.length)return
  const label=(groundNames[host.code]||name(host.code))+'에 추가'
- detailShelf={id:selected,codes,scroll:[list.scrollLeft,list.scrollTop]}
+ detailShelf={id:selected,codes,mapped,scroll:[list.scrollLeft,list.scrollTop]}
  $('addDetail').setAttribute('aria-expanded','true')
  $('endDetails').hidden=false
  $('endDetails').firstElementChild.textContent=label
@@ -3510,7 +3557,7 @@ $('paint').onclick=()=>{
  else styles()
 }
 $('blank').onclick=()=>{
- const {drawings,relations,mapSource,mapShapes,...settings}=scene
+ const {drawings,relations,mapSource,mapShapes,mapBounds,...settings}=scene
  if(saving.isExample)delete settings.environment
  replaceScene({...settings,sceneId:'SC-LOCAL',objects:[]})
 }
@@ -3519,6 +3566,7 @@ const mapTools=window.AtlasMapTools.attach({
  current:()=>scene,ready:()=>!action&&!aim,project,scale:()=>scale,tip,readout,styles,aimMap,
  position:(i,grips,open)=>positionTools(parts.find(p=>p.mapIndex===i).box,grips,open),
  place:(p,axis)=>placeGrip(p,axis,[]),
+ fill:()=>setTool('place',paving,'site'),
  done:()=>setTool('pointer'),
  focusAsset(id,issue){
   const visible=parts.filter(p=>p.owner===id)
@@ -3539,15 +3587,28 @@ const mapTools=window.AtlasMapTools.attach({
   offset=[W/2-(x+w/2)*scale,H*.51-(y+h/2)*scale]
   setTransform()
  },
- commit:shapes=>{
-  const next=AtlasMapPresets.identify(shapes,scene.objects)
-  change(()=>{scene.mapShapes=next})
+ commit:(shapes,bounds)=>{
+  const before=scene.mapShapes
+  const fitted=AtlasMapFittings.refit(shapes)
+  const next=AtlasMapPresets.identify(AtlasMapSites.follow(before,fitted,scene.mapBounds),scene.objects)
+  change(()=>{
+   scene.mapShapes=next
+   if(bounds)scene.mapBounds=bounds
+   // Update only anchors actually carried by a changed surveyed surface.
+   for(const item of scene.objects){
+    if(item.options.mount||!G.mounted(item.code))continue
+    const was=AtlasMapOrient.surface(before,item.position),now=AtlasMapOrient.surface(next,item.position)
+    if((was?.z||0)===(now?.z||0)||item.position[2]!==((was?.z||0)+(item.options.liftMm||0)))continue
+    updateHeight(item)
+   }
+   window.AtlasMounts.follow(scene.objects)
+  })
  }
 })
-const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,osm,title})=>{
+const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,title})=>{
  if(action)return
  const next=window.AtlasScene.decode({...A.scene,style:scene.style,ink:Ink.current(scene),strokeScale:scene.strokeScale,sceneId:'SC-LOCAL',view:45,
-  objects,...(shapes?{mapShapes:shapes}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
+  objects,...(shapes?{mapShapes:shapes,mapBounds:bounds}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
  replaceScene(next,saving.project(title))
  saving.changed()
  tip(shapes?'길과 건물을 선택하고 손잡이로 크기를 조절하세요. 굽이와 윤곽은 점 편집에서 바꿔요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
