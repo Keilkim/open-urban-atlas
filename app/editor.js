@@ -525,16 +525,36 @@ function positionTools([x,y,w,h],handles,open){
  const cx=offset[0]+(x+w/2)*scale,cy=offset[1]+(y+h/2)*scale
  const W=canvas.clientWidth,V=canvas.clientHeight,bw=bar.offsetWidth,bh=bar.offsetHeight
  const top=offset[1]+y*scale,bottom=top+h*scale
- const leftPanel=cx>W*(W<=670 ? .5 : .6)
- $('inspector').classList.toggle('onLeft',leftPanel)
- const reserve=!open||W<600?0:265
+ const points=handles.map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
+ const panel=$('inspector')
+ let leftPanel=cx>W*(W<=670 ? .5 : .6)
+ let reserve=!open||W<600?0:265
+ // The centre of the parent road can be far from the selected pavement.
+ // Leave the actual grips reachable after every drag, even on a phone
+ // where the inspector can cover them from either side.
+ if(open&&$('mapWalkWidth')&&points.length){
+  panel.classList.remove('avoidWalk')
+  const inset=panel.offsetTop,height=panel.offsetHeight
+  const span=panel.offsetWidth+Math.min(panel.offsetLeft,W-panel.offsetLeft-panel.offsetWidth)
+  const hits=left=>points.filter(([a,b])=>(left?a:W-a)<span+16&&b>=inset-16&&b<=inset+height+16)
+  const here=hits(leftPanel),there=hits(!leftPanel)
+  if(there.length<here.length)leftPanel=!leftPanel
+  if(here.length&&there.length){
+   const ys=points.map(p=>p[1])
+   const low=Math.max(...ys)+16,above=Math.min(...ys)-16-inset,below=V-inset-low
+   panel.style.setProperty('--walk-top',(above>=below?inset:low)+'px')
+   panel.style.setProperty('--walk-room',Math.max(above,below,80)+'px')
+   panel.classList.add('avoidWalk')
+  }
+  if(span+bw+16<=W)reserve=span
+ }
+ panel.classList.toggle('onLeft',leftPanel)
  const minX=8+(leftPanel?reserve:0),maxX=W-8-bw-(leftPanel?0:reserve)
  // Prefer the nearest free space above or below the selection. At high
  // zoom and on phones, also try the corners, clear of the actual grips.
  // On short phone canvases the band immediately below the toolbar can
  // be the only space left above the highest grip of a large building.
  const minY=W<560?56:76,maxY=Math.max(minY,V-(W<560?56:66)-bh)
- const points=handles.map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
  const candidates=[[cx-bw/2,top-bh-23],[cx-bw/2,bottom+23],
   [cx-bw-w*scale/2-16,cy-bh/2],[cx+w*scale/2+16,cy-bh/2],
   [minX,minY],[maxX,minY],[minX,maxY],[maxX,maxY]]

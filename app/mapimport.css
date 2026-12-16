@@ -121,6 +121,7 @@
  #objectTools.mapSelection button{gap:3px;padding-inline:5px}
  #objectTools.mapSelection:has(#mapRemovePoint:not([hidden])) #moveHere{display:none}
 }
+#inspector.mapInspector.avoidWalk:has(#mapWalkWidth){top:var(--walk-top);max-height:var(--walk-room)}
 #inspector.mapInspector .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #inspector.mapInspector #exitInspect{background:transparent}
 #inspector.mapInspector .mapDims select{width:125px}
