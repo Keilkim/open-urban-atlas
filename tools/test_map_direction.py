@@ -50,13 +50,16 @@ def run(browser,url):
         pos=point(*turn(x,y),z)
         p.mouse.move(*pos)
         if manual:
-            expect(p.locator('#poseAngle')).to_contain_text('90°')
+            expect(p.locator('#poseAngle')).to_contain_text('112°')
             p.keyboard.press('r')
         p.mouse.click(*pos)
         p.click('#pointer')
         row=native()[-1]
         assert (row['code'],row['rotation'],row['position'][2])==(code,angle,z),row
-        assert row['options'].get('directionLocked',False)==manual,row
+        opt=row['options']
+        assert opt.get('directionLocked',False)==manual,row
+        assert opt.get('mapAngleDeg',0)==(22 if angle else 0),row
+        assert ('mapRoadId' in opt)==(bool(angle) and not manual),row
 
     # An attached walk takes priority over the fill and still owns its height.
     place('stuff','street_furniture.bench',18900,0,150,270)
@@ -69,17 +72,18 @@ def run(browser,url):
     place('transit','vehicle.car',-22500,0,0,270)
     place('building','building.house',12000,0,200,270)
 
-    # Size a shop on the native axes. Its private frontage consumes 1.2 m.
+    # Size a shop on the local street axes. Its private frontage consumes 1.2 m.
     pick('building','building.commercial')
-    p.mouse.move(*point(-15300,-4400,200))
+    p.mouse.move(*point(*turn(-15300,-4400),200))
     p.mouse.down()
-    p.mouse.move(*point(-7300,3800,200),steps=8)
+    p.mouse.move(*point(*turn(-7300,3800),200),steps=8)
     p.mouse.up()
     p.click('#pointer')
     shop=native()[-1]
     assert (shop['code'],shop['rotation'],shop['position'][2])==('building.commercial',90,200),shop
     opt=shop['options']
-    assert (opt['widthMm'],opt['depthMm'],opt['frontDepthMm'])==(8200,6800,1200),opt
+    assert opt['mapAngleDeg']==22 and opt['frontDepthMm']==1200,opt
+    assert abs(opt['widthMm']-8200)<100 and abs(opt['depthMm']-6800)<100,opt
     p.click('#undo')
 
     place('building','building.house',-11600,0,200,180,manual=True)

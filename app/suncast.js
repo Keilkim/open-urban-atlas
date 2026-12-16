@@ -13,7 +13,8 @@ function circle(n){
 const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.countdown':2490,
  'traffic_control.signal.button':970,'traffic_control.signal.audible':1630}
 function draw(list,view,dx,dy,variant=()=>0){
- const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,AtlasMounts:M,ATLAS}=globalThis
+ const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,AtlasMounts:M,AtlasBearing,ATLAS}=globalThis
+ const rot=AtlasBearing?.rot||R.rot,angle=AtlasBearing?.angle||(p=>p.rotation)
  const hosts=list.some(p=>p.options?.mount)?new Map(list.map(p=>[p.instanceId,p])):null
  const paths=[]
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
@@ -209,8 +210,9 @@ function draw(list,view,dx,dy,variant=()=>0){
    yield p
    if(!p.sitePlan)continue
    for(const [i,f] of p.sitePlan.fixtures.entries()){
-    const position=R.rot([f.x,f.y],p.rotation).map((n,i)=>n+p.position[i])
-    yield {instanceId:p.instanceId+'/fixture'+i,code:f.code,position,rotation:(f.rotation+p.rotation)%360,ground:5,options:{heightMm:f.heightMm}}
+    const position=rot([f.x,f.y],angle(p)).map((n,i)=>n+p.position[i])
+    yield {instanceId:p.instanceId+'/fixture'+i,code:f.code,position,rotation:(f.rotation+p.rotation)%360,ground:5,
+     options:{heightMm:f.heightMm,mapAngleDeg:p.options.mapAngleDeg}}
    }
   }
  }
@@ -232,9 +234,9 @@ function draw(list,view,dx,dy,variant=()=>0){
   const tree=A.isTree(code),width=o.widthMm||w,depth=o.depthMm||d,height=tree?h:o.heightMm||h
   if(![width,depth,height].every(n=>Number.isFinite(n)&&n>0))continue
   const scale=tree?A.height(p,variant(p))/h:o.size||1
-  const a=(view+p.rotation)%360,sx=a<180?1:-1,sy=a===45||a===315?1:-1
+  const rotation=angle(p),[sx,sy]=rot([1,1],45-view-rotation)
   ax=iso*sy*scale;ay=sx*.5*scale;bx=-iso*sx*scale;by=sy*.5*scale
-  ;[u,v]=R.rot([dx,dy],-p.rotation)
+  ;[u,v]=rot([dx,dy],-rotation)
   const lift=host?position[2]-host.position[2]+(host.options.liftMm||0):
    p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
   const [x,y,z]=R.rot(position,view-45)

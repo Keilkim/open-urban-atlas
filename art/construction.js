@@ -58,7 +58,7 @@ function frame(p){
   for(const x of [-6300,-2100,2100,6300])for(const y of [-3900,0,3900])
     posts.push({x,y})
   posts.push({x:0,y:0,core:true})
-  posts.sort((a,b)=>(a.x-b.x)*p.sx+(a.y-b.y)*p.sy)
+  posts.sort((a,b)=>(a.x-b.x)*p.dx+(a.y-b.y)*p.dy)
   const slab=z=>p.box(-6700,-4300,z,13400,8600,300,'roofFill',28)
   slab(0)
   for(let floor=0;floor<3;floor++){

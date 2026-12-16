@@ -33,8 +33,7 @@ function conflict(item,objects){
   if(other.instanceId===item.instanceId||other.position[2]!==position[2])continue
   if(other.code!==code&&!(Path.supports(code)&&Path.supports(other.code))&&
    !(code.startsWith('curb.straight.')&&other.code.startsWith('curb.straight.')))continue
-  const b=root.AtlasConstraints.bounds(other)
-  if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3])
+  if(root.AtlasConstraints.overlapArea(item,other,a)>.001)
    return {blockerId:other.instanceId,message:'이미 채운 칸과 겹칩니다. 빈 칸이나 줄 끝으로 옮기세요.'}
  }
 }
@@ -43,16 +42,25 @@ function join(candidate,targets,reach){
  const {code,position:p,options}=candidate
  if(!supports(code)&&code!==siteGate)return
  const tactile=Path.supports(code),n=step(code)
+ const axis=Row.frame(candidate)
  let best,score=Infinity
  function offer(o,q,rotation,label,penalty=0){
   const d=Math.hypot(p[0]-q[0],p[1]-q[1])+penalty
   if(d>=score)return
   score=d
   best={targetId:o.instanceId,rotation,position:q,label,guide:[o.position,q]}
+  if(!tactile&&!options.directionLocked&&(o.options.mapAngleDeg||o.options.mapRoadId)){
+   // Continuing an existing row inherits its local bearing and host, but
+   // not its repeat count, colour, or manual lock.
+   best.options={...options}
+   for(const key of ['mapAngleDeg','mapRoadId']){
+    if(o.options[key])best.options[key]=o.options[key]
+    else delete best.options[key]
+   }
+  }
  }
  for(const o of targets){
   if((candidate.instanceId&&o.instanceId===candidate.instanceId)||Math.abs(p[2]-o.position[2])>300)continue
-  const a=o.position
   if(tactile){
    // Count complete 600 mm cells in the available width. Prefer a laid
    // path even if its grid started outside this particular square.
@@ -72,39 +80,36 @@ function join(candidate,targets,reach){
   }
   const joint=code===siteFence&&o.code===siteGate||code===siteGate&&o.code===siteFence
   if(!joint&&(o.code!==code||code===siteGate))continue
-  const axis=o.rotation%180?1:0,across=1-axis
-  const raw=p[axis]-a[axis],dir=raw<0?-1:1
-  if(options.directionLocked&&candidate.rotation%180!==o.rotation%180)continue
+  const other=Row.frame(o),parallel=axis.parallel(other)
+  if(!parallel&&(options.directionLocked||options.mapAngleDeg||options.mapRoadId))continue
+  const [raw,delta]=other.local(p),dir=raw<0?-1:1
+  const at=(u,v=0)=>other.world(u,v,p[2])
   const count=o.options.repeat||1,edge=count*step(o.code)/2
-  const delta=p[across]-a[across]
   if(code===Row.bike){
    // The full path width is a continuous target at every zoom. Outside
    // that width allow a second parallel lane to meet the first edge.
    const width=root.ATLAS.items[code].design.dimensions[1]
    if(Math.abs(delta)>width/2){
-    if(Math.abs(delta)<=width&&Math.abs(raw)<edge&&candidate.rotation%180===o.rotation%180){
-     const q=[...p];q[across]=a[across]+Math.sign(delta)*width
-     offer(o,q,candidate.rotation,'자전거 통행로 나란히')
+    if(Math.abs(delta)<=width&&Math.abs(raw)<edge&&parallel){
+     const reverse=axis.u*other.u+axis.v*other.v<0
+     const rotation=options.directionLocked?candidate.rotation:(o.rotation+(reverse?180:0))%360
+     offer(o,at(raw,Math.sign(delta)*width),rotation,'자전거 통행로 나란히')
     }
     continue
    }
   }else if(Math.abs(delta)>Math.min(reach,n*.4))continue
   const rotation=options.directionLocked?candidate.rotation:o.rotation
-  const q=[...a];q[2]=p[2]
   if(joint){
    // Align a single gate to the end of a wall or continue from either jamb.
    const end=edge+n*(options.repeat||1)/2
    if(Math.abs(Math.abs(raw)-end)>reach)continue
-   q[axis]+=dir*end
-   offer(o,q,rotation,'공사장 입구와 울타리 연결')
+   offer(o,at(dir*end),rotation,'공사장 입구와 울타리 연결')
   }else if(Math.abs(raw)<edge&&!(options.repeat>1)){
-   q[axis]=a[axis]-edge+(Math.floor((raw+edge)/n)+.5)*n
-   offer(o,q,rotation,'기존 칸에서 이어 놓기')
+   offer(o,at(-edge+(Math.floor((raw+edge)/n)+.5)*n),rotation,'기존 칸에서 이어 놓기')
   }else{
    const end=edge+n*(options.repeat||1)/2
    if(Math.abs(Math.abs(raw)-end)>Math.max(n/2,Math.min(reach,n*.7)))continue
-   q[axis]+=dir*end
-   offer(o,q,rotation,'끝에서 이어 놓기',.01)
+   offer(o,at(dir*end),rotation,'끝에서 이어 놓기',.01)
   }
  }
  return best
@@ -113,21 +118,21 @@ function join(candidate,targets,reach){
 // Tactile blocks show faint neighbours so the next snap is visible too.
 function outline(item,project,view,scale){
  if(!supports(item.code)&&item.code!==paving)return ''
- const [w,d]=root.AtlasSnap.size(item)
- const [x,y,z]=item.position
+ const [w,d]=root.AtlasSnap.size({...item,rotation:0})
+ const axis=Row.frame(item)
  function cell(cx,cy){
-  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>project([cx+u*w/2,cy+v*d/2,z],view))
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>project(axis.world(cx+u*w/2,cy+v*d/2),view))
   return 'M'+corners.map(p=>p.join(' ')).join('L')+'Z'
  }
  let guide=''
  if(Path.supports(item.code)&&w===board&&w*scale>7){
-  guide=[[-1,0],[1,0],[0,1],[0,-1]].map(([u,v])=>cell(x+u*w,y+v*d)).join('')
+  guide=[[-1,0],[1,0],[0,1],[0,-1]].map(([u,v])=>cell(u*w,v*d)).join('')
  }else if(Row.supports(item.code)&&!(item.options.repeat>1)){
-  guide=item.rotation%180?cell(x,y-d)+cell(x,y+d):cell(x-w,y)+cell(x+w,y)
+  guide=cell(-w,0)+cell(w,0)
  }
  return '<g data-module="'+step(item.code)+'" stroke="#097569" fill="none" stroke-width="'+1.5/scale+'">'+
   (guide?'<path d="'+guide+'" opacity=".4" stroke-dasharray="'+3/scale+' '+3/scale+'"/>':'')+
-  '<path d="'+cell(x,y)+'" fill="#19ad91" fill-opacity=".08"/></g>'
+  '<path d="'+cell(0,0)+'" fill="#19ad91" fill-opacity=".08"/></g>'
 }
 root.AtlasModules={supports,step,badge,label,guide,join,outline,conflict}
 })(globalThis)

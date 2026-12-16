@@ -15,7 +15,7 @@ const rectangle=()=>[[0,0],[1,0],[1,1],[0,1]]
 function anchor(model,item,previousWidth){
  const sign=model.extend==='left'?-1:model.extend==='right'?1:0
  if(!sign||previousWidth===item.options.widthMm)return
- const delta=window.Recipes.rot([sign*(item.options.widthMm-previousWidth)/2,0,0],item.rotation)
+ const delta=(window.AtlasBearing||window.Recipes).rot([sign*(item.options.widthMm-previousWidth)/2,0,0],item.rotation+(item.options.mapAngleDeg||0))
  item.position=item.position.map((v,i)=>v+delta[i])
 }
 function controls(model,options){

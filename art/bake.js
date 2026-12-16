@@ -1,7 +1,6 @@
 'use strict'
 const {pen,colors} = require('./pen')
-const draw = {...require('./street'),...require('./city'),...require('./mobility'),...require('./traffic'),...require('./more-city'),...require('./more-ground'),...require('./more-mobility'),
-  ...require('./avenue'),...require('./metro'),...require('./sidewalk'),...require('./construction')}
+const draw = Object.assign({},...require('./models').map(name=>require('./'+name)))
 const artwork={}
 for(const [code,generate] of Object.entries(draw)){
   artwork[code]={}

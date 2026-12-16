@@ -57,6 +57,9 @@ function spans(item,model,variant){
  }
  return axes
 }
+function axisVector(item,axis,amount,z=0,orientation=item.rotation){
+ return (root.AtlasBearing||R).rot([amount,0,z],orientation+(item.options?.mapAngleDeg||0)+axis*90)
+}
 function endpoints(item,info,view,scale,project){
  const {axis,length,pivot=0,key}=info
  const [x,y,z]=item.position
@@ -66,7 +69,7 @@ function endpoints(item,info,view,scale,project){
   const up=item.code==='sidewalk.paving'?item.options.walkHeightMm??150:0
   const distance=pivot+sign*length/2+extra
   const delta=info.direction?[distance*info.direction[0],distance*info.direction[1],up]:
-   R.rot([distance,0,up],(info.orientation??item.rotation)+axis*90)
+   axisVector(item,axis,distance,up,info.orientation)
   return project(delta.map((v,i)=>v+item.position[i]),view)
  })
  const [[ax,ay],[bx,by]]=ends
@@ -122,7 +125,7 @@ function draw(item,info,view,scale,project,grips,placeGrip){
 // stretches move the centre by half of the snapped delta, in local axes.
 function delta(item,axis,dx,dy,view,scale,project){
  if(axis===2)return -dy/scale
- const [u,v]=project(R.rot([1,0,0],item.rotation+axis*90),view)
+ const [u,v]=project(axisVector(item,axis,1),view)
  return (dx*u+dy*v)/(scale*(u*u+v*v))
 }
 function resized(item,info,side,travel,dy){
@@ -143,7 +146,7 @@ function resized(item,info,side,travel,dy){
   value=key==='repeat'?span/step:span
   if(!centered&&axis!==2)shift=side*(span-length)/2
  }
- const offset=R.rot([shift,0,0],item.rotation+axis*90)
+ const offset=axisVector(item,axis,shift)
  const position=item.position.map((v,i)=>v+offset[i])
  const options={...item.options,[key]:value}
  if(key==='lengthMm')delete options.repeat

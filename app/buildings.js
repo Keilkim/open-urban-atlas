@@ -116,8 +116,7 @@
     if(asset&&typeof asset==='object'){plan=asset;asset=null}
     const house=plan&&item.options.buildingType==='house'
     const g=house?{type:'house',base:2950,step:2950,floors:item.options.floors,top:plan.height}:spec(item.options)
-    const view=[45,135,225,315].indexOf(angle)
-    if(!g||view<0)return null
+    if(!g||!Number.isFinite(angle)||!ink)return null
     const {type,w,d,base,step}=g,site=type==='complex'
     let {floors,top}=g
     const vehicle=!site&&['drive','garage'].includes(item.options.frontage)
@@ -125,7 +124,7 @@
     const access=f=>vehicle&&f.front&&f.sign>0&&f.span===w
     // A surveyed footprint has its own frontage axis. Project equipment
     // in that frame, and use each wall's actual tangent for its windows.
-    const X=view<2?1:-1,Y=view===0||view===3?1:-1
+    const [X,Y]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
     const [u,v]=plan?plan.axis:[1,0]
     const bx=(X*u+Y*v)*.5,by=(Y*u-X*v)*.5
     const sx=Math.sign(bx)||1,sy=Math.sign(by)||1
@@ -491,7 +490,8 @@
       for(const px of columns)for(let j=0;j<ny;j++){
         const py=y+(j/(ny-1)-.5)*(d-760)
         // A column entirely behind the soffit cannot appear in this projection.
-        if(plan?!plan.fits(px,py,440,440):Math.min(w/2-(px-x)*sx,d/2-(py-y)*sy)>z+220)continue
+        if(plan?!plan.fits(px,py,440,440):
+          w/2-(px-x)*sx>2*Math.abs(bx)*z+220&&d/2-(py-y)*sy>2*Math.abs(by)*z+220)continue
         if(core&&Math.abs(px-core.x)<core.w/2+250&&Math.abs(py-core.y)<core.d/2+250)continue
         solids.push({x:px,y:py,w:440,d:440})
       }
@@ -524,7 +524,8 @@
         if(q)features.push(q)
       }
       for(const q of features.sort(order)){
-        const exposed=Math.min((w-q.w)/2+(q.x-x)*sx,(d-q.d)/2+(q.y-y)*sy)<q.h
+        const exposed=(w-q.w)/2+(q.x-x)*sx<2*Math.abs(bx)*q.h||
+          (d-q.d)/2+(q.y-y)*sy<2*Math.abs(by)*q.h
         prism(q.x,q.y,q.w,q.d,top,q.h,q.vent?steel:wall,q.vent?'air-unit':'roof-core',exposed,trim)
         if(q.vent){
           const r=q.d*.34,count=q.w>=q.d*1.75?2:1
@@ -610,6 +611,9 @@
       if(villa)parking(b)
       prism(b.x,b.y,b.w,b.d,bottom,top-bottom,wall,'shell',false,trim)
       for(const front of [false,true]){
+        // At an exact diagonal one facade is edge-on. Don't stack its
+        // doors, signs and windows into a single vertical line.
+        if(!(front?by:bx))continue
         const f=facade(b,front)
         if(villa)f.rect(0,bottom,f.span,240,trim,.91,'beam')
         elevation(f,villa,b.number)
@@ -625,14 +629,15 @@
     function fixture(p){
       const {x,y,code,rotation,heightMm}=p
       const [u,v]=project(x,y).split(' ').map(Number)
-      const facing=(angle+rotation)%360,m=root.ATLAS?.items?.[code]
+      const facing=root.AtlasBearing?.normal(angle+rotation)??(angle+rotation)%360,m=root.ATLAS?.items?.[code]
       const size=heightMm&&m?heightMm/m.design.dimensions[2]:1
-      if(m){
-        const [a,b,width,depth]=m.views[facing].bounds
+      const view=m?.views[facing]||root.AtlasMapModels?.draw(code,facing)
+      if(view){
+        const [a,b,width,depth]=view.bounds
         x0=Math.min(x0,Math.floor(u+a*size));x1=Math.max(x1,Math.ceil(u+(a+width)*size))
         y0=Math.min(y0,Math.floor(v+b*size));y1=Math.max(y1,Math.ceil(v+(b+depth)*size))
       }
-      const art=asset?asset(code,facing):root.VIEWS?.[code]?.[facing]||''
+      const art=asset?asset(code,facing):view?.body||root.VIEWS?.[code]?.[facing]||''
       output.push('<g data-part="'+(heightMm?'tree':'fixture')+'" data-member="f'+p.index+
         '" data-code="'+code+'" transform="translate('+u+' '+v+') scale('+size+')">'+art+'</g>')
     }

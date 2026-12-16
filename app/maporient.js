@@ -1,70 +1,124 @@
-// Mapped streets supply a bearing and support level for independent
-// catalogue objects. Leave their anchor and four authored views intact.
+// Mapped streets supply a local bearing and support level for independent
+// catalogue objects. Their anchors stay in the east/south world frame.
 globalThis.AtlasMapOrient=(()=>{
 'use strict'
-const signs=new Set(['street_furniture.streetlight','street_furniture.bin','street_furniture.bike_rack',
- 'transit.bus_stop.sign','transit.taxi_stand','traffic_control.sign','signage.wayfinding','utility.cabinet'])
-const parallel=new Set(['transit.subway_vent','landscape.green_strip','street_furniture.fence','transit.bus_stop.platform'])
+const parallel=new Set(['transit.subway_vent','landscape.green_strip','landscape.hedge','street_furniture.fence',
+ 'transit.bus_stop.platform','drainage.trench','drainage.gutter','drainage.grate','drainage.catch_basin'])
 const entrances=new Set(['transit.subway_entrance','transit.subway_stairs','transit.subway_elevator'])
 function supports(item){
- return !!item&&!item.options?.mount&&!item.options?.mapPreset&&
-  (AtlasConstraints.isBuilding(item)||AtlasFrontage.supports(item)||signs.has(item.code))
+ const code=item?.code
+ return !!code&&!item.options?.mount&&!item.options?.mapPreset&&
+  (AtlasConstraints.isBuilding(item)||AtlasFrontage.supports(item)||AtlasConstraints.roadside(item)||
+   code.startsWith('people.')||code.startsWith('landscape.')||/^drawing\.[1-9]\d{0,5}$/.test(code)||
+   code==='street_furniture.bollard'||code==='drainage.manhole'||parallel.has(code))
 }
 
-// A vehicle's +X follows the lane, a shop's +Y faces the road. At an
-// exact diagonal, retain the previous axis to avoid flipping at a tie.
+// Recipes still use quarter turns to assemble their parts. Keep the rest of
+// the turn on the placement, including when crossing zero or an exact 45°.
+function split(degrees,previous){
+ const angle=Math.round(degrees%360*100)/100
+ let base=Math.round(angle/90)*90
+ if(Math.abs(base-angle)===45&&previous!=null&&(base-previous)%180!==0)base+=2*(angle-base)
+ return {rotation:(base+360)%360,mapAngleDeg:Math.round((angle-base)*100)/100+0}
+}
+const delta=(a,b)=>((a-b)%360+540)%360-180
+function parallelTo(degrees,previous,lane=false){
+ const d=delta(degrees,previous)
+ // At a perpendicular tie neither end of an undivided lane is closer.
+ // Choose a stable half-plane independently of the surveyed point order.
+ if(lane&&Math.abs(d)===90)return (degrees%180+180)%180
+ return Math.abs(d)>90||d===-90?degrees+180:degrees
+}
+
+// On the outside of a bend, a range of anchors project to the same vertex.
+// Follow the round edge through this interval instead of picking the first
+// or last segment depending on the order of the OSM way.
+function tangent(road,position){
+ const q=AtlasMapFittings.nearest(road,position)
+ if(q.at<=0||q.at>=1)return q
+ const dx=position[0]-q.x,dy=position[1]-q.y
+ if(q.distance>.001&&Math.abs(dx*q.u+dy*q.v)<.001)return q
+ const i=road.points.findIndex(([x,y])=>Math.hypot(x-q.x,y-q.y)<.001)
+ if(i<=0||i>=road.points.length-1)return q
+ const [a,b]=road.points[i-1],[c,d]=road.points[i+1]
+ const ax=q.x-a,ay=q.y-b,bx=c-q.x,by=d-q.y
+ const side=Math.sign(ay*bx-ax*by)
+ if(!side)return q
+ if(q.distance>.001)return {...q,u:side*dy/q.distance,v:-side*dx/q.distance,offset:side*q.distance}
+ const angle=Math.atan2(ay,ax)+Math.atan2(ax*by-ay*bx,ax*bx+ay*by)/2
+ return {...q,u:Math.cos(angle),v:Math.sin(angle)}
+}
 function orient(item,shapes,options={}){
  if(!shapes?.length||!supports(item)||(options.locked??item.options?.directionLocked))return null
  const {code,position}=item,previous=options.previous??item.rotation??0
+ const current=previous+(item.options?.mapAngleDeg||0)
  const lane=code.startsWith('vehicle.')||code==='road.lane.bike',building=AtlasConstraints.isBuilding(item)
  const entrance=entrances.has(code),fits=new Map()
+ const pose=angle=>split(angle,previous)
  let best=null,score=Infinity
  for(const road of shapes){
   if(road.kind!=='road')continue
-  const q=AtlasMapFittings.nearest(road,position),{x,y,u,v,offset,distance}=q
+  const {x,y,u,v,offset,distance}=tangent(road,position)
   const over=Math.abs((position[0]-x)*u+(position[1]-y)*v)
   if(over>(lane? .001:building?2400:650))continue
   const half=road.widthMm/2,side=offset<0?-1:1
   const walk=road.walks?.[side<0?'left':'right']
-  const horizontal=Math.abs(u)===Math.abs(v)?previous%180===(entrance?90:0):Math.abs(u)>Math.abs(v)
-  const bearing=horizontal?(u>0?0:180):(v>0?90:270)
-  let rotation=bearing,edge=0,gap=0,label='지도 차도 진행 방향'
+  const bearing=Math.atan2(v,u)*180/Math.PI
+  let heading,edge=0,gap=0,label='지도 차도 진행 방향'
   if(lane){
    if(distance>half)continue
-   if(road.widthMm>=6000&&Math.abs(offset)>150)rotation=side>0?bearing:(bearing+180)%360
-   else if(previous%180===bearing%180)rotation=previous
-   // At overlapping approaches no single lane owns the anchor.
-   if(best&&best.rotation!==rotation)return null
+   heading=road.widthMm>=6000&&Math.abs(offset)>150?(side>0?bearing:bearing+180):parallelTo(bearing,current,true)
+   // Two approaches can share a catalogue quadrant at a shallow crossing.
+   if(best&&Math.abs(delta(best.rotation+best.mapAngleDeg,heading))>.01)return null
   }else{
    if(distance<half-10)continue
-   if(entrance||parallel.has(code)){
-    rotation=(previous%180===bearing%180)!==entrance?previous:(previous+90)%360
+   if(entrance||parallel.has(code)||code.startsWith('people.')){
+    heading=parallelTo(bearing+(entrance?90:0),current)
     label='지도 도로와 나란히'
    }else{
-    rotation=side>0?(bearing+180)%360:bearing
+    // The shop front, open side of a shelter and seat of a bench face +Y.
+    heading=side>0?bearing+180:bearing
     label=walk?'지도 보도 쪽 정면':'지도 도로 쪽 정면'
    }
    edge=half+(walk?.walkWidthMm||0)
    gap=distance-edge
    if(building){
-    if(!fits.has(rotation))fits.set(rotation,options.fitAt?.(rotation))
-    const fit=fits.get(rotation)
-    if(fit?.message)continue
-    // Dragged lots include a private forecourt. Measure the fitted
-    // rectangle from the original probe along the actual street normal.
-    const [l,t,r,b]=AtlasConstraints.bounds(fit?.entry||{...item,rotation})
-    const dx=side*v,dy=-side*u
-    gap-=dx*((dx>0?r:l)-position[0])+dy*((dy>0?b:t)-position[1])
+    const {rotation,mapAngleDeg}=pose(heading)
+    const key=rotation+mapAngleDeg
+    if(!fits.has(key))fits.set(key,options.fitAt?.(rotation,mapAngleDeg))
+    const fit=fits.get(key)
+    // An undersized drag still has a real plan. Keep its local axis so
+    // the editor reports the right dimensions before accepting the lot.
+    if(fit?.message&&!fit.entry)continue
+    // Project all four corners including the private forecourt onto the
+    // street normal. An axis-aligned envelope would reject long façades.
+    const o=fit?.entry||item
+    const corners=AtlasConstraints.footprint({...o,rotation,options:{...o.options,mapAngleDeg}})
+    gap-=Math.max(...corners.map(([a,b])=>side*((a-position[0])*v-(b-position[1])*u)))
     if(gap<-(options.reach??350)||gap>12000)continue
    }else if(gap>6200)continue
   }
-  const rank=Math.max(0,gap)+over*2+(rotation===previous?0:200)
-  if(rank>score||rank===score&&best&&rotation>=best.rotation)continue
+  const rank=Math.max(0,gap)+over*2+Math.abs(delta(heading,current))*200/180
+  const {rotation,mapAngleDeg}=pose(heading)
+  if(rank>score||rank===score&&best&&rotation+mapAngleDeg>=best.rotation+best.mapAngleDeg)continue
   const guide=[-1500,1500].map(d=>[x+u*d-side*v*edge,y+v*d+side*u*edge,lane?0:walk?.walkHeightMm??0])
   score=rank
-  best={rotation,guide,label}
+  best={rotation,mapAngleDeg,guide,label,roadId:road.assetId}
  }
- return best
+ if(best)return best
+ // Within an interior site, follow its own paving axis when no street
+ // provides a useful direction. Never borrow an axis through a courtyard hole.
+ for(const site of shapes){
+  if(site.kind!=='site'||!Number.isFinite(site.axisDeg)||!AtlasMapShapes.contains(site.points,position)||
+    site.holes?.some(h=>AtlasMapShapes.contains(h,position)))continue
+  const {rotation,mapAngleDeg}=pose(parallelTo(site.axisDeg+(entrance?90:0),current))
+  const fit=building&&options.fitAt?.(rotation,mapAngleDeg)
+  if(fit?.message&&!fit.entry)continue
+  const t=site.axisDeg*Math.PI/180
+  const guide=[-1500,1500].map(d=>[position[0]+Math.cos(t)*d,position[1]+Math.sin(t)*d,site.walkHeightMm??150])
+  return {rotation,mapAngleDeg,guide,label:'지도 대지와 나란히',roadId:site.assetId}
+ }
+ return null
 }
 
 // Prepare actual pavement outlines (including rounded corners) once for
@@ -124,5 +178,5 @@ function surface(shapes,point){
  }
  return null
 }
-return {orient,supports,surface}
+return {split,orient,supports,surface}
 })()

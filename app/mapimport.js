@@ -110,6 +110,7 @@ function attach(download,apply,current){
   try{
    layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(data,crop,options())
    if(original){
+    AtlasMapPresets.identify(layout.shapes,[])
     const objects=AtlasMapAssets.place(data,crop,layout.shapes)
     $('mapFixturesLabel').hidden=!objects.length
     $('mapFixtureCount').textContent='지도에 표시된 시설물 '+objects.length+'개 함께 배치'

@@ -1,7 +1,7 @@
 (() => {
 'use strict'
 const $=id=>document.getElementById(id), A=window.ATLAS, R=window.Recipes, Ink=window.AtlasInks
-const {icon}=window.AtlasInterface
+const {icon}=window.AtlasInterface,Bearing=window.AtlasBearing
 const groups={road:'도로',sidewalk:'보도',curb:'연석',crossing:'횡단보도',drainage:'배수',traffic_control:'교통 제어',street_furniture:'가로시설',transit:'대중교통',utility:'설비',landscape:'조경',building:'건물',vehicle:'차량',people:'인물',signage:'간판과 안내',micro_detail:'표면 세부'}
 const group=code=>window.AtlasKits.items[code]?.category||code.split('.')[0],clone=o=>JSON.parse(JSON.stringify(o)),canvas=$('canvas')
 const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
@@ -51,7 +51,7 @@ function drawing(code){return scene.drawings?.[code]}
 function name(code){return (drawing(code)||approved.get(code)||A.items[code]).nameKo}
 function obj(id=selected){return scene.objects.find(x=>x.instanceId===id)}
 function project(xyz,view){
- const [a,b,z]=R.rot(xyz,view-45)
+ const [a,b,z]=Bearing.rot(xyz,view-45)
  return [(a-b)*.8660254,(a+b)/2-z]
 }
 function plane(e,z=0){
@@ -81,7 +81,7 @@ function groundDrawing(root,angle){
  return result
 }
 function location(p,view,root,preview){
- const m=A.items[p.code],angle=(view+p.rotation)%360
+ const m=A.items[p.code],angle=Bearing.normal(view+Bearing.angle(p))
  const [x,y]=project(p.position,view)
  if(p.code==='road.island'&&p.code===root.code)
   return window.AtlasIslands.capsule(p,project,view,scene.style,Ink.effective(scene,p.code,root.ink))
@@ -116,9 +116,8 @@ function location(p,view,root,preview){
    const ground=mesh.options.site&&scene.mapShapes?.length?-1:mesh.code===R.crossing||mesh.code==='crossing.zebra'||mesh.code.startsWith('curb.')?2:floors[mesh.code]??0
    return {...p,x,y,angle,ground,depth:y+p.position[2],html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
- const [a,b,w,h]=m.views[angle].bounds
  const sx=p.options.widthMm?p.options.widthMm/m.design.dimensions[0]:1
- const k=(sx-1)/2,slope=angle%180===45?.57735027:-.57735027
+ const k=m.views[angle]?(sx-1)/2:0,slope=angle%180===45?.57735027:-.57735027
  const vi=variant(p)
  const size=Avenue.isTree(p.code)?Avenue.height(p,vi)/Avenue.base(p.code):p.options.size||1
  const useSceneInk=!preview&&(Ink.current(scene).mode!=='original'||root.ink||scene.ink?.fill)
@@ -131,11 +130,11 @@ function location(p,view,root,preview){
  let depth=y+p.position[2]
  if(p.options.mount?.block!=null){
     const host=obj(p.options.mount.id)
-    const front=p.code.startsWith('building.rooftop.')||[45,315].includes(angle)
+    const front=p.code.startsWith('building.rooftop.')||Math.cos(angle*Math.PI/180)>1e-8
     depth=project(host.position,view)[1]+host.position[2]+(front?1:-1)
  }
  if(p.code==='traffic_control.signal.head'||p.code==='traffic_control.signal.countdown'){
-    const anchor=R.rot([-R.signalReach,0,0],p.rotation)
+    const anchor=Bearing.rot([-R.signalReach,0,0],Bearing.angle(p))
     depth+=project(anchor,view)[1]+1
  }
  const unit={...p,x,y,angle,depth,ground,trans,key:symbols.symbol(scene,p,angle,vi,root,preview,stretch)}
@@ -143,7 +142,10 @@ function location(p,view,root,preview){
   const size=m.design.dimensions
   const vw=(size[0]*sx+size[1])*.86603
   unit.box=[x-vw/2-100,y-vw/3.464-size[2]-100,vw+200,vw/1.732+size[2]+200]
- }else unit.box=[x+a*size,y+b*size,w*size,h*size]
+ }else{
+  const [a,b,w,h]=m.views[angle]?.bounds||symbols.bounds(unit.key)
+  unit.box=[x+a*size,y+b*size,w*size,h*size]
+ }
  return unit
 }
 function arrange(objects,view,preview=false,others=scene.objects){
@@ -414,7 +416,7 @@ function selectionHint(item){
  const grips=spans(item)
  const guide=grips.map(g=>['초록','파랑','주황'][g.axis]+' '+g.label)
  if(P.components(item.code))return name(item.code)+' · 조합을 분리하면 하나씩 옮길 수 있어요.'
- return [name(item.code)+' '+item.rotation+'°',...(guide.length?guide:['끌어서 이동']),...(compactTools()?[]:['R 회전'])].join(' · ')
+ return [name(item.code)+' '+Bearing.angle(item)+'°',...(guide.length?guide:['끌어서 이동']),...(compactTools()?[]:['R 회전'])].join(' · ')
 }
 function mark(){
  if(section){drawSection();return}
@@ -1134,16 +1136,16 @@ function obstacle(issue){
  return true
 }
 function footprint(item,invalid=false){
- const [l,t,r,b]=Rules.bounds(item),z=item.position[2]
+ const z=item.position[2]
  const color=invalid?'#e03238':'#097569'
- const corners=[[l,t],[r,t],[r,b],[l,b]].map(([x,y])=>project([x,y,z],scene.view))
+ const corners=Rules.footprint(item).map(([x,y])=>project([x,y,z],scene.view))
  let arrow=''
  if(item.options.buildingType){
   const d=Access.front(item.options)
   const at=y=>project(Access.world(item,0,y,z),scene.view)
   const [x,y]=at(d),[u,v]=at(d+100)
   const angle=Math.atan2(v-y,u-x)*180/Math.PI
-  arrow='<g data-front="'+item.rotation+'" transform="translate('+x+' '+y+') rotate('+angle+') scale('+1/scale+')"><path d="M-8 -3H3V-7L13 0 3 7V3H-8Z" stroke="white" stroke-width="1.5" fill="'+color+'"/></g>'
+  arrow='<g data-front="'+Bearing.angle(item)+'" transform="translate('+x+' '+y+') rotate('+angle+') scale('+1/scale+')"><path d="M-8 -3H3V-7L13 0 3 7V3H-8Z" stroke="white" stroke-width="1.5" fill="'+color+'"/></g>'
  }
  return '<polygon points="'+corners.map(c=>c.join(',')).join(' ')+'" stroke="'+color+'" fill="'+color+'" fill-opacity=".14" stroke-width="'+2/scale+'" stroke-dasharray="'+6/scale+' '+3/scale+'"/>'+arrow
 }
@@ -1209,6 +1211,21 @@ function surfaceAt(native,point,shapes=scene.mapShapes){
 function facing(item,targets,options){
  return Front.orient(item,targets,options)||AtlasMapOrient.orient(item,scene.mapShapes,options)
 }
+function canTurnFreely(item){
+ return !!(scene.mapShapes?.length||item.options.mapAngleDeg)&&!Mount.label(item.code)&&AtlasMapOrient.supports(item)
+}
+function applyFacing(item,face){
+ const options=item.options
+ if(face)item.rotation=face.rotation
+ if(face?.mapAngleDeg)options.mapAngleDeg=face.mapAngleDeg
+ else delete options.mapAngleDeg
+ if(face?.roadId)options.mapRoadId=face.roadId
+ else delete options.mapRoadId
+}
+function fixDirection(options){
+ options.directionLocked=true
+ delete options.mapRoadId
+}
 function updateHeight(item){
  if(item.options.mount||!G.mounted(item.code))return
  const bank=item.options.buildingType&&Access.contact(item,scene.objects)
@@ -1257,9 +1274,14 @@ function inspect(){
  let extra=fields.filter(k=>k!=='edgeLines').map(fieldRow).join('')
  const automatic=!Mount.label(code)&&hasAutoDirection({code,options})
  const autoActive=automatic&&!options.directionLocked&&(snap||code==='road.straight'||Rows.supports(code))
- const pose=object?'방향 '+object.rotation+'°':autoActive?'방향 자동':'배치 방향 '+turn+'°'
+ const free=canTurnFreely({code,options})
+ const degrees=Bearing.angle(object||{rotation:turn,options})
+ const pose=object?'방향 '+degrees+'°':autoActive?'방향 자동':'배치 방향 '+degrees+'°'
+ if(free)extra='<label class="row">방향 조절 (°)<input type="number" class="lotNumber" id="mapBearing" step="0.01" value="'+degrees+'"></label>'+extra
  const rotateTitle=automatic?'직접 회전하면 자동 맞춤이 꺼집니다':'물체를 90° 회전합니다'
- if(automatic)extra='<label class="row">'+(code==='road.straight'||Rows.supports(code)?'끌기 방향 따르기':'스냅 시 도로에 맞춤')+'<input type="checkbox" id="autoFace" '+(options.directionLocked?'':'checked')+'></label>'+extra
+ if(free&&object&&!options.mapRoadId&&!options.directionLocked)
+  extra='<button class="wide" id="alignHere">여기서 길에 맞추기</button>'+extra
+ if(automatic)extra='<label class="row">'+(!free&&(code==='road.straight'||Rows.supports(code))?'끌기 방향 따르기':'스냅 시 도로에 맞춤')+'<input type="checkbox" id="autoFace" '+(options.directionLocked?'':'checked')+'></label>'+extra
  if(code==='road.straight'){
   const value=options.roadClass||'local'
   if(object)extra+='<button class="wide" id="sectionStart">일부 구간만 폭 조절</button>'
@@ -1395,7 +1417,7 @@ function inspect(){
    const after=clone(object)
    Object.assign(object,before)
    if(model?.extend)Drawing.anchor(model,after,before.options.widthMm)
-   if(before.options.buildingType&&after.rotation===before.rotation&&Access.contact(before,scene.objects)){
+   if(before.options.buildingType&&Bearing.angle(after)===Bearing.angle(before)&&Access.contact(before,scene.objects)){
     const shift=Access.front(before.options)-Access.front(after.options)
     after.position=Access.world(before,0,shift,before.position[2])
    }
@@ -1461,10 +1483,17 @@ function inspect(){
  if($('curbAccess'))$('curbAccess').onchange=e=>edit(()=>options.curbAccess=e.target.checked)
  if($('buildingType'))$('buildingType').onchange=e=>{
   const type=e.target.value,newCode=Lots.types[type].code
-  if(!object){setTool('place',newCode,type);return}
+  const settings=Lots.preset(type,options)
+  for(const key of ['mapAngleDeg','mapRoadId','directionLocked'])if(options[key]!=null)settings[key]=options[key]
+  if(!object){
+   const rotation=turn
+   setTool('place',newCode,type)
+   draft=settings;turn=rotation;refreshTile(newCode);inspect()
+   return
+  }
   edit(()=>{
    const item=A.items[newCode]
-   Object.assign(object,{code:newCode,version:item.version,sha256:item.sha256,options:Lots.preset(type,options)})
+   Object.assign(object,{code:newCode,version:item.version,sha256:item.sha256,options:settings})
   })
  }
  for(const field of node.querySelectorAll('[data-dimension]'))field.onchange=()=>{
@@ -1481,21 +1510,39 @@ function inspect(){
   else field.value=options[key]/unit
  }
  if($('clearAllCuts'))$('clearAllCuts').onclick=()=>edit(()=>delete options.cuts)
+ if($('alignHere'))$('alignHere').onclick=()=>{
+  const face=AtlasMapOrient.orient(object,scene.mapShapes)
+  if(face)edit(()=>applyFacing(object,face))
+  else tip('이 위치에서는 방향을 정할 길이나 대지를 찾지 못했어요.')
+ }
+ if(free)$('mapBearing').onchange=e=>{
+  const value=e.target.valueAsNumber
+  if(!Number.isFinite(value)){e.target.value=degrees;return}
+  edit(()=>{
+   const dest=object||{options}
+   applyFacing(dest,AtlasMapOrient.split(value))
+   fixDirection(options)
+   if(!object){turn=dest.rotation;lastFacing=null}
+  })
+ }
  if(automatic)$('autoFace').onchange=e=>edit(()=>{
   if(e.target.checked){
    delete options.directionLocked
    if(object&&(snap||!code.startsWith('vehicle.'))){
     const face=facing(object,scene.objects,{reach:0})
-    if(face)object.rotation=face.rotation
-   }
-  }else options.directionLocked=true
+    if(face)applyFacing(object,face)
+   }else if(!object){delete options.mapAngleDeg;lastFacing=null}
+  }else fixDirection(options)
  })
  $('rotate').onclick=()=>{
   if(locked||options.site&&!object)return
   edit(()=>{
-   if(automatic)options.directionLocked=true
+   if(automatic)fixDirection(options)
    if(object)object.rotation=(object.rotation+90)%360
-   else turn=((lastFacing??turn)+90)%360
+   else{
+    turn=((lastFacing?.rotation??turn)+90)%360
+    if(lastFacing?.mapAngleDeg)options.mapAngleDeg=lastFacing.mapAngleDeg
+   }
    lastFacing=null
   })
  }
@@ -1572,7 +1619,14 @@ function inspect(){
   const copy=clone(object);copy.instanceId=freshId()
   const [a,b,u,v]=Rules.bounds(copy),w=u-a,d=v-b,[x,y,z]=object.position
   for(const [dx,dy] of [[w+600,0],[0,d+600],[-w-600,0],[0,-d-600]]){
-   copy.position=[x+dx,y+dy,z]
+   const [u,v]=Bearing.rot([dx,dy],object.options.mapAngleDeg||0)
+   copy.position=[x+u,y+v,z]
+   if(object.options.mapRoadId){
+    copy.rotation=object.rotation;copy.options={...object.options}
+    const face=snap&&facing(copy,scene.objects,{reach:0})
+    if(face)applyFacing(copy,face)
+    else delete copy.options.mapRoadId
+   }
    if(!Rules.check(scene.objects,null,copy))break
   }
   if(obstacle(Rules.check(scene.objects,null,copy)))return
@@ -1713,9 +1767,10 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
  if(Avenue.accessory(item.code)&&(pick||aim?.duplicate))return treePartAt(item,point,event,guide,targets)
  const step=snapStep(event)
  const reach=clamp(24/scale,350,1500)
- const candidate={...item,position:point}
+ const candidate={...item,position:point,options:{...item.options}}
  const face=step&&facing(candidate,targets,{reach,previous:item.rotation})
- if(face)candidate.rotation=face.rotation
+ if(face)applyFacing(candidate,face)
+ else if(!item.options.directionLocked)delete candidate.options.mapRoadId
  const crossing=item.code===R.crossing
  let result=crossing
   ?Snap.crossingFit(candidate,targets,step,step?clamp(6/scale,80,300):0)||{position:point,rotation:item.rotation,options:item.options,label:Snap.hasRoad(targets)?crossingHint:needsRoad}
@@ -1727,12 +1782,12 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
   if(joint)Object.assign(result,joint)
   if(item.options.directionLocked&&result.rotation!==candidate.rotation)
    result=Snap.resolve(candidate,[],step)
-  if(step&&item.options.buildingType){
+  if(step&&item.options.buildingType&&!candidate.options.mapAngleDeg){
    const linked=Access.snap({...candidate,position:result.position},targets,reach)
    if(linked&&(!item.options.directionLocked||linked.rotation===candidate.rotation))Object.assign(result,linked)
   }
   if(step&&!result.label){
-   const aligned=Paths.supports(item.code)||face?.band||face?.position?null:Align.resolve(candidate,targets,step,clamp(7/scale,60,450))
+   const aligned=candidate.options.mapAngleDeg||Paths.supports(item.code)||face?.band||face?.position?null:Align.resolve(candidate,targets,step,clamp(7/scale,60,450))
    if(aligned)Object.assign(result,aligned)
    else if(face){
     Object.assign(result,face)
@@ -1759,8 +1814,9 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
  const s=updateHeight(entry)
  if(guide){
   if(pick&&hasAutoDirection(item)){
-   lastFacing=entry.rotation
-   if($('poseAngle'))$('poseAngle').textContent=(item.options.directionLocked?'배치 방향 ':step?'자동 ':'방향 ')+entry.rotation+'°'
+   lastFacing={rotation:entry.rotation,mapAngleDeg:entry.options.mapAngleDeg}
+   if($('poseAngle'))$('poseAngle').textContent=(item.options.directionLocked?'배치 방향 ':step?'자동 ':'방향 ')+Bearing.angle(entry)+'°'
+   if($('mapBearing')&&document.activeElement!==$('mapBearing'))$('mapBearing').value=Bearing.angle(entry)
   }
   $('snapGuide').innerHTML=Modules.outline(entry,project,scene.view,scale)
   Align.show(result,project,scene.view,scale)
@@ -1876,10 +1932,14 @@ function dragLot(e){
  if(wasDragged){
   action.dragged=true
   const step=snapStep(e)
-  const end=Snap.gridPoint(plane(e),step)
+  const end=Snap.gridPoint(plane(e,origin.position[2]),step)
   const reach=Math.min(450,step/2+10)
-  const fitAt=rotation=>Lots.fit(action.corner,end,{...origin,rotation})
-  let fit=fitAt(turn)
+  const fitAt=(rotation,mapAngleDeg)=>{
+   const entry={...origin,options:{...origin.options}}
+   applyFacing(entry,{rotation,mapAngleDeg})
+   return Lots.fit(action.corner,end,entry)
+  }
+  let fit=fitAt(turn,origin.options.directionLocked?origin.options.mapAngleDeg:0)
   let guide=null
   if(step){
    // Evaluate frontage from the centre of the drawn rectangle. Fit
@@ -1888,10 +1948,10 @@ function dragLot(e){
    const probe={...fit.entry,position:center}
    const face=facing(probe,scene.objects,{reach,previous:turn,fitAt})
    if(face){
-    const rotated=fitAt(face.rotation)
-    if(!rotated.message||fit.message){fit=rotated;guide=face}
+    const rotated=fitAt(face.rotation,face.mapAngleDeg)
+    if(face.mapAngleDeg!=null||!rotated.message||fit.message){fit=rotated;guide=face;applyFacing(fit.entry,face)}
    }
-   if(!fit.message){
+   if(!fit.message&&!fit.entry.options.mapAngleDeg){
     const linked=Access.snap(fit.entry,scene.objects,reach)
     if(linked&&(!origin.options.directionLocked||linked.rotation===turn)){
      if(linked.rotation!==fit.entry.rotation)fit=fitAt(linked.rotation)
@@ -1911,7 +1971,7 @@ function dragLot(e){
  let guide=footprint(candidate,!!issue)
  if(!issue&&o.buildingType==='complex'){
   for(const block of window.AtlasBuildings.blocks(o)){
-   const pos=R.rot([block.x,block.y,0],candidate.rotation).map((n,i)=>n+candidate.position[i])
+   const pos=Bearing.rot([block.x,block.y,0],Bearing.angle(candidate)).map((n,i)=>n+candidate.position[i])
    guide+=footprint({...candidate,position:pos,options:{...o,widthMm:block.w,depthMm:block.d,frontDepthMm:0}})
   }
  }
@@ -2137,7 +2197,7 @@ function rotateOnce(){
  if(!item)return
  if($('turnObject').hidden)return
  const next={...item,options:{...item.options},rotation:(item.rotation+90)%360,position:[...item.position]}
- if(hasAutoDirection(next))next.options.directionLocked=true
+ if(hasAutoDirection(next))fixDirection(next.options)
  updateHeight(next)
  if(applyEdit(item,next))tip(selectionHint(next))
  inspect()
@@ -2160,10 +2220,16 @@ function turnDrag(e,click=false){
  if(!click&&Math.hypot(dx,dy)<12)return
  const steps=click?1:Math.round((Math.atan2(dy,dx)-angle)/(Math.PI/2))
  const next=clone(origin)
- next.rotation=(origin.rotation+steps*90+360)%360
- if(next.rotation!==origin.rotation&&hasAutoDirection(next))next.options.directionLocked=true
+ if(!click&&canTurnFreely(origin)){
+  // Undo isometric foreshortening before measuring a drag in the ground plane.
+  const from=Math.atan2((action.start[1]-pivot[1])*Math.sqrt(3),action.start[0]-pivot[0])
+  const delta=(Math.atan2(dy*Math.sqrt(3),dx)-from)*180/Math.PI
+  const degrees=Math.round(delta)
+  if(degrees%360)applyFacing(next,AtlasMapOrient.split(Bearing.angle(origin)+degrees))
+ }else next.rotation=(origin.rotation+steps*90+360)%360
+ if(Bearing.angle(next)!==Bearing.angle(origin)&&hasAutoDirection(next))fixDirection(next.options)
  updateHeight(next)
- previewEdit(next,e,'회전 '+next.rotation+'°')
+ previewEdit(next,e,'회전 '+Bearing.angle(next)+'°')
  if(!click){
   const [x,y]=project(origin.position,scene.view)
   $('snapGuide').innerHTML='<g transform="translate('+x+' '+y+') scale('+1/scale+')" stroke="#12695e" stroke-width="1.6">'+
@@ -2201,7 +2267,7 @@ function splitPaving(item){
  const count=item.options.repeat,step=Modules.step(item.code)
  if(scene.objects.length+count-1>3000){obstacle({message:'장면의 배치 한도를 초과합니다.'});return}
  const tiles=Array.from({length:count},(_,i)=>{
-  const shift=R.rot([(i-(count-1)/2)*step,0],item.rotation)
+  const shift=Bearing.rot([(i-(count-1)/2)*step,0],Bearing.angle(item))
   return {...item,instanceId:i?freshId():item.instanceId,position:item.position.map((v,j)=>v+shift[j]),options:{...item.options,repeat:1}}
  })
  const next=scene.objects.slice()
@@ -2229,6 +2295,7 @@ $('splitGround').onclick=()=>{
   const children=G.expand(item).parts.map(part=>{
    const {code,position,rotation}=part,m=A.items[code]
    const options={...part.options}
+   if(item.options.directionLocked)fixDirection(options)
    if(item.options.liftMm&&position[2]===item.position[2])options.liftMm=item.options.liftMm
    const child={...R.create(freshId(),code,position[0],position[1],rotation,position[2],options),version:m.version,sha256:m.sha256}
    ids.set(part.instanceId,child.instanceId)
@@ -2917,7 +2984,7 @@ canvas.onpointerdown=e=>{
  }else if(mode==='lot'){
    $('ghost').replaceChildren()
    action.origin=underPointer(e)
-   action.corner=Snap.gridPoint(plane(e),snapStep(e))
+   action.corner=Snap.gridPoint(plane(e,action.origin.position[2]),snapStep(e))
    dragLot(e)
  }else if(mode==='place'){
    $('ghost').replaceChildren()
@@ -3720,8 +3787,17 @@ const mapTools=window.AtlasMapTools.attach({
   change(()=>{
    scene.mapShapes=next
    if(bounds)scene.mapBounds=bounds
-   // Update only anchors actually carried by a changed surveyed surface.
+   // Re-evaluate the same host only. Reshaping a nearby street must
+   // neither capture another street's objects nor move a surveyed anchor.
+   const hosts=new Map(next.map(s=>[s.assetId,s]))
    for(const item of scene.objects){
+    const id=item.options.mapRoadId
+    if(id&&!item.options.directionLocked){
+     const host=hosts.get(id)
+     const face=host&&AtlasMapOrient.orient(item,[host])
+     if(face)applyFacing(item,face)
+     else delete item.options.mapRoadId
+    }
     if(item.options.mount||!G.mounted(item.code))continue
     const was=AtlasMapOrient.surface(before,item.position),now=AtlasMapOrient.surface(next,item.position)
     if((was?.z||0)===(now?.z||0)||item.position[2]!==((was?.z||0)+(item.options.liftMm||0)))continue

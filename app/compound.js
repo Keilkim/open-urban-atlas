@@ -35,7 +35,8 @@ function open(scene,item,symbols,apply){
  const options=item.options,ink=window.AtlasInks.effective(scene,item.code,item.ink)
  const history=[],future=[]
  let plan=B.courtyard(options).plan,key='b0',manual=!!options.compound
- let top=false,angle=(scene.view+item.rotation)%360,drag=null,adding=false
+ const bearing=window.AtlasBearing
+ let top=false,angle=bearing.normal(scene.view+bearing.angle(item)),drag=null,adding=false
  const current=()=>member(plan,key)
  const state=()=>({plan,key,manual})
  const itemWithPlan=()=>({...item,options:{...options,compound:plan}})
@@ -145,7 +146,7 @@ function open(scene,item,symbols,apply){
  }
  function point(e){
   const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
-  return top?[x,y]:window.Recipes.rot([y+x/Math.sqrt(3),y-x/Math.sqrt(3)],45-angle)
+  return top?[x,y]:bearing.rot([y+x/Math.sqrt(3),y-x/Math.sqrt(3)],45-angle)
  }
  const snap=v=>Math.round(v/100)*100
  map.onpointerdown=e=>{
@@ -202,7 +203,7 @@ function open(scene,item,symbols,apply){
  choose.onchange=()=>{key=choose.value;adding=false;draw()}
  $('Perspective').onclick=()=>{top=false;adding=false;draw()}
  $('Plan').onclick=()=>{top=true;draw()}
- $('View').onclick=()=>{angle=(angle+90)%360;draw()}
+ $('View').onclick=()=>{angle=bearing.normal(angle+90);draw()}
  $('Reset').onclick=()=>edit(p=>{
   Object.assign(p,B.courtyard({...options,compound:null}).plan)
   return 'b0'

@@ -1,4 +1,3 @@
-const {shade}=require('./pen')
 const {signalReach}=require('../app/recipes')
 const slab=(p,x,y,z,w,d,c,stroke=0)=>p.box(x,y,z,w,d,0,c,stroke)
 function curb(p,h,t=h){
@@ -39,12 +38,12 @@ function trunk(p){
   }
   // A faceted broadleaf crown, composed in screen order for each direction.
   const lobes=[[-530,-545,2860,960],[470,-580,2900,1040],[580,510,2680,840],[-600,480,2710,950],[40,0,3620,1180]]
-  const depth=([x,y,z])=>x*p.sx+y*p.sy+z*1.7
+  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7
   for(const [x,y,z,r] of lobes.sort((a,b)=>depth(a)-depth(b))){
     const r0=p.ring(x,y,z,r,8),r1=p.ring(x,y,z+r*.64,r*.68,8)
     for(let i=0;i<8;i++){
       const j=(i+1)%8
-      if((r0[i][0]+r0[j][0]-2*x)*p.sx+(r0[i][1]+r0[j][1]-2*y)*p.sy<0) continue
+      if((r0[i][0]+r0[j][0]-2*x)*p.dx+(r0[i][1]+r0[j][1]-2*y)*p.dy<0) continue
       p.poly([r0[i],r0[j],[x,y,z-r*.74]],'vegetationFill',0,.62+i*.028)
       p.poly([r0[i],r0[j],r1[j],r1[i]],'vegetationFill',0,.8+(i%4)*.068)
     }

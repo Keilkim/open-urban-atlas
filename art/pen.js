@@ -1,4 +1,4 @@
-// Project the artwork once at build time. All coordinates and strokes use millimetres.
+// Shared by the four saved views and the live map. All lengths are in mm.
 const colors = {
   outerStroke:'#344854',innerStroke:'#455b65',sharedSeam:'#a7b4b8',
   buildingFill:'#f8e6c6',windowFill:'#83c8cf',roofFill:'#bdcfce',
@@ -12,12 +12,18 @@ function shade(input,f=1) {
   return '#'+c.slice(1).match(/../g).map(k=>Math.min(255,Math.round(parseInt(k,16)*f)).toString(16).padStart(2,'0')).join('')
 }
 const n=x=>+x.toFixed(1)
-function pen(view,layers) {
-  const i=(view-45)/90, sx=[1,1,-1,-1][i],sy=[1,-1,-1,1][i]
+function pen(view,layers,scaleX=1) {
+  // Rotate in the ground plane before applying the isometric projection.
+  // dx,dy point towards the viewer in plan. Keep the discrete signs for
+  // picking a wall or post, including when a face is exactly edge-on.
+  const t=view*Math.PI/180,quarter=view%90===45
+  const sx=view<180?1:-1,sy=view<90||view>=270?1:-1
+  const dx=quarter?sx:view%180===0?0:Math.SQRT2*Math.sin(t)
+  const dy=quarter?sy:view%180===90?0:Math.SQRT2*Math.cos(t)
   const parts=[], points=[]
   function project(x,y,z=0) {
-    const [a,b]=[[x,y],[-y,x],[-x,-y],[y,-x]][i]
-    const pt=[n((a-b)*.8660254),n((a+b)*.5-z)]
+    x*=scaleX
+    const pt=[n((x*dy-y*dx)*.8660254),n((x*dx+y*dy)*.5-z)]
     if(!pt.every(Number.isFinite))throw Error('Invalid vertex')
     points.push(pt)
     return pt
@@ -43,7 +49,7 @@ function pen(view,layers) {
     return Array.from({length:N},(_,j)=>[x+Math.cos(j*2*Math.PI/N)*r,y+Math.sin(j*2*Math.PI/N)*r,z])
   }
   function cyl(x,y,z,r,h,c,l=22){
-    const t=z+h,a=Math.atan2(sy,sx)
+    const t=z+h,a=Math.atan2(dy,dx/scaleX)
     const half=Array.from({length:13},(_,j)=>[x+Math.cos(a-Math.PI/2+j*Math.PI/12)*r,y+Math.sin(a-Math.PI/2+j*Math.PI/12)*r,z])
     if(h){
       const top=half.map(([x,y])=>[x,y,t])
@@ -57,8 +63,10 @@ function pen(view,layers) {
     const [u,v]=axis==='y'?project(x+1000,y,z):project(x,y+1000,z)
     points.pop() // the reference axis lies outside the glyph bounds
     const k=Math.sign(u-a)
+    if(!k)return
+    const width=quarter&&scaleX===1?'.866':Math.abs(u-a)/1000
     const str=String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    parts.push('<text text-anchor="middle" dominant-baseline="central" transform="matrix(.866 '+(k*(v-b)/1000)+' 0 1 '+a+' '+b+')" font-size="'+size+'" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="800" '+paint(c)+'>'+str+'</text>')
+    parts.push('<text text-anchor="middle" dominant-baseline="central" transform="matrix('+width+' '+(k*(v-b)/1000)+' 0 1 '+a+' '+b+')" font-size="'+size+'" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="800" '+paint(c)+'>'+str+'</text>')
   }
   function finish(){
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity
@@ -70,6 +78,6 @@ function pen(view,layers) {
   }
   // Record the first SVG child of a logical part without emitting extra markup.
   const layer=layers?name=>{layers[name]=parts.length}:undefined
-  return {box,poly,cyl,text,line,ring,view,sx,sy,finish,layer}
+  return {box,poly,cyl,text,line,ring,view,sx,sy,dx,dy,finish,layer}
 }
 module.exports={pen,colors,shade}

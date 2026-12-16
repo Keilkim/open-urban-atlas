@@ -175,10 +175,10 @@ function preview(canvas,objects,shapes,scene){
   return {depth:height?Math.max(...base.map(p=>p[1])):-Infinity,base,height,shape,
    roof:shape.points.map(p=>project(p,height))}
  }).concat(objects.map(o=>{
-  const [x,y,X,Y]=window.AtlasConstraints.bounds(o)
-  const base=[[x,y],[X,y],[X,Y],[x,Y]]
+  const base=window.AtlasConstraints.footprint(o)
   const height=o.code==='road.straight'?0:o.options.floors*3100||window.ATLAS.items[o.code].design.dimensions[2]
-  return {depth:height?X+Y:-Infinity,base:base.map(p=>project(p,0)),roof:base.map(p=>project(p,height)),height}
+  const plan=base.map(p=>project(p,0))
+  return {depth:height?Math.max(...plan.map(p=>p[1])):-Infinity,base:plan,roof:base.map(p=>project(p,height)),height}
  }))
  const box=window.AtlasMapLayout.envelope(items.flatMap(i=>i.base.concat(i.roof)))
  const s=Math.min((w-22)/Math.max(1,box.w),(h-20)/Math.max(1,box.h))

@@ -3,10 +3,10 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
+for(const name of ['bearing','catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
  'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow','extrude',
  'facility','daylight','buildings','mounts','scene','haebangchon','mapdata','maplayout',
- 'mapshapes','mapclearance','mapjoins','mapedits','mapassets','mappresets','mapzebra','mapfittings','mapcontacts','mapwalkart','mapmarkings'])require('../app/'+name)
+ 'mapshapes','mapclearance','mapjoins','mapedits','maporient','mapassets','mappresets','mapzebra','mapfittings','mapcontacts','mapwalkart','mapmarkings'])require('../app/'+name)
 
 const {decode}=AtlasScene
 const copy=value=>JSON.parse(JSON.stringify(value))
@@ -147,6 +147,18 @@ for(const change of [
 assert.throws(()=>decode({...mixed,mapShapes:[road]}))
 assert.throws(()=>decode({...base,objects:ordinary,mapShapes:[{...road,assetId:'map-1'}]}))
 assert.throws(()=>decode({...base,objects:[],mapShapes:[buildings[0],buildings[0]]}))
+// A map bearing is local numeric data. Never let scene options index
+// arbitrary catalogue views, mount a road, or keep a dangling host.
+const angled=(options,code='vehicle.car')=>decode({...base,objects:[street,{...native('vehicle',code,270),options}]}).objects[0]
+const pose={mapAngleDeg:-28.47,mapRoadId:street.instanceId}
+const car=angled(pose)
+assert.equal(AtlasBearing.angle(car),241.53)
+assert.deepEqual(car.options,pose)
+assert.deepEqual(angled({...pose,directionLocked:true}).options,{mapAngleDeg:-28.47,directionLocked:true})
+assert.deepEqual(angled({...pose,mapRoadId:'missing'}).options,{mapAngleDeg:-28.47})
+for(const bad of [NaN,Infinity,-45.1,45.1,'33',null,[],{}])assert.throws(()=>angled({mapAngleDeg:bad}))
+for(const bad of [null,0,{},[],'.','road 1','<path>'])assert.throws(()=>angled({mapRoadId:bad}))
+assert.throws(()=>angled(pose,'road.straight'))
 const copies=(o,n)=>Array.from({length:n},(_,i)=>({...o,instanceId:'test-'+i}))
 assert.throws(()=>decode({...base,objects:copies(street,AtlasMapShapes.maxShapes+1)}))
 const long=AtlasMapPresets.placement({...road,assetId:'long',points:Array.from({length:256},(_,i)=>[i*30,i*40])})
