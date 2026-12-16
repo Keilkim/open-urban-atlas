@@ -102,13 +102,13 @@ function check(objects,before,after){
   // A strip placed or widened with the inspector bypasses the single-tile
   // brush. Do not stack the new cells over a neighbour or the carriageway.
   // A new road may still cut through paving to form a junction.
-  const extending=after.code===PAVING&&repeat(after)>repeat(before||{})
+  const extending=after.code===PAVING&&(!before&&after.options?.pavingGroup||repeat(after)>repeat(before||{}))
   const box=extending&&bounds(after)
   const old=extending&&before&&bounds(before)
   if(extending)for(const other of objects){
     if(other.instanceId===after.instanceId||other.code!==PAVING&&!street(other)||!sameLevel(other,after))continue
     if(occupied(other,box)>(old?occupied(other,old):0)+.001)
-      return fail(other,label(other)+'와 겹쳐 바닥을 더 늘릴 수 없습니다.')
+      return fail(other,after.options?.pavingGroup&&!before?'보도 묶음이 다른 보도나 차도와 겹쳐요.':label(other)+'와 겹쳐 바닥을 더 늘릴 수 없습니다.')
   }
   if(after.code===PAVING&&after.options?.site)return null
   for(const other of objects){

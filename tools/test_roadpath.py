@@ -16,6 +16,8 @@ def check(browser, source):
 
     def brush(code):
         click('[data-brush="'+code+'"]')
+        if code=='sidewalk.paving':
+            click('#paveLine')
         if p.is_visible('#exitInspect'):
             click('#exitInspect')
 

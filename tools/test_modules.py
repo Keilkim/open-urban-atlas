@@ -93,6 +93,7 @@ def check(browser, source):
         assert not placements(), 'A tactile path needs a walking surface'
         page.fill('#query','')
         click('[data-brush="sidewalk.paving"]')
+        click('#paveLine')
         drag(pt(-12000,0),pt(12000,0))
         paving=placements()
         assert len(paving)==9
@@ -119,6 +120,7 @@ def check(browser, source):
             click('#snapStepButton')
             click(f'#choiceList [data-value="{step}"]')
             choose('보도블록','sidewalk.paving')
+            click('#paveLine')
             drag(pt(0,0),pt(3000,0),pt(3000,3000),pt(-3000,3000),pt(-3000,0))
             base=placements()
             assert len(base)==6 and all(o['code']=='sidewalk.paving' for o in base),base

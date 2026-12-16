@@ -102,11 +102,12 @@ for (const [code,views] of Object.entries(window.VIEWS)) {
 
 
 def build(diagnostics=False):
-    source = project_text('index.html')
+    source = project_text('index.html').replace('<script src="app/localdiagnostics.js"></script>', '')
     if diagnostics:
         # The normal portable file and the website never load the recorder.
         source = source.replace('</head>', '  <link rel="stylesheet" href="app/tracepanel.css">\n</head>', 1)
-        modules = ('traceframe', 'tracechecks', 'traceevents', 'tracepanel')
+        source = source.replace('Open Urban Atlas · 도시 편집기</title>', 'Open Urban Atlas · 개인 진단용</title>', 1)
+        modules = ('traceframe', 'tracechecks', 'traceevents', 'tracecache', 'tracepanel')
         extra = ''.join(f'<script src="app/{name}.js"></script>' for name in modules)
         source = source.replace('<script src="app/catalog.js">', extra + '\n<script src="app/catalog.js">', 1)
     scripts = re.compile(r'<script src="(app/[a-z]+\.js)"></script>')

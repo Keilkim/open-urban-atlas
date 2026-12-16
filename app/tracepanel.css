@@ -4,11 +4,17 @@
 #traceBadge[data-state=paused]::before{background:#8c96a5}
 #traceBadge[data-state=error]{color:#914100;background:#fff0d6}
 #traceBadge+nav{margin-left:10px}
+@media(min-width:900px){
+ #traceBadge:not([data-location=""])::after{content:attr(data-location);color:var(--muted);font-weight:500;padding-left:6px;border-left:1px solid var(--edge)}
+}
 #traceDialog{width:min(850px,96vw);max-height:92dvh;padding:20px;border:1px solid var(--edge);border-radius:20px;background:white;color:var(--ink);box-shadow:var(--shadow);overflow:auto}
 #traceDialog::backdrop{background:#16243355}
 #traceDialog h2{margin-right:auto}
 #traceDialog .traceBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#traceDialog .traceInfo,#traceStorage,#traceFrameLabel,#traceResult{font-size:12px;color:var(--muted);line-height:1.55;word-break:keep-all}
+#traceDialog .traceInfo,#traceStorage,#traceFrameLabel,#traceResult,#traceRecovery{font-size:12px;color:var(--muted);line-height:1.55;word-break:keep-all}
+#traceSession{width:auto;max-width:100%;min-width:0;min-height:34px;padding:4px 7px;border-radius:9px;background:#f6f8fb;border:1px solid var(--edge);font-size:13px}
+#traceDialog .traceLocal{margin-bottom:10px}
+#traceRecovery.traceIssue{color:#914100}
 #traceDialog .traceInfo{margin:6px 0 16px}
 .traceLayout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:16px}
 .traceLayout section{min-width:0}
@@ -40,6 +46,7 @@
  #traceDialog{padding:12px;border-radius:16px}
  #traceDialog .traceInfo{margin-bottom:9px}
  #traceDialog button{font-size:12px;padding:7px}
+ #traceSession{order:1;width:100%}
  .traceLayout{display:flex;flex-direction:column;gap:8px}
  #traceList{max-height:146px}
  #traceDialog label{width:100%}

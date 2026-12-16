@@ -4,6 +4,7 @@
 'use strict'
 const trace=root.AtlasDiagnostics
 if(!trace)return
+const cache=root.AtlasTraceCache
 const $=id=>document.getElementById(id)
 const badge=document.createElement('button')
 badge.id='traceBadge'
@@ -16,11 +17,12 @@ panel.id='traceDialog'
 panel.setAttribute('aria-labelledby','traceTitle')
 panel.innerHTML=`
  <div class="traceBar">
-  <h2 id="traceTitle">사용 기록</h2>
+  <h2 id="traceTitle">개인용 사용 기록</h2>
+  <select id="traceSession" aria-label="기록 시점" hidden><option value="current">이번 작업</option></select>
   <button id="tracePause"></button>
   <button id="traceClose" aria-label="사용 기록 닫기" autofocus>닫기</button>
  </div>
- <p class="traceInfo">이 탭에서 최근 240개 동작과 도면 축소본 16장까지 기록합니다. 탭을 닫거나 새로고침하면 저장하지 않은 기록은 사라집니다.</p>
+ <p class="traceInfo">작업마다 최근 240개 동작과 도면 축소본 16장까지 남깁니다. 입력한 글과 사진은 제외합니다.</p>
  <div class="traceLayout">
   <section class="traceReview">
    <div id="traceViewport">
@@ -49,11 +51,15 @@ panel.innerHTML=`
   </section>
  </div>
  <footer>
+  <div class="traceBar traceLocal">
+   <label><input type="checkbox" id="tracePersist" checked>이 브라우저에 기록 보관</label>
+   <span id="traceRecovery"></span>
+  </div>
   <div class="traceBar">
-   <label><input type="checkbox" id="tracePictures" checked>도면 축소본 포함</label>
+   <label><input type="checkbox" id="tracePictures" checked>내보낼 때 축소본 포함</label>
    <button id="traceDownload" class="mainAction">기록 내려받기</button>
    <button id="traceFolder">폴더에 자동 저장</button>
-   <button id="traceClear">기록 지우기</button>
+   <button id="traceClear">기록 모두 지우기</button>
   </div>
   <p id="traceStorage" role="status"></p>
  </footer>`
@@ -63,10 +69,40 @@ const types={click:'클릭',tap:'탭',drag:'드래그',context:'우클릭',move:
 const time=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')
 let rows=[],frames=[],index=0,issuesOnly=false,animation=0,folder,timer,problem='',notice=''
 const include=()=>$('tracePictures').checked
+const session=$('traceSession')
+let past=[],review=null,loadId=0
+function resetPast(){
+ loadId++
+ past=[];review=null
+ session.replaceChildren(new Option('이번 작업','current'))
+ session.hidden=true
+}
+async function loadPast(){
+ const id=++loadId
+ const records=await cache.previous()
+ if(!panel.open||loadId!==id)return
+ past=records
+ for(const {id,report} of past){
+  const date=new Date(report.startedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
+  const n=report.events.filter(e=>e.issues.length).length
+  session.add(new Option('이전 작업 · '+date+' · 확인 '+n+'건',id))
+ }
+ session.hidden=!past.length
+ if(past.length)$('traceClear').disabled=false
+}
+session.onchange=()=>{
+ review=past.find(p=>p.id===session.value)?.report
+ issuesOnly=false
+ refresh()
+}
 function storage(){
  const button=$('traceFolder')
- button.hidden=!root.AtlasFolder?.supported()
+ button.hidden=!!review||!root.AtlasFolder?.supported()
  button.textContent=folder?'폴더 저장 중지':'폴더에 자동 저장'
+ $('tracePersist').checked=cache.enabled
+ $('traceRecovery').classList.toggle('traceIssue',cache.state==='error')
+ $('traceRecovery').textContent=cache.state==='error'?'브라우저에 저장할 수 없어요. 닫기 전에 기록을 내려받으세요.':
+  cache.enabled?'최근 24시간 · 이전 작업 3개까지 표시 · 해제하면 보관본 삭제':'이 탭을 닫거나 새로고침하면 사라집니다.'
  $('traceStorage').textContent=problem||notice||(folder?
   '선택한 폴더에 이 탭의 기록을 저장합니다. '+(folder.saved?'최근 저장 완료':'저장 중…'):
   '외부로 전송하지 않습니다. 확인할 장면에는 정상적인 배치 제한도 포함됩니다.')
@@ -99,10 +135,15 @@ function status(){
  const list=trace.snapshot(false).events
  const count=list.filter(e=>e.issues.length).length
  const label=trace.paused?'기록 정지':'기록 중'
- const text=label+(count?' '+count:'')
+ const error=problem||cache.state==='error'
+ const location=folder?'폴더':cache.state==='error'||!cache.enabled?'이 탭만':'브라우저'
+ const text=(trace.paused?label:location==='이 탭만'?location:label)+(count?' '+count:'')
  if(badge.textContent!==text)badge.textContent=text
- badge.dataset.state=trace.paused?'paused':problem?'error':'active'
- badge.setAttribute('aria-label',label+' · 확인할 장면 '+count+'개 · 사용 기록 열기')
+ badge.dataset.cache=cache.state
+ badge.dataset.state=trace.paused?'paused':error?'error':'active'
+ badge.dataset.location=trace.paused||location==='이 탭만'?'':location
+ badge.title='개인 진단용 · '+label+' · '+location+' · 클릭하여 확인 및 중지'
+ badge.setAttribute('aria-label',badge.title+' · 확인할 장면 '+count+'개')
  $('tracePause').textContent=trace.paused?'기록 재개':'기록 중지'
 }
 function stop(){
@@ -136,7 +177,7 @@ function view(row,elapsed=Infinity){
  }
 }
 function select(next){
- $('traceLead').hidden=!rows[next]?.issues.length||rows[next].id===trace.snapshot(false).events[0]?.id
+ $('traceLead').hidden=!rows[next]?.issues.length||rows[next].id===(review||trace.snapshot(false)).events[0]?.id
  if(!rows.length){
   $('traceViewport').hidden=true
   $('traceAction').textContent=issuesOnly?'확인할 장면이 없습니다.':'기록이 없습니다.'
@@ -163,7 +204,7 @@ function select(next){
 }
 function refresh(preferred){
  stop()
- const snapshot=trace.snapshot()
+ const snapshot=review||trace.snapshot()
  frames=snapshot.frames
  const marked=snapshot.events.filter(e=>e.issues.length)
  rows=issuesOnly?marked:snapshot.events
@@ -173,7 +214,8 @@ function refresh(preferred){
  $('traceAll').setAttribute('aria-pressed',String(!issuesOnly))
  $('tracePlay').disabled=$('traceIndex').disabled=!rows.length
  $('traceIndex').max=Math.max(0,rows.length-1)
- $('traceDownload').disabled=$('traceClear').disabled=!snapshot.events.length
+ $('traceDownload').disabled=!snapshot.events.length
+ $('traceClear').disabled=!snapshot.events.length&&!past.length
  const list=$('traceList')
  list.replaceChildren()
  for(let i=rows.length-1;i>=0;i--){
@@ -211,17 +253,32 @@ function play(until=rows.length-1){
  animation=requestAnimationFrame(tick)
 }
 trace.subscribe(()=>{
- status();writeSoon()
- if(panel.open)refresh(rows[index]?.id)
+ status();writeSoon();cache.schedule()
+ if(panel.open&&!review)refresh(rows[index]?.id)
+})
+cache.subscribe(reason=>{
+ if(reason==='erase'){
+  clearTimeout(timer);timer=null;folder=null
+  resetPast()
+  notice='다른 탭에서 사용 기록을 지웠습니다.'
+ }
+ status()
+ if(panel.open){
+  storage()
+  if(!cache.enabled&&past.length){resetPast();refresh()}
+  if(reason==='erase')$('traceImage').removeAttribute('src')
+ }
 })
 badge.onclick=()=>{
  trace.flush()
  panel.showModal()
  issuesOnly=false
  refresh()
+ loadPast()
 }
 panel.addEventListener('close',()=>{
  stop()
+ resetPast()
  rows=[];frames=[];notice=''
  $('traceImage').removeAttribute('src')
  $('traceList').replaceChildren()
@@ -240,24 +297,32 @@ $('traceIndex').oninput=e=>{stop();select(+e.target.value)}
 $('traceIssues').onclick=()=>{issuesOnly=true;refresh()}
 $('traceAll').onclick=()=>{issuesOnly=false;refresh(rows[index]?.id)}
 $('tracePause').onclick=()=>{
- trace.pause(!trace.paused)
+ cache.pause(!trace.paused)
  if(trace.paused&&folder)save()
 }
 $('tracePictures').onchange=()=>{if(folder)save()}
+$('tracePersist').onchange=e=>{
+ resetPast()
+ cache.setEnabled(e.target.checked)
+ refresh()
+}
 $('traceClear').onclick=()=>{
  clearTimeout(timer);timer=null
  const linked=!!folder
  folder=null
+ resetPast()
  trace.clear()
+ cache.clear()
  $('traceImage').removeAttribute('src')
  $('tracePath').firstElementChild.removeAttribute('points')
  problem=''
- notice=linked?'탭 기록을 지우고 폴더 저장을 중지했습니다. 기존 파일은 폴더에 남아 있어요.':'이 탭의 기록을 지웠습니다.'
+ notice=linked?'폴더 저장을 중지했습니다. 기존 파일은 폴더에 남아 있어요.':'사용 기록을 지웠습니다. 도면은 그대로입니다.'
  storage();status()
 }
 $('traceDownload').onclick=()=>{
  const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify(trace.snapshot(include()))],{type:'application/json'}))
+ const report=review||trace.snapshot()
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(include()?report:{...report,frames:[]})],{type:'application/json'}))
  link.download='atlas-trace-'+Date.now()+'.json'
  link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),10000)

@@ -10,6 +10,7 @@ __pycache__/
 *.py[cod]
 /dist/
 /Open-Urban-Atlas.html
+/.atlas-diagnostics-enabled.txt
 
 # Field notes, workbooks and local research
 /survey/

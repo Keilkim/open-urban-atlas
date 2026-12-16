@@ -13,6 +13,12 @@ const contains=(b,[x,y])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]
 const overlap=(a,b,i)=>Math.min(a[i+2],b[i+2])>Math.max(a[i],b[i])
 const edge=code=>code==='sidewalk.border'||/^curb\.(straight|transition)\./.test(code)
 
+// A manual lowering belongs to the pavement carrying its centre.
+function includeRamps(objects,ids){
+  if(!objects.some(o=>o.code===RAMP))return
+  for(const [id,pad] of root.AtlasGround.context(objects).ramps)if(ids.has(pad.id))ids.add(id)
+}
+
 function roadMembers(objects,road,ids){
   const {bounds}=root.AtlasConstraints
   const deck=bounds(road),u=road.rotation%180?1:0,v=1-u,mid=road.position[v],h=width(road)/2
@@ -40,28 +46,42 @@ function roadMembers(objects,road,ids){
   }
   // Follow a second paving row only across an actual shared edge, never
   // along a loose extension beyond the selected road's two ends.
-  const attached=[]
+  const attached=[],groups=new Set()
   rows.sort((a,b)=>Math.abs(a.inner-mid)-Math.abs(b.inner-mid))
   for(const row of rows){
     const {o,b,inner,side}=row
     if(!near(inner,mid+side*h)&&!attached.some(t=>t.side===side&&near(t.outer,inner)&&overlap(t.b,b,u)))continue
     ids.add(o.instanceId)
     attached.push(row)
+    if(o.options?.pavingGroup&&!o.options.site)groups.add(o.options.pavingGroup)
   }
-  return attached.map(t=>t.b)
+  const tiles=attached.map(t=>t.b)
+  // A grouped strip can extend beyond this road. Include the entire stroke
+  // after resolving contacts so its far end never captures unrelated rows.
+  if(groups.size){
+    for(const o of objects){
+      if(o.code!==PAVING||!groups.has(o.options?.pavingGroup)||o.options.site||ids.has(o.instanceId))continue
+      ids.add(o.instanceId)
+      tiles.push(bounds(o))
+    }
+    includeRamps(objects,ids)
+  }
+  return tiles
 }
 
+function pavingGroup(objects,item){
+  if(item?.code!==PAVING||!item.options?.pavingGroup||item.options.site)return []
+  return objects.filter(o=>o.code===PAVING&&!o.options.site&&o.options.pavingGroup===item.options.pavingGroup)
+}
 function members(objects,before){
   const ids=new Set([before.instanceId])
   if(!linked(before))return ids
   const rules=root.AtlasConstraints,junction=before.code===JUNCTION
-  const tiles=before.code===ROAD?roadMembers(objects,before,ids):[rules.bounds(before)]
+  const group=pavingGroup(objects,before)
+  for(const tile of group)ids.add(tile.instanceId)
+  const tiles=before.code===ROAD?roadMembers(objects,before,ids):group.length?group.map(rules.bounds):[rules.bounds(before)]
   if(!tiles.length)return ids
-  // A manual lowering belongs to the pavement carrying its centre.
-  if(before.code===PAVING&&objects.some(o=>o.code===RAMP)){
-    const pads=root.AtlasGround.context(objects).ramps
-    for(const [id,pad] of pads)if(pad.id===before.instanceId)ids.add(id)
-  }
+  if(before.code===PAVING)includeRamps(objects,ids)
   // A junction's square also contains its carriageway and private lots.
   const lots=junction?objects.filter(rules.isBuilding).map(rules.bounds):[]
   for(const o of objects){
@@ -132,9 +152,17 @@ function plan(objects,before,after,memberIds){
     if(issue)return issue
     changes.push(next)
   }
+  if(before.code===PAVING&&before.options.pavingGroup){
+    const fixed=objects.filter(o=>!ids.has(o.instanceId))
+    for(const item of changes){
+      if(item.code!==PAVING)continue
+      const issue=rules.check(fixed,null,item)
+      if(issue)return issue
+    }
+  }
   return {changes}
 }
 
-root.AtlasAssembly={members,plan}
+root.AtlasAssembly={members,plan,pavingGroup}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasAssembly
 })(globalThis)

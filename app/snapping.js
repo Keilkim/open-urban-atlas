@@ -72,6 +72,59 @@ function size(o){
   return o.rotation%180?[d,w]:[w,d]
 }
 
+// The whole painted width needs straight pavement. Join collinear modules
+// before checking the ends, and exclude the openings at bends and junctions.
+const hasRoad=objects=>objects.some(o=>o.code===ROAD||o.code==='road.curve'||o.code==='road.alley'||o.code.startsWith('road.intersection.'))
+function crossingFit(candidate,objects,step=0,tolerance=0){
+  const p=candidate.position,half=(candidate.options?.widthMm||3000)/2
+  let best,score=Infinity,network
+  for(const road of objects){
+    if(road.code!==ROAD)continue
+    const r=road.rotation||0,u=r%180?1:0,v=1-u,q=road.position
+    const [length,width]=localSize(road),across=Math.abs(p[v]-q[v])
+    if(across>width/2+tolerance||Math.abs(p[u]-q[u])>length/2||across>=score)continue
+    const center=q[u]+grid(p[u]-q[u],step)
+    let lo=q[u]-length/2,hi=q[u]+length/2
+    network??=global.AtlasGround?.context(objects).network
+    // Only look for a neighbouring module if a stripe crosses an end.
+    const deck=[road]
+    if(center-half<lo||center+half>hi){
+      const more=[]
+      for(const other of objects){
+        if(other===road||other.code!==ROAD||(other.rotation||0)%180!==r%180||
+          other.position[v]!==q[v]||other.position[2]!==q[2]||roadWidth(other)!==width)continue
+        const mid=other.position[u],d=localSize(other)[0]/2
+        const distance=Math.max(0,Math.abs(mid-center)-d)
+        if(distance<=half+tolerance)more.push({lo:mid-d,hi:mid+d,distance,other})
+      }
+      // Check nearest edges first so short connecting pieces are not skipped.
+      for(const part of more.sort((a,b)=>a.distance-b.distance)){
+        if(part.hi<lo-10||part.lo>hi+10)continue
+        lo=Math.min(lo,part.lo);hi=Math.max(hi,part.hi);deck.push(part.other)
+      }
+    }
+    for(const tile of deck){
+      const join=network?.byId.get(tile.instanceId)
+      if(!join)continue
+      const dir=tile.rotation>=180?-1:1
+      for(const cut of join.edges){
+        const a=tile.position[u]+dir*cut.from,b=tile.position[u]+dir*cut.to
+        if(center<(a+b)/2)hi=Math.min(hi,a,b)
+        else lo=Math.max(lo,a,b)
+      }
+    }
+    if(hi-lo<2*half)continue
+    const along=Math.max(lo+half,Math.min(hi-half,center)),shift=Math.abs(along-center)
+    if(shift>tolerance||across+shift>=score)continue
+    score=across+shift
+    const position=[...q]
+    position[u]=along
+    best={targetId:road.instanceId,position,rotation:r,options:{...candidate.options,roadWidthMm:width},
+      label:'횡단보도 · 차도 '+labelWidth(width),guide:segment(position,r,0,width,q[2])}
+  }
+  return best
+}
+
 function resolve(candidate,objects,step=100,reach=600){
   const {position:[x,y,z=0],rotation=0,code}=candidate
   const options={...candidate.options}
@@ -196,7 +249,7 @@ function resolve(candidate,objects,step=100,reach=600){
   return best||result
 }
 
-const api={resolve,size,grid,gridPoint}
+const api={resolve,size,grid,gridPoint,crossingFit,hasRoad}
 global.AtlasSnap=api
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 })(typeof window!=='undefined'?window:globalThis)

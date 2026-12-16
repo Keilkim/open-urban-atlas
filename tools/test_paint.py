@@ -46,9 +46,14 @@ def run(browser, entry):
         assert all(o['code'] == 'sidewalk.paving' and o['options'].get('repeat', 1) == 1 for o in tiles)
         return [o['position'] for o in tiles]
 
+    def choose_line():
+        click(CARD)
+        click('#paveLine')
+        assert page.get_attribute('#paveLine', 'aria-pressed') == 'true'
+
     try:
         click('#blank')
-        click(CARD)
+        choose_line()
         a, b, c = (-6000, -3000), (6000, -3000), (6000, 3000)
         drag(a, b, c, b, a, release=False)
         # Tiles appear during the gesture, including turns and the reverse pass.
@@ -61,6 +66,19 @@ def run(browser, entry):
         ], tiles
         click('#undo')
         assert save() == [], 'One undo must remove the entire stroke'
+        click('#redo')
+        assert save() == tiles
+
+        # One gesture groups the path. Ungroup it before editing a single cell.
+        click('#pointer')
+        mouse.click(*point(0, -3000, 150))
+        assert page.inner_text('#splitGround') == '묶음 풀기'
+        click('#splitGround')
+        grouped = deepcopy(tiles)
+        groups = {tile['options'].pop('pavingGroup') for tile in tiles}
+        assert len(groups) == 1 and save() == tiles
+        click('#undo')
+        assert save() == grouped
         click('#redo')
         assert save() == tiles
 
@@ -80,7 +98,7 @@ def run(browser, entry):
         assert save() == tiles
 
         # Esc rolls the visible partial stroke back without losing redo.
-        click(CARD)
+        choose_line()
         drag((-6000, 3000), (0, 3000), release=False)
         page.wait_for_function("document.querySelectorAll('#draw .unit').length === 10")
         page.keyboard.press('Escape')
@@ -94,7 +112,7 @@ def run(browser, entry):
             click('#blank')
             click('#chooseView')
             click(f'#paletteDirections [data-angle="{angle}"]')
-            click(CARD)
+            choose_line()
             page.keyboard.press('r')
             drag((-9000, 0), (9000, 0))
             row = save()
@@ -122,7 +140,7 @@ def run(browser, entry):
         mouse.click(*point(0, 0))
         original = save()
         assert len(original) == 1 and original[0]['code'] == 'building.villa'
-        click(CARD)
+        choose_line()
         drag((-10500, 0), (10500, 0), release=False)
         page.wait_for_selector('#obstacle')
         assert '건물' in page.inner_text('#obstacle')

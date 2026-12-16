@@ -60,6 +60,8 @@ function decode(input){
      opt.repeat=clamp(params.repeat,1,12)
    }
    Object.assign(opt,G.read(o.code,params))
+   if(o.code==='sidewalk.paving'&&!opt.site&&typeof params.pavingGroup==='string'&&
+      /^[a-zA-Z0-9_-]{1,80}$/.test(params.pavingGroup))opt.pavingGroup=params.pavingGroup
    if(Object.hasOwn(params,'mount')){
     opt.mount=globalThis.AtlasMounts.read(o.code,params.mount)
     delete opt.liftMm

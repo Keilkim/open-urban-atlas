@@ -302,6 +302,17 @@ function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
  setTransform();mark()
 }
 const Pieces=window.AtlasParts,Paver=window.AtlasPaving
+let paveArea=true
+function pavingTip(){
+ return paveArea?'맞은편 모서리까지 끌어 보도를 채우세요. 한 번에 그린 보도는 함께 움직여요.':'지나는 칸을 따라 보도를 이어요. 모퉁이에서 방향을 바꿀 수 있어요.'
+}
+for(const id of ['paveArea','paveLine'])$(id).onclick=()=>{
+ if(action)return
+ paveArea=id==='paveArea'
+ $('paveArea').setAttribute('aria-pressed',String(paveArea))
+ $('paveLine').setAttribute('aria-pressed',String(!paveArea))
+ tip(pavingTip())
+}
 const Inter=window.AtlasIntersections,CurbPanel=window.AtlasCurbPanel
 let piece=null,junctionRef=null
 function pickIntersection(e,item){
@@ -358,6 +369,7 @@ function spans(item){
 }
 function compactTools(){return canvas.clientWidth<=720||matchMedia('(pointer: coarse)').matches}
 function selectionHint(item){
+ if(item.options.pavingGroup)return '보도 묶음 · 끌어서 함께 이동 · 손잡이로 크기 조절 · 묶음 풀기로 개별 편집'
  if(item.code===R.junction)return '가운데에서 횡단 방식과 전체 턱낮춤을 고르세요. 모서리를 누르면 한 곳만 바꿀 수 있어요.'
  if(item.options.mount)return name(item.code)+' · '+Mount.label(item.code)+'에 연결됨 · 끌어서 옮기기'
  if(junctionRef?.target===item.instanceId&&junctionRef.corner!=null)return '이 코너만 낮추거나 교차로의 모든 코너를 함께 바꿀 수 있어요.'
@@ -372,8 +384,10 @@ function selectionHint(item){
  return [name(item.code)+' '+item.rotation+'°',...(guide.length?guide:['끌어서 이동']),...(compactTools()?[]:['R 회전'])].join(' · ')
 }
 function mark(){
- const sub=selected?parts.filter(p=>p.owner===selected):[]
  const bar=$('objectTools'),target=obj()
+ const group=Assembly.pavingGroup(scene.objects,target)
+ const ids=group.length>1?new Set(group.map(o=>o.instanceId)):null
+ const sub=selected?parts.filter(p=>ids?ids.has(p.owner):p.owner===selected):[]
  if(detailShelf&&!pick&&detailShelf.id!==selected)closeDetails()
  bar.hidden=!sub.length
  if(!sub.length){$('highlight').replaceChildren();return}
@@ -382,14 +396,21 @@ function mark(){
  const points3=local?.points.map(q=>project(q,scene.view))
  const [x,y,w,h]=points3?bounds(points3.map(q=>({box:[...q,0,0]}))):bounds(sub),pad=5/scale
  const axes=local?.axes||spans(target),grips=[]
- const border=local?'<polygon points="'+points3.map(p=>p.join(',')).join(' ')+'" stroke="#147668" fill="#148e76" fill-opacity=".13" stroke-width="'+2/scale+'" stroke-dasharray="'+6/scale+' '+3/scale+'"/>':
+ const shape=ids&&Paver.grid(group)
+ const handleTarget=shape?{...target,position:shape.position,options:{...target.options,repeat:shape.cols}}:local?.target||target
+ if(shape)for(const info of axes){
+  if(info.key==='repeat')info.length=shape.cols*3000
+  if(info.key==='walkWidthMm')info.length=shape.depth
+  if(info.axis!==2)info.orientation=shape.rotation
+ }
+ const border=ids?pavingOverlay(group,'group'):local?'<polygon points="'+points3.map(p=>p.join(',')).join(' ')+'" stroke="#147668" fill="#148e76" fill-opacity=".13" stroke-width="'+2/scale+'" stroke-dasharray="'+6/scale+' '+3/scale+'"/>':
   '<rect x="'+(x-pad)+'" y="'+(y-pad)+'" width="'+(w+2*pad)+'" height="'+(h+2*pad)+'" rx="'+pad+'" fill="none" stroke="#147668" stroke-width="'+1.6/scale+'" stroke-dasharray="'+7/scale+' '+4/scale+'"/>'+
   (target.options.buildingType||drawing(target.code)?footprint(target):'')
  const focus=focusConflict?.owner===selected&&parts.includes(focusConflict)?focusConflict:null
  const ring=focus?'<circle data-conflict cx="'+focus.x+'" cy="'+focus.y+'" r="'+20/scale+'" stroke="#ca4b19" stroke-width="'+2/scale+'" fill="none"/>':''
  const taps=CurbPanel.targets(target,junction).map(p=>project(p,scene.view)).sort((a,b)=>b[1]-a[1])
  const place=(p,axis)=>placeGrip(p,axis,taps)
- $('highlight').innerHTML=border+ring+CurbPanel.trace(junction,q=>project(q,scene.view),scale)+axes.map(info=>H.draw(local?.target||target,info,scene.view,scale,project,grips,place)).join('')
+ $('highlight').innerHTML=border+ring+CurbPanel.trace(junction,q=>project(q,scene.view),scale)+axes.map(info=>H.draw(handleTarget,info,scene.view,scale,project,grips,place)).join('')
  if(workspace.classList.contains('manipulating'))return
  bar.classList.toggle('partial',!!piece)
  const add=$('addDetail')
@@ -398,10 +419,10 @@ function mark(){
  CurbPanel.show($('junctionTools'),junction)
  $('partTools').hidden=!piece
  if(piece)$('partTools').innerHTML=local.controls
- $('turnObject').hidden=!!target.options.mount||target.code===ramp
+ $('turnObject').hidden=!!target.options.mount||target.code===ramp||target.code===R.crossing&&Snap.hasRoad(scene.objects)
  const mode=$('groundMode'),o=target.options
  const link=target.code===R.crossing?G.attach(target,G.context(scene.objects)):null
- const split=P.components(target.code)?'조합 분리':(target.code===paving||Modules.supports(target.code))&&o.repeat>1?'칸 분리':
+ const split=ids?'묶음 풀기':P.components(target.code)?'조합 분리':(target.code===paving||Modules.supports(target.code))&&o.repeat>1?'칸 분리':
   link&&(G.landing(link,1)||G.landing(link,-1))?'턱 분리':''
  $('splitGround').hidden=!split
  $('splitGround').textContent=split
@@ -420,7 +441,7 @@ function mark(){
  const status=width?'폭 '+width/1000+' m':Lots.choice(target.code)&&!o.buildingType?'크기 편집':Lots.vehicle(o)?(o.passage==='cut'?'차도 연결':'보도 유지'):
    target.code===R.crossing?(o.lowering==='off'?'턱 유지':'자동 낮춤'):''
  mode.hidden=!status
- mode.textContent=status
+ mode.textContent=shape&&shape.rows.length>1?'줄 '+status:status
  mode.title=width?'폭 조절 · 파란 손잡이를 끌어도 됩니다':status==='크기 편집'?'손잡이로 조절할 수 있는 건물로 전환':'클릭해 '+(Lots.vehicle(o)?'차량 진입 방식':target.code===R.crossing?'턱낮춤 방식':'횡단 방식')+' 바꾸기'
  $('toggleProperties').setAttribute('aria-pressed',String(!propertiesHidden))
  const cx=offset[0]+(x+w/2)*scale,cy=offset[1]+(y+h/2)*scale
@@ -468,6 +489,10 @@ function applyPlan(plan){
  G.settleMany(scene.objects,edited)
 }
 function planEdit(objects,before,after,ids){
+ if(after.code===R.crossing){
+  const issue=crossingIssue(after,objects)
+  if(issue)return issue
+ }
  // A legacy unmounted strip can still be resized on its original axis.
  // A new placement, copy or move always needs a surface.
  const legacyResize=!before.options.mount&&!after.options.mount&&before.rotation===after.rotation&&
@@ -495,6 +520,10 @@ function planEdit(objects,before,after,ids){
   (before.options.roadWidthMm||7200)!==(after.options.roadWidthMm||7200)
  const walkChange=after.code===paving&&!after.options.site&&
   (before.options.walkWidthMm??3000)!==(after.options.walkWidthMm??3000)
+ if(after.options.pavingGroup&&before.options.walkHeightMm!==after.options.walkHeightMm){
+  const changes=Assembly.pavingGroup(objects,before).map(o=>({...o,options:{...o.options,walkHeightMm:after.options.walkHeightMm}}))
+  return Mount.surfaceIssue(objects,changes)||{changes}
+ }
  const plan=walkChange?Paver.planWidth(objects,before,after):
   widthChange&&before.rotation===after.rotation&&before.position.every((n,i)=>n===after.position[i])
    ?Rules.planWidth(objects,before,after):Assembly.plan(objects,before,after,ids)
@@ -507,10 +536,15 @@ function samePose(a,b){
 // trip. Never let a previously displaced neighbour become a snap point.
 function previewEdit(next,e,message){
  const {old,origin,ids}=action
+ action.invalidPaving=null
  workspace.classList.add('manipulating')
- if(!samePose(obj(),next)){
+ if(!samePose(obj(origin.instanceId)||obj(),next)){
   const plan=planEdit(action.detached?action.targets:old.objects,origin,next,ids)
-  if(obstacle(plan.message?plan:null)){readout(e,'이 위치는 막혀 있습니다',true);return}
+  if(obstacle(plan.message?plan:null)){
+   if(origin.options.pavingGroup)action.invalidPaving=plan
+   readout(e,'이 위치는 막혀 있습니다',true)
+   return
+  }
   if(action.affected){
    const included=new Set(plan.changes.map(o=>o.instanceId))
    for(const prev of old.objects)if(action.affected.has(prev.instanceId)&&!included.has(prev.instanceId))plan.changes.push(clone(prev))
@@ -530,17 +564,43 @@ function previewEdit(next,e,message){
  }else clearObstacle()
  readout(e,message)
 }
+function resizeColumns(e,travel){
+ const {shape,old,side}=action
+ const cols=Math.max(1,shape.cols+Math.round(side*travel/3000))
+ if(action.cols!==cols){
+  action.cols=cols
+  const plan=Paver.columns(old.objects,shape,side,cols,freshId)
+  action.invalidPaving=plan.message?plan:null
+  if(!obstacle(action.invalidPaving)){
+   const {added,removed,ids}=plan
+   scene=unpack(snapshot(old))
+   scene.objects=scene.objects.filter(o=>!ids.has(o.instanceId)).concat(added)
+   selected=action.selection.selected
+   if(ids.has(selected)){
+    const row=shape.rows.find(r=>r.cells.some(c=>c.tile.instanceId===selected))
+    selected=row.cells.find(c=>!ids.has(c.tile.instanceId)).tile.instanceId
+   }
+   if(cols===1&&shape.rows.length===1)delete obj().options.pavingGroup
+   G.settleMany(scene.objects,[...removed,...added])
+   action.changed=cols!==shape.cols
+   workspace.classList.add('manipulating')
+   render()
+  }
+ }
+ readout(e,action.invalidPaving?'여기까지 늘릴 수 없습니다':cols+' × '+shape.rows.length+'칸 · 길이 '+cols*3+' m',!!action.invalidPaving)
+}
 function resizeSelected(e,placing=false){
  let {origin,info,start}=action
  const dx=e.clientX-start[0],dy=e.clientY-start[1]
  const oriented=info.orientation!=null?{...origin,rotation:info.orientation}:origin
  let travel=H.delta(oriented,info.axis,dx,dy,scene.view,scale,project)
+ if(action.shape&&info.key==='repeat')return resizeColumns(e,travel)
  const side=placing?(Math.sign(travel)||1):action.side
  const next=H.resized(oriented,info,side,travel,dy)
  const updated=H.measure(next,info)
  const message=H.label(next,updated)
  if(placing){
-  if(obstacle(Modules.conflict(next,scene.objects)||Rules.check(scene.objects,null,next))){readout(e,'여기까지 늘릴 수 없습니다',true);return}
+  if(obstacle(crossingIssue(next,scene.objects)||Modules.conflict(next,scene.objects)||Rules.check(scene.objects,null,next))){readout(e,'여기까지 늘릴 수 없습니다',true);return}
   if(!samePose(action.last,next)){
    updateHeight(next)
    applyPlan({changes:[next]})
@@ -713,7 +773,7 @@ function setTool(mode,code=null,variant=null){
  }
  tip(mode==='place'?name(code)+' · 놓을 곳을 누르세요.':mode==='pan'?'화면을 끌어 이동하세요.':'')
  if(code===paving&&previous!==paving)refreshTile(paving)
- if(code===paving)tip(draft.site?'턱 높이를 고르고 대지의 맞은편 모서리까지 끄세요.':'턱 높이를 고르고 클릭하거나 끌어 보도를 이어 까세요.')
+ if(code===paving)tip(draft.site?'턱 높이를 고르고 대지의 맞은편 모서리까지 끄세요.':pavingTip())
  if(code==='road.straight')tip('드래그 중 직각으로 꺾어 연결 · R로 직선 고정 · Esc 취소')
  if(code===ramp)tip(curbHint)
  if(snap&&!type&&Front.supports({code,options:draft}))tip('가까운 도로나 보도에 방향 맞춤 · R로 직접 회전')
@@ -729,6 +789,7 @@ function setTool(mode,code=null,variant=null){
  if(Avenue.accessory(code))tip(treeHint)
  if(P.components(code))tip('한 번에 놓고 선택한 뒤 ‘조합 분리’로 각각 편집할 수 있어요.')
  if(Mount.label(code))tip(Mount.instruction(code))
+ if(code===R.crossing)tip(Snap.hasRoad(scene.objects)?crossingHint:'빈 곳에 횡단보도를 놓거나 차도를 먼저 그리세요.')
  if(code)inspect()
  $('toolNotice').textContent=$('hint').textContent
 }
@@ -792,6 +853,7 @@ function obstacle(issue){
  // Keep the diagnostic vocabulary separate from messages containing
  // imported object names, IDs and other project-specific details.
  window.AtlasDiagnostics?.block(issue.existing?'existing':
+  issue.crossing?'crossing':
   issue.message==='이미 낮춘 구간입니다.'?'lowered':
   issue.message==='같은 턱을 따라 끌어 주세요.'?'different-curb':
   pick===ramp||obj()?.code===ramp?'curb':
@@ -853,15 +915,17 @@ function applyEdit(before,after){
 function remove(id){
  if(!obj(id))return
  const old=obj(id),count=scene.objects.length
+ const removed=old.options.pavingGroup?Assembly.pavingGroup(scene.objects,old):[old]
+ const ids=new Set(removed.map(o=>o.instanceId))
  change(()=>{
   const previous=scene.objects
-  scene.objects=previous.filter(x=>x.instanceId!==id)
-  G.settle(scene.objects,old,null)
+  scene.objects=previous.filter(x=>!ids.has(x.instanceId))
+  G.settleMany(scene.objects,removed)
   if(old.code==='road.straight')Inter.rebind(previous,scene.objects,[old])
  })
- const fittings=count-scene.objects.length-1
+ const fittings=count-scene.objects.length-removed.length
  setTool('pointer')
- tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+'삭제했습니다. 실행 취소로 복원할 수 있습니다.')
+ tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+(removed.length>1?'보도 '+removed.length+'칸을 ':'')+'삭제했습니다. 실행 취소로 복원할 수 있습니다.')
 }
 function updateHeight(item){
  if(item.options.mount||!G.mounted(item.code))return
@@ -889,7 +953,8 @@ function inspect(){
  $('paint').setAttribute('aria-pressed','false')
  const model=drawing(code),m=model||A.items[code],isCrossing=!!m.widthChoicesMm?.length||code===zebra,repeatable=m.stretchPolicy?.mode==='tile'&&!object?.options.lengthMm&&!Paths.supports(code)
  const options=object?.options||draft,count=options.repeat||1,w=options.widthMm||3000
- const fields=G.fields(code).filter(key=>key!=='roadWidthMm'||code!==zebra||object&&!options.mount)
+ const onRoad=code===R.crossing&&Snap.hasRoad(scene.objects)
+ const fields=G.fields(code).filter(key=>key!=='roadWidthMm'||!onRoad&&(code!==zebra||object&&!options.mount))
  const attachedRamp=object&&code===ramp?G.context(scene.objects).ramps.get(object.instanceId):null
  if(attachedRamp||code===ramp&&!object)fields.splice(fields.indexOf('walkHeightMm'),1)
  if(code==='curb.ramp')fields.push('widthMm')
@@ -940,7 +1005,7 @@ function inspect(){
    '<button id="walkMore" aria-label="보도 폭 10 cm 늘리기" '+(mm>=max?'disabled':'')+'>+</button></div>'+
    '<small>같은 줄의 보도를 넓히면 건물이 뒤로 이동합니다.</small>'+extra
  }
- if(code===paving&&!object)extra='<div class="lotGuide">'+(options.site?'모서리에서 맞은편까지 끌어 건물을 올릴 대지 바닥을 채웁니다.':'클릭은 한 칸, 드래그는 연속 배치입니다. 놓은 보도블록은 한 칸씩 선택할 수 있습니다.')+'</div>'+extra
+ if(code===paving&&!object)extra='<div class="lotGuide">'+(options.site?'모서리에서 맞은편까지 끌어 건물을 올릴 대지 바닥을 채웁니다.':'한 칸은 클릭하고, 여러 칸은 드래그하세요. 영역은 사각형을 채우고 선은 꺾어 그릴 수 있어요.')+'</div>'+extra
  if([R.junction,'road.straight'].includes(code)){
   const active=object&&parts.filter(p=>p.code==='road.island'&&p.islandRoads?.includes(object.instanceId)).length
   extra+='<label class="row">교통섬 자동 배치<input type="checkbox" id="trafficIslands" '+(options.trafficIslands===false?'':'checked')+'></label>'+
@@ -997,7 +1062,8 @@ function inspect(){
  CurbPanel.show($('pickJunction'),!object&&code===R.junction?CurbPanel.context(junctionDraft()):null)
  if(!object)$('pickName').textContent=code==='road.straight'?'차도 폭 '+(options.roadWidthMm??7200)/1000+' m':options.site?'대지 바닥':Lots.types[options.buildingType]?.name||groundNames[code]||name(code)
  $('pavingHeight').hidden=$('flatHeight').hidden=code!==paving
- const locked=code===ramp||!!mountLabel&&!(Mount.walk(code)&&!object)
+ $('pavingMode').hidden=code!==paving||!!options.site||options.repeat>1
+ const locked=code===ramp||onRoad||!!mountLabel&&!(Mount.walk(code)&&!object)
  $('turnPick').hidden=locked||!!options.site
  $('rotate').parentElement.hidden=locked||!object&&options.site
  if(object&&code===ramp)$('copy').hidden=true
@@ -1180,6 +1246,10 @@ function inspect(){
   if(!model&&!Lots.choice(code)){
    peek.clear();clearObstacle()
    aim={origin:{...clone(object),instanceId:prospectiveId()},targets:scene.objects,duplicate:true}
+   if(object.options.pavingGroup){
+    aim.group=Assembly.pavingGroup(scene.objects,object)
+    aim.origin.options.pavingGroup=crypto.randomUUID()
+   }
    delete aim.origin.options.intersections
    workspace.classList.add('aiming')
    $('cancelMoveLabel').textContent='복제 취소'
@@ -1271,6 +1341,23 @@ function mountIssue(entry){
  if(found)return {existing:found.owner,message:'이미 설치돼 있어요. 누르면 기존 시설을 선택합니다.'}
 }
 const treeHint='가로수를 먼저 심고 나무를 눌러 설치하세요.'
+const crossingHint='직선 차도를 누르세요. 횡단보도가 차도 폭과 방향에 맞춰집니다.'
+function crossingIssue(item,objects){
+ if(item.code!==R.crossing)return
+ if(Snap.hasRoad(objects)){
+  const fit=Snap.crossingFit(item,objects)
+  if(!fit||fit.rotation%180!==item.rotation%180||fit.options.roadWidthMm!==(item.options.roadWidthMm||7200)||
+    !fit.position.every((n,i)=>Math.abs(n-item.position[i])<.01))
+   return {crossing:true,message:'횡단보도 전체가 들어가는 직선 차도 위에 놓으세요.'}
+ }else{
+  // A scene can start with a standalone crossing between two sidewalks.
+  const [x,y,r,b]=Rules.bounds(item)
+  for(const o of objects)if(o.code===paving){
+   const [l,t,u,v]=Rules.bounds(o)
+   if(x<u&&y<v&&r>l&&b>t)return {crossing:true,message:'보도 위에는 횡단보도를 놓을 수 없어요. 차도를 먼저 그리세요.'}
+  }
+ }
+}
 function treePartAt(item,point,event,guide,targets){
  // A visible branch may project far from the trunk. On a narrow touch
  // target also accept a small miss at the base, independently of grid snap.
@@ -1296,10 +1383,13 @@ function snapTo(item,point,event,guide=true,targets=scene.objects){
  const candidate={...item,position:point}
  const face=step&&Front.orient(candidate,targets,{reach,previous:item.rotation})
  if(face)candidate.rotation=face.rotation
- let result=item.code===ramp
+ const crossing=item.code===R.crossing&&Snap.hasRoad(targets)
+ let result=crossing
+  ?Snap.crossingFit(candidate,targets,step,step?clamp(6/scale,80,300):0)||{position:point,rotation:item.rotation,options:item.options,label:crossingHint}
+  :item.code===ramp
   ?Curb.snap(candidate,targets.concat(item),step,curbReach())||{position:point,rotation:item.rotation,options:item.options,label:curbHint}
   :Snap.resolve(candidate,targets,step,clamp(16/scale,150,1200))
- if(item.code!==ramp){
+ if(item.code!==ramp&&!crossing){
   const joint=step&&Modules.join(candidate,targets,clamp(16/scale,180,920))
   if(joint)Object.assign(result,joint)
   if(item.options.directionLocked&&result.rotation!==candidate.rotation)
@@ -1360,7 +1450,7 @@ function underPointer(e){
 // footprints have their own collision rules and drag behaviour.
 function placementIssue(entry,copy=false){
  if(entry.code===ramp&&!Curb.valid(scene.objects,entry))return {message:curbHint}
- const invalid=mountIssue(entry)
+ const invalid=crossingIssue(entry,scene.objects)||mountIssue(entry)
  if(invalid)return invalid
  const {code,position:[x,y,z]}=entry
  if(code===R.crossing||code===ramp||entry.options.buildingType){
@@ -1370,12 +1460,13 @@ function placementIssue(entry,copy=false){
  const mount=Avenue.installation(entry,scene.objects)
  if(Avenue.accessory(code)&&(entry.blockedMount||!mount||mount.tree.position[2]!==z))return {message:treeHint}
  if(mount?.included&&mount.tree.position[2]===z&&!entry.options.liftMm)return {existing:mount.tree.instanceId,message:'이미 나무에 포함돼 있습니다. 누르면 나무를 선택합니다.'}
- if(copy||G.mounted(code)&&!drawing(code)&&!Lots.choice(code)){
+ if(copy||code===R.crossing||G.mounted(code)&&!drawing(code)&&!Lots.choice(code)){
   for(const o of scene.objects){
    if(o.code!==code)continue
    const [a,b,h]=o.position
    const samePlant=(Avenue.isTree(code)||Avenue.accessory(code))&&Math.hypot(x-a,y-b)<=clamp(6/scale,50,400)
-   if((samePlant||x===a&&y===b)&&(z===h||code==='transit.bus_stop.assembly'||code==='kit.metro'))
+   const sameCrossing=code===R.crossing&&Math.hypot(x-a,y-b)<=100
+   if((samePlant||sameCrossing||x===a&&y===b)&&(z===h||code==='transit.bus_stop.assembly'||code==='kit.metro'))
     return {existing:o.instanceId,blockerId:o.instanceId,message:copy?'같은 시설이 있습니다. 다른 위치를 고르세요.':'같은 위치에 있습니다. 누르면 기존 시설을 선택합니다.'}
    if(copy&&P.components(code)&&z===h){
     const [l,t,r,d]=Rules.bounds(o),[u,v,w,f]=Rules.bounds(entry)
@@ -1583,7 +1674,8 @@ function aimAt(e,commit){
   entry=snapTo(origin,plane(e,entry.position[2]),e,true,targets)
  if(!aim.entry||!samePose(aim.entry,entry)){
   aim.entry=entry
-  aim.plan=duplicate?placementIssue(entry,true)||{changes:[entry]}:planEdit(scene.objects,origin,entry,ids)
+  aim.plan=aim.group?Paver.copyGroup(aim.group,scene.objects,origin,entry):
+   duplicate?placementIssue(entry,true)||{changes:[entry]}:planEdit(scene.objects,origin,entry,ids)
  }
  const plan=aim.plan
  if(obstacle(plan.message?plan:null)){
@@ -1592,8 +1684,17 @@ function aimAt(e,commit){
   return
  }
  if(commit){
+  const group=aim.group
   stopAim()
-  if(duplicate)change(()=>{selected=insert(entry)})
+  if(group)change(()=>{
+   for(const tile of plan.changes){
+    tile.instanceId=freshId()
+    scene.objects.push(tile)
+   }
+   selected=plan.changes[0].instanceId
+   G.settleMany(scene.objects,plan.changes)
+  })
+  else if(duplicate)change(()=>{selected=insert(entry)})
   else if(!samePose(entry,origin))change(()=>{
    applyPlan(plan)
    selected=connectPlant(obj()).instanceId
@@ -1700,6 +1801,13 @@ function splitPaving(item){
 $('splitGround').onclick=()=>{
  const item=obj()
  if(!item||action)return
+ if(item.options.pavingGroup){
+  const group=Assembly.pavingGroup(scene.objects,item)
+  change(()=>{for(const tile of group)delete tile.options.pavingGroup})
+  inspect()
+  tip('보도를 한 칸씩 옮길 수 있어요.')
+  return
+ }
  if(P.components(item.code)){
   const ids=new Map()
   const children=G.expand(item).parts.map(part=>{
@@ -1909,31 +2017,76 @@ function finishSite(e){
  }
  endGesture()
 }
-// Collect every crossed cell before drawing a frame. The entire stroke owns
-// one history entry, but its tiles get individual placement IDs.
+// Draw shared edges once. Only outside edges receive the selection stroke.
+function pavingOverlay(tiles,mode){
+ const edges=new Map(),cells=[]
+ for(const o of tiles){
+  const [l,t,r,b]=Rules.bounds(o),z=o.position[2]+(o.options.walkHeightMm??150)
+  const p=[[l,t],[r,t],[r,b],[l,b]].map(([x,y])=>project([x,y,z],scene.view).join(','))
+  cells.push('M'+p.join('L')+'Z')
+  for(let i=0;i<4;i++){
+   const a=p[i],b=p[(i+1)%4]
+   const line=a<b?'M'+a+'L'+b:'M'+b+'L'+a
+   if(edges.has(line))edges.delete(line)
+   else edges.set(line,true)
+  }
+ }
+ const color='#087964'
+ return '<g data-paving="'+mode+'"><path d="'+cells.join('')+'" fill="'+color+'" fill-opacity=".13" stroke="'+color+'" stroke-opacity=".33" stroke-width="'+.7/scale+'"/>'+
+  '<path d="'+[...edges.keys()].join('')+'" stroke="'+color+'" stroke-width="'+2/scale+'" fill="none"/></g>'
+}
+function previewArea(e){
+ const s=action.stroke,p=plane(e,s.origin[2])
+ const key=s.pitch.map((w,i)=>Math.sign(p[i]-s.origin[i])*Math.round(Math.abs(p[i]-s.origin[i])/w)).join(',')
+ if(key!==action.rangeKey){
+  action.rangeKey=key
+  const result=action.range=Paver.area(s,p)
+  const {issue,tiles,box:[l,t,r,b]}=result
+  obstacle(issue)
+  const h=s.origin[2]+(s.tile.options.walkHeightMm??150)
+  const corners=[[l,t],[r,t],[r,b],[l,b]].map(([x,y])=>project([x,y,h],scene.view).join(','))
+  const c=issue?'#d42835':'#087964'
+  $('snapGuide').innerHTML=pavingOverlay(tiles,'range')+
+   '<polygon data-paving-range="'+tiles.length+'" points="'+corners.join(' ')+'" stroke="'+c+'" stroke-dasharray="'+6/scale+' '+3/scale+'" fill="'+c+'" fill-opacity="'+(issue ? .18 : .035)+'" stroke-width="'+1.6/scale+'"/>'
+ }
+ const {cols,rows,tiles,issue}=action.range
+ readout(e,cols+' × '+rows+'칸 · '+(issue?'배치 불가':tiles.length?tiles.length+'칸 채우기':'이미 놓인 칸'),!!issue)
+}
+function commitPaving(tiles){
+ const {version,sha256}=A.items[paving]
+ for(const tile of tiles){
+  Object.assign(tile,{instanceId:freshId(),version,sha256})
+  scene.objects.push(tile)
+  action.created.push(tile)
+ }
+ if(tiles.length){
+  action.changed=true
+  action.count+=tiles.length
+  G.settleMany(scene.objects,tiles)
+ }
+}
+// A line follows the full pointer path. An area is computed from the last
+// endpoint and is committed only on release, even if the pointer doubles back.
 function paintPath(events){
- const stroke=action.stroke,newTiles=[]
+ const stroke=action.stroke,newTiles=[],changes=[]
  let issue
  for(const e of events){
   const point=e===null?stroke.origin:plane(e,stroke.origin[2])
   const result=Paver.extend(stroke,point)
   issue=result.issue
   newTiles.push(...result.tiles)
+  if(result.changes)changes.push(...result.changes)
  }
- for(const tile of newTiles){
-  const m=A.items[paving]
-  Object.assign(tile,{instanceId:freshId(),version:m.version,sha256:m.sha256})
-  scene.objects.push(tile)
- }
- if(newTiles.length){
+ if(changes.length){
   action.changed=true
-  action.count+=newTiles.length
-  G.settleMany(scene.objects,newTiles)
-  render()
+  action.count+=changes.filter(o=>o.code===paving).length
+  applyPlan({changes})
  }
+ commitPaving(newTiles)
+ if(changes.length||newTiles.length)render()
  obstacle(issue)
  const e=events[events.length-1]
- if(e)readout(e,issue?'여기까지 배치':action.count?'보도블록 '+action.count+'칸':'이미 놓인 칸',!!issue)
+ if(e)readout(e,issue?'여기까지 배치':stroke.gap?'틈 메우기 · '+action.count+'칸':action.count?'보도블록 '+action.count+'칸':'이미 놓인 칸',!!issue)
 }
 // Collect every input sample, but rebuild the joined surface only once per
 // frame. Each preview is computed against the scene at pointerdown, so a
@@ -2118,9 +2271,10 @@ function startPainting(e){
  action.mode='pave'
  action.path=[]
  action.count=0
- action.stroke=Paver.start(action.old.objects,first)
+ action.created=[]
+ action.stroke=Paver.start(action.old.objects,first,snapStep(e)?plane(e,first.position[2]):null)
  if(snap&&!e.altKey&&!first.options.site)action.stroke.corners=G.context(action.old.objects).network.corners
- tip('드래그로 이어 깔기 · 놓으면 한 칸씩 편집 가능 · Esc 취소')
+ tip(action.stroke.gap?'틈을 따라 끌어 메우기 · Esc 취소':pavingTip())
  const id=e.target.closest('.unit')?.dataset.id
  if(id&&obj(id)?.code===paving)action.existing=id
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
@@ -2129,6 +2283,9 @@ function startPainting(e){
   action.mode='site'
   tip('맞은편 모서리까지 끌어 대지 채우기 · Esc 취소')
   sitePreview(e)
+ }else if(paveArea&&!action.stroke.gap){
+  action.area=true
+  previewArea(e)
  }else paintPath([null])
 }
 // Road and paving strokes start on entry. Fixtures preview until the mouse is
@@ -2140,7 +2297,7 @@ $('tiles').addEventListener('pointerdown',e=>{
  const code=site?paving:card?.dataset.code
  if(!code||e.button!==0||action||e.pointerType==='touch')return
  const stroke=code===paving||code==='road.straight'
- if(!stroke&&(!G.mounted(code)&&!Mount.label(code)||Lots.choice(code)))return
+ if(!stroke&&(!G.mounted(code)&&!Mount.label(code)&&code!==R.crossing||Lots.choice(code)))return
  e.preventDefault()
  card.focus({preventScroll:true})
  palettePress={pointer:e.pointerId,code,site,stroke}
@@ -2200,6 +2357,19 @@ canvas.onpointerdown=e=>{
    action.origin=clone(obj())
    action.side=Number(handle.dataset.side)
    action.info=resizeGrip(obj(),handle.dataset.grip,action.side)
+   action.shape=Paver.grid(Assembly.pavingGroup(action.old.objects,action.origin))
+   if(action.shape){
+    const {rows,cols,rotation}=action.shape
+    if(action.info.key==='repeat'){
+     action.info.orientation=rotation
+     action.info.length=cols*3000
+    }else if(action.info.key==='walkWidthMm'){
+     const row=action.side>0?rows.at(-1):rows[0]
+     action.origin=clone(row.cells[Math.floor(cols/2)].tile)
+     action.info=resizeGrip(action.origin,'walkWidthMm',action.side)
+     action.info.orientation=rotation
+    }
+   }
    readout(e,H.label(obj(),action.info))
  }else if(mode==='lot'){
    $('ghost').replaceChildren()
@@ -2243,15 +2413,20 @@ function flushMove(){
    if(pick){
     hoverPoint=e
     if(pick===ramp){lowerPreview(e);return}
-    const next=underPointer(e),key=JSON.stringify([next,scene.view])
+    const next=underPointer(e),brush=pick===paving&&!(draft.repeat>1)
+    const stroke=brush&&Paver.start(scene.objects,next,snapStep(e)?plane(e,next.position[2]):null)
+    const preview=stroke?.gap?.preview||next,key=JSON.stringify([preview,scene.view])
     if(key!==lastGhost||!$('ghost').firstChild){
-     $('ghost').innerHTML=compose(arrange([next],scene.view));lastGhost=key
+     $('ghost').innerHTML=compose(arrange([preview],scene.view,false,stroke?.gap?scene.objects.filter(o=>o.instanceId!==preview.instanceId):scene.objects));lastGhost=key
     }
-    const brush=pick===paving&&!(draft.repeat>1)
-    const issue=brush?Paver.extend(Paver.start(scene.objects,next),next.position).issue:placementIssue(next)
+    if(stroke?.gap){
+     tip('보도 사이 틈 메우기 · 틈을 따라 끌어 보세요.')
+     $('snapGuide').replaceChildren();Align.clear()
+    }else if(brush&&!draft.site&&$('hint').textContent.startsWith('보도 사이 틈'))tip(pavingTip())
+    const issue=brush?Paver.extend(stroke,stroke.origin).issue:placementIssue(next)
     const blocked=obstacle(issue)
     if(Avenue.accessory(pick)&&issue?.existing)$('ghost').replaceChildren()
-    if((brush||Mount.label(pick)||Avenue.accessory(pick)&&!issue?.existing)&&blocked){
+    if((brush||pick===R.crossing||Mount.label(pick)||Avenue.accessory(pick)&&!issue?.existing)&&blocked){
      $('ghost').replaceChildren()
      $('snapGuide').innerHTML=footprint(next,true)
     }
@@ -2274,7 +2449,7 @@ function flushMove(){
  else if(action.mode==='site')sitePreview(e)
  else if(action.mode==='road')paintRoad(e)
  else if(action.mode==='modules')paintModules(e)
- else if(action.mode==='pave')paintPath(action.path.splice(0))
+ else if(action.mode==='pave')action.area?previewArea(e):paintPath(action.path.splice(0))
  else if(action.mode==='lot')dragLot(e)
  else if(action.mode==='resize')resizeSelected(e)
  else if(action.mode==='run'&&action.moved){
@@ -2295,6 +2470,15 @@ function flushMove(){
     }
    }
    const entry=Math.hypot(dx,dy)<2?clone(origin):snapTo(origin,point,e,true,targets)
+   if(origin.code===R.crossing){
+    action.invalidCrossing=crossingIssue(entry,targets)
+    if(action.invalidCrossing){
+     obstacle(action.invalidCrossing)
+     $('snapGuide').innerHTML=footprint(entry,true)
+     readout(e,'차도 위에 놓으세요',true)
+     return
+    }
+   }
    if(origin.code===ramp){
     action.invalidRamp=!samePose(entry,origin)&&!Curb.valid(targets.concat(origin),entry)
     if(action.invalidRamp)return invalidCurb(e,{message:curbHint})
@@ -2324,7 +2508,7 @@ function flushMove(){
 }
 canvas.onpointermove=e=>{
  if(action&&action.pointer!==e.pointerId)return
- if(action?.mode==='pave'||action?.mode==='road'||(action?.mode==='modules'&&action.stroke)){
+ if(action?.mode==='pave'&&!action.area||action?.mode==='road'||(action?.mode==='modules'&&action.stroke)){
   const samples=e.getCoalescedEvents?.()
   if(samples?.length)action.path.push(...samples)
   else action.path.push(e)
@@ -2347,19 +2531,34 @@ canvas.onpointerup=e=>{
  if(action.mode==='road'){finishRoad(e);return}
  if(action.mode==='modules'){finishModules(e);return}
  if(action.mode==='lower'){finishLower(e);return}
- if(action.invalidRamp){
+ if(action.invalidRamp||action.invalidCrossing||action.invalidPaving){
   // Never commit the last valid intermediate frame after a missed drop.
+  const issue=action.invalidCrossing||action.invalidPaving||{message:curbHint}
   canvas.onpointercancel()
-  obstacle({message:curbHint})
+  obstacle(issue)
   return
  }
  if(action.mode==='site'){finishSite(e);return}
  if(action.mode==='pave'){
-  if(action.moved||Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4)paintPath([e])
+  if(action.area){
+   previewArea(e)
+   const {tiles,issue,rows,cols}=action.range
+   if(!issue){
+    // A one-cell-wide vertical strip should shorten along its length.
+    if(cols===1&&rows>1&&action.stroke.pitch.every(n=>n===3000)){
+     for(const tile of tiles)if(tile.rotation%180===0)tile.rotation+=90
+    }
+    commitPaving(tiles)
+   }
+  }else if(action.moved||Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4)paintPath([e])
   if(action.changed){
+   if(action.created.length>1){
+    const group=crypto.randomUUID()
+    for(const tile of action.created)tile.options.pavingGroup=group
+   }
    checkpoint(action.old)
-   $('undo').disabled=false;$('redo').disabled=true
-   tip('보도블록 '+action.count+'칸 배치 · 계속 끌거나 선택으로 개별 편집')
+   render()
+   tip(action.stroke.gap?'보도 사이 틈을 메웠습니다.':action.count>1?'보도 '+action.count+'칸을 묶었어요. 선택 후 끌어서 함께 옮기세요.':'보도 한 칸을 놓았습니다.')
   }else if(!action.moved&&action.existing){
    setTool('pointer');selected=action.existing;junctionRef=pickIntersection(e,obj());inspect()
    tip(selectionHint(obj()))
@@ -2407,6 +2606,7 @@ canvas.onpointercancel=()=>{
   const {pointer,old}=action
   if(canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer)
   if(action.parent){selected=action.parent.id;piece=action.parent.piece}
+  if(action.shape)selected=action.selection.selected
   scene=old
   endGesture();render();inspect()
  }

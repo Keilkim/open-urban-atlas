@@ -1,5 +1,5 @@
 // Loaded only by the personal offline build. Retain a rolling timeline in
-// this tab. Never serialize a DOM event, a scene, a file or an input value.
+// this tab with optional browser recovery. Never serialize an input value.
 (function(root){
 'use strict'
 if(location.protocol!=='file:'||root.top!==root)return
@@ -10,6 +10,7 @@ let serial=0,revision=0,epoch=0,provider,update=()=>{},paused=false
 let gesture,hover,pending,hoverTimer,searchTimer,wheelTimer,wheel,frameTimer,checkTimer,dragTimer
 let capturing=false,lastCapture=-1000
 const reasons={
+ crossing:'횡단보도를 놓을 수 있는 차도 구간을 찾지 못했어요.',
  curb:'턱낮춤을 놓을 수 있는 높은 보도 경계를 찾지 못했어요.',
  lowered:'이미 낮아진 구간에 다시 턱낮춤을 시도했어요.',
  mount:'이 부품을 설치할 수 있는 물체를 찾지 못했어요.',
@@ -23,7 +24,7 @@ const buttons={
  groundMode:'폭 또는 바닥 설정',chooseView:'장면 시점',turnObject:'물체 회전',turnPick:'배치 회전',
  pickSettings:'배치 설정',toggleProperties:'선택 속성',finishPick:'배치 완료',moveHere:'이동',addDetail:'부품 추가',
  remove:'삭제',copy:'복제',filterToggle:'검색 필터',clearSearch:'검색 초기화',snap:'스냅',snapStepButton:'격자 간격',
- pavingHeight:'턱 있는 보도',flatHeight:'평면 보도',paint:'스타일',splitGround:'분리',cancelMove:'이동 취소',
+ pavingHeight:'턱 있는 보도',flatHeight:'평면 보도',paveArea:'보도 영역',paveLine:'보도 선',paint:'스타일',splitGround:'분리',cancelMove:'이동 취소',
  roadWidth:'차도 폭',walkWidth:'보도 폭',walkHeight:'보도 높이',crossingMode:'횡단 방식',lowering:'횡단부 낮춤',
  walkMore:'보도 폭 늘리기',walkLess:'보도 폭 줄이기',cornerStyle:'코너 모양',cornerRadius:'코너 반경',
  rampWidth:'턱낮춤 폭',roadClass:'도로 기능',trafficIslands:'교통섬',edgeLines:'가장자리 흰선',centerLines:'중앙선',
@@ -66,7 +67,7 @@ function read(){
   selected:asset(s.selectedCode),objects:s.objects||0,view:s.view,zoom:s.zoom,turn:s.turn,
   panels:['pickTools','objectTools','inspector','secondary','lightPanel','paletteDirections','choiceList','startHere','junctionTools','filters']
    .filter(id=>$(id)?.hidden===false),viewport:[innerWidth,innerHeight],
-  active:['snap','gridBtn','peekBtn','used','mine','communityFilter'].filter(id=>$(id)?.getAttribute('aria-pressed')==='true')}
+  active:['snap','gridBtn','peekBtn','used','mine','communityFilter','paveArea','paveLine'].filter(id=>$(id)?.getAttribute('aria-pressed')==='true')}
  const key=JSON.stringify([revision,state,s.selection,s.offset,s.part,$('tiles')?.childElementCount,
     document.querySelector('#categories [aria-pressed=true]')?.dataset.shelf,!!document.querySelector('dialog[open]')])
  return {state,key,revision,placing:!!(s.pick||s.aim)}
@@ -306,7 +307,9 @@ new MutationObserver(()=>{
  if($('saveStatus').dataset.state==='error')problem('save','작업 자동 저장에 실패했어요.')
 }).observe($('saveStatus'),{attributes:true,attributeFilter:['data-state']})
 root.addEventListener('blur',()=>{flush();resetHover();gesture=null})
-root.addEventListener('load',()=>{if(!paused)append({type:'start',target:'편집기 열기',result:'시작',after:read().state})})
+function started(){if(!paused)append({type:'start',target:'편집기 열기',result:'시작',after:read().state})}
+if(document.readyState==='complete')setTimeout(started,0)
+else root.addEventListener('load',started,{once:true})
 root.AtlasDiagnostics={
  connect(fn){provider=fn},edit(){revision++},
  block(code){if(pending||gesture)(pending||gesture).failure=code},

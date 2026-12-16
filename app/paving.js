@@ -6,7 +6,7 @@ const STEP=3000,HALF=STEP/2,LIMIT=3000
 const full=()=>({message:'한 장면에는 물체를 3,000개까지 놓을 수 있습니다.'})
 const isSite=o=>o.code===PAVING&&o.options?.site===true
 
-function start(objects,first){
+function start(objects,first,rawPoint){
  const rules=root.AtlasConstraints
  const obstacles=[]
  const origin=[...first.position]
@@ -46,7 +46,12 @@ function start(objects,first){
  const tile={...first,rotation,options}
  if(site)tile.rotation=0
  delete tile.instanceId
- return {origin,tile,pitch,obstacles,x:0,y:0,visited:new Set(),remaining:LIMIT-objects.length,partsLeft}
+ const state={origin,tile,pitch,obstacles,x:0,y:0,visited:new Set(),remaining:LIMIT-objects.length,partsLeft}
+ if(rawPoint&&!site){
+  state.gap=findGap(state,objects,rawPoint)
+  if(state.gap)state.origin=[rawPoint[0],rawPoint[1],origin[2]]
+ }
+ return state
 }
 
 // Check the whole selection once. Reuse only cells completely covered by
@@ -123,6 +128,7 @@ function cell(state,x,y,tiles){
 }
 
 function extend(state,point){
+ if(state.gap)return extendGap(state,point)
  const tiles=[]
  const cell=i=>Math.round((point[i]-state.origin[i])/state.pitch[i])
  const dx=cell(0)-state.x,dy=cell(1)-state.y
@@ -154,6 +160,41 @@ function extend(state,point){
   else{state.y+=sy;j++}
  }
  return {tiles}
+}
+
+// The range is defined by the two endpoints, independent of pointer samples.
+// Keep the original cell ids under a reused area out of the new selection.
+function area(state,point){
+ const [a,b,z]=state.origin,[w,d]=state.pitch
+ const [dx,dy]=state.pitch.map((pitch,i)=>{
+  const n=(point[i]-state.origin[i])/pitch
+  return Math.sign(n)*Math.round(Math.abs(n))
+ })
+ const cols=Math.abs(dx)+1,rows=Math.abs(dy)+1
+ const x=a+Math.min(0,dx)*w,y=b+Math.min(0,dy)*d
+ const box=[x-w/2,y-d/2,x-w/2+cols*w,y-d/2+rows*d]
+ const tiles=[],result={tiles,box,cols,rows}
+ if(cols*rows>10000)return {...result,issue:full()}
+ const covered=new Set()
+ const issue=checkArea(state,box,(l,t,r,b)=>{
+  for(let j=t;j<b;j++)for(let i=l;i<r;i++)covered.add(j*cols+i)
+ })
+ if(issue)return {...result,issue}
+ if(cols*rows-covered.size>state.remaining)return {...result,issue:full()}
+ // Keep the same corner clipping as the line brush. The range already
+ // covers the inner cells so it must never add a lip outside the range.
+ const corners=state.corners||[]
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  if(covered.has(j*cols+i))continue
+  const X=x+i*w,Y=y+j*d
+  if(w===STEP&&d===STEP&&corners.some(c=>{
+   const u=(X-c.x)*c.sx,v=(Y-c.y)*c.sy
+   return c.z===z&&u>=0&&v>=0&&u<c.r+HALF&&v<c.r+HALF&&
+    Math.hypot(Math.max(0,c.r-u-HALF),Math.max(0,c.r-v-HALF))>=c.r
+  }))continue
+  tiles.push(strip(state,X,Y,1))
+ }
+ return result
 }
 
 // Preview from the initial press on every move, including when a drag
@@ -251,11 +292,7 @@ function planWidth(objects,before,after){
   if(host){
    // Keep surface details at their world station. Edge hardware follows
    // the lip in AtlasMounts, which also checks the usable width of each pad.
-   const offset=[0,0]
-   offset[v]=-delta/2
-   const [dx,dy]=R.rot(offset,-host.rotation-m.face)
-   const face=(m.face+host.rotation-turn(host)+360)%360
-   changes.push({...o,options:{...o.options,mount:{...m,face,x:m.x+dx,y:m.y+dy}}})
+   changes.push(keepStation(o,host,turn(host),v,delta))
   }else if(o.code==='curb.ramp'&&o.position[u]>=lo&&o.position[u]<=hi&&o.position[2]===z){
    const normal=R.rot([0,1],o.rotation)[v]
    if(normal===sign&&Math.abs(o.position[v]+normal*1050-from)<=10){
@@ -276,6 +313,165 @@ function planWidth(objects,before,after){
  return rules.reflow(objects,changes,[{axis:v,sign,from,delta,lo,hi}])
 }
 
-root.AtlasPaving={start,extend,rectangle,oriented,planWidth}
+function keepStation(o,host,rotation,v,delta){
+ const m=o.options.mount,offset=[0,0]
+ offset[v]=-delta/2
+ const [dx,dy]=root.Recipes.rot(offset,-host.rotation-m.face)
+ const face=(m.face+host.rotation-rotation+360)%360
+ return {...o,options:{...o.options,mount:{...m,face,x:m.x+dx,y:m.y+dy}}}
+}
+
+// A leftover strip narrower than one module cannot accept a 3 m tile.
+// Only an explicit press *inside* it may grow a bordering slab inwards.
+// Use the unsnapped pointer here: snapping often selects the next row.
+function findGap(state,objects,p){
+ const {obstacles,tile}=state,z=tile.position[2]
+ const {step,max}=root.AtlasGround?.walkWidth||{step:100,max:12000}
+ const height=o=>o.options.walkHeightMm??150
+ const valid=({o,same})=>same&&o.position[2]===z&&height(o)===height(tile)
+ for(const v of [1,0]){
+  const u=1-v,here=({b})=>b[u]<=p[u]&&p[u]<b[u+2]
+  let lo=-Infinity,hi=Infinity
+  for(const row of obstacles){
+   if(!valid(row)||!here(row))continue
+   const {b}=row
+   if(b[v]<=p[v]&&p[v]<=b[v+2])return
+   if(b[v+2]<p[v])lo=Math.max(lo,b[v+2])
+   else hi=Math.min(hi,b[v])
+  }
+  const width=hi-lo
+  if(width>=STEP||width%step!==0)continue
+  const blocked=obstacles.filter(({b})=>b[v]<hi&&b[v+2]>lo)
+  // Avoid closing a cut or a manually placed crossing.
+  for(const o of objects)if(o.code.startsWith('curb.')||o.code.startsWith('crossing.')||o.code==='sidewalk.border'){
+   const b=root.AtlasConstraints.bounds(o)
+   // The low end of a ramp reaches 300 mm past its drawn footprint.
+   const margin=o.code==='curb.ramp'?310:0
+   if(b[v]-margin<hi&&b[v+2]+margin>lo)blocked.push({b})
+  }
+  const lower=[],upper=[]
+  for(const row of obstacles)if(valid(row)){
+   if(row.b[v+2]===lo)lower.push(row)
+   if(row.b[v]===hi)upper.push(row)
+  }
+  for(const rows of [lower,upper])rows.sort((a,b)=>a.b[u]-b.b[u])
+  // Prefer a shorter, individually editable bank over a repeated strip.
+  const span=rows=>rows.find(here)?.o.options.repeat||1
+  for(const sign of span(lower)<=span(upper)?[1,-1]:[-1,1]){
+   const row=sign>0?lower:upper,other=sign>0?upper:lower
+   const first=row.findIndex(here)
+   if(first<0)continue
+   function grow(i){
+    const {o,b}=row[i],old=o.options.walkWidthMm??STEP
+    if(old+width>max||blocked.some(t=>t.b[u]<b[u+2]&&t.b[u+2]>b[u]))return
+    // A repeated strip can grow only where the opposite bank is continuous.
+    let end=b[u]
+    for(const t of other){
+     if(t.b[u]>end)break
+     end=Math.max(end,t.b[u+2])
+     if(end>=b[u+2])break
+    }
+    if(end<b[u+2])return
+    const position=o.position.slice(),delta=sign*width
+    position[v]+=delta/2
+    let rotation=o.rotation
+    if((rotation%180?1:0)!==u){
+     if(old!==STEP||o.options.repeat>1)return
+     rotation=u*90
+    }
+    const changes=[{...o,rotation,position,options:{...o.options,walkWidthMm:old+width}}]
+    for(const part of objects)if(part.options.mount?.id===o.instanceId)
+     changes.push(keepStation(part,o,rotation,v,delta))
+    if(root.AtlasMounts?.surfaceIssue(objects,changes))return
+    return changes
+   }
+   const initial=grow(first)
+   if(initial)return {axis:u,width,preview:initial[0],row,grow,first,initial}
+  }
+ }
+}
+
+function extendGap(state,point){
+ const {axis:u,row,grow,first,initial}=state.gap,changes=[]
+ const step=point[u]<state.origin[u]?-1:1
+ for(let i=first;row[i];i+=step){
+  const b=row[i].b
+  if(i!==first){
+   const edge=step>0?u:u+2
+   if(step*(point[u]-b[edge])<0||b[edge]!==row[i-step].b[step>0?u+2:u])break
+  }
+  if(state.visited.has(i))continue
+  const next=i===first?initial:grow(i)
+  if(!next)break
+  changes.push(...next)
+  state.visited.add(i)
+ }
+ return {tiles:[],changes}
+}
+
+// A rectangular selection can be shortened a column at a time. Bent paths
+// and groups with holes keep the ordinary local grips, never their bounding box.
+function grid(group){
+ if(group.length<2)return
+ const R=root.Recipes,{rotation,position:[,,z]}=group[0],byRow=new Map()
+ for(const tile of group){
+  if(tile.rotation!==rotation||tile.options.repeat>1||tile.position[2]!==z)return
+  const [x,y]=R.rot(tile.position,-rotation),width=tile.options.walkWidthMm??STEP
+  if(!byRow.has(y))byRow.set(y,{y,width,cells:[]})
+  const row=byRow.get(y)
+  if(row.width!==width)return
+  row.cells.push({tile,x})
+ }
+ const rows=[...byRow.values()].sort((a,b)=>a.y-b.y),cols=rows[0].cells.length
+ const top=rows[0].y-rows[0].width/2
+ let bottom=top,left
+ for(const row of rows){
+  if(row.cells.length!==cols||row.y-row.width/2!==bottom)return
+  bottom+=row.width
+  row.cells.sort((a,b)=>a.x-b.x)
+  left??=row.cells[0].x
+  if(row.cells.some((c,i)=>c.x!==left+i*STEP))return
+ }
+ const position=R.rot([left+(cols-1)*HALF,(top+bottom)/2,z],rotation)
+ return {cols,rows,depth:bottom-top,rotation,position}
+}
+function columns(objects,shape,side,target,makeId){
+ const delta=target-shape.cols,removed=[],added=[]
+ if(!Number.isInteger(target)||target<1||objects.length+shape.rows.length*delta>LIMIT)return full()
+ for(const {cells} of shape.rows){
+  const edge=side>0?cells.at(-1):cells[0]
+  if(delta<0){
+   for(const c of side>0?cells.slice(target):cells.slice(0,-delta))removed.push(c.tile)
+  }else for(let i=1;i<=delta;i++){
+   const offset=root.Recipes.rot([i*side*STEP,0],shape.rotation)
+   const tile={...edge.tile,instanceId:makeId(),options:{...edge.tile.options},
+    position:edge.tile.position.map((v,j)=>v+offset[j])}
+   const issue=root.AtlasConstraints.check(objects,null,tile)
+   if(issue)return issue
+   added.push(tile)
+  }
+ }
+ const ids=new Set(removed.map(o=>o.instanceId))
+ if(removed.length){
+  const linked=objects.find(o=>ids.has(o.options.mount?.id))
+  const cut=objects.some(o=>o.code==='curb.ramp')&&[...root.AtlasGround.context(objects).ramps.values()].some(r=>ids.has(r.id))
+  if(linked||cut)return {message:'이 칸에 연결된 부품이나 턱낮춤을 먼저 옮기세요.'}
+ }
+ return {added,removed,ids}
+}
+function copyGroup(group,objects,origin,entry){
+ if(group.length+objects.length>LIMIT)return full()
+ const changes=[],turn=entry.rotation-origin.rotation
+ for(const tile of group){
+  const shift=root.Recipes.rot(tile.position.map((v,i)=>v-origin.position[i]),turn)
+  const copy={...tile,instanceId:'preview/'+changes.length,rotation:(tile.rotation+turn+360)%360,
+    options:{...tile.options,pavingGroup:entry.options.pavingGroup},position:entry.position.map((v,i)=>v+shift[i])}
+  const issue=root.AtlasConstraints.check(objects,null,copy)
+  if(issue)return issue
+  changes.push(copy)
+ }
+ return {changes}
+}
+root.AtlasPaving={start,extend,area,rectangle,oriented,planWidth,grid,columns,copyGroup}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasPaving
 })(globalThis)

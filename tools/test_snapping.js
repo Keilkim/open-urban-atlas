@@ -198,3 +198,36 @@ for(const rotation of [0,90,180,270]){
  }
 }
 console.log('PASS · 32 junction exit height matches')
+
+// Assembly placement needs a continuous straight deck for the full paint,
+// even when the centreline is hidden by a bend or a junction.
+require('../app/roadjoins')
+const fit=snap.crossingFit
+for(const r of [0,90,180,270]){
+  const a=obj(road,100,-300,r,{roadWidthMm:9600})
+  const b=obj(road,...world(a,7200,0),(r+180)%360,{roadWidthMm:9600})
+  const at=(x,y)=>obj(cross,...world(a,x,y),0,{widthMm:3600})
+  const result=fit(at(3600,4500),[a,b])
+  assert.equal(result.options.roadWidthMm,9600)
+  assert.equal(result.rotation,r)
+  assert.deepEqual(result.position,[...world(a,3600,0),0])
+  assert(!fit(at(3600,0),[a]))
+  assert(!fit(at(3600,0),[a,{...b,position:[...world(a,7300,0),0]}]))
+  assert(!fit(at(3600,0),[a,{...b,options:{roadWidthMm:7200}}]))
+  assert(!fit(at(3600,0),[a,{...b,position:[...world(a,7200,0),150]}]))
+  assert(!fit(at(0,5200),[a],100,300))
+  assert.deepEqual(fit(at(0,5000),[a],100,250).position,a.position)
+  const straight=obj(road,0,0,r,{lengthMm:42000})
+  const branch=obj(road,0,0,(r+90)%360,{lengthMm:42000})
+  const crossingAt=x=>obj(cross,...world(straight,x,0))
+  assert(!fit(crossingAt(0),[straight,branch]))
+  for(const side of [-1,1]){
+    assert(!fit(crossingAt(side*10700),[straight,branch]))
+    assert(fit(crossingAt(side*11200),[straight,branch]))
+  }
+  const bend=[obj(road,...world(straight,8400,0),r,{lengthMm:24000}),
+    obj(road,...world(straight,0,8400),(r+90)%360,{lengthMm:24000})]
+  assert(!fit(crossingAt(8000),bend))
+  assert(fit(crossingAt(12500),bend))
+}
+console.log('PASS · crossing assemblies need a continuous straight deck in all four directions')
