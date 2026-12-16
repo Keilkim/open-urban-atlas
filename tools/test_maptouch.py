@@ -28,15 +28,29 @@ def run(browser):
     expect(page.locator('#draw .mapUnit')).to_have_count(3)
     cdp = page.context.new_cdp_session(page)
 
-    def drag(x, y):
-        for phase, points in [('Start', [dict(x=x, y=y)]), ('Move', [dict(x=x+18, y=y+13)]), ('End', [])]:
+    def drag(x, y, dx=18, dy=13):
+        for phase, points in [('Start', [dict(x=x, y=y)]), ('Move', [dict(x=x+dx, y=y+dy)]), ('End', [])]:
             cdp.send('Input.dispatchTouchEvent', dict(type='touch'+phase, touchPoints=points))
+
+    def drag_handle(selector, dx, dy):
+        box = page.locator(selector).bounding_box()
+        drag(box['x'] + box['width']/2, box['y'] + box['height']/2, dx, dy)
 
     def saved():
         page.tap('#save')
         with page.expect_download() as result:
             page.tap('#jsonOut')
-        return json.loads(result.value.path().read_text())
+        raw = json.loads(result.value.path().read_text())
+        assert 'mapShapes' not in raw
+        presets = [o for o in raw['objects'] if 'mapPreset' in o['options']]
+        assert [o['code'] for o in presets] == ['road.straight', 'road.straight', 'building.commercial']
+        loaded = page.evaluate('data => AtlasScene.decode(data)', raw)
+        assert [o['instanceId'] for o in presets] == [s['assetId'] for s in loaded['mapShapes']]
+        for shape in loaded['mapShapes']:
+            # A legacy file acquires persistent placement IDs and sizing axes on export.
+            for key in ('assetId', 'sourceAngleDeg', 'axisDeg'):
+                shape.pop(key, None)
+        return loaded
 
     # This point on the asphalt is close enough to the second taxi for Chrome
     # to redirect a finger press to the car when using only event.target.
@@ -47,10 +61,18 @@ def run(browser):
     }""")
     assert visible == 'mapshape/0'
     page.touchscreen.tap(x, y)
-    expect(page.locator('#mapMeasure')).to_have_text('9.6 m')
+    expect(page.locator('#objectTools #mapPoints')).to_be_visible()
+    expect(page.locator('#mapMeasure')).to_have_text('폭 9.6 m')
+    drag_handle('[data-grip="roadWidthMm"][data-side="1"]', 14, 8)
+    assert saved()['mapShapes'][0]['widthMm'] > 9600
+    page.tap('#undo')
+    page.touchscreen.tap(x, y)
+    page.tap('#toggleProperties')
+    expect(page.locator('#map-widthMm')).to_have_value('9.6')
     page.tap('#mapMore')
-    expect(page.locator('#mapMeasure')).to_have_text('9.8 m')
-    page.tap('#mapDone')
+    expect(page.locator('#mapMeasure')).to_have_text('폭 9.8 m')
+    page.tap('#exitInspect')
+    page.tap('#pointer')
     taxi = page.locator('#draw .unit[data-id="car-1"]').first.bounding_box()
     tx, ty = taxi['x'] + taxi['width']/2, taxi['y'] + taxi['height']/2
     page.touchscreen.tap(tx, ty)
@@ -58,10 +80,11 @@ def run(browser):
     page.tap('#mapRoadView')
     page.touchscreen.tap(tx, ty)
     expect(page.locator('#mapMeasure')).to_be_visible()
-    expect(page.locator('#mapMeasure')).to_have_text('9.8 m')
+    expect(page.locator('#mapMeasure')).to_have_text('폭 9.8 m')
     page.tap('#mapRoadView')
-    handle = page.locator('[data-map-vertex="1"]').bounding_box()
-    drag(handle['x'] + handle['width']/2, handle['y'] + handle['height']/2)
+    page.tap('#mapPoints')
+    expect(page.locator('#mapPoints')).to_have_attribute('aria-pressed', 'true')
+    drag_handle('[data-map-vertex="1"]', 18, 13)
     moved = saved()
     main, branch, building = moved['mapShapes']
     assert main['points'][1] == branch['points'][0] != [0, 0]
@@ -76,8 +99,17 @@ def run(browser):
     page.tap('#pointer')
     page.tap('.mapUnit[data-kind="building"]')
     expect(page.locator('#mapMeasure')).to_have_text('2층')
+    page.tap('#toggleProperties')
+    expect(page.locator('#map-floors')).to_have_value('2')
     page.tap('#mapMore')
-    page.tap('#mapDone')
+    expect(page.locator('#map-floors')).to_have_value('3')
+    page.tap('#exitInspect')
+    # The floating toolbar sits just above this handle at phone width.
+    # Lifting over its old position still commits the new floor count.
+    drag_handle('[data-grip="floors"]', 0, -30)
+    assert saved()['mapShapes'][2]['floors'] > 3
+    page.tap('#undo')
+    page.tap('#pointer')
     page.tap('#pan')
     before = road.bounding_box()
     drag(x, y)
@@ -87,7 +119,7 @@ def run(browser):
     assert panned['objects'] == moved['objects']
     assert not errors, errors
     page.close()
-    print('PASS · phone road and vertex touch, undo, building, vehicle and pan')
+    print('PASS · phone width and floor grips, shared vertex, undo, vehicle and pan')
 
 
 if __name__ == '__main__':

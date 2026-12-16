@@ -93,28 +93,14 @@
     </div>
     <section id="lightPanel" class="popup" aria-label="환경" hidden></section>
     <div id="inspector" hidden></div>
-    <div id="mapTools" class="floating" role="toolbar" aria-label="지도 도형 편집" hidden>
-      <select id="mapStyle" aria-label="건물 종류">
-        <option value="house">주택</option><option value="villa">빌라</option><option value="retail">상가</option>
-        <option value="office">업무 시설</option><option value="apartment">아파트</option>
-      </select>
-      <select id="mapRoadClass" aria-label="도로 기능" hidden></select>
-      <select id="mapRoadLabel" aria-label="도로 폭 바로 선택" title="폭을 고르거나 옆에서 20 cm씩 조절하세요"></select>
-      <button id="mapLess" aria-label="층수 또는 도로 폭 줄이기">−</button>
-      <output id="mapMeasure"></output>
-      <button id="mapMore" aria-label="층수 또는 도로 폭 늘리기">＋</button>
-      <button id="mapTurnLeft" aria-label="왼쪽 5도 회전" title="왼쪽 5° 회전">↶ 5°</button>
-      <button id="mapTurnRight" aria-label="오른쪽 5도 회전" title="오른쪽 5° 회전">↷ 5°</button>
-      <button id="mapRemovePoint" hidden>점 삭제</button>
-      <button id="mapDelete">삭제</button>
-      <button id="mapDone">완료</button>
-    </div>
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
       <div class="actionRow">
       <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
       <button id="turnObject" data-icon="next" title="선택한 물체 회전 · R 또는 중심을 둘러 끌기">회전</button>
       <button id="addDetail" data-icon="plus" aria-controls="tiles" aria-expanded="false" hidden>추가</button>
       <button id="groundMode" hidden></button>
+      <button id="mapPoints" aria-pressed="false" hidden>점 편집</button>
+      <button id="mapRemovePoint" hidden>점 삭제</button>
       <button id="splitGround" hidden></button>
       <select id="restorePart" aria-label="숨긴 부분 복원" hidden></select>
       <div id="partTools" hidden></div>
@@ -220,12 +206,13 @@
       <div class="mapScroll">
         <section id="mapSettings">
           <div id="mapMethod" role="group" aria-label="도로와 건물 변환 방식">
-            <button id="mapOriginal" aria-pressed="true">원래 각도 유지</button>
+            <button id="mapOriginal" aria-pressed="true">지도 각도 유지</button>
             <button id="mapBlocks" aria-pressed="false">직각 블록</button>
           </div>
           <canvas id="mapPreview" aria-label="변환 후 예상되는 도로와 건물의 배치"></canvas>
           <strong id="mapCount" role="status"></strong>
           <p id="mapOmitted"></p>
+          <label id="mapFixturesLabel" hidden><input type="checkbox" id="mapFixtures" checked> <span id="mapFixtureCount"></span></label>
           <label for="mapWidth">폭 정보가 없는 골목의 기준 폭 <output id="mapWidthLabel" for="mapWidth"></output></label>
           <input type="range" id="mapWidth" min="3" max="8" step="0.5" value="4">
           <label id="mapAlignLabel" hidden><input type="checkbox" id="mapAlign" checked> 주된 도로 방향에 맞추기 <span id="mapAngle"></span></label>
@@ -459,7 +446,7 @@
 <script src="app/interface.js"></script><script src="app/touchview.js"></script>
 <script src="app/haebangchon.js"></script><script src="app/mapdata.js"></script><script src="app/maplayout.js"></script>
 <script src="app/mapshapes.js"></script><script src="app/mapclearance.js"></script><script src="app/mapjoins.js"></script><script src="app/mapmarkings.js"></script>
-<script src="app/mapcontacts.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/maptools.js"></script>
+<script src="app/mapcontacts.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/mappresets.js"></script><script src="app/mapassets.js"></script><script src="app/maptools.js"></script>
 <script src="app/mapreview.js"></script><script src="app/mapcanvas.js"></script><script src="app/mapimport.js"></script>
 <script src="app/localdiagnostics.js"></script>
 <script src="app/roadsection.js"></script><script src="app/editor.js"></script>

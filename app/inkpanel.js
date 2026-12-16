@@ -1,12 +1,12 @@
-window.drawInkPanel=({node,scene,object,local,checkpoint,render,change,close,styles,title,closeIcon})=>{
+window.drawInkPanel=({node,scene,object,code=object?.code,local,checkpoint,render,change,close,styles,title,closeIcon})=>{
  const Ink=window.AtlasInks,$=id=>node.querySelector('#'+id)
  const roles={buildingFill:'건물 벽',windowFill:'창문',roofFill:'지붕',roadFill:'차도',laneMarking:'노면 표시',
   sidewalkFill:'보도',curbFill:'연석',tactileFill:'점자블록',metalFill:'금속',glassFill:'유리',vegetationFill:'나뭇잎',
   sharedSeam:'포장 이음선',shadowFill:'그림자',personFill:'인물 채움',personStroke:'인물 강조선'}
- const ink=()=>Ink.effective(scene,local?object.code:'',local?object.ink:null)
+ const ink=()=>Ink.effective(scene,local?code:'',local?object.ink:null)
  const scope=local?object:scene
  const mode=ink().mode
- const family=local?object.code.split('.')[0]:''
+ const family=local?code.split('.')[0]:''
  const role=({building:'buildingFill',road:'roadFill',landscape:'vegetationFill',people:'personFill',sidewalk:'sidewalkFill',
   curb:'curbFill',crossing:'laneMarking'})[family]
  const fallback=()=>scene.style[role]||'#ffffff'
@@ -35,8 +35,8 @@ window.drawInkPanel=({node,scene,object,local,checkpoint,render,change,close,sty
    '<output id="out-'+width+'">'+(v||'숨김')+'</output></label></section>'
  }
  const heading=local?'선택한 물체':'전체 스타일'
- const customCount=scene.objects.filter(o=>o.ink).length
- const description=local?title+' · '+(window.ATLAS.items[object.code]?.recipeId?'조합 전체에 적용':'이 배치에만 적용'):
+ const customCount=scene.objects.filter(o=>o.ink).length+(scene.mapShapes?.filter(o=>o.ink).length||0)
+ const description=local?title+' · '+(window.ATLAS.items[code]?.recipeId?'조합 전체에 적용':'이 배치에만 적용'):
   customCount?'개별 설정 '+customCount+'건은 유지됩니다.':'새로 배치하는 물체에도 적용됩니다.'
  const accent=!local&&scene.style.personStroke?'<label class="fillSwitch"><input id="accentPeople" type="checkbox" '+
   (ink().accentPeople===false?'':'checked')+'>인물에 별도 강조선 사용</label>':''

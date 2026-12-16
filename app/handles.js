@@ -59,7 +59,9 @@ function endpoints(item,info,view,scale,project){
   if(axis===2)return project([x,y,z+(sign>0?length:0)],view)
   const extra=axis===1&&sign>0?item.options.frontDepthMm||0:0
   const up=item.code==='sidewalk.paving'?item.options.walkHeightMm??150:0
-  const delta=R.rot([pivot+sign*length/2+extra,0,up],(info.orientation??item.rotation)+axis*90)
+  const distance=pivot+sign*length/2+extra
+  const delta=info.direction?[distance*info.direction[0],distance*info.direction[1],up]:
+   R.rot([distance,0,up],(info.orientation??item.rotation)+axis*90)
   return project(delta.map((v,i)=>v+item.position[i]),view)
  })
  const [[ax,ay],[bx,by]]=ends

@@ -3,9 +3,10 @@
 (function(root){
 'use strict'
 const maxShapes=1200,maxPoints=12000,maxWallPoints=128,maxRoadPoints=256
-const styles=new Set(['house','villa','retail','office','apartment'])
+const styles=new Set(['house','villa','retail','office','officetel','apartment'])
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 const integer=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
+const degrees=n=>Number.isFinite(n)&&n>=0&&n<360
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
 function area(points){
@@ -61,19 +62,45 @@ function read(shapes){
     points.length&&same(p,points.at(-1)))invalid()
    points.push([p[0],p[1]])
   }
+  const row={kind,points}
+  if(Object.hasOwn(shape,'assetId')){
+   if(typeof shape.assetId!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(shape.assetId))invalid()
+   row.assetId=shape.assetId
+  }
+  if(Object.hasOwn(shape,'sourceAngleDeg')){
+   if(!degrees(shape.sourceAngleDeg))invalid()
+   row.sourceAngleDeg=shape.sourceAngleDeg
+  }
+  if(Object.hasOwn(shape,'ink')){
+   if(!root.AtlasInks?.readInk)invalid()
+   row.ink=root.AtlasInks.readInk(shape.ink)
+  }
   if(road){
    if(points.length<2||!integer(widthMm,1200,19200))invalid()
-   const row={kind,points,widthMm}
+   row.widthMm=widthMm
    if(Object.hasOwn(shape,'roadClass')){
     if(!['local','collector','minor','major'].includes(shape.roadClass))invalid()
     row.roadClass=shape.roadClass
    }
-   clean.push(row)
+   if(Object.hasOwn(shape,'centerLine')){
+    if(typeof shape.centerLine!=='boolean')invalid()
+    if(!shape.centerLine)row.centerLine=false
+   }
+   if(Object.hasOwn(shape,'edgeLines')){
+    if(!['both','none','left','right'].includes(shape.edgeLines))invalid()
+    row.edgeLines=shape.edgeLines
+   }
   }else{
    if(!integer(floors,1,24)||!styles.has(style))invalid()
    if(!simple(points))throw Error('건물 윤곽이 교차하거나 면적이 2 m²보다 작습니다.')
-   clean.push({kind,points,floors,style})
+   row.floors=floors
+   row.style=style
+   if(Object.hasOwn(shape,'axisDeg')){
+    if(!degrees(shape.axisDeg))invalid()
+    row.axisDeg=shape.axisDeg
+   }
   }
+  clean.push(row)
  }
  return clean
 }
@@ -114,11 +141,12 @@ function building(points,tags,shops,box){
   Math.abs(p[0]-box.x)*2<=box.w&&Math.abs(p[1]-box.y)*2<=box.h&&contains(points,p))
  let style='villa'
  if(['retail','commercial'].includes(kind)||storefront(tags)||retail)style='retail'
+ else if(kind==='officetel')style='officetel'
  else if(kind==='office'||tags.office&&tags.office!=='no')style='office'
  else if(kind==='apartments'||levels>=8)style='apartment'
  else if(['house','detached','terrace'].includes(kind)||Math.abs(area(points))<=85e6)style='house'
  const floors=integer(levels,1,1000)?Math.min(levels,24):
-  {villa:3,house:2,retail:2,office:7,apartment:12}[style]
+  {villa:3,house:2,retail:2,office:7,officetel:10,apartment:12}[style]
  return {kind:'building',points,floors,style}
 }
 
@@ -291,5 +319,5 @@ function convert(data,rect,options={}){
  shapes.push(...buildings)
  return {shapes,stats,skippedBuildings,angle:0}
 }
-root.AtlasMapShapes={convert,read,maxPoints,overlaps,surface}
+root.AtlasMapShapes={convert,read,maxShapes,maxPoints,overlaps,surface}
 })(globalThis)

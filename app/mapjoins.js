@@ -158,7 +158,7 @@ function plan(shapes){
   trim(a,1,u+k*r);trim(b,-1,v+k*r)
   const arc=curve(q,a,angle,k,r)
   const center=step(arc[0],a,0,r)
-  const corner={p:node.p,ids:[a.i,b.i],r,arc,center}
+  const corner={p:node.p,ids:[a.i,b.i],sides:[a.sign,-b.sign],r,arc,center}
   node.corners.push(corner)
   corners.push(corner)
  }

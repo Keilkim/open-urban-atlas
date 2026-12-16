@@ -8,7 +8,7 @@ const classes=new Set(('highway building building:part amenity shop tourism offi
  'landuse water waterway aeroway boundary route sport parking advertising industrial healthcare '+
  'traffic_calming handrail kerb footway service').split(' '))
 const keys=new Set([...classes,...('building:levels height roof:shape roof:levels sidewalk incline surface lanes '+
- 'width est_width oneway lit crossing:markings traffic_signals cycleway bridge tunnel layer '+
+ 'indoor location level direction width est_width oneway lit crossing:markings traffic_signals cycleway bridge tunnel layer '+
  'bus shelter bench tactile_paving wheelchair step_count material area').split(' ')])
 const list=v=>Array.isArray(v)?v:[]
 const record=v=>v&&typeof v==='object'&&!Array.isArray(v)
@@ -99,7 +99,7 @@ function parse(input,bbox=input?.bbox,scale){
   }
   if(building&&!same(points[0],points.at(-1)))return
   if(!/^[\w./-]{1,90}$/.test(id))id='feature/'+rows.length
-  rows.push({id,tags,points,building,road})
+  rows.push({id,tags,points,building,road,type})
  }
  const over=Array.isArray(input.elements)
  if(over)overpass(input.elements,add)
@@ -121,7 +121,7 @@ function parse(input,bbox=input?.bbox,scale){
  if(w>20000||h>20000)throw Error('가로와 세로가 각각 20 km 이내인 지도를 선택하세요.')
  const result={w,h,osm,roads:[],buildings:[],features:[],
   lonLat:(x,y)=>[left+(x-dx)/sx,top-(y-dy)/sy]}
- for(const {id,tags,points,building,road} of rows){
+ for(const {id,tags,points,building,road,type} of rows){
   const local=points.map(([x,y])=>[(x-left)*sx+dx,(top-y)*sy+dy])
   if(building||road){
    result[building?'buildings':'roads'].push({id,tags,points:local})
@@ -131,7 +131,7 @@ function parse(input,bbox=input?.bbox,scale){
    let x=0,y=0
    for(let i=0;i<n;i++){x+=local[i][0];y+=local[i][1]}
    x/=n;y/=n
-   if(x>=0&&x<=w&&y>=0&&y<=h)result.features.push({id,tags,point:[x,y]})
+   if(x>=0&&x<=w&&y>=0&&y<=h)result.features.push({id,tags,isPoint:type==='Point',point:[x,y]})
   }
  }
  return result

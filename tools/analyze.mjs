@@ -7,7 +7,7 @@ import { parse } from 'node:path'
 globalThis.window=globalThis
 const require=createRequire(import.meta.url)
 globalThis.Recipes=require('../app/recipes.js')
-require('../app/mapshapes.js')
+for(const name of ['mapshapes','maplayout','mapedits','mappresets'])require('../app/'+name+'.js')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners','lots','forecourt','access','ground',
  'constraints','islands','cornercuts','intersections','scramble','frontage','modulerow','extrude','facility','daylight','buildings','mounts','scene','analysis'])require('../app/'+name+'.js')
 

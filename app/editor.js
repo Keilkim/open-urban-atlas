@@ -204,6 +204,8 @@ function patchDraw(list){
    n.setAttribute('class','mapUnit')
    n.dataset.id=p.instanceId
    n.dataset.kind=p.shape.kind
+   n.dataset.code=p.code
+   n.dataset.assetId=p.shape.assetId
   }
   n.atlasPart=p.instanceId
   n.canPeek=p.ground>=5&&!p.code.startsWith('people.')&&(p.options.heightMm||A.items[p.code]?.design?.dimensions?.[2]||0)>1750
@@ -470,19 +472,23 @@ function mark(){
  mode.textContent=shape&&shape.rows.length>1?'줄 '+status:status
  mode.title=width?'폭 조절 · 파란 손잡이를 끌어도 됩니다':status==='크기 편집'?'손잡이로 조절할 수 있는 건물로 전환':'클릭해 '+(Lots.vehicle(o)?'차량 진입 방식':target.code===R.crossing?'턱낮춤 방식':'횡단 방식')+' 바꾸기'
  $('toggleProperties').setAttribute('aria-pressed',String(!propertiesHidden))
+ positionTools([x,y,w,h],grips.concat(taps),!propertiesHidden&&!piece)
+}
+function positionTools([x,y,w,h],handles,open){
+ const bar=$('objectTools')
  const cx=offset[0]+(x+w/2)*scale,cy=offset[1]+(y+h/2)*scale
  const W=canvas.clientWidth,V=canvas.clientHeight,bw=bar.offsetWidth,bh=bar.offsetHeight
  const top=offset[1]+y*scale,bottom=top+h*scale
  const leftPanel=cx>W*(W<=670 ? .5 : .6)
  $('inspector').classList.toggle('onLeft',leftPanel)
- const reserve=piece||propertiesHidden||W<600?0:265
+ const reserve=!open||W<600?0:265
  const minX=8+(leftPanel?reserve:0),maxX=W-8-bw-(leftPanel?0:reserve)
  // Prefer the nearest free space above or below the selection. At high
  // zoom and on phones, also try the corners, clear of the actual grips.
  // On short phone canvases the band immediately below the toolbar can
  // be the only space left above the highest grip of a large building.
  const minY=W<560?56:76,maxY=Math.max(minY,V-(W<560?56:66)-bh)
- const points=grips.concat(taps).map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
+ const points=handles.map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
  const candidates=[[cx-bw/2,top-bh-23],[cx-bw/2,bottom+23],
   [cx-bw-w*scale/2-16,cy-bh/2],[cx+w*scale/2+16,cy-bh/2],
   [minX,minY],[maxX,minY],[minX,maxY],[maxX,maxY]]
@@ -1126,6 +1132,7 @@ const controls={
 const optionLabel={0:'평면 · 0 mm',auto:'단차가 있을 때',off:'낮추지 않음',both:'양쪽',left:'왼쪽만',right:'오른쪽만',none:'없음',round:'라운드',bevel:'사선 모따기',square:'직각',standard:'일반 횡단',diagonal:'대각선만',scramble:'스크램블 · 전체'}
 const hasAutoDirection=item=>item.code==='road.straight'||Rows.supports(item.code)||Front.supports(item)
 function inspect(){
+ if(mapTools.selected()){mapTools.inspect();return}
  const object=obj(),code=object?.code||pick,node=$('inspector')
  if(!code||piece){node.hidden=true;return}
  node.dataset.code=code
@@ -1463,18 +1470,20 @@ function inspect(){
  }
 }
 function styles(local=false){
- mapTools.clear()
+ const map=mapTools.selected()
+ $('inspector').classList.remove('mapInspector')
  if(!local&&tool!=='pointer')setTool('pointer')
- const object=obj()
+ const object=map||obj()
+ const code=map?AtlasMapPresets.code(map):object?.code
  const close=()=>{
   $('paint').setAttribute('aria-pressed','false')
-  if(obj())inspect()
+  if(obj()||mapTools.selected())inspect()
   else $('inspector').hidden=true
  }
  $('paint').setAttribute('aria-pressed','true')
  window.drawInkPanel({
   node:$('inspector'),scene,object,local,checkpoint,render:()=>{render();saving.changed()},change,close,styles,
-  title:object?esc(name(object.code)):'',closeIcon:icon('close')
+  code,title:code?esc(name(code)):'',closeIcon:icon('close')
  })
 }
 const snapStep=e=>snap&&!e.altKey?Number($('snapStep').value):0
@@ -1818,6 +1827,7 @@ for(const id of ['pavingHeight','flatHeight'])$(id).onclick=()=>{
 }
 $('turnPick').onclick=()=>rotateOnce()
 $('toggleProperties').onclick=()=>{
+ if(mapTools.selected()){mapTools.properties();return}
  propertiesHidden=!propertiesHidden
  inspect();mark()
 }
@@ -1909,6 +1919,7 @@ function dragSection(e){
  drawSection()
 }
 $('groundMode').onclick=()=>{
+ if(mapTools.selected()){mapTools.properties(true);return}
  const item=obj()
  if(!item||action)return
  if(item.code==='road.straight'||item.code===R.junction||item.code===paving&&!item.options.site){
@@ -1929,7 +1940,17 @@ $('groundMode').onclick=()=>{
  else return
  applyEdit(item,next);inspect()
 }
+function aimMap(duplicate){
+ if(action||aim)return
+ peek.clear();clearObstacle()
+ aim={map:true,duplicate}
+ workspace.classList.add('aiming')
+ $('cancelMoveLabel').textContent=duplicate?'복제 취소':'이동 취소'
+ syncHistoryButtons()
+ tip((duplicate?'복사본을 놓을':'옮길')+' 위치를 누르세요. Esc로 취소합니다.')
+}
 $('moveHere').onclick=()=>{
+ if(mapTools.selected()){aimMap(false);return}
  if(action||!obj())return
  peek.clear();clearObstacle()
  aim=linked(obj(),scene.objects)
@@ -1939,6 +1960,11 @@ $('moveHere').onclick=()=>{
 }
 $('cancelMove').onclick=stopAim
 function aimAt(e,commit){
+ if(aim.map){
+  const op=mapTools.aim(plane(e),snapStep(e),aim.duplicate)
+  if(commit&&op){stopAim();mapTools.edit(op)}
+  return
+ }
  const {origin,targets,ids,duplicate}=aim
  let entry=snapTo(origin,plane(e,origin.position[2]),e,true,targets)
  if(entry&&!Mount.label(origin.code)&&G.mounted(origin.code)&&entry.position[2]!==origin.position[2])
@@ -1982,7 +2008,7 @@ function aimAt(e,commit){
 }
 function rotateOnce(){
  if(aim||action||piece)return
- if(mapTools.selected()){mapTools.edit({type:'rotate',degrees:5});return}
+ if(mapTools.selected()){mapTools.edit({type:'rotate',degrees:90});return}
  if(pick){
   if(draft.site)return
   $('rotate')?.click()
@@ -1998,7 +2024,7 @@ function rotateOnce(){
  if(applyEdit(item,next))tip(selectionHint(next))
  inspect()
 }
-$('turnObject').onclick=e=>{if(!e.detail)rotateOnce()}
+$('turnObject').onclick=e=>{if(!e.detail||mapTools.selected())rotateOnce()}
 $('turnObject').onpointerdown=e=>{
  if(e.button!==0||!obj()||action)return
  e.preventDefault()
@@ -2640,9 +2666,10 @@ canvas.onpointerdown=e=>{
  const id=peek.behind(e,target?.dataset.id)
  const hit=selecting&&mapTools.hit(e,id,precise)
  if(hit){
-  setTool('pointer')
+  if(!mapTools.owns(hit))setTool('pointer')
   action={mode:'map',pointer:e.pointerId,start:[e.clientX,e.clientY],old:scene,
-   drag:mapTools.start(hit,plane(e))}
+   drag:mapTools.start(hit,plane(e),e)}
+  workspace.classList.add('manipulating')
   canvas.setPointerCapture(e.pointerId)
   return
  }
@@ -2777,7 +2804,7 @@ function flushMove(){
  const dx=e.clientX-action.start[0],dy=e.clientY-action.start[1]
  if(Math.hypot(dx,dy)>4)action.moved=true
  if(action.mode==='map'){
-  mapTools.drag(action.drag,plane(e),snapStep(e),false,action.moved)
+  mapTools.drag(action.drag,plane(e),snapStep(e),false,action.moved,e)
   return
  }
  if(action.mode==='piece'){
@@ -2906,7 +2933,7 @@ canvas.onpointerup=e=>{
  if(animationFrame){cancelAnimationFrame(animationFrame);flushMove()}
  if(action.mode==='map'){
   const moved=action.moved||Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4
-  mapTools.drag(action.drag,plane(e),snapStep(e),true,moved)
+  mapTools.drag(action.drag,plane(e),snapStep(e),true,moved,e)
   endGesture()
   return
  }
@@ -3121,7 +3148,7 @@ function documentData(){
  }
  output.relations=relations
  output.publication={status:'draft'}
- return output
+ return AtlasMapPresets.save(output)
 }
 async function saveImage(png){
  Align.clear()
@@ -3438,7 +3465,9 @@ $('blank').onclick=()=>{
 }
 $('reset').onclick=()=>replaceScene(example(),saving.example('서울 사거리'))
 const mapTools=window.AtlasMapTools.attach({
- current:()=>scene,ready:()=>!action,project,scale:()=>scale,tip,
+ current:()=>scene,ready:()=>!action&&!aim,project,scale:()=>scale,tip,readout,styles,aimMap,
+ position:(i,grips,open)=>positionTools(parts.find(p=>p.mapIndex===i).box,grips,open),
+ place:(p,axis)=>placeGrip(p,axis,[]),
  done:()=>setTool('pointer'),
  focusAsset(id,issue){
   const visible=parts.filter(p=>p.owner===id)
@@ -3459,16 +3488,16 @@ const mapTools=window.AtlasMapTools.attach({
   offset=[W/2-(x+w/2)*scale,H*.51-(y+h/2)*scale]
   setTransform()
  },
- commit:shapes=>change(()=>{scene.mapShapes=shapes})
+ commit:shapes=>change(()=>{scene.mapShapes=AtlasMapPresets.identify(shapes,scene.objects)})
 })
 const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,osm,title})=>{
  if(action)return
- const next=window.AtlasScene.decode({...A.scene,...Ink.mapPreset(),sceneId:'SC-LOCAL',view:45,
+ const next=window.AtlasScene.decode({...A.scene,style:scene.style,ink:Ink.current(scene),strokeScale:scene.strokeScale,sceneId:'SC-LOCAL',view:45,
   objects,...(shapes?{mapShapes:shapes}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
  replaceScene(next,saving.project(title))
  saving.changed()
- tip(shapes?'길이나 건물을 눌러 보세요. 파란 점을 끌어 모양을 바꿀 수 있어요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
-})
+ tip(shapes?'길과 건물을 선택하고 손잡이로 크기를 조절하세요. 굽이와 윤곽은 점 편집에서 바꿔요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
+},()=>scene)
 $('openMap').onclick=$('startMap').onclick=()=>{if(!action)mapImport.open()}
 $('analyze').onclick=()=>{
  if(action)return
@@ -3483,8 +3512,8 @@ $('analyze').onclick=()=>{
  }
  try{window.AtlasNetwork.open(scene,selected,download,reveal)}catch(error){tip(error.message)}
 }
-$('manage').onclick=()=>window.openManager(obj()?.code||pick||'')
-$('label').onclick=()=>window.openLabels(obj()?.code||pick||'')
+$('manage').onclick=()=>window.openManager(mapTools.selected()?AtlasMapPresets.code(mapTools.selected()):obj()?.code||pick||'')
+$('label').onclick=()=>window.openLabels(mapTools.selected()?AtlasMapPresets.code(mapTools.selected()):obj()?.code||pick||'')
 $('help').onclick=()=>$('helpMenu').showModal()
 $('load').onclick=()=>$('sceneFile').click()
 $('jsonOut').onclick=()=>{download(new Blob([JSON.stringify(documentData(),null,2)],{type:'application/json'}),'urban-atlas.json');$('saveMenu').close()}
