@@ -20,13 +20,14 @@ function read(raw){
 }
 // The pad shows screen directions. Store the sun in the street coordinate
 // system so rotating the camera also rotates the direction on the pad.
+const rot=(point,angle)=>(globalThis.AtlasBearing||Recipes).rot(point,angle)
 function pad(e,view){
- const [a,b]=Recipes.rot([e.sunX,e.sunY],view-45)
+ const [a,b]=rot([e.sunX,e.sunY],view-45)
  return [(a-b)*Math.SQRT1_2,(a+b)*Math.SQRT1_2]
 }
 function sun(x,y,view){
  const k=Math.SQRT1_2*100/Math.max(100,Math.hypot(x,y))
- const [a,b]=Recipes.rot([(y+x)*k,(y-x)*k],45-view)
+ const [a,b]=rot([(y+x)*k,(y-x)*k],45-view)
  return {sunX:Math.round(a),sunY:Math.round(b)}
 }
 const rgb=c=>c.slice(1).match(/../g).map(x=>parseInt(x,16))
@@ -89,7 +90,8 @@ function colors(scene,list){
   fills[s.sidewalkFill]=three(s.sidewalkFill,'#e9bca6','#51647e',t)
   fills[s.buildingFill]=three(s.buildingFill,'#b89390','#354b69',t)
   fills[s.roofFill]=three(s.roofFill,'#967e88','#50668b',t)
-  fills[s.personFill]=three(s.personFill,'#ffe7ad','#d3b277',t)
+  // Limbs and clothing are drawn with wide strokes in the figure models.
+  fills[s.personFill]=strokes[s.personFill]=three(s.personFill,'#ffe7ad','#d3b277',t)
  }
  // Separate room circuits give a stable pattern across changes in brightness.
  const glass=three(s.windowFill,'#987c84','#20354f',t)
@@ -114,13 +116,24 @@ function stylesheet(c){
  values+='--mark:'+c.stripe+';'
  return {rules,values}
 }
-const gradient=(id,color,hot)=>'<radialGradient id="'+id+'">'+
+const gradient=(id,color,hot,focus=.5)=>'<radialGradient id="'+id+'" fx="'+focus+'">'+
  '<stop stop-color="'+(hot?'#fffef5':color)+'"/><stop offset=".18" stop-color="'+color+'" stop-opacity=".76"/>'+
  '<stop offset=".6" stop-color="'+color+'" stop-opacity=".25"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></radialGradient>'
+// Lens centres in the vehicle models, in mm [x, height, lateral offsets].
+// The local +X axis always points down the road, even at an oblique bearing.
+const vehicleLamps={
+ 'vehicle.car':{front:[2141,605,[-542,542]],rear:[-2141,592,[-512,512]],reach:5200,core:88},
+ 'vehicle.taxi':{front:[2241,605,[-542,542]],rear:[-2241,592,[-512,512]],reach:5200,core:88},
+ 'vehicle.bus':{front:[4800,792,[-866,866]],rear:[-4800,908,[-968,968]],reach:6100,core:120},
+ 'vehicle.truck':{front:[2700,904,[-739,739]],rear:[-2700,571,[-729,197]],reach:5600,core:92},
+ 'vehicle.motorcycle':{front:[645,919,[0]],rear:[-996,958,[0]],reach:4100,core:76},
+ 'vehicle.bicycle':{front:[546,723,[0]],rear:[-643,716,[0]],reach:2900,core:48}
+}
+const hasVehicleLights=code=>Object.hasOwn(vehicleLamps,code)
+const vehicleLights=(code,options)=>options.vehicleLights??(code!=='vehicle.bicycle'||options.rider===true)
 // Use the same front plane as AtlasExtrude. A lamp behind the solid casts
 // light on the pavement but its bright centre cannot shine through the back.
 function drawingLights(o,angle){
- const rot=globalThis.AtlasBearing?.rot||Recipes.rot
  const front=rot([1,1],45-angle)[1]>0
  const core=Math.min(145,Math.min(o.widthMm,o.heightMm)*.042)
  const project=(x,y,z)=>{
@@ -137,7 +150,7 @@ function lighting(scene,list,project,variant){
  const e=scene.environment
  if(!e)return null
  const c=colors(scene,list),{rules,values}=stylesheet(c)
- const gradients=gradient('lightPool',c.light,false)+gradient('lampGlow',c.light,true)+gradient('shopPool',c.room,false)
+ let gradients=gradient('lightPool',c.light,false)+gradient('lampGlow',c.light,true)+gradient('shopPool',c.room,false)
  const cached=materials(list),key=[scene.view,e.sunX,e.sunY].join()
  if(e.shadow&&cached.key!==key){
   cached.cast=AtlasSunCast.draw(list,scene.view,-e.sunX*.014,-e.sunY*.014,variant)
@@ -158,7 +171,48 @@ function lighting(scene,list,project,variant){
   boxes.push([x-w,y-h,w*2,h*2])
   floor.push('<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="url(#'+kind+')" opacity="'+gain+'"/>')
  }
+ let vehicleGradients=false
+ function lightVehicle(p){
+  if(!vehicleGradients){
+   const white=mix(c.light,'#f4fbff',.55)
+   gradients+=gradient('headlightPool',white,false,.18)+gradient('headlightGlow',white,true)+gradient('tailGlow','#ff4234',false)
+   vehicleGradients=true
+  }
+  const {front,rear,reach,core}=vehicleLamps[p.code]
+  const [ux,uy]=project([1,0,0],p.angle),[vx,vy]=project([0,1,0],p.angle)
+  // Project each pool with the roadway. The offset focus places its brightest
+  // point just ahead of the bumper. Include the rotated extents in exports.
+  const rx=reach/2,ry=reach*.23,cx=front[0]+rx
+  const w=Math.ceil(Math.hypot(ux*rx,vx*ry)),h=Math.ceil(Math.hypot(uy*rx,vy*ry))
+  let beams=''
+  for(const y of front[2]){
+   const [a,b]=local(p,cx,y,0)
+   boxes.push([a-w,b-h,w*2,h*2])
+   beams+='<ellipse cx="'+cx+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"/>'
+  }
+  floor.push('<g data-headlight-beam="'+p.instanceId+'" transform="matrix('+[ux,uy,vx,vy,p.x,p.y].join(' ')+
+   ')" fill="url(#headlightPool)" opacity="'+e.lamps*.0055+'">'+beams+'</g>')
+  // Only the facing lenses shine through. In profile, show the near corner
+  // of each end without projecting the far light through the body.
+  const profile=Math.abs(uy)<1e-8
+  let glow=''
+  for(const end of [front,rear]){
+   const tail=end===rear,[x,z,offsets]=end
+   if(!profile&&(tail?uy>0:uy<0))continue
+   const r=core*(tail?6:9),half=offsets.length===1?0:core
+   for(const y of offsets){
+    if(profile&&y*vy<0)continue
+    const [a,b]=local(p,x,y,z)
+    boxes.push([a-r,b-r,2*r,2*r])
+    glow+='<g transform="translate('+a+' '+b+')"><circle r="'+r+'" fill="url(#'+(tail?'tailGlow':'headlightGlow')+')"/>'+
+     '<path d="M'+[-vx*half,-vy*half]+'L'+[vx*half,vy*half]+'" stroke="'+(tail?'rgb(255,89,61)':'rgb(255,254,235)')+
+     '" stroke-width="'+core*(tail?1.5:1.8)+'" stroke-linecap="round"/></g>'
+   }
+  }
+  halos.set(p.instanceId,'<g data-vehicle-light="'+p.instanceId+'" opacity="'+e.lamps/100+'">'+glow+'</g>')
+ }
  for(const p of list){
+  if(e.lamps&&hasVehicleLights(p.code)&&vehicleLights(p.code,p.options))lightVehicle(p)
   if(e.lamps&&p.code==='street_furniture.streetlight'){
    const [x,y]=local(p,0,1443,5450)
    pool(local(p,0,1443,0),4540,'lightPool',e.lamps*.007)
@@ -217,7 +271,6 @@ function bake(markup,fx){
 }
 // The building's own paving covers the light on the public ground layer.
 function apron(item,angle){
- const rot=globalThis.AtlasBearing?.rot||Recipes.rot
  if(rot([1,1],45-angle)[1]<=0)return ''
  const {w,d,type}=AtlasBuildings.spec(item.options),shops=['retail','officetel'].includes(type)
  const count=shops?Math.max(1,Math.round(w/4250)):1
@@ -227,5 +280,5 @@ function apron(item,angle){
    '" rx="'+(shops?3000:2000)+'" ry="'+(shops?1732:1155)+'" fill="var(--spill,none)" opacity="var(--bounce,0)"/>'
  }).join('')
 }
-return {presets,read,pad,sun,lighting,apply,bake,apron,lampColor,drawingLights,nightColor}
+return {presets,read,pad,sun,lighting,apply,bake,apron,lampColor,drawingLights,nightColor,hasVehicleLights,vehicleLights}
 })()

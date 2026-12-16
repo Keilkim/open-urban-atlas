@@ -25,7 +25,15 @@ def project(road, station, offset):
 
 
 def run(browser, url):
-    p = browser.new_page(viewport=dict(width=1440, height=1024), offline=url.startswith('file:'))
+    for width, height in [(1440, 1024), (794, 756), (390, 844)]:
+        check(browser, url, width, height)
+    print('PASS · oblique walk grips, merged pavement, partial outer strokes, undo, redo and reload')
+
+
+def check(browser, url, width, height):
+    phone = width <= 720
+    p = browser.new_page(viewport=dict(width=width, height=height), offline=url.startswith('file:'),
+                         is_mobile=phone, has_touch=phone)
     p.set_default_timeout(8000)
     errors = []
     p.on('pageerror', lambda err: errors.append(str(err)))
@@ -62,9 +70,25 @@ def run(browser, url):
         }""", samples)
         assert actual == [[True, visible, not visible] for visible in expected], actual
 
+    touch = p.context.new_cdp_session(p) if phone else None
+
     def widen(before, after):
+        # The inspector used to cover the outer grip immediately after the
+        # first drag on narrow windows. The next press must still hit it.
         a, b = screen(before), screen(after)
-        grip(p, 'walkWidthMm', b[0]-a[0], b[1]-a[1])
+        handle = p.locator('#highlight [data-grip=walkWidthMm]')
+        if touch:
+            box = handle.bounding_box()
+            x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
+            for phase, points in [('Start', [dict(x=x, y=y)]),
+                                  ('Move', [dict(x=x+b[0]-a[0], y=y+b[1]-a[1])]), ('End', [])]:
+                touch.send('Input.dispatchTouchEvent', dict(type='touch'+phase, touchPoints=points))
+        else:
+            grip(p, 'walkWidthMm', b[0]-a[0], b[1]-a[1])
+        assert handle.evaluate('''g=>{
+          const b=g.getBoundingClientRect()
+          return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('[data-grip]')===g
+        }'''), (width, height, after)
         rows = save(p)['objects']
         walks = rows[0]['options']['walks']
         assert abs(walks['left']['walkWidthMm']-after) <= 100, walks
@@ -73,7 +97,7 @@ def run(browser, url):
         return rows
 
     outline([True, True, True])
-    p.mouse.click(*screen(900))
+    (p.touchscreen.tap if touch else p.mouse.click)(*screen(900))
     first = widen(1800, 8500)
     outline([False, True, True])
     final = widen(first[0]['options']['walks']['left']['walkWidthMm'], 12000)
@@ -88,9 +112,12 @@ def run(browser, url):
     expect(banks).to_have_count(3)
     assert save(p)['objects'] == final
     outline([False, False, True])
+    if touch:
+        p.touchscreen.tap(*screen(900))
+        p.tap('#mapParent')  # The short inspector can scroll to the last row.
+        expect(p.locator('#mapWalkLeft')).to_be_visible()
     assert not errors, errors
     p.close()
-    print('PASS · oblique walk grips, merged pavement, partial outer strokes, undo, redo and reload')
 
 
 if __name__ == '__main__':

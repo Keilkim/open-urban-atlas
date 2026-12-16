@@ -90,8 +90,18 @@
     </div>
     <div class="floating view">
       <button id="environment" data-icon="sun" title="시간대, 빛과 그림자 조절" aria-label="환경 · 낮과 밤, 그림자" aria-expanded="false" aria-controls="lightPanel">환경</button>
-      <span class="rule"></span><button id="chooseView" data-icon="cube" title="장면 전체를 보는 방향" aria-expanded="false" aria-controls="paletteDirections">장면 시점<span id="degrees" class="srOnly">45°</span></button>
+      <span class="rule"></span>
+      <button id="resetView" data-icon="homeView" title="기본 시점 45°로 돌아가기" aria-label="기본 시점 45°로 돌아가기" hidden><span>기본 시점</span></button>
+      <button id="chooseView" data-icon="cube" title="장면 시점 네 방향" aria-expanded="false" aria-controls="paletteDirections"><span>장면 시점</span><span id="degrees" aria-live="polite">45°</span></button>
       <div id="paletteDirections" class="popup" hidden></div>
+    </div>
+    <div class="floating orbit orbitLeft" role="group" aria-label="장면 왼쪽에서 시점 돌리기">
+      <button data-icon="orbit" data-orbit="1" aria-label="왼쪽 위로 장면 돌리기"></button>
+      <button data-icon="orbit" data-orbit="-1" aria-label="왼쪽 아래로 장면 돌리기"></button>
+    </div>
+    <div class="floating orbit orbitRight" role="group" aria-label="장면 오른쪽에서 시점 돌리기">
+      <button data-icon="orbit" data-orbit="-1" aria-label="오른쪽 위로 장면 돌리기"></button>
+      <button data-icon="orbit" data-orbit="1" aria-label="오른쪽 아래로 장면 돌리기"></button>
     </div>
     <section id="lightPanel" class="popup" aria-label="환경" hidden></section>
     <div id="inspector" hidden></div>
@@ -347,7 +357,8 @@
   <p><b>가린 곳 비춰 보기</b>　건물이나 나무 위에 마우스를 올리면 커서 주변이 반투명해집니다. Shift를 누른 채 클릭하면 바로 뒤의 물체를 선택합니다. 왼쪽 아래 눈 아이콘으로 끌 수 있습니다.</p>
   <p><b>폭 조절</b>　그린 차도나 보도를 선택하고 파란 손잡이를 끌거나 ‘폭’을 누르세요. 잡은 쪽만 움직입니다. 양쪽을 대칭으로 조절하려면 Alt(Option)를 누르고 끄세요. 스냅을 켜고 붙어 있는 보도를 길과 직각으로 끌면 차도 폭이 따라 바뀝니다. 보도만 옮기려면 스냅을 끄세요.</p>
   <p><b>교통섬</b>　왕복 6차로끼리 만나는 삼거리·사거리에서 공간이 충분하면 우회전 교통섬을 그립니다. 속성에서 자동 배치를 끌 수 있습니다. 표시 조건은 개념도용이며 현장별 설치 요건은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
-  <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 평소 우클릭은 삭제입니다.</p>
+  <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 차량 외의 물체는 우클릭으로 삭제합니다.</p>
+  <p><b>야간 조명</b>　노을과 밤에는 자동차와 이륜차에 불이 켜집니다. 자전거는 ‘사람 태우기’를 선택하면 불이 켜집니다. 차량을 우클릭하거나 선택 후 속성을 열면 야간 조명을 바꾸거나 차량을 삭제할 수 있습니다.</p>
   <p><b>실행 취소와 다시 실행</b>　장면과 도면에서 각각 100단계까지 Ctrl+Z로 되돌리고 Ctrl+Y 또는 Ctrl+Shift+Z로 다시 실행합니다. Mac에서는 Ctrl 대신 ⌘를 쓰세요. 되돌린 뒤 새로 편집하면 다시 실행 기록이 지워집니다.</p>
   <p><b>크기와 방향</b>　검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 물체만 보입니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
   <p><b>도로와 보도</b>　차도와 보도의 초록 손잡이는 길이, 파랑은 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
@@ -355,7 +366,8 @@
   <p><b>스냅과 높이</b>　가까운 격자선이나 접합점이 없으면 커서 위치에 놓입니다. 왼쪽 아래에서 격자 간격을 정하고 Alt로 스냅을 잠시 끌 수 있습니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
   <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
   <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
-  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 터치 화면에서는 두 손가락으로 확대하거나 이동하세요. 장면 전체를 다른 방향에서 보려면 오른쪽 위 ‘장면 시점’을 열고 방향을 고르세요. 장면을 비워도 실행 취소가 됩니다.</p>
+  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 터치 화면에서는 두 손가락으로 확대하거나 이동하세요. 장면을 비워도 실행 취소가 됩니다.</p>
+  <p><b>장면 시점</b>　캔버스 양쪽의 휘어진 화살표를 누르면 15°씩 돌아갑니다. 길게 눌렀다가 원하는 각도에서 손을 떼세요. Shift를 누른 채 클릭하면 90°씩 돌아갑니다. 오른쪽 위 ‘장면 시점’에서 네 방향을 바로 고르거나 ‘기본 시점’을 눌러 45°로 돌아가세요.</p>
   <p><b>자료 관리</b>　에셋 관리에서 분류와 소스를 확인하고, 사진 라벨링에서 개인 기기의 실제 사진을 구분하세요. 라벨·세트·장면은 각각 저장합니다.</p>
   <p>도형은 실측 이전의 설계 시안입니다. <span id="assetSummary"></span></p>
 </dialog>

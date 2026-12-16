@@ -54,10 +54,13 @@ function project(xyz,view){
  const [a,b,z]=Bearing.rot(xyz,view-45)
  return [(a-b)*.8660254,(a+b)/2-z]
 }
+function unproject(x,y,z=0){
+ const dx=(x-offset[0])/scale/1.7320508,dy=(y-offset[1])/scale+z
+ return Bearing.rot([dy+dx,dy-dx,z],45-scene.view)
+}
 function plane(e,z=0){
  const b=canvas.getBoundingClientRect()
- const dx=(e.clientX-b.left-offset[0])/scale,dy=(e.clientY-b.top-offset[1])/scale+z
- return R.rot([dy+dx/1.7320508,dy-dx/1.7320508,z],45-scene.view).map(Math.round)
+ return unproject(e.clientX-b.left,e.clientY-b.top,z).map(Math.round)
 }
 // Derive variants from the scene seed and stable object IDs. Existing objects keep their values.
 function variant(p) {
@@ -143,7 +146,7 @@ function location(p,view,root,preview){
   const vw=(size[0]*sx+size[1])*.86603
   unit.box=[x-vw/2-100,y-vw/3.464-size[2]-100,vw+200,vw/1.732+size[2]+200]
  }else{
-  const [a,b,w,h]=m.views[angle]?.bounds||symbols.bounds(unit.key)
+  const [a,b,w,h]=symbols.bounds(unit.key)||m.views[angle]?.bounds
   unit.box=[x+a*size,y+b*size,w*size,h*size]
  }
  return unit
@@ -316,12 +319,16 @@ function setTransform(){
  const s=interval*scale
  $('gridLegend').hidden=$('gridRect').style.display==='none'
  $('gridLegend').textContent='격자 한 칸 '+interval/10+' cm'+(snap&&interval!==step?' · 스냅 '+step/10+' cm':'')
- $('grid').setAttribute('patternTransform','translate('+offset[0]+' '+(offset[1]-s/2)+') scale('+s*1.7320508/56+' '+s/32+')')
+ // Turn the square grid in plan space before applying the isometric slope.
+ $('grid').setAttribute('patternTransform','translate('+offset.join(' ')+') scale('+s*1.7320508+' '+s+') rotate('+
+  (scene.view%90-45)+') scale('+(1/56)+' '+(1/32)+') translate(0 -16)')
  $('grid').firstElementChild.setAttribute('stroke-width',String(22/s))
 }
 function fit(){
  const [x,y,w,h]=currentBox,W=canvas.clientWidth,H=canvas.clientHeight
- base=scale=Math.max(.0005,Math.min((W-55)/Math.max(25000,w),(H-146)/Math.max(h,18500)))
+ // Reserve space for the side controls where the street reaches the edge.
+ const gutter=parts.length?2*(orbitLeft.offsetLeft+orbitLeft.offsetWidth+6):55
+ base=scale=Math.max(.0005,Math.min((W-gutter)/Math.max(25000,w),(H-146)/Math.max(h,18500)))
  offset=[W/2-(x+w/2)*scale,H/2-(y+h/2)*scale]
  setTransform()
 }
@@ -360,7 +367,8 @@ function junctionDraft(){
 }
 const H=window.AtlasHandles,Assembly=window.AtlasAssembly,workspace=$('workspace')
 let aim=null,section=null,propertiesHidden=true,pickHidden=false,hoverPoint=null
-const fixedTools=[...workspace.querySelectorAll('.tools,.view,.zoom,.footTools')]
+const orbitLeft=workspace.querySelector('.orbitLeft')
+const fixedTools=[...workspace.querySelectorAll('.tools,.view,.zoom,.footTools,.orbit')]
 let exclusions=[]
 function measureTools(){
  exclusions=fixedTools.map(n=>[n.offsetLeft-16,n.offsetTop-16,n.offsetLeft+n.offsetWidth+16,n.offsetTop+n.offsetHeight+16])
@@ -417,6 +425,10 @@ function selectionHint(item){
   if(info)return info+' · 파란 손잡이로 차도 폭 조절'
  }
  if(item.code===ramp)return '턱낮춤 · 끌어서 이동 · 양 끝으로 폭 조절'
+ if(Daylight.hasVehicleLights(item.code)){
+  const settings=compactTools()?'속성':'우클릭'
+  return name(item.code)+' '+Bearing.angle(item)+'° · '+settings+'으로 '+(item.code==='vehicle.bicycle'?'탑승과 ':'')+'야간 조명 설정'
+ }
  const grips=spans(item)
  const guide=grips.map(g=>['초록','파랑','주황'][g.axis]+' '+g.label)
  if(P.components(item.code))return name(item.code)+' · 조합을 분리하면 하나씩 옮길 수 있어요.'
@@ -455,7 +467,21 @@ function mark(){
  const focus=focusConflict?.owner===selected&&parts.includes(focusConflict)?focusConflict:null
  const ring=focus?'<circle data-conflict cx="'+focus.x+'" cy="'+focus.y+'" r="'+20/scale+'" stroke="#ca4b19" stroke-width="'+2/scale+'" fill="none"/>':''
  const taps=CurbPanel.targets(target,junction).map(p=>project(p,scene.view)).sort((a,b)=>b[1]-a[1])
- const place=(p,axis)=>placeGrip(p,axis,taps)
+ function place(p,axis){
+  const at=placeGrip(p,axis,taps)
+  if(axis!==2)return at
+  // A plan axis can point straight up when the camera turns. Keep its
+  // ends usable and move only the height control, within the canvas.
+  const blocked=([x,y])=>grips.some(([u,v])=>Math.hypot(x-u,y-v)*scale<30)
+  if(!blocked(at))return at
+  const [x,y]=at,u=x*scale+offset[0],step=u<canvas.clientWidth/2?32:-32
+  for(const dx of [step,-step,step*2,-step*2]){
+   if(u+dx<16||u+dx>canvas.clientWidth-16)continue
+   const next=placeGrip([x+dx/scale,y],axis,taps)
+   if(!blocked(next))return next
+  }
+  return at
+ }
  $('highlight').innerHTML=border+ring+CurbPanel.trace(junction,q=>project(q,scene.view),scale)+axes.map(info=>H.draw(handleTarget,info,scene.view,scale,project,grips,place)).join('')
  if(workspace.classList.contains('manipulating'))return
  bar.classList.toggle('partial',!!piece)
@@ -499,16 +525,36 @@ function positionTools([x,y,w,h],handles,open){
  const cx=offset[0]+(x+w/2)*scale,cy=offset[1]+(y+h/2)*scale
  const W=canvas.clientWidth,V=canvas.clientHeight,bw=bar.offsetWidth,bh=bar.offsetHeight
  const top=offset[1]+y*scale,bottom=top+h*scale
- const leftPanel=cx>W*(W<=670 ? .5 : .6)
- $('inspector').classList.toggle('onLeft',leftPanel)
- const reserve=!open||W<600?0:265
+ const points=handles.map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
+ const panel=$('inspector')
+ let leftPanel=cx>W*(W<=670 ? .5 : .6)
+ let reserve=!open||W<600?0:265
+ // The centre of the parent road can be far from the selected pavement.
+ // Leave the actual grips reachable after every drag, even on a phone
+ // where the inspector can cover them from either side.
+ if(open&&$('mapWalkWidth')&&points.length){
+  panel.classList.remove('avoidWalk')
+  const inset=panel.offsetTop,height=panel.offsetHeight
+  const span=panel.offsetWidth+Math.min(panel.offsetLeft,W-panel.offsetLeft-panel.offsetWidth)
+  const hits=left=>points.filter(([a,b])=>(left?a:W-a)<span+16&&b>=inset-16&&b<=inset+height+16)
+  const here=hits(leftPanel),there=hits(!leftPanel)
+  if(there.length<here.length)leftPanel=!leftPanel
+  if(here.length&&there.length){
+   const ys=points.map(p=>p[1])
+   const low=Math.max(...ys)+16,above=Math.min(...ys)-16-inset,below=V-inset-low
+   panel.style.setProperty('--walk-top',(above>=below?inset:low)+'px')
+   panel.style.setProperty('--walk-room',Math.max(above,below,80)+'px')
+   panel.classList.add('avoidWalk')
+  }
+  if(span+bw+16<=W)reserve=span
+ }
+ panel.classList.toggle('onLeft',leftPanel)
  const minX=8+(leftPanel?reserve:0),maxX=W-8-bw-(leftPanel?0:reserve)
  // Prefer the nearest free space above or below the selection. At high
  // zoom and on phones, also try the corners, clear of the actual grips.
  // On short phone canvases the band immediately below the toolbar can
  // be the only space left above the highest grip of a large building.
  const minY=W<560?56:76,maxY=Math.max(minY,V-(W<560?56:66)-bh)
- const points=handles.map(([x,y])=>[offset[0]+x*scale,offset[1]+y*scale])
  const candidates=[[cx-bw/2,top-bh-23],[cx-bw/2,bottom+23],
   [cx-bw-w*scale/2-16,cy-bh/2],[cx+w*scale/2+16,cy-bh/2],
   [minX,minY],[maxX,minY],[minX,maxY],[maxX,maxY]]
@@ -764,7 +810,12 @@ function render(refit=false){
  $('workspace').dataset.mode=Ink.current(scene).mode
  illuminate()
  environment.sync()
- $('degrees').textContent=scene.view+'°';P.update(scene.view)
+ if(lastView!==scene.view){
+  $('degrees').textContent=scene.view+'°'
+  $('resetView').hidden=scene.view===45
+  P.update(scene.view)
+  measureTools()
+ }
  conflicts=detectConflict(parts)
  focusConflict=null;conflictIndex=0
  $('warning').hidden=!conflicts.length
@@ -1286,6 +1337,14 @@ function inspect(){
  if(free&&object&&!options.mapRoadId&&!options.directionLocked)
   extra='<button class="wide" id="alignHere">여기서 길에 맞추기</button>'+extra
  if(automatic)extra='<label class="row">'+(!free&&(code==='road.straight'||Rows.supports(code))?'끌기 방향 따르기':'스냅 시 도로에 맞춤')+'<input type="checkbox" id="autoFace" '+(options.directionLocked?'':'checked')+'></label>'+extra
+ if(Daylight.hasVehicleLights(code)){
+  const bike=code==='vehicle.bicycle',lit=Daylight.vehicleLights(code,options)
+  extra='<div class="vehicleOptions">'+
+   (bike?'<label>사람 태우기<input type="checkbox" id="bikeRider" '+(options.rider?'checked':'')+'></label>':'')+
+   '<label title="노을과 밤에 전조등과 후미등 켜기">야간 조명<input type="checkbox" id="vehicleLights" '+(lit?'checked':'')+'></label>'+
+   (bike&&options.vehicleLights!=null?'<button id="autoBikeLights">탑승 여부에 맞추기</button>':'')+'</div>'+extra
+ }
+ if(object&&code==='kit.bike')extra+='<small class="landingStatus">‘조합 분리’를 누르면 자전거마다 탑승 여부와 야간 조명을 설정할 수 있어요.</small>'
  if(code==='road.straight'){
   const value=options.roadClass||'local'
   if(object)extra+='<button class="wide" id="sectionStart">일부 구간만 폭 조절</button>'
@@ -1434,6 +1493,21 @@ function inspect(){
   }
   inspect()
  }
+ // A visual preference must not move the vehicle or revalidate its parking spot.
+ function vehicleEdit(fn){
+  if(!object)return edit(fn)
+  change(fn)
+  inspect()
+ }
+ if($('vehicleLights'))$('vehicleLights').onchange=e=>vehicleEdit(()=>{
+  delete options.vehicleLights
+  if(e.target.checked!==Daylight.vehicleLights(code,options))options.vehicleLights=e.target.checked
+ })
+ if($('bikeRider'))$('bikeRider').onchange=e=>vehicleEdit(()=>{
+  if(e.target.checked)options.rider=true
+  else delete options.rider
+ })
+ if($('autoBikeLights'))$('autoBikeLights').onclick=()=>vehicleEdit(()=>delete options.vehicleLights)
  if($('editLot'))$('editLot').onclick=()=>edit(()=>Object.assign(options,Lots.preset(Lots.choice(code),options)))
  if($('sectionStart'))$('sectionStart').onclick=()=>startSection(object)
  if($('avenueExample'))$('avenueExample').onclick=()=>{
@@ -3389,8 +3463,18 @@ canvas.oncontextmenu=e=>{
  e.preventDefault()
  if(aim){stopAim();return}
  if(action){canvas.onpointercancel();return}
+ const unit=e.target.closest('.unit'),id=unit?.dataset.id
+ // A parked bicycle may still belong to a rack kit. Open the owner's
+ // properties in that case so a right-click never removes the whole rack.
+ if(id&&Daylight.hasVehicleLights(parts.find(p=>p.instanceId===unit.atlasPart)?.code)){
+  setTool('pointer')
+  selected=id;propertiesHidden=false
+  inspect();mark()
+  $('inspector').scrollTop=0
+  tip(selectionHint(obj()))
+  return
+ }
  if(pick){setTool('pointer');return}
- const id=e.target.closest('.unit')?.dataset.id
  if(id&&e.target.closest('[data-ground="scramble"]')){
   const ref=pickIntersection(e,obj(id))
   const state=CurbPanel.context(obj(id),null,ref,G.context(scene.objects).network)
@@ -3424,6 +3508,11 @@ function gridSettings(){
 }
 function documentData(){
  const output=clone(scene)
+ // Earlier editors understand the four presets and ignore the fine angle.
+ if(scene.view%90!==45){
+  output.viewOffsetDeg=scene.view%90-45
+  output.view-=output.viewOffsetDeg
+ }
  if(output.mapSource==='OpenStreetMap')output.attribution='© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
  output.grid=gridSettings()
  const relations=[],layout=G.context(scene.objects)
@@ -3721,12 +3810,29 @@ $('undo').onclick=()=>restore(history,future);$('redo').onclick=()=>restore(futu
 $('increase').onclick=()=>zoom(1.25);$('decrease').onclick=()=>zoom(.8)
 $('zoomPct').onclick=()=>zoom(base/scale);$('fit').onclick=()=>{fit();mark()}
 function setView(angle){
+ if(action||scene.view===angle)return
  stopAim()
- if(scene.view===angle)return
- const ratio=scale/base
+ // Refit a centred overview. When inspecting a detail, orbit its ground
+ // point without rounding to the editing grid between successive turns.
+ const [x,y,w,h]=currentBox,cx=canvas.clientWidth/2,cy=canvas.clientHeight/2
+ const centered=Math.hypot(cx-offset[0]-(x+w/2)*scale,cy-offset[1]-(y+h/2)*scale)<.01
+ const overview=centered&&scale===base
+ if(!overview){
+  const [u,v]=project(unproject(cx,cy),angle)
+  offset=[cx-u*scale,cy-v*scale]
+ }
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
- scene.view=angle;render(true);zoom(ratio);mark();saving.changed()
+ clearObstacle()
+ scene.view=angle
+ if(!overview)setTransform()
+ render(overview)
+ saving.changed()
 }
+$('resetView').onclick=()=>{
+ setView(45)
+ if($('resetView').hidden)$('chooseView').focus({preventScroll:true})
+}
+window.AtlasInterface.orbit(step=>setView(Bearing.normal(scene.view+step)))
 P.init(setView,searchChanged)
 function setSnap(enabled){
  snap=enabled

@@ -48,8 +48,8 @@
     const ramp = code === 'curb.ramp', curb = Object.hasOwn(edges, code);
     const bus = code === 'road.lane.bus', bike = code === 'road.lane.bike';
     if (!(road || paving || ramp || curb || bus || bike)) return null;
-    const view = Math.floor(angle / 90);
-    if (!(view >= 0 && view < 4)) return null;
+    if (!Number.isFinite(angle) || (!root.AtlasBearing && ![45,135,225,315].includes(angle))) return null;
+    const [vx,vy]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1];
 
     const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
     const roadWidth = options.roadWidthMm || 7200;
@@ -92,8 +92,7 @@
       });
     }
     function project(u, v, z = 0) {
-      const [a,b] = angle%90===45 ? [[u,v],[-v,u],[-u,-v],[v,-u]][view] : root.AtlasBearing.rot([u,v],angle-45);
-      const X = +((a-b)*0.8660254).toFixed(2), Y = +((a+b)/2-z).toFixed(2);
+      const X = +((vy*u-vx*v)*0.8660254).toFixed(2), Y = +((vx*u+vy*v)/2-z).toFixed(2);
       left=Math.min(left,X); right=Math.max(right,X);
       top=Math.min(top,Y); bottom=Math.max(bottom,Y);
       return X+' '+Y;
@@ -279,7 +278,7 @@
         for(const axis of ['x','y']) for(const sign of [-1,1]) {
           const alongX=axis==='y', half=alongX?x:y;
           if(!alongX&&gaps.some(c=>sign*x>=c.from&&sign*x<=c.to))continue;
-          const visible=sign===(alongX ? (view===0 || view===3 ? 1 : -1) : (view<2 ? 1 : -1));
+          const visible=sign*(alongX?vy:vx)>0;
           const at=(u,inset=0,z=rise)=>alongX?point(u,sign*(y-inset),z):point(sign*(x-inset),u,z);
           const runs=edgeRuns(contacts,axis,sign,half,rise,gaps,shared);
           for(const c of curves){
@@ -323,7 +322,6 @@
         }
         if(clipping){
           clipping=false;
-          const vx=view<2?1:-1,vy=view===0||view===3?1:-1;
           for(const run of corner.curbs(curves,x,y,exposed)){
             if(run.z>=rise)continue;
             const top=p=>point(...p,run.lowered?run.z:rise),floor=p=>point(...p,run.z);
@@ -343,16 +341,16 @@
       } else if(rise)outline([[a,b,c,d,a]]);
     } else {
       const [hLeft,hRight]=edges[code].map(n=>n*rise);
-      const sx = view<2 ? 1 : -1, sy = view===0 || view===3 ? 1 : -1;
+      const sx = Math.sign(vx)||1, sy = Math.sign(vy)||1;
       const near = [point(-x,sy*y,hLeft),point(x,sy*y,hRight)];
       const far = [point(-x,-sy*y,hLeft),point(x,-sy*y,hRight)];
       const base = [point(-x,sy*y),point(x,sy*y)];
       const end = sx>0 ? 1 : 0, other = 1-end;
       const foot = point(sx*x,-sy*y);
-      const visibleEnd = (sx>0 ? hRight : hLeft)>0;
+      const visibleEnd = vx!==0 && (sx>0 ? hRight : hLeft)>0;
       // Only exposed faces participate in the silhouette. At a lowered end
       // the visible side is triangular and there is no artificial kerb step.
-      if (hLeft || hRight) face([base[0],base[1],near[1],near[0]],fill,original ? .86 : 1);
+      if (vy && (hLeft || hRight)) face([base[0],base[1],near[1],near[0]],fill,original ? .86 : 1);
       if (visibleEnd) face([near[end],far[end],foot,base[end]],fill,original ? .78 : 1);
       face([far[0],far[1],near[1],near[0]],fill);
       outline([far,base]);

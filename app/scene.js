@@ -51,6 +51,11 @@ function decode(input){
  if(Object.hasOwn(input,'drawings'))result.drawings=Drawing.library(input.drawings)
  result.sceneId=input.sceneId===A.scene.sceneId?input.sceneId:'SC-LOCAL'
  result.view=input.view
+ if(Object.hasOwn(input,'viewOffsetDeg')){
+  const offset=input.viewOffsetDeg
+  if(!Number.isInteger(offset)||offset%15||offset< -45||offset>=45)throw Error('장면 시점을 확인하세요.')
+  result.view+=offset
+ }
  if(Object.hasOwn(input,'environment'))result.environment=globalThis.AtlasDaylight.read(input.environment)
  if([100,300,600,1200].includes(input.grid?.stepMm)){
   result.grid={stepMm:input.grid.stepMm,snap:input.grid.snap!==false,visible:input.grid.visible===true}
@@ -97,6 +102,14 @@ function decode(input){
      opt.repeat=clamp(params.repeat,1,12)
    }
    Object.assign(opt,G.read(o.code,params))
+   if(Object.hasOwn(params,'vehicleLights')&&globalThis.AtlasDaylight.hasVehicleLights(o.code)){
+    if(typeof params.vehicleLights!=='boolean')throw Error('차량의 야간 조명 설정을 확인하세요.')
+    opt.vehicleLights=params.vehicleLights
+   }
+   if(o.code==='vehicle.bicycle'&&Object.hasOwn(params,'rider')){
+    if(typeof params.rider!=='boolean')throw Error('자전거 탑승 설정을 확인하세요.')
+    if(params.rider)opt.rider=true
+   }
    if(o.code==='sidewalk.paving'&&typeof params.pavingGroup==='string'&&
       /^[a-zA-Z0-9_-]{1,80}$/.test(params.pavingGroup))opt.pavingGroup=params.pavingGroup
    if(Object.hasOwn(params,'mount')){

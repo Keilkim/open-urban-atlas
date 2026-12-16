@@ -166,7 +166,7 @@ function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes),co
 }
 
 function render(shapes,index,side,walk,view,joins,budget,p){
- const sx=view<180?1:-1,sy=view===45||view===315?1:-1
+ const [sx,sy]=globalThis.AtlasBearing?.camera(view)||[view<180?1:-1,view===45||view===315?1:-1]
  const rise=walk.walkHeightMm
  const project=([x,y],z=rise)=>Math.round(.8660254*(sy*x-sx*y))+' '+Math.round(.5*(sx*x+sy*y)-z)
  let top='',rim='',outer='',joints='',back='',blocks='',base=''

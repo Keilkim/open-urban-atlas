@@ -3,11 +3,11 @@
 (function(root){
 'use strict'
 function draw(item,angle,style,ink){
-  const view=[45,135,225,315].indexOf(angle)
-  if(!item?.through||view<0)return null
+  if(!item?.through||!Number.isFinite(angle)||(!root.AtlasBearing&&![45,135,225,315].includes(angle)))return null
   const half=(item.options?.widthMm||3000)/2,H=Math.max(0,item.ramp?.height??0)
   const front=1050,rear=front-(item.options.walkWidthMm||3000),kerb=300
-  const sx=view<2?1:-1,sy=view===0||view===3?1:-1
+  const [dx,dy]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
+  const sx=Math.sign(dx)||1
   const road=ink.fill||style.roadFill,stone=ink.fill||style.curbFill
   const {innerWidth:I,outerWidth:O,innerStroke:inner,outerStroke:outer}=ink
   const shade=ink.mode==='original' ? .76 : .89
@@ -16,7 +16,7 @@ function draw(item,angle,style,ink){
   const parts=[]
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
   function point(x,y,z=0){
-    const u=+((sy*x-sx*y)*.8660254).toFixed(2),v=+((sx*x+sy*y)/2-z).toFixed(2)
+    const u=+((dy*x-dx*y)*.8660254).toFixed(2),v=+((dx*x+dy*y)/2-z).toFixed(2)
     x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)
     return u+' '+v
   }
@@ -30,8 +30,8 @@ function draw(item,angle,style,ink){
   const rim=(x,z)=>[point(x,rear,z),point(x,front,z)]
   // At the far end the raised pavement projects above the road plane.
   // Cover its former edge with the road colour, with no transverse stroke.
-  if(H){
-    const far=sy>0?rear:front
+  if(H&&dy){
+    const far=dy>0?rear:front
     face('driveway-cover',[point(-half,far),point(half,far),point(half,far,H),point(-half,far,H)],road)
   }
   face('driveway',[point(-half,rear),point(half,rear),point(half,front),point(-half,front)],road)
@@ -43,7 +43,7 @@ function draw(item,angle,style,ink){
     }
     const lip=rim(x,H),outside=rim(back,H)
     // The wall faces into the opening, so only the far curb exposes a riser.
-    if(side===-sx){
+    if(side*dx<0){
       const foot=rim(x,0)
       face('curb-face',[...foot,lip[1],lip[0]],wall)
       line(foot,O,outer,'outerStroke')

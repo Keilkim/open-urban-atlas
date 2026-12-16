@@ -73,11 +73,12 @@ function source(code,angle,model){
  const svg=document.createElementNS(ns,'svg')
  svg.innerHTML=model?model.body:window.VIEWS[code][angle]
  const cut=model?null:window.INNER_EDGES[code]?.[angle]
- let index=0
- const list=Array.from(svg.firstElementChild.children,el=>{
+ let index=0,rider=false
+ const list=Array.from(svg.firstElementChild.children,(el,i)=>{
+  if(model?.rider?.[i])rider=model.rider[i].startsWith('rider-')
   const tag=el.localName
   const edge=tag==='polygon'?cut?.[index++]:undefined
-  return {tag,edge,points:el.getAttribute('points'),fill:el.getAttribute('fill'),
+  return {tag,edge,rider,points:el.getAttribute('points'),fill:el.getAttribute('fill'),
    stroke:el.getAttribute('stroke'),width:Number(el.getAttribute('stroke-width')),
    face:el.dataset.fill,line:el.dataset.stroke,shade:Number(el.dataset.fillShade||1),
    opacity:el.getAttribute('opacity'),text:tag==='text'?el.outerHTML:''}
@@ -109,6 +110,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
  const signal=code==='traffic_control.signal.head'||code==='traffic_control.signal.countdown'
  const facade=building||code.startsWith('vehicle.')
  const {innerWidth:inside,outerWidth:outside,innerStroke:inner,outerStroke:outer}=ink
+ const riderAccent=model?.rider&&ink.accentPeople!==false&&!ink.local&&style.personStroke
  const fragments=[]
  const stroke=(c,w,role='innerStroke')=>w?' stroke="'+c+'" stroke-width="'+w+'" data-stroke="'+role+'"':''
  // A road or paving module has no exposed side at a join inside the intersection.
@@ -140,7 +142,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    if(!flat||inside)fragments.push(flat?p.text.replace(/fill="#[\da-f]{6}"/i,'fill="'+inner+'"'):p.text)
    continue
   }
-  const role=faceRole(code,p)
+  const role=p.rider?'personFill':faceRole(code,p)
   // Retain the dark lenses in line drawings. Active LEDs stay luminous
   // at night, outside the six-digit scene material replacement table.
   if(signal&&(p.fill==='#36f3bd'||p.stroke==='#36f3bd')){
@@ -160,11 +162,12 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    if(rawLines)line=stroke(style[p.line]||p.stroke,p.width,p.line||'detail')
    else if(p.width>=75&&!p.line){
     // Thick painted parts, including limbs and tree branches, have their own silhouette.
-    line=stroke(flat?fill:p.stroke,p.width,'body')
+    if(p.rider&&p.stroke==='#283d50')line=stroke(riderAccent||outer,p.width+outside*.7,'outerStroke')
+    else line=stroke(flat?fill:p.stroke,p.width,'body')
    }else{
     if(!inside||flat&&building&&texture.has(p.stroke))continue
     line=p.line==='sharedSeam'?stroke(style.sharedSeam,p.width*inside/22,'sharedSeam'):
-      stroke(inner,Math.min(1.2,p.width/20)*inside)
+      stroke(p.rider&&riderAccent||inner,Math.min(1.2,p.width/20)*inside)
    }
    fragments.push('<polyline points="'+p.points+'" fill="none"'+line+'/>')
    continue
@@ -175,6 +178,8 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
   let line='',detail=''
   if(rawLines){
    if(p.width)line=stroke(style[p.line]||p.stroke,p.width*(scene.strokeScale||1),p.line)
+  }else if(p.rider){
+   line=stroke(riderAccent||inner,Math.max(inside*.45,outside*.6))
   }else if(inside){
    // A single polygon may contribute only some of its edges to the inside drawing.
    const factor=p.width&&flat&&facade?Math.max(.8,p.width/20):p.width/20
@@ -185,7 +190,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    if(flat&&code==='sidewalk.tactile.dot'&&p.fill==='#ffe57b')line=stroke(inner,inside*.25)
    if(flat&&code==='road.straight'&&role==='laneMarking')line=stroke(inner,inside*.55)
   }
-  if(contours)contour+='M'+p.points+'Z'
+  if(contours&&!p.rider)contour+='M'+p.points+'Z'
   const material=building&&role==='windowFill'?'var(--room2,'+fill+')':
     code==='street_furniture.streetlight'&&p.fill==='#ffe8a3'?'var(--bulb,'+fill+')':fill
   fragments.push('<polygon points="'+p.points+'" fill="'+material+'"'+line+tint+'/>',detail)
@@ -196,13 +201,17 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
  if(outline)fragments.push('<path d="'+path+'" fill="none"'+outline+'/>')
  return fragments.join('')
 }
-function special(options,scene,ink){
+function special(options,scene,ink,angle){
  const {style}=scene
  if(options.round){
   return '<ellipse rx="2572" ry="1485" fill="'+(ink.fill||style.curbFill)+'" stroke="'+ink.outerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.outerWidth:105)+'"/>'+
    '<ellipse rx="2270" ry="1310" fill="'+(ink.fill||style.vegetationFill)+'" stroke="'+ink.innerStroke+'" stroke-width="'+(scene.ink||ink.local?ink.innerWidth:0)+'"/>'
  }
- return '<path d="M-6240 0 0-3605 6240 0 0 3605Z" fill="'+(ink.fill||style.roadFill)+'"/>'
+ // The plain centre of a junction is a square in the street plane.
+ const [u,v]=window.AtlasBearing.camera(angle)
+ const corners=[[-3605,-3605],[3605,-3605],[3605,3605],[-3605,3605]]
+ const path=corners.map(([x,y])=>Math.round((v*x-u*y)*.8660254)+' '+Math.round((u*x+v*y)/2)).join('L')
+ return '<path d="M'+path+'Z" fill="'+(ink.fill||style.roadFill)+'"/>'
 }
 // Curbs, stripes and road slabs end at two stations. Move each end along the ground
 // axis without scaling a vertical face or the thickness of an end cap.
@@ -239,9 +248,10 @@ function library(host){
   ink.local=!!local
   const tile=root.code.startsWith('road.intersection.')
   const kind=p.options.round?'round':p.options.unmarked?'unmarked':''
+  const rider=p.code==='vehicle.bicycle'&&p.options.rider===true
   if(!variants[p.code]||ink.mode!=='original'||ink.fill)vi=0
   const override=local?[ink.fill||'multi',ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#',''):''
-  const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),String(angle).replace('.','_'),vi,tile?'tile':'',kind,
+  const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),String(angle).replace('.','_'),vi,tile?'tile':'',kind,rider?'rider':'',
    stretch||oblique&&p.options.widthMm?p.options.widthMm:'',override].filter(v=>v!=='').join('-')
   let entry=cache.get(id)
   if(!entry){
@@ -252,12 +262,12 @@ function library(host){
    node.setAttribute('stroke-linejoin','round')
    host.append(node)
    const ratio=oblique&&p.options.widthMm?p.options.widthMm/window.ATLAS.items[p.code].design.dimensions[0]:1
-   const model=oblique&&window.AtlasMapModels.draw(p.code,angle,ratio)
+   const model=(oblique||rider)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
    const draw=()=>{
-    node.innerHTML=kind?special(p.options,scene,ink):body(p.code,angle,vi,scene,ink,tile,id,model)
+    node.innerHTML=kind?special(p.options,scene,ink,angle):body(p.code,angle,vi,scene,ink,tile,id,model)
     if(stretch)stretchGround(node,stretch)
    }
-   if(oblique||kind||!window.AtlasArtwork?.lazy)draw()
+   if(oblique||rider||kind||!window.AtlasArtwork?.lazy)draw()
    else{
     if(!window.VIEWS[p.code]){
      const [x,y,w,h]=window.ATLAS.items[p.code].views[angle].bounds
