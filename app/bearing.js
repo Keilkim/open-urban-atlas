@@ -24,5 +24,23 @@ function parts(root,plan){
  })
  return plan
 }
-return {normal,angle,rot,camera,parts}
+// Orthographic camera. At the isometric elevation all three world axes
+// have equal projected lengths. Keep the original constants at that stop.
+const isoPitch=Math.atan(1/Math.SQRT2)*180/Math.PI
+let pitch=isoPitch,g=1,h=1
+function setPitch(degrees=isoPitch){
+ if(degrees===pitch)return
+ pitch=degrees
+ const a=pitch*Math.PI/180
+ g=pitch===isoPitch?1:Math.sin(a)*Math.sqrt(3)
+ h=pitch===isoPitch?1:Math.cos(a)*Math.sqrt(1.5)
+}
+function isometric(draw){
+ const old=pitch
+ if(old===isoPitch)return draw()
+ setPitch()
+ try{return draw()}finally{setPitch(old)}
+}
+return {normal,angle,rot,camera,parts,isoPitch,setPitch,isometric,
+ get pitch(){return pitch},get tilted(){return pitch!==isoPitch},get g(){return g},get h(){return h}}
 })()

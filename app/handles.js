@@ -124,7 +124,7 @@ function draw(item,info,view,scale,project,grips,placeGrip){
 // Project screen motion onto the true unpadded axis. For single-ended
 // stretches move the centre by half of the snapped delta, in local axes.
 function delta(item,axis,dx,dy,view,scale,project){
- if(axis===2)return -dy/scale
+ if(axis===2)return -dy/(scale*(globalThis.AtlasBearing?.h??1))
  const [u,v]=project(axisVector(item,axis,1),view)
  return (dx*u+dy*v)/(scale*(u*u+v*v))
 }

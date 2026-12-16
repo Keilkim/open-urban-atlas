@@ -49,6 +49,7 @@
     const bus = code === 'road.lane.bus', bike = code === 'road.lane.bike';
     if (!(road || paving || ramp || curb || bus || bike)) return null;
     if (!Number.isFinite(angle) || (!root.AtlasBearing && ![45,135,225,315].includes(angle))) return null;
+    const groundScale=root.AtlasBearing?.g??1,lift=root.AtlasBearing?.h??1;
     const [vx,vy]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1];
 
     const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
@@ -92,7 +93,7 @@
       });
     }
     function project(u, v, z = 0) {
-      const X = +((vy*u-vx*v)*0.8660254).toFixed(2), Y = +((vx*u+vy*v)/2-z).toFixed(2);
+      const X = +((vy*u-vx*v)*0.8660254).toFixed(2), Y = +((vx*u+vy*v)/2*groundScale-z*lift).toFixed(2);
       left=Math.min(left,X); right=Math.max(right,X);
       top=Math.min(top,Y); bottom=Math.max(bottom,Y);
       return X+' '+Y;

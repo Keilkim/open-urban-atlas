@@ -316,16 +316,23 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
     step:AtlasMapArt.height({...shape,floors:2})-AtlasMapArt.height({...shape,floors:1})}
   ]
  }
- function resizeControls(shape,grips){
-  const item=AtlasMapPresets.placement(shape)
-  return axes(shape).map(info=>H.draw(item,info,current().view,scale(),project,grips,place)).join('')
+ function shapeProject(shape){
+  const {terrain,view}=current()
+  if(!terrain||shape.kind!=='building')return project
+  // Imported buildings rest on a level foundation, including their handles.
+  const {z}=AtlasTerrain.foundation(terrain,shape.points,view)
+  return ([x,y,h=0],v)=>flatProject([x,y,z+h],v)
  }
- function guide(shape,interactive=true,accent='#0665ce'){
+ function resizeControls(shape,grips,at){
+  const item=AtlasMapPresets.placement(shape)
+  return axes(shape).map(info=>H.draw(item,info,current().view,scale(),at,grips,place)).join('')
+ }
+ function guide(shape,interactive=true,accent='#0665ce',at=shapeProject(shape)){
   const road=shape.kind==='road',s=scale(),z=road?0:AtlasMapArt.height(shape)
-  const projectAt=h=>shape.points.map(([x,y])=>project([x,y,h],current().view))
+  const projectAt=h=>shape.points.map(([x,y])=>at([x,y,h],current().view))
   const vertices=projectAt(z)
   const line=points=>'M'+points.map(p=>p.join(' ')).join('L')+(road?'':'Z')
-  const holes=(shape.holes||[]).map(h=>line(h.map(([x,y])=>project([x,y,z],current().view)))).join('')
+  const holes=(shape.holes||[]).map(h=>line(h.map(([x,y])=>at([x,y,z],current().view)))).join('')
   let result='<path fill-rule="evenodd" d="'+line(vertices)+holes+'" stroke="'+accent+'" stroke-width="'+2/s+'" fill="'+
    (road||shape.kind==='site'?'none':accent)+'" fill-opacity=".14"/>'
   if(!road){
@@ -359,6 +366,13 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
   }
   return axes.map(info=>H.draw(item,info,current().view,s,project,grips,placeHandle)).join('')
  }
+ function roadGuide(road,color,opacity){
+  const {terrain,view}=current()
+  if(terrain)return '<path d="'+AtlasMapArt.roadGuide(road,terrain,view)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'
+  const matrix=[...flatProject([1,0,0],view),...flatProject([0,1,0],view),0,0]
+  return '<path transform="matrix('+matrix.join(' ')+')" d="M'+road.points.map(p=>p.join(' ')).join('L')+
+   '" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+road.widthMm+'"/>'
+ }
  function mark(){
   const shape=selected()
   if(!shape)return false
@@ -367,17 +381,15 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
   if(hit?.side){
    warning=F.preview(current(),{index:hit.road,key:hit.side,value:plan[hit.road].walks[hit.side]})
   }else if(hit){
-   const road=plan[hit.road],view=current().view
-   const matrix=[...flatProject([1,0,0],view),...flatProject([0,1,0],view),0,0]
-   warning='<path transform="matrix('+matrix.join(' ')+')" d="M'+road.points.map(p=>p.join(' ')).join('L')+
-    '" fill="none" stroke="#e85c0c" stroke-opacity=".45" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+road.widthMm+'"/>'
+   warning=roadGuide(plan[hit.road],'#e85c0c',.45)
   }
-  const grips=points?shape.points.map(([x,y])=>project([x,y,AtlasMapArt.height(shape)],current().view)):[]
+  const at=shapeProject(shape)
+  const grips=points?shape.points.map(([x,y])=>at([x,y,AtlasMapArt.height(shape)],current().view)):[]
   if(part!=null){
    const {item,axes}=F.grips(shape,part,anchor,plan,index)
    layer.innerHTML=F.preview(current(),{index,key:part,value:fitting()})+
     fittingControls(item,axes,grips)
-  }else layer.innerHTML=warning+guide(shape,points)+(points?'':resizeControls(shape,grips))
+  }else layer.innerHTML=warning+guide(shape,points,undefined,at)+(points?'':resizeControls(shape,grips,at))
   controls(shape,grips)
   return true
  }
@@ -393,7 +405,12 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
    }
   }
   const fit=(precise||e.target).closest('[data-map-walk],[data-map-crossing]')?.dataset
-  if(fit?.mapWalk)return {index:Number(fit.walkIndex),part:fit.mapWalk}
+  if(fit?.mapWalk){
+   // Pick the top of the walk. At a shallow pitch a kerb's full height
+   // can otherwise move the selected station onto the next bend.
+   const index=Number(fit.walkIndex),part=fit.mapWalk
+   return {index,part,z:F.get(current().mapShapes[index],part).walkHeightMm}
+  }
   if(id?.startsWith('mapshape/'))return {index:Number(id.slice(9)),part:fit?Number(fit.mapCrossing):null}
  }
  function start(hit,pos,event){
@@ -424,9 +441,9 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
   const {info,side,start,before}=state
   const item=state.item||AtlasMapPresets.placement(before[index])
   const dx=e.clientX-start[0],dy=e.clientY-start[1]
-  let travel=-dy/scale()
+  let travel=-dy/(scale()*(globalThis.AtlasBearing?.h??1))
   const {view,terrain}=current()
-  if(info.direction&&terrain){
+  if(info.direction&&terrain&&before[index].kind!=='building'){
    travel=AtlasTerrain.gripTravel(terrain,view,item,info,side,dx/scale(),dy/scale())
   }else if(info.direction){
    const [u,v]=flatProject([...info.direction,0],view)
@@ -443,13 +460,7 @@ function attach({current,ready,commit,done,project,flatProject=project,scale,tip
  }
  function preview(next,before,active){
   const shape=next[active]
-  const road=shape.kind==='road'
-  let footprint=''
-  if(road){
-   const matrix=[...flatProject([1,0,0],current().view),...flatProject([0,1,0],current().view),0,0]
-   footprint='<path transform="matrix('+matrix.join(' ')+')" d="M'+shape.points.map(p=>p.join(' ')).join('L')+
-    '" fill="none" stroke="#147668" stroke-opacity=".24" stroke-width="'+shape.widthMm+'" stroke-linejoin="round" stroke-linecap="round"/>'
-  }
+  const footprint=shape.kind==='road'?roadGuide(shape,'#147668',.24):''
   return footprint+next.map((s,i)=>i===active?guide(s,false):s!==before[i]?guide(s,false,'#188575'):'').join('')
  }
  function drag(state,pos,step,finish,moved,event){

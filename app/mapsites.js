@@ -98,7 +98,7 @@ function guide(shape,view,project,scale){
 // the lot frame. No per-tile objects or global SVG clip IDs are needed.
 function draw(shape,project,p,budget,terrain){
  const {x,y,angle,widthMm,depthMm}=AtlasMapEdits.frame(shape)
- const c=Math.cos(deg(angle)),s=Math.sin(deg(angle)),h=shape.walkHeightMm
+ const c=Math.cos(deg(angle)),s=Math.sin(deg(angle)),h=shape.walkHeightMm*(globalThis.AtlasBearing?.h??1)
  const rings=[shape.points,...shape.holes||[]]
  const pt=(q,z=h)=>{const [u,v]=project(q);return Math.round(u)+' '+Math.round(v-z)}
  let faces='',top='',joints=''

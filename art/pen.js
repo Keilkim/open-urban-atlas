@@ -20,10 +20,11 @@ function pen(view,layers,scaleX=1) {
   const sx=view<180?1:-1,sy=view<90||view>=270?1:-1
   const dx=quarter?sx:view%180===0?0:Math.SQRT2*Math.sin(t)
   const dy=quarter?sy:view%180===90?0:Math.SQRT2*Math.cos(t)
+  const groundScale=globalThis.AtlasBearing?.g??1,lift=globalThis.AtlasBearing?.h??1
   const parts=[], points=[]
   function project(x,y,z=0) {
     x*=scaleX
-    const pt=[n((x*dy-y*dx)*.8660254),n((x*dx+y*dy)*.5-z)]
+    const pt=[n((x*dy-y*dx)*.8660254),n((x*dx+y*dy)*.5*groundScale-z*lift)]
     if(!pt.every(Number.isFinite))throw Error('Invalid vertex')
     points.push(pt)
     return pt
@@ -66,7 +67,7 @@ function pen(view,layers,scaleX=1) {
     if(!k)return
     const width=quarter&&scaleX===1?'.866':Math.abs(u-a)/1000
     const str=String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    parts.push('<text text-anchor="middle" dominant-baseline="central" transform="matrix('+width+' '+(k*(v-b)/1000)+' 0 1 '+a+' '+b+')" font-size="'+size+'" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="800" '+paint(c)+'>'+str+'</text>')
+    parts.push('<text text-anchor="middle" dominant-baseline="central" transform="matrix('+width+' '+(k*(v-b)/1000)+' 0 '+lift+' '+a+' '+b+')" font-size="'+size+'" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="800" '+paint(c)+'>'+str+'</text>')
   }
   function finish(){
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity
@@ -78,6 +79,6 @@ function pen(view,layers,scaleX=1) {
   }
   // Record the first SVG child of a logical part without emitting extra markup.
   const layer=layers?name=>{layers[name]=parts.length}:undefined
-  return {box,poly,cyl,text,line,ring,view,sx,sy,dx,dy,finish,layer}
+  return {box,poly,cyl,text,line,ring,view,sx,sy,dx,dy,groundScale,lift,runPerRise:lift/groundScale,finish,layer}
 }
 module.exports={pen,colors,shade}

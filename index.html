@@ -95,7 +95,7 @@
       <button id="environment" data-icon="sun" title="시간대, 빛과 그림자 조절" aria-label="환경 · 낮과 밤, 그림자" aria-expanded="false" aria-controls="lightPanel">환경</button>
       <span class="rule"></span>
       <button id="resetView" data-icon="homeView" title="기본 시점 45°로 돌아가기" aria-label="기본 시점 45°로 돌아가기" hidden><span>기본 시점</span></button>
-      <button id="chooseView" data-icon="cube" title="장면 시점 네 방향" aria-expanded="false" aria-controls="paletteDirections"><span>장면 시점</span><span id="degrees" aria-live="polite">45°</span></button>
+      <button id="chooseView" data-icon="cube" title="자유 시점과 아이소메트릭 · 오른쪽 버튼을 누르고 끌어 회전" aria-expanded="false" aria-controls="paletteDirections"><span>3D 시점</span><span id="degrees" aria-live="polite">45°</span></button>
       <div id="paletteDirections" class="popup" hidden></div>
     </div>
     <div class="floating orbit orbitLeft" role="group" aria-label="장면 왼쪽에서 시점 돌리기">
@@ -151,6 +151,7 @@
     <div class="canvasNotes">
       <div id="hint"></div>
       <div id="mapFootnote" hidden>
+        <button id="mapStreetView" hidden aria-pressed="false" title="길을 누르거나 보려는 방향으로 끌면 위치와 방향을 Google 스트리트 뷰에 보냅니다.">스트리트 뷰 ↗</button>
         <button id="parkShortcut" aria-haspopup="dialog" hidden>공원·지형 계획</button>
         <button id="mapOverlap" hidden title="도로와 겹쳐 보이는 건물을 차례로 확대합니다"></button>
         <button id="mapCheckAssets" hidden title="지도에서 배치를 확인할 에셋을 차례로 확대합니다"></button>
@@ -492,7 +493,7 @@
   <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
   <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
   <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 터치 화면에서는 두 손가락으로 확대하거나 이동하세요. 장면을 비워도 실행 취소가 됩니다.</p>
-  <p><b>장면 시점</b>　캔버스 양쪽의 휘어진 화살표를 누르면 15°씩 돌아갑니다. 길게 눌렀다가 원하는 각도에서 손을 떼세요. Shift를 누른 채 클릭하면 90°씩 돌아갑니다. 오른쪽 위 ‘장면 시점’에서 네 방향을 바로 고르거나 ‘기본 시점’을 눌러 45°로 돌아가세요.</p>
+  <p><b>3D 시점</b>　마우스 오른쪽 버튼을 누르고 좌우로 끌면 회전하고 위아래로 끌면 내려다보는 각도가 바뀝니다. 터치 화면에서는 오른쪽 위 각도 메뉴에서 ‘자유 시점’을 켜세요. ‘선택’이나 Esc로 편집에 돌아옵니다. 옆 화살표는 15°씩, Shift와 함께 누르면 90°씩 회전합니다. ‘기본 시점’은 45° 아이소메트릭으로 돌아갑니다.</p>
   <p><b>자료 관리</b>　에셋 관리에서 분류와 소스를 확인하고, 사진 라벨링에서 개인 기기의 실제 사진을 구분하세요. 라벨·세트·장면은 각각 저장합니다.</p>
   <p>도형은 실측 이전의 설계 시안입니다. <span id="assetSummary"></span></p>
 </dialog>
@@ -650,7 +651,7 @@
 <script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
 <script src="app/modulepath.js"></script><script src="app/modulerow.js"></script><script src="app/modules.js"></script>
 <script src="app/drafts.js"></script><script src="app/folder.js"></script><script src="app/saving.js"></script>
-<script src="app/interface.js"></script><script src="app/touchview.js"></script>
+<script src="app/interface.js"></script><script src="app/touchview.js"></script><script src="app/orbit.js"></script>
 <script src="app/haebangchon.js"></script><script src="app/mapdata.js"></script><script src="app/maplayout.js"></script>
 <script src="app/mapshapes.js"></script><script src="app/mapclearance.js"></script><script src="app/mapjoins.js"></script><script src="app/mapmarkings.js"></script>
 <script src="app/mapwalkart.js"></script><script src="app/mapwalkjoins.js"></script><script src="app/mapcrossing.js"></script><script src="app/mapzebra.js"></script><script src="app/mapfittings.js"></script>

@@ -75,6 +75,120 @@ function table(id,rows){
   target.append(row)
  }
 }
+// Keep only the inverse survey transform alongside the current workspace.
+// Both layout modes use millimetres from the crop centre. The block layout
+// also rotates by -angle. Never infer a location from a saved scene.
+function streetFrame(data,crop,layout){
+ if(typeof data.lonLat!=='function'||!layout.stats?.roads)return
+ return {lonLat:data.lonLat,x:crop.x+crop.w/2,y:crop.y+crop.h/2,angle:layout.angle}
+}
+function street({plane,project,scale,current,begin,tip}){
+ const button=$('mapStreetView'),canvas=$('canvas')
+ const guide=document.createElementNS(canvas.namespaceURI,'g')
+ guide.id='streetViewGuide'
+ guide.setAttribute('pointer-events','none')
+ guide.innerHTML='<path d="M0 -6V-31 M-7 -24L0 -31L7 -24" fill="none" stroke="white" stroke-width="8"/>'+
+  '<path d="M0 -6V-31 M-7 -24L0 -31L7 -24" fill="none" stroke="#145ea9" stroke-width="4"/>'+
+  '<circle r="6" fill="#145ea9" stroke="white" stroke-width="3"/>'
+ let frame,active=false,drag
+ function cancel(){
+  if(!active)return
+  active=false;drag=null
+  guide.remove()
+  canvas.classList.remove('streetPicking')
+  button.setAttribute('aria-pressed','false')
+  tip('')
+ }
+ function switchTo(next){
+  cancel()
+  const previous=frame
+  frame=next
+  button.hidden=!frame
+  return previous
+ }
+ button.onclick=()=>{
+  if(active){cancel();return}
+  if(!frame||!begin())return
+  active=true
+  button.setAttribute('aria-pressed','true')
+  canvas.classList.add('streetPicking')
+  tip('길을 누르거나 보려는 방향으로 끌면 위치와 방향을 Google에 보내 새 창에서 엽니다. Esc로 취소하세요.')
+ }
+ function nearest(point){
+  const scene=current(),slack=Math.min(3000,5/scale())
+  let best
+  function check(road,width){
+   const q=AtlasMapFittings.nearest(road,point)
+   if(q.distance<=width/2+slack&&(!best||q.distance<best.distance))best=q
+  }
+  for(const s of scene.mapShapes||[])if(s.kind==='road')check(s,s.widthMm)
+  for(const o of scene.objects)if(o.code==='road.straight'){
+   const [x,y]=o.position,{lengthMm,repeat,roadWidthMm}=o.options
+   const half=(lengthMm||7200*(repeat||1))/2
+   const [a,b]=AtlasBearing.rot([half,0],AtlasBearing.angle(o))
+   check({points:[[x-a,y-b],[x+a,y+b]]},roadWidthMm||7200)
+  }
+  return best
+ }
+ function aim(e){
+  const p=plane(e),q=drag?.road||nearest(p)
+  if(!q){guide.remove();return}
+  const {x,y}=q
+  let {u,v}=q
+  // A tap follows the local tangent. Dragging chooses the direction
+  // independently of road bearing, camera orbit, zoom and terrain.
+  if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=5){
+   const dx=p[0]-x,dy=p[1]-y,d=Math.hypot(dx,dy)
+   if(d>1){u=dx/d;v=dy/d}
+  }
+  const view=current().view,[a,b]=project([x,y,0],view)
+  const [c,d]=project([x+1000*u,y+1000*v,0],view)
+  const angle=Math.atan2(c-a,b-d)*180/Math.PI
+  guide.setAttribute('transform','translate('+a+' '+b+') scale('+1/scale()+') rotate('+angle+')')
+  if(!guide.isConnected)$('world').append(guide)
+  return {x,y,u,v}
+ }
+ function open({x,y,u,v}){
+  const [dx,dy]=AtlasBearing.rot([x,y],frame.angle)
+  const [lon,lat]=frame.lonLat(frame.x+dx/1000,frame.y+dy/1000)
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+   tip('이 지점의 지도 좌표를 확인할 수 없습니다.');return
+  }
+  const heading=(Math.round(Math.atan2(u,-v)*180/Math.PI+frame.angle)+360)%360
+  const url='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+
+   lat.toFixed(6)+'%2C'+lon.toFixed(6)+'&heading='+heading
+  const width=Math.round(screen.availWidth*.43)
+  const popup=innerWidth>=960?',popup,width='+width+',height='+screen.availHeight+',left='+(screen.availWidth-width)+',top=0':''
+  cancel()
+  window.open(url,'_blank','noopener,noreferrer'+popup)
+  tip('Google 스트리트 뷰 · 주변 영상 유무는 Google에서 확인하세요. 창이 열리지 않으면 팝업 설정을 확인하세요.')
+ }
+ function point(e){
+  if(!active)return
+  e.stopImmediatePropagation()
+  e.preventDefault()
+  if(e.type==='pointerdown'){
+   if(!e.isPrimary||e.button!==0||drag)return
+   const road=nearest(plane(e))
+   if(!road){tip('차도 위를 누르고 원하는 방향으로 끌어 주세요.');return}
+   canvas.setPointerCapture(e.pointerId)
+   drag={road,id:e.pointerId,x:e.clientX,y:e.clientY}
+  }
+  if(drag&&drag.id!==e.pointerId)return
+  if(e.type==='pointerup'){
+   if(!drag)return
+   if(e.isTrusted&&canvas.contains(document.elementFromPoint(e.clientX,e.clientY)))open(aim(e))
+   else cancel()
+  }else aim(e)
+ }
+ // Yield secondary-button gestures to the camera before it captures them.
+ $('workspace').addEventListener('pointerdown',e=>{if(e.button!==0)cancel()},true)
+ for(const event of ['pointerdown','pointermove','pointerup'])canvas.addEventListener(event,point,true)
+ canvas.addEventListener('pointerleave',()=>{if(!drag)guide.remove()})
+ canvas.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)cancel()})
+ window.addEventListener('blur',()=>{if(drag)cancel()})
+ return {switchTo,cancel}
+}
 function attach(download,apply,current){
  const dialog=$('mapDialog'),preview=$('mapPreview')
  const body=dialog.querySelector('.mapBody'),sampleButton=$('mapSample')
@@ -364,6 +478,7 @@ function attach(download,apply,current){
   try{
    const bounds=[-crop.w,-crop.h,crop.w,crop.h].map(n=>Math.round(n*500))
    apply({objects:layout.objects||[],shapes:layout.shapes,parkPlan:layout.parkPlan,bounds,osm:data.osm,
+    streetFrame:streetFrame(data,crop,layout),
     ...(data.openFreeMap===true?{openFreeMap:true}:{}),
     title:$('mapSample').hidden?title:'지도 작업본'})
    dialog.close()
@@ -371,5 +486,5 @@ function attach(download,apply,current){
  }
  return {open}
 }
-return {attach,credit,creditMarkup,attribution}
+return {attach,credit,creditMarkup,attribution,street}
 })()

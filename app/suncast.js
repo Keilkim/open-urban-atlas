@@ -15,6 +15,7 @@ const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.co
 function draw(list,view,dx,dy,variant=()=>0,terrain){
  const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,AtlasMounts:M,AtlasBearing,ATLAS}=globalThis
  const rot=AtlasBearing?.rot||R.rot,angle=AtlasBearing?.angle||(p=>p.rotation)
+ const {g:ground=1,h:vertical=1}=AtlasBearing||{}
  const hosts=list.some(p=>p.options?.mount)?new Map(list.map(p=>[p.instanceId,p])):null
  const paths=[]
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
@@ -35,7 +36,7 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
   const level=z=>ring.map(([x,y])=>{
    const q=[x+dx*z,y+dy*z]
    const [a,b]=rot(q,view-45)
-   return [Math.round(iso*(a-b)),Math.round((a+b)/2-(terrain?AtlasTerrain.height(terrain,q):0))]
+   return [Math.round(iso*(a-b)),Math.round((a+b)/2*ground-(terrain?AtlasTerrain.height(terrain,q)*vertical:0))]
   })
   function face(points){
    let area=0
@@ -204,15 +205,15 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
  // rectangular footprint would leave a floating slab beside the poles.
  function cable(a,b){
   const [vx,vy]=rot([dx,dy],view-45)
-  ax=iso;ay=.5;bx=-iso;by=.5;X=Y=u=v=0
+  ax=iso;ay=.5*ground;bx=-iso;by=.5*ground;X=Y=u=v=0
   const base=p=>p.position[2]-(p.options.liftMm||0)
   for(const [start,end] of M.wireSpans(a,b)){
    let last
    for(let i=0;i<=12;i++){
     const t=i/12,mix=(x,y)=>x+(y-x)*t
     const [x,y,z]=rot(start.map((n,j)=>mix(n,end[j])),view-45)
-    const ground=mix(base(a),base(b)),h=z-ground-4*t*(1-t)*M.wireSag
-    const floor=ground+(terrain?AtlasTerrain.height(terrain,rot([x+h*vx,y+h*vy],45-view)):0)
+    const baseZ=mix(base(a),base(b)),h=z-baseZ-4*t*(1-t)*M.wireSag
+    const floor=(baseZ+(terrain?AtlasTerrain.height(terrain,rot([x+h*vx,y+h*vy],45-view)):0))*vertical/ground
     const next=[x+h*vx-floor,y+h*vy-floor,0]
     if(last)rod(last,next,46)
     last=next
@@ -251,7 +252,7 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
   if(![width,depth,height].every(n=>Number.isFinite(n)&&n>0))continue
   const scale=tree?A.height(p,variant(p))/h:o.size||1
   const rotation=angle(p),[sx,sy]=rot([1,1],45-view-rotation)
-  ax=iso*sy*scale;ay=sx*.5*scale;bx=-iso*sx*scale;by=sy*.5*scale
+  ax=iso*sy*scale;ay=sx*.5*scale*ground;bx=-iso*sx*scale;by=sy*.5*scale*ground
   ;[u,v]=rot([dx,dy],-rotation)
   const lift=host?position[2]-host.position[2]+(host.options.liftMm||0):
    p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
@@ -264,7 +265,7 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
    by=g*bx+k*by
   }
   X=iso*(x-y)+(ax*u+bx*v)*lift/scale
-  Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale-(terrain?AtlasTerrain.height(terrain,position):0)
+  Y=(x+y)*.5*ground+(-z+lift-(terrain?AtlasTerrain.height(terrain,position):0))*vertical+(ay*u+by*v)*lift/scale
   shape(code,o,width,depth,height)
   if(p.sitePlan?.gate){
    const {x,y}=p.sitePlan.gate

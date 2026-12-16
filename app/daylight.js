@@ -135,10 +135,11 @@ const vehicleLights=(code,options)=>options.vehicleLights??(code!=='vehicle.bicy
 // light on the pavement but its bright centre cannot shine through the back.
 function drawingLights(o,angle){
  const front=rot([1,1],45-angle)[1]>0
+ const {g=1,h=1}=globalThis.AtlasBearing||{}
  const core=Math.min(145,Math.min(o.widthMm,o.heightMm)*.042)
  const project=(x,y,z)=>{
   const [a,b]=rot([x,y],angle-45)
-  return [(a-b)*.8660254,(a+b)/2-z]
+  return [(a-b)*.8660254,(a+b)/2*g-z*h]
  }
  return (o.lights||[]).map(point=>{
   const [u,v]=AtlasExtrude.map(o,point),x=u-o.widthMm/2,y=o.depthMm/2,h=o.heightMm-v
@@ -151,7 +152,7 @@ function lighting(scene,list,project,variant){
  if(!e)return null
  const c=colors(scene,list),{rules,values}=stylesheet(c)
  let gradients=gradient('lightPool',c.light,false)+gradient('lampGlow',c.light,true)+gradient('shopPool',c.room,false)
- const cached=materials(list),key=[scene.view,e.sunX,e.sunY].join()
+ const cached=materials(list),key=[scene.view,globalThis.AtlasBearing?.pitch,e.sunX,e.sunY].join()
  if(e.shadow&&(cached.key!==key||cached.terrain!==scene.terrain)){
   cached.cast=AtlasSunCast.draw(list,scene.view,-e.sunX*.014,-e.sunY*.014,variant,scene.terrain)
   cached.terrain=scene.terrain
@@ -174,7 +175,7 @@ function lighting(scene,list,project,variant){
   return [Math.round(p.x+x),Math.round(p.y+y)]
  }
  function pool([x,y],w,kind,gain){
-  const h=Math.round(w*.577)
+  const h=Math.round(w*.577*(globalThis.AtlasBearing?.g??1))
   boxes.push([x-w,y-h,w*2,h*2])
   floor.push('<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="url(#'+kind+')" opacity="'+gain+'"/>')
  }
@@ -281,11 +282,11 @@ function bake(markup,fx){
 function apron(item,angle){
  if(rot([1,1],45-angle)[1]<=0)return ''
  const {w,d,type}=AtlasBuildings.spec(item.options),shops=['retail','officetel'].includes(type)
- const count=shops?Math.max(1,Math.round(w/4250)):1
+ const count=shops?Math.max(1,Math.round(w/4250)):1,g=globalThis.AtlasBearing?.g??1
  return Array.from({length:count},(_,i)=>{
   const [x,y]=rot([(i+.5)*w/count-w/2,d/2],angle-45)
-  return '<ellipse pointer-events="none" cx="'+Math.round((x-y)*.8660254)+'" cy="'+Math.round((x+y)/2)+
-   '" rx="'+(shops?3000:2000)+'" ry="'+(shops?1732:1155)+'" fill="var(--spill,none)" opacity="var(--bounce,0)"/>'
+  return '<ellipse pointer-events="none" cx="'+Math.round((x-y)*.8660254)+'" cy="'+Math.round((x+y)/2*g)+
+   '" rx="'+(shops?3000:2000)+'" ry="'+Math.round((shops?1732:1155)*g)+'" fill="var(--spill,none)" opacity="var(--bounce,0)"/>'
  }).join('')
 }
 return {presets,read,pad,sun,lighting,apply,bake,apron,lampColor,drawingLights,nightColor,hasVehicleLights,vehicleLights}

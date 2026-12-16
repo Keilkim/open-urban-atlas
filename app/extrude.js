@@ -131,8 +131,9 @@ function patch(o,face,d){
 const sideName=(dx,dy)=>Math.abs(dx)>=Math.abs(dy)?(dx>0?'top':'bottom'):dy>0?'right':'left'
 function draw(o,angle,ink={}){
   const [sx,sy]=root.AtlasBearing?.camera(angle)||[angle<180?1:-1,angle===45||angle===315?1:-1]
+  const groundScale=root.AtlasBearing?.g??1,lift=root.AtlasBearing?.h??1
   const frontSide=Math.sign(sy)||1
-  const p=contour(o),out=[],sides=visibleSides(p,sx)
+  const p=contour(o),out=[],sides=visibleSides(p,sx*lift/groundScale)
   const override=ink.fill||(ink.mode==='mono'?'#ffffff':'')
   const base=hex(override||o.color,'#94afc1')
   const tint=f=>override?base:base.replace(/[0-9a-f]{2}/gi,s=>{
@@ -144,7 +145,7 @@ function draw(o,angle,ink={}){
   const O=ink.outerWidth??I*1.5
   const project=([u,v],sign=1)=>{
     const x=u-o.widthMm/2,y=sign*frontSide*o.depthMm/2
-    return [Math.sqrt(3)/2*(sy*x-sx*y),(sx*x+sy*y)/2+v-o.heightMm]
+    return [Math.sqrt(3)/2*(sy*x-sx*y),(sx*x+sy*y)/2*groundScale+v*lift-o.heightMm*lift]
   }
   const front=p.map(a=>project(a)),back=p.map(a=>project(a,-1))
   const pt=a=>a.map(n=>Math.round(n*100)/100).join(' ')

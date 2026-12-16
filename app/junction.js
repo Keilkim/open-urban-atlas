@@ -69,11 +69,12 @@ function draw(root,angle,style,ink,projectPlan){
  const surface=[]
  let turn=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
  const rot=global.AtlasBearing?.rot||R.rot
+ const groundScale=global.AtlasBearing?.g??1,lift=global.AtlasBearing?.h??1
  function project([x,y,z=0]){
   const [a,b]=rot([x,customRamp?y-h-1050:y],(angle-45+turn)%360)
   // A surveyed street supplies its actual tangent before projection.
   // Keep the same heights and winding tests for the kerb and ramp faces.
-  const [u,v]=projectPlan?projectPlan(a,b,z):[n((a-b)*.8660254),n((a+b)*.5-z)]
+  const [u,v]=projectPlan?projectPlan(a,b,z):[n((a-b)*.8660254),n((a+b)*.5*groundScale-z*lift)]
   x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)
   return [u,v]
  }

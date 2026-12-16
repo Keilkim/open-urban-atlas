@@ -52,13 +52,13 @@ function name(code){return (drawing(code)||approved.get(code)||A.items[code]).na
 function obj(id=selected){return scene.objects.find(x=>x.instanceId===id)}
 function flatProject(xyz,view){
  const [a,b,z]=Bearing.rot(xyz,view-45)
- return [(a-b)*.8660254,(a+b)/2-z]
+ return [(a-b)*.8660254,(a+b)/2*Bearing.g-z*Bearing.h]
 }
 function project(xyz,view){
  return scene.terrain?AtlasTerrain.project(scene.terrain,xyz,view):flatProject(xyz,view)
 }
 function unproject(x,y,z=0){
- const dx=(x-offset[0])/scale/1.7320508,dy=(y-offset[1])/scale+z
+ const dx=(x-offset[0])/scale/1.7320508,dy=((y-offset[1])/scale+z*Bearing.h)/Bearing.g
  const p=Bearing.rot([dy+dx,dy-dx,z],45-scene.view)
  return scene.terrain?AtlasTerrain.unproject(scene.terrain,p,scene.view):p
 }
@@ -78,7 +78,7 @@ const floors={'road.straight':0,'sidewalk.paving':1,'road.lane.bus':1,'road.lane
 const geometryCache=new Map()
 function groundDrawing(root,angle){
  const ink=Ink.effective(scene,root.code,root.ink)
- const key=JSON.stringify([root.code,angle,root.options,root.contacts,root.landings,root.approaches,root.ramp,root.through,root.gaps,root.joins,root.curves,root.mask,ink])
+ const key=JSON.stringify([root.code,angle,Bearing.pitch,root.options,root.contacts,root.landings,root.approaches,root.ramp,root.through,root.gaps,root.joins,root.curves,root.mask,ink])
  let result=geometryCache.get(key)
  if(!result){
   result=(root.through?window.AtlasDriveway:window.AtlasJunction).draw(root,angle,scene.style,ink)
@@ -96,14 +96,14 @@ function location(p,view,root,preview){
  if(p.code===Mount.wire&&p.options.mount){
    const {id,end}=p.options.mount
    const ink=Ink.effective(scene,p.code,root.ink)
-   return {...p,x,y,angle,ground:5,depth:y+p.position[2],trans:'translate(0 0)',
+   return {...p,x,y,angle,ground:5,depth:y+p.position[2]*Bearing.h,trans:'translate(0 0)',
      ...Mount.wireShape(obj(id),obj(end),project,view,ink.outerStroke)}
  }
  const model=drawing(p.code)
  if(model){
    const ink=Ink.effective(scene,p.code,root.ink)
    const options={...Drawing.visible(model),...p.options}
-   const key=JSON.stringify([angle,options,ink])
+   const key=JSON.stringify([angle,Bearing.pitch,options,ink])
    let shape=geometryCache.get(key)
    if(!shape){
     shape=window.AtlasExtrude.draw(options,angle,ink)
@@ -111,21 +111,21 @@ function location(p,view,root,preview){
     geometryCache.set(key,shape)
    }
    const [a,b,w,h]=shape.box
-   return {...p,x,y,angle,ground:5,depth:y+p.position[2],html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
+   return {...p,x,y,angle,ground:5,depth:y+p.position[2]*Bearing.h,html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  if(p.options.buildingType){
    const {key,children,sitePlan,box:[a,b,w,h]}=symbols.building(scene,p,angle,preview)
-   return {...p,x,y,angle,ground:5,depth:y+p.position[2],key,children,sitePlan,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
+   return {...p,x,y,angle,ground:5,depth:y+p.position[2]*Bearing.h,key,children,sitePlan,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  if(p.mesh||p.code===Rows.bike||p.code==='road.lane.bus'&&(preview||p.options.mount)){
    const mesh=p.code===root.code?root:p
    const shape=groundDrawing(mesh,angle)
    const [a,b,w,h]=shape.box
    const ground=mesh.options.site&&scene.mapShapes?.length?-1:mesh.code===R.crossing||mesh.code==='crossing.zebra'||mesh.code.startsWith('curb.')?2:floors[mesh.code]??0
-   return {...p,x,y,angle,ground,depth:y+p.position[2],html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
+   return {...p,x,y,angle,ground,depth:y+p.position[2]*Bearing.h,html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  const sx=p.options.widthMm?p.options.widthMm/m.design.dimensions[0]:1
- const k=m.views[angle]?(sx-1)/2:0,slope=angle%180===45?.57735027:-.57735027
+ const k=m.views[angle]&&!Bearing.tilted?(sx-1)/2:0,slope=angle%180===45?.57735027:-.57735027
  const vi=variant(p)
  const size=Avenue.isTree(p.code)?Avenue.height(p,vi)/Avenue.base(p.code):p.options.size||1
  const useSceneInk=!preview&&(Ink.current(scene).mode!=='original'||root.ink||scene.ink?.fill)
@@ -135,11 +135,11 @@ function location(p,view,root,preview){
   p.code.startsWith('traffic_control.marking.')||group(p.code)==='micro_detail'?2:
   ['curb','drainage','sidewalk'].includes(group(p.code))||p.code==='transit.bus_stop.platform'||p.code==='landscape.tree_grate'?3:5)
  // Depth is measured at the mounting plane, keeping a signal attached to its post.
- let depth=y+p.position[2]
+ let depth=y+p.position[2]*Bearing.h
  if(p.options.mount?.block!=null){
     const host=obj(p.options.mount.id)
     const front=p.code.startsWith('building.rooftop.')||Math.cos(angle*Math.PI/180)>1e-8
-    depth=project(host.position,view)[1]+host.position[2]+(front?1:-1)
+    depth=project(host.position,view)[1]+host.position[2]*Bearing.h+(front?1:-1)
  }
  if(p.code==='traffic_control.signal.head'||p.code==='traffic_control.signal.countdown'){
     const anchor=Bearing.rot([-R.signalReach,0,0],Bearing.angle(p))
@@ -263,29 +263,29 @@ function shadowLayer(list){
   const [w,d]=drawing(p.code)?[p.options.widthMm,p.options.depthMm]:A.items[p.code].design.dimensions
   const size=Avenue.isTree(p.code)?Avenue.height(p,variant(p))/Avenue.base(p.code):1
   const rx=Math.max(100,(w+d)*.29*size)
-  ellipses.push('<ellipse cx="'+(p.x+rx*.11)+'" cy="'+(p.y+30)+'" rx="'+rx+'" ry="'+rx*.38+'"/>')
+  ellipses.push('<ellipse cx="'+(p.x+rx*.11)+'" cy="'+(p.y+30)+'" rx="'+rx+'" ry="'+rx*.38*Bearing.g+'"/>')
  }
  return '<g fill="'+scene.style.shadowFill+'" opacity=".14">'+ellipses.join('')+'</g>'
 }
 function compose(list){
  return window.AtlasShelter.order(list).map(p=>'<g class="unit" data-id="'+esc(p.owner)+'" transform="'+p.trans+'">'+(p.html||'<use href="#'+p.key+'"/>')+'</g>').join('')
 }
-window.recipePreview=(code,view=45)=>{
+window.recipePreview=(code,view=45)=>Bearing.isometric(()=>{
  const placed=arrange([R.create('preview',code,0,0)],Number(view),true)
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bounds(placed).join(' ')+'" aria-hidden="true">'+compose(placed)+'</svg>'
-}
+})
 function prospectiveId(){
  let i=counter+1
  while(obj('i-'+i))i++
  return 'i-'+i
 }
-window.scenePreview=(code,view=45,rotation=0,options={})=>{
+window.scenePreview=(code,view=45,rotation=0,options={})=>Bearing.isometric(()=>{
  const type=Lots.choice(code)
  if(type&&!options.buildingType)options=Lots.preset(type)
  const placed=arrange([R.create(prospectiveId(),code,0,0,rotation,0,options)],Number(view),'tile')
  const [x,y,w,h]=bounds(placed),pad=Math.max(w,h)*.025
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x-pad,y-pad,w+2*pad,h+2*pad].join(' ')+'" aria-hidden="true">'+compose(placed)+'</svg>'
-}
+})
 let conflicts=[],conflictIndex=0,focusConflict=null
 function detectConflict(list) {
  list=list.flatMap(p=>p.code===zebra||p.code===ramp?[p]:p.mesh?p.checks:[p])
@@ -333,7 +333,7 @@ function setTransform(){
  $('gridLegend').hidden=$('gridRect').style.display==='none'
  $('gridLegend').textContent='격자 한 칸 '+interval/10+' cm'+(snap&&interval!==step?' · 스냅 '+step/10+' cm':'')
  // Turn the square grid in plan space before applying the isometric slope.
- $('grid').setAttribute('patternTransform','translate('+offset.join(' ')+') scale('+s*1.7320508+' '+s+') rotate('+
+ $('grid').setAttribute('patternTransform','translate('+offset.join(' ')+') scale('+s*1.7320508+' '+s*Bearing.g+') rotate('+
   (scene.view%90-45)+') scale('+(1/56)+' '+(1/32)+') translate(0 -16)')
  $('grid').firstElementChild.setAttribute('stroke-width',String(22/s))
 }
@@ -820,7 +820,15 @@ $('mapRoadView').onclick=()=>{
  roadView(on)
  tip(on?'건물과 에셋 뒤의 지도 도로를 선택할 수 있어요. 저장한 그림에는 모두 보입니다.':'건물과 에셋을 다시 선택할 수 있어요.')
 }
-function render(refit=false){
+function syncCamera(){
+ environment.sync()
+ orbit.sync()
+ P.update(scene.view)
+ measureTools()
+}
+function render(refit=false,rotating=false){
+ if(scene.terrain&&scene.pitchDeg<Bearing.isoPitch)delete scene.pitchDeg
+ Bearing.setPitch(scene.pitchDeg)
  curbState=null
  nextAnchor=undefined
  peek.clear()
@@ -830,13 +838,14 @@ function render(refit=false){
  symbols.prune()
  $('workspace').dataset.mode=Ink.current(scene).mode
  illuminate()
- environment.sync()
- if(lastView!==scene.view){
+ // Orbit frames only change the projection. Avoid layout and palette rebuilds
+ // between pointer samples, especially for blocks with hundreds of roofs.
+ if(rotating){
   $('degrees').textContent=scene.view+'°'
-  $('resetView').hidden=scene.view===45
-  P.update(scene.view)
-  measureTools()
+  if(refit)fit()
+  return
  }
+ syncCamera()
  conflicts=detectConflict(parts)
  focusConflict=null;conflictIndex=0
  $('warning').hidden=!conflicts.length
@@ -850,7 +859,7 @@ function render(refit=false){
  $('mapRoadView').hidden=!roads||!(buildings||scene.objects.length)
  if(!canvas.classList.contains('mapRoadView'))$('mapRoadView').textContent=scene.objects.length?'길만 선택':'건물 흐리게'
  $('parkShortcut').hidden=!scene.parkPlan&&!scene.terrain&&!scene.mapBounds
- $('mapFootnote').hidden=$('mapRoadView').hidden&&$('mapCredit').hidden&&$('mapCheckAssets').hidden&&$('parkShortcut').hidden
+ $('mapFootnote').hidden=$('mapRoadView').hidden&&$('mapCredit').hidden&&$('mapCheckAssets').hidden&&$('parkShortcut').hidden&&$('mapStreetView').hidden
  if($('mapRoadView').hidden&&canvas.classList.contains('mapRoadView'))roadView(false)
  $('summary').textContent=scene.mapShapes?.length?'길 '+roads+'개 · 건물 '+buildings+'동'+(sites?' · 대지 '+sites+'개':'')+(scene.objects.length?' · 에셋 '+scene.objects.length+'개':''):
   scene.objects.length+'개 배치 · '+parts.length+'개 부품'
@@ -1024,7 +1033,7 @@ function refreshTile(code){
  const tile=$('tiles').querySelector('[data-code="'+code+'"] svg')
  if(!tile)return
  if(approved.has(code)){
-  const {box,html}=window.AtlasExtrude.draw(Drawing.visible(approved.get(code)),scene.view)
+  const {box,html}=Bearing.isometric(()=>window.AtlasExtrude.draw(Drawing.visible(approved.get(code)),scene.view))
   tile.setAttribute('viewBox',box.join(' '))
   tile.removeAttribute('data-pending')
   tile.innerHTML=html
@@ -1038,6 +1047,7 @@ function refreshTile(code){
  tile.outerHTML=window.scenePreview(code,scene.view,active?turn:0,options)
 }
 function setTool(mode,code=null,variant=null){
+ streetView.cancel()
  mapTools.clear()
  if(code&&canvas.classList.contains('mapRoadView')&&code!==paving&&code!==zebra&&code!==R.crossing)roadView(false)
  code=Avenue.placeCode(code)
@@ -1079,6 +1089,7 @@ function setTool(mode,code=null,variant=null){
  }
  $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||!!scene.parkPlan||!!scene.terrain||tool!=='pointer'||saving.isExample
  canvas.dataset.tool=tool
+ orbit.sync()
  for(const k of ['pointer','pan'])$(k).setAttribute('aria-pressed',String(tool===k))
  $('inspector').hidden=true;$('paint').setAttribute('aria-pressed','false');$('ghost').replaceChildren()
  mark()
@@ -1089,7 +1100,7 @@ function setTool(mode,code=null,variant=null){
   b.classList.toggle('active',active)
   b.setAttribute('aria-pressed',String(active))
  }
- tip(mode==='place'?name(code)+' · 놓을 곳을 누르세요.':mode==='pan'?'화면을 끌어 이동하세요.':'')
+ tip(mode==='orbit'?'좌우로 회전 · 위아래로 기울이기 · 선택으로 편집 복귀':mode==='place'?name(code)+' · 놓을 곳을 누르세요.':mode==='pan'?'화면을 끌어 이동하세요.':'')
  if(code===paving&&previous!==paving)refreshTile(paving)
  if(code===paving)tip(draft.site?'턱 높이를 고르고 대지의 맞은편 모서리까지 끄세요.':pavingTip())
  if(code==='road.straight')tip('끌어서 차도를 그리세요. 누른 채 직각으로 꺾으면 길이 이어져요.')
@@ -1170,15 +1181,21 @@ function restore(from,to){
  }
  if(previous.grid){latest.grid=gridSettings();applyGrid(previous.grid)}
  // Camera position belongs to the workspace, except when replacing a whole file.
- const view=scene.view
+ const view=scene.view,pitch=scene.pitchDeg
  if(previous.replaced){
   roadView(false)
   latest.replaced=true
   latest.work=saving.switchTo(previous.work)
+  latest.streetFrame=streetView.switchTo(previous.streetFrame)
  }
  to.push(latest);scene=unpack(previous)
  window.AtlasDiagnostics?.edit()
- if(!previous.replaced){scene.view=view;saving.changed()}
+ if(!previous.replaced){
+  scene.view=view
+  if(pitch==null)delete scene.pitchDeg
+  else scene.pitchDeg=pitch
+  saving.changed()
+ }
  if(keep){
   placed=scene.objects.findLast(o=>o.code===pick&&!!o.options.site===!!draft.site)
   inspect()
@@ -1782,7 +1799,7 @@ function mountHit(item,e){
  for(const p of parts){
   if(!Mount.poles.includes(p.code)||!Mount.accepts(item.code,p))continue
   const height=A.items[p.code].design.dimensions[2]
-  if(y>p.y+2/scale||y<p.y-height)continue
+  if(y>p.y+2/scale||y<p.y-height*Bearing.h)continue
   const d=Math.abs(x-p.x)*scale
   if(d<distance){distance=d;nearest=p}
  }
@@ -2323,8 +2340,8 @@ function turnDrag(e,click=false){
  const next=clone(origin)
  if(!click&&canTurnFreely(origin)){
   // Undo isometric foreshortening before measuring a drag in the ground plane.
-  const from=Math.atan2((action.start[1]-pivot[1])*Math.sqrt(3),action.start[0]-pivot[0])
-  const delta=(Math.atan2(dy*Math.sqrt(3),dx)-from)*180/Math.PI
+  const from=Math.atan2((action.start[1]-pivot[1])*Math.sqrt(3)/Bearing.g,action.start[0]-pivot[0])
+  const delta=(Math.atan2(dy*Math.sqrt(3)/Bearing.g,dx)-from)*180/Math.PI
   const degrees=Math.round(delta)
   if(degrees%360)applyFacing(next,AtlasMapOrient.split(Bearing.angle(origin)+degrees))
  }else next.rotation=(origin.rotation+steps*90+360)%360
@@ -2993,7 +3010,7 @@ function editCompound(){
 $('editCompound').onclick=editCompound
 // Pointer capture retargets the double-click to the canvas. Use the object
 // selected by the second press, even when the SVG contains nested <use>s.
-canvas.ondblclick=()=>{if(tool==='pointer')editCompound()}
+canvas.ondblclick=()=>{if(tool==='pointer'&&!orbit.active())editCompound()}
 canvas.onpointerdown=e=>{
  // Dismissing a floating menu on the map must not also place a card.
  if(e.button===2||action||!$('secondary').hidden||!$('paletteDirections').hidden||!$('lightPanel').hidden)return
@@ -3027,7 +3044,7 @@ canvas.onpointerdown=e=>{
  if(hit){
   if(!mapTools.owns(hit))setTool('pointer')
   action={mode:'map',pointer:e.pointerId,start:[e.clientX,e.clientY],old:scene,
-   drag:mapTools.start(hit,plane(e),e)}
+   drag:mapTools.start(hit,plane(e,hit.z),e)}
   workspace.classList.add('manipulating')
   canvas.setPointerCapture(e.pointerId)
   return
@@ -3454,6 +3471,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptSt
 window.addEventListener('resize',interruptStroke)
 window.AtlasTouchView.attach(canvas,{
  cancel(){
+  orbit.interrupt()
   const previous=action?.selection
   if(previous)({selected,piece,junctionRef}=previous)
   canvas.onpointercancel()
@@ -3484,6 +3502,7 @@ canvas.onpointerleave=e=>{
 }
 canvas.oncontextmenu=e=>{
  e.preventDefault()
+ if(orbit.consumeMenu(e))return
  if(aim){stopAim();return}
  if(action){canvas.onpointercancel();return}
  const unit=e.target.closest('.unit'),id=unit?.dataset.id
@@ -3516,7 +3535,7 @@ canvas.oncontextmenu=e=>{
  }
 }
 canvas.addEventListener('wheel',e=>{
- e.preventDefault();if(action)return
+ e.preventDefault();if(action||orbit.active())return
  const r=canvas.getBoundingClientRect()
  zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)
 },{passive:false})
@@ -3626,7 +3645,7 @@ function applyGrid(grid){
   $('gridRect').style.display=grid.visible?'':'none'
   $('gridBtn').setAttribute('aria-pressed',grid.visible)
 }
-function replaceScene(next,work,startup=false){
+function replaceScene(next,work,startup=false,streetFrame){
  if(action)return
  roadView(false)
  setTool('pointer')
@@ -3634,6 +3653,7 @@ function replaceScene(next,work,startup=false){
  before.replaced=true
  before.grid=gridSettings()
  before.work=saving.switchTo(work??saving.project())
+ before.streetFrame=streetView.switchTo(streetFrame)
  shelfOffsets.clear();resetFilters();lastView=null;$('tiles').scrollTo(0,0)
  // The controls own the live grid. Don't carry a file's original settings
  // into a later blank scene after the user has changed them.
@@ -3835,31 +3855,56 @@ $('pan').onclick=()=>setTool('pan')
 $('undo').onclick=()=>restore(history,future);$('redo').onclick=()=>restore(future,history)
 $('increase').onclick=()=>zoom(1.25);$('decrease').onclick=()=>zoom(.8)
 $('zoomPct').onclick=()=>zoom(base/scale);$('fit').onclick=()=>{fit();mark()}
-function setView(angle){
- if(action||scene.view===angle)return
+function pitchFor(value){
+ const pitch=clamp(value,15,80)
+ return scene.terrain&&pitch<Bearing.isoPitch?Bearing.isoPitch:pitch
+}
+function setView(angle,pitch=Bearing.pitch,rotating=false){
+ pitch=pitchFor(pitch)
+ if(action||scene.view===angle&&Bearing.pitch===pitch)return
  stopAim()
- // Refit a centred overview. When inspecting a detail, orbit its ground
- // point without rounding to the editing grid between successive turns.
+ // A zoomed view pivots about the same world point even on sloping terrain.
  const [x,y,w,h]=currentBox,cx=canvas.clientWidth/2,cy=canvas.clientHeight/2
  const centered=Math.hypot(cx-offset[0]-(x+w/2)*scale,cy-offset[1]-(y+h/2)*scale)<.01
  const overview=centered&&scale===base
- if(!overview){
-  const [u,v]=project(unproject(cx,cy),angle)
+ const focus=overview?null:unproject(cx,cy)
+ if(pitch===Bearing.isoPitch)delete scene.pitchDeg
+ else scene.pitchDeg=pitch
+ Bearing.setPitch(pitch)
+ if(focus){
+  const [u,v]=project(focus,angle)
   offset=[cx-u*scale,cy-v*scale]
  }
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
  clearObstacle()
  scene.view=angle
  if(!overview)setTransform()
- render(overview)
- saving.changed()
+ render(overview,rotating)
+ if(!rotating)saving.changed()
 }
 $('resetView').onclick=()=>{
- setView(45)
+ setView(45,Bearing.isoPitch)
  if($('resetView').hidden)$('chooseView').focus({preventScroll:true})
 }
 window.AtlasInterface.orbit(step=>setView(Bearing.normal(scene.view+step)))
 P.init(setView,searchChanged)
+const orbit=AtlasOrbit.attach(canvas,{
+ get:()=>scene,mode:()=>tool==='orbit',toggle:()=>setTool(tool==='orbit'?'pointer':'orbit'),
+ canStart:()=>!action&&!aim&&!section,
+ apply:setView,
+ begin(){
+  if(animationFrame)cancelAnimationFrame(animationFrame)
+  animationFrame=0;pendingMove=null
+  peek.clear()
+ },
+ finish(revert){
+  if(revert)setView(revert.view,revert.pitch,true)
+  syncCamera()
+  mark()
+  if(lastView!==scene.view)palette()
+  if(!revert)saving.changed()
+ }
+})
 function setSnap(enabled){
  snap=enabled
  saving.changed()
@@ -3943,12 +3988,17 @@ const mapTools=window.AtlasMapTools.attach({
   })
  }
 })
-const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,openFreeMap,title,parkPlan})=>{
+const streetView=AtlasMapImport.street({plane,project,current:()=>scene,scale:()=>scale,tip,begin:()=>{
+ if(action||aim)return false
+ setTool('pointer')
+ return true
+}})
+const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,openFreeMap,title,parkPlan,streetFrame})=>{
  if(action)return
  const next=window.AtlasScene.decode({...A.scene,style:scene.style,ink:Ink.current(scene),strokeScale:scene.strokeScale,sceneId:'SC-LOCAL',view:45,
   objects,...(shapes?{mapShapes:shapes,mapBounds:bounds}:{}),...(parkPlan?{parkPlan}:{}),...(osm?{mapSource:'OpenStreetMap'}:{}),
   ...(osm&&openFreeMap===true?{openFreeMap:true}:{})})
- replaceScene(next,saving.project(title))
+ replaceScene(next,saving.project(title),false,streetFrame)
  saving.changed()
  tip(parkPlan?'공원·지형 계획에서 녹지와 산책로를 편집하고 공원 유형을 확인하세요.':shapes?'길과 건물을 선택하고 손잡이로 크기를 조절하세요. 굽이와 윤곽은 점 편집에서 바꿔요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
 },()=>scene)
