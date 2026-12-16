@@ -6,7 +6,7 @@ const maxBytes=15_000_000
 const classes=new Set(('highway building building:part amenity shop tourism office leisure craft place public_transport '+
  'barrier natural man_made railway power emergency entrance historic traffic_sign crossing information '+
  'landuse water waterway aeroway boundary route sport parking advertising industrial healthcare '+
- 'traffic_calming handrail kerb footway service').split(' '))
+ 'traffic_calming handrail kerb footway service park:entrance').split(' '))
 const keys=new Set([...classes,...('building:levels height roof:shape roof:levels sidewalk incline surface lanes '+
  'indoor location level direction width est_width oneway lit crossing:markings traffic_signals cycleway bridge tunnel layer '+
  'bus shelter bench tactile_paving wheelchair step_count material area').split(' ')])
@@ -27,11 +27,81 @@ function tagsOf(raw){
  }
  return tags
 }
+// A multipolygon may be assembled from open ways in either direction. Omit
+// an incomplete relation as a unit so a missing inner way cannot fill a lake.
+function stitch(parts){
+ const ends=new Map(),pending=new Set(parts),rings=[]
+ const key=p=>p[0]+','+p[1]
+ for(const points of parts){
+  for(const p of [points[0],points.at(-1)]){
+   const k=key(p)
+   if(!ends.has(k))ends.set(k,[])
+   ends.get(k).push(points)
+  }
+ }
+ for(const start of parts){
+  if(!pending.delete(start))continue
+  const ring=start.slice()
+  while(!same(ring[0],ring.at(-1))){
+   const list=ends.get(key(ring.at(-1)))
+   let next
+   do{next=list.pop()}while(next&&!pending.delete(next))
+   if(!next)return
+   if(!same(next[0],ring.at(-1)))next=next.slice().reverse()
+   if(ring.length+next.length>4001)tooLarge()
+   ring.push(...next.slice(1))
+  }
+  if(ring.length<4)return
+  rings.push(ring)
+ }
+ return rings
+}
 function overpass(elements,add){
  if(elements.length>50000)tooLarge()
- const nodes=new Map()
- for(const e of elements)if(e?.type==='node'&&osmRef(e.id)!=null)nodes.set(osmRef(e.id),[e.lon,e.lat])
+ const nodes=new Map(),ways=new Map(),used=new Map()
+ for(const e of elements){
+  if(osmRef(e?.id)==null)continue
+  if(e.type==='node')nodes.set(osmRef(e.id),[e.lon,e.lat])
+  if(e.type==='way')ways.set(osmRef(e.id),e)
+ }
  let count=0
+ function coordinates(e){
+  const geom=Array.isArray(e?.geometry),refs=list(geom?e.geometry:e?.nodes)
+  count+=refs.length
+  if(refs.length>4000||count>100000)tooLarge()
+  const points=refs.map(p=>geom?p&&[p.lon,p.lat]:nodes.get(osmRef(p)))
+  if(points.length>=2&&points.every(Boolean))return points
+ }
+ for(const e of elements){
+  if(e?.type!=='relation'||!['multipolygon','boundary'].includes(e.tags?.type))continue
+  const area=window.AtlasParkImport?.describe(e.tags,true)
+  if(!area)continue
+  const outer=[],inner=[],refs=[]
+  let complete=true
+  for(const m of list(e.members)){
+   if(!m||m.type==='node'||!['outer','inner','',undefined].includes(m.role))continue
+   const ref=osmRef(m.ref)
+   const part=m.type==='way'&&coordinates(Array.isArray(m.geometry)?m:ways.get(ref))
+   if(!part){complete=false;break}
+   if(!part.every(valid))invalid()
+   if(m.role==='inner')inner.push(part)
+   else{outer.push(part);refs.push(ref)}
+  }
+  if(!complete||!outer.length)continue
+  const shells=stitch(outer),holes=stitch(inner)
+  if(!shells||!holes)continue
+  const pieces=shells.map(points=>({points,holes:[]}))
+  if(holes.length*shells.length>100000)tooLarge()
+  for(const hole of holes){
+   const parents=pieces.filter(p=>window.AtlasParkImport.contains(p,hole[0]))
+   if(parents.length!==1){complete=false;break}
+   parents[0].holes.push(hole)
+  }
+  if(!complete)continue
+  for(const ref of refs)used.set(ref,area.kind)
+  for(const [i,p] of pieces.entries())
+   add('Polygon','relation/'+e.id+'-'+i,tagsOf(e.tags),p.points,p.holes,area)
+ }
  for(const [i,e] of elements.entries()){
   if(!record(e?.tags))continue
   const tags=tagsOf(e.tags)
@@ -39,15 +109,14 @@ function overpass(elements,add){
   const id=osmRef(e.id)??'item-'+i
   if(e.type==='node')add('Point','node/'+id,tags,[[e.lon,e.lat]])
   if(e.type!=='way')continue
-  const geom=Array.isArray(e.geometry),refs=list(geom?e.geometry:e.nodes)
-  count+=refs.length
-  if(refs.length>4000||count>100000)tooLarge()
-  const points=refs.map(p=>geom?p&&[p.lon,p.lat]:nodes.get(osmRef(p)))
+  const points=coordinates(e)
   // A cropped/partial way can be missing nodes. Never bridge a gap or
   // close a polygon across unknown geometry.
-  if(points.length<2||!points.every(Boolean))continue
+  if(!points)continue
   const area=tags.building||tags.area==='yes'||!tags.highway&&same(points[0],points.at(-1))
-  add(area?'Polygon':'LineString','way/'+id,tags,points)
+  const land=area&&window.AtlasParkImport?.describe(e.tags,true)
+  if(land&&used.get(id)===land.kind)continue
+  add(area?'Polygon':'LineString','way/'+id,tags,points,[],land)
  }
 }
 function geojson(input,add){
@@ -66,15 +135,24 @@ function geojson(input,add){
   const parts=g.type===type?[g.coordinates]:g.coordinates
   if(!['LineString','Polygon','Point'].includes(type))continue
   if(parts.length>10000)tooLarge()
+  const land=type==='Polygon'&&window.AtlasParkImport?.describe(raw,osm)
+  // UPIS exports include plazas and infrastructure alongside parks. Do
+  // not turn polygons with an unhandled facility designation into houses.
+  const planned=type==='Polygon'&&Object.keys(raw).some(k=>
+   /^(FIG_.*_CD|DGM_?AR_?CODE|도형.*코드|시설종류|시설세분|공원구분|공원유형)$/i.test(k)||
+   typeof raw[k]==='string'&&/^UQT\d{3}$/i.test(raw[k]))
+  const category=raw.kind||raw.type
+  if(type==='LineString'&&!tags.highway&&window.AtlasParkImport?.pathKinds.has(category))tags.highway=category
+  if(type==='Point'&&category==='entrance')tags['park:entrance']='yes'
   // Only infer roads/footprints for plain geometry. A park or a waterway
   // should not silently become a building or road.
-  if(!Object.keys(tags).some(k=>classes.has(k))&&!raw.type&&!raw.class&&!raw.category&&!raw.kind){
+  if(!land&&!planned&&!Object.keys(tags).some(k=>classes.has(k))&&!raw.type&&!raw.class&&!raw.category&&!raw.kind){
    if(type==='LineString')tags.highway='unclassified'
    if(type==='Polygon')tags.building='yes'
   }
   parts.forEach((part,index)=>{
    const points=type==='Point'?[part]:type==='Polygon'?list(part)[0]:part
-   add(type,parts.length>1?id+'-'+index:id,tags,points)
+   add(type,parts.length>1?id+'-'+index:id,tags,points,land?list(part).slice(1):[],land)
   })
  }
  return osm
@@ -84,22 +162,30 @@ function parse(input,bbox=input?.bbox,scale){
  if(input.remark&&Array.isArray(input.elements))throw Error('OSM 조회가 끝나지 않았습니다. 더 작은 구역으로 다시 시도하세요.')
  const rows=[]
  let left=Infinity,top=-Infinity,right=-Infinity,bottom=Infinity,total=0
- function add(type,id,tags,points){
+ function add(type,id,tags,points,holes=[],land){
   if(!Array.isArray(points))invalid()
+  if(holes.length>128)tooLarge()
+  for(const h of holes){
+   if(!Array.isArray(h)||h.length<4||!Array.isArray(h[0])||!Array.isArray(h.at(-1))||!same(h[0],h.at(-1)))invalid()
+   total+=h.length
+   if(h.length>4000||total>100000)tooLarge()
+   if(!h.every(p=>Array.isArray(p)&&valid(p)))invalid()
+  }
   total+=points.length
   if(total>100000||points.length>4000||rows.length>=10000)tooLarge()
   const building=type==='Polygon'&&tags.building&&tags.building!=='no'
   const road=type==='LineString'&&tags.highway&&tags.highway!=='no'
   if(!points.length||road&&points.length<2||building&&points.length<4)return
-  if(!building&&!road&&!Object.keys(tags).some(k=>classes.has(k)))return
+  if(!building&&!road&&!land&&!Object.keys(tags).some(k=>classes.has(k)))return
   for(const p of points){
    if(!Array.isArray(p)||!valid(p))invalid()
    left=Math.min(left,p[0]);right=Math.max(right,p[0])
    top=Math.max(top,p[1]);bottom=Math.min(bottom,p[1])
   }
   if(building&&!same(points[0],points.at(-1)))return
+  if(land&&(points.length<4||!same(points[0],points.at(-1))))invalid()
   if(!/^[\w./-]{1,90}$/.test(id))id='feature/'+rows.length
-  rows.push({id,tags,points,building,road,type})
+  rows.push({id,tags,points,building,road,type,holes,land})
  }
  const over=Array.isArray(input.elements)
  if(over)overpass(input.elements,add)
@@ -119,14 +205,16 @@ function parse(input,bbox=input?.bbox,scale){
  const w=Math.max(40,width),h=Math.max(40,height)
  const dx=(w-width)/2,dy=(h-height)/2
  if(w>20000||h>20000)throw Error('가로와 세로가 각각 20 km 이내인 지도를 선택하세요.')
- const result={w,h,osm,roads:[],buildings:[],features:[],
+ const project=([x,y])=>[(x-left)*sx+dx,(top-y)*sy+dy]
+ const result={w,h,osm,roads:[],buildings:[],features:[],areas:[],project,
   lonLat:(x,y)=>[left+(x-dx)/sx,top-(y-dy)/sy]}
- for(const {id,tags,points,building,road,type} of rows){
-  const local=points.map(([x,y])=>[(x-left)*sx+dx,(top-y)*sy+dy])
+ for(const {id,tags,points,building,road,type,land,holes} of rows){
+  const local=points.map(project)
+  if(land&&!building)result.areas.push({...land,points:local.slice(0,-1),holes:holes.map(h=>h.slice(0,-1).map(project))})
   if(building||road){
    result[building?'buildings':'roads'].push({id,tags,points:local})
   }else{
-   // POI polygons and paths need only an inspection location, not a volume.
+   // Retain the inspection point separately from the drawing geometry.
    const n=local.length>1&&same(local[0],local.at(-1))?local.length-1:local.length
    let x=0,y=0
    for(let i=0;i<n;i++){x+=local[i][0];y+=local[i][1]}
@@ -148,13 +236,16 @@ function parseXML(text){
  for(const node of root.children){
   const type=node.tagName
   if(type==='bounds')bbox=['minlon','minlat','maxlon','maxlat'].map(k=>num(node,k))
-  if(type!=='node'&&type!=='way')continue
+  if(type!=='node'&&type!=='way'&&type!=='relation')continue
   const e={type,id:node.getAttribute('id'),tags:Object.create(null)}
   if(type==='node'){e.lon=num(node,'lon');e.lat=num(node,'lat')}
+  else if(type==='relation')e.members=[]
   else e.nodes=[]
   for(const part of node.children){
    if(part.tagName==='tag')e.tags[part.getAttribute('k')]=part.getAttribute('v')
    if(part.tagName==='nd'&&type==='way')e.nodes.push(part.getAttribute('ref'))
+   if(part.tagName==='member'&&type==='relation')e.members.push({
+    type:part.getAttribute('type'),ref:part.getAttribute('ref'),role:part.getAttribute('role')||''})
   }
   elements.push(e)
  }

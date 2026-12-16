@@ -308,12 +308,41 @@ function building(shape,base,p,budget,front,view,project){
  if(shape.style!=='house')html+=stairwell(shape.points,base,top,p)
  return html
 }
+// A stroke has a constant screen width. Trace both banks on the terrain
+// instead, with a common winding through overlapping bends and round caps.
+function ribbon(points,radius,start,end,drape){
+ let d=''
+ const circle=([x,y])=>poly(Array.from({length:24},(_,i)=>{
+  const t=i*Math.PI/12
+  return drape([x+radius*Math.cos(t),y+radius*Math.sin(t)])
+ }))
+ if(!start)d+=circle(points[0])
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],k=radius/length(a,b)
+  const dx=(a[1]-b[1])*k,dy=(b[0]-a[0])*k
+  const side=sign=>drape.line(...[a,b].map(([x,y])=>[x+sign*dx,y+sign*dy]))
+  d+=poly(side(-1).concat(side(1).reverse()))
+  if(i<points.length-1||!end)d+=circle(b)
+ }
+ return d
+}
 const cache=new WeakMap()
-function parts(shapes,view,style={},ink={},asset,walkContacts){
+function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
  const [sx,sy]=globalThis.AtlasBearing?.camera(view)||[view<180?1:-1,view===45||view===315?1:-1]
  const project=([x,y])=>[iso*(sy*x-sx*y),.5*(sx*x+sy*y)]
  const matrix=[sy*iso,.5*sx,-sx*iso,.5*sy,0,0].join(' ')
- const scene={style,ink}
+ const scene={style,ink,terrain}
+ // The road group already applies the camera matrix. Moving a plan point
+ // back along the view ray shifts only its projected Y.
+ const drape=terrain&&(([x,y])=>{
+  const z=AtlasTerrain.height(terrain,[x,y])
+  return [x-sx*z,y-sy*z]
+ })
+ if(drape){
+  const limit=Math.max(2,Math.min(64,Math.floor(40000/shapes.reduce((n,s)=>n+s.points.length,0))))
+  drape.line=(a,b)=>AtlasTerrain.sample(terrain,[a,b],false,limit).map(drape)
+ }
+ const surface=q=>terrain?AtlasTerrain.project(terrain,q,view):project(q)
  const custom=(code,local)=>palette(style,globalThis.AtlasInks?.effective(scene,code,local)||
   {innerStroke:style.innerStroke,outerStroke:style.outerStroke,...ink,...local})
  const common=custom('')
@@ -339,7 +368,7 @@ function parts(shapes,view,style={},ink={},asset,walkContacts){
   if(p.O){
    const ww=w+2*p.O,flat=ends.has(index),key=[ww,flat,p.outside].join('/')
    if(!casing.has(key))casing.set(key,{w:ww,flat,color:p.outside,d:''})
-   casing.get(key).d+=path(points)
+   casing.get(key).d+=drape?ribbon(points,ww/2,start,end,drape):path(points)
   }
   for(let i=1;i<points.length;i++){
    const [x,y]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-y
@@ -355,10 +384,10 @@ function parts(shapes,view,style={},ink={},asset,walkContacts){
   // without a shared vertex. The walk itself records its owning street.
   let svg=first&&shapes.some(s=>s.walks)?AtlasMapWalkArt.draw(shapes,joins,view,scene,custom,walkContacts):''
   svg+='<g transform="matrix('+matrix+')" fill="none">'
-  for(const {w,d,color,flat} of casing.values())svg+='<path pointer-events="none" d="'+d+'" stroke="'+color+
-   '" stroke-width="'+w+'"'+(flat?butt:'')+'/>'
+  for(const {w,d,color,flat} of casing.values())svg+='<path pointer-events="none" d="'+d+'" '+
+   (drape?'fill="'+color+'"':'stroke="'+color+'" stroke-width="'+w+'"'+(flat?butt:''))+'/>'
   casing.clear()
-  if(first)for(const [i,point] of ends){
+  if(first&&!drape)for(const [i,point] of ends){
    const {O,outside}=pens[i]
    if(point&&O)svg+='<g pointer-events="none">'+cap(point,shapes[i].widthMm+2*O,outside)+'</g>'
   }
@@ -367,8 +396,9 @@ function parts(shapes,view,style={},ink={},asset,walkContacts){
    for(const {p:origin,r,arc,ids} of corners){
     const [a,b]=ids.map(i=>pens[i])
     function corner(segment,q){
-     svg+='<path d="'+poly([origin,...segment])+'" fill="'+q.road+'" data-map-return="'+r+'"/>'
-     if(q.O)svg+='<path d="'+path(segment)+'" stroke="'+q.outside+'" stroke-width="'+q.O+'"/>'
+     const curve=drape?segment.map(drape):segment
+     svg+='<path d="'+poly([drape?drape(origin):origin,...curve])+'" fill="'+q.road+'" data-map-return="'+r+'"/>'
+     if(q.O)svg+='<path d="'+path(curve)+'" stroke="'+q.outside+'" stroke-width="'+q.O+'"/>'
     }
     if(a.road===b.road&&a.O===b.O&&a.outside===b.outside)corner(arc,a)
     else{
@@ -380,12 +410,18 @@ function parts(shapes,view,style={},ink={},asset,walkContacts){
    svg+='</g>'
   }
   first=false
-  const d=path(shape.points)
-  svg+='<path d="'+d+'" data-ground="asphalt" stroke="'+p.road+'" stroke-width="'+n(shape.widthMm)+'"'+
-   (ends.has(index)?butt:'')+'/>'
-  if(ends.get(index))svg+=cap(ends.get(index),shape.widthMm,p.road)
-  svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index))
-  if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,i=>pens[i])
+  if(drape){
+   const marks=cuts.get(index)
+   const d=ribbon(shape.points,shape.widthMm/2,marks?.has(0),marks?.has(shape.points.length-1),drape)
+   svg+='<path d="'+d+'" data-ground="asphalt" fill="'+p.road+'"/>'
+  }else{
+   const d=path(shape.points)
+   svg+='<path d="'+d+'" data-ground="asphalt" stroke="'+p.road+'" stroke-width="'+n(shape.widthMm)+'"'+
+    (ends.has(index)?butt:'')+'/>'
+   if(ends.get(index))svg+=cap(ends.get(index),shape.widthMm,p.road)
+  }
+  svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index),drape)
+  if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,i=>pens[i],drape)
   if(shape.crossings?.length)svg+=AtlasMapZebra.draw(shape,scene,view,joins,index,asset)
   return svg+'</g>'
  }
@@ -394,16 +430,18 @@ function parts(shapes,view,style={},ink={},asset,walkContacts){
   const ring=shape.points,flat=shape.kind==='road',site=shape.kind==='site',base=ring.map(project),p=pens[index]
   const range=(ps,j)=>[Math.min(...ps.map(q=>q[j])),Math.max(...ps.map(q=>q[j]))]
   const [a,b]=range(ring,0),[c,d]=range(ring,1)
-  const [l,r]=range(base,0),[t,u]=range(base,1)
+  const foundation=terrain&&!flat&&!site?AtlasTerrain.foundation(terrain,ring,view):null
+  const outline=terrain&&!foundation?AtlasTerrain.sample(terrain,ring,site).map(surface):base
+  const [l,r]=range(base,0),[t,u]=range(outline,1)
   const position=[(a+b)/2,(c+d)/2,0],[x,y]=project(position)
   const walk=Math.max(shape.walks?.left?.walkWidthMm||0,shape.walks?.right?.walkWidthMm||0)
   const assembly=shape.crossings?.some(c=>c.assembly)
   const radius=flat?shape.widthMm/2+walk:0
-  const pad=n(((flat?radius+(assembly?3000:0):860)+Math.max(p.I,p.O))*1.23)+3
+  const pad=n(((flat?radius+(assembly?3000:0):860)+Math.max(p.I,p.O))*(terrain&&flat?1.85:1.23))+3
   const z=height(shape),rise=z+(assembly?4700:flat||site?0:1940)
   let html
   if(flat)html=road(shape,index)
-  else if(site)html=AtlasMapSites.draw(shape,project,p,budget)
+  else if(site)html=AtlasMapSites.draw(shape,surface,p,budget,terrain)
   else{
    const front=entrance(ring,position,streets)
    const key=colors+JSON.stringify([front,shape.style,shape.floors,ring,shape.ink])
@@ -414,10 +452,15 @@ function parts(shapes,view,style={},ink={},asset,walkContacts){
     cache.set(shape,{key,html})
    }
   }
-  return {instanceId:'mapshape/'+index,mapIndex:index,owner:null,shape,position,x,y,
+  const dz=foundation?.z??0
+  if(foundation){
+   const wall=p.draw(foundation.d,p.tint(p.colors.curbFill,p.inside,.16),.68,true,' data-foundation=""')
+   html=wall+'<g transform="translate(0 '+(-dz)+')">'+html+'</g>'
+  }
+  return {instanceId:'mapshape/'+index,mapIndex:index,owner:null,shape,position,x,y:y-dz,
    code:AtlasMapPresets.code(shape),rotation:0,angle:view,ground:site?-2:flat?0:5,depth:flat?index:y,
    options:{heightMm:z,widthMm:b-a+2*radius,depthMm:d-c+2*radius},
-   box:[l-pad,t-pad-rise,r-l+2*pad,u-t+2*pad+rise],trans:'translate(0 0)',
+   box:[l-pad,t-pad-rise-dz,r-l+2*pad,u-t+2*pad+rise+dz-(foundation?.low??0)],trans:'translate(0 0)',
    html:'<g class="cityShape" stroke-linejoin="round" stroke-linecap="round">'+html+'</g>'}
  })
 }

@@ -50,13 +50,17 @@ function tip(message){$('hint').textContent=message}
 function drawing(code){return scene.drawings?.[code]}
 function name(code){return (drawing(code)||approved.get(code)||A.items[code]).nameKo}
 function obj(id=selected){return scene.objects.find(x=>x.instanceId===id)}
-function project(xyz,view){
+function flatProject(xyz,view){
  const [a,b,z]=Bearing.rot(xyz,view-45)
  return [(a-b)*.8660254,(a+b)/2-z]
 }
+function project(xyz,view){
+ return scene.terrain?AtlasTerrain.project(scene.terrain,xyz,view):flatProject(xyz,view)
+}
 function unproject(x,y,z=0){
  const dx=(x-offset[0])/scale/1.7320508,dy=(y-offset[1])/scale+z
- return Bearing.rot([dy+dx,dy-dx,z],45-scene.view)
+ const p=Bearing.rot([dy+dx,dy-dx,z],45-scene.view)
+ return scene.terrain?AtlasTerrain.unproject(scene.terrain,p,scene.view):p
 }
 function plane(e,z=0){
  const b=canvas.getBoundingClientRect()
@@ -84,6 +88,7 @@ function groundDrawing(root,angle){
  return result
 }
 function location(p,view,root,preview){
+ const project=flatProject
  const m=A.items[p.code],angle=Bearing.normal(view+Bearing.angle(p))
  const [x,y]=project(p.position,view)
  if(p.code==='road.island'&&p.code===root.code)
@@ -165,11 +170,19 @@ function arrange(objects,view,preview=false,others=scene.objects){
   const seams=walkContacts?.tiles.get(item.instanceId)
   if(seams)base.mask={...base.mask,shared:[...base.mask?.shared||[],...seams]}
   const root=islands.length?window.AtlasIslands.attach(base,islands):base
-  return (preview===true&&!A.items[root.code]?.layout?R:G).expand(root).parts.map(o=>location(o,view,root,preview))
+  return (preview===true&&!A.items[root.code]?.layout?R:G).expand(root).parts.map(o=>{
+   const unit=location(o,view,root,preview)
+   return !preview&&scene.terrain?AtlasTerrain.place(scene.terrain,unit,view,root,obj):unit
+  })
  })
+ if(!previewing&&scene.terrain)list.push(AtlasTerrain.part(scene.terrain,view))
+ if(!previewing&&scene.parkPlan){
+  const park=AtlasParks.part(scene.parkPlan,view,scene.terrain,Ink.current(scene))
+  if(park)list.push(park)
+ }
  if(!previewing&&scene.mapShapes?.length)
   list.push(...window.AtlasMapArt.parts(scene.mapShapes,view,scene.style,Ink.current(scene),
-   (part,angle,root)=>symbols.symbol(scene,part,angle,0,root,false),walkContacts))
+   (part,angle,root)=>symbols.symbol(scene,part,angle,0,root,false),walkContacts,scene.terrain))
  for(const island of islands){
   const host=objects.find(o=>o.instanceId===island.owner)
   if(host)list.push({...window.AtlasIslands.draw(island,project,view,scene.style,Ink.effective(scene,'road.island',host.ink)),islandRoads:island.ids})
@@ -230,7 +243,7 @@ function patchDraw(list){
   drawPart({...p,key:p.key+'-ground',instanceId:p.instanceId+'/ground',ground:4})
   courts++
  }
- lighting=Daylight.lighting(scene,list,project,variant)
+ lighting=Daylight.lighting(scene,list,flatProject,variant)
  Daylight.apply(lighting,canvas,parent,$('lightDefs'))
  if(lighting)keepNode('/sunlight',lighting.floor)
  else if(Ink.current(scene).mode==='original')keepNode('/shadows',shadowLayer(list))
@@ -739,7 +752,15 @@ function resizeSelected(e,placing=false){
  let {origin,info,start}=action
  const dx=e.clientX-start[0],dy=e.clientY-start[1]
  const oriented=info.orientation!=null?{...origin,rotation:info.orientation}:origin
- let travel=H.delta(oriented,info.axis,dx,dy,scene.view,scale,project)
+ let travel
+ if(scene.terrain&&info.axis!==2){
+  // A grouped grip belongs to the whole footprint, even when only its
+  // outer row is being resized. New placements start at the pointer.
+  const group=action.shape
+  const target=group?{...oriented,position:group.position}:oriented
+  const grip=group&&info.key==='walkWidthMm'?{...info,length:group.depth}:info
+  travel=AtlasTerrain.gripTravel(scene.terrain,scene.view,target,grip,placing?0:action.side,dx/scale,dy/scale)
+ }else travel=H.delta(oriented,info.axis,dx,dy,scene.view,scale,flatProject)
  action.resizeAlt=e.altKey
  if(action.shape&&info.key==='repeat')return resizeColumns(e,travel)
  const side=placing?(info.onlySide||Math.sign(travel)||1):action.side
@@ -820,7 +841,7 @@ function render(refit=false){
  focusConflict=null;conflictIndex=0
  $('warning').hidden=!conflicts.length
  $('warning').textContent=conflicts.length?'보행 구간과 겹친 시설 '+conflicts.length+'개 · 위치 보기 →':''
- $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||tool!=='pointer'||saving.isExample
+ $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||!!scene.parkPlan||!!scene.terrain||tool!=='pointer'||saving.isExample
  $('mapCredit').hidden=scene.mapSource!=='OpenStreetMap'
  mapTools.sync()
  const roads=scene.mapShapes?.filter(shape=>shape.kind==='road').length||0
@@ -828,7 +849,8 @@ function render(refit=false){
  const buildings=(scene.mapShapes?.length||0)-roads-sites
  $('mapRoadView').hidden=!roads||!(buildings||scene.objects.length)
  if(!canvas.classList.contains('mapRoadView'))$('mapRoadView').textContent=scene.objects.length?'길만 선택':'건물 흐리게'
- $('mapFootnote').hidden=$('mapRoadView').hidden&&$('mapCredit').hidden&&$('mapCheckAssets').hidden
+ $('parkShortcut').hidden=!scene.parkPlan&&!scene.terrain&&!scene.mapBounds
+ $('mapFootnote').hidden=$('mapRoadView').hidden&&$('mapCredit').hidden&&$('mapCheckAssets').hidden&&$('parkShortcut').hidden
  if($('mapRoadView').hidden&&canvas.classList.contains('mapRoadView'))roadView(false)
  $('summary').textContent=scene.mapShapes?.length?'길 '+roads+'개 · 건물 '+buildings+'동'+(sites?' · 대지 '+sites+'개':'')+(scene.objects.length?' · 에셋 '+scene.objects.length+'개':''):
   scene.objects.length+'개 배치 · '+parts.length+'개 부품'
@@ -1055,7 +1077,7 @@ function setTool(mode,code=null,variant=null){
   const [widthMm,depthMm,heightMm]=A.items[code].design.dimensions
   makeRoom({widthMm,depthMm,heightMm})
  }
- $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||tool!=='pointer'||saving.isExample
+ $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||!!scene.parkPlan||!!scene.terrain||tool!=='pointer'||saving.isExample
  canvas.dataset.tool=tool
  for(const k of ['pointer','pan'])$(k).setAttribute('aria-pressed',String(tool===k))
  $('inspector').hidden=true;$('paint').setAttribute('aria-pressed','false');$('ghost').replaceChildren()
@@ -3860,13 +3882,13 @@ $('paint').onclick=()=>{
  else styles()
 }
 $('blank').onclick=()=>{
- const {drawings,relations,mapSource,mapShapes,mapBounds,...settings}=scene
+ const {drawings,relations,mapSource,mapShapes,mapBounds,parkPlan,terrain,...settings}=scene
  if(saving.isExample)settings.environment={...Daylight.presets.day}
  replaceScene({...settings,sceneId:'SC-LOCAL',objects:[]})
 }
 $('reset').onclick=()=>replaceScene(example(),saving.example('서울 사거리'))
 const mapTools=window.AtlasMapTools.attach({
- current:()=>scene,ready:()=>!action&&!aim,project,scale:()=>scale,tip,readout,styles,aimMap,
+ current:()=>scene,ready:()=>!action&&!aim,project,flatProject,scale:()=>scale,tip,readout,styles,aimMap,
  position:(i,grips,open)=>positionTools(parts.find(p=>p.mapIndex===i).box,grips,open),
  place:(p,axis)=>placeGrip(p,axis,[]),
  fill:()=>setTool('place',paving,'site'),
@@ -3917,14 +3939,31 @@ const mapTools=window.AtlasMapTools.attach({
   })
  }
 })
-const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,title})=>{
+const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,title,parkPlan})=>{
  if(action)return
  const next=window.AtlasScene.decode({...A.scene,style:scene.style,ink:Ink.current(scene),strokeScale:scene.strokeScale,sceneId:'SC-LOCAL',view:45,
-  objects,...(shapes?{mapShapes:shapes,mapBounds:bounds}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
+  objects,...(shapes?{mapShapes:shapes,mapBounds:bounds}:{}),...(parkPlan?{parkPlan}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
  replaceScene(next,saving.project(title))
  saving.changed()
- tip(shapes?'길과 건물을 선택하고 손잡이로 크기를 조절하세요. 굽이와 윤곽은 점 편집에서 바꿔요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
+ tip(parkPlan?'공원·지형 계획에서 녹지와 산책로를 편집하고 공원 유형을 확인하세요.':shapes?'길과 건물을 선택하고 손잡이로 크기를 조절하세요. 굽이와 윤곽은 점 편집에서 바꿔요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')
 },()=>scene)
+$('openParks').onclick=$('parkShortcut').onclick=()=>{
+ if(action)return
+ setTool('pointer')
+ AtlasParkPanel.open(scene,download,(plan,terrain,additions)=>{
+  if(scene.objects.length+additions.length>3000||Rules.partCount(scene.objects)+additions.length>10000)
+   throw Error('장면 배치 한도에 맞춰 추가할 나무 수를 줄여 주세요.')
+  for(const item of additions)updateHeight(item)
+  change(()=>{
+   if(plan)scene.parkPlan=plan
+   else delete scene.parkPlan
+   if(terrain)scene.terrain=terrain
+   else delete scene.terrain
+   scene.objects.push(...additions)
+  },true)
+  tip('공원·지형 계획을 적용했습니다.'+(additions.length?' 추가한 에셋은 하나씩 선택해 편집할 수 있어요.':''))
+ })
+}
 $('openMap').onclick=$('startMap').onclick=()=>{if(!action)mapImport.open()}
 $('analyze').onclick=()=>{
  if(action)return

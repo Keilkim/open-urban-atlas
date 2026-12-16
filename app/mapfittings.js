@@ -124,8 +124,8 @@ function find(shapes,pos,pick,draft,slack){
  return best||rejected
 }
 function preview(scene,{index,key,value,issue}){
- return isWalk(key)?AtlasMapWalkArt.preview(scene.mapShapes,index,key,value,scene.view):
-  AtlasMapZebra.preview(scene.mapShapes[index],value,scene.view,!!issue)
+ return isWalk(key)?AtlasMapWalkArt.preview(scene.mapShapes,index,key,value,scene.view,scene.terrain):
+  AtlasMapZebra.preview(scene.mapShapes[index],value,scene.view,!!issue,scene.terrain)
 }
 // The centreline may run through a cut at the selected corner. Place
 // the width handle on a straight section of actual kerb, keeping both

@@ -3,7 +3,7 @@
 window.AtlasMapTools=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
-function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,position,place,readout,styles,aimMap,fill}){
+function attach({current,ready,commit,done,project,flatProject=project,scale,tip,focus,focusAsset,position,place,readout,styles,aimMap,fill}){
  const bar=$('objectTools'),panel=$('inspector'),layer=$('highlight'),H=AtlasHandles
  const F=AtlasMapFittings
  let points=false,open=false,part=null,anchor
@@ -368,7 +368,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    warning=F.preview(current(),{index:hit.road,key:hit.side,value:plan[hit.road].walks[hit.side]})
   }else if(hit){
    const road=plan[hit.road],view=current().view
-   const matrix=[...project([1,0,0],view),...project([0,1,0],view),0,0]
+   const matrix=[...flatProject([1,0,0],view),...flatProject([0,1,0],view),0,0]
    warning='<path transform="matrix('+matrix.join(' ')+')" d="M'+road.points.map(p=>p.join(' ')).join('L')+
     '" fill="none" stroke="#e85c0c" stroke-opacity=".45" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+road.widthMm+'"/>'
   }
@@ -425,8 +425,11 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const item=state.item||AtlasMapPresets.placement(before[index])
   const dx=e.clientX-start[0],dy=e.clientY-start[1]
   let travel=-dy/scale()
-  if(info.direction){
-   const [u,v]=project([...info.direction,0],current().view)
+  const {view,terrain}=current()
+  if(info.direction&&terrain){
+   travel=AtlasTerrain.gripTravel(terrain,view,item,info,side,dx/scale(),dy/scale())
+  }else if(info.direction){
+   const [u,v]=flatProject([...info.direction,0],view)
    travel=(dx*u+dy*v)/(scale()*(u*u+v*v))
   }
   const result=H.resized(item,info,side,travel,dy)
@@ -443,7 +446,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const road=shape.kind==='road'
   let footprint=''
   if(road){
-   const matrix=[...project([1,0,0],current().view),...project([0,1,0],current().view),0,0]
+   const matrix=[...flatProject([1,0,0],current().view),...flatProject([0,1,0],current().view),0,0]
    footprint='<path transform="matrix('+matrix.join(' ')+')" d="M'+shape.points.map(p=>p.join(' ')).join('L')+
     '" fill="none" stroke="#147668" stroke-opacity=".24" stroke-width="'+shape.widthMm+'" stroke-linejoin="round" stroke-linecap="round"/>'
   }
@@ -484,7 +487,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
     if(fitted)value.at=fitted.at
    }
    if(!F.isWalk(part)&&!AtlasMapZebra.fits(road,value,AtlasMapJoins.cached(before),index,part)){
-    layer.innerHTML=AtlasMapZebra.preview(road,value,current().view,true)
+    layer.innerHTML=AtlasMapZebra.preview(road,value,current().view,true,current().terrain)
     tip(F.blocked)
     return
    }

@@ -168,7 +168,8 @@ function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes),co
 function render(shapes,index,side,walk,view,joins,budget,p){
  const [sx,sy]=globalThis.AtlasBearing?.camera(view)||[view<180?1:-1,view===45||view===315?1:-1]
  const rise=walk.walkHeightMm
- const project=([x,y],z=rise)=>Math.round(.8660254*(sy*x-sx*y))+' '+Math.round(.5*(sx*x+sy*y)-z)
+ const project=([x,y],z=rise)=>Math.round(.8660254*(sy*x-sx*y))+' '+
+  Math.round(.5*(sx*x+sy*y)-z-(budget.terrain?AtlasTerrain.height(budget.terrain,[x,y]):0))
  let top='',rim='',outer='',joints='',back='',blocks='',base=''
  const curbs=['',''],faces=['',''],ends=new Map()
  // Stroke only the runs that border open ground. Compute intersections
@@ -179,6 +180,8 @@ function render(shapes,index,side,walk,view,joins,budget,p){
   return runs&&runs.map(pair=>path(pair.map(q=>project(q,za)))).join('')
  }
  function strip(samples,w,phase,curve=false,extension=false){
+  if(budget.terrain&&!curve&&!extension)
+   samples=AtlasTerrain.sample(budget.terrain,samples,false,Math.max(2,Math.ceil(budget.steps*2)))
   const row=(v,z)=>samples.map(s=>project(at(s,v),z??s[5]))
   const front=row(0),rear=row(w)
   // Keep the winding of all patches consistent in a compound SVG path.
@@ -293,16 +296,16 @@ function draw(shapes,joins,view,scene,custom,contacts=globalThis.AtlasMapWalkJoi
  }
  const key=JSON.stringify([view,scene.style,scene.ink,banks])
  const prev=cache.get(joins)
- if(prev?.key===key&&prev.contacts===contacts)return prev.html
- const budget={contacts,left:40000,steps:detail(shapes)}
+ if(prev?.key===key&&prev.contacts===contacts&&prev.terrain===scene.terrain)return prev.html
+ const budget={contacts,left:40000,steps:detail(shapes),terrain:scene.terrain}
  let html=''
  for(const [i,side,walk] of banks)html+=render(shapes,i,side,walk,view,joins,budget,custom(code,walk.ink))
- cache.set(joins,{key,html,contacts})
+ cache.set(joins,{key,html,contacts,terrain:scene.terrain})
  return html
 }
-function preview(shapes,index,side,walk,view){
+function preview(shapes,index,side,walk,view,terrain){
  const joins=AtlasMapJoins.cached(shapes)
- return render(shapes,index,side,walk,view,joins,{steps:6})
+ return render(shapes,index,side,walk,view,joins,{steps:6,terrain})
 }
 return {draw,preview,footprints,straights,detail}
 })()

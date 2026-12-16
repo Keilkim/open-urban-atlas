@@ -19,6 +19,11 @@ async function lookup(bbox,signal){
  const [w,s,e,n]=bbox
  const query='[out:json][timeout:20][bbox:'+[s,w,n,e].join(',')+'];'+
   '(way[highway];way[building];way[amenity];way[barrier];way[leisure];node[highway];node[amenity];'+
+  'way[natural~"^(wood|water|grassland)$"];way[landuse~"^(forest|grass|meadow|village_green|recreation_ground|reservoir|basin)$"];'+
+  'way[waterway=riverbank];way[boundary~"^(protected_area|national_park)$"];node[entrance];'+
+  'rel[type=multipolygon][leisure];rel[type=multipolygon][natural~"^(wood|water|grassland)$"];'+
+  'rel[type=multipolygon][landuse~"^(forest|grass|meadow|village_green|recreation_ground|reservoir|basin)$"];'+
+  'rel[type=multipolygon][waterway=riverbank];rel[boundary~"^(protected_area|national_park)$"];'+
   'node[emergency];node[shop];node[public_transport];node[natural];node[power];node[barrier];node[leisure];node[man_made];node[railway];);out geom;'
  let input
  try{
@@ -57,7 +62,7 @@ function attach(download,apply,current){
  const body=dialog.querySelector('.mapBody'),sampleButton=$('mapSample')
  let data,crop,layout,review,survey=false,pending=null,original=true
  let retrySample=false
- const hasContent=()=>!!(layout?.objects?.length||layout?.shapes?.length)
+ const hasContent=()=>!!(layout?.objects?.length||layout?.shapes?.length||layout?.parkPlan)
  const map=window.AtlasMapCanvas.attach($('mapCanvas'),(rect,commit)=>{
   $('mapSize').textContent=Math.round(rect.w)+' × '+Math.round(rect.h)+' m'
   if(!commit){$('mapApply').disabled=true;return}
@@ -91,9 +96,36 @@ function attach(download,apply,current){
    links.append(a)
   })
  }
- function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes,current())}
+ function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes,current(),layout?.parkPlan)}
  new ResizeObserver(drawPreview).observe(preview)
  function options(){return {width:$('mapWidth').valueAsNumber,align:!original&&$('mapAlign').checked}}
+ function includeParks(){
+  let plan
+  try{plan=AtlasParkImport.convert(data,crop)}
+  catch(err){
+   // A bad ring need not prevent importing the ordinary roads and buildings.
+   $('mapParksLabel').hidden=false
+   $('mapParksCount').textContent='공원·산책로 함께 가져오기'
+   if($('mapParks').checked)throw err
+   return '공원과 산책로 제외'
+  }
+  let summary=[plan.areas.length&&'공원·녹지 등 '+plan.areas.length+'곳',
+   plan.paths.length&&'산책로 등 '+plan.paths.length+'구간',plan.entrances.length&&'입구 '+plan.entrances.length+'곳']
+   .filter(Boolean).join(' · ')
+  $('mapParksLabel').hidden=!summary
+  $('mapParksCount').textContent=summary+' 함께 가져오기'
+  if(!summary||!$('mapParks').checked)return ''
+  layout.parkPlan=plan
+  if(plan.areas.some(a=>a.kind==='wood')){
+   $('mapPlantLabel').hidden=false
+   if($('mapPlant').checked){
+    const trees=AtlasParks.forest({objects:layout.objects,mapShapes:layout.shapes,parkPlan:plan})
+    layout.objects.push(...trees)
+    summary+=' · 추정 식재 '+trees.length+'그루'
+   }
+  }
+  return summary
+ }
  function refresh(){
   error()
   review=window.AtlasMapReview.scan(data,crop,window.ATLAS,{free:original})
@@ -104,9 +136,11 @@ function attach(download,apply,current){
   $('mapBlocks').setAttribute('aria-pressed',!original)
   $('mapAlignLabel').hidden=original
   $('mapMethodNote').textContent=original?
-   '지도 각도를 유지합니다. 대지 바닥으로 길 안쪽을 채우고 차도에 보도와 횡단보도를 붙일 수 있어요.':
-   '직각에 맞춰 기존 차도와 건물로 조립합니다. 교차로와 보도 연결 도구를 쓸 수 있어요.'
-  $('mapFixturesLabel').hidden=true
+   '지도에 표시된 경계와 길을 가져옵니다. 공원의 법정 유형과 경계는 최신 결정고시에서 확인하세요.':
+   '기존 차도와 건물로 조립합니다. 녹지와 산책로를 가져오려면 지도 각도 유지를 선택하세요.'
+  $('mapFixturesLabel').hidden=$('mapParksLabel').hidden=$('mapPlantLabel').hidden=true
+  $('mapOverlayOpen').hidden=$('mapOverlayNote').hidden=!original
+  let summary=''
   try{
    layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(data,crop,options())
    if(original){
@@ -115,12 +149,15 @@ function attach(download,apply,current){
     $('mapFixturesLabel').hidden=!objects.length
     $('mapFixtureCount').textContent='지도에 표시된 시설물 '+objects.length+'개 함께 배치'
     layout.objects=$('mapFixtures').checked?objects:[]
+    summary=includeParks()
    }
   }catch(err){layout=null;error(err.message)}
   const stats=layout?.stats
-  $('mapCount').textContent=stats?'차도 '+stats.roads+'구간 · 건물 '+stats.buildings+'동':'범위를 줄여 주세요.'
-  $('mapOmitted').textContent=!hasContent()?'차도나 건물이 있는 곳을 선택하세요.':
-   (stats.skipped?'주황색 건물 '+stats.skipped+'동 제외 · ':'')+'폭과 층수, 용도는 정보가 없으면 추정합니다.'
+  $('mapCount').textContent=stats?(!stats.roads&&!stats.buildings&&summary?summary:
+   '차도 '+stats.roads+'구간 · 건물 '+stats.buildings+'동'):'범위를 줄여 주세요.'
+  $('mapOmitted').textContent=!hasContent()?'가져올 항목이 있는 곳을 선택하세요.':
+   [stats.roads||stats.buildings?summary:'',stats.skipped?'주황색 건물 '+stats.skipped+'동 제외':'',
+    '정보가 없는 폭과 층수, 용도는 추정합니다.'].filter(Boolean).join(' · ')
   $('mapAngle').textContent=layout&&options().align?(-layout.angle).toFixed(1)+'°':''
   $('mapApply').disabled=!hasContent()||!!pending
   drawPreview()
@@ -141,6 +178,9 @@ function attach(download,apply,current){
  }
  function load(source,name,sample=false){
   data=source
+  if(!source.buildings.length&&!source.roads.some(r=>AtlasMapLayout.roadTypes.has(r.tags.highway))&&
+     (source.areas?.length||source.roads.some(r=>AtlasParkImport.pathKinds.has(r.tags.highway))))original=true
+  $('mapOverlayNote').textContent='OSM · WGS84 GeoJSON · 공원명, 공원구분, 경도, 위도가 있는 CSV'
   body.hidden=false
   $('mapSourceCredit').hidden=!data.osm
   $('mapName').textContent=name
@@ -207,6 +247,32 @@ function attach(download,apply,current){
  sampleButton.onclick=sample
  $('mapOther').onclick=()=>{stop();area($('mapArea').hidden)}
  $('mapBrowse').onclick=()=>$('mapFile').click()
+ $('mapOverlayOpen').onclick=()=>$('mapOverlayFile').click()
+ $('mapOverlayFile').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(!file||!data)return
+  stop()
+  const request=pending=new AbortController()
+  $('mapApply').disabled=true
+  try{
+   if(file.size>Data.maxBytes)throw Error('15 MB 이하의 지도 또는 공원 자료를 선택하세요.')
+   const bytes=await file.arrayBuffer()
+   if(pending!==request)return
+   const csv=/\.csv$/i.test(file.name)
+   let text=new TextDecoder().decode(bytes)
+   if(csv&&text.includes('\uFFFD'))text=new TextDecoder('euc-kr').decode(bytes)
+   const extra=csv?text:text.trimStart().startsWith('<')?Data.parseXML(text):Data.parse(JSON.parse(text))
+   const next=AtlasParkImport.overlay(data,extra)
+   AtlasParkImport.convert(next.data,crop)
+   data=next.data
+   $('mapSourceCredit').hidden=!data.osm
+   $('mapOverlayNote').textContent=next.note+' · 참고용 자료입니다. 결정고시에서 확인하세요.'
+   $('mapParks').checked=true
+   map.load(data,crop)
+  }catch(err){error(err instanceof SyntaxError?'OSM XML, GeoJSON, Overpass JSON 또는 CSV를 확인하세요.':err.message)}
+  finally{if(pending===request)stop()}
+ }
  $('mapFile').onchange=async e=>{
   const file=e.target.files[0]
   e.target.value=''
@@ -243,7 +309,7 @@ function attach(download,apply,current){
  $('mapSurvey').onclick=()=>mode(true)
  $('mapOriginal').onclick=()=>{original=true;refresh()}
  $('mapBlocks').onclick=()=>{original=false;refresh()}
- $('mapWidth').oninput=$('mapAlign').onchange=$('mapFixtures').onchange=refresh
+ $('mapWidth').oninput=$('mapAlign').onchange=$('mapFixtures').onchange=$('mapParks').onchange=$('mapPlant').onchange=refresh
  $('mapReport').onclick=()=>{
   const {x,y,w,h}=crop
   const [west,north]=data.lonLat(x,y),[east,south]=data.lonLat(x+w,y+h)
@@ -257,7 +323,8 @@ function attach(download,apply,current){
   if(!hasContent()||pending)return
   try{
    const bounds=[-crop.w,-crop.h,crop.w,crop.h].map(n=>Math.round(n*500))
-   apply({objects:layout.objects||[],shapes:layout.shapes,bounds,osm:data.osm,title:$('mapSample').hidden?title:'지도 작업본'})
+   apply({objects:layout.objects||[],shapes:layout.shapes,parkPlan:layout.parkPlan,bounds,osm:data.osm,
+    title:$('mapSample').hidden?title:'지도 작업본'})
    dialog.close()
   }catch(err){error(err.message)}
  }
