@@ -61,7 +61,7 @@ function segments(points){
 // The outside of a turn is a circular arc, like the asphalt's round join.
 // On the inside, trim each tangent to its intersection with the next one.
 // Skip inverted pieces at hairpins instead of painting a spike off the road.
-function offset({list,closed},side){
+function offset({list,closed},side,drape){
  const joins=[]
  for(let i=0;i<list.length;i++){
   const a=list[i],b=list[i+1]||(closed?list[0]:null)
@@ -76,12 +76,13 @@ function offset({list,closed},side){
   const prior=i?joins[i-1]:closed?joins.at(-1):null
   const start=prior?.trim||0,end=joins[i]?.trim||0
   if(start+end>=s.length){connected=false;continue}
-  const shift=([x,y],t)=>coords([x-side*s.y+t*s.x,y+side*s.x+t*s.y])
-  const a=shift(s.a,start),b=shift(s.b,-end)
+  const shift=([x,y],t)=>[x-side*s.y+t*s.x,y+side*s.x+t*s.y]
+  const p=shift(s.a,start),q=shift(s.b,-end)
+  const a=coords(drape?drape(p):p),b=coords(drape?drape(q):q)
   if(!i)first=a
   if(!connected)path+='M'+a
   else if(prior.arc)path+=prior.arc+a
-  path+='L'+b
+  path+='L'+(drape?drape.line(p,q).slice(1).map(coords).join('L'):b)
   connected=true
  }
  if(closed&&connected&&first&&joins.at(-1).arc)path+=joins.at(-1).arc+first
@@ -92,7 +93,7 @@ function edge(shape,sign){
  const mode=shape.edgeLines??(shape.widthMm<6000?'none':'both')
  return mode==='both'||mode===(sign<0?'left':'right')
 }
-function draw(shape,cuts,palette,edges){
+function draw(shape,cuts,palette,edges,drape){
  const {widthMm,points}=shape
  if(shape.kind!=='road'||points.length<2)return ''
  const centers=shape.centerLine??(widthMm>=6000)
@@ -105,7 +106,7 @@ function draw(shape,cuts,palette,edges){
  const detail=Math.round(I*(yellow===stripe ? .55 : .25))
  let html=''
  function paint(kind,side,width,color,dashed=false,lines=curves){
-  const d=lines.map(curve=>offset(curve,side)).join('')
+  const d=lines.map(curve=>offset(curve,side,drape)).join('')
   if(!d)return
   const path='<path d="'+d+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"'+
    (dashed?' stroke-dasharray="3000 5000"':'')
@@ -128,7 +129,7 @@ function draw(shape,cuts,palette,edges){
 }
 // Each half of the return inherits its own street's bank, including
 // the direction of the way in the source data and its local ink.
-function returns(corners,shapes,palette){
+function returns(corners,shapes,palette,drape){
  const paths=new Map()
  for(const {arc,center:[x,y],r,ids,sides} of corners){
   const colors=ids.map((i,j)=>{
@@ -136,7 +137,10 @@ function returns(corners,shapes,palette){
    return edge(shapes[i],sides[j])?p.stripe:null
   })
   if(!colors[0]&&!colors[1])continue
-  const points=arc.map(([u,v])=>coords([u+(u-x)*300/r,v+(v-y)*300/r]))
+  const points=arc.map(([u,v])=>{
+   const p=[u+(u-x)*300/r,v+(v-y)*300/r]
+   return coords(drape?drape(p):p)
+  })
   function paint(c,ps){
    if(c)paths.set(c,(paths.get(c)||'')+'M'+ps.join('L'))
   }

@@ -131,7 +131,7 @@ function draw(shape,scene,view=45,joins,index,asset){
  if(!shape.crossings?.length)return ''
  if(!scene?.style?.laneMarking){
   const base=AtlasInks.preset(scene?.ink?.mode||'diagram')
-  scene={style:{...base.style,...scene?.style},ink:{...base.ink,...scene?.ink}}
+  scene={style:{...base.style,...scene?.style},ink:{...base.ink,...scene?.ink},terrain:scene?.terrain}
  }
  const path=measure(shape)
  let html=''
@@ -145,6 +145,17 @@ function draw(shape,scene,view=45,joins,index,asset){
   const {c,s,x,y}=f
   const ink=AtlasInks.effective(scene,code,crossing.ink)
   const root={code,options:{widthMm:crossing.widthMm,roadWidthMm:shape.widthMm}}
+  if(scene.terrain){
+   // This group already sits inside the plan-to-camera transformation.
+   const [sx,sy]=AtlasBearing.camera(view)
+   const project=(a,b)=>{
+    const u=x+c*a-s*b,v=y+s*a+c*b,h=AtlasTerrain.height(scene.terrain,[u,v])
+    return [u-sx*h,v-sy*h]
+   }
+   html+='<g data-map-crossing="'+i+'" data-code="'+code+'">'+
+    AtlasJunction.draw(root,45,scene.style,ink,project).html+'</g>'
+   continue
+  }
   // Use the original catalogue paths, including the transparent hit area
   // between bars. Undo the 45° projection at z=3 before applying the
   // street's local bearing. The parent group supplies the actual camera.
@@ -155,12 +166,12 @@ function draw(shape,scene,view=45,joins,index,asset){
  }
  return html
 }
-function preview(shape,crossing,view,blocked=false){
+function preview(shape,crossing,view,blocked=false,terrain){
  const f=frame(shape,crossing)
  const rot=globalThis.AtlasBearing?.rot||Recipes.rot
  const project=p=>{
   const [u,v]=rot(p,view-45)
-  return Math.round((u-v)*.8660254)+' '+Math.round((u+v)*.5)
+  return Math.round((u-v)*.8660254)+' '+Math.round((u+v)*.5-(terrain?AtlasTerrain.height(terrain,p):0))
  }
  const color=blocked?'#b33a25':'#147668'
  const pen=' stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>'

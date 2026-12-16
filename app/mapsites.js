@@ -96,13 +96,14 @@ function guide(shape,view,project,scale){
 }
 // Clip the catalogue's 3 m paving joints to the rings by scanline, in
 // the lot frame. No per-tile objects or global SVG clip IDs are needed.
-function draw(shape,project,p,budget){
+function draw(shape,project,p,budget,terrain){
  const {x,y,angle,widthMm,depthMm}=AtlasMapEdits.frame(shape)
  const c=Math.cos(deg(angle)),s=Math.sin(deg(angle)),h=shape.walkHeightMm
  const rings=[shape.points,...shape.holes||[]]
  const pt=(q,z=h)=>{const [u,v]=project(q);return Math.round(u)+' '+Math.round(v-z)}
  let faces='',top='',joints=''
- for(const ring of rings){
+ for(const outline of rings){
+  const ring=terrain?AtlasTerrain.sample(terrain,outline,true):outline
   top+='M'+ring.map(q=>pt(q)).join('L')+'Z'
   if(h)for(const [i,q] of ring.entries()){
    const a=ring.at(i-1)
@@ -113,7 +114,7 @@ function draw(shape,project,p,budget){
  const local=rings.map(r=>r.map(([u,v])=>[(u-x)*c+(v-y)*s,(v-y)*c-(u-x)*s]))
  for(const k of [0,1]){
   const span=k?depthMm:widthMm
-  const point=(a,b)=>pt([x+c*a-s*b,y+s*a+c*b])
+  const point=(a,b)=>[x+c*a-s*b,y+s*a+c*b]
   const stride=3000*Math.max(1,Math.ceil(span/(3000*budget)))
   for(let t=-span/2+stride;t<span/2-1;t+=stride){
    const cuts=[]
@@ -125,7 +126,8 @@ function draw(shape,project,p,budget){
    cuts.sort((a,b)=>a-b)
    for(let j=1;j<cuts.length;j+=2){
     const at=u=>k?point(u,t):point(t,u)
-    joints+='M'+at(cuts[j-1])+'L'+at(cuts[j])
+    const line=[at(cuts[j-1]),at(cuts[j])]
+    joints+='M'+(terrain?AtlasTerrain.sample(terrain,line,false,16):line).map(q=>pt(q)).join('L')
    }
   }
  }

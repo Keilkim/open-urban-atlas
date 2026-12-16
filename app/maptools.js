@@ -3,7 +3,7 @@
 window.AtlasMapTools=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
-function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,position,place,readout,styles,aimMap,fill}){
+function attach({current,ready,commit,done,project,flatProject=project,scale,tip,focus,focusAsset,position,place,readout,styles,aimMap,fill}){
  const bar=$('objectTools'),panel=$('inspector'),layer=$('highlight'),H=AtlasHandles
  const F=AtlasMapFittings
  let points=false,open=false,part=null,anchor
@@ -368,7 +368,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
    warning=F.preview(current(),{index:hit.road,key:hit.side,value:plan[hit.road].walks[hit.side]})
   }else if(hit){
    const road=plan[hit.road],view=current().view
-   const matrix=[...project([1,0,0],view),...project([0,1,0],view),0,0]
+   const matrix=[...flatProject([1,0,0],view),...flatProject([0,1,0],view),0,0]
    warning='<path transform="matrix('+matrix.join(' ')+')" d="M'+road.points.map(p=>p.join(' ')).join('L')+
     '" fill="none" stroke="#e85c0c" stroke-opacity=".45" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+road.widthMm+'"/>'
   }
@@ -426,8 +426,21 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const dx=e.clientX-start[0],dy=e.clientY-start[1]
   let travel=-dy/scale()
   if(info.direction){
-   const [u,v]=project([...info.direction,0],current().view)
-   travel=(dx*u+dy*v)/(scale()*(u*u+v*v))
+   const {view,terrain}=current()
+   const [u,v]=flatProject([...info.direction,0],view)
+   let px=dx/scale(),py=dy/scale()
+   if(terrain){
+    // Follow the actual end of the dimension, regardless of the visual
+    // grip padding or kerb height. Undo the change in ground elevation
+    // before measuring the displacement along the original screen axis.
+    const d=(info.pivot||0)+side*info.length/2
+    const x=item.position[0]+d*info.direction[0],y=item.position[1]+d*info.direction[1]
+    const a=px/1.7320508,b=py-AtlasTerrain.height(terrain,[x,y])
+    const [sx,sy]=AtlasBearing.rot([b+a,b-a],45-view)
+    const end=AtlasTerrain.unproject(terrain,[x+sx,y+sy],view)
+    ;[px,py]=flatProject([end[0]-x,end[1]-y,0],view)
+   }
+   travel=(px*u+py*v)/(u*u+v*v)
   }
   const result=H.resized(item,info,side,travel,dy)
   if(state.item){
@@ -443,7 +456,7 @@ function attach({current,ready,commit,done,project,scale,tip,focus,focusAsset,po
   const road=shape.kind==='road'
   let footprint=''
   if(road){
-   const matrix=[...project([1,0,0],current().view),...project([0,1,0],current().view),0,0]
+   const matrix=[...flatProject([1,0,0],current().view),...flatProject([0,1,0],current().view),0,0]
    footprint='<path transform="matrix('+matrix.join(' ')+')" d="M'+shape.points.map(p=>p.join(' ')).join('L')+
     '" fill="none" stroke="#147668" stroke-opacity=".24" stroke-width="'+shape.widthMm+'" stroke-linejoin="round" stroke-linecap="round"/>'
   }

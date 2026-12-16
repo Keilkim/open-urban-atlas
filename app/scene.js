@@ -48,6 +48,8 @@ function decode(input){
   result.mapBounds=rect.slice()
  }
  if(Object.hasOwn(input,'mapShapes'))result.mapShapes=globalThis.AtlasMapShapes.read(input.mapShapes)
+ if(Object.hasOwn(input,'parkPlan'))result.parkPlan=globalThis.AtlasParkImport.read(input.parkPlan)
+ if(Object.hasOwn(input,'terrain'))result.terrain=globalThis.AtlasTerrain.read(input.terrain)
  if(Object.hasOwn(input,'drawings'))result.drawings=Drawing.library(input.drawings)
  result.sceneId=input.sceneId===A.scene.sceneId?input.sceneId:'SC-LOCAL'
  result.view=input.view

@@ -15,6 +15,24 @@ function path(pen,points){
  pen.beginPath()
  for(const [x,y] of points)pen.lineTo(x,y)
 }
+function land(pen,plan,scale){
+ if(!plan?.areas?.length)return
+ pen.save()
+ pen.lineWidth=.8/scale
+ for(const area of AtlasParks.sorted(plan)){
+  pen.beginPath()
+  for(const ring of AtlasParks.rings(area)){
+   pen.moveTo(...ring[0])
+   for(let i=1;i<ring.length;i++)pen.lineTo(...ring[i])
+   pen.closePath()
+  }
+  pen.fillStyle=AtlasParks.fills[area.kind]
+  pen.fill('evenodd')
+  pen.strokeStyle=area.kind==='water'?'#477e99':'#688f76'
+  pen.stroke()
+ }
+ pen.restore()
+}
 function attach(canvas,change){
  let data,crop,zoom,drag,frame,locations=[],active=-1,skipped=[],base
  const zoomButton=document.getElementById('mapFocus')
@@ -33,13 +51,14 @@ function attach(canvas,change){
   pen.beginPath();pen.rect(0,0,data.w,data.h);pen.clip()
   pen.fillStyle='#f8fbfc';pen.fillRect(0,0,data.w,data.h)
   pen.lineJoin='round';pen.lineCap='round'
+  land(pen,data,scale)
   pen.lineWidth=.85/scale;pen.fillStyle='#cedae5';pen.strokeStyle='#96acbd'
   for(const b of data.buildings){path(pen,b.points);pen.fill();pen.stroke()}
   for(const way of data.roads){
    const road=window.AtlasMapLayout.roadTypes.has(way.tags.highway)
    pen.setLineDash(road?[]:[2/scale,3/scale])
    pen.lineWidth=road?Math.max(1.6/scale,/^(primary|secondary|tertiary)$/.test(way.tags.highway)?6:3):1.4/scale
-   pen.strokeStyle=road?'#7893ac':'#77917a'
+   pen.strokeStyle=road?'#7893ac':'#446c4b'
    path(pen,way.points);pen.stroke()
   }
   pen.fillStyle='#b45912'
@@ -162,10 +181,10 @@ function attach(canvas,change){
 
 // Quick massing study in the same 45 degree view as a newly opened scene.
 // Use actual placement bounds, without generating hundreds of facade SVGs.
-function preview(canvas,objects,shapes,scene){
+function preview(canvas,objects,shapes,scene,parkPlan){
  if(!canvas.clientWidth||!canvas.clientHeight)return
  const {w,h,pen}=surface(canvas)
- if(!objects.length&&!shapes?.length)return
+ if(!objects.length&&!shapes?.length&&!parkPlan)return
  const project=([x,y],z)=>[(x-y)*.8660254,(x+y)*.5-z]
  const style=scene.style,fill=scene.ink?.fill
  const asphalt=fill||style.roadFill,wall=fill||style.buildingFill,roof=fill||style.roofFill
@@ -178,18 +197,47 @@ function preview(canvas,objects,shapes,scene){
   const base=window.AtlasConstraints.footprint(o)
   const height=o.code==='road.straight'?0:o.options.floors*3100||window.ATLAS.items[o.code].design.dimensions[2]
   const plan=base.map(p=>project(p,0))
-  return {depth:height?Math.max(...plan.map(p=>p[1])):-Infinity,base:plan,roof:base.map(p=>project(p,height)),height}
+  return {depth:height?Math.max(...plan.map(p=>p[1])):-Infinity,base:plan,roof:base.map(p=>project(p,height)),height,
+   tree:window.AtlasAvenue.isTree(o.code)&&project(o.position,height*.65)}
  }))
- const box=window.AtlasMapLayout.envelope(items.flatMap(i=>i.base.concat(i.roof)))
+ const points=items.flatMap(i=>i.base.concat(i.roof))
+ if(parkPlan){
+  for(const {points:ps} of [...parkPlan.areas,...parkPlan.paths])for(const p of ps)points.push(project(p,0))
+  for(const p of parkPlan.entrances)points.push(project(p,0))
+ }
+ const box=window.AtlasMapLayout.envelope(points)
  const s=Math.min((w-22)/Math.max(1,box.w),(h-20)/Math.max(1,box.h))
  pen.translate(w/2,h/2);pen.scale(s,s);pen.translate(-box.x,-box.y)
+ if(parkPlan){
+  pen.save()
+  pen.transform(.8660254,.5,-.8660254,.5,0,0)
+  land(pen,parkPlan,s)
+  pen.lineJoin=pen.lineCap='round'
+  for(const p of parkPlan.paths){
+   path(pen,p.points)
+   pen.lineWidth=Math.max(1.6/s,p.widthMm+.8/s)
+   pen.strokeStyle='#958464';pen.stroke()
+   pen.lineWidth=Math.max(.8/s,p.widthMm)
+   pen.strokeStyle=AtlasParks.pathColor(p);pen.stroke()
+  }
+  for(const [x,y] of parkPlan.entrances){
+   pen.beginPath();pen.arc(x,y,2/s,0,Math.PI*2)
+   pen.fillStyle='#1b755f';pen.fill()
+  }
+  pen.restore()
+ }
  function face(points,color,stroke=true){
   path(pen,points);pen.closePath();pen.fillStyle=color;pen.fill()
   if(stroke){pen.strokeStyle=style.outerStroke;pen.lineWidth=.6/s;pen.stroke()}
  }
  if(shapes)for(const {p,arc} of AtlasMapJoins.cached(shapes).corners)
   face([p,...arc].map(point=>project(point,0)),asphalt,false)
- for(const {height,base:b,roof:r,shape} of items.sort((a,b)=>a.depth-b.depth)){
+ for(const {height,base:b,roof:r,shape,tree} of items.sort((a,b)=>a.depth-b.depth)){
+  if(tree){
+   pen.beginPath();pen.arc(...tree,Math.max(1/s,height*.3),0,Math.PI*2)
+   pen.fillStyle='#528560';pen.fill()
+   continue
+  }
   if(!height){
    if(!shape){face(b,asphalt,false);continue}
    pen.save()

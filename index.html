@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="app/saving.css">
   <link rel="stylesheet" href="app/compound.css">
   <link rel="stylesheet" href="app/mapimport.css">
+  <link rel="stylesheet" href="app/parks.css">
 </head>
 <body>
 <header class="topbar">
@@ -25,6 +26,7 @@
     <button id="more" class="sq" data-icon="more" aria-label="추가 도구" aria-expanded="false" aria-controls="secondary"></button>
     <div id="secondary">
       <button id="openMap" data-icon="map" aria-haspopup="dialog">지도에서 만들기</button>
+      <button id="openParks" data-icon="layers" aria-haspopup="dialog">공원·지형 계획</button>
       <button id="reset" data-icon="reset" title="서울 사거리 예제 열기">예제 열기</button>
       <button id="manage" data-icon="layers">에셋 관리</button>
       <button id="analyze" data-icon="graph" aria-haspopup="dialog">연결 분석</button>
@@ -148,6 +150,7 @@
     <div class="canvasNotes">
       <div id="hint"></div>
       <div id="mapFootnote" hidden>
+        <button id="parkShortcut" aria-haspopup="dialog" hidden>공원·지형 계획</button>
         <button id="mapOverlap" hidden title="도로와 겹쳐 보이는 건물을 차례로 확대합니다"></button>
         <button id="mapCheckAssets" hidden title="지도에서 배치를 확인할 에셋을 차례로 확대합니다"></button>
         <button id="mapRoadView" hidden aria-pressed="false">건물 흐리게</button>
@@ -226,6 +229,11 @@
           <strong id="mapCount" role="status"></strong>
           <p id="mapOmitted"></p>
           <label id="mapFixturesLabel" hidden><input type="checkbox" id="mapFixtures" checked> <span id="mapFixtureCount"></span></label>
+          <label id="mapParksLabel" hidden><input type="checkbox" id="mapParks" checked> <span id="mapParksCount"></span></label>
+          <label id="mapPlantLabel" hidden><input type="checkbox" id="mapPlant" checked> 숲에 나무 에셋으로 추정 식재</label>
+          <button type="button" id="mapOverlayOpen">공원 자료 겹쳐 열기</button>
+          <input id="mapOverlayFile" type="file" accept=".osm,.xml,.geojson,.json,.csv" hidden>
+          <div id="mapOverlayNote" class="mapNote" aria-live="polite"></div>
           <label for="mapWidth">폭 정보가 없는 골목의 기준 폭 <output id="mapWidthLabel" for="mapWidth"></output></label>
           <input type="range" id="mapWidth" min="3" max="8" step="0.5" value="4">
           <label id="mapAlignLabel" hidden><input type="checkbox" id="mapAlign" checked> 주된 도로 방향에 맞추기 <span id="mapAngle"></span></label>
@@ -247,6 +255,72 @@
     <p>별도 작업으로 열립니다. 실행 취소로 이전 장면에 돌아갈 수 있어요.</p>
     <button id="mapApply" class="mainAction">새 장면 만들기</button>
   </footer>
+</dialog>
+<dialog id="parksDialog" aria-labelledby="parksTitle">
+  <div class="dialogHead">
+    <h2 id="parksTitle">공원·지형 계획</h2>
+    <button class="sq" data-icon="close" data-close aria-label="변경 취소하고 닫기"></button>
+  </div>
+  <div class="parkLayout">
+    <section class="parkStage" aria-label="공원 도면">
+      <div class="parkTools">
+        <button id="parkPointer" aria-pressed="true">선택</button>
+        <select id="parkBrush" aria-label="그릴 대상"></select>
+        <button id="parkStart">그리기</button>
+        <button id="parkFinish" hidden>완료</button>
+        <button id="parkUndo" title="실행 취소" aria-label="공원 편집 실행 취소">↶</button>
+        <button id="parkRedo" title="다시 실행" aria-label="공원 편집 다시 실행">↷</button>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" id="parkMap" tabindex="0" aria-label="북쪽이 위인 공원 평면도" aria-describedby="parkHint"></svg>
+      <div class="parkNav">
+        <button id="parkZoomIn" aria-label="평면도 확대">＋</button>
+        <button id="parkZoomOut" aria-label="평면도 축소">−</button>
+        <button id="parkFit">전체</button>
+      </div>
+      <div id="parkScale"></div>
+      <div id="parkHint" role="status"></div>
+    </section>
+    <section class="parkPanel" aria-label="공원 설정과 검토">
+      <div class="parkTabs">
+        <button data-park-tab="edit" aria-pressed="true">계획</button>
+        <button data-park-tab="terrain" aria-pressed="false">지형</button>
+        <button data-park-tab="access" aria-pressed="false">보행 분석</button>
+      </div>
+      <div class="parkScroll">
+        <section id="parkEdit">
+          <label>도면에서 찾기<select id="parkList"></select></label>
+          <div id="parkDetail"></div>
+        </section>
+        <section id="parkTerrain" hidden>
+          <h3>지표면 높이</h3>
+          <p id="parkTerrainStatus"></p>
+          <button id="terrainLoad">고도 격자 파일 열기</button>
+          <input id="terrainFile" type="file" accept=".asc,.txt,.json" hidden>
+          <p>현재 구역에 맞춰 자른 북쪽 위 방향의 표고 자료를 사용하세요. 미터 단위 ESRI ASCII 또는 JSON 숫자 행렬, 최대 5 MB입니다.</p>
+          <details><summary>파일 범위와 형식</summary>
+            <p id="terrainExtent"></p>
+            <p>파일의 좌표계와 원점은 사용하지 않습니다. 북서쪽부터 동쪽으로 읽고 다음 줄은 남쪽입니다. 예를 들어 [[104,104],[100,100]]은 북쪽이 4 m 높습니다. 자료가 없는 칸은 미리 채워 주세요.</p>
+          </details>
+          <h3>경사 가정</h3>
+          <label>경사율 (%)<input id="terrainGrade" type="number" min="0" max="60" step="0.1" value="8"></label>
+          <label>오르막 방위 (°)<input id="terrainBearing" type="number" min="0" max="360" value="0"></label>
+          <p>북쪽 0° · 동쪽 90° · 남쪽 180° · 서쪽 270°. 직접 입력한 경사는 실측값과 구분해 저장합니다.</p>
+          <button id="terrainSet">경사 미리 보기</button>
+          <button id="terrainClear">평지로 복원</button>
+        </section>
+        <section id="parkAccess" hidden>
+          <h3>공원까지 걸어가기</h3>
+          <label>분석 거리 (m)<input type="number" id="parkLimit" min="10" max="10000" value="500" step="10"></label>
+          <label><input id="parkEasy" type="checkbox"> 계단과 8% 초과 경사 제외</label>
+          <label><input id="parkCircle" type="checkbox" checked> 공원별 유치거리 표시</label>
+          <p>원은 공원별 기준 거리 또는 입력한 분석 거리를 보여 줍니다. 보행 분석은 길을 따라 출입구까지의 거리를 비교합니다.</p>
+          <button id="parkRun">기존·계획안 비교</button>
+          <div id="parkResult" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+  <footer><span id="parkStatus" role="status"></span><button data-close>취소</button><button class="mainAction" id="parksApply">장면에 적용</button></footer>
 </dialog>
 <dialog id="compoundDialog" aria-labelledby="compoundTitle">
   <div class="dialogHead">
@@ -530,6 +604,8 @@
 <script src="app/mapshapes.js"></script><script src="app/mapclearance.js"></script><script src="app/mapjoins.js"></script><script src="app/mapmarkings.js"></script>
 <script src="app/mapwalkart.js"></script><script src="app/mapwalkjoins.js"></script><script src="app/mapcrossing.js"></script><script src="app/mapzebra.js"></script><script src="app/mapfittings.js"></script>
 <script src="app/mapcontacts.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/mappresets.js"></script><script src="app/mapassets.js"></script><script src="app/mapblocks.js"></script><script src="app/mapsites.js"></script><script src="app/maporient.js"></script><script src="app/maptools.js"></script>
+<script src="app/terrain.js"></script><script src="app/parkimport.js"></script><script src="app/parkanalysis.js"></script>
+<script src="app/parks.js"></script><script src="app/parkpanel.js"></script>
 <script src="app/mapreview.js"></script><script src="app/mapcanvas.js"></script><script src="app/mapimport.js"></script>
 <script src="app/localdiagnostics.js"></script>
 <script src="app/roadsection.js"></script><script src="app/editor.js"></script>

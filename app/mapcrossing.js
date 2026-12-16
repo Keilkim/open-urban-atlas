@@ -50,8 +50,10 @@ function draw(road,crossing,i,f,scene,view,joins,index,asset){
  root.approaches=approaches(road,crossing,f,joins,index)
  const {x,y,c,s}=f
  const rot=globalThis.AtlasBearing?.rot||Recipes.rot
- const project=(a,b,z=0)=>{
-  const [u,v]=rot([x+c*a-s*b,y+s*a+c*b],view-45)
+ const project=(a,b,z=0,offset=0)=>{
+  const point=[x+c*a-s*b,y+s*a+c*b]
+  if(scene.terrain)z+=AtlasTerrain.height(scene.terrain,[point[0]-c*offset,point[1]-s*offset])
+  const [u,v]=rot(point,view-45)
   return [round((u-v)*iso),round((u+v)*.5-z)]
  }
  // Cancel the containing road matrix once. Native slope heights and
@@ -69,7 +71,8 @@ function draw(road,crossing,i,f,scene,view,joins,index,asset){
   if(part.mesh)continue
   const angle=(view+turn+part.rotation+360)%360
   const [a,b,z]=part.position
-  const transform='translate('+project(a,b,z).join(' ')+')'
+  const reach=part.code==='traffic_control.signal.head'?Recipes.signalReach*(part.rotation===180?-1:1):0
+  const transform='translate('+project(a,b,z,reach).join(' ')+')'
   html+='<use data-code="'+part.code+'" href="#'+asset(part,angle,root)+'" transform="'+transform+'"/>'
  }
  return html+'</g>'
