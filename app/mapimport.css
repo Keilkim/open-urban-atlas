@@ -1,0 +1,115 @@
+#mapDialog{
+ width:min(1010px,96vw);max-width:none;max-height:94dvh;padding:0;overflow:auto;overscroll-behavior:contain;
+ color:var(--ink);background:white;border:none;border-radius:19px;box-shadow:0 18px 70px #14264533;
+ font-variant-numeric:tabular-nums;word-break:keep-all
+}
+#mapDialog .dialogHead,#mapDialog footer,.mapSource,.mapCaption,#mapOnline{
+ display:flex;align-items:center;gap:8px
+}
+#mapDialog .dialogHead,#mapDialog footer,.mapCaption{justify-content:space-between}
+#mapDialog .dialogHead{padding:12px 18px 8px 22px}
+#mapDialog h2{display:flex;align-items:center;gap:9px}
+#mapDialog h2 svg{color:var(--accent);width:21px;height:21px}
+#mapDialog p,.mapCaption{color:var(--muted);font-size:12px;margin:0;line-height:1.6}
+#mapDialog a,#mapCredit{color:#145ea9;text-underline-offset:3px}
+#mapCredit{pointer-events:auto;background:#ffffffed;padding:2px 7px;border-radius:6px;font-size:11px}
+#mapFootnote{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+#mapRoadView,#mapOverlap,#mapCheckAssets{pointer-events:auto;padding:6px 10px;font-size:12px;color:#145ea9;background:#fff;border:1px solid #b7d1eb}
+#mapOverlap,#mapCheckAssets{color:#954515;background:#fff6e8;border-color:#e6bf8c}
+#mapRoadView[aria-pressed=true]{background:#145ea9;color:#fff}
+#canvas.mapRoadView .mapUnit[data-kind=building],#canvas.mapRoadView #draw .unit{opacity:.12;pointer-events:none}
+#canvas.mapRoadView #draw .unit *{pointer-events:none}
+/* At phone scale a real 80 mm outline can be under 0.15 px. Only
+   darken the selectable surface while looking through other objects. */
+#workspace[data-mode=mono] #canvas.mapRoadView .mapUnit [data-ground=asphalt]{stroke:#ddd!important}
+#workspace[data-mode=mono] #canvas.mapRoadView .mapUnit :is([data-map-return],circle){fill:#ddd!important}
+.mapSource{padding:0 20px 12px;flex-wrap:wrap}
+.mapSource strong{font-size:14px;margin-right:auto;overflow-wrap:anywhere}
+.mapSource button,.mapNavigation button,#mapFetch{background:#f4f7fb;font-size:12px;color:#205a99}
+#mapArea{padding:12px 20px;background:#f4f7fb}
+#mapOnline{flex-wrap:wrap;font-size:13px;margin-top:10px}
+#mapOnline input{flex:1;min-width:195px;background:white;padding:8px;border:1px solid #c3d3e2;border-radius:8px}
+#mapFetch{color:white;background:var(--accent)}
+#mapFetch:hover{background:#145ea9}
+#mapDialog #mapError{color:#9e381f;background:#fff2ea;padding:10px 20px}
+.mapBody{display:grid;grid-template-columns:minmax(0,1fr) 335px;border-block:1px solid var(--edge);height:clamp(440px,64dvh,645px)}
+.mapSelection,.mapPanel{min-width:0;min-height:0;display:flex;flex-direction:column}
+.mapFrame{flex:1;min-height:0;position:relative;background:#e8eef3}
+#mapCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px}
+.mapNavigation{position:absolute;top:12px;left:12px;display:flex;gap:3px;padding:3px;background:#ffffffef;border-radius:12px;box-shadow:0 1px 6px #23364e23}
+.mapNavigation button{background:none;color:#233e5f;padding:6px 9px}
+#mapDialog #mapSourceCredit{position:absolute;right:5px;bottom:5px;padding:2px 5px;background:#ffffffed;font-size:11px;border-radius:4px;color:#425067}
+.mapCaption{padding:11px 16px}
+.mapCaption strong{color:var(--ink);white-space:nowrap;font-size:13px}
+.mapPanel{border-left:1px solid var(--edge);font-size:13px}
+.mapModes{margin:14px 16px 0;display:flex;background:#eff2f6;border-radius:10px;padding:3px}
+.mapModes button{flex:1;color:var(--muted);padding:7px}
+.mapModes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #14264520;font-weight:680;color:#145ea9}
+.mapScroll{overflow:auto;padding:16px 18px;scrollbar-width:thin}
+#mapPreview{display:block;width:100%;height:clamp(114px,20dvh,210px);border-radius:10px;background:#f5f8fc;margin-bottom:14px}
+#mapCount{display:block;font-size:16px;letter-spacing:-.03em;margin-bottom:3px}
+#mapSettings label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:580;margin:15px 0 5px}
+#mapWidthLabel,#mapAngle{margin-left:auto;color:var(--accent)}
+#mapWidth{display:block;width:100%;margin:0;min-height:24px}
+#mapAlign{margin:0;width:16px;height:16px}
+#mapResults h3{font-size:14px;margin-bottom:7px}
+#mapAvailable{border-block:1px solid var(--edge);margin:13px 0 16px;padding-block:10px}
+#mapAvailable summary{cursor:pointer;color:var(--accent);font-weight:560}
+#mapResults .mapRow,#mapLinks a{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:4px 0}
+#mapResults .mapRow span{color:var(--muted);white-space:nowrap}
+#mapLinks{margin:7px 0}
+#mapLinks a{padding:6px 5px;text-decoration:none;border-radius:7px;justify-content:flex-start}
+#mapLinks a:hover,#mapLinks a:focus{background:var(--tint)}
+#mapLinks a:after{content:'↗';margin-left:auto}
+#mapLinks b{border-radius:50%;background:#11665f;color:white;width:22px;height:22px;text-align:center;line-height:22px;flex:none;font-size:11px}
+#mapReport{width:100%;background:var(--tint);color:#13599c;margin-top:9px}
+#mapDialog footer{padding:13px 20px;background:white}
+#mapApply{min-height:40px;padding-inline:17px}
+#startHere #startKits,#startHere #startMap{background:transparent;margin:6px 0 -6px;font-size:12px;min-height:32px;padding-inline:7px}
+#startHere #startMap:hover,#startHere #startKits:hover{background:var(--tint)}
+@media(max-width:760px){
+ #mapDialog{width:97vw;max-height:97dvh}
+ #mapDialog .dialogHead,.mapSource,#mapArea,#mapDialog footer{padding:8px 12px}
+ .mapSource{gap:4px;padding-top:0}
+ .mapSource button{padding:6px 7px}
+ .mapSource strong{font-size:12px}
+ .mapBody{display:block;height:auto}
+ .mapFrame{flex:none;height:clamp(230px,38dvh,430px)}
+ .mapCaption{padding:6px 12px;font-size:11px}
+ .mapPanel{border-left:none;border-top:1px solid var(--edge)}
+ .mapModes{margin:8px 12px 0}
+ .mapScroll{overflow:visible;padding:12px}
+ #mapPreview{float:left;width:40%;height:85px;margin:0 12px 8px 0}
+ #mapCount{font-size:14px}
+ #mapSettings label{clear:both;margin-top:8px}
+ #mapDialog footer{position:sticky;bottom:0;border-top:1px solid var(--edge)}
+ #mapDialog footer p{font-size:11px}
+ #mapApply{padding-inline:12px}
+ .mapNavigation{left:6px;top:6px}
+ .mapNavigation button{font-size:11px;padding:5px}
+}
+@media(max-height:530px){
+ #startHere #startKits,#startHere #startMap{margin:0}
+}
+#mapMethod{display:flex;margin-bottom:10px;gap:6px}
+#mapMethod button{flex:1;min-height:34px;font-size:12px;box-shadow:inset 0 0 0 1px var(--edge)}
+#mapMethod button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+#mapMethodNote{margin-top:10px!important}
+#mapTools{
+ top:78px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;
+ justify-content:center;flex-wrap:wrap;gap:2px;font-size:12px;font-variant-numeric:tabular-nums
+}
+#mapTools select{border:1px solid var(--edge);border-radius:8px;background:#fff;padding:6px}
+#mapTools button{min-width:32px;padding:7px;font-size:12px}
+#mapRoadLabel{width:107px}
+#mapMeasure{font-weight:650;min-width:30px;text-align:center}
+#mapTools #mapMore,#mapTools #mapLess{font-size:16px;color:var(--accent);background:var(--tint);padding:4px}
+#mapTools #mapDone{background:var(--accent);color:white}
+#mapTools #mapDelete,#mapTools #mapRemovePoint{color:#af3d29}
+#canvas[data-tool=pointer] .mapUnit{cursor:grab}
+#canvas [data-map-vertex]{cursor:move}
+#canvas [data-map-edge]{cursor:copy}
+@media(max-width:720px){
+ #mapTools{top:54px}
+ #mapTools button{padding:6px;font-size:11.5px}
+}

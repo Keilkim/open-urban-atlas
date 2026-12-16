@@ -16,7 +16,14 @@ const choices={
 }
 const defaults={roadWidthMm:7200,walkHeightMm:150,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
 const straightWidths=[3000,4500,...choices.roadWidthMm]
-const allowed=(code,key)=>key==='roadWidthMm'&&code!==J?straightWidths:choices[key]
+const roadWidth={min:3000,max:19200,step:100}
+const dragWidth=n=>Math.max(roadWidth.min,Math.min(roadWidth.max,Math.round(n/roadWidth.step)*roadWidth.step))
+function allowed(code,key,current){
+ if(key!=='roadWidthMm'||code===J)return choices[key]
+ // The menu keeps common presets plus the actual width of a dragged edge.
+ return Number.isInteger(current)&&dragWidth(current)===current&&!straightWidths.includes(current)
+  ?[...straightWidths,current].sort((a,b)=>a-b):straightWidths
+}
 // Keep the inspector, drag grips and the saved-scene reader in agreement.
 // An exact road joint may fall between two 100 mm increments.
 const roadLength={min:100,max:86400,step:100}
@@ -61,7 +68,7 @@ function readArms(input){
 function read(code,params){
  const output={}
  for(const key of fields(code))if(Object.hasOwn(params,key)){
-  if(!allowed(code,key).includes(params[key]))throw Error('도로와 보도 설정값을 확인하세요.')
+  if(!allowed(code,key,params[key]).includes(params[key]))throw Error('도로와 보도 설정값을 확인하세요.')
   output[key]=params[key]
  }
  if(code===road){
@@ -734,5 +741,5 @@ function expand(root){
  }
  return {parts,relations}
 }
-global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,walkWidth,rampWidth,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,roadWidth,dragWidth,walkWidth,rampWidth,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
 })(globalThis)

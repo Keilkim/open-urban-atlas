@@ -4,8 +4,8 @@ window.AtlasRoadSection=(()=>{
 function start(road,objects){
  const u=road.rotation%180?1:0,v=1-u,b=AtlasConstraints.bounds(road)
  const lo=b[u],hi=b[u+2],length=hi-lo
- const widths=AtlasGround.allowed(road.code,'roadWidthMm')
  const width=road.options.roadWidthMm??7200
+ const widths=AtlasGround.allowed(road.code,'roadWidthMm',width)
  const seams=[lo,hi]
  for(const o of objects){
   if(o.code!=='sidewalk.paving'||o.options.site||o.position[2]!==road.position[2])continue

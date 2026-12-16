@@ -20,6 +20,9 @@ function decode(input){
  if(!record(input)||!record(input.style)||input.schemaVersion!==A.scene.schemaVersion||input.rendererVersion!==A.scene.rendererVersion||
     !Array.isArray(input.objects)||input.objects.length>3000||![45,135,225,315].includes(input.view))throw Error('지원하지 않는 장면 형식입니다.')
  const result=clone(A.scene)
+ // Keep credit through round trips without accepting arbitrary links or coordinates.
+ if(input.mapSource==='OpenStreetMap')result.mapSource=input.mapSource
+ if(Object.hasOwn(input,'mapShapes'))result.mapShapes=globalThis.AtlasMapShapes.read(input.mapShapes)
  if(Object.hasOwn(input,'drawings'))result.drawings=Drawing.library(input.drawings)
  result.sceneId=input.sceneId===A.scene.sceneId?input.sceneId:'SC-LOCAL'
  result.view=input.view

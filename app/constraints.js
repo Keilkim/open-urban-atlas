@@ -890,7 +890,7 @@ function splitWidth(objects,road,a,b,widthMm,ids=[]){
   return {objects:next,selected:mid.instanceId}
 }
 
-global.AtlasConstraints={check,planWidth,splitWidth,partCount,reflow,bounds,occupied,asphalt,roadsideIssue,pavingLoss,isBuilding:building,isFixture:movable,
+global.AtlasConstraints={check,base,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,asphalt,roadsideIssue,pavingLoss,isBuilding:building,isFixture:movable,
   traffic,trafficOn,lostTraffic,trafficFit}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)

@@ -26,7 +26,7 @@ function attach(canvas,button,draw){
   const hits=[]
   for(const el of document.elementsFromPoint(e.clientX,e.clientY)){
    if(el===canvas)break
-   const node=el.closest('.unit')
+   const node=el.closest('.unit,.mapUnit')
    if(node?.parentNode===draw&&!hits.includes(node))hits.push(node)
   }
   return hits

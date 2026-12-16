@@ -1,0 +1,174 @@
+// OSM XML, Overpass JSON and WGS84 GeoJSON share a local, north-up drawing
+// plane. Retain the inverse transform for inspection links at original points.
+window.AtlasMapData=(()=>{
+'use strict'
+const maxBytes=15_000_000
+const classes=new Set(('highway building building:part amenity shop tourism office leisure craft place public_transport '+
+ 'barrier natural man_made railway power emergency entrance historic traffic_sign crossing information '+
+ 'landuse water waterway aeroway boundary route sport parking advertising industrial healthcare '+
+ 'traffic_calming handrail kerb footway service').split(' '))
+const keys=new Set([...classes,...('building:levels height roof:shape roof:levels sidewalk incline surface lanes '+
+ 'width est_width oneway lit crossing:markings traffic_signals cycleway bridge tunnel layer '+
+ 'bus shelter bench tactile_paving wheelchair step_count material area').split(' ')])
+const list=v=>Array.isArray(v)?v:[]
+const record=v=>v&&typeof v==='object'&&!Array.isArray(v)
+const valid=([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
+const osmId=v=>typeof v==='string'&&/^(node|way|relation)\/\d+$/.test(v)
+const osmRef=v=>typeof v==='string'||Number.isSafeInteger(v)?String(v):null
+const mentionsOSM=v=>typeof v==='string'&&/openstreetmap|\bosm\b|overpass/i.test(v)
+function tooLarge(){throw Error('지도 데이터가 너무 많습니다. 더 작은 구역을 선택하세요.')}
+function invalid(){throw Error('지도 좌표를 확인하세요. 경도와 위도 순서의 WGS84 자료가 필요합니다.')}
+function tagsOf(raw){
+ const tags={}
+ if(record(raw))for(const [key,value] of Object.entries(raw)){
+  if(keys.has(key)&&(typeof value==='string'||Number.isFinite(value)||typeof value==='boolean'))
+   tags[key]=String(value).slice(0,80)
+ }
+ return tags
+}
+function overpass(elements,add){
+ if(elements.length>50000)tooLarge()
+ const nodes=new Map()
+ for(const e of elements)if(e?.type==='node'&&osmRef(e.id)!=null)nodes.set(osmRef(e.id),[e.lon,e.lat])
+ let count=0
+ for(const [i,e] of elements.entries()){
+  if(!record(e?.tags))continue
+  const tags=tagsOf(e.tags)
+  if(!Object.keys(tags).some(k=>classes.has(k)))continue
+  const id=osmRef(e.id)??'item-'+i
+  if(e.type==='node')add('Point','node/'+id,tags,[[e.lon,e.lat]])
+  if(e.type!=='way')continue
+  const geom=Array.isArray(e.geometry),refs=list(geom?e.geometry:e.nodes)
+  count+=refs.length
+  if(refs.length>4000||count>100000)tooLarge()
+  const points=refs.map(p=>geom?p&&[p.lon,p.lat]:nodes.get(osmRef(p)))
+  // A cropped/partial way can be missing nodes. Never bridge a gap or
+  // close a polygon across unknown geometry.
+  if(points.length<2||!points.every(Boolean))continue
+  const area=tags.building||tags.area==='yes'||!tags.highway&&same(points[0],points.at(-1))
+  add(area?'Polygon':'LineString','way/'+id,tags,points)
+ }
+}
+function geojson(input,add){
+ const rows=input.type==='FeatureCollection'?list(input.features):[input]
+ if(rows.length>50000)tooLarge()
+ let osm=[input.source,input.copyright,input.attribution,input.generator].some(mentionsOSM)
+ for(const [i,e] of rows.entries()){
+  const g=e?.type==='Feature'?e.geometry:e
+  if(!record(g)||typeof g.type!=='string'||!Array.isArray(g.coordinates))continue
+  const props=e.properties||{},raw=record(props.tags)?props.tags:props
+  const key=e.id??props['@id']??props.id
+  if(osmId(key)||osmId(props['@id'])||props.osm_id!=null||mentionsOSM(props.source)||mentionsOSM(raw.source))osm=true
+  const id=typeof key==='string'&&/^[\w./-]{1,80}$/.test(key)?key:'feature/'+i
+  const tags=tagsOf(raw)
+  const type=g.type.replace(/^Multi/,'')
+  const parts=g.type===type?[g.coordinates]:g.coordinates
+  if(!['LineString','Polygon','Point'].includes(type))continue
+  if(parts.length>10000)tooLarge()
+  // Only infer roads/footprints for plain geometry. A park or a waterway
+  // should not silently become a building or road.
+  if(!Object.keys(tags).some(k=>classes.has(k))&&!raw.type&&!raw.class&&!raw.category&&!raw.kind){
+   if(type==='LineString')tags.highway='unclassified'
+   if(type==='Polygon')tags.building='yes'
+  }
+  parts.forEach((part,index)=>{
+   const points=type==='Point'?[part]:type==='Polygon'?list(part)[0]:part
+   add(type,parts.length>1?id+'-'+index:id,tags,points)
+  })
+ }
+ return osm
+}
+function parse(input,bbox=input?.bbox,scale){
+ if(!record(input))throw Error('OSM 또는 GeoJSON 파일을 선택하세요.')
+ if(input.remark&&Array.isArray(input.elements))throw Error('OSM 조회가 끝나지 않았습니다. 더 작은 구역으로 다시 시도하세요.')
+ const rows=[]
+ let left=Infinity,top=-Infinity,right=-Infinity,bottom=Infinity,total=0
+ function add(type,id,tags,points){
+  if(!Array.isArray(points))invalid()
+  total+=points.length
+  if(total>100000||points.length>4000||rows.length>=10000)tooLarge()
+  const building=type==='Polygon'&&tags.building&&tags.building!=='no'
+  const road=type==='LineString'&&tags.highway&&tags.highway!=='no'
+  if(!points.length||road&&points.length<2||building&&points.length<4)return
+  if(!building&&!road&&!Object.keys(tags).some(k=>classes.has(k)))return
+  for(const p of points){
+   if(!Array.isArray(p)||!valid(p))invalid()
+   left=Math.min(left,p[0]);right=Math.max(right,p[0])
+   top=Math.max(top,p[1]);bottom=Math.min(bottom,p[1])
+  }
+  if(building&&!same(points[0],points.at(-1)))return
+  if(!/^[\w./-]{1,90}$/.test(id))id='feature/'+rows.length
+  rows.push({id,tags,points,building,road})
+ }
+ const over=Array.isArray(input.elements)
+ if(over)overpass(input.elements,add)
+ const osm=over||geojson(input,add)
+ if(!rows.length)throw Error('지도에 도로, 건물 또는 시설이 없습니다. OSM은 좌표를 포함해 내보내세요.')
+ if(bbox!=null){
+  if(!Array.isArray(bbox)||bbox.length!==4)invalid()
+  ;[left,bottom,right,top]=bbox
+  if(!valid([left,bottom])||!valid([right,top])||left>right||bottom>top)invalid()
+ }
+ const lat=(top+bottom)/2
+ if(Math.abs(lat)>89)invalid()
+ // Local WGS84 scale for short neighbourhood distances.
+ const rad=lat*Math.PI/180
+ const [sx,sy]=scale||[111412.84*Math.cos(rad)-93.5*Math.cos(3*rad),111132.92-559.82*Math.cos(2*rad)]
+ const width=(right-left)*sx,height=(top-bottom)*sy
+ const w=Math.max(40,width),h=Math.max(40,height)
+ const dx=(w-width)/2,dy=(h-height)/2
+ if(w>20000||h>20000)throw Error('가로와 세로가 각각 20 km 이내인 지도를 선택하세요.')
+ const result={w,h,osm,roads:[],buildings:[],features:[],
+  lonLat:(x,y)=>[left+(x-dx)/sx,top-(y-dy)/sy]}
+ for(const {id,tags,points,building,road} of rows){
+  const local=points.map(([x,y])=>[(x-left)*sx+dx,(top-y)*sy+dy])
+  if(building||road){
+   result[building?'buildings':'roads'].push({id,tags,points:local})
+  }else{
+   // POI polygons and paths need only an inspection location, not a volume.
+   const n=local.length>1&&same(local[0],local.at(-1))?local.length-1:local.length
+   let x=0,y=0
+   for(let i=0;i<n;i++){x+=local[i][0];y+=local[i][1]}
+   x/=n;y/=n
+   if(x>=0&&x<=w&&y>=0&&y<=h)result.features.push({id,tags,point:[x,y]})
+  }
+ }
+ return result
+}
+function parseXML(text){
+ if(typeof text!=='string'||text.length>maxBytes||/<!\s*(?:doctype|entity)/i.test(text))
+  throw Error('일반 OSM XML 파일을 선택하세요.')
+ const root=new DOMParser().parseFromString(text,'application/xml').documentElement
+ if(root.tagName!=='osm'||root.querySelector('parsererror'))throw Error('OSM XML 형식을 확인하세요.')
+ if(root.childElementCount>50000)tooLarge()
+ const elements=[]
+ let bbox
+ const num=(node,key)=>Number(node.getAttribute(key)?.trim()||NaN)
+ for(const node of root.children){
+  const type=node.tagName
+  if(type==='bounds')bbox=['minlon','minlat','maxlon','maxlat'].map(k=>num(node,k))
+  if(type!=='node'&&type!=='way')continue
+  const e={type,id:node.getAttribute('id'),tags:Object.create(null)}
+  if(type==='node'){e.lon=num(node,'lon');e.lat=num(node,'lat')}
+  else e.nodes=[]
+  for(const part of node.children){
+   if(part.tagName==='tag')e.tags[part.getAttribute('k')]=part.getAttribute('v')
+   if(part.tagName==='nd'&&type==='way')e.nodes.push(part.getAttribute('ref'))
+  }
+  elements.push(e)
+ }
+ return parse({elements},bbox)
+}
+function sample(){
+ const {bbox,rows}=window.ATLAS_HAEBANGCHON
+ const elements=rows.map(([id,tags,coords])=>{
+  const geometry=[]
+  for(let i=0;i<coords.length;i+=2)geometry.push({lon:bbox[0]+coords[i]/1e7,lat:bbox[3]-coords[i+1]/1e7})
+  return geometry.length===1?{type:'node',id,tags,...geometry[0]}:{type:'way',id,tags,geometry}
+ })
+ // Match the scale used for the original 415.48 × 399.564 m study.
+ return parse({elements},bbox,[88400,110990])
+}
+return {parse,parseXML,sample,maxBytes}
+})()
