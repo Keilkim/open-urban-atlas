@@ -1119,19 +1119,20 @@ function setTool(mode,code=null,variant=null){
  $('toolNotice').textContent=$('hint').textContent
 }
 window.pickAsset=code=>{if(typeof code==='string'&&(Object.hasOwn(A.items,code)||Object.hasOwn(scene.drawings||{},code)))setTool('place',code)}
-// Drawing templates are replaced on edit. Share that library across snapshots
-// and retain the mutable scene as compact JSON until an entry is restored.
+// Drawing templates and elevation grids are replaced on edit. Share them
+// across snapshots, retaining mutable scene data as compact JSON.
 function snapshot(current=scene){
- const {drawings,...data}=current
- return {drawings,json:JSON.stringify(data)}
+ const {drawings,terrain,...data}=current
+ return {drawings,terrain,json:JSON.stringify(data)}
 }
-function unpack({drawings,json}){
+function unpack({drawings,terrain,json}){
  const current=JSON.parse(json)
  if(drawings)current.drawings=drawings
+ if(terrain)current.terrain=terrain
  return current
 }
 function remember(before,compare=true){
- if(compare&&before.drawings===scene.drawings&&before.json===snapshot().json)return
+ if(compare&&before.drawings===scene.drawings&&before.terrain===scene.terrain&&before.json===snapshot().json)return
  if(pick&&action){
   before.placement=pick
   placed=action.last||scene.objects.at(-1)

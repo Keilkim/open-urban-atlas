@@ -111,7 +111,12 @@ def check(browser, url, live=False):
     upload(page, '#mapFile', 'line.osm', XML)
     expect(page.locator('#mapName')).to_have_text('line.osm')
     expect(page.locator('#mapCount')).to_contain_text('차도 2구간')
-    page.click('#mapOther')
+    if url.startswith(('http://', 'https://')):
+        expect(page.locator('#mapFind')).to_be_visible()
+        expect(page.locator('#mapOther')).to_be_hidden()
+    else:
+        expect(page.locator('#mapFind')).to_be_hidden()
+        page.click('#mapOther')
     assert not requests
     if live:
         page.fill('#mapCenter', 'https://unrelated.invalid/#map=15/37.544/126.985')

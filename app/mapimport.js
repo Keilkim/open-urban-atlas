@@ -1,5 +1,4 @@
-// Files stay in this tab. Only an explicit online lookup sends a bounding box.
-// The single-file and hosted builds keep their original connection policies.
+// Local files never leave the tab. Hosted search and area queries use the map API.
 window.AtlasMapImport=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
@@ -99,9 +98,9 @@ function attach(download,apply,current){
  function drawPreview(){window.AtlasMapCanvas.preview(preview,layout?.objects||[],layout?.shapes,current(),layout?.parkPlan)}
  new ResizeObserver(drawPreview).observe(preview)
  function options(){return {width:$('mapWidth').valueAsNumber,align:!original&&$('mapAlign').checked}}
- function includeParks(){
+ function includeParks(region){
   let plan
-  try{plan=AtlasParkImport.convert(data,crop)}
+  try{plan=AtlasParkImport.convert(region,crop)}
   catch(err){
    // A bad ring need not prevent importing the ordinary roads and buildings.
    $('mapParksLabel').hidden=false
@@ -128,7 +127,17 @@ function attach(download,apply,current){
  }
  function refresh(){
   error()
-  review=window.AtlasMapReview.scan(data,crop,window.ATLAS,{free:original})
+  let region
+  try{region=AtlasMapRegion.clip(data,crop)}
+  catch(err){
+   layout=null;review={matches:[],gaps:[],locations:[]}
+   showReview();overlay();drawPreview()
+   $('mapApply').disabled=true
+   $('mapCount').textContent='범위를 다시 지정하세요.'
+   $('mapOmitted').textContent=''
+   error(err.message);return
+  }
+  review=window.AtlasMapReview.scan(region,crop,window.ATLAS,{free:original})
   showReview()
   layout=null
   $('mapWidthLabel').textContent=options().width.toFixed(1)+' m'
@@ -142,14 +151,14 @@ function attach(download,apply,current){
   $('mapOverlayOpen').hidden=$('mapOverlayNote').hidden=!original
   let summary=''
   try{
-   layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(data,crop,options())
+   layout=(original?window.AtlasMapShapes:window.AtlasMapLayout).convert(region,crop,options())
    if(original){
     AtlasMapPresets.identify(layout.shapes,[])
-    const objects=AtlasMapAssets.place(data,crop,layout.shapes)
+    const objects=AtlasMapAssets.place(region,crop,layout.shapes)
     $('mapFixturesLabel').hidden=!objects.length
     $('mapFixtureCount').textContent='지도에 표시된 시설물 '+objects.length+'개 함께 배치'
     layout.objects=$('mapFixtures').checked?objects:[]
-    summary=includeParks()
+    summary=includeParks(region)
    }
   }catch(err){layout=null;error(err.message)}
   const stats=layout?.stats
@@ -159,7 +168,7 @@ function attach(download,apply,current){
    [stats.roads||stats.buildings?summary:'',stats.skipped?'주황색 건물 '+stats.skipped+'동 제외':'',
     '정보가 없는 폭과 층수, 용도는 추정합니다.'].filter(Boolean).join(' · ')
   $('mapAngle').textContent=layout&&options().align?(-layout.angle).toFixed(1)+'°':''
-  $('mapApply').disabled=!hasContent()||!!pending
+  $('mapApply').disabled=!hasContent()||!!pending||map.isDrawing?.()
   drawPreview()
   overlay()
  }
@@ -176,7 +185,7 @@ function attach(download,apply,current){
   $('mapOther').setAttribute('aria-expanded',show)
   $('mapArea').hidden=!show
  }
- function load(source,name,sample=false){
+ function load(source,name,sample=false,selection){
   data=source
   if(!source.buildings.length&&!source.roads.some(r=>AtlasMapLayout.roadTypes.has(r.tags.highway))&&
      (source.areas?.length||source.roads.some(r=>AtlasParkImport.pathKinds.has(r.tags.highway))))original=true
@@ -190,7 +199,7 @@ function attach(download,apply,current){
   const size=Math.min(160,w,h)
   const rect=sample?{x:160,y:100,w:145,h:130}:Math.max(w,h)<=220?
    {x:0,y:0,w,h}:{x:(w-size)/2,y:(h-size)/2,w:size,h:size}
-  map.load(source,rect)
+  map.load(source,selection||rect)
   mode(false)
  }
  async function sample(){
@@ -241,7 +250,7 @@ function attach(download,apply,current){
   sampleButton.disabled=false
   sampleButton.textContent='해방촌 예제'
   $('mapFetch').textContent='주변 450 m 불러오기'
-  $('mapApply').disabled=!hasContent()
+  $('mapApply').disabled=!hasContent()||map.isDrawing?.()
  }
  dialog.addEventListener('close',()=>{if(!dialog.open)stop()})
  sampleButton.onclick=sample
@@ -289,7 +298,17 @@ function attach(download,apply,current){
   }catch(err){if(pending===request)error(err instanceof SyntaxError?'OSM XML, GeoJSON 또는 Overpass JSON을 확인하세요.':err.message)}
   finally{if(pending===request)stop()}
  }
- $('mapOnline').hidden=!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')
+ if(/^https?:$/.test(location.protocol)){
+  $('mapFind').hidden=false
+  $('mapOther').hidden=true
+  const browse=AtlasMapBrowse.attach(dialog,(source,name,selection)=>{
+   original=true
+   $('mapParks').checked=$('mapFixtures').checked=true
+   load(source,name,false,selection)
+  })
+  $('mapFind').onclick=()=>{stop();error();browse()}
+ }
+ $('mapOnline').hidden=location.protocol!=='file:'||!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')
  $('mapCenter').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('mapFetch').click()}
  $('mapFetch').onclick=async()=>{
   if(pending){stop();return}
@@ -314,13 +333,14 @@ function attach(download,apply,current){
   const {x,y,w,h}=crop
   const [west,north]=data.lonLat(x,y),[east,south]=data.lonLat(x+w,y+h)
   const report={format:'atlas-map-review/1',bbox:[west,south,east,north],
+   ...(crop.ring?{region:{shape:crop.shape,points:crop.ring.map(p=>data.lonLat(...p))}}:{}),
    source:data.osm?'© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright':'GeoJSON',
    method:original?'footprints':'blocks',options:options(),stats:layout?.stats,rotationDegrees:layout&&-layout.angle,
    coverage:'unverified',...review}
   download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'atlas-map-review.json')
  }
  $('mapApply').onclick=()=>{
-  if(!hasContent()||pending)return
+  if(!hasContent()||pending||map.isDrawing?.())return
   try{
    const bounds=[-crop.w,-crop.h,crop.w,crop.h].map(n=>Math.round(n*500))
    apply({objects:layout.objects||[],shapes:layout.shapes,parkPlan:layout.parkPlan,bounds,osm:data.osm,
