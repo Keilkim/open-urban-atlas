@@ -34,7 +34,9 @@
 #finderResults button{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;font-size:13px}
 #mapDialog #finderNotice{color:#125d85;margin:10px 0}
 #mapDialog #finderNotice[data-error=true]{color:#a13e13}
-#finderFetch{width:100%;min-height:42px;font-size:14px;margin:2px 0 6px}
+#finderFetch,#finderTilesFetch{width:100%;min-height:42px;font-size:14px;margin:2px 0 0}
+#mapDialog #finderTilesFetch{background:#e9f3ff;color:#115fad}
+#mapDialog .finderPrivacy{font-size:11px;border-top:1px solid var(--edge);padding-top:10px}
 @media(max-width:760px){
  .finderGrid{display:block;height:auto}
  .finderView{height:clamp(265px,44dvh,410px)}

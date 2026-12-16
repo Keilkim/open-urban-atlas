@@ -1,5 +1,5 @@
 // Only the viewport's raster tiles go directly to OSM. Place searches and
-// one bounded Overpass request per selection use the same-origin map API.
+// selected map features use the same-origin map API.
 // https://operations.osmfoundation.org/policies/tiles/
 globalThis.AtlasMapBrowse=(()=>{
 'use strict'
@@ -129,7 +129,8 @@ function attach(dialog,load){
   }catch(e){description=e.message}
   $('finderSize').textContent=description
   $('finderGuide').textContent=help[mode]
-  $('finderFetch').disabled=!!busy&&busy.action!=='area'||!busy&&!allowed
+  $('finderFetch').disabled=busy?busy.action!=='area':!allowed
+  $('finderTilesFetch').disabled=busy?busy.action!=='tiles':!allowed
   $('finderUndo').hidden=!pending
   $('finderFinish').hidden=mode!=='polygon'||!pending
   $('finderFinish').disabled=draft.length<3
@@ -249,6 +250,7 @@ function attach(dialog,load){
   busy=null
   $('finderSearch').textContent='검색'
   $('finderFetch').textContent='선택 영역 불러오기'
+  $('finderTilesFetch').textContent='간편 지도로 불러오기'
   root.removeAttribute('aria-busy')
  }
  async function request(body,done){
@@ -257,7 +259,7 @@ function attach(dialog,load){
   const controller=new AbortController()
   busy={action,controller}
   root.setAttribute('aria-busy','true')
-  $(action==='search'?'finderSearch':'finderFetch').textContent='중지'
+  $({search:'finderSearch',area:'finderFetch',tiles:'finderTilesFetch'}[action]).textContent='중지'
   note(action==='search'?'장소를 찾고 있습니다.':'선택한 구역의 지도 요소를 받고 있습니다.')
   draw()
   timer=setTimeout(()=>controller.abort(),action==='search'?12000:34000)
@@ -267,7 +269,10 @@ function attach(dialog,load){
    note()
    done(payload)
   }catch(e){
-   if(busy?.controller===controller)note(controller.signal.aborted?'조회 시간이 초과됐습니다. 범위를 줄여 다시 시도하세요.':e.message,true)
+   if(busy?.controller===controller){
+    const message=controller.signal.aborted?'조회 시간이 초과됐습니다. 범위를 줄여 다시 시도하세요.':e.message
+    note(message+(action==='area'?' 같은 영역을 간편 지도로 열 수도 있습니다.':''),true)
+   }
   }finally{if(busy?.controller===controller){cancel();draw()}}
  }
  function locate(result){
@@ -305,17 +310,23 @@ function attach(dialog,load){
   })
  }
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('finderSearch').click()}}
- $('finderFetch').onclick=()=>{
+ function importArea(action){
   if(busy){cancel();draw();note('조회를 중지했습니다.');return}
   const area=region(ring)
   const selected=shape
-  request({action:'area',bbox:area.bbox},data=>{
+  request({action,bbox:area.bbox},data=>{
+   const quick=action==='tiles'
+   if(quick&&(data.provider!=='OpenFreeMap'||data.type!=='FeatureCollection'))
+    throw Error('간편 지도 응답을 확인할 수 없습니다.')
    const source=AtlasMapData.parse(data,area.bbox)
+   if(quick)source.openFreeMap=true
    const selection=crop(source,area,selected)
    close()
-   load(source,'OSM · '+name,selection)
+   load(source,(quick?'OSM 간편 지도 · ':'OSM · ')+name,selection)
   })
  }
+ $('finderFetch').onclick=()=>importArea('area')
+ $('finderTilesFetch').onclick=()=>importArea('tiles')
  function close(){
   cancel()
   active=false

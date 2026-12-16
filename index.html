@@ -155,7 +155,7 @@
         <button id="mapOverlap" hidden title="도로와 겹쳐 보이는 건물을 차례로 확대합니다"></button>
         <button id="mapCheckAssets" hidden title="지도에서 배치를 확인할 에셋을 차례로 확대합니다"></button>
         <button id="mapRoadView" hidden aria-pressed="false">건물 흐리게</button>
-        <a id="mapCredit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+        <span id="mapCredit" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></span>
       </div>
       <div id="exampleNote" role="status" hidden>예제는 자동 저장되지 않아요. <strong>‘새 화면’</strong>을 눌러 시작하세요.</div>
     </div>
@@ -238,9 +238,11 @@
           <button id="finderReset">가운데 재설정</button>
         </div>
         <p id="finderNotice" role="status"></p>
-        <button class="mainAction" id="finderFetch">선택 영역 불러오기</button>
-        <p>도로·건물·공원·숲·산책로와 시설물을 함께 조회합니다. 한 변 최대 1.5 km입니다.</p>
-        <p>기본 설정에서는 검색어를 Photon에, 선택 영역을 감싸는 사각형 좌표를 VK Maps의 Overpass(러시아)에 보냅니다. 배경지도는 OSM에서 받습니다. 개인 주소 등 민감한 위치는 입력하지 마세요.</p>
+        <button class="mainAction" id="finderFetch" aria-describedby="finderDetailHint">선택 영역 불러오기</button>
+        <p id="finderDetailHint">도로·건물·공원·숲·산책로와 시설물을 함께 조회합니다. 한 변 최대 1.5 km입니다.</p>
+        <button id="finderTilesFetch" aria-describedby="finderQuickHint">간편 지도로 불러오기</button>
+        <p id="finderQuickHint">상세 조회가 느릴 때 같은 영역을 엽니다. 일부 시설물과 길의 속성이 생략되고 경계가 단순해질 수 있습니다.</p>
+        <p class="finderPrivacy">검색어는 Photon, 상세 조회 범위는 VK Maps의 Overpass(러시아), 간편 지도 구역 번호는 OpenFreeMap에 전달됩니다. 배경지도는 OSM에서 받습니다. 민감한 위치는 입력하지 마세요.</p>
       </section>
     </div>
   </section>
@@ -252,7 +254,7 @@
           <button id="mapFocus" data-icon="fit">선택 확대</button>
           <button id="mapAll">전체 선택</button>
         </div>
-        <a id="mapSourceCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+        <span id="mapSourceCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></span>
       </div>
       <div class="mapCaption">
         <span id="mapInstruction">대각선으로 끌어 구역을 정하세요. 한 번 누르면 선택이 이동합니다.</span>

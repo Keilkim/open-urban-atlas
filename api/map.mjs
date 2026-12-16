@@ -21,13 +21,14 @@ const invalid=()=>fail(502,'지도 서비스의 응답을 읽을 수 없습니�
 const retry=seconds=>fail(429,'지도 요청이 많습니다. 잠시 후 다시 시도하세요.',{'Retry-After':String(seconds)})
 const timeout=()=>fail(504,'지도 조회 시간이 초과됐습니다. 범위를 줄이거나 잠시 후 다시 시도하세요.')
 const record=x=>x&&typeof x==='object'&&!Array.isArray(x)
-async function json(message,limit,tooLarge,signal){
+async function bytes(message,limit,tooLarge,signal,budget){
  if(!message.body)throw Error()
  const reader=message.body.getReader()
  const abort=()=>{reader.cancel().catch(()=>{})}
  signal.addEventListener('abort',abort,{once:true})
  try{
-  if(Number(message.headers.get('content-length'))>limit){abort();tooLarge()}
+  const declared=Number(message.headers.get('content-length'))
+  if(declared>limit||budget&&(budget.declared-=declared)<0){abort();tooLarge()}
   let bytes=0
   const chunks=[]
   for(;;){
@@ -36,15 +37,16 @@ async function json(message,limit,tooLarge,signal){
    signal.throwIfAborted()
    if(done)break
    bytes+=value.byteLength
-   if(bytes>limit){abort();tooLarge()}
+   if(bytes>limit||budget&&(budget.remaining-=value.byteLength)<0){abort();tooLarge()}
    chunks.push(value)
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  return Buffer.concat(chunks)
  }finally{
   signal.removeEventListener('abort',abort)
   reader.releaseLock()
  }
 }
+async function json(...args){return JSON.parse((await bytes(...args)).toString('utf8'))}
 function validate(body){
  if(!record(body)||Object.keys(body).length!==2)fail(400,'지도 검색 또는 구역 조회 요청을 확인하세요.')
  if(body.action==='search'){
@@ -54,7 +56,7 @@ function validate(body){
   return q
  }
  const box=body.bbox
- if(body.action!=='area'||!Array.isArray(box)||box.length!==4||!box.every(Number.isFinite))
+ if(!['area','tiles'].includes(body.action)||!Array.isArray(box)||box.length!==4||!box.every(Number.isFinite))
   fail(400,'구역의 경도와 위도를 확인하세요.')
  const [w,s,e,n]=box.map(v=>Number(v.toFixed(7)))
  if(w< -180||e>180||s< -85||n>85||w>=e||s>=n)fail(400,'구역의 경도와 위도를 확인하세요.')
@@ -64,6 +66,7 @@ function validate(body){
  return [w,s,e,n]
 }
 function provider(action){
+ if(action==='tiles')return {type:'tiles',url:new URL('https://tiles.openfreemap.org/planet')}
  const nominatim=process.env.MAP_NOMINATIM_URL?.trim()
  const type=action==='area'?'overpass':nominatim?'nominatim':'photon'
  const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||'https://maps.vk.com/osm/tools/overpass/api/interpreter':
@@ -168,17 +171,7 @@ function area(data,bbox){
  })
  return {elements,bbox}
 }
-async function upstream({type,url},input,signal){
- const options={headers:{'User-Agent':userAgent,'Accept':'application/json','Accept-Language':'ko'},
-  signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}
- if(type==='overpass'){
-  options.method='POST'
-  options.body=new URLSearchParams({data:query(input)})
- }else{
-  const params=type==='photon'?{q:input,limit:'6',countrycode:'KR'}:
-   {q:input,limit:'6',format:'jsonv2',countrycodes:'kr','accept-language':'ko'}
-  for(const [k,v] of Object.entries(params))url.searchParams.set(k,v)
- }
+async function fetchData(url,options){
  const res=await fetch(url,options)
  if(!res.ok){
   res.body?.cancel().catch(()=>{})
@@ -191,13 +184,34 @@ async function upstream({type,url},input,signal){
   if(res.status===413)smaller()
   fail(502,'지도 서비스에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
  }
+ return res
+}
+function serialize(data){
+ const text=JSON.stringify(data)
+ if(Buffer.byteLength(text)>maxBytes)smaller()
+ return text
+}
+async function upstream({type,url},input,signal){
+ const options={headers:{'User-Agent':userAgent,'Accept':'application/json','Accept-Language':'ko'},
+  signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}
+ if(type==='tiles'){
+  const {loadTiles}=await import('./_tiles.mjs')
+  return serialize(await loadTiles(url,input,options,{fetchData,bytes,smaller,invalid}))
+ }
  const map=type==='overpass'
+ if(map){
+  options.method='POST'
+  options.body=new URLSearchParams({data:query(input)})
+ }else{
+  const params=type==='photon'?{q:input,limit:'6',countrycode:'KR'}:
+   {q:input,limit:'6',format:'jsonv2',countrycodes:'kr','accept-language':'ko'}
+  for(const [k,v] of Object.entries(params))url.searchParams.set(k,v)
+ }
+ const res=await fetchData(url,options)
  // Overpass includes redundant node references, bounding boxes and whitespace.
  // Bound its decoded body independently from the compact browser response.
  const data=await json(res,map?12_000_000:128_000,map?smaller:invalid,signal)
- const text=JSON.stringify(map?area(data,input):results(data,type))
- if(Buffer.byteLength(text)>maxBytes)smaller()
- return text
+ return serialize(map?area(data,input):results(data,type))
 }
 
 // This public data cache and request budget are per warm function instance.
@@ -239,7 +253,7 @@ async function load(action,input,signal){
  try{
   const value=await upstream(client,input,signal)
   signal.throwIfAborted()
-  remember(key,value,action==='area'?300000:3600000)
+  remember(key,value,action==='search'?3600000:300000)
   return value
  }catch(e){
   if(e.status===429)usage.get(action).next=Date.now()+Number(e.extra['Retry-After'])*1000

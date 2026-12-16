@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/facility.mjs": { "maxDuration": 60 },
-    "api/map.mjs": { "regions": ["fra1"], "maxDuration": 40, "supportsCancellation": true }
+    "api/map.mjs": { "maxDuration": 40, "supportsCancellation": true }
   },
   "headers": [
     {
