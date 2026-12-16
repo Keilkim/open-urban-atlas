@@ -1,14 +1,65 @@
 #pickTools #finishPick{color:var(--accent);font-weight:650;padding-inline:10px}
 #startHere{
  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- max-width:calc(100% - 32px);width:360px;padding:20px 12px;text-align:center;
+ max-width:calc(100% - 24px);width:396px;padding:20px 12px 12px;text-align:center;
  border-radius:20px;background:var(--surface);border:1px solid var(--edge);box-shadow:var(--shadow)
 }
 #startHere h2{font-size:18px;margin:0}
-#startHere p{margin:6px auto 14px;color:var(--muted);font-size:13px;text-wrap:balance;word-break:keep-all}
+#startHere p{margin:14px auto 4px;padding-top:12px;border-top:1px solid var(--edge);color:var(--muted);font-size:12px;text-wrap:balance;word-break:keep-all}
 #startHere div{display:flex;gap:8px;justify-content:center}
 #startHere button{min-height:38px;background:var(--tint);color:var(--accent)}
 #startHere #startRoad{background:var(--accent);color:white}
+#startChoices{margin-top:14px}
+#startChoices button{flex:1;gap:5px;padding-inline:4px}
+#startHere #startKits{background:transparent;margin:6px auto -6px;font-size:12px;min-height:32px}
+#nextSteps{display:flex;align-items:center;gap:5px;padding:0 14px 10px}
+#nextSteps button{flex:1;min-height:36px;gap:4px;padding:5px;color:var(--accent);background:var(--tint);font-size:12px}
+#nextSteps button:hover,#startChoices button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#nextSteps .icon{width:16px;height:16px}
+#nextSteps button[data-next="block"]{background:var(--accent);color:white}
+#workspace:has(#obstacle:not([hidden])) #hint{display:none}
+#sectionTools{left:var(--inset);top:76px;padding:4px;gap:3px;font-size:12px}
+#sectionTools button{min-height:36px;padding:5px 9px}
+#sectionSize{text-align:center;min-width:43px}
+#sectionLength{margin:0 5px;color:var(--muted)}
+#workspace:has(#sectionTools:not([hidden])) #obstacle{top:132px}
+#canvas[data-tool="section"]{cursor:crosshair}
+@media(max-width:720px){
+ #sectionTools{top:54px;gap:0}
+ #sectionTools button{padding-inline:7px}
+ #workspace:has(#sectionTools:not([hidden])) #obstacle{top:104px}
+}
+/* Keep the touch canvas at the same height when suggestions change. */
+@media(max-width:720px) and (min-height:491px),(max-width:567px){
+ #streetTools:has(#nextSteps:not([hidden])){display:flex}
+ #nextSteps{align-items:stretch;flex-direction:column;padding:2px 0 8px 8px}
+ #nextSteps button{white-space:nowrap;padding-inline:7px;min-width:82px}
+ #nextSteps .icon{display:none}
+ #nextSteps:not([hidden])+#tiles{flex:1;--cards:2.35}
+}
+@media(max-width:374px){
+ #nextSteps:not([hidden])+#tiles{--cards:1.75}
+}
+@media(min-width:480px) and (max-width:720px) and (min-height:491px){
+ #nextSteps:not([hidden])+#tiles{--cards:3.35}
+}
+@media(max-width:720px) and (max-height:660px){
+ #nextSteps{padding-bottom:4px}
+}
+@media(max-width:390px){
+ #startChoices button{flex-direction:column;gap:4px;padding-block:9px}
+ #startHere #startChoices{gap:4px}
+}
+@media(max-height:660px) and (max-width:720px),(max-height:530px){
+ #startChoices{margin-top:0}
+ #startChoices .icon{display:none}
+ #startHere #startKits{margin:0 auto}
+ #nextSteps button{min-height:32px;font-size:11.5px}
+}
+@media(max-height:490px) and (min-width:568px){
+ #nextSteps .icon{display:none}
+ #nextSteps button{padding-inline:2px;font-size:11px}
+}
 #workspace:has(#startHere:not([hidden])) #hint{display:none}
 #warning{pointer-events:auto;white-space:normal}
 #warning:hover{background:#ffe6ac}

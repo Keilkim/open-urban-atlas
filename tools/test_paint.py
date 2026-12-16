@@ -119,6 +119,9 @@ def run(browser, entry):
             assert positions(row) == [[x, 0, 0] for x in range(-9000, 9001, 3000)], (angle, row)
             assert all(o['rotation'] == 90 for o in row)
             # A new stroke can pass through existing blocks without replacing them.
+            assert page.is_visible('#splitGround')
+            assert page.get_attribute('#canvas','data-tool') == 'pointer'
+            click('#nextSteps [data-next=moreWalk]')
             drag((0, -3000), (0, 3000))
             crossed = save()
             assert crossed[:7] == row

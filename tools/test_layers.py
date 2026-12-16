@@ -30,6 +30,8 @@ def check(browser, source):
                 for _ in range(value-1):
                     click('#widen')
             else:
+                if key == 'edgeLines' and not p.is_visible('#edgeLines'):
+                    click('#roadDetails summary')
                 p.select_option('#'+key,value=str(value))
         p.mouse.click(*point(x,y))
         click('#pointer')
@@ -88,10 +90,12 @@ def check(browser, source):
         detail.update(c for c in codes if c.startswith(('curb.','traffic_control.marking.','micro_detail.'))
                       and c!='curb.ramp')
         assert detail <= codes
-        codes-=detail
+        codes-=detail | set(p.evaluate("ATLAS.taxonomy.filter(o=>AtlasMounts.label(o.code)).map(o=>o.code)"))
         codes.update(approved)
+        basic={'road.straight','sidewalk.paving','road.intersection.four_way','building.commercial',
+               'building.villa','landscape.sapling','people.walking'}|approved
         dynamic_count=17+len(approved)
-        for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(codes))]:
+        for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(basic))]:
             if p.is_hidden('#motionFilterButton'):
                 click('#filterToggle')
             click('#motionFilterButton')
@@ -103,7 +107,7 @@ def check(browser, source):
                 dynamic=visible
                 assert (trees|approved)<=dynamic
             else:
-                assert visible==(codes-dynamic if value else codes)
+                assert visible==(codes-dynamic if value else basic)
         click('#blank')
         place('sidewalk.paving',0,-5100,{'walkHeight':150,'repeat':3})
         place('sidewalk.paving',0,5100,{'walkHeight':0,'repeat':3})

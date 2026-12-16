@@ -134,7 +134,9 @@ def check(browser, source, phone):
         assert 'building.house' in shelf('building')
         assert 'vehicle.bus' in shelf('transit')
         assert 'street_furniture.bench' in shelf('stuff')
-        assert {'building.house','vehicle.bus','street_furniture.bench'} <= shelf('all')
+        basic = shelf('all')
+        assert {'building.commercial','sidewalk.paving','road.straight'} <= basic
+        assert {'traffic_control.signal.head','road.curve','sidewalk.tactile.dot'}.isdisjoint(basic)
         if phone:
             shelf('kits')
             assert page.locator('#tiles').evaluate('list=>list.scrollLeft') > 90

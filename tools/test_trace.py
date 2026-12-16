@@ -188,6 +188,7 @@ def desktop(p):
     property_changes(p)
     live_log(p)
     p.click('#blank')
+    p.click('[data-shelf=road]')
     p.click('#tiles [data-brush="curb.ramp"]')
     canvas = p.locator('#canvas')
     canvas.click()
@@ -280,6 +281,17 @@ def exercise(browser, file, touch=False):
         if touch:
             p.tap('#blank')
             wait_for(p, "AtlasDiagnostics.snapshot(false).events.some(e=>e.type==='tap' && e.source==='touch')")
+            p.tap('#startKits')
+            p.tap('#tiles [data-code="road.intersection.four_way"]')
+            p.tap('#pickJunction [data-cross-mode=scramble]')
+            p.tap('#finishPick')
+            p.tap('#environment')
+            p.tap('#lightPanel [data-sky=night]')
+            wait_for(p, "AtlasDiagnostics.snapshot(false).events.some(e=>e.target==='밤')")
+            taps = {e['target']: e['result'] for e in p.evaluate('AtlasDiagnostics.snapshot(false).events')
+                    if e['type'] == 'tap'}
+            for key in ['세트 보기', '사거리', '스크램블', '배치 취소', '낮과 밤', '밤']:
+                assert taps[key] != '변화 없음', taps
             p.tap('#traceBadge')
             p.wait_for_selector('#traceDialog[open]')
             assert p.locator('#traceDialog').evaluate("""d => {

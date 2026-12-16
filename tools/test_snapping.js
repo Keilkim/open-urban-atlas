@@ -203,6 +203,8 @@ console.log('PASS · 32 junction exit height matches')
 // even when the centreline is hidden by a bend or a junction.
 require('../app/roadjoins')
 const fit=snap.crossingFit
+assert(!snap.hasRoad([obj(junction),obj('road.curve'),obj('road.alley')]))
+assert(snap.hasRoad([obj(road)]))
 for(const r of [0,90,180,270]){
   const a=obj(road,100,-300,r,{roadWidthMm:9600})
   const b=obj(road,...world(a,7200,0),(r+180)%360,{roadWidthMm:9600})
@@ -211,6 +213,14 @@ for(const r of [0,90,180,270]){
   assert.equal(result.options.roadWidthMm,9600)
   assert.equal(result.rotation,r)
   assert.deepEqual(result.position,[...world(a,3600,0),0])
+  const kit={...at(3600,0),rotation:r,options:result.options}
+  const legacy=at(-20000,0)
+  const blocks=[a,b,kit,legacy]
+  assert.deepEqual(snap.lostCrossings(blocks,[b,kit,legacy]),[kit])
+  assert.deepEqual(snap.lostCrossings(blocks,[a,kit,legacy]),[kit])
+  const single=obj(road,...world(a,3600,0),r,{roadWidthMm:9600,lengthMm:14400})
+  assert.deepEqual(snap.lostCrossings(blocks,[single,kit,legacy]),[])
+  assert.deepEqual(snap.lostCrossings(blocks,[a,{...b,position:[...world(a,7200,0),150]},kit,legacy]),[kit])
   assert(!fit(at(3600,0),[a]))
   assert(!fit(at(3600,0),[a,{...b,position:[...world(a,7300,0),0]}]))
   assert(!fit(at(3600,0),[a,{...b,options:{roadWidthMm:7200}}]))

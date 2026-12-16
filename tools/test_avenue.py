@@ -69,7 +69,11 @@ def check(browser, entry):
         page.click('#blank')
         available = page.evaluate('AtlasAvenue.codes')
         assert len(available) == 11 and set(available) == NEW
-        search('', NEW)
+        listed=set()
+        for shelf in ('nature','transit','stuff'):
+            page.click(f'#categories [data-shelf="{shelf}"]')
+            listed.update(page.locator('#tiles .tile').evaluate_all('nodes=>nodes.map(n=>n.dataset.code)'))
+        assert NEW <= listed, NEW-listed
         search('가로수', TREES | {'landscape.tree'})
         search('지하철 입구', {'transit.subway_entrance', LIFT, STAIRS})
         search('그늘막', {SHADE})

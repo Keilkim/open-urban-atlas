@@ -70,8 +70,8 @@ function roadMembers(objects,road,ids){
 }
 
 function pavingGroup(objects,item){
-  if(item?.code!==PAVING||!item.options?.pavingGroup||item.options.site)return []
-  return objects.filter(o=>o.code===PAVING&&!o.options.site&&o.options.pavingGroup===item.options.pavingGroup)
+  if(item?.code!==PAVING||!item.options?.pavingGroup)return []
+  return objects.filter(o=>o.code===PAVING&&!!o.options.site===!!item.options.site&&o.options.pavingGroup===item.options.pavingGroup)
 }
 function members(objects,before){
   const ids=new Set([before.instanceId])
@@ -116,8 +116,8 @@ function plan(objects,before,after,memberIds){
     return rules.check(objects,before,after)||{changes:[after]}
   }
   const ids=memberIds||members(objects,before)
-  // Linked roots are all public ground or fixtures. Only the solid lots
-  // can block those edits, and the same fixed lots apply to every member.
+  // Check lots member by member. Street fixtures need the group's final
+  // geometry because their own street can move with them.
   const lots=objects.filter(rules.isBuilding)
   const blocked=rules.check(lots,before,after)
   if(blocked)return blocked
@@ -152,15 +152,24 @@ function plan(objects,before,after,memberIds){
     if(issue)return issue
     changes.push(next)
   }
-  if(before.code===PAVING&&before.options.pavingGroup){
+  if(before.code===PAVING&&(before.options.pavingGroup||before.options.site)){
     const fixed=objects.filter(o=>!ids.has(o.instanceId))
     for(const item of changes){
       if(item.code!==PAVING)continue
+      // Legacy sites may be single ungrouped strips. A building can
+      // stand on one, but another ground surface cannot occupy it.
+      if(item.options.site){
+        const box=rules.bounds(item)
+        const hit=fixed.find(o=>(o.code===PAVING||o.code.startsWith('road.'))&&
+          near(z(o),z(item))&&rules.occupied(o,box)>.001)
+        if(hit)return {message:'다른 대지나 보도, 차도와 겹쳐요. 빈 곳으로 옮겨 주세요.',blockerId:hit.instanceId}
+        continue
+      }
       const issue=rules.check(fixed,null,item)
       if(issue)return issue
     }
   }
-  return {changes}
+  return rules.roadsideIssue(objects,changes)||{changes}
 }
 
 root.AtlasAssembly={members,plan,pavingGroup}

@@ -25,6 +25,7 @@ def cache(page, state):
 
 def try_curb(page):
     page.click('#blank')
+    page.click('#categories [data-shelf=road]')
     page.click('#tiles [data-brush="curb.ramp"]')
     page.locator('#canvas').click()
     page.wait_for_selector('#obstacle')

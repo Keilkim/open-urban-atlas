@@ -3,7 +3,7 @@
 (function(root){
 'use strict'
 const codes=new Set(['street_furniture.fence','landscape.hedge','landscape.green_strip',
- 'drainage.trench','curb.straight.high','curb.straight.low'])
+ 'road.lane.bike','drainage.trench','curb.straight.high','curb.straight.low'])
 const supports=code=>codes.has(code)
 const reject=(message,blockerId)=>({items:[],existing:null,issue:blockerId?{message,blockerId}:{message}})
 const limit=()=>reject('한 장면에는 물체 3,000개, 부품 10,000개까지 놓을 수 있습니다.')

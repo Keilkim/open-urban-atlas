@@ -93,7 +93,7 @@ def run(browser, entry, screenshots=None):
         mouse.click(*point(0,0))
         click('#streetTools [data-brush="sidewalk.paving"]')
         drag(point(-1500,-5100),point(1500,-5100))
-        click('#streetTools [data-brush="curb.ramp"]')
+        click('#nextSteps [data-next=lower]')
         drag(point(900,-3600),point(-2100,-3600))
         ramps=objects()
         assert len(ramps)==4 and ramps[-1]['options']['widthMm']==3000 and ramps[-1]['position']==[-600,-4650,0],ramps

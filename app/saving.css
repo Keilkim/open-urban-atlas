@@ -17,7 +17,8 @@
 @media(max-width:720px){
  #exampleNote{font-size:11px;padding:5px 8px}
 }
-#startHere #startStorage{margin:0 auto 14px;padding-bottom:14px;border-bottom:1px solid var(--edge)}
+#startHere #startStorage{margin:6px auto 0}
+#startHere #startStorage button{background:transparent;font-size:12px;min-height:34px}
 #startHere #startLocal{background:transparent;color:var(--muted)}
 #offerFolder{color:var(--accent);background:var(--tint);margin:6px 14px 12px;min-height:36px}
 #offerFolder:not([hidden])+.libraryFoot{display:none}
@@ -49,7 +50,6 @@
  #saveStatus{font-size:11px;min-width:0;padding-inline:6px}
  #startHere{padding:14px 8px}
  #startHere button{font-size:12px}
- #startHere #startStorage{margin-bottom:8px;padding-bottom:8px}
 }
 @media(max-width:410px){
  #save .icon,#load .icon,#blank .icon,.topbar nav>.rule{display:none}
@@ -63,6 +63,5 @@
 @media(max-height:660px) and (max-width:720px),(max-height:480px){
  #startHere{padding:6px}
  #startHere h2,#startHere p{display:none}
- #startHere #startStorage{padding-bottom:5px;margin-bottom:5px}
  #startHere button{min-height:32px;padding-block:4px}
 }

@@ -5,15 +5,60 @@
 const road='road.straight',walk='sidewalk.paving',junction='road.intersection.four_way'
 const entrances=new Set(['transit.subway_entrance','transit.subway_stairs','transit.subway_elevator'])
 const strips=new Set(['transit.subway_vent','landscape.green_strip','street_furniture.fence','transit.bus_stop.platform'])
-// The open side of the shelter and the seat of the bench face local +Y.
-const roadFacing=new Set(['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench'])
+// The signal lenses, open side of a shelter and seat of a bench face +Y.
+const roadFacing=new Set(['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench',
+ 'traffic_control.signal.pole','traffic_control.signal.assembly'])
+const laneAligned=new Set(['vehicle.car','vehicle.taxi','vehicle.bus','vehicle.truck','vehicle.motorcycle','vehicle.bicycle','road.lane.bike'])
 const crossings=new Set(['crossing.assembly','crossing.zebra','curb.ramp','sidewalk.tactile.dot','sidewalk.tactile.line'])
 const facesStreet=code=>roadFacing.has(code)||!!root.AtlasKits?.items[code]
-const supports=item=>!!item?.options?.buildingType||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
+const supports=item=>!!item?.options?.buildingType||laneAligned.has(item?.code)||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
 const turn=(angle,delta=0)=>(angle+delta+360)%360
 const axis=o=>o.rotation%180?1:0
 const eps=10
 const contains=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]
+
+// A vehicle follows only the lane under its anchor. Match the two-way
+// arrows in striping.js regardless of which way the street was drawn.
+function laneDirection(item,objects,previous){
+ const p=item.position
+ let match
+ for(const o of objects){
+  const c=o.code
+  const lane=c==='road.lane.bus'&&!o.options?.mount||c==='road.lane.bike'&&item.code==='vehicle.bicycle'
+  if(c!==road&&c!==junction&&c!=='road.alley'&&!lane)continue
+  const b=root.AtlasConstraints.bounds(o)
+  if(!contains(b,p))continue
+  let u=axis(o)
+  if(c===junction){
+   const half=(o.options?.roadWidthMm||7200)/2
+   const x=Math.abs(p[0]-o.position[0]),y=Math.abs(p[1]-o.position[1])
+   if(x<=half&&y<=half)return null
+   if(x>half&&y>half)continue // corner sidewalk
+   u=x>half?0:1
+  }else if(c===road&&root.AtlasRoadJoins){
+   const join=root.AtlasGround?.context(objects).network?.byId.get(o.instanceId)
+   const along=(p[u]-o.position[u])*(o.rotation>=180?-1:1)
+   if(join?.trims.some(t=>along>=t.from&&along<=t.to))return null
+  }
+  const v=1-u,offset=p[v]-o.position[v]
+  const divided=(c===road||c===junction)&&(o.options?.roadWidthMm||7200)>=6000
+  // In the centre stripe or an undivided alley, keep a compatible
+  // heading, otherwise use the street's own drawing direction.
+  const forward=u?offset<0:offset>0
+  let rotation=c===junction?u*90:o.rotation
+  if(divided&&Math.abs(offset)>150)rotation=u*90+(forward?0:180)
+  else if(!lane&&previous%180===u*90)rotation=previous
+  if(match&&match.rotation!==rotation)return null
+  if(!match||String(o.instanceId)<String(match.targetId)){
+   const guide=[b[u],b[u+2]].map(n=>{
+    const q=[...p];q[u]=n;q[2]=o.position[2]||0
+    return q
+   })
+   match={rotation,targetId:o.instanceId,guide,label:'차도 진행 방향'}
+  }
+ }
+ return match||null
+}
 
 // A street contributes only its long sides. The square surrounding a four-way
 // junction includes buildable land, so measure its two roadways separately.
@@ -122,8 +167,10 @@ function orient(item,objects,options={}){
  if(!supports(item)||(options.locked??item.options?.directionLocked))return null
  const building=!!item.options?.buildingType,entrance=entrances.has(item.code)
  const previous=options.previous??item.rotation??0,p=item.position
+ if(laneAligned.has(item.code))return laneDirection(item,objects,previous)
  const facing=facesStreet(item.code)
- const footprint=item.code==='transit.bus_stop.assembly'?'transit.bus_stop.platform':item.code
+ const footprint=item.code==='transit.bus_stop.assembly'?'transit.bus_stop.platform':
+  item.code==='traffic_control.signal.assembly'?'traffic_control.signal.pole':item.code
  const size=building?item.options.widthMm:root.ATLAS.items[footprint].design.dimensions[entrance?1:0]
  const reach=options.reach??350
  // During a drag the probe is the centre of a fixed rectangle. Re-fitting

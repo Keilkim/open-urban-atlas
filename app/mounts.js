@@ -315,16 +315,23 @@ function surfacePose(code,h,m,options){
  if(code===bus)options.widthMm=span
  return {offset:R.rot([x,y,0],turn),turn:turn+(code===bus&&y<0?180:0)}
 }
+// A paving host can extend under an independent road template or cycle
+// lane. Test the entire snapped 600 mm cell, including partial overlaps.
+function tactileRoads(objects){
+ const asphalt=globalThis.AtlasConstraints.asphalt(objects)
+ return ([x,y])=>asphalt([x-300,y-300,x+300,y+300])
+}
 // Every tile is an individual record. Never inherit the first tile's mount
 // when a continuous stroke crosses a seam or bends onto a second pavement.
 function fitTactile(items,objects){
  const layout=G.context(objects)
+ const covered=tactileRoads(objects)
  const hosts=objects.filter(walkHost).map(h=>G.attach(h,layout))
  for(const o of items){
   const h=hosts.find(host=>G.support(host,o.position)?.priority===2)
   const m=h&&surfaceContact(o.code,h,[...o.position.slice(0,2),G.support(h,o.position).z],45,o.rotation)
   const next=m&&pose(o.code,m,h)
-  if(!next||next.position.slice(0,2).some((v,i)=>Math.abs(v-o.position[i])>.001))
+  if(!next||covered(next.position)||next.position.slice(0,2).some((v,i)=>Math.abs(v-o.position[i])>.001))
    return {message:'점자블록은 보도 안에 이어서 놓으세요.'}
   o.options.mount=m
   o.position=next.position
@@ -333,7 +340,14 @@ function fitTactile(items,objects){
 }
 function contact(code,host,point,view,objects,rotation){
  if(!accepts(code,host))return
- if(surface(code))return surfaceContact(code,host,point,view,rotation)
+ if(surface(code)){
+  const m=surfaceContact(code,host,point,view,rotation)
+  if(m&&walk(code)&&objects){
+   const next=pose(code,m,host)
+   if(next&&tactileRoads(objects)(next.position))return
+  }
+  return m
+ }
  if(host.code===R.junction&&G.support(host,point)?.priority!==1)return
  const m={id:host.instanceId}
  if(code===wire){
@@ -478,11 +492,21 @@ function surfaceIssue(objects,changes=[],removed=[],roads=[]){
  const index=hosts(draft)
  const shrinking=new Set(objects.filter(o=>o.code===paving&&updates.has(o.instanceId)&&
    (updates.get(o.instanceId).options.walkWidthMm??3000)<(o.options.walkWidthMm??3000)).map(o=>o.instanceId))
- const cells=new Set()
+ const cells=new Set(),stripes=new Map()
+ let covered
  for(const o of draft){
   const m=o.options.mount
   if(!m||!surface(o.code))continue
-  const next=pose(o.code,m,index.get(m.id),null,{...o.options})
+  const options={...o.options}
+  const next=pose(o.code,m,index.get(m.id),null,options)
+  if(next&&o.code===zebra&&(updates.has(o.instanceId)||updates.has(m.id)||next.position.some((v,i)=>v!==o.position[i])))
+   stripes.set(o.instanceId,{...o,...next,options})
+  if(next&&walk(o.code)){
+   covered??=tactileRoads(draft)
+   const overlap=covered(next.position)
+   if(overlap&&(!changes.length||updates.has(m.id)||updates.has(o.instanceId)||updates.has(overlap.instanceId)))
+    return {blockerId:o.instanceId,message:'점자블록이 차도와 겹쳐요. 먼저 점자블록을 옮겨 주세요.'}
+  }
   if(next&&walk(o.code)&&shrinking.has(m.id)){
    // A shorter host can clamp several previously distinct grid cells
    // onto one position. Leave the layout intact until there is room.
@@ -493,6 +517,17 @@ function surfaceIssue(objects,changes=[],removed=[],roads=[]){
   if(!next){
    const name=globalThis.ATLAS.items[o.code].nameKo
    return {blockerId:o.instanceId,message:name+' 설치 위치가 사라져요. 먼저 옮기거나 지워 주세요.'}
+  }
+ }
+ // Shortening a road changes its local origin. Compare the final stations
+ // of mounted stripes against each other and against independently placed kits.
+ if(stripes.size&&globalThis.AtlasSnap){
+  const crossing=o=>o.code===zebra||o.code===R.crossing
+  const original=new Map(objects.filter(crossing).map(o=>[o.instanceId,o]))
+  const bands=draft.filter(crossing).map(o=>stripes.get(o.instanceId)||o)
+  for(const [id,item] of stripes){
+   const conflict=globalThis.AtlasSnap.overlappingCrossing(item,bands,original.get(id),original)
+   if(conflict)return {crossing:true,blockerId:conflict.instanceId,message:'횡단보도가 겹쳐요. 먼저 횡단보도를 옮겨 주세요.'}
   }
  }
  return null

@@ -128,19 +128,20 @@ function prepare(objects,skipId){
  }
  return {edges:free,junctions,bare,lowered}
 }
-function hit(state,p,reach,step=100,start=null,{straightOnly=false,includeOccupied=false}={}){
+function hit(state,p,reach,step=100,start=null,{straightOnly=false,includeOccupied=false,insideReach=0}={}){
  let best=null,occupied=null
+ const inset=Math.max(INSET+Math.min(220,reach),insideReach)
  const rounded=s=>root.AtlasSnap.grid(s,step)
  // Don't snap a click inside an automatic landing to the next raised
  // section just because the pointer is within the usual snap distance.
  if(!start)for(const e of state.lowered){
   const d=(e.line-p[e.v])*e.sign
-  if(d>=-reach&&d<=INSET+Math.min(220,reach)&&inside(e,p[e.u]))return includeOccupied?{occupied:true}:null
+  if(d>=-reach&&d<=inset&&inside(e,p[e.u]))return includeOccupied?{occupied:true}:null
  }
  for(const e of state.edges){
   if(start?.junction)break
   const d=(e.line-p[e.v])*e.sign,gap=Math.max(0,e.lo-p[e.u],p[e.u]-e.hi)
-  if(d>INSET+Math.min(220,reach)||d < -reach||gap>reach)continue
+  if(d>inset||d < -reach||gap>reach)continue
   if(state.bare&&d>reach&&Math.min(Math.abs(e.lo-p[e.u]),Math.abs(e.hi-p[e.u]))<EPS)continue
   const station=clamp(rounded(p[e.u]),e.lo,e.hi)
   if(!start&&e.occupied.some(o=>inside(o,station))){

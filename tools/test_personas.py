@@ -144,10 +144,12 @@ def run(browser, source):
         p.set_viewport_size(dict(width=1400,height=900))
         click('#blank')
         click('#startRoad')
-        click('#tiles [data-code="road.straight"]')
+        assert p.get_attribute('#tiles [data-code="road.straight"]','aria-pressed') == 'true'
         drag(point(-7200,0),point(7200,0))
         click('[data-brush="sidewalk.paving"]')
         for y in (5100,-5100):
+            if y<0:
+                click('#nextSteps [data-next=moreWalk]')
             drag(point(-6000,y),point(6000,y))
         click('[data-brush="curb.ramp"]')
         mouse.click(*point(100,3600))

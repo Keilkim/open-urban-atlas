@@ -173,7 +173,8 @@ def examples(open_tab):
     # An explicitly imported copy must never inherit the example's storage mode.
     page.set_input_files('#sceneFile', {'name': 'saved.json', 'mimeType': 'application/json',
                                         'buffer': json.dumps(snapshot).encode()})
-    assert page.is_hidden('#exampleNote')
+    # File reads complete asynchronously after set_input_files returns.
+    expect(page.locator('#exampleNote')).to_be_hidden()
     click('#gridBtn')
     state(page)
     assert files(page) == original and len(page.evaluate('AtlasDrafts.list()')) == 2

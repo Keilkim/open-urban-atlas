@@ -32,6 +32,8 @@ def check(browser):
         mouse.up()
 
     def pick(code):
+        if code == CROSSING:
+            click('#categories [data-shelf="road"]')
         click(f'#tiles [data-code="{code}"]')
 
     def objects():

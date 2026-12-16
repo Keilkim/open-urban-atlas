@@ -284,6 +284,16 @@
             face([...rim,back[1],back[0]],curbColor,1,'curb-top');
             lines([rim],outer,outside*.85,'outerStroke');
             detail([back],.84);
+            // Keep the joints local to the exposed curb. A landing or a
+            // clipped corner may interrupt the run anywhere within a slab.
+            const joints=[],count=Math.max(1,Math.round((b-a)/1000));
+            for(let i=0;i<count;i++){
+              const u=a+i*(b-a)/count;
+              const section=[at(u,300),at(u)];
+              if(visible)section.push(at(u,0,baseZ));
+              joints.push(section);
+            }
+            detail(joints,.68);
           }
         }
         if(clipping){
@@ -322,6 +332,10 @@
       face([far[0],far[1],near[1],near[0]],fill);
       outline([far,base]);
       const seams=[[far[other],near[other],base[other]],[far[end],near[end]]];
+      for(let i=1;i<repeat;i++){
+        const u=-x+i*unit,h=hLeft+(hRight-hLeft)*i/repeat;
+        seams.push([point(u,-sy*y,h),point(u,sy*y,h),point(u,sy*y)]);
+      }
       if (hLeft || hRight) seams.push(near);
       if (visibleEnd) seams.push([far[end],foot,base[end],near[end]]);
       detail(seams,.67);

@@ -86,6 +86,25 @@ def check(browser, source):
             assert count('road-bend')==2 and count('curved-curb')>=3
             assert not p.locator('#draw [points*="NaN"],#draw [d*="NaN"]').count()
 
+        # A near miss at the last corner used to leave a short third arm
+        # and erase the outer curve. Try one gesture and separate strokes.
+        for strokes in (
+            [[(-9400,-9400),(9400,-9400),(9400,9400),(-8400,9300),(-8400,-10500)]],
+            [[(-9400,-9400),(9400,-9400),(9400,9400)],
+             [(9100,9100),(-9300,9100)],[(-9000,9200),(-9000,-8900)]],
+        ):
+            reset()
+            for points in strokes:
+                brush('road.straight')
+                draw(*points)
+            assert count('road-bend')==8 and count('center-curve')==16
+            assert count('road-return')==0
+            loop=capture()['objects']
+            click('#undo')
+            assert count('road-bend')<8
+            click('#redo')
+            assert capture()['objects']==loop and count('road-bend')==8
+
         # One tee, then extend the same stem through the joint. A repeated
         # stroke over existing asphalt must not add objects or undo entries.
         reset()

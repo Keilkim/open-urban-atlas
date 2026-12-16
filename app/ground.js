@@ -91,7 +91,13 @@ function read(code,params){
  if(code===J&&Object.hasOwn(params,'cuts'))
   output.cuts=global.AtlasCornerCuts.read(params.cuts,settings({code,options:output}))
  if([road,J].includes(code)&&params.trafficIslands===false)output.trafficIslands=false
- if(code===paving&&params.site===true)output.site=true
+ if(code===paving&&params.site===true){
+  output.site=true
+  // A fitted site can absorb up to 250 mm at each boundary. Keep ignoring
+  // unrelated legacy sidewalk widths when reading ordinary site strips.
+  const n=params.walkWidthMm
+  if(Number.isInteger(n)&&Math.abs(n-3000)<=500&&n%walkWidth.step===0)output.walkWidthMm=n
+ }
  else if(code===paving&&Object.hasOwn(params,'walkWidthMm')){
   const n=params.walkWidthMm
   if(!Number.isInteger(n)||n<walkWidth.min||n>walkWidth.max||n%walkWidth.step)throw Error('보도 폭을 확인하세요.')

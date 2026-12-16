@@ -30,7 +30,7 @@ const buttons={
  rampWidth:'턱낮춤 폭',roadClass:'도로 기능',trafficIslands:'교통섬',edgeLines:'가장자리 흰선',centerLines:'중앙선',
  treeHeight:'나무 높이',treeGuard:'나무 보호대',autoFace:'자동 방향',curbAccess:'보도 턱 자동 낮춤',
  startFolder:'자동 저장 폴더 지정',offerFolder:'자동 저장 폴더 지정',startLocal:'브라우저에만 저장',
- startRoad:'길 보기',startKits:'세트 보기',gridBtn:'격자 표시',peekBtn:'가린 곳 보기',zoomPct:'기본 배율',
+ startRoad:'차도 그리기 시작',startWalk:'보도 깔기',startSite:'대지 깔기',startKits:'세트 보기',gridBtn:'격자 표시',peekBtn:'가린 곳 보기',zoomPct:'기본 배율',
  used:'사용 중인 물체',mine:'내 도면',communityFilter:'공용 시설물',motionFilterButton:'조절 가능 여부',
  exitInspect:'속성 닫기',endDetails:'목록으로 돌아가기',environment:'낮과 밤',sunPad:'빛의 방향과 높이',
  noLight:'기본 도면',closeLight:'환경 닫기'
@@ -49,10 +49,13 @@ function target(node){
  const a=node.closest('button,input,select,[data-grip],[data-part],[role=option],.unit,#sunPad')
  if(!a)return node.closest('#canvas')?'도면':node.closest('#library')?'에셋 목록':'편집 화면'
  const d=a.dataset
+ if(d.next&&Object.hasOwn(root.AtlasShelves.actions,d.next))return root.AtlasShelves.actions[d.next][1]
+ if(d.variant==='complex')return '아파트 단지'
+ if(a.id==='finishPick'||a.id==='exitPick')return $('finishPick').textContent==='취소'?'배치 취소':'배치 완료'
  if(d.code)return asset(d.code)
  if(d.sky)return ({day:'낮',dusk:'노을',night:'밤'})[d.sky]||'시간대'
  if(d.light)return ({time:'시간대',shadow:'그림자 농도',lamps:'가로등과 불빛',windows:'실내등',tint:'조명 색'})[d.light]||'빛 조절'
- if(d.shelf)return '분류 · '+({all:'전체',road:'길',building:'건물',nature:'나무',transit:'교통',people:'사람',stuff:'시설',kits:'세트'})[d.shelf]
+ if(d.shelf)return '분류 · '+({all:'기본',road:'길',building:'건물',nature:'나무',transit:'교통',people:'사람',stuff:'시설',kits:'세트'})[d.shelf]
  if(d.grip||d.dimension)return sizes[d.grip||d.dimension]||'크기'
  if(d.part)return ({ramp:'턱낮춤',walk:'횡단보도',paving:'코너 보도',diagonal:'대각 횡단보도'})[d.part]||'교차로 일부'
  if(d.crossMode)return modes[d.crossMode]
@@ -69,6 +72,9 @@ function read(){
    .filter(id=>$(id)?.hidden===false),viewport:[innerWidth,innerHeight],
   active:['snap','gridBtn','peekBtn','used','mine','communityFilter','paveArea','paveLine'].filter(id=>$(id)?.getAttribute('aria-pressed')==='true')}
  const key=JSON.stringify([revision,state,s.selection,s.offset,s.part,$('tiles')?.childElementCount,
+    document.querySelector('#pickJunction [data-cross-mode][aria-pressed=true]')?.dataset.crossMode,
+    document.querySelector('#pickJunction [data-lower]')?.ariaPressed,
+    document.querySelector('#lightPanel [data-sky][aria-pressed=true]')?.dataset.sky,
     document.querySelector('#categories [aria-pressed=true]')?.dataset.shelf,!!document.querySelector('dialog[open]')])
  return {state,key,revision,placing:!!(s.pick||s.aim)}
 }
@@ -199,9 +205,9 @@ function stopInputs(){
  resetHover()
  for(const timer of [wheelTimer,checkTimer,frameTimer,searchTimer,dragTimer])clearTimeout(timer)
 }
-function defer(g){
+function defer(g,delay=0){
  pending=g
- setTimeout(()=>{if(pending===g)flush()},0)
+ setTimeout(()=>{if(pending===g)flush()},delay)
 }
 function down(e){
  if(!allowed()||excluded(e.target))return
@@ -237,7 +243,9 @@ function up(e){
  const moved=first&&last&&g.path.some(p=>Math.hypot((p[1]-first[1])*innerWidth,(p[2]-first[2])*innerHeight)>4500)
  g.type=g.multi?'pinch':g.button===2?'context':moved?'drag':e.pointerType==='touch'?'tap':'click'
  g.cancelled=e.type==='pointercancel'
- defer(g)
+ // On touchscreens the synthesized click can arrive after pointerup's
+ // first timer. Wait for that click, with a fallback for suppressed taps.
+ defer(g,g.type==='tap'&&!g.canvas&&!g.cancelled?450:0)
 }
 function key(e){
  if(e.repeat||e.isComposing||!allowed()||excluded(e.target)||e.target.closest('input,select')||e.altKey)return
@@ -274,6 +282,9 @@ root.addEventListener('pointerdown',e=>{
 })
 root.addEventListener('pointermove',move,{capture:true,passive:true})
 for(const name of ['pointerup','pointercancel'])root.addEventListener(name,up,true)
+root.addEventListener('click',()=>{
+ if(pending?.type==='tap')defer(pending)
+},true)
 root.addEventListener('keydown',key,true)
 // Observe a committed property change before the inspector redraws. Keep
 // only the known control label and native limit flags, never the input.

@@ -11,10 +11,28 @@ const interval=o=>{
  const u=axis(o),n=o.position[1-u],x=o.position[u],d=length(o)/2
  return {o,u,n,lo:x-d,hi:x+d,style:style(o)}
 }
+const key=r=>[r.u,r.n,r.style].join('/')
+// A storage seam in a continuous strip is not an end to snap to. Retain
+// the original records until a stroke actually crosses one of those seams.
+function guides(existing){
+ const result=[],last=new Map()
+ for(const row of existing.slice().sort((a,b)=>a.lo-b.lo)){
+  const id=key(row),prev=last.get(id)
+  if(!prev||Math.abs(row.lo-prev.hi)>EPS){
+   const line={...row,seams:[]}
+   last.set(id,line)
+   result.push(line)
+  }else{
+   prev.seams.push(row.lo)
+   prev.hi=row.hi
+  }
+ }
+ return result
+}
 function start(first,objects,snap=true){
  const p=first.position.slice(0,2)
  const existing=objects.filter(o=>o.code==='road.straight'&&o.position[2]===first.position[2]).map(interval)
- return {first,snap,existing,nodes:[p],point:p,u:null,trail:[p],threshold:clamp(width(first)/4,900,1800)}
+ return {first,snap,existing,guides:guides(existing),nodes:[p],point:p,u:null,trail:[p],threshold:clamp(width(first)/4,900,1800)}
 }
 function extend(state,point){
  const {nodes,threshold,point:previous}=state,base=nodes[0]
@@ -60,6 +78,18 @@ function extend(state,point){
  }
 }
 
+// Snap a perpendicular stroke to the last usable centre on an open end.
+// The first straight stroke rounds to whole modules, so the last tile may
+// extend past the mouse by half a module. Leave the middle of short links
+// available for intentional T junctions.
+function station(r,n,half){
+ const lo=r.lo+half,hi=r.hi-half
+ const reach=Math.min(half,STEP/2,(hi-lo)/3)
+ if(n<lo+reach)return {n:lo,side:-1}
+ if(n>hi-reach)return {n:hi,side:1}
+ return {n,side:0}
+}
+
 // A junction is shared asphalt, not another placed object. Extend the
 // incoming run to the far curb and clamp the joint inside a short end.
 function align(leg,existing,half){
@@ -80,11 +110,18 @@ function align(leg,existing,half){
   for(const end of ['a','b']){
    const distance=Math.abs(leg[end]-r.n)
    if(distance>cap+700||distance>=(leg[end+'Hit']?.distance??Infinity))continue
-   leg[end+'Hit']={distance,cap,line:r.n,n:clamp(n,r.lo+half,r.hi-half)}
+   leg[end+'Hit']={distance,cap,line:r.n,...station(r,n,half)}
   }
  }
- const hit=!leg.aHit||leg.bHit?.distance<leg.aHit.distance?leg.bHit:leg.aHit
+ const {aHit,bHit}=leg
+ const hit=!aHit||bHit?.distance<aHit.distance?bHit:aHit
  if(parallel)leg.n=parallel.n
+ else if(aHit?.side&&aHit.side===bHit?.side){
+  // When closing a block, the two banks may differ by a few grid cells.
+  // Meet the outer one so neither bank protrudes as a tiny third arm.
+  leg.n=aHit.side<0?Math.min(aHit.n,bHit.n):Math.max(aHit.n,bHit.n)
+ }
+ else if(aHit?.side||bHit?.side)leg.n=aHit?.side?aHit.n:bHit.n
  else if(hit)leg.n=hit.n
 }
 
@@ -95,12 +132,12 @@ function segments(state){
  const legs=nodes.map((p,i)=>{
   const q=nodes[i+1]||point,u=i===nodes.length-1?state.u:Number(q[0]===p[0])
   const leg={u,n:p[1-u],a:p[u],b:q[u]}
-  if(snap)align(leg,existing,half)
+  if(snap)align(leg,state.guides,half)
   return leg
  })
  // At a closed loop the two otherwise free ends also form a bend.
  // Their cap is half the carriageway, not half the 7.2 m module.
- const head=legs[0],tail=legs.at(-1),reach=snap?700:0
+ const head=legs[0],tail=legs.at(-1),reach=snap?Math.min(half,STEP/2):0
  if(legs.length>=4&&head.u!==tail.u&&Math.abs(tail.b-head.n)<=reach&&Math.abs(head.a-tail.n)<=reach){
   if(!tail.aHit&&!tail.bHit)tail.n=head.a
   head.aHit={line:tail.n,cap:half}
@@ -111,7 +148,8 @@ function segments(state){
   const rotation=u*90+(dir<0?180:0)
   // Maintain the pre-existing first-module anchor and repetition count
   // on isolated straight strokes. Bends and junctions use exact stations.
-  if(legs.length===1&&!aHit&&!bHit){
+  const modular=legs.length===1&&!aHit&&!bHit
+  if(modular){
    b=a+dir*STEP*Math.round(Math.abs(state.raw[u]-a)/STEP)
   }
   // A short turn on a wide road still needs an arm outside the shared
@@ -120,10 +158,13 @@ function segments(state){
   const from=i>0?legs[i-1].n-dir*half:aHit?aHit.line-dir*aHit.cap:a-dir*cap
   const to=i<legs.length-1?legs[i+1].n+dir*half:bHit?bHit.line+dir*bHit.cap:b+dir*cap
   const run={u,n,lo:Math.min(from,to),hi:Math.max(from,to),o:{...first,rotation}}
+  // The pointer may already cover a neighbouring strip even when rounding
+  // the new run to whole modules pulls its last cap back by several metres.
+  const end=modular?state.raw[u]+dir*cap:to
   if(snap)for(const r of existing){
    if(!collinear(run,r))continue
-   if(r.lo>run.hi&&r.lo-run.hi<=700)run.hi=r.lo
-   if(r.hi<run.lo&&run.lo-r.hi<=700)run.lo=r.hi
+   if(r.lo>run.hi&&r.lo-Math.max(run.hi,end)<=700)run.hi=r.lo
+   if(r.hi<run.lo&&Math.min(run.lo,end)-r.hi<=700)run.lo=r.hi
   }
   return run
  })
@@ -148,15 +189,32 @@ function subtract(rows,other){
  }
  return result
 }
+// A file record holds at most 12 modules. Cutting it inside a bend leaves
+// one fragment with too little straight road to draw its share of the arc.
+// Prefer the original split, moving it back by whole modules only if a
+// perpendicular arm is nearby. Keep at least six modules on the first run.
+function splitSpan(at,remaining,joints){
+ const full=Math.min(MAX,remaining-MIN)
+ let best=full,score=-Infinity
+ for(let span=full;span>=MAX/2;span-=STEP){
+  let room=Infinity
+  for(const j of joints)room=Math.min(room,Math.abs(at+span-j.n)-j.clearance)
+  if(room>score){best=span;score=room}
+  if(room>=0)break
+ }
+ return best
+}
+const clearance=(a,b)=>width(b)/2+Math.max(width(a),width(b),STEP)
 function plan(state){
  const {existing,first}=state,groups=[],lines=new Map()
+ const runs=segments(state)
  // Union only the affected centre lines. Sort once per line instead of
  // repeatedly walking the whole scene for every neighbour in a chain.
- const key=r=>[r.u,r.n,r.style].join('/')
- for(const [order,run] of segments(state).entries()){
+ const additions=[]
+ for(const [order,run] of runs.entries()){
   run.style=style(run.o)
   let rows=[{...run,order}]
-  for(const old of existing){
+  for(const old of state.guides){
    if(old.u!==run.u){
     // A click or tiny drag on an existing deck must not add another
     // copy of the intersection square in the perpendicular direction.
@@ -171,6 +229,16 @@ function plan(state){
   const k=key(run)
   if(!lines.has(k))lines.set(k,[])
   lines.get(k).push(...rows)
+  additions.push(...rows)
+ }
+ // A new branch at a seam needs one continuous through road under its
+ // mouth. Repartition only the affected strip, in the same undo entry.
+ for(const line of state.guides){
+  if(!line.seams.length||!additions.some(r=>r.u!==line.u&&line.n>=r.lo-width(line.o)/2&&
+   line.n<=r.hi+width(line.o)/2&&line.seams.some(x=>Math.abs(x-r.n)<clearance(line.o,r.o))))continue
+  const k=key(line)
+  if(!lines.has(k))lines.set(k,[])
+  lines.get(k).push({...line,order:-1})
  }
  for(const old of existing)lines.get(key(old))?.push(old)
  for(const line of lines.values()){
@@ -194,11 +262,14 @@ function plan(state){
   const source=originals[0]?.o||o
   remove.push(...originals.map(r=>r.o.instanceId))
   let remaining=Math.round(hi-lo),at=lo
+  const joints=remaining>MAX&&existing.concat(additions).filter(r=>r.u!==u&&r.n>=lo&&r.n<=hi&&
+   n>=r.lo-width(o)/2&&n<=r.hi+width(o)/2).map(r=>({
+    n:r.n,clearance:clearance(o,r.o)
+   }))
   // Scene files bound the size of a single run. Never leave a sliver
   // shorter than the smallest editable length at a split.
   while(remaining>=MIN&&roads.length<=3000){
-   let span=Math.min(remaining,MAX)
-   if(remaining>span&&remaining-span<MIN)span=remaining-MIN
+   const span=remaining<=MAX?remaining:splitSpan(at,remaining,joints)
    const position=source.position.slice(),options={...source.options}
    position[u]=at+span/2
    position[1-u]=n

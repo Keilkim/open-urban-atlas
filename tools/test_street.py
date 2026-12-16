@@ -24,6 +24,8 @@ def run(browser, source):
         p.evaluate('c=>pickAsset(c)',code)
 
     def brush(code):
+        if not p.locator(f'#streetTools [data-brush="{code}"]').count():
+            click('[data-shelf=road]')
         click(f'#streetTools [data-brush="{code}"]')
 
     def drag(a,b,release=True):
@@ -106,6 +108,7 @@ def run(browser, source):
         brush('sidewalk.paving')
         click('#flatHeight')
         drag((-6000,5100),(6000,5100))
+        click('#nextSteps [data-next=moreWalk]')
         click('#pavingHeight')
         drag((-6000,-5100),(6000,-5100))
         base=objects()
@@ -200,6 +203,9 @@ def run(browser, source):
         p.wait_for_timeout(100)
         p.keyboard.press('r')
         mouse.click(*pt(-6500,-5100))
+        # The manually turned 6.6 m flight would protrude into traffic.
+        assert p.is_visible('#obstacle') and objects()[-1]==metro
+        mouse.click(*pt(-6500,-7300))
         manual=objects()[-1]
         assert manual['rotation'] in (0,180) and manual['options']['directionLocked'],manual
         reopen(data())

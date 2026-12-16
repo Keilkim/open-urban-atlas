@@ -55,7 +55,8 @@ for(const r of [0,90,180,270]){
  const guide=verify(probe,[bank],r,'front',{fitAt,reach:160}).guide
  assert.deepEqual(guide,[R.rot([-4500,4800,150],r),R.rot([4500,4800,150],r)].sort((a,b)=>a[r/90%2]-b[r/90%2]))
  assert.equal(AtlasConstraints.check([bank],null,fitAt(r).entry),null)
- for(const code of ['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench']){
+ for(const code of ['transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench',
+  'traffic_control.signal.pole','traffic_control.signal.assembly']){
   verify(rotate(R.create('stop',code,0,5100)),[rotate(stationRoad),rotate(pavement)],(r+180)%360,'street')
   verify(rotate(R.create('stop',code,0,-5100)),[rotate(stationRoad)],r,'street')
  }
@@ -111,4 +112,30 @@ const hub=R.create('j',R.junction,0,0)
 verify(stairs,[hub],90,'j')
 AtlasGround.editArm(hub,0,{enabled:false})
 verify(stairs,[hub],270,'j')
+// Vehicle headings agree with the two-way arrows even when the street
+// itself was drawn backwards. The sidewalk and crossing core have no lane.
+require('../app/roadjoins')
+for(const suffix of ['car','taxi','bus','truck','motorcycle','bicycle']){
+ const vehicle=(x,y)=>R.create('ride','vehicle.'+suffix,x,y)
+ for(const r of [0,90,180,270]){
+  const item=pose(vehicle(3100,1450),r)
+  for(const direction of [r,(r+180)%360])verify(item,[road('lane',0,0,direction)],r,'lane')
+  verify(pose(vehicle(12500,1450),r),[hub],r,'j')
+ }
+ assert.equal(orient(vehicle(0,0),[stationRoad,road('other',0,0,90)]),null)
+ assert.equal(orient(vehicle(0,0),[hub]),null)
+ assert.equal(orient(vehicle(0,5100),[stationRoad,pavement]),null)
+ assert.equal(orient(vehicle(7200,7200),[hub]),null)
+}
+const car=R.create('vehicle','vehicle.car',16550,-2977)
+verify(car,[road('street',18000,23,90)],90,'street')
+car.options.directionLocked=true
+assert.equal(orient(car,[road('street',18000,23,90)]),null)
+const bend=[road('a',-7200,0,0,3),road('b',0,-7200,90,3)]
+assert.equal(orient(R.create('ride','vehicle.bus',-5700,1600),bend),null)
+const path=R.create('path','road.lane.bike',-1800,0,90)
+verify(path,[road('street',0,0,90)],90,'street')
+verify({...path,position:[1800,0,0]},[road('street',0,0,90)],270,'street')
+verify(R.create('bike','vehicle.bicycle',-1800,0),[{...path,rotation:270}],270,'path')
+assert.equal(orient(path,[walk('walk',-1800,0)]),null)
 console.log('PASS · block bounds, four orientations, junctions, approach, isolated pads, constraints and manual override')

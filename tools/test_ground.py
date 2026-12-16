@@ -110,7 +110,7 @@ def run(browser, entry):
         page.wait_for_selector(JUNCTION)
         kinds = page.evaluate("ATLAS.taxonomy.map(row => row.kind)")
         approved = page.evaluate("Object.keys(AtlasApproved).length")
-        visible = page.evaluate("ATLAS.taxonomy.filter(({code}) => AtlasShelves.available(code)).length")
+        visible = page.evaluate("ATLAS.taxonomy.filter(({code}) => AtlasShelves.basic(code)).length")
         assert 0 < visible < len(kinds)
         assert page.locator('#tiles .tile > svg').count() == visible + approved
         assert page.locator('#tiles .tile img').count() == 0
@@ -231,7 +231,9 @@ def run(browser, entry):
             assert page.locator('#draw [data-ground^=arrow-]').count()==lanes*4
             assert page.locator('#draw [data-ground=lane-divider]').count()==(lanes-1)*8
         assert b'data-ground="arrow-left"' in download('svg')
+        click('#roadDetails summary')
         click('#turnArrows')
+        assert page.is_visible('#turnArrows')
         assert not page.locator('#draw [data-ground^=arrow-]').count()
         assert page.locator('#draw [data-ground=stop]').count() == 4
         assert page.locator('#draw [data-ground=lane-divider]').count() == 16

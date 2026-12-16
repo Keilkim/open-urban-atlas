@@ -125,6 +125,8 @@ def check(browser, entry):
         islands = page.locator('#draw [data-ground="traffic-island"]')
         assert islands.count() == 4
         assert download('svg').count(b'data-ground="traffic-island"') == 4
+        assert page.is_hidden('#trafficIslands')
+        page.click('#roadDetails summary')
         page.uncheck('#trafficIslands')
         assert islands.count() == 0
         scene = save()

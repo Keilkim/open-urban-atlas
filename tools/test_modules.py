@@ -52,6 +52,25 @@ def check(browser, source):
     try:
         page.goto(source if source.startswith('http') else (ROOT/source).as_uri(),timeout=40000)
         click('#blank')
+        # The rear half of a bike path used to disappear below the asphalt.
+        # Verify actual pointer hits on both halves and a single history edit.
+        choose('연속 차도','road.straight')
+        drag(pt(-17000,0),pt(17000,0))
+        choose('자전거 동선','road.lane.bike')
+        drag(pt(-9600,-1800),pt(9600,-1800))
+        press('Escape')
+        street,*path=placements()
+        assert len(path)==5 and all(o['code']=='road.lane.bike' and o['rotation']==180 for o in path),path
+        assert [o['position'][0] for o in path]==[-9600,-4800,0,4800,9600]
+        for o in path:
+            hit=page.evaluate('([x,y])=>document.elementFromPoint(x,y)?.closest("#draw .unit")?.dataset.id',
+                              pt(*o['position']))
+            assert hit==o['instanceId'],(hit,o)
+        press('Control+z')
+        assert placements()==[street]
+        press('Control+y')
+        assert placements()==[street,*path]
+        click('#blank')
         click('#gridBtn')
         assert page.is_visible('#gridLegend')
         choose('펜스','street_furniture.fence')

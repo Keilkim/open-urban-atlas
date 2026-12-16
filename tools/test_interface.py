@@ -19,14 +19,16 @@ def check(browser, name):
     click('#clearSearch')
     approved = page.evaluate('Object.keys(AtlasApproved).length')
     cards = page.locator('#tiles .tile')
-    assert cards.count() == 98 + approved
-    assert page.locator('#tiles [data-code^="curb."]').evaluate_all(
-        'els=>els.map(el=>el.dataset.code)') == ['curb.ramp']
+    assert cards.count() == 7 + approved
+    assert page.locator('#tiles button').evaluate_all(
+        'els=>els.slice(0,3).map(el=>el.dataset.brush)') == ['road.straight','sidewalk.paving','site']
+    assert not page.locator('#tiles [data-code^="curb."]').count()
     page.fill('#query', '연석')
     assert page.locator('#tiles [data-code^="curb."]').evaluate_all(
         'els=>els.map(el=>el.dataset.code)') == ['curb.ramp']
     page.fill('#query', '곡선 차도')
-    assert page.locator('#tiles [data-code="road.curve"]').count() == 1
+    assert page.locator('#tiles [data-code="road.straight"]').count() == 1
+    assert not page.locator('#tiles [data-code="road.curve"]').count()
     page.fill('#query', '')
     assert not page.locator('#tiles [data-code="road.curve"]').count()
     page.focus('#canvas')

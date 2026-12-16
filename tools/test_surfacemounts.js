@@ -99,6 +99,25 @@ for(const turn of [0,90,180,270]){
  assert.deepEqual(fit(line,j,[14200,-5400,150]).position,at(j,[14200,-5400,150]))
 }
 const p=item('p',tile),q=item('q',tile,3000,0,90)
+// A road can be drawn across a formerly unobstructed pavement. Check
+// individual taps, continuous strokes, reverse placement and moving a road.
+for(const kind of ['road.lane.bike','road.alley',R.junction,road]){
+ const deck=item('asphalt',kind),placed=fit(dot,p,[0,0,150])
+ const clear=item('asphalt',kind,23000)
+ const initial=[p,placed,clear],snapshot=JSON.stringify(initial)
+ assert.equal(fit(dot,p,[0,0,150],{},[p,deck]),undefined)
+ assert.ok(M.fitTactile([item('path',line,0,0,0,150)],[p,deck]))
+ assert.equal(M.surfaceIssue([p,placed,deck])?.blockerId,placed.instanceId)
+ assert.equal(M.surfaceIssue(initial,[deck])?.blockerId,placed.instanceId)
+ assert.equal(M.surfaceIssue(initial),null)
+ assert.equal(JSON.stringify(initial),snapshot)
+ if(kind!==road)assert.equal(AtlasConstraints.check([p,placed],null,deck)?.blockerId,placed.instanceId)
+}
+for(const y of [1199,1200]){
+ const bike=item('edge','road.lane.bike',0,y)
+ assert.equal(!!fit(dot,p,[0,0,150],{},[p,bike]),y===1200)
+ assert.equal(!!AtlasConstraints.check([p,fit(line,p,[0,0,150])],null,bike),y===1199)
+}
 const abc=Array.from({length:10},(_,i)=>item('s'+i,i===3?dot:line,-1200+i*600,0,90,150,{repeat:1}))
 assert.equal(M.fitTactile(abc,[p,q]),null)
 assert.deepEqual(abc.map(o=>o.options.mount.id),['p','p','p','p','p','q','q','q','q','q'])

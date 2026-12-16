@@ -33,6 +33,7 @@
     'sidewalk.tactile.dot': '점형 경고블록 점자 경고 블럭',
     'drainage.trench': '배수로 트렌치 배수 트렌치',
     'street_furniture.bike_rack': '자전거 주차 따릉이',
+    'road.lane.bike': '자전거도로 자전거 동선 자전거길 자전거 전용도로',
     'road.intersection.four_way': '교차로 스크램블 대각선 횡단보도 코너 턱낮춤'
   };
   const compact = text => text.toLowerCase().replace(/\s+/g,'')

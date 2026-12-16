@@ -84,7 +84,7 @@ function attach({capture,open,ready}){
   $('startFolder').disabled=picking
   $('offerFolder').hidden=!ask||!offered
   $('offerFolder').disabled=picking
-  $('startMessage').textContent=problem||(ask?'그리기 전에 자동 저장할 폴더를 선택하세요.':
+  $('startMessage').textContent=problem||(ask?'이 브라우저에 자동 저장돼요. 폴더에도 저장할 수 있어요.':
    linked?'편집할 때마다 선택한 폴더에 저장합니다.':'편집할 때마다 이 브라우저에 저장합니다.')
  }
  function folderFailure(error){
