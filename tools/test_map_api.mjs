@@ -273,6 +273,14 @@ try{
  assert.deepEqual(await (await post(one)).json(),{...geo,bbox:one.bbox})
  assert.equal(targets.length,before+7)
  assert.equal(targets.at(-1).url.href,build+'14/8191/8191.pbf')
+ // Minimal MVT v2, one poi layer with a bench at pixel (3584,3584) of 4096.
+ advance(301000)
+ tileBody=gzipSync(Buffer.from('1a260a03706f69120d120200001801220509803880381a05636c61737322070a0562656e63687802','hex'))
+ const bench={type:'Feature',geometry:{type:'Point',coordinates:[-.00274658,.00274658]},properties:{amenity:'bench'}}
+ assert.deepEqual(await (await post(one)).json(),{...geo,bbox:one.bbox,features:[bench]})
+ advance(301000)
+ tileBody=gzipSync(Buffer.from([0xff]))
+ await expectError(post(one),502)
  advance(301000)
  tileBody=gzipSync(Buffer.alloc(3_001_000))
  await expectError(post(tiles),413)

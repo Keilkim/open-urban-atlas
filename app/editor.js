@@ -842,7 +842,7 @@ function render(refit=false){
  $('warning').hidden=!conflicts.length
  $('warning').textContent=conflicts.length?'보행 구간과 겹친 시설 '+conflicts.length+'개 · 위치 보기 →':''
  $('startHere').hidden=!!scene.objects.length||!!scene.mapShapes?.length||!!scene.parkPlan||!!scene.terrain||tool!=='pointer'||saving.isExample
- $('mapCredit').hidden=scene.mapSource!=='OpenStreetMap'
+ AtlasMapImport.credit('mapCredit',scene.mapSource==='OpenStreetMap',scene.openFreeMap)
  mapTools.sync()
  const roads=scene.mapShapes?.filter(shape=>shape.kind==='road').length||0
  const sites=scene.mapShapes?.filter(s=>s.kind==='site').length||0
@@ -3536,7 +3536,7 @@ function documentData(){
   output.viewOffsetDeg=scene.view%90-45
   output.view-=output.viewOffsetDeg
  }
- if(output.mapSource==='OpenStreetMap')output.attribution='© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
+ if(output.mapSource==='OpenStreetMap')output.attribution=AtlasMapImport.attribution(output.openFreeMap)
  output.grid=gridSettings()
  const relations=[],layout=G.context(scene.objects)
  for(const item of output.objects){
@@ -3594,11 +3594,14 @@ async function saveImage(png){
  // Put the credit in its own margin, including when rasterizing the SVG.
  let credit=''
  if(scene.mapSource==='OpenStreetMap'){
-  const font=Math.min(28,width/36)/scale
+  const lines=[AtlasMapImport.creditMarkup(scene.openFreeMap,true)]
+  if(scene.openFreeMap===true)lines.push('openfreemap.org · openmaptiles.org · openstreetmap.org/copyright')
+  const font=Math.min(28,width/(lines.length===2?40:36))/scale
+  const margin=(2+1.25*(lines.length-1))*font
   const top=box[1]+box[3]
-  credit='<rect x="'+box[0]+'" y="'+top+'" width="'+box[2]+'" height="'+2*font+'" fill="white"/>'+
-   '<text x="'+(box[0]+box[2]/2)+'" y="'+(top+1.35*font)+'" fill="#263b53" font-family="sans-serif" text-anchor="middle" font-size="'+font+'">© OpenStreetMap contributors · openstreetmap.org/copyright</text>'
-  box[3]+=2*font
+  credit='<rect x="'+box[0]+'" y="'+top+'" width="'+box[2]+'" height="'+margin+'" fill="white"/>'+
+   lines.map((line,i)=>'<text x="'+(box[0]+box[2]/2)+'" y="'+(top+(1.35+1.25*i)*font)+'" fill="#263b53" font-family="sans-serif" text-anchor="middle" font-size="'+font+'">'+line+'</text>').join('')
+  box[3]+=margin
   height=Math.ceil(box[3]*scale)
  }
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+box.join(' ')+'"><defs>'+
@@ -3883,7 +3886,7 @@ $('paint').onclick=()=>{
  else styles()
 }
 $('blank').onclick=()=>{
- const {drawings,relations,mapSource,mapShapes,mapBounds,parkPlan,terrain,...settings}=scene
+ const {drawings,relations,mapSource,openFreeMap,mapShapes,mapBounds,parkPlan,terrain,...settings}=scene
  if(saving.isExample)settings.environment={...Daylight.presets.day}
  replaceScene({...settings,sceneId:'SC-LOCAL',objects:[]})
 }
@@ -3940,10 +3943,11 @@ const mapTools=window.AtlasMapTools.attach({
   })
  }
 })
-const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,title,parkPlan})=>{
+const mapImport=window.AtlasMapImport.attach(download,({objects,shapes,bounds,osm,openFreeMap,title,parkPlan})=>{
  if(action)return
  const next=window.AtlasScene.decode({...A.scene,style:scene.style,ink:Ink.current(scene),strokeScale:scene.strokeScale,sceneId:'SC-LOCAL',view:45,
-  objects,...(shapes?{mapShapes:shapes,mapBounds:bounds}:{}),...(parkPlan?{parkPlan}:{}),...(osm?{mapSource:'OpenStreetMap'}:{})})
+  objects,...(shapes?{mapShapes:shapes,mapBounds:bounds}:{}),...(parkPlan?{parkPlan}:{}),...(osm?{mapSource:'OpenStreetMap'}:{}),
+  ...(osm&&openFreeMap===true?{openFreeMap:true}:{})})
  replaceScene(next,saving.project(title))
  saving.changed()
  tip(parkPlan?'공원·지형 계획에서 녹지와 산책로를 편집하고 공원 유형을 확인하세요.':shapes?'길과 건물을 선택하고 손잡이로 크기를 조절하세요. 굽이와 윤곽은 점 편집에서 바꿔요.':'지도에서 가져왔습니다. 도로나 건물을 선택해 모양을 조절하세요.')

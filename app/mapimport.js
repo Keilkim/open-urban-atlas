@@ -4,6 +4,25 @@ window.AtlasMapImport=(()=>{
 const $=id=>document.getElementById(id)
 const Data=window.AtlasMapData
 const title='해방촌 · 신흥시장'
+const osmURL='https://www.openstreetmap.org/copyright'
+const tileURL='https://openfreemap.org/',schemaURL='https://www.openmaptiles.org/'
+function attribution(tiles){
+ return tiles===true?'OpenFreeMap © OpenMapTiles Data from OpenStreetMap contributors · ODbL 1.0 · '+[tileURL,schemaURL,osmURL].join(' · '):
+  '© OpenStreetMap contributors · ODbL 1.0 · '+osmURL
+}
+function creditMarkup(tiles,svg=false){
+ const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>'
+ if(tiles===true)return link(tileURL,'OpenFreeMap')+' '+link(schemaURL,'© OpenMapTiles')+' Data from '+link(osmURL,'OpenStreetMap contributors')
+ return svg?'© OpenStreetMap contributors · openstreetmap.org/copyright':link(osmURL,'© OpenStreetMap contributors')
+}
+function credit(id,osm,tiles){
+ const node=$(id),showTiles=!!osm&&tiles===true
+ if((node.dataset.tiles==='true')!==showTiles){
+  node.innerHTML=creditMarkup(showTiles)
+  node.dataset.tiles=String(showTiles)
+ }
+ node.hidden=!osm
+}
 function bounds(input){
  const text=input.trim()
  const match=text.match(/^([+-]?\d+(?:\.\d+)?)[,\s]+([+-]?\d+(?:\.\d+)?)$/)||
@@ -191,7 +210,7 @@ function attach(download,apply,current){
      (source.areas?.length||source.roads.some(r=>AtlasParkImport.pathKinds.has(r.tags.highway))))original=true
   $('mapOverlayNote').textContent='OSM · WGS84 GeoJSON · 공원명, 공원구분, 경도, 위도가 있는 CSV'
   body.hidden=false
-  $('mapSourceCredit').hidden=!data.osm
+  credit('mapSourceCredit',data.osm,data.openFreeMap)
   $('mapName').textContent=name
   sampleButton.hidden=sample
   area(false)
@@ -275,7 +294,7 @@ function attach(download,apply,current){
    const next=AtlasParkImport.overlay(data,extra)
    AtlasParkImport.convert(next.data,crop)
    data=next.data
-   $('mapSourceCredit').hidden=!data.osm
+   credit('mapSourceCredit',data.osm,data.openFreeMap)
    $('mapOverlayNote').textContent=next.note+' · 참고용 자료입니다. 결정고시에서 확인하세요.'
    $('mapParks').checked=true
    map.load(data,crop)
@@ -334,7 +353,8 @@ function attach(download,apply,current){
   const [west,north]=data.lonLat(x,y),[east,south]=data.lonLat(x+w,y+h)
   const report={format:'atlas-map-review/1',bbox:[west,south,east,north],
    ...(crop.ring?{region:{shape:crop.shape,points:crop.ring.map(p=>data.lonLat(...p))}}:{}),
-   source:data.osm?'© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright':'GeoJSON',
+   source:data.osm?attribution(data.openFreeMap):'GeoJSON',
+   ...(data.openFreeMap===true?{openFreeMap:true}:{}),
    method:original?'footprints':'blocks',options:options(),stats:layout?.stats,rotationDegrees:layout&&-layout.angle,
    coverage:'unverified',...review}
   download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'atlas-map-review.json')
@@ -344,11 +364,12 @@ function attach(download,apply,current){
   try{
    const bounds=[-crop.w,-crop.h,crop.w,crop.h].map(n=>Math.round(n*500))
    apply({objects:layout.objects||[],shapes:layout.shapes,parkPlan:layout.parkPlan,bounds,osm:data.osm,
+    ...(data.openFreeMap===true?{openFreeMap:true}:{}),
     title:$('mapSample').hidden?title:'지도 작업본'})
    dialog.close()
   }catch(err){error(err.message)}
  }
  return {open}
 }
-return {attach}
+return {attach,credit,creditMarkup,attribution}
 })()

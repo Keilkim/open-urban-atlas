@@ -40,7 +40,10 @@ function decode(input){
   throw Error('지원하지 않는 장면 형식입니다.')
  const result=clone(A.scene)
  // Keep credit through round trips without accepting arbitrary links or coordinates.
- if(input.mapSource==='OpenStreetMap')result.mapSource=input.mapSource
+ if(input.mapSource==='OpenStreetMap'){
+  result.mapSource=input.mapSource
+  if(input.openFreeMap===true)result.openFreeMap=true
+ }
  if(Object.hasOwn(input,'mapBounds')){
   const rect=input.mapBounds
   if(!Array.isArray(rect)||rect.length!==4||!rect.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=1e7)||

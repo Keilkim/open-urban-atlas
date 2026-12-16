@@ -13,6 +13,7 @@
 #mapDialog p,.mapCaption{color:var(--muted);font-size:12px;margin:0;line-height:1.6}
 #mapDialog a,#mapCredit{color:#145ea9;text-underline-offset:3px}
 #mapCredit{pointer-events:auto;background:#ffffffed;padding:2px 7px;border-radius:6px;font-size:11px}
+#mapCredit a,#mapDialog #mapSourceCredit a{color:inherit;text-underline-offset:3px}
 #mapFootnote{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
 #mapRoadView,#mapOverlap,#mapCheckAssets{pointer-events:auto;padding:6px 10px;font-size:12px;color:#145ea9;background:#fff;border:1px solid #b7d1eb}
 #mapOverlap,#mapCheckAssets{color:#954515;background:#fff6e8;border-color:#e6bf8c}

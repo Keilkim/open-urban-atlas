@@ -319,7 +319,8 @@ function open(scene,download,apply){
    '<button id="parkReport">분석 결과 저장 · JSON</button>'+messages(r.warnings)
   $('parkReport').onclick=()=>download(new Blob([JSON.stringify({format:'atlas-park-analysis/1',...r,
     parks:plan.areas.filter(a=>a.kind==='park').map(({id,type,name,proposed,clipped})=>({id,type,name,proposed,clipped})),
-    ...(scene.mapSource?{attribution:'© OpenStreetMap contributors · https://www.openstreetmap.org/copyright'}:{})})],{type:'application/json'}),'atlas-park-analysis.json')
+    ...(scene.openFreeMap===true?{openFreeMap:true,attribution:AtlasMapImport.attribution(true)}:
+     scene.mapSource?{attribution:'© OpenStreetMap contributors · https://www.openstreetmap.org/copyright'}:{})})],{type:'application/json'}),'atlas-park-analysis.json')
  }
  function render(){
   status()
