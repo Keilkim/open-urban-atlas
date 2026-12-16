@@ -3,7 +3,7 @@
 // fingers in camera mode until the last contact ends.
 window.AtlasTouchView=(()=>{
 'use strict'
-function attach(canvas,{cancel,get,set,defer}){
+function attach(canvas,{cancel,get,set,defer,preview,release,discard}){
  const points=new Map()
  let camera=false,pending=null,start=null,frame=0
  function pair(){
@@ -16,6 +16,10 @@ function attach(canvas,{cancel,get,set,defer}){
  }
  function draw(){
   frame=0
+  if(pending){
+   preview(points.get(pending.pointerId))
+   return
+  }
   const now=pair()
   if(!now||!start)return
   const {scale,base,offset,center,gap}=start
@@ -31,8 +35,8 @@ function attach(canvas,{cancel,get,set,defer}){
   if(e.pointerType!=='touch')return
   points.set(e.pointerId,e)
   if(!camera&&points.size===1){
-   // Click-to-move and bank choices otherwise commit on the very first down.
-   if(defer?.(e)){
+   // Tap-to-move and copy otherwise commit on the very first down.
+   if(defer()){
     pending=e
     canvas.setPointerCapture(e.pointerId)
     stop(e)
@@ -53,26 +57,42 @@ function attach(canvas,{cancel,get,set,defer}){
   points.set(e.pointerId,e)
   if(!camera&&!pending)return
   stop(e)
-  if(start&&!frame)frame=requestAnimationFrame(draw)
+  if((start||pending)&&!frame)frame=requestAnimationFrame(draw)
  },true)
  function finish(e){
   if(!points.has(e.pointerId))return
-  if(frame){cancelAnimationFrame(frame);draw()}
+  if(frame){
+   cancelAnimationFrame(frame);frame=0
+   if(camera)draw()
+  }
   points.delete(e.pointerId)
   if(camera){
    stop(e)
    start=points.size>=2?{...get(),...pair()}:null
    if(!points.size)camera=false
   }else if(pending){
-   const tap=pending
    pending=null
-   if(e.type==='pointerup'){
-    stop(e)
-    if(defer(tap))canvas.onpointerdown(tap)
-   }
+   stop(e)
+   // Capture routes the lift back to the canvas even over a toolbar.
+   // Use the final coordinates, never replay the initial press as a move.
+   if(defer())release(e)
   }
  }
  for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,finish,true)
+ // The browser may interrupt a pending drag without delivering a lift.
+ // Clear tracked fingers too, or a retry will look like a pinch.
+ function interrupt(){
+  if(frame)cancelAnimationFrame(frame)
+  if(pending)discard()
+  frame=0;pending=null;camera=false;start=null
+  points.clear()
+ }
+ canvas.addEventListener('lostpointercapture',e=>{
+  if(points.has(e.pointerId)&&!canvas.hasPointerCapture(e.pointerId))interrupt()
+ })
+ window.addEventListener('blur',interrupt)
+ window.addEventListener('resize',interrupt)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()})
 }
 return {attach}
 })()

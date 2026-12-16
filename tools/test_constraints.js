@@ -185,6 +185,28 @@ const turnIn=make('turnIn',road,-7200,0,{lengthMm:21600})
 const short=make('short',road,0,-1800,{lengthMm:10800},90)
 const bend=planWidth([turnIn,short],turnIn,resize(turnIn,19200))
 assert.equal(AtlasRoadJoins.resolve(bend.changes).nodes[0].kind,'bend')
+// Edit either street, including short ends which only reach the near
+// half of the other street. Preserve the original type of each connection.
+let checkedJoints=0
+for(const tip of [-3600,-2570,0,2400,3600]){
+  for(const far of [4200,6000,8800,10300,14200,16500,20200]){
+    for(const end of [3600,3910,6100,9900,13200,20000]){
+      const list=[make('main',road,(end-18000)/2,0,{lengthMm:end+18000}),
+        make('side',road,0,(tip+far)/2,{lengthMm:far-tip},90)]
+      const [joint]=AtlasRoadJoins.resolve(list).nodes
+      assert.equal(joint.kind,end===3600?'bend':'tee')
+      for(const source of list)for(const w of [3000,4500,6000,8400,9600,13200,19200]){
+        const result=planWidth(list,source,resize(source,w))
+        assert.ok(result.changes,result.message)
+        const [next,extra]=AtlasRoadJoins.resolve(apply(list,result.changes)).nodes
+        assert.equal(extra,undefined)
+        assert.equal(next?.kind,joint.kind,JSON.stringify({tip,far,end,source:source.instanceId,w}))
+        checkedJoints++
+      }
+    }
+  }
+}
+assert.equal(checkedJoints,2940)
 // Rebase a mounted marking when a longer arm acquires a new local origin.
 const perpendicular=make('spur',road,0,-7200,{lengthMm:21600},270)
 const arrow=make('arrow','traffic_control.marking.arrow',0,-13000,{mount:{id:'spur',x:5800,y:0,face:0}},270)

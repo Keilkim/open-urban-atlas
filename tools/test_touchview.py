@@ -88,8 +88,55 @@ def check(browser, source):
         page.touchscreen.tap(cx, cy)
         page.tap('#moveHere')
         page.touchscreen.tap(cx, cy+72)
-        assert scene() != roads, 'Single tap to move still works'
+        tapped = scene()
+        assert tapped != roads, 'Single tap to move still works'
         page.tap('#undo')
+        page.tap('#fit')
+
+        # A finger can start on a valid destination, slide, then lift on
+        # controls or the palette. The initial press must not become a move.
+        def move_here():
+            page.tap('#pointer')
+            page.touchscreen.tap(cx, cy)
+            page.tap('#moveHere')
+
+        for x, y, phase in ((cx, 760, 'End'), (cx, cy+72, 'Cancel')):
+            move_here()
+            fingers('Start', (cx, cy+44))
+            fingers('Move', (cx, cy+72))
+            page.wait_for_selector('#ghost .unit', state='attached')
+            fingers('Move', (x, y))
+            fingers(phase)
+            assert not page.is_visible('#cancelMove')
+            assert not page.locator('#ghost .unit').count()
+            assert scene() == roads and page.is_enabled('#redo')
+
+        # Retrying with a drag must have the same result as tapping the
+        # destination, including a single undo step and a clean redo.
+        move_here()
+        fingers('Start', (cx+30, cy-44))
+        fingers('Move', (cx, cy+72))
+        fingers('End')
+        assert scene() == tapped
+        page.tap('#undo')
+        assert scene() == roads
+        page.tap('#redo')
+        assert scene() == tapped
+        page.tap('#undo')
+        page.tap('#fit')
+
+        # If the viewport changes underneath a held finger, discard both
+        # its preview and the contact before trying another placement.
+        move_here()
+        fingers('Start', (cx, cy+44))
+        fingers('Move', (cx+20, cy+76))
+        page.wait_for_selector('#ghost .unit', state='attached')
+        page.set_viewport_size(dict(width=350, height=800))
+        page.wait_for_selector('#cancelMove', state='hidden')
+        fingers('Move', (cx+50, cy+65))
+        fingers('End')
+        assert scene() == roads and page.is_enabled('#redo')
+        page.set_viewport_size(dict(width=390, height=844))
         page.tap('#fit')
         page.fill('#query', '느티나무')
         page.tap('#tiles [data-code="landscape.zelkova"]')
@@ -120,7 +167,7 @@ def check(browser, source):
         pinch()
         assert scene()==planted and 'R 회전' not in page.inner_text('#hint')
         assert not errors, errors
-        print('PASS', source, '· two-finger zoom, pan, rollback, cancel, move, placement and undo')
+        print('PASS', source, '· pinch, pan, cancel, palette drop, drag retry, resize, placement and undo')
     finally:
         page.close()
 

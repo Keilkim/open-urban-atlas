@@ -14,6 +14,25 @@ assert.equal(J.resolve([main,road('over',0,0,90,48000,'local',150)]).nodes.lengt
 assert.equal(J.resolve([main,road('near',0,14600,90,21000)]).nodes.length,0)
 const close=J.resolve([main,road('a',-6000,0,90),road('b',6000,0,90)])
 assert.deepEqual(close.nodes.map(n=>n.radius),[2400,2400])
+// Two staggered tees on opposite sides do not consume each other's
+// kerb. Widening one must not flatten the turns on the far side.
+for(const angle of [0,90,180,270]){
+ const arm=(id,x,y,dir=0,len=48000)=>{
+  const [a,b]=R.rot([x,y],angle)
+  return road(id,a,b,(angle+dir)%360,len)
+ }
+ const trunk=arm('m',0,0),left=arm('l',-5500,-7200,270,21600),right=arm('r',5500,7200,90,21600)
+ const resolve=(...arms)=>J.resolve([trunk,...arms]).nodes.map(n=>n.radius).sort((a,b)=>a-b)
+ assert.deepEqual(resolve(left,right),[6000,6000])
+ right.options.roadWidthMm=13200
+ assert.deepEqual(resolve(right,left),[6000,9000])
+ // The other side has a tee between two mouths on the same kerb.
+ // The outer two must still share their intervening 14.8 m.
+ const a=arm('a',-11000,-7200,270,21600),b=arm('b',11000,-7200,270,21600)
+ a.options.roadClass=b.options.roadClass='collector'
+ assert.deepEqual(resolve(a,arm('c',0,7200,90,21600),b),[6000,7400,7400])
+ assert.deepEqual(resolve(left,arm('d',5500,-7200,270,21600)),[1900,1900])
+}
 assert.throws(()=>G.read('road.straight',{lengthMm:-1}))
 assert.throws(()=>G.read('road.straight',{roadClass:'unknown'}))
 for(const [kind,r] of [['local',6000],['collector',10000],['minor',12000],['major',15000]]){

@@ -530,7 +530,9 @@ function planWidth(objects,before,after){
    }
   }
  }
- return rules.reflow(objects,changes,[{axis:v,sign,from,delta,lo,hi}])
+ const plan=rules.reflow(objects,changes,[{axis:v,sign,from,delta,lo,hi}])
+ // The remote edge of a pushed row can reach another street.
+ return plan.changes&&rules.roadsideIssue(objects,plan.changes)||plan
 }
 
 function keepStation(o,host,rotation,v,travel){
