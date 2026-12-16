@@ -33,7 +33,7 @@ function draw(list,view,dx,dy,variant=()=>0){
  // rounded screen vertices for winding, even for nearly edge-on faces.
  function mapBuilding(ring,height){
   const level=z=>ring.map(([x,y])=>{
-   const [a,b]=R.rot([x+dx*z,y+dy*z],view-45)
+   const [a,b]=rot([x+dx*z,y+dy*z],view-45)
    return [Math.round(iso*(a-b)),Math.round((a+b)/2)]
   })
   function face(points){
@@ -176,6 +176,20 @@ function draw(list,view,dx,dy,variant=()=>0){
    rod([398,0,711],[424,0,955],37)
    rod([424,-295,955],[424,295,955],38)
    box(636,0,325,346,1085,787)
+   if(o.rider===true){
+    for(const s of sides){
+     const y=s*114,knee=s>0?[-27,y,678]:[73,y,772],foot=[-153+s*60,y,390-s*104]
+     rod([-246,s*90,1010],knee,136)
+     rod(knee,foot,136,110)
+     rod(foot,[foot[0]+105,y,foot[2]],110)
+     const elbow=[73,s*220,1132]
+     rod([-26,s*154,1375],elbow,110)
+     rod(elbow,[375,s*267,1021],110)
+    }
+    rod([-235,0,1020],[-26,0,1375],310,330)
+    rod([-26,0,1375],[62,0,1560],162)
+    crown(62,0,1650,158,158,144)
+   }
   }else if(code==='street_furniture.fence'){
    for(const x of [-1740,-580,580,1740])rod([x,0,0],[x,0,h],92)
    for(const z of [241,921])box(0,0,3480,72,z+66,z)
@@ -188,14 +202,14 @@ function draw(list,view,dx,dy,variant=()=>0){
  // Project a sagging wire onto the plane between its two bases. A stock
  // rectangular footprint would leave a floating slab beside the poles.
  function cable(a,b){
-  const [vx,vy]=R.rot([dx,dy],view-45)
+  const [vx,vy]=rot([dx,dy],view-45)
   ax=iso;ay=.5;bx=-iso;by=.5;X=Y=u=v=0
   const base=p=>p.position[2]-(p.options.liftMm||0)
   for(const [start,end] of M.wireSpans(a,b)){
    let last
    for(let i=0;i<=12;i++){
     const t=i/12,mix=(x,y)=>x+(y-x)*t
-    const [x,y,z]=R.rot(start.map((n,j)=>mix(n,end[j])),view-45)
+    const [x,y,z]=rot(start.map((n,j)=>mix(n,end[j])),view-45)
     const ground=mix(base(a),base(b)),h=z-ground-4*t*(1-t)*M.wireSag
     const next=[x+h*vx-ground,y+h*vy-ground,0]
     if(last)rod(last,next,46)
@@ -239,7 +253,7 @@ function draw(list,view,dx,dy,variant=()=>0){
   ;[u,v]=rot([dx,dy],-rotation)
   const lift=host?position[2]-host.position[2]+(host.options.liftMm||0):
    p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
-  const [x,y,z]=R.rot(position,view-45)
+  const [x,y,z]=rot(position,view-45)
   X=iso*(x-y)+(ax*u+bx*v)*lift/scale
   Y=(x+y)*.5-z+lift+(ay*u+by*v)*lift/scale
   shape(code,o,width,depth,height)

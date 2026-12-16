@@ -43,6 +43,17 @@ for(const sha256 of [oldHead.sha256,'0'.repeat(64),undefined])
 const {version,sha256}=ATLAS.items['vehicle.car']
 const car={...Recipes.create('car','vehicle.car',16550,-2977,270,0,{directionLocked:true}),version,sha256}
 assert.deepEqual(load(car).objects[0],car)
+const bike=base.objects.find(o=>o.code==='vehicle.bicycle')
+for(const vehicleLights of [true,false]){
+ const options={vehicleLights,rider:true}
+ assert.deepEqual(load({...bike,options}).objects[0].options,options)
+ assert.deepEqual(load({...car,options}).objects[0].options,{vehicleLights})
+ assert.deepEqual(load({...item,options}).objects[0].options,{})
+}
+for(const value of [1,'false',{},null]){
+ assert.throws(()=>load({...bike,options:{rider:value}}),/자전거/)
+ assert.throws(()=>load({...car,options:{vehicleLights:value}}),/조명/)
+}
 assert.equal(load({...item,instanceId:'a'.repeat(80)}).objects.length,1)
 assert.throws(()=>load(item,item),/중복/)
 for(const instanceId of ['',null,'a/b','a b','a'.repeat(81)])

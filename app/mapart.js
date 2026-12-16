@@ -1,5 +1,5 @@
-// Original map geometry is in millimetres. Only the camera turns in 90°
-// increments. Both the crop preview and the editor use these same SVG paths.
+// Keep the original map geometry in millimetres as the camera turns.
+// Both the crop preview and the editor use these same SVG paths.
 globalThis.AtlasMapArt=(()=>{
 'use strict'
 const iso=.8660254,n=Math.round
@@ -310,7 +310,7 @@ function building(shape,base,p,budget,front,view,project){
 }
 const cache=new WeakMap()
 function parts(shapes,view,style={},ink={},asset,walkContacts){
- const sx=view<180?1:-1,sy=view===45||view===315?1:-1
+ const [sx,sy]=globalThis.AtlasBearing?.camera(view)||[view<180?1:-1,view===45||view===315?1:-1]
  const project=([x,y])=>[iso*(sy*x-sx*y),.5*(sx*x+sy*y)]
  const matrix=[sy*iso,.5*sx,-sx*iso,.5*sy,0,0].join(' ')
  const scene={style,ink}

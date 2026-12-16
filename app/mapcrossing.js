@@ -49,14 +49,14 @@ function draw(road,crossing,i,f,scene,view,joins,index,asset){
  const root=entry(road,crossing,f)
  root.approaches=approaches(road,crossing,f,joins,index)
  const {x,y,c,s}=f
- const rotate=p=>Recipes.rot(p,view-45)
+ const rot=globalThis.AtlasBearing?.rot||Recipes.rot
  const project=(a,b,z=0)=>{
-  const [u,v]=rotate([x+c*a-s*b,y+s*a+c*b])
+  const [u,v]=rot([x+c*a-s*b,y+s*a+c*b],view-45)
   return [round((u-v)*iso),round((u+v)*.5-z)]
  }
  // Cancel the containing road matrix once. Native slope heights and
  // signal masts must remain vertical for every camera and road bearing.
- const inv=v=>Recipes.rot(v,45-view).slice(0,2)
+ const inv=v=>rot(v,45-view).slice(0,2)
  const k=1/(2*iso),matrix=[...inv([k,-k]),...inv([1,1]),0,0]
  const ink=AtlasInks.effective(scene,root.code,root.ink)
  let html='<g data-map-crossing="'+i+'" data-code="'+root.code+'" transform="matrix('+matrix.join(' ')+')">'+

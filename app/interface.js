@@ -3,6 +3,8 @@ window.AtlasInterface=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
 const icons={
+ orbit:'M6 21C6 12 10 7 19 4M11 2.8 19 4 16.5 12',
+ homeView:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
  all:'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 6.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM6.5 14l4 7h-8ZM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z',
  tree:'M7 16a4 4 0 0 1-2-7 5 5 0 0 1 3-4 4.5 4.5 0 0 1 8 0 5 5 0 0 1 3 4 4 4 0 0 1-2 7ZM12 22V10m0 4 3-3m-3 4-3-3M8 22h8',
@@ -53,7 +55,10 @@ function disclosure(id,query,action){
  toggle.onclick=()=>{
   const opening=panel.hidden
   show(opening)
-  if(opening&&action==='view')panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  if(opening&&action==='view'){
+   const current=panel.querySelector('[aria-pressed=true]')||panel.querySelector('button')
+   current.focus({preventScroll:true})
+  }
  }
  if(action){
   panel.addEventListener('click',event=>{
@@ -105,5 +110,36 @@ function results(count,filtered){
  $('filterToggle').setAttribute('aria-label',filtered?'필터 적용 중':'필터')
  $('emptyResults').hidden=!!count
 }
-return {icon,results,syncStep}
+function orbit(turn){
+ let timer,held
+ function stop(){
+  clearTimeout(timer)
+  held=null
+ }
+ for(const button of document.querySelectorAll('[data-orbit]')){
+  const direction=Number(button.dataset.orbit)
+  button.title=button.getAttribute('aria-label')+' · 15°씩 · 길게 누르면 계속 회전 · Shift+클릭 90°'
+  let repeated=false
+  function repeat(){
+   repeated=true
+   turn(direction*15)
+   timer=setTimeout(repeat,100)
+  }
+  button.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return
+   stop()
+   held=e.pointerId
+   repeated=false
+   button.setPointerCapture(held)
+   timer=setTimeout(repeat,350)
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])
+   button.addEventListener(name,e=>{if(held===e.pointerId)stop()})
+  button.oncontextmenu=e=>e.preventDefault()
+  button.onclick=e=>{if(!e.detail||!repeated)turn(direction*(e.shiftKey?90:15))}
+ }
+ window.addEventListener('blur',stop)
+ document.addEventListener('visibilitychange',stop)
+}
+return {icon,results,syncStep,orbit}
 })()

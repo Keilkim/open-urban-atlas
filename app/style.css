@@ -1,12 +1,20 @@
 #workspace{position:relative;min-height:0;overflow:hidden;isolation:isolate}
 #canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;outline:none}
 #canvas .unit{cursor:pointer}#canvas[data-tool=pan],#canvas[data-tool=pan] .unit{cursor:grab}#canvas[data-tool=place],#canvas[data-tool=place] .unit{cursor:crosshair}
+/* Click through the gaps between spokes and frame tubes to select the bike. */
+#draw .unit>use[href^="#shape-vehicle-bicycle-"]{pointer-events:bounding-box}
 
 #inspector{right:20px;top:79px;padding:15px;width:233px;max-height:calc(100% - 157px);overflow:auto}
 #inspector h2{font-size:15px}#inspector small{color:#526a63;overflow-wrap:anywhere}
 #inspector .row{margin:8px 0;font-size:12px}#inspector .row:first-child{margin-top:0}
 #inspector button{background:#eff4f1;font-size:12px;padding:7px 9px}#inspector button:hover{background:#deede6}#inspector .delete{color:#a63826;background:#fff0eb}
 #inspector .wide{width:100%;margin-top:6px}#inspector input[type=color]{width:44px;height:28px;border:0;background:none}
+#inspector .vehicleOptions{margin:8px 0;padding:3px 10px;border-radius:8px;background:#eff5fc}
+#inspector:has(.vehicleOptions)>.row{justify-content:space-between;gap:6px}
+#inspector:has(.vehicleOptions) :is(#copy,#remove){flex:1}
+.vehicleOptions label{display:flex;align-items:center;justify-content:space-between;min-height:34px;font-size:13px;font-weight:600;cursor:pointer}
+.vehicleOptions input{width:17px;height:17px;margin:0;cursor:pointer}
+#inspector #autoBikeLights{width:100%;margin:0 0 6px;background:white;color:var(--accent)}
 #saveMenu,#helpMenu{border:1px solid var(--edge);width:min(400px,95vw);border-radius:18px;padding:24px;color:var(--ink);box-shadow:0 18px 52px #123c322b}
 dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHead{justify-content:space-between}#saveMenu>button{width:100%;border:1px solid var(--edge);padding:12px;margin-top:7px}
 #saveMenu p,#helpMenu p{font-size:13px;line-height:1.75;color:#445b56}#saveMenu small{display:block;margin-top:16px;color:var(--muted)}

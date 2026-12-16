@@ -94,6 +94,12 @@ function truck(p){
 }
 function bicycle(p){
   const tube=(list,c=jade,w=37)=>stroke(p,list.map(([x,z])=>[x,0,z]),c,w,12);
+  const rearLight=()=>{
+    p.line([[-567,0,720],[-263,0,720]],ink,29);
+    p.box(-643,-36,686,85,72,59,red,6);
+  };
+  if(p.rider&&p.sx>0)rearLight();
+  if(p.rider)pedal(p,-p.sy);
   for(const x of [-560,560])wheel(p,x,0,340,24,14);
   tube([[-560,340],[-236,765],[-93,317],[-560,340]]);
   tube([[-93,317],[398,711],[432,612],[-93,317]]);
@@ -105,8 +111,13 @@ function bicycle(p){
   for(const i of [-1,1])p.line([[361,i*317,1038],[390,i*226,998]],dark,36);
   const y=p.sy*51;
   p.poly(ring(-93,y,317,91),steel,10);
-  stroke(p,[[-93,y,317],[-33,y,213]],dark,18);
-  p.box(-79,y-51,193,94,122,24,ink,8);
+  if(p.rider){
+    pedal(p,p.sy);
+    if(p.sx>0)cyclist(p);
+  }else{
+    stroke(p,[[-93,y,317],[-33,y,213]],dark,18);
+    p.box(-79,y-51,193,94,122,24,ink,8);
+  }
   // Small wire basket and a cream headlamp on the front fork.
   p.box(477,-173,787,325,346,31,steel,10);
   for(const sign of [-1,1]){
@@ -116,8 +127,8 @@ function bicycle(p){
   }
   for(const x of [477,798])p.line([[x,-170,1075],[x,170,1075]],steel,19);
   p.box(493,-36,689,53,72,68,yellow,8);
-  p.line([[-567,0,720],[-263,0,720]],ink,29);
-  p.box(-643,-36,686,85,72,59,red,6);
+  if(!p.rider||p.sx<0)rearLight();
+  if(p.rider&&p.sx<0)cyclist(p);
 }
 function motorcycle(p){
   const sy=p.sy;
@@ -168,6 +179,31 @@ function arm(p,y,path,c){
 function shoe(p,x,y,z){
   stroke(p,[[x-38,y,z],[x+105,y,z]],paper,109);
   p.line([[x-48,y,z-52],[x+122,y,z-52]],ink,23);
+}
+// The cranks stay opposite each other as the camera crosses the frame.
+function pedal(p,side){
+  const x=-93+60*side,z=317-104*side,y=side*114;
+  stroke(p,[[-93,side*51,317],[x,side*51,z]],dark,18);
+  p.box(x-47,y-61,z-12,94,122,24,ink,8);
+  p.layer('rider-leg'+side);
+  const knee=side>0?[-27,y,678]:[73,y,772];
+  stroke(p,[[-246,side*90,1010],knee,[x-60,y,z+73]],'#354e62',123);
+  shoe(p,x-60,y,z+73);
+  p.layer('frame'+side);
+}
+function cyclist(p){
+  p.layer('rider-body');
+  const jacket='#eb6549';
+  const reach=side=>{
+    stroke(p,[[-26,side*154,1375],[73,side*220,1132],[375,side*267,1021]],jacket,96);
+    p.cyl(375,side*267,968,54,103,skin,8);
+  };
+  reach(-p.sy);
+  stroke(p,[[-235,0,1079],[-26,0,1361]],jacket,306,17);
+  p.cyl(6,0,1428,125,51,paper,11);
+  head(p,62,1520,true);
+  reach(p.sy);
+  p.layer('basket');
 }
 function walkingPose(p,kind){
   const run=kind==='run', baby=kind==='stroller';

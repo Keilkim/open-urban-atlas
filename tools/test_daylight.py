@@ -146,9 +146,11 @@ def check(browser, source):
         assert page.input_value('#light-lamps') == '92'
         assert page.input_value('#light-windows') == '88'
         assert page.locator('[fill="url(#lampGlow)"]').count() == 4
+        assert page.locator('#draw [data-vehicle-light]').count() == 4
         assert page.locator('#libraryArt [data-part=pane][data-room]').count() > 3
         set_slider('lamps', 0)
         assert page.locator('[fill="url(#lampGlow)"]').count() == 0
+        assert page.locator('#draw [data-vehicle-light], #draw [data-headlight-beam]').count() == 0
         set_slider('windows', 0)
         assert page.locator('[fill="url(#shopPool)"]').count() == 0
         set_slider('time', 76)

@@ -157,8 +157,9 @@ function draw(shape,scene,view=45,joins,index,asset){
 }
 function preview(shape,crossing,view,blocked=false){
  const f=frame(shape,crossing)
+ const rot=globalThis.AtlasBearing?.rot||Recipes.rot
  const project=p=>{
-  const [u,v]=Recipes.rot(p,view-45)
+  const [u,v]=rot(p,view-45)
   return Math.round((u-v)*.8660254)+' '+Math.round((u+v)*.5)
  }
  const color=blocked?'#b33a25':'#147668'

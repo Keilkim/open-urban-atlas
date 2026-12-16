@@ -29,6 +29,16 @@ for(const code of codes){
  }
 }
 
+// A rider changes the silhouette and the selection bounds, leaving parked
+// bikes on the same street free to use their original symbol.
+for(const view of [45,135,225,315,...angles]){
+ const bike='vehicle.bicycle',parked=draw(bike,view),ridden=draw(bike,view,1,{rider:true})
+ assert.notEqual(parked.body,ridden.body)
+ assert(ridden.bounds[1]<parked.bounds[1])
+ assert.equal(draw(bike,view,1,{rider:false}),parked)
+ assert.equal(draw(bike,view,1,{rider:true,vehicleLights:false}),ridden)
+}
+
 // Verify a real stretch and rotation in the ground plane. Every vertical
 // edge must remain upright and 150 mm high even in a straight-on view.
 const platform='transit.bus_stop.platform'

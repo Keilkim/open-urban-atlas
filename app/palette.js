@@ -38,6 +38,7 @@
     'sidewalk.tactile.dot': '점형 경고블록 점자 경고 블럭',
     'drainage.trench': '배수로 트렌치 배수 트렌치 트랜치',
     'street_furniture.bike_rack': '자전거 주차 따릉이',
+    'vehicle.bicycle': '자전거 타는 사람 자전거 탑승자 자전거 라이더',
     'road.lane.bike': '자전거도로 자전거 동선 자전거길 자전거 전용도로',
     'road.intersection.four_way': '교차로 스크램블 대각선 횡단보도 코너 턱낮춤'
   };
@@ -70,6 +71,7 @@
   }
   function badge(code) {
     const avenue=window.AtlasAvenue;
+    if (code==='vehicle.bicycle') return '<span class="paletteBadge">사람 태우기 가능</span>';
     const mount=window.AtlasMounts?.label(code)
     if (mount) return '<span class="paletteBadge">' + mount + '에 설치</span>';
     if (window.AtlasModules.supports(code)) return '<span class="paletteBadge">'+window.AtlasModules.badge(code)+'</span>';
@@ -114,7 +116,6 @@
       const button = event.target.closest('button[data-angle]');
       if (!button) return;
       const angle = Number(button.dataset.angle);
-      update(angle);
       onDirection(angle);
     };
     update(45);

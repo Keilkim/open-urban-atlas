@@ -60,7 +60,7 @@ function target(node){
  if(d.part)return ({ramp:'턱낮춤',walk:'횡단보도',paving:'코너 보도',diagonal:'대각 횡단보도'})[d.part]||'교차로 일부'
  if(d.crossMode)return modes[d.crossMode]
  if(d.lower)return (d.lower==='all'?'전체':'이 코너')+(a.ariaPressed==='true'?' 턱 복원':' 턱낮춤')
- if(d.angle)return '시점 전환'
+ if(d.angle||d.orbit||a.id==='resetView')return '시점 전환'
  if(a.classList.contains('unit'))return '물체'
  return buttons[a.id]||(a.matches('select,input,[role=option]')?'속성 변경':'도구')
 }

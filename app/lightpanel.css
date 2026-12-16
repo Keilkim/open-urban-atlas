@@ -73,13 +73,6 @@
  .view button{padding-inline:7px;font-size:12px}
  .view .rule{margin-inline:2px}
 }
-@media(max-width:780px) and (min-width:721px),(max-width:555px){
- #chooseView{font-size:0;gap:0;width:34px}
- #environment{padding:4px}
-}
-@media(max-width:295px){
- #environment{font-size:0;gap:0;width:30px}
-}
 @media(max-width:720px),(max-height:600px){
  #lightPanel{top:auto;bottom:var(--inset);max-height:calc(100% - 66px);width:285px;padding:6px 12px 8px;--light-button:36px}
  .lightTitle{top:-6px}
