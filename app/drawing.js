@@ -60,7 +60,7 @@ function sheet(o){
  return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">'+content+'</svg>'],{type:'image/svg+xml'})
 }
 
-let state,source,selected,drag,frame,cropping,commit,save,job=0
+let state,source,selected,drag,frame,cropping,commit,save,keep,job=0
 const undo=[],redo=[]
 const faceJobs=new Map()
 const visible=o=>o.hideDetails?{...o,details:[]}:o
@@ -628,17 +628,67 @@ async function uploadFace(key,file){
 }
 // Network processing is an explicit, separate action. The original files,
 // canvas, scene and local trace stay out of both the request and storage.
-const service='/api/facility',photos=new Map()
+const photos=new Map(),Keys=window.AtlasAiKeys,AI=Facility.ai
 let request
+const provider=()=>$('AiProvider').value
 function busy(value){
  $('Stop').hidden=!value
- $('Analyze').disabled=value||!photos.get('front')?.data||[...photos.values()].some(p=>p.pending)
+ const keyed=!!$('AiToken').value.trim()||!!Keys.get(provider())
+ $('Analyze').disabled=value||!keyed||!photos.get('front')?.data||[...photos.values()].some(p=>p.pending)
  for(const photo of photos.values())photo.button.disabled=value||photo.pending
+}
+// Reflect the stored key without ever showing it again.
+function keyState(){
+ const id=provider(),stored=!!Keys.get(id),name=AI.providers[id].name
+ $('AiModel').placeholder=AI.providers[id].model
+ $('AiToken').placeholder=stored?'저장된 키 사용 중 · 바꾸려면 새 키 입력':'키를 붙여 넣으세요'
+ // With no key saved yet, the box records the choice for the next key.
+ if(stored)$('AiRemember').checked=Keys.remembered(id)
+ const keep=$('AiRemember').checked
+ $('AiForget').hidden=!stored
+ $('AiNote').textContent='사진 분석을 누르면 선택한 사진의 축소본과 키가 이 브라우저에서 '+name+'로 바로 전송되고 사용 요금은 키 소유자에게 청구됩니다. '+
+  '이 사이트의 서버는 사진과 키를 받지 않습니다. 사용 한도를 정한 전용 키를 쓰세요. '+
+  (keep?'이 키는 이 브라우저에 기억됩니다.':'키는 이 탭을 닫으면 지워집니다.')
+ busy(!!request)
+}
+function chooseProvider(){
+ const saved=Keys.settings()
+ const id=Object.hasOwn(AI.providers,saved.provider)?saved.provider:'openai'
+ $('AiProvider').value=id
+ $('AiModel').value=typeof saved.models?.[id]==='string'?saved.models[id]:''
+ $('AiToken').value=''
+ $('AiRemember').checked=false
+ keyState()
+}
+$('AiProvider').onchange=()=>{
+ const saved=Keys.settings()
+ Keys.settings({...saved,provider:provider()})
+ $('AiModel').value=typeof saved.models?.[provider()]==='string'?saved.models[provider()]:''
+ $('AiToken').value=''
+ $('AiRemember').checked=false
+ keyState()
+}
+$('AiToken').oninput=()=>busy(!!request)
+$('AiRemember').onchange=()=>{
+ const id=provider()
+ if(Keys.get(id)&&!Keys.remember(id,$('AiRemember').checked))$('Result').textContent='이 브라우저는 키를 기억할 수 없어요. 이번 탭에서만 사용합니다.'
+ keyState()
+}
+$('AiForget').onclick=()=>{
+ Keys.forget(provider())
+ $('Result').textContent='저장된 키를 삭제했습니다.'
+ keyState()
+}
+// Browsers block network access in the offline single-file build.
+function offline(){
+ if(!/^(https?|file):$/.test(location.protocol))return true
+ const policy=document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content||''
+ return /connect-src 'none'/.test(policy)
 }
 function clearPhotos(){
  request?.abort()
  request=null
- $('Code').value=$('Result').textContent=''
+ $('Result').textContent=''
  $('Photos').replaceChildren()
  photos.clear()
  busy(false)
@@ -687,28 +737,20 @@ function photoSlots(){
   $('Photos').append(input,button)
  }
 }
-$('Ai').ontoggle=async()=>{
+$('Ai').ontoggle=()=>{
  const online=$('Online'),note=$('Service')
  if(!$('Ai').open){clearPhotos();online.hidden=true;return}
  $('Manual').open=false
- note.textContent='분석 서비스 확인 중…'
- const control=request=new AbortController()
- try{
-  if(!/^https?:$/.test(location.protocol))throw Error()
-  const result=await fetch(service,{signal:AbortSignal.any([control.signal,AbortSignal.timeout(6000)]),redirect:'error'})
-  if(!result.ok)throw Error()
-  const data=await result.json()
-  if(control!==request||!dialog.open)return
-  if(!data.configured)throw Error()
-  note.textContent='사진 분석을 누르면 선택한 사진의 축소본만 이 사이트를 거쳐 '+data.provider+'에 전송됩니다. 공유 가능한 사진을 사용하세요.'
-  $('Lock').hidden=!data.locked
-  online.hidden=false
-  photoSlots()
- }catch{
-  if(request!==control)return
+ if(offline()){
+  online.hidden=true
   note.textContent='이 환경에서는 직접 분석을 사용할 수 없어요. 아래 요청문과 사진으로 도면을 만들어 붙여 넣으세요.'
   $('Manual').open=true
+  return
  }
+ note.textContent='내 OpenAI 또는 Google Gemini API 키로 사진을 분석합니다. 키가 없으면 아래 ‘외부 AI의 JSON 붙여넣기’를 쓰세요.'
+ online.hidden=false
+ photoSlots()
+ chooseProvider()
 }
 $('Stop').onclick=()=>{
  request?.abort()
@@ -716,24 +758,43 @@ $('Stop').onclick=()=>{
  busy(false)
  $('Result').textContent='분석 요청을 중단했습니다.'
 }
+function failure(status){
+ if(status===401||status===403)return 'API 키가 거절됐어요. 키와 결제 설정을 확인하세요.'
+ if(status===404)return '모델을 찾을 수 없어요. 모델 이름을 확인하세요.'
+ if(status===429)return 'AI 사용량 한도에 도달했어요. 잠시 후 다시 시도하거나 키의 한도를 확인하세요.'
+ if(status===400)return 'AI 요청이 거절됐어요. 모델 이름과 사진 입력 지원 여부를 확인하세요.'
+ return 'AI 서비스에서 응답을 받지 못했어요. 잠시 후 다시 시도하세요.'
+}
 $('Analyze').onclick=async()=>{
- const control=request=new AbortController(),token=++job
+ const id=provider(),typed=$('AiToken').value.trim()
+ const token=typed||Keys.get(id)
  const pending=[...photos].filter(([,p])=>p.data).map(([face,p])=>({face,data:p.data}))
+ let call
+ try{call=AI.request(id,$('AiModel').value,pending,token)}
+ catch(error){$('Result').textContent=error.message;return}
+ if(typed&&!Keys.put(id,typed,$('AiRemember').checked))$('Result').textContent='이 브라우저는 키를 기억할 수 없어요. 이번 탭에서만 사용합니다.'
+ $('AiToken').value=''
+ const saved=Keys.settings()
+ Keys.settings({...saved,provider:id,models:{...saved.models,[id]:$('AiModel').value.trim()}})
+ keyState()
+ const control=request=new AbortController(),token2=++job
  busy(true)
  $('Result').textContent='사진에서 윤곽과 무늬, 불빛 위치를 찾는 중…'
  try{
-  const headers={'Content-Type':'application/json','X-Atlas-Request':'facility'}
-  if(!$('Lock').hidden)headers['X-Atlas-Code']=encodeURIComponent($('Code').value.trim())
-  const result=await fetch(service,{method:'POST',headers,body:JSON.stringify({photos:pending}),
-   signal:AbortSignal.any([control.signal,AbortSignal.timeout(58000)]),redirect:'error'})
+  const result=await fetch(call.url,{method:'POST',headers:call.headers,body:call.body,credentials:'omit',
+   referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.any([control.signal,AbortSignal.timeout(58000)])})
   const text=await result.text()
-  if(request!==control||job!==token||!dialog.open)return
-  if(!result.ok){$('Result').textContent=JSON.parse(text).message||'분석을 완료하지 못했어요.';return}
-  if(importDraft(text)){
+  if(request!==control||job!==token2||!dialog.open)return
+  if(!result.ok){$('Result').textContent=failure(result.status);return}
+  let file
+  try{file=AI.draft(AI.text(id,JSON.parse(text)))}
+  catch{$('Result').textContent='도면의 윤곽이나 치수를 확인할 수 없어요. 더 선명한 정면 사진을 쓰거나 직접 윤곽을 따세요.';return}
+  if(importDraft(file)){
    $('Help').textContent='AI 초안입니다. 기본 치수와 늘릴 방향을 확인하고 불빛을 눌러 위치를 조절하세요.'
   }
- }catch{
-  if(request===control&&token===job)$('Result').textContent='분석 서비스에 연결할 수 없어요. 잠시 후 다시 시도하세요.'
+ }catch(error){
+  if(request===control&&token2===job)$('Result').textContent=control.signal.aborted?'분석 요청을 중단했습니다.':
+   error?.name==='TimeoutError'?'사진 분석 시간이 초과됐어요.':'AI 서비스에 연결할 수 없어요. 연결과 키의 사용 가능 지역을 확인하세요.'
  }finally{if(request===control){request=null;busy(false)}}
 }
 $('CopyPrompt').onclick=async()=>{
@@ -804,11 +865,12 @@ $('Facility').onclick=()=>output(o=>{
  const file=o.nameKo.normalize('NFC').replace(/[^가-힣A-Za-z0-9_-]+/g,'-').replace(/^[-_]+|[-_]+$/g,'')||'facility'
  const id=Object.hasOwn(Object.prototype,file)||file==='prototype'?'facility-'+file:file
  save(new Blob([Facility.serialize(o)],{type:'application/json'}),id+'.facility.json')
+ keep?.(o)
 },true)
 $('Place').onclick=()=>output(o=>{commit(o);dialog.close()},true)
 dialog.onclose=()=>{
  clearPhotos()
- job++;faceJobs.clear();source=state=commit=save=drag=null;undo.length=redo.length=0
+ job++;faceJobs.clear();source=state=commit=save=keep=drag=null;undo.length=redo.length=0
  $('AiJson').value=$('Prompt').value=$('CopyNotice').textContent=''
  dialog.classList.remove('lighting')
  stage.replaceChildren();$('Views').replaceChildren();$('Name').value=''
@@ -818,8 +880,9 @@ function loadModel(model){
  state={o:read(model),sized:true}
  warn();setReady(true);sync()
 }
-function open(onApply,download,initial=null,button='장면에 배치'){
- commit=onApply;save=download;placingLights=false;lightCursor=null
+// keep(model) stores a saved facility in this device's library.
+function open(onApply,download,initial=null,button='장면에 배치',onKeep=null){
+ commit=onApply;save=download;keep=onKeep;placingLights=false;lightCursor=null
  state=source=drag=null;undo.length=redo.length=0;selected=-1;cropping=false
  $('Options').open=$('Contribute').open=$('Faces').open=$('Ai').open=false
  $('Prompt').hidden=true

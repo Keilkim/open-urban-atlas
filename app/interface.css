@@ -332,3 +332,49 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
 #canvas.orbiting,#canvas.orbiting *{cursor:grabbing}
 #canvas.orbiting :is(#highlight,#ghost,#snapGuide){visibility:hidden}
 #workspace:has(#canvas.orbiting) :is(#objectTools,#inspector){visibility:hidden}
+
+/* Dark mode covers the frame only: top bar, palette rail, menus and the
+   save and help dialogs. The drawing, its floating tools and the editing
+   panels stay light so colours on the plan read the same in every theme.
+   Variables are set on the frame elements, not :root, so the many light
+   panels that use var(--ink) on a white background keep their contrast. */
+@media (prefers-color-scheme: dark){
+ body{background:#14171c}
+ :is(.topbar,#library,#choiceList,#saveMenu,#helpMenu,#draftMenu){
+  color-scheme:dark;
+  --ink:#e7eaee; --muted:#a6afba; --edge:#363d47; --paper:#1c2027;
+  --accent:#5aa2f7; --tint:#1e3553; --hover:#2a3039;
+  color:var(--ink)
+ }
+ /* Later stylesheets set the light colours with the same selectors, so
+    each rule here starts with :root to win without !important. */
+ :root :is(.topbar,#library,#saveMenu,#helpMenu,#draftMenu,#choiceList,#secondary){background:#1c2027}
+ :root #secondary{border-color:var(--edge)}
+ :root .mainAction,:root .mainAction:enabled:hover{color:#0d1726}
+ :root :is(#newDrawing,.search,.search:focus-within),
+ :root .filters button:not(:hover,[aria-expanded=true],[aria-pressed=true],.filtered){background:#262b33}
+ :root .filters button:is([aria-expanded=true],[aria-pressed=true],.filtered){border-color:#3f6aa0}
+ :root .search kbd{background:#ffffff1f}
+ :root #categories button:not([aria-pressed=true],:hover){color:#aab4c2}
+ :root #categories button[aria-pressed=true]{background:var(--tint);color:#9ccaff}
+ /* Thumbnails are drawn for a light ground, so tiles stay light cards. */
+ :root #tiles :is(.tile,.siteCard){--ink:#1d232c;--muted:#606974;color:var(--ink);box-shadow:none}
+ :root #tiles :is(.tile,.siteCard).active{background:#e3efff;color:#034ea2}
+ :root :is(#helpMenu,#saveMenu,#draftMenu) :is(p,dl,small){color:var(--muted)}
+ :root #draftList #tidyDrafts{color:#ffb27a}
+ :root #draftList #tidyDrafts:hover{background:#3a2616}
+ :root :is(#helpMenu,#saveMenu,#draftMenu) :is(dt,b,h2,h3){color:var(--ink)}
+ :root #saveMenu .saveLocation{background:#262b33}
+ :root #saveMenu #saveProblem{color:#ffb27a}
+ :root #quickSky{background:#262b33;border-color:var(--edge)}
+ :root #quickSky button[aria-pressed=true]{background:#3a414c;color:#9ccaff;box-shadow:none}
+ :root #saveStatus[data-state=saved],:root #saveStatus[data-state=pending]{color:#8fe0bf;background:#173a2e}
+ :root #saveStatus[data-state=error]{background:#4a2810;color:#ffc59a}
+ :root #blank.suggested{color:#9ccaff;background:var(--tint);animation-name:suggestBlankDark}
+ :root #blank.suggested:is(:hover,:focus-visible){background:#284568}
+ :root dialog::backdrop{background:#000a}
+ @keyframes suggestBlankDark{
+  0%,100%{background-color:#1e3553;box-shadow:0 0 0 0 #5aa2f700}
+  48%{background-color:#284a73;box-shadow:0 0 0 4px #5aa2f71f}
+ }
+}

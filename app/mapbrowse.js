@@ -50,10 +50,25 @@ async function query(body,signal){
  }
  if(!res.headers.get('content-type')?.includes('application/json'))
   throw Error('지도 조회 서버를 사용할 수 없습니다. 돌아가서 지도 파일을 열 수도 있어요.')
- const data=await res.json()
- if(!res.ok)throw Error(typeof data?.error==='string'?data.error.slice(0,220):'지도를 조회할 수 없습니다.')
+ let data
+ try{data=await res.json()}
+ catch{
+  if(signal.aborted)throw signal.reason
+  throw Object.assign(Error('지도 서비스의 응답을 읽을 수 없습니다. 잠시 후 다시 시도하세요.'),{status:502})
+ }
+ if(!res.ok){
+  const error=Error(typeof data?.error==='string'?data.error.slice(0,220):'지도를 조회할 수 없습니다.')
+  error.status=res.status
+  const wait=Number(res.headers.get('retry-after'))
+  if(Number.isFinite(wait)&&wait>0)error.retryAfter=Math.min(Math.ceil(wait),120)
+  throw error
+ }
  return data
 }
+// Busy providers answer 429 or time out. Retry an area request a few times,
+// waiting as long as the server asks, before suggesting the quick map.
+const retries=3,backoff=[5,15,30]
+const retryable=e=>[429,502,503,504].includes(e?.status)
 function attach(dialog,load){
  const root=$('mapFinder'),canvas=$('finderCanvas'),tiles=$('finderTiles'),field=$('finderQuery')
  const modes=Array.from(root.querySelectorAll('[data-region]')),hits=$('finderResults')
@@ -264,9 +279,18 @@ function attach(dialog,load){
   $(searching?'finderSearch':action==='area'?'finderFetch':'finderTilesFetch').textContent='중지'
   note(searching?'장소를 찾고 있습니다.':'선택한 구역의 지도 요소를 받고 있습니다.')
   draw()
-  timer=setTimeout(()=>controller.abort(),searching?12000:34000)
+  $('finderTilesFetch').classList.remove('suggested')
   try{
-   const payload=await query(body,controller.signal)
+   let payload
+   for(let attempt=0;;attempt++){
+    clearTimeout(timer)
+    timer=setTimeout(()=>controller.abort(),searching?12000:34000)
+    try{payload=await query(body,controller.signal);break}
+    catch(e){
+     if(searching||attempt>=retries||!retryable(e)||controller.signal.aborted||busy?.controller!==controller)throw e
+     await countdown(e.retryAfter||backoff[attempt],attempt+1,controller)
+    }
+   }
    if(busy?.controller!==controller)return
    note()
    done(payload)
@@ -276,8 +300,25 @@ function attach(dialog,load){
     const hint=action==='area'?' 같은 영역을 간편 지도로 열 수도 있습니다.':
      searching?' 지도에서 이동하거나 위도와 경도를 입력할 수도 있습니다.':''
     note(message+hint,true)
+    if(action==='area')$('finderTilesFetch').classList.add('suggested')
    }
   }finally{if(busy?.controller===controller){cancel();draw()}}
+ }
+ // Show the remaining seconds. The stop button aborts the controller.
+ function countdown(seconds,attempt,controller){
+  clearTimeout(timer)
+  return new Promise((resolve,reject)=>{
+   let left=Math.max(1,Math.ceil(seconds))
+   const stop=()=>{clearTimeout(timer);reject(controller.signal.reason)}
+   controller.signal.addEventListener('abort',stop,{once:true})
+   const tick=()=>{
+    if(!left){controller.signal.removeEventListener('abort',stop);resolve();return}
+    note('지도 서버가 바쁩니다. 재시도 중… ('+attempt+'/'+retries+') · '+left+'초 후 다시 요청합니다.')
+    left--
+    timer=setTimeout(tick,1000)
+   }
+   tick()
+  })
  }
  function locate(result){
   mark=center=point([result.lon,result.lat])
@@ -330,6 +371,7 @@ function attach(dialog,load){
     throw Error('간편 지도 응답을 확인할 수 없습니다.')
    const source=AtlasMapData.parse(data,area.bbox)
    if(quick)source.openFreeMap=true
+   if(Number.isSafeInteger(data.omitted?.large))source.omittedLarge=data.omitted.large
    const selection=crop(source,area,selected)
    close()
    load(source,(quick?'OSM 간편 지도 · ':'OSM · ')+name,selection)

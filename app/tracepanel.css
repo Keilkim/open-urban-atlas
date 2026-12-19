@@ -65,3 +65,10 @@
  #traceDialog .traceBar{gap:3px}
  #traceDialog .tracePlayer{gap:8px}
 }
+/* Dark top bar, see interface.css. */
+@media (prefers-color-scheme: dark){
+ :root #traceBadge{background:#262b33;color:var(--ink)}
+ :root #traceBadge[data-state=error]{background:#4a2810;color:#ffc59a}
+}
+/* Make room for the badge beside the sky switch. */
+@media(max-width:1310px){.topbar:has(#traceBadge) #quickSky .icon{display:none}}

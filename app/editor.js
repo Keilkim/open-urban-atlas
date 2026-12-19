@@ -18,6 +18,11 @@ groups.drawing='내 도면'
 // never live scene objects. Using one copies its geometry into the current file.
 const approved=new Map(Object.values(window.AtlasApproved).map((model,i)=>['community.'+i,Drawing.read(model)]))
 if(approved.size)groups.community='공용 시설물'
+// Personal facilities saved on this device, listed under 내 도면 in every
+// scene. Like public ones, they are templates copied into the scene on use.
+const Library=window.AtlasLibrary
+let library=new Map()
+groups.library='내 도면'
 const peek=window.AtlasPeek.attach(canvas,$('peekBtn'),$('draw'))
 const symbols=Ink.library($('libraryArt'))
 function example(){
@@ -45,10 +50,11 @@ function example(){
 }
 let scene=example(),selected=null,tool='pointer',pick=null,turn=0,snap=true,usedOnly=false,draft={}
 let scale=.014,base=.014,offset=[0,0],action=null,parts=[],currentBox,counter=200
-const history=[],future=[]
+const history=window.AtlasHistory.create(),View=window.AtlasViewport
 function tip(message){$('hint').textContent=message}
 function drawing(code){return scene.drawings?.[code]}
-function name(code){return (drawing(code)||approved.get(code)||A.items[code]).nameKo}
+function name(code){return (drawing(code)||approved.get(code)||library.get(code)||A.items[code]).nameKo}
+const template=code=>approved.get(code)||library.get(code)
 function obj(id=selected){return scene.objects.find(x=>x.instanceId===id)}
 function flatProject(xyz,view){
  const [a,b,z]=Bearing.rot(xyz,view-45)
@@ -151,7 +157,8 @@ function location(p,view,root,preview){
   const vw=(size[0]*sx+size[1])*.86603
   unit.box=[x-vw/2-100,y-vw/3.464-size[2]-100,vw+200,vw/1.732+size[2]+200]
  }else{
-  const [a,b,w,h]=symbols.bounds(unit.key)||m.views[angle]?.bounds
+  // A model without a box for this angle gets no hit area instead of throwing.
+  const [a,b,w,h]=symbols.bounds(unit.key)||m.views[angle]?.bounds||[0,0,0,0]
   unit.box=[x+a*size,y+b*size,w*size,h*size]
  }
  return unit
@@ -337,18 +344,20 @@ function setTransform(){
   (scene.view%90-45)+') scale('+(1/56)+' '+(1/32)+') translate(0 -16)')
  $('grid').firstElementChild.setAttribute('stroke-width',String(22/s))
 }
+// The last automatic fit. A resize may fit again only while the camera has
+// not been zoomed or panned since, so the user's view is never discarded.
+let fitted=null
 function fit(){
- const [x,y,w,h]=currentBox,W=canvas.clientWidth,H=canvas.clientHeight
  // Reserve space for the side controls where the street reaches the edge.
  const gutter=parts.length?2*(orbitLeft.offsetLeft+orbitLeft.offsetWidth+6):55
- base=scale=Math.max(.0005,Math.min((W-gutter)/Math.max(25000,w),(H-146)/Math.max(h,18500)))
- offset=[W/2-(x+w/2)*scale,H/2-(y+h/2)*scale]
+ const next=View.fit(currentBox,canvas.clientWidth,canvas.clientHeight,gutter)
+ base=scale=next.scale;offset=next.offset
+ fitted={scale,offset:[...offset]}
  setTransform()
 }
 function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
- const old=scale
- scale=clamp(scale*factor,base*.3,base*12)
- offset=[x-(x-offset[0])*scale/old,y-(y-offset[1])*scale/old]
+ const next=View.zoom({scale,offset},factor,[x,y],[base*.3,base*12])
+ scale=next.scale;offset=next.offset
  setTransform();mark()
 }
 const Pieces=window.AtlasParts,Paver=window.AtlasPaving
@@ -980,11 +989,11 @@ function palette(usage){
  lastUsage=usedOnly?(usage instanceof Set?usage:usedCodes()):null
  const scores=new Map()
  const basic=shelf==='all'&&!q&&!collection&&!usedOnly&&!type
- const codes=detailShelf?detailShelf.codes:Object.keys(scene.drawings||{}).reverse().concat(paletteOrder).filter(c=>{
+ const codes=detailShelf?detailShelf.codes:Object.keys(scene.drawings||{}).reverse().concat(libraryCodes(),paletteOrder).filter(c=>{
   if(basic&&!Shelves.basic(c))return false
   if(!Shelves.available(c,q))return false
   if(!Shelves.matches(shelf,c,group(c))||lastUsage&&!lastUsage.has(c))return false
-  if(collection&&group(c)!==collection)return false
+  if(collection&&group(c)!==collection&&!(collection==='drawing'&&group(c)==='library'))return false
   if(type&&P.dynamic(c)!==(type==='dynamic'))return false
   const rank=P.rank(c,q,groundNames[c]||name(c),[name(c),aliases[c],c,groups[group(c)],Lots.aliases(c)])
   scores.set(c,rank)
@@ -999,10 +1008,11 @@ function palette(usage){
  tileObserver?.disconnect()
  const showComplex=!detailShelf&&shelf==='building'&&!q&&!collection&&!usedOnly&&!type
  const cards=codes.map(code=>{
-  const thumb=(approved.has(code)?'<small>공용</small>':drawing(code)?'<small>내 도면</small>':A.items[code].views||shelf==='kits'?'':'<small>세트</small>')+'<svg data-pending aria-hidden="true"></svg>'
+  const thumb=(approved.has(code)?'<small>공용</small>':library.has(code)?'<small>내 기기</small>':drawing(code)?'<small>내 도면</small>':A.items[code].views||shelf==='kits'?'':'<small>세트</small>')+'<svg data-pending aria-hidden="true"></svg>'
   const label=esc(groundNames[code]||Lots.types[Lots.choice(code,q)]?.name||name(code))
   const contents=P.components(code)
-  const title=code===ramp?esc($('streetTools').dataset.rampHint):(contents?esc(contents)+' · ':'')+label+' 배치'
+  const title=code===ramp?esc($('streetTools').dataset.rampHint):(contents?esc(contents)+' · ':'')+label+' 배치'+
+   (library.has(code)?' · 이 기기에 저장한 도면 · 우클릭 또는 Delete로 삭제':'')
   const active=pick===code&&!draft.site&&!(showComplex&&draft.buildingType==='complex')
   const attrs=code==='building.villa'?' id="build"':[paving,ramp,'road.straight'].includes(code)?' data-brush="'+code+'"':''
   return '<button type="button"'+attrs+' aria-pressed="'+active+'" class="tile '+(active?'active':'')+'" data-code="'+code+'" title="'+title+'">'+thumb+'<span>'+label+'</span>'+P.badge(code)+'</button>'
@@ -1032,8 +1042,8 @@ const tileObserver=typeof IntersectionObserver==='undefined'?null:new Intersecti
 function refreshTile(code){
  const tile=$('tiles').querySelector('[data-code="'+code+'"] svg')
  if(!tile)return
- if(approved.has(code)){
-  const {box,html}=Bearing.isometric(()=>window.AtlasExtrude.draw(Drawing.visible(approved.get(code)),scene.view))
+ if(template(code)){
+  const {box,html}=Bearing.isometric(()=>window.AtlasExtrude.draw(Drawing.visible(template(code)),scene.view))
   tile.setAttribute('viewBox',box.join(' '))
   tile.removeAttribute('data-pending')
   tile.innerHTML=html
@@ -1103,7 +1113,7 @@ function setTool(mode,code=null,variant=null){
  tip(mode==='orbit'?'좌우로 회전 · 위아래로 기울이기 · 선택으로 편집 복귀':mode==='place'?name(code)+' · 놓을 곳을 누르세요.':mode==='pan'?'화면을 끌어 이동하세요.':'')
  if(code===paving&&previous!==paving)refreshTile(paving)
  if(code===paving)tip(draft.site?'턱 높이를 고르고 대지의 맞은편 모서리까지 끄세요.':pavingTip())
- if(code==='road.straight')tip('끌어서 차도를 그리세요. 누른 채 직각으로 꺾으면 길이 이어져요.')
+ if(code==='road.straight')tip('끌어서 차도를 그리세요. 누른 채 직각으로 꺾으면 길이 이어져요. 끌기 전에 R을 누르면 방향이 고정돼 직선으로만 그립니다.')
  if(code===ramp)tip(curbHint)
  if(snap&&!type&&Front.supports({code,options:draft}))tip('가까운 도로나 보도에 방향 맞춤 · R로 직접 회전')
  if(snap&&code?.startsWith('vehicle.')&&Front.supports({code,options:draft}))tip('차도에 놓으면 진행 방향에 맞춰요 · R로 직접 회전')
@@ -1142,7 +1152,10 @@ function unpack({drawings,terrain,json}){
  if(terrain)current.terrain=terrain
  return current
 }
+// Consecutive arrow-key moves of the same selection form one undo step.
+let nudgeBurst=null,nudging=false
 function remember(before,compare=true){
+ if(!nudging)nudgeBurst=null
  if(compare&&before.drawings===scene.drawings&&before.terrain===scene.terrain&&before.json===snapshot().json)return
  if(pick&&action){
   before.placement=pick
@@ -1151,8 +1164,6 @@ function remember(before,compare=true){
  }
  history.push(before)
  window.AtlasDiagnostics?.edit()
- if(history.length>100)history.shift()
- future.length=0
  if(compare&&!before.replaced)saving.changed()
 }
 function checkpoint(previous){
@@ -1161,18 +1172,19 @@ function checkpoint(previous){
  remember(snapshot(previous),!!previous)
 }
 function syncHistoryButtons(){
- $('undo').disabled=!history.length&&!aim
- $('redo').disabled=!future.length||!!aim
+ $('undo').disabled=!history.canUndo()&&!aim
+ $('redo').disabled=!history.canRedo()||!!aim
 }
 function change(fn,refit=false){
  const before=snapshot()
  fn();remember(before);render(refit)
 }
-function restore(from,to){
+function restore(undo){
  // Undo a pending gesture before stepping back through committed work.
- if(from===history&&cancelPending())return
- if(!from.length||action||aim)return
- const previous=from.pop(),latest=snapshot()
+ if(undo&&cancelPending())return
+ if(!(undo?history.canUndo():history.canRedo())||action||aim)return
+ nudgeBurst=null
+ const latest=snapshot(),previous=history.step(undo,latest)
  const keep=pick&&G.mounted(pick)&&previous.placement===pick&&!previous.replaced&&!detailShelf&&!drawing(pick)
  if(!keep)setTool('pointer')
  else{
@@ -1188,7 +1200,7 @@ function restore(from,to){
   latest.work=saving.switchTo(previous.work)
   latest.streetFrame=streetView.switchTo(previous.streetFrame)
  }
- to.push(latest);scene=unpack(previous)
+ scene=unpack(previous)
  window.AtlasDiagnostics?.edit()
  if(!previous.replaced){
   scene.view=view
@@ -1199,7 +1211,7 @@ function restore(from,to){
  if(keep){
   placed=scene.objects.findLast(o=>o.code===pick&&!!o.options.site===!!draft.site)
   inspect()
-  tip((from===history?'실행 취소':'다시 실행')+' · '+(draft.site?'대지 바닥':groundNames[pick]||name(pick))+' 배치를 계속할 수 있어요.')
+  tip((undo?'실행 취소':'다시 실행')+' · '+(draft.site?'대지 바닥':groundNames[pick]||name(pick))+' 배치를 계속할 수 있어요.')
  }
  render(!!previous.replaced)
 }
@@ -1298,7 +1310,7 @@ function remove(id){
  const fittings=count-scene.objects.length-removed.length
  setTool('pointer')
  const group=old.options.site?'대지 바닥 '+removed.length+'줄을 ':'보도 '+removed.length+'칸을 '
- tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+(removed.length>1?group:'')+'삭제했습니다. 실행 취소로 복원할 수 있습니다.')
+ tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+(removed.length>1?group:'')+'삭제했습니다. 실행 취소(Ctrl/⌘+Z)로 복원할 수 있습니다.')
 }
 function surfaceAt(native,point,shapes=scene.mapShapes){
   return native.priority===0&&AtlasMapOrient.surface(shapes,point)||native
@@ -2301,6 +2313,43 @@ function aimAt(e,commit){
   }
   readout(e,plan.changes.length>1?plan.changes.length+'개 함께 이동':duplicate?'클릭하여 복제':'클릭하여 놓기')
  }
+}
+// Map an arrow key to a plan axis. Left/right and up/down always use
+// different axes, following the current camera rotation.
+function planStep(dir,z){
+ const cx=canvas.clientWidth/2,cy=canvas.clientHeight/2,origin=unproject(cx,cy,z)
+ const right=unproject(cx+100,cy,z),down=unproject(cx,cy+100,z)
+ const R=[right[0]-origin[0],right[1]-origin[1]],D=[down[0]-origin[0],down[1]-origin[1]]
+ const across=Math.abs(R[0])>=Math.abs(R[1])?0:1,step=[0,0]
+ if(dir[0])step[across]=dir[0]*(Math.sign(R[across])||1)
+ else step[1-across]=dir[1]*(Math.sign(D[1-across])||1)
+ return step
+}
+function nudge(dir,large){
+ const item=obj()
+ if(!item||piece||mapTools.selected()||section)return false
+ const stepMm=(snap?Number($('snapStep').value):100)*(large?10:1)
+ const [dx,dy]=planStep(dir,item.position[2]||0)
+ const {origin,ids}=linked(item,scene.objects)
+ const next={...clone(item),position:[item.position[0]+dx*stepMm,item.position[1]+dy*stepMm,item.position[2]]}
+ updateHeight(next)
+ const plan=planEdit(scene.objects,origin,next,ids)
+ if(obstacle(plan.message?plan:null))return true
+ const now=performance.now()
+ const burst=nudgeBurst?.id===selected&&now-nudgeBurst.time<1200
+ if(!burst)nudgeBurst={id:selected,before:snapshot()}
+ nudgeBurst.time=now
+ applyPlan(plan)
+ selected=connectPlant(obj())?.instanceId||selected
+ nudging=true
+ try{
+  if(burst)saving.changed()
+  else remember(nudgeBurst.before)
+ }finally{nudging=false}
+ nudgeBurst.id=selected
+ render();inspect()
+ tip('방향키로 '+stepMm/10+' cm씩 옮겼습니다 · Shift를 누르면 10배 · 실행 취소 한 번으로 되돌립니다.')
+ return true
 }
 function rotateOnce(){
  if(aim||action||piece)return
@@ -3692,7 +3741,43 @@ $('sceneFile').onchange=async e=>{
 function editDrawing(code=null,object=null,options={},file=null){
  const initial=code?{...drawing(code),...options}:file
  const direction=code?turn:0
- Drawing.open(model=>applyDrawing(model,code,object,options,direction),download,initial,object?'선택한 물체에 적용':'내 도면에 등록 · 배치')
+ Drawing.open(model=>applyDrawing(model,code,object,options,direction),download,initial,object?'선택한 물체에 적용':'내 도면에 등록 · 배치',keepOnDevice)
+}
+// Library entries that duplicate a drawing already in this scene are hidden.
+function libraryCodes(){
+ if(!library.size)return []
+ const inScene=new Set(Object.values(scene.drawings||{}).map(d=>JSON.stringify(Drawing.read(d))))
+ return [...library].filter(([,model])=>!inScene.has(JSON.stringify(model))).map(([code])=>code)
+}
+async function loadLibrary(){
+ try{
+  const rows=await Library.list()
+  library=new Map(rows.map(row=>['library.'+row.id,row.model]))
+  palette()
+ }catch{} // Private windows may refuse IndexedDB; scene drawings still work.
+}
+// Keep every registered drawing on this device and, with a linked folder,
+// as facilities/<name>.facility.json. Public facilities stay public only.
+function keepOnDevice(model){
+ let body
+ try{body=JSON.stringify(Drawing.read(model))}catch{return}
+ if([...approved.values()].some(m=>JSON.stringify(m)===body))return
+ Library.put(model).then(entry=>{
+  library.delete('library.'+entry.id)
+  library=new Map([['library.'+entry.id,entry.model],...library])
+  palette()
+  return saving.facility(Library.fileName(entry.model),window.AtlasFacility.serialize(entry.model))
+ }).catch(error=>{if(error?.message)tip(error.message)})
+}
+async function forgetLibrary(code){
+ if(!library.has(code))return
+ if(!window.confirm('‘'+name(code)+'’ 도면을 이 기기의 내 도면에서 삭제할까요? 이미 장면에 놓은 물체와 폴더의 파일은 그대로 남습니다.'))return
+ try{
+  await Library.remove(code.slice('library.'.length))
+  library.delete(code)
+  palette()
+  tip('이 기기의 내 도면에서 삭제했습니다.')
+ }catch{tip('내 도면을 삭제할 수 없습니다. 다른 탭에서 바뀌었는지 확인하세요.')}
 }
 // Drawing templates are immutable across the undo history. Editing one
 // placement forks its template only if other objects still reference it.
@@ -3719,6 +3804,7 @@ function applyDrawing(model,code=null,object=null,options={},direction=0){
    setTool('pointer')
    resetFilters()
   }
+  keepOnDevice(model)
   change(()=>{
    scene.drawings={...scene.drawings,[id]:model}
    if(object){
@@ -3846,13 +3932,25 @@ $('tiles').onclick=e=>{
  }
  if(button.dataset.brush==='site'){draft.site?setTool('pointer'):setTool('place',paving,'site');return}
  const c=button.dataset.code
- if(approved.has(c)){
-  try{applyDrawing(Drawing.read(approved.get(c)))}catch(error){tip(error.message)}
+ if(template(c)){
+  try{applyDrawing(Drawing.read(template(c)))}catch(error){tip(error.message)}
  }else if(c)pick===c&&!draft.site&&!(draft.buildingType==='complex'&&shelf==='building')?setTool('pointer'):window.pickAsset(c)
 }
+$('tiles').oncontextmenu=e=>{
+ const code=e.target.closest('.tile')?.dataset.code
+ if(!library.has(code))return
+ e.preventDefault()
+ forgetLibrary(code)
+}
+$('tiles').addEventListener('keydown',e=>{
+ const code=e.target.closest?.('.tile')?.dataset.code
+ if(!library.has(code)||!['Delete','Backspace'].includes(e.key))return
+ e.preventDefault();e.stopPropagation()
+ forgetLibrary(code)
+})
 $('pointer').onclick=()=>setTool('pointer')
 $('pan').onclick=()=>setTool('pan')
-$('undo').onclick=()=>restore(history,future);$('redo').onclick=()=>restore(future,history)
+$('undo').onclick=()=>restore(true);$('redo').onclick=()=>restore(false)
 $('increase').onclick=()=>zoom(1.25);$('decrease').onclick=()=>zoom(.8)
 $('zoomPct').onclick=()=>zoom(base/scale);$('fit').onclick=()=>{fit();mark()}
 function pitchFor(value){
@@ -4076,6 +4174,31 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(action||aim)return
+ // Keyboard camera and selection controls apply when the drawing itself
+ // has focus, never while a toolbar or palette button is focused.
+ const onCanvas=e.target===canvas||e.target===document.body
+ const arrow={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+ if(arrow&&onCanvas&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  e.preventDefault()
+  if(!nudge(arrow,e.shiftKey)){
+   const step=e.shiftKey?240:60
+   offset=View.pan(offset,-arrow[0]*step,-arrow[1]*step)
+   setTransform();mark()
+  }
+  return
+ }
+ if(onCanvas&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.25);return}
+  if(e.key==='-'||e.key==='_'){e.preventDefault();zoom(.8);return}
+  if(e.key==='0'){e.preventDefault();fit();mark();return}
+ }
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyD'||e.key.toLowerCase()==='d')){
+  if(!obj()||piece)return
+  e.preventDefault()
+  if($('copy'))$('copy').click()
+  else tip('이 물체는 복제할 수 없습니다.')
+  return
+ }
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='r'&&!e.repeat){e.preventDefault();rotateOnce()}
  if(['Backspace','Delete'].includes(e.key)&&mapTools.selected()){e.preventDefault();mapTools.edit({type:'delete'})}
  if(['Backspace','Delete'].includes(e.key)&&selected){e.preventDefault();piece?removePart():remove(selected)}
@@ -4102,13 +4225,22 @@ window.AtlasDiagnostics?.connect(()=>({
 }))
 render(true);setTool('pointer')
 saving.init()
+loadLibrary()
 if(window.location.hash==='#map'&&!window.history.state?.atlasDraft)mapImport.open()
+let canvasSize=null
 new ResizeObserver(()=>{
+ const size=[canvas.clientWidth,canvas.clientHeight]
+ if(!size[0]||!size[1])return
  measureTools()
- if(canvas.clientWidth<840){
+ // Fold the side panels only when the canvas first becomes narrow. Opening
+ // them again on a narrow screen must survive later resizes.
+ if(size[0]<840&&!(canvasSize&&canvasSize[0]<840)){
   propertiesHidden=true;pickHidden=true
   if(pick||selected)inspect()
  }
- fit();mark()
+ if(!canvasSize||View.same({scale,offset},fitted))fit()
+ else{offset=View.resize(offset,canvasSize,size);setTransform()}
+ canvasSize=size
+ mark()
 }).observe(canvas)
 })()

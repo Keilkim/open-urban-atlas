@@ -4,7 +4,6 @@
 }
 #quickSky button{height:31px;gap:5px;padding:4px 10px;font-size:12px;border-radius:8px;color:var(--muted)}
 #quickSky button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 4px #152b4a29}
-@media(max-width:1310px){.topbar:has(#traceBadge) #quickSky .icon{display:none}}
 @media(max-width:1240px){#quickSky button{padding-inline:7px}}
 @media(max-width:1080px){#quickSky{display:none}}
 #lightPanel{

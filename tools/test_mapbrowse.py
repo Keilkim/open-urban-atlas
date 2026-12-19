@@ -1,4 +1,5 @@
 """Browser contract for same-origin search, manual selections and local clipping."""
+import re
 from functools import partial
 from threading import Thread
 from urllib.parse import urlsplit
@@ -63,7 +64,8 @@ def run(browser, origin, mobile=False):
                 type='FeatureCollection',features=[dict(type='Feature',properties=dict(highway='footway'),
                 geometry=dict(type='LineString',coordinates=[[p['lon'],p['lat']] for p in path]))]))
         elif unavailable:
-            route.fulfill(status=504,json={'error':'조회 시간이 초과됐습니다.'})
+            # A short Retry-After keeps the three automatic retries quick.
+            route.fulfill(status=504,headers={'Retry-After':'1'},json={'error':'조회 시간이 초과됐습니다.'})
         else:
             route.fulfill(json=sample(body['bbox']))
 
@@ -125,9 +127,12 @@ def run(browser, origin, mobile=False):
         expect(page.locator('#finderNotice')).to_contain_text(message)
     unavailable=True
     click('[data-region="circle"]')
+    before=len(api)
     click('#finderFetch')
-    expect(page.locator('#finderNotice')).to_contain_text('간편 지도')
-    assert api[-1][3]['action']=='area'
+    expect(page.locator('#finderNotice')).to_contain_text('재시도 중… (1/3)')
+    expect(page.locator('#finderNotice')).to_contain_text('간편 지도',timeout=15000)
+    assert [call[3]['action'] for call in api[before:]]==['area']*4
+    expect(page.locator('#finderTilesFetch')).to_have_class(re.compile(r'\bsuggested\b'))
     click('#finderTilesFetch')
     expect(page.locator('#mapFinder')).to_be_hidden()
     assert api[-1][3]==dict(action='tiles',bbox=api[-2][3]['bbox'])

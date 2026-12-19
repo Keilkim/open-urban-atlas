@@ -81,6 +81,9 @@ def check(browser, source):
         p.keyboard.press('Escape')
         click('#newDrawing')
         click('#drawingAi > summary')
+        # With a key the provider path comes first; pasting JSON stays one click away.
+        if not p.locator('#drawingManual').evaluate('el => el.open'):
+            click('#drawingManual > summary')
         expect(p.locator('#drawingAiJson')).to_be_visible()
         p.fill('#drawingAiJson', '{"format":"bad"}')
         click('#drawingReadAi')

@@ -134,5 +134,76 @@ function parse(text){
  for(const detail of d.details)fields(detail,['x','y','w','h','color'])
  return model
 }
-return {format,maxBytes,parse,serialize,read,library,sizes,minSize,axisKey,dimensions,step,max,maxLights,onFace,faces,prompt}
+// Photo analysis runs in the browser with the person's own provider key.
+// Build the provider request here, then validate the reply with the same
+// reader used for facility files. This module never stores the key.
+const ai=(()=>{
+ const providers={openai:{name:'OpenAI GPT',model:'gpt-5.4-mini'},gemini:{name:'Google Gemini',model:'gemini-helium'}}
+ const sides={front:'정면',...faces}
+ const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
+ const array=items=>({type:'array',items})
+ const optional=spec=>({anyOf:[spec,{type:'null'}]})
+ const number={type:'number'},integer={type:'integer'},string={type:'string'}
+ const surface={color:string,details:array(object({x:number,y:number,w:number,h:number,color:string}))}
+ const schema=object({
+  nameKo:string,widthMm:integer,heightMm:integer,depthMm:integer,profile:array(array(number)),...surface,
+  faces:object(Object.fromEntries(Object.keys(faces).map(name=>[name,optional(object(surface))]))),
+  lights:array(array(number)),extend:{type:'string',enum:['both','left','right']},
+  stretch:optional(object({axis:{type:'string',enum:['x','y']},startMm:integer,endMm:integer,baseMm:integer}))
+ })
+ // The editor re-encodes each thumbnail as a JPEG, stripping names and EXIF.
+ function photosOk(photos){
+  return Array.isArray(photos)&&photos.length>=1&&photos.length<=5&&photos[0]?.face==='front'&&
+   new Set(photos.map(p=>p?.face)).size===photos.length&&photos.every(p=>
+    typeof p?.face==='string'&&Object.hasOwn(sides,p.face)&&typeof p.data==='string'&&
+    p.data.length<=740000&&p.data.startsWith('/9j/')&&p.data.length%4===0&&/^[a-z0-9+/]+=*$/i.test(p.data))
+ }
+ function model(provider,name){
+  const value=String(name||'').trim().replace(/^models\//,'')||providers[provider].model
+  if(!/^[a-zA-Z0-9._-]{1,80}$/.test(value))throw Error('모델 이름은 영문, 숫자, 점, 밑줄, 하이픈으로 입력하세요.')
+  return value
+ }
+ // Returns {url, headers, body} for fetch. token is the person's own key.
+ function request(provider,name,photos,token){
+  if(!Object.hasOwn(providers,provider))throw Error('AI 제공사를 선택하세요.')
+  if(typeof token!=='string'||!/^[\x21-\x7e]{8,300}$/.test(token))throw Error('API 키를 확인하세요.')
+  if(!photosOk(photos))throw Error('정면부터 면별 사진을 한 장씩 선택하세요.')
+  const text=prompt(true),id=model(provider,name)
+  if(provider==='gemini'){
+   const parts=[{text},...photos.flatMap(p=>[{text:sides[p.face]},{inlineData:{mimeType:'image/jpeg',data:p.data}}])]
+   return {
+    url:'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(id)+':generateContent',
+    headers:{'Content-Type':'application/json','x-goog-api-key':token},
+    body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:6500,
+     responseMimeType:'application/json',responseJsonSchema:schema}})
+   }
+  }
+  const content=[{type:'input_text',text},...photos.flatMap(p=>[
+   {type:'input_text',text:sides[p.face]},{type:'input_image',image_url:'data:image/jpeg;base64,'+p.data}])]
+  return {
+   url:'https://api.openai.com/v1/responses',
+   headers:{'Content-Type':'application/json',authorization:'Bearer '+token},
+   body:JSON.stringify({model:id,store:false,max_output_tokens:6500,input:[{role:'user',content}],
+    text:{format:{type:'json_schema',name:'atlas_facility',strict:true,schema}}})
+  }
+ }
+ function text(provider,data){
+  if(provider==='gemini')return data?.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join('')
+  return data?.output?.find(o=>o.type==='message')?.content?.find(c=>c.type==='output_text')?.text
+ }
+ // Validate a structured reply and return the text of a facility file.
+ function draft(reply){
+  if(typeof reply!=='string'||new TextEncoder().encode(reply).length>maxBytes)throw Error('AI 응답이 너무 깁니다.')
+  const drawing=JSON.parse(reply)
+  if(!drawing||typeof drawing!=='object'||Array.isArray(drawing))throw Error('AI 응답 형식을 확인하세요.')
+  if(drawing.stretch===null)delete drawing.stretch
+  for(const name of Object.keys(faces))if(drawing.faces?.[name]===null)delete drawing.faces[name]
+  const checked=parse(JSON.stringify({format,schemaVersion:1,drawing}))
+  if(checked.stretch&&checked.stretch.baseMm!==checked[axisKey(checked.stretch.axis)])throw Error('늘릴 구간의 기준 치수를 확인하세요.')
+  E.mesh(checked)
+  return serialize(checked)
+ }
+ return {providers,schema,request,text,draft,model}
+})()
+return {format,maxBytes,parse,serialize,read,library,sizes,minSize,axisKey,dimensions,step,max,maxLights,onFace,faces,prompt,ai}
 })()
