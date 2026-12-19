@@ -34,7 +34,7 @@ function available(code,query=''){
  if(automatic(code)||code==='landscape.tree_support'||code==='road.curve')return false
  return !!query.trim()||!details.includes(code)&&!window.AtlasMounts.label(code)
 }
-function basic(code){return first.all.includes(code)||code.startsWith('drawing.')||code.startsWith('community.')}
+function basic(code){return first.all.includes(code)||/^(drawing|community|library)\./.test(code)}
 function additions(host){
  if(!host||host.options?.mount)return []
  const walk=host.code==='sidewalk.paving'&&!host.options?.site
@@ -65,7 +65,7 @@ function matches(shelf,code,group){
  return (families[group]||'stuff')===shelf
 }
 function order(shelf,code){
- if(code.startsWith('drawing.')||code.startsWith('community.'))return -1
+ if(/^(drawing|community|library)\./.test(code))return -1
  const index=first[shelf].indexOf(code)
  return index<0?100:index
 }

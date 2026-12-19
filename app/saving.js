@@ -5,6 +5,9 @@ window.AtlasSaving=(()=>{
 const $=id=>document.getElementById(id),drafts=window.AtlasDrafts,folders=window.AtlasFolder
 const time=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
 const date=t=>new Date(t).toLocaleDateString('ko-KR',{month:'short',day:'numeric'})+' '+time(t)
+// Suggest a clean-up past this many recovery drafts. Nothing is deleted
+// without the person confirming it.
+const keepDrafts=30
 function project(title=''){
  return {title,token:drafts.id(),meta:null,writer:null,chosen:false,version:0,local:0,disk:0,localError:'',diskError:''}
 }
@@ -14,6 +17,9 @@ function attach({capture,open,ready}){
  const menu=$('saveMenu'),recent=$('draftMenu'),status=$('saveStatus')
  const available=folders.supported()
  let current=example('서울 사거리'),picking=false,started=false,offered=false,hasDrafts=false,listing=0
+ // null until asked. Browsers may evict non-persistent site data under
+ // storage pressure, or Safari after a week without a visit.
+ let persisted=null,persistAsked=false
  const unsafe=new Set()
  // IndexedDB can be interrupted while a page is going away. Only then
  // use a tab-scoped last snapshot. Never serialize a file or directory handle.
@@ -21,7 +27,20 @@ function attach({capture,open,ready}){
  function rescue(){
   const w=current
   if(!w.pendingText||w.local===w.version)return
-  try{sessionStorage.setItem(rescueKey(w.token),w.pendingText)}catch{}
+  try{sessionStorage.setItem(rescueKey(w.token),w.pendingText)}
+  catch{
+   w.localError='탭을 닫기 전에 마지막 편집을 보관하지 못했습니다. 장면 JSON을 내려받아 두세요.'
+   update()
+  }
+ }
+ // Ask once, after the first draft reaches IndexedDB. Chrome decides
+ // silently; Firefox may ask the person.
+ function askPersist(){
+  if(persistAsked)return
+  persistAsked=true
+  const storage=navigator.storage
+  if(!storage?.persist){persisted=false;update();return}
+  storage.persisted().then(done=>done||storage.persist()).then(done=>{persisted=!!done;update()},()=>{persisted=false;update()})
  }
  function warn(e){rescue();e.preventDefault();e.returnValue=true}
  window.addEventListener('pagehide',rescue)
@@ -60,6 +79,7 @@ function attach({capture,open,ready}){
   if(status.textContent!==label)status.textContent=label
   status.dataset.state=state
   status.dataset.pick=String(state==='idle'&&ask&&!(hasDrafts&&!started))
+  // The status always opens the same dialog. Choosing a folder happens there.
   let detail=linked?writer.folder+' / '+writer.name:
    !available?'이 브라우저는 폴더 지정을 지원하지 않습니다. JSON을 내려받아 보관하세요.':
    w.restored?'다시 폴더를 선택하면 원본과 별도의 작업 파일을 만듭니다.':
@@ -67,14 +87,14 @@ function attach({capture,open,ready}){
   if(demo)detail='새 화면에서 시작하면 편집할 때마다 저장돼요. 지금 편집한 예제는 아래에서 JSON으로 내려받을 수 있어요.'
   else if(local)detail+='\n브라우저 복구본 · '+time(w.meta.time)
   else if(!w.localError)detail+='\n편집할 때마다 이 브라우저에 복구본을 남깁니다.'
+  if(!demo&&!linked&&persisted===false)detail+='\n저장 공간이 부족하거나 오래 방문하지 않으면 브라우저가 복구본을 지울 수 있어요. 중요한 작업은 폴더를 지정하거나 JSON으로 받아 두세요.'
   const where=disk?'폴더에 저장됨':linked?'폴더에 저장 중':local?'이 브라우저에 저장됨':'자동 저장'
   $('saveWhere').textContent=demo?'예제는 자동 저장되지 않아요':where
   $('saveDetail').textContent=detail
   $('saveProblem').hidden=!problem
   $('saveProblem').textContent=[w.diskError,w.localError].filter(Boolean).join(' ')
   status.title=problem||detail
-  status.setAttribute('aria-label',status.dataset.pick==='true'?'자동 저장할 폴더 지정':label+' · 저장 위치와 최근 작업')
-  status.setAttribute('aria-haspopup',status.dataset.pick==='true'?'false':'dialog')
+  status.setAttribute('aria-label',label+' · 저장 위치와 최근 작업')
   $('chooseFolder').hidden=demo||!available
   $('chooseFolder').disabled=picking
   $('chooseFolder').lastChild.textContent=linked?'폴더 변경':'폴더 지정'
@@ -109,6 +129,7 @@ function attach({capture,open,ready}){
     w.meta=meta;w.local=version;w.localError=''
     if(w===current)pointTo(meta)
     hasDrafts=true
+    askPersist()
     check(w)
    }).catch(()=>{
     w.localError='브라우저에 저장하지 못했습니다. 저장 공간과 사이트 설정을 확인하거나 JSON을 내려받으세요.'
@@ -243,10 +264,39 @@ function attach({capture,open,ready}){
    const rows=await drafts.list()
    if(listing!==token||!recent.open)return
    hasDrafts=!!rows.length
-   $('draftMessage').textContent=hasDrafts?'작업을 선택하면 이어서 편집할 수 있습니다.':'아직 저장된 작업이 없습니다.'
-   $('draftList').replaceChildren(...rows.map(rowButton))
+   const used=await usage()
+   if(listing!==token||!recent.open)return
+   const counted=hasDrafts?'복구본 '+rows.length+'개'+(used?' · 사이트 저장 공간 약 '+used:'')+'. ':''
+   $('draftMessage').textContent=hasDrafts?counted+'작업을 선택하면 이어서 편집할 수 있습니다.':'아직 저장된 작업이 없습니다.'
+   const old=rows.slice(keepDrafts).filter(meta=>meta.id!==current.meta?.id)
+   const list=rows.map(rowButton)
+   if(old.length){
+    const tidy=document.createElement('button')
+    tidy.id='tidyDrafts'
+    tidy.textContent='오래된 복구본 '+old.length+'개 정리'
+    tidy.onclick=()=>tidyDrafts(old)
+    $('draftMessage').textContent+=' 복구본이 많아 저장 공간을 차지합니다. 최근 '+keepDrafts+'개만 남기고 정리할 수 있어요.'
+    list.unshift(tidy)
+   }
+   $('draftList').replaceChildren(...list)
    update()
   }catch{$('draftMessage').textContent='브라우저 저장 공간을 열 수 없습니다. 사이트 권한을 확인하세요.'}
+ }
+ async function usage(){
+  try{
+   const {usage:bytes}=await navigator.storage.estimate()
+   if(!Number.isFinite(bytes)||bytes<=0)return ''
+   return bytes>=1e9?(bytes/1e9).toFixed(1)+' GB':Math.max(1,Math.round(bytes/1e6))+' MB'
+  }catch{return ''}
+ }
+ async function tidyDrafts(rows){
+  if(!window.confirm('가장 오래된 복구본 '+rows.length+'개를 이 브라우저에서 삭제할까요? 폴더에 저장한 파일은 그대로 남습니다.'))return
+  let failed=0
+  for(const meta of rows){
+   try{await drafts.remove(meta)}catch{failed++}
+  }
+  if(recent.open)await browse()
+  if(failed)$('draftMessage').textContent='다른 탭에서 바뀐 복구본 '+failed+'개는 남겨 두었습니다. '+$('draftMessage').textContent
  }
  async function init(){
   const key=history.state?.atlasDraft,token=history.state?.atlasTab
@@ -274,7 +324,7 @@ function attach({capture,open,ready}){
  $('startBlank').onclick=()=>{menu.close();$('blank').click()}
  $('browseDrafts').onclick=browse
  $('save').onclick=show
- status.onclick=()=>status.dataset.pick==='true'?choose():show()
+ status.onclick=show
  window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='KeyS'||e.key.toLowerCase()==='s')){
    e.preventDefault()
@@ -282,7 +332,12 @@ function attach({capture,open,ready}){
   }
  })
  update()
- return {changed,offer,switchTo,init,project,example,get isExample(){return !!current.example}}
+ // Copy a personal facility into the linked folder, if there is one.
+ function facility(fileName,text){
+  const writer=current.writer
+  return writer?.facility?writer.facility(fileName,text):Promise.resolve(false)
+ }
+ return {changed,offer,switchTo,init,project,example,facility,get isExample(){return !!current.example}}
 }
 return {attach}
 })()

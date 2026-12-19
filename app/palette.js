@@ -14,7 +14,7 @@
   ]);
 
   function adjustment(code) {
-    if (code.startsWith('drawing.')||code.startsWith('community.')) return '폭·높이·깊이';
+    if (/^(drawing|community|library)\./.test(code)) return '폭·높이·깊이';
     if (window.AtlasAvenue.isTree(code)) return '종류·높이 조절';
     if (window.AtlasLots?.choice(code)) return '폭·깊이·층수';
     return special.get(code) || (window.ATLAS.items[code]?.stretchPolicy?.mode === 'tile' ? '길이 조절' : '');

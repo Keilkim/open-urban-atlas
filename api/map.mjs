@@ -5,8 +5,12 @@
 // https://operations.osmfoundation.org/policies/nominatim/
 // https://github.com/komoot/photon
 // https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage
+// https://dev.overpass-api.de/overpass-doc/en/preface/commons.html
 import {createHash} from 'node:crypto'
 import {lookup} from './_places.mjs'
+import '../app/mapquery.js'
+
+const Query=globalThis.AtlasMapQuery
 
 const userAgent='OpenUrbanAtlas/1.0 (+https://open-urban-atlas.vercel.app)'
 const maxBytes=4_000_000
@@ -70,7 +74,7 @@ function provider(action){
  if(action==='tiles')return {type:'tiles',url:new URL('https://tiles.openfreemap.org/planet')}
  const nominatim=process.env.MAP_NOMINATIM_URL?.trim()
  const type=action==='area'?'overpass':nominatim?'nominatim':'photon'
- const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||'https://maps.vk.com/osm/tools/overpass/api/interpreter':
+ const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||'https://overpass-api.de/api/interpreter':
   nominatim||process.env.MAP_PHOTON_URL?.trim()||'https://photon.komoot.io/api/'
  let url
  try{url=new URL(address)}catch{}
@@ -85,11 +89,12 @@ function results(data,type){
  const photon=type==='photon',rows=photon?data?.features:data
  if(!Array.isArray(rows)||rows.length>50)invalid()
  const results=[],seen=new Set()
+ let skipped=0
  for(const row of rows){
   let name,lat,lon
   if(photon){
    const p=row?.properties,g=row?.geometry
-   if(!record(p)||g?.type!=='Point'||!Array.isArray(g.coordinates))invalid()
+   if(!record(p)||g?.type!=='Point'||!Array.isArray(g.coordinates)){skipped++;continue}
    ;[lon,lat]=g.coordinates
    const street=[label(p.street),label(p.housenumber)].filter(Boolean).join(' ')
    const kind=p.osm_value==='park'?'공원':p.osm_value==='station'?'역':''
@@ -97,37 +102,25 @@ function results(data,type){
    name=[...new Set([place&&kind&&!place.endsWith(kind)?place+' ('+kind+')':place,
     label(p.state),label(p.city),label(p.county),label(p.district),label(p.locality),street].filter(Boolean))].join(' · ')
   }else{
-   if(!record(row)||![row.lat,row.lon].every(v=>typeof v==='number'||typeof v==='string'&&v.trim()))invalid()
+   if(!record(row)||![row.lat,row.lon].every(v=>typeof v==='number'||typeof v==='string'&&v.trim())){skipped++;continue}
    lat=Number(row.lat);lon=Number(row.lon);name=label(row.display_name)
   }
-  if(!name||!coordinates(lat,lon))invalid()
+  if(!name||!coordinates(lat,lon)){skipped++;continue}
   const key=lat+','+lon
   if(!seen.has(key))results.push({name:name.slice(0,240),lat,lon})
   seen.add(key)
   if(results.length>=6)break
  }
+ // Skip a malformed row rather than discarding every other match.
+ if(!results.length&&skipped)invalid()
  return {results}
 }
 
-// Keep tags consumed by mapdata.js, parkimport.js and the asset review.
-// Select complete ways and relation geometries. Cropping individual vertices
-// here would lose paths crossing the box and the holes of multipolygons.
-const classes=('highway building building:part amenity shop tourism office leisure craft place public_transport '+
- 'barrier natural man_made railway power emergency entrance historic traffic_sign crossing information '+
- 'landuse water waterway aeroway boundary route sport parking advertising industrial healthcare '+
- 'traffic_calming handrail kerb footway service park:entrance').split(' ')
-const allowed=new Set([...classes,...('type name name:ko proposed building:levels height roof:shape roof:levels sidewalk incline surface lanes '+
- 'indoor location level direction width est_width oneway lit crossing:markings traffic_signals cycleway bridge tunnel layer '+
- 'bus shelter bench tactile_paving wheelchair step_count material area').split(' ')])
-const land=['[leisure]','[natural~"^(wood|water|grassland)$"]','[water]',
- '[landuse~"^(forest|grass|meadow|village_green|recreation_ground|reservoir|basin)$"]',
- '[waterway=riverbank]','[boundary~"^(protected_area|national_park)$"]']
-function query([w,s,e,n]){
- const tags=classes.filter(k=>k!=='boundary').map(k=>'node["'+k+'"];way["'+k+'"];').join('')
- return '[out:json][timeout:20][bbox:'+[s,w,n,e].map(v=>v.toFixed(7)).join(',')+'];('+
-  tags+'way'+land.at(-1)+';'+
-  land.map(filter=>'rel[type~"^(multipolygon|boundary)$"]'+filter+';').join('')+');out geom;'
-}
+const allowed=new Set(Query.tags)
+// A single long river bank or park boundary can cover a whole district.
+// Leave such a feature out instead of refusing every other feature nearby.
+const maxLine=4000,maxRelation=20000,maxPoints=100000
+const malformed=Symbol('malformed'),oversized=Symbol('oversized')
 function area(data,bbox){
  if(data?.remark){
   if(/timed?\s*out/i.test(data.remark))timeout()
@@ -136,41 +129,60 @@ function area(data,bbox){
  }
  if(!Array.isArray(data?.elements))invalid()
  if(data.elements.length>10000)smaller()
- let points=0
  function point(p){
-  if(!coordinates(p?.lat,p?.lon))invalid()
+  if(!coordinates(p?.lat,p?.lon))throw malformed
   return {lon:p.lon,lat:p.lat}
  }
- function line(list){
-  if(!Array.isArray(list)||list.length<2)invalid()
-  if(list.length>4000||(points+=list.length)>100000)smaller()
+ function line(list,room=maxLine){
+  if(!Array.isArray(list)||list.length<2)throw malformed
+  if(list.length>Math.min(maxLine,room))throw oversized
   return list.map(point)
  }
- const elements=data.elements.map(row=>{
-  if(!Number.isSafeInteger(row?.id)||row.id<=0||!record(row.tags))invalid()
+ function element(row){
+  if(!Number.isSafeInteger(row?.id)||row.id<=0||!record(row.tags))throw malformed
   const tags={}
   for(const [k,v] of Object.entries(row.tags))if(allowed.has(k)){
-   if(typeof v!=='string')invalid()
+   if(typeof v!=='string')throw malformed
    tags[k]=v.slice(0,80)
   }
   const entry={type:row.type,id:row.id,tags}
-  if(row.type==='node'){
-   if(++points>100000)smaller()
-   Object.assign(entry,point(row))
-  }else if(row.type==='way')entry.geometry=line(row.geometry)
-  else if(row.type==='relation'){
-   if(!Array.isArray(row.members)||!['boundary','multipolygon'].includes(tags.type))invalid()
-   entry.members=[]
-   for(const m of row.members){
-    if(m?.type==='node'||!['outer','inner','',undefined].includes(m?.role))continue
-    if(m?.type!=='way'||!Number.isSafeInteger(m.ref)||m.ref<=0)invalid()
-    entry.members.push({type:'way',ref:m.ref,role:m.role||'',geometry:line(m.geometry)})
-   }
-   if(!entry.members.length)invalid()
-  }else invalid()
-  return entry
- })
- return {elements,bbox}
+  if(row.type==='node')return {entry:Object.assign(entry,point(row)),count:1}
+  if(row.type==='way'){
+   entry.geometry=line(row.geometry)
+   return {entry,count:entry.geometry.length}
+  }
+  if(row.type!=='relation'||!Array.isArray(row.members)||!['boundary','multipolygon'].includes(tags.type))throw malformed
+  entry.members=[]
+  let count=0
+  for(const m of row.members){
+   if(m?.type==='node'||!['outer','inner','',undefined].includes(m?.role))continue
+   if(m?.type!=='way'||!Number.isSafeInteger(m.ref)||m.ref<=0)throw malformed
+   const geometry=line(m.geometry,maxRelation-count)
+   count+=geometry.length
+   entry.members.push({type:'way',ref:m.ref,role:m.role||'',geometry})
+  }
+  if(!entry.members.length)throw malformed
+  return {entry,count}
+ }
+ const elements=[]
+ let points=0,skipped=0,large=0
+ for(const row of data.elements){
+  let item
+  try{item=element(row)}
+  catch(e){
+   if(e===malformed){skipped++;continue}
+   if(e===oversized){large++;continue}
+   throw e
+  }
+  if((points+=item.count)>maxPoints)smaller()
+  elements.push(item.entry)
+ }
+ if(!elements.length&&large)fail(413,'이 구역에는 지나치게 큰 수면이나 경계만 있습니다. 다른 구역을 고르거나 지도 파일로 작업하세요.')
+ if(!elements.length&&skipped)invalid()
+ const result={elements,bbox}
+ if(skipped)result.skipped=skipped
+ if(large)result.omitted={large}
+ return result
 }
 async function fetchData(url,options){
  const res=await fetch(url,options)
@@ -202,7 +214,7 @@ async function upstream({type,url},input,signal){
  const map=type==='overpass'
  if(map){
   options.method='POST'
-  options.body=new URLSearchParams({data:query(input)})
+  options.body=new URLSearchParams({data:Query.overpass(input)})
  }else{
   const params=type==='photon'?{q:input,limit:'6',countrycode:'KR'}:
    {q:input,limit:'6',format:'jsonv2',countrycodes:'kr','accept-language':'ko'}
@@ -217,7 +229,7 @@ async function upstream({type,url},input,signal){
 
 // This public data cache and request budget are per warm function instance.
 // Hash normalized inputs so search text is not retained as a key or logged.
-const cache=new Map(),active=new Map(),usage=new Map()
+const cache=new Map(),jobs=new Map(),active=new Map(),usage=new Map()
 let stored=0
 function reserve(action){
  const now=Date.now()
@@ -239,6 +251,20 @@ function remember(key,value,ttl){
  cache.set(key,{size,value,until:Date.now()+ttl})
  stored+=size
 }
+const sleep=ms=>new Promise(resolve=>{setTimeout(resolve,ms).unref?.()})
+// Wait for a shared promise unless this request ends first.
+function settle(promise,signal){
+ return new Promise((resolve,reject)=>{
+  const stop=()=>reject(signal.reason)
+  if(signal.aborted)return stop()
+  signal.addEventListener('abort',stop,{once:true})
+  promise.then(resolve,reject).finally(()=>signal.removeEventListener('abort',stop))
+ })
+}
+// Providers allow few parallel queries per address, and every visitor shares
+// this function's address. Queue briefly behind a running query of the same
+// kind instead of refusing a second visitor outright.
+const queueWait=10000
 async function load(action,input,signal){
  const client=provider(action)
  const key=createHash('sha256').update(JSON.stringify([client.type,client.url.href,input])).digest('hex')
@@ -248,24 +274,55 @@ async function load(action,input,signal){
   stored-=hit.size
   cache.delete(key)
  }
- reserve(action)
- if(active.has(action))retry(2)
- active.set(action,true)
- try{
-  const value=await upstream(client,input,signal)
-  signal.throwIfAborted()
-  remember(key,value,action==='search'?3600000:300000)
-  return value
- }catch(e){
-  if(e.status===429)usage.get(action).next=Date.now()+Number(e.extra['Retry-After'])*1000
-  throw e
- }finally{active.delete(action)}
+ let job=jobs.get(key)
+ if(!job){
+  reserve(action)
+  const ahead=active.get(action)
+  if(ahead){
+   await settle(Promise.race([ahead.catch(()=>{}),sleep(queueWait)]),signal)
+   job=jobs.get(key)
+   if(!job&&active.has(action))retry(5)
+  }
+ }
+ // Identical requests share one upstream call. It stops only when every
+ // request waiting for it has gone.
+ if(!job){
+  const control=new AbortController()
+  job={waiting:0,control}
+  job.promise=(async()=>{
+   try{
+    const value=await upstream(client,input,AbortSignal.any([control.signal,AbortSignal.timeout(26000)]))
+    remember(key,value,action==='search'?3600000:300000)
+    return value
+   }catch(e){
+    if(e.status===429)usage.get(action).next=Date.now()+Number(e.extra['Retry-After'])*1000
+    throw e
+   }finally{
+    jobs.delete(key)
+    if(active.get(action)===job.promise)active.delete(action)
+   }
+  })()
+  jobs.set(key,job)
+  active.set(action,job.promise)
+ }
+ job.waiting++
+ const leave=()=>{if(--job.waiting===0)job.control.abort()}
+ signal.addEventListener('abort',leave,{once:true})
+ try{return await settle(job.promise,signal)}
+ finally{signal.removeEventListener('abort',leave)}
+}
+// Operators need to see provider failures. Never log the search text, the
+// coordinates or upstream bodies: only the kind of request and the outcome.
+function log(action,err,cause){
+ if(err.status<413)return
+ console.error(JSON.stringify({route:'api/map',action:['search','address','area','tiles'].includes(action)?action:'unknown',
+  status:err.status,cause:cause instanceof Failure?'handled':cause?.name||'unknown'}))
 }
 export default {
  async fetch(request){
   const h=request.headers
   const deadline=AbortSignal.timeout(27000)
-  let signal=AbortSignal.any([request.signal,deadline])
+  let signal=AbortSignal.any([request.signal,deadline]),action
   try{
    if(request.method!=='POST')fail(405,'POST 요청만 지원합니다.',{Allow:'POST'})
    if(h.get('origin')!==new URL(request.url).origin||h.get('x-atlas-request')!=='map'||
@@ -274,6 +331,7 @@ export default {
    let body
    try{body=await json(request,2048,()=>fail(413,'검색 요청이 너무 큽니다.'),signal)}
    catch(e){if(e instanceof Failure)throw e;fail(400,'지도 요청을 읽을 수 없습니다.')}
+   action=body?.action
    const input=validate(body)
    // Use the Korean index before sending a name off site. Users can also ask
    // for street addresses and other matches via a separate search button.
@@ -281,13 +339,14 @@ export default {
     const local=lookup(input)
     if(local.results.length)return response(serialize(local))
    }
-   const action=body.action==='address'?'search':body.action
-   if(action==='search')signal=AbortSignal.any([signal,AbortSignal.timeout(8000)])
+   const kind=body.action==='address'?'search':body.action
+   if(kind==='search')signal=AbortSignal.any([signal,AbortSignal.timeout(8000)])
    signal.throwIfAborted()
-   return response(await load(action,input,signal))
+   return response(await load(kind,input,signal))
   }catch(e){
    const err=signal.aborted?new Failure(504,'지도 요청이 취소되었거나 시간이 초과됐습니다.'):
     e instanceof Failure?e:new Failure(502,'지도 서비스에서 데이터를 받지 못했습니다. 잠시 후 다시 시도하세요.')
+   log(action,err,e)
    return response(JSON.stringify({error:err.message}),err.status,err.extra)
   }
  }

@@ -171,6 +171,8 @@ def checkout(context, file):
     for path in ('index.html', 'vercel.json', 'tools/build-web.mjs'):
         (repo/path).parent.mkdir(exist_ok=True)
         copyfile(ROOT/path, repo/path)
+    # The web build minifies with the checkout's esbuild.
+    (repo/'node_modules').symlink_to(ROOT/'node_modules', target_is_directory=True)
     index = repo/'index.html'
     page = context.new_page()
     errors = []

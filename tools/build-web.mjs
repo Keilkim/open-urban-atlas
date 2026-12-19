@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import { gzipSync } from 'node:zlib'
+import { transformSync } from 'esbuild'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
@@ -103,21 +104,56 @@ const sample = JSON.stringify({
   attribution: '© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
 })
 const sampleFile = { url: emit('json', sample), integrity: integrity(sample) }
+
+// Minify after joining so classic scripts keep their shared top-level
+// names: without a module format esbuild renames only local bindings.
+// Check syntax again afterwards, before any hash is taken.
+function minify(code, loader, filename) {
+  const { code: out, warnings } = transformSync(code, { loader, minify: true, legalComments: 'inline', charset: 'utf8' })
+  assert(!warnings.length, 'Minifier warning in ' + filename + ': ' + warnings.map(w => w.text).join('; '))
+  if (loader === 'js') new Script(out, { filename })
+  return out
+}
+
+// Research dialogs open from the ⋯ menu only, so the hosted build fetches
+// them on first use. Each defines one window function and nothing else.
+const lazy = { 'app/label.js': 'openLabels', 'app/manager.js': 'openManager' }
+const lazyFiles = Object.create(null)
+for (const [name, global] of Object.entries(lazy)) {
+  assert(scripts.includes(name), 'Expected ' + name)
+  const code = read(name)
+  assert(code.includes('window.' + global + ' =') || code.includes('window.' + global + '='), name + ' must define window.' + global)
+  new Script(code, { filename: name })
+  const out = minify(code, 'js', name)
+  lazyFiles[global] = { url: emit('js', out), integrity: integrity(out) }
+}
+const loader = `window.AtlasLazyFiles=${JSON.stringify(lazyFiles)};
+(()=>{const files=window.AtlasLazyFiles,pending=Object.create(null)
+function load(name){return pending[name]??=new Promise((resolve,reject)=>{const script=document.createElement('script')
+script.src=files[name].url;script.integrity=files[name].integrity;script.crossOrigin='anonymous'
+script.onload=()=>window[name]===stub[name]?reject(new Error('missing')):resolve()
+script.onerror=()=>{delete pending[name];script.remove();reject(new Error('network'))}
+document.head.append(script)})}
+const stub=Object.create(null)
+for(const name of Object.keys(files))window[name]=stub[name]=(...args)=>load(name).then(()=>window[name](...args),()=>{
+window.alert('도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 누르세요.')})})();`
 const boot = [
   'window.VIEWS={};',
   'window.OUTLINES={};',
   'window.INNER_EDGES={};',
   'window.AtlasMapSample=' + JSON.stringify(sampleFile) + ';',
   'window.AtlasArtFiles=' + JSON.stringify(manifest) + ';',
-  'window.AtlasArtIntegrity=' + JSON.stringify(artIntegrity) + ';'
+  'window.AtlasArtIntegrity=' + JSON.stringify(artIntegrity) + ';',
+  loader
 ].join('\n')
-const js = scripts.slice(1).filter(name => name !== 'app/outlines.js' && name !== sampleSource)
+const joined = scripts.slice(1).filter(name => name !== 'app/outlines.js' && name !== sampleSource && !lazy[name])
   .map(name => name === 'app/views.js' ? boot : read(name))
   .join('\n;\n')
-new Script(js, { filename: 'editor.js' }) // Check syntax after joining classic scripts.
-const css = styles.map(read).join('\n')
+new Script(joined, { filename: 'editor.js' }) // Check syntax after joining classic scripts.
+const js = minify(joined, 'js', 'editor.js')
+const css = minify(styles.map(read).join('\n'), 'css', 'editor.css')
 const styleLink = '<link rel="stylesheet" href="' + emit('css', css) + '" integrity="' + integrity(css) + '">'
-const tags = [catalog, js].map(code =>
+const tags = [minify(catalog, 'js', 'catalog.js'), js].map(code =>
   '<script src="' + emit('js', code) + '" integrity="' + integrity(code) + '"></script>'
 ).join('\n')
 
@@ -177,6 +213,8 @@ function report(label, bodies) {
   const gzip = bodies.reduce((sum, text) => sum + gzipSync(text).length, 0)
   console.log(label + ' (' + bodies.length + ' files)  ' + kib(raw) + ' raw  ' + kib(gzip) + ' gzip')
 }
-report('Initial HTML, CSS and JS', [output, ...[...files].filter(([k]) => !k.endsWith('.json')).map(([, v]) => v)])
+const lazyNames = new Set(Object.values(lazyFiles).map(file => file.url.slice('./static/'.length)))
+report('Initial HTML, CSS and JS', [output, ...[...files].filter(([k]) => !k.endsWith('.json') && !lazyNames.has(k)).map(([, v]) => v)])
+report('Research dialogs on first use', [...lazyNames].map(name => files.get(name)))
 report(Object.keys(manifest).length + ' assets × 4 views', Object.keys(artIntegrity).map(url => files.get(url.slice('./static/'.length))))
 report('Haebangchon sample', [sample])

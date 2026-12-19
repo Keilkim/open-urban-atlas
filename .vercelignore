@@ -5,7 +5,6 @@
 !/index.html
 !/api
 /api/*
-!/api/facility.mjs
 !/api/map.mjs
 !/api/_tiles.mjs
 !/api/_tiledata.mjs

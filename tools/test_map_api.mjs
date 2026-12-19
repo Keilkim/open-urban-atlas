@@ -10,6 +10,9 @@ for(const m of ['maplayout','parkimport','mapdata'])await import('../app/'+m+'.j
 for(const key of ['MAP_NOMINATIM_URL','MAP_PHOTON_URL','MAP_OVERPASS_URL'])delete process.env[key]
 
 const nativeFetch=globalThis.fetch,originalNow=Date.now,originalTimeout=AbortSignal.timeout
+// Collect operator logs to check they never contain search text or places.
+const logs=[],originalError=console.error
+console.error=(...args)=>logs.push(args.join(' '))
 let clock=originalNow()
 Date.now=()=>clock
 const advance=(ms=61000)=>clock+=ms
@@ -131,7 +134,7 @@ try{
  assert.deepEqual(body.bbox,bbox)
  assert(!JSON.stringify(body).includes(secret))
  assert(!Object.hasOwn(body.elements[1],'nodes'))
- assert.equal(targets.at(-1).url.href,'https://maps.vk.com/osm/tools/overpass/api/interpreter')
+ assert.equal(targets.at(-1).url.href,'https://overpass-api.de/api/interpreter')
  const request=requests.at(-1),query=new URLSearchParams(request.body).get('data')
  assert.equal(request.method,'POST')
  assert.match(request.headers['content-type'],/application\/x-www-form-urlencoded/)
@@ -305,9 +308,54 @@ try{
  AbortSignal.timeout=()=>originalTimeout(100)
  await expectError(post(tiles),504)
  assert(targets.at(-1).config.signal.aborted)
+ // Skip a malformed row and leave out oversized features instead of failing.
+ AbortSignal.timeout=originalTimeout
+ delay=null;status=200;extra={}
+ advance(301000)
+ const water={type:'relation',id:90,tags:{type:'multipolygon',natural:'water'},
+  members:Array.from({length:6},(_,i)=>({type:'way',ref:i+1,role:'outer',geometry:Array(3999).fill(a)}))}
+ mock={elements:[osm.elements[5],{...osm.elements[1],id:7,geometry:[a,null]},water,
+  {...osm.elements[4],id:8,geometry:Array(4001).fill(a)}]}
+ const partial=await (await post(area)).json()
+ assert.deepEqual(partial.elements.map(e=>e.id),[6])
+ assert.equal(partial.skipped,1)
+ assert.deepEqual(partial.omitted,{large:2})
+ // Identical requests share one upstream query. Another area queues behind it.
+ advance()
+ let release
+ const gate=new Promise(resolve=>release=resolve)
+ delay=async res=>{
+  await gate
+  res.writeHead(200,{'content-type':'application/json'})
+  res.end(JSON.stringify({elements:[osm.elements[5]]}))
+ }
+ const waitFor=async test=>{for(let i=0;i<200&&!test();i++)await new Promise(r=>setTimeout(r,10))}
+ const shared={action:'area',bbox:[126.99,37.55,126.991,37.551]},queued={action:'area',bbox:[126.992,37.55,126.993,37.551]}
+ const count=requests.length
+ const twins=[post(shared),post(shared)]
+ await waitFor(()=>requests.length>count)
+ await new Promise(r=>setTimeout(r,50))
+ advance(1001)
+ const later=post(queued)
+ await new Promise(r=>setTimeout(r,80))
+ assert.equal(requests.length,count+1)
+ release()
+ const [firstTwin,secondTwin]=await Promise.all(twins)
+ assert.equal(firstTwin.status,200)
+ assert.deepEqual(await firstTwin.json(),await secondTwin.json())
+ assert.equal((await later).status,200)
+ assert.equal(requests.length,count+2)
+ delay=null
+ assert(logs.length)
+ for(const line of logs){
+  const entry=JSON.parse(line)
+  assert.deepEqual(Object.keys(entry),['route','action','status','cause'])
+  for(const leak of [secret,'서울숲','126.98','37.54','검색시험'])assert(!line.includes(leak),line)
+ }
  console.log('PASS · map BFF, Korean search, OpenStreetMap geometry, OpenFreeMap tiles, cache, limits, timeout and cancellation')
 }finally{
  globalThis.fetch=nativeFetch
+ console.error=originalError
  Date.now=originalNow
  AbortSignal.timeout=originalTimeout
  for(const s of [server,source]){s.close();s.closeAllConnections()}

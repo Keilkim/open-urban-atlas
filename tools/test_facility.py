@@ -82,6 +82,8 @@ def review(page, root, raw):
         shutil.copy2(ROOT / relative, root / relative)
     # Keep the fixture independent of future catalogue additions.
     (root / 'app/approved.js').write_text('window.AtlasApproved={};\n')
+    # The web build minifies with the checkout's esbuild.
+    (root / 'node_modules').symlink_to(ROOT / 'node_modules', target_is_directory=True)
     submitted = 'contributions/kiosk.facility.json'
     (root / submitted).write_bytes(raw)
     def build():
