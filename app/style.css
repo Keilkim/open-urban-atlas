@@ -215,3 +215,14 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
 #flatHeight[hidden],#turnObject[hidden],#turnPick[hidden],#pickTools #turnPick[hidden]{display:none}
 
 #inspector .row[hidden],#inspector #copy[hidden]{display:none}
+#helpMenu{width:min(560px,95vw)}
+#helpMenu .helpToc{position:sticky;top:-24px;z-index:1;display:flex;flex-wrap:wrap;gap:4px;margin:4px -6px 8px;padding:8px 6px;background:var(--paper);border-bottom:1px solid var(--edge)}
+#helpMenu .helpToc button{font-size:12.5px;padding:5px 9px;border-radius:14px;border:1px solid var(--edge)}
+#helpMenu h3{font-size:15px;margin:20px 0 4px;scroll-margin-top:56px}
+#helpMenu dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13px;line-height:1.5;margin:8px 0;color:#445b56}
+#helpMenu dt{font-weight:650;color:var(--ink)}
+#helpMenu dd{margin:0}
+#helpMenu kbd{font:inherit;font-size:12px;white-space:nowrap}
+.menuGroup{font-size:11px;color:var(--muted);padding:10px 12px 2px;border-top:1px solid var(--edge);margin-top:4px}
+/* Phones keep the menu short: only the divider shows, the label stays for screen readers. */
+@media(max-width:720px){.menuGroup{font-size:0;line-height:0;padding:0;margin:3px 0}}

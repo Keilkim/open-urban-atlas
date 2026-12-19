@@ -48,7 +48,9 @@ def check(browser, origin):
     for directive in ('default-src', 'object-src', 'script-src-attr', 'worker-src',
                       'frame-src', 'frame-ancestors', 'form-action', 'base-uri'):
         assert directive + " 'none'" in policy
-    assert "script-src 'self';" in policy and "connect-src 'self';" in policy
+    # Photo analysis sends the person's own key straight to these two providers.
+    assert "script-src 'self';" in policy
+    assert "connect-src 'self' https://api.openai.com https://generativelanguage.googleapis.com;" in policy
     assert headers['referrer-policy'] == 'no-referrer'
     assert headers['x-content-type-options'] == 'nosniff'
     meta = page.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute('content')
@@ -57,6 +59,7 @@ def check(browser, origin):
         ...Object.fromEntries(Array.from(document.querySelectorAll('script[src], link[rel=stylesheet]'),
              el => [el.getAttribute('src') || el.getAttribute('href'), el.integrity])),
         ...AtlasArtIntegrity,
+        ...Object.fromEntries(Object.values(AtlasLazyFiles).map(file => [file.url, file.integrity])),
         [AtlasMapSample.url]: AtlasMapSample.integrity
     })""")
     assert static == {'./static/' + file.name: fingerprint(file) for file in (DIST / 'static').iterdir()}

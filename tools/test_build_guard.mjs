@@ -42,6 +42,8 @@ try {
   for (const file of [cli, 'index.html', 'vercel.json', ...modules.map(file => 'app/' + file.name)]) {
     copyFileSync(source(file), path(file))
   }
+  // The build minifies with the checkout's esbuild. Link the packages only.
+  symlinkSync(new URL('../node_modules', import.meta.url), path('node_modules'), 'dir')
   writeFileSync(path('.env.local'), 'API_KEY=' + marker)
   writeFileSync(path('survey/notes.png'), marker)
   build()

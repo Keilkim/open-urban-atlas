@@ -27,12 +27,13 @@
     <button id="more" class="sq" data-icon="more" aria-label="추가 도구" aria-expanded="false" aria-controls="secondary"></button>
     <div id="secondary">
       <button id="openMap" data-icon="map" aria-haspopup="dialog">지도에서 만들기</button>
-      <button id="openParks" data-icon="layers" aria-haspopup="dialog">공원·지형 계획</button>
+      <button id="openParks" data-icon="park" aria-haspopup="dialog">공원·지형 계획</button>
       <button id="reset" data-icon="reset" title="서울 사거리 예제 열기">예제 열기</button>
-      <button id="manage" data-icon="layers">에셋 관리</button>
       <button id="analyze" data-icon="graph" aria-haspopup="dialog">연결 분석</button>
-      <button id="label" data-icon="label">사진 라벨링</button>
       <button id="help" data-icon="info" title="도움말" aria-label="도움말"><span>도움말</span></button>
+      <span class="menuGroup" id="advancedTools">고급 · 자료 정리</span>
+      <button id="manage" data-icon="assets" aria-describedby="advancedTools">에셋 관리</button>
+      <button id="label" data-icon="label" aria-describedby="advancedTools">사진 라벨링</button>
     </div>
     <span class="rule"></span>
     <button id="blank" data-icon="new" title="자동 저장되는 빈 화면 열기">새 화면</button>
@@ -66,7 +67,7 @@
     <button id="offerFolder" hidden data-icon="open">자동 저장할 폴더 지정</button>
   </aside>
   <main id="workspace">
-    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="도시 편집 영역">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="도시 편집 영역. 방향키로 선택한 물체를 옮기거나 화면을 이동, +와 −로 확대·축소, 0으로 전체 보기" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 R Delete Escape Control+D Meta+D">
       <defs id="libraryArt"></defs><defs id="lightDefs"></defs>
       <defs><pattern id="grid" patternUnits="userSpaceOnUse" width="56" height="32"><path d="M0 16 28 0 56 16 28 32Z" fill="none" stroke="#d4e0da" stroke-width=".7"/></pattern></defs>
       <g id="world"><g id="draw"></g><g id="highlight" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
@@ -76,8 +77,8 @@
       <h2>바닥부터 그려 볼까요?</h2>
       <div id="startChoices">
         <button id="startRoad" data-icon="road">차도 그리기</button>
-        <button id="startWalk" data-icon="layers">보도 깔기</button>
-        <button id="startSite" data-icon="layers">대지 깔기</button>
+        <button id="startWalk" data-icon="walk">보도 깔기</button>
+        <button id="startSite" data-icon="site">대지 깔기</button>
       </div>
       <div><button id="startKits">사거리 등 세트 보기</button><button id="startMap" aria-haspopup="dialog">지도에서 만들기</button></div>
       <p id="startMessage">이 브라우저에 자동 저장됩니다.</p>
@@ -205,7 +206,7 @@
   <section id="mapFinder" aria-label="OSM 장소 검색과 영역 선택" hidden>
     <div class="finderTop">
       <button id="finderBack">← 돌아가기</button>
-      <input id="finderQuery" type="search" placeholder="장소·주소 또는 위도, 경도" aria-label="장소·주소 또는 위도, 경도 검색" maxlength="200" autocomplete="off">
+      <input id="finderQuery" type="search" placeholder="장소·주소 또는 위도, 경도" aria-label="장소·주소 또는 위도, 경도 검색" maxlength="100" autocomplete="off">
       <button id="finderSearch" class="mainAction">검색</button>
     </div>
     <div class="finderGrid">
@@ -247,7 +248,7 @@
         <p id="finderDetailHint">도로·건물·공원·숲·산책로와 시설물을 함께 조회합니다. 한 변 최대 1.5 km입니다.</p>
         <button id="finderTilesFetch" aria-describedby="finderQuickHint">간편 지도로 불러오기</button>
         <p id="finderQuickHint">상세 조회가 느릴 때 같은 영역을 엽니다. 일부 시설물과 길의 속성이 생략되고 경계가 단순해질 수 있습니다.</p>
-        <p class="finderPrivacy">국내 장소 목록에 없거나 다른 결과를 찾을 때만 검색어를 Photon에 보냅니다. 상세 범위는 VK Maps의 Overpass(러시아), 간편 지도 구역 번호는 OpenFreeMap에 전달됩니다. 배경지도는 OSM에서 받습니다. 민감한 위치는 입력하지 마세요.</p>
+        <p class="finderPrivacy">국내 장소 목록에 없거나 다른 결과를 찾을 때만 검색어를 Photon에 보냅니다. 상세 범위는 FOSSGIS가 운영하는 Overpass(독일), 간편 지도 구역 번호는 OpenFreeMap에 전달됩니다. 배경지도는 OSM에서 받습니다. 민감한 위치는 입력하지 마세요.</p>
       </section>
     </div>
   </section>
@@ -454,48 +455,68 @@
   <p id="draftMessage" role="status"></p>
   <div id="draftList"></div>
 </dialog>
-<dialog id="helpMenu"><div class="dialogHead"><h2>도시 편집기 사용법</h2><button data-icon="close" class="sq" data-close aria-label="닫기"></button></div>
+<dialog id="helpMenu" aria-labelledby="helpTitle"><div class="dialogHead"><h2 id="helpTitle">도시 편집기 사용법</h2><button data-icon="close" class="sq" data-close aria-label="닫기"></button></div>
+  <nav class="helpToc" aria-label="도움말 목차"><button type="button" data-help="helpStart">시작하기</button><button type="button" data-help="helpStreet">거리 그리기</button><button type="button" data-help="helpEdit">물체 편집</button><button type="button" data-help="helpDrawing">내 도면과 AI</button><button type="button" data-help="helpView">시점과 환경</button><button type="button" data-help="helpSave">저장과 분석</button><button type="button" data-help="helpKeys">단축키</button><button type="button" data-help="helpTerms">용어</button></nav>
+  <section aria-labelledby="helpStart"><h3 id="helpStart">시작하기</h3>
   <p><b>그림으로 고르기</b>　먼저 길, 건물, 나무처럼 원하는 종류를 고르세요. 그 아래 그림을 누른 다음 장면을 누르거나 끌어 보세요. 세트는 여러 물체를 한꺼번에 놓습니다. 배치 중 톱니바퀴를 누르면 크기와 모양을 바꿀 수 있습니다.</p>
-  <p><b>자동 저장</b>　예제는 자동 저장되지 않습니다. ‘새 화면’을 누르면 편집할 때마다 이 브라우저에 저장됩니다. 폴더를 지정하면 별도 작업 파일도 함께 갱신됩니다. 새 화면을 만들거나 파일을 다시 열 때는 폴더를 다시 선택하세요. Ctrl 또는 ⌘와 S를 누르면 저장 메뉴에서 최근 작업을 열거나 예제를 포함한 장면을 내려받을 수 있습니다.</p>
-  <p><b>이미지로 만들기</b>　만들기에서 정면 사진이나 그림을 열고, 막대를 밀어 폭·높이·깊이를 맞추세요. 정면도에서 불빛을 누르고 빛을 켤 자리를 찍으세요. 점을 끌어 옮기고 다시 누르면 지워집니다. 네 방향을 확인한 뒤 장면에 배치하세요. ‘AI로 도면 만들기’에서 ‘사진 분석’을 누르면 선택한 사진의 축소본을 AI 제공사에 보냅니다. 장면에는 도면만 저장합니다.</p>
-  <p><b>연결 분석</b>　물체를 선택한 뒤 ⋯에서 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
-  <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다.</p>
-  <p><b>거리 그리기</b>　차도, 보도, 대지 중 하나로 시작하세요. 차도를 끌면서 직각으로 꺾으면 코너가 생깁니다. 사각형을 닫으면 ‘안쪽 보도 깔기’로 둘레를 채울 수 있어요. R을 누르면 직선으로만 그립니다.</p>
+  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택이나 완료를 누르면 배치가 끝납니다.</p>
+  <p><b>검색과 조합</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택됩니다. ‘세트’에서 여러 시설을 함께 놓고 ‘조합 분리’가 있는 항목은 하나씩 편집할 수 있습니다. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
+  <p><b>크기와 방향</b>　검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 물체만 보입니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
+  </section>
+  <section aria-labelledby="helpStreet"><h3 id="helpStreet">거리 그리기</h3>
+  <p><b>거리 그리기</b>　차도, 보도, 대지 중 하나로 시작하세요. 차도를 끌면서 직각으로 꺾으면 코너가 생깁니다. 사각형을 닫으면 ‘안쪽 보도 깔기’로 둘레를 채울 수 있어요. 차도를 고른 뒤 끌기 전에 R을 누르면 방향이 고정돼 직선으로만 그립니다. 누를 때마다 90° 돌고, 속성 창의 ‘끌기 방향 따르기’를 다시 켜면 꺾어 그릴 수 있습니다. 다른 물체에서 R은 배치 중이거나 선택한 물체를 90° 돌립니다.</p>
+  <p><b>도로와 보도</b>　차도와 보도의 초록 손잡이는 길이, 파랑은 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
+  <p><b>폭 조절</b>　그린 차도나 보도를 선택하고 파란 손잡이를 끌거나 ‘폭’을 누르세요. 잡은 쪽만 움직입니다. 양쪽을 대칭으로 조절하려면 Alt(Option)를 누르고 끄세요. 스냅을 켜고 붙어 있는 보도를 길과 직각으로 끌면 차도 폭이 따라 바뀝니다. 보도만 옮기려면 스냅을 끄세요.</p>
   <p><b>도로 중간 넓히기</b>　직선 차도를 선택하고 ‘폭’에서 ‘일부 구간만 폭 조절’을 누르세요. 바꿀 구간을 끌어 표시하고 − 또는 ＋로 폭을 정한 뒤 적용하세요.</p>
-  <p><b>차량과 자전거 통행로</b>　차도를 옮기거나 돌리면 길을 따라 놓은 차량과 통행로가 같이 움직입니다. 따로 옮기려면 해당 물체만 끌어 주세요. 차도를 지우면 그 차도에만 놓인 차량과 통행로도 지워집니다. 실행 취소 한 번으로 모두 복원할 수 있어요.</p>
+  <p><b>보도블록</b>　영역은 두 모서리 사이를 채우고, 선은 꺾어 그릴 수 있어요. 여러 칸을 끌어 깔면 바로 선택됩니다. 다시 끌면 함께 움직여요. 계속 그리려면 ‘보도 더 깔기’를 누르거나 Shift를 누른 채 손을 떼세요. 한 칸씩 옮기려면 ‘묶음 풀기’를 누르세요. 좁은 틈은 스냅을 켜고 틈을 따라 끌어 메우세요.</p>
   <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 차도 폭과 두 도로의 기능에 맞춰 코너 반경이 커집니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
   <p><b>진입 차로</b>　빈 장면에 사거리를 놓고 차도 폭에서 왕복 4·6차로를 골라 보세요. 직접 그린 삼거리와 사거리에서는 횡단보도 조합을 진입로에 맞추세요. 공간이 있으면 정지선과 차로별 방향 예시를 그립니다. 속성에서 진행 화살표만 끌 수 있습니다.</p>
-  <p><b>부품 설치</b>　신호 버튼은 신호등 지주에, 간판은 건물 외벽에, 물탱크는 평평한 옥상에 놓으세요. 가로수 보호대나 보호판을 고른 뒤 나무를 누르면 함께 움직입니다. 가공선은 전주를 두 개 이상 놓고 한쪽을 누르면 가장 가까운 전주에 연결됩니다.</p>
-  <p><b>환경</b>　화면 위에서 낮, 노을, 밤을 고르세요. 환경을 열어 해와 달을 좌우로 끌면 방향이 바뀝니다. 빛 높이를 올리면 그림자가 짧아집니다. 시간과 조명을 펼치면 가로등과 실내등 밝기, 조명 색도 바꿀 수 있습니다. 조명 효과를 끄려면 도면 또는 효과 끄기를 누르세요.</p>
-  <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
-  <p><b>보도블록</b>　영역은 두 모서리 사이를 채우고, 선은 꺾어 그릴 수 있어요. 여러 칸을 끌어 깔면 바로 선택됩니다. 다시 끌면 함께 움직여요. 계속 그리려면 ‘보도 더 깔기’를 누르거나 Shift를 누른 채 손을 떼세요. 한 칸씩 옮기려면 ‘묶음 풀기’를 누르세요. 좁은 틈은 스냅을 켜고 틈을 따라 끌어 메우세요.</p>
-  <p><b>차량 진입로</b>　차량 출입구와 차도 사이의 보도를 선택하고 ‘진입로 내기’를 누르세요. 같은 자리에서 ‘보도 복원’으로 되돌릴 수 있어요.</p>
+  <p><b>횡단보도</b>　보도와 맞닿은 직선 차도에 횡단보도 조합을 놓으면 높은 쪽 턱이 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택한 뒤 ‘추가’에서 횡단보도 단품을 고르세요.</p>
   <p><b>턱낮춤</b>　보도와 차도 사이에 연석이 자동으로 생깁니다. 턱낮춤을 고르고 높은 턱을 누르거나 경계를 따라 끌어 보세요. 사거리 모서리까지 이어서 낮출 수 있습니다. 빨간 곳에는 설치할 수 없습니다. 낮춘 구간은 양 끝 손잡이로 폭을 바꾸세요.</p>
-  <p><b>길에 추가하기</b>　차도나 보도를 선택하고 ‘추가’를 누르세요. 차선, 버스전용차로, 점자블록처럼 설치할 수 있는 항목이 나옵니다. 원하는 그림을 고른 뒤 설치할 곳을 누르세요. 검색으로도 찾을 수 있습니다.</p>
   <p><b>교차로 턱낮춤</b>　교차로 가운데를 누르면 ‘전체 턱낮춤’, 모서리를 누르면 ‘이 코너 턱낮춤’을 고를 수 있습니다. 보도를 나중에 깔아도 낮아집니다. 턱을 복원하면 직접 그린 낮춤은 남습니다.</p>
   <p><b>스크램블</b>　사거리를 놓기 전이나 놓은 뒤 가운데에서 고르세요. 대각선 횡단보도가 생기고 네 코너가 낮아집니다. ‘일반’을 누르면 이전 턱낮춤으로 돌아갑니다.</p>
   <p><b>사거리 부분 편집</b>　횡단보도나 턱낮춤을 직접 클릭해 위치와 폭을 조절하세요. 보도를 클릭하면 주황 손잡이로 높이를 바꿀 수 있습니다. Esc를 누르면 사거리 전체가 선택됩니다. 개별로 숨긴 곳은 ‘숨긴 부분 복원’에서 다시 표시하세요.</p>
-  <p><b>검색과 조합</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택됩니다. ‘세트’에서 여러 시설을 함께 놓고 ‘조합 분리’가 있는 항목은 하나씩 편집할 수 있습니다. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
-  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택이나 완료를 누르면 배치가 끝납니다.</p>
+  <p><b>교통섬</b>　왕복 6차로끼리 만나는 삼거리·사거리에서 공간이 충분하면 우회전 교통섬을 그립니다. 속성에서 자동 배치를 끌 수 있습니다. 표시 조건은 개념도용이며 현장별 설치 요건은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
+  <p><b>차량 진입로</b>　차량 출입구와 차도 사이의 보도를 선택하고 ‘진입로 내기’를 누르세요. 같은 자리에서 ‘보도 복원’으로 되돌릴 수 있어요.</p>
+  <p><b>길에 추가하기</b>　차도나 보도를 선택하고 ‘추가’를 누르세요. 차선, 버스전용차로, 점자블록처럼 설치할 수 있는 항목이 나옵니다. 원하는 그림을 고른 뒤 설치할 곳을 누르세요. 검색으로도 찾을 수 있습니다.</p>
+  <p><b>차량과 자전거 통행로</b>　차도를 옮기거나 돌리면 길을 따라 놓은 차량과 통행로가 같이 움직입니다. 따로 옮기려면 해당 물체만 끌어 주세요. 차도를 지우면 그 차도에만 놓인 차량과 통행로도 지워집니다. 실행 취소 한 번으로 모두 복원할 수 있어요.</p>
+  </section>
+  <section aria-labelledby="helpEdit"><h3 id="helpEdit">물체 편집</h3>
+  <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 차량 외의 물체는 우클릭으로 삭제합니다.</p>
+  <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
+  <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
+  <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
+  <p><b>스냅과 높이</b>　가까운 격자선이나 접합점이 없으면 커서 위치에 놓입니다. 왼쪽 아래에서 격자 간격을 정하고 Alt로 스냅을 잠시 끌 수 있습니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
+  <p><b>부품 설치</b>　신호 버튼은 신호등 지주에, 간판은 건물 외벽에, 물탱크는 평평한 옥상에 놓으세요. 가로수 보호대나 보호판을 고른 뒤 나무를 누르면 함께 움직입니다. 가공선은 전주를 두 개 이상 놓고 한쪽을 누르면 가장 가까운 전주에 연결됩니다.</p>
   <p><b>건물</b>　건물 형태를 고르고 클릭하거나 대지의 모서리에서 맞은편까지 끌어 보세요. 초록 손잡이는 정면 폭, 파랑은 깊이, 지붕 위 주황은 층수를 조절합니다. 기존 건물과 겹치면 멈춥니다.</p>
   <p><b>앞 바닥</b>　골목 포장·주차 마당·차량 진입부·지하주차장은 대지 안에 생깁니다. 드래그할 때는 이 공간까지 포함하세요. 보도는 별도로 놓습니다. 건물 도구에서 ‘건물 앞 거리 예제 열기’를 눌러 네 가지를 비교하세요.</p>
   <p><b>진입부 단면 비교</b>　지하주차장이나 차량 진입부가 있는 건물을 클릭하세요. 물체 옆의 속성을 열고 진입부 단면 비교에서 차량과 보행자 각각의 이동 경로를 살피고, 보도를 유지할지 끊을지 선택할 수 있습니다.</p>
   <p><b>가린 곳 비춰 보기</b>　건물이나 나무 위에 마우스를 올리면 커서 주변이 반투명해집니다. Shift를 누른 채 클릭하면 바로 뒤의 물체를 선택합니다. 왼쪽 아래 눈 아이콘으로 끌 수 있습니다.</p>
-  <p><b>폭 조절</b>　그린 차도나 보도를 선택하고 파란 손잡이를 끌거나 ‘폭’을 누르세요. 잡은 쪽만 움직입니다. 양쪽을 대칭으로 조절하려면 Alt(Option)를 누르고 끄세요. 스냅을 켜고 붙어 있는 보도를 길과 직각으로 끌면 차도 폭이 따라 바뀝니다. 보도만 옮기려면 스냅을 끄세요.</p>
-  <p><b>교통섬</b>　왕복 6차로끼리 만나는 삼거리·사거리에서 공간이 충분하면 우회전 교통섬을 그립니다. 속성에서 자동 배치를 끌 수 있습니다. 표시 조건은 개념도용이며 현장별 설치 요건은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
-  <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 차량 외의 물체는 우클릭으로 삭제합니다.</p>
-  <p><b>야간 조명</b>　노을과 밤에는 자동차와 이륜차에 불이 켜집니다. 자전거는 ‘사람 태우기’를 선택하면 불이 켜집니다. 차량을 우클릭하거나 선택 후 속성을 열면 야간 조명을 바꾸거나 차량을 삭제할 수 있습니다.</p>
   <p><b>실행 취소와 다시 실행</b>　장면과 도면에서 각각 100단계까지 Ctrl+Z로 되돌리고 Ctrl+Y 또는 Ctrl+Shift+Z로 다시 실행합니다. Mac에서는 Ctrl 대신 ⌘를 쓰세요. 되돌린 뒤 새로 편집하면 다시 실행 기록이 지워집니다.</p>
-  <p><b>크기와 방향</b>　검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 물체만 보입니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
-  <p><b>도로와 보도</b>　차도와 보도의 초록 손잡이는 길이, 파랑은 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
-  <p><b>횡단보도</b>　보도와 맞닿은 직선 차도에 횡단보도 조합을 놓으면 높은 쪽 턱이 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택한 뒤 ‘추가’에서 횡단보도 단품을 고르세요.</p>
-  <p><b>스냅과 높이</b>　가까운 격자선이나 접합점이 없으면 커서 위치에 놓입니다. 왼쪽 아래에서 격자 간격을 정하고 Alt로 스냅을 잠시 끌 수 있습니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
-  <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
-  <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
+  </section>
+  <section aria-labelledby="helpDrawing"><h3 id="helpDrawing">내 도면과 AI</h3>
+  <p><b>이미지로 만들기</b>　만들기에서 정면 사진이나 그림을 열고, 막대를 밀어 폭·높이·깊이를 맞추세요. 정면도에서 불빛을 누르고 빛을 켤 자리를 찍으세요. 점을 끌어 옮기고 다시 누르면 지워집니다. 네 방향을 확인한 뒤 장면에 배치하세요. ‘AI로 도면 만들기’에서 내 OpenAI 또는 Gemini API 키를 입력하고 ‘사진 분석’을 누르면, 선택한 사진의 축소본이 이 브라우저에서 해당 제공사로 바로 전송됩니다. 이 사이트의 서버는 사진과 키를 받지 않습니다. 키는 탭을 닫으면 지워지고, ‘이 기기에 기억’을 켠 경우에만 이 브라우저에 남습니다. 장면에는 도면만 저장합니다.</p>
+  <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다. 저장하거나 장면에 등록한 도면은 이 기기의 ‘내 도면’에도 남아 다른 장면에서 바로 고를 수 있습니다. 자동 저장 폴더를 지정했다면 facilities 폴더에도 사본이 생깁니다. 타일을 우클릭하거나 Delete를 누르면 이 기기에서 지웁니다.</p>
+  </section>
+  <section aria-labelledby="helpView"><h3 id="helpView">시점과 환경</h3>
   <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 터치 화면에서는 두 손가락으로 확대하거나 이동하세요. 장면을 비워도 실행 취소가 됩니다.</p>
   <p><b>3D 시점</b>　마우스 오른쪽 버튼을 누르고 좌우로 끌면 회전하고 위아래로 끌면 내려다보는 각도가 바뀝니다. 터치 화면에서는 오른쪽 위 각도 메뉴에서 ‘자유 시점’을 켜세요. ‘선택’이나 Esc로 편집에 돌아옵니다. 옆 화살표는 15°씩, Shift와 함께 누르면 90°씩 회전합니다. ‘기본 시점’은 45° 아이소메트릭으로 돌아갑니다.</p>
+  <p><b>환경</b>　화면 위에서 낮, 노을, 밤을 고르세요. 환경을 열어 해와 달을 좌우로 끌면 방향이 바뀝니다. 빛 높이를 올리면 그림자가 짧아집니다. 시간과 조명을 펼치면 가로등과 실내등 밝기, 조명 색도 바꿀 수 있습니다. 조명 효과를 끄려면 도면 또는 효과 끄기를 누르세요.</p>
+  <p><b>야간 조명</b>　노을과 밤에는 자동차와 이륜차에 불이 켜집니다. 자전거는 ‘사람 태우기’를 선택하면 불이 켜집니다. 차량을 우클릭하거나 선택 후 속성을 열면 야간 조명을 바꾸거나 차량을 삭제할 수 있습니다.</p>
+  </section>
+  <section aria-labelledby="helpSave"><h3 id="helpSave">저장과 분석</h3>
+  <p><b>자동 저장</b>　예제는 자동 저장되지 않습니다. ‘새 화면’을 누르면 편집할 때마다 이 브라우저에 저장됩니다. 폴더를 지정하면 별도 작업 파일도 함께 갱신됩니다. 새 화면을 만들거나 파일을 다시 열 때는 폴더를 다시 선택하세요. Ctrl 또는 ⌘와 S를 누르면 저장 메뉴에서 최근 작업을 열거나 예제를 포함한 장면을 내려받을 수 있습니다.</p>
+  <p><b>연결 분석</b>　물체를 선택한 뒤 ⋯에서 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
   <p><b>자료 관리</b>　에셋 관리에서 분류와 소스를 확인하고, 사진 라벨링에서 개인 기기의 실제 사진을 구분하세요. 라벨·세트·장면은 각각 저장합니다.</p>
+  </section>
+  <section aria-labelledby="helpKeys"><h3 id="helpKeys">단축키</h3>
+  <p>방향키와 +, −, 0은 도면을 한 번 눌러 초점을 둔 뒤 사용하세요. 도구 버튼이나 목록에 초점이 있을 때는 동작하지 않습니다.</p>
+  <dl class="helpKeys"><dt><kbd>Ctrl/⌘ + Z · Ctrl/⌘ + Y</kbd></dt><dd>실행 취소 · 다시 실행 (Ctrl/⌘ + Shift + Z도 가능)</dd><dt><kbd>Ctrl/⌘ + S</kbd></dt><dd>저장 메뉴 열기</dd><dt><kbd>/</kbd></dt><dd>에셋 검색</dd><dt><kbd>R</kbd></dt><dd>선택하거나 배치 중인 물체 90° 회전 · 차도 붓에서는 방향을 고정해 직선으로만 그리기</dd><dt><kbd>방향키</kbd></dt><dd>선택한 물체를 격자 간격만큼 이동 · 선택이 없으면 화면 이동</dd><dt><kbd>Shift + 방향키</kbd></dt><dd>10배로 이동</dd><dt><kbd>+ · − · 0</kbd></dt><dd>확대 · 축소 · 전체 보기</dd><dt><kbd>Ctrl/⌘ + D</kbd></dt><dd>선택한 물체 복제</dd><dt><kbd>Delete · Backspace</kbd></dt><dd>선택한 물체 삭제</dd><dt><kbd>Esc</kbd></dt><dd>진행 중인 동작 취소 · 선택 도구로 돌아가기</dd><dt><kbd>Alt(Option)</kbd></dt><dd>누르는 동안 스냅 끄기 · 폭을 대칭으로 조절</dd><dt><kbd>Shift + 클릭</kbd></dt><dd>가린 물체 뒤쪽 선택</dd></dl>
+  </section>
+  <section aria-labelledby="helpTerms"><h3 id="helpTerms">용어</h3>
+  <dl class="helpTerms"><dt>에셋</dt><dd>팔레트에서 고르는 모든 그림입니다. 길, 건물, 나무, 시설물이 모두 에셋입니다.</dd><dt>시설물</dt><dd>벤치, 정류장, 신호기처럼 거리에 놓는 물건입니다. 공용 시설물은 소유자가 검토해 등록한 것입니다.</dd><dt>내 도면</dt><dd>이미지나 AI로 직접 만든 에셋입니다. 장면 파일과 이 기기의 내 도면에 저장됩니다.</dd><dt>세트</dt><dd>횡단보도 세트처럼 여러 에셋을 한 번에 놓는 묶음입니다.</dd><dt>장면</dt><dd>지금 편집하는 화면 전체입니다. 장면 JSON으로 내려받아 다른 기기에서 이어서 편집합니다.</dd></dl>
   <p>도형은 실측 이전의 설계 시안입니다. <span id="assetSummary"></span></p>
+  </section>
 </dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle">
   <div class="dialogHead">
@@ -530,8 +551,15 @@
       <p id="drawingService" role="status"></p>
       <div id="drawingOnline" hidden>
         <p>정면 한 장부터 시작하세요. 각 면이 잘 보이는 사진을 추가하면 색과 무늬를 구분하기 쉬워요.</p>
+        <div id="drawingKey">
+          <label>AI 제공사<select id="drawingAiProvider"><option value="openai">OpenAI GPT</option><option value="gemini">Google Gemini</option></select></label>
+          <label>모델<input id="drawingAiModel" maxlength="80" autocomplete="off" spellcheck="false"></label>
+          <label class="wide">내 API 키<input id="drawingAiToken" type="password" autocomplete="off" maxlength="300" spellcheck="false" aria-describedby="drawingAiNote"></label>
+          <label class="check"><input type="checkbox" id="drawingAiRemember"> 이 기기에 기억</label>
+          <button id="drawingAiForget" type="button" hidden>저장된 키 삭제</button>
+          <p id="drawingAiNote"></p>
+        </div>
         <div id="drawingPhotos"></div>
-        <label id="drawingLock" hidden>AI 이용 코드<input id="drawingCode" type="password" autocomplete="off" maxlength="160"></label>
         <button id="drawingAnalyze" class="mainAction" disabled>사진 분석</button>
         <button id="drawingStop" hidden>취소</button>
         <p id="drawingResult" role="status"></p>
@@ -642,7 +670,7 @@
 <script src="app/compound.js"></script>
 <script src="app/constraints.js"></script><script src="app/islands.js"></script><script src="app/assembly.js"></script><script src="app/peek.js"></script>
 <script src="app/driveway.js"></script><script src="app/section.js"></script>
-<script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/approved.js"></script><script src="app/drawing.js"></script>
+<script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/approved.js"></script><script src="app/aikeys.js"></script><script src="app/library.js"></script><script src="app/drawing.js"></script>
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
 <script src="app/intersections.js"></script><script src="app/scramble.js"></script><script src="app/curbpanel.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
@@ -659,8 +687,8 @@
 <script src="app/terrain.js"></script><script src="app/parkimport.js"></script><script src="app/parkanalysis.js"></script>
 <script src="app/parks.js"></script><script src="app/parkpanel.js"></script>
 <script src="app/mapregion.js"></script><script src="app/mapbrowse.js"></script>
-<script src="app/mapreview.js"></script><script src="app/mapcanvas.js"></script><script src="app/mapimport.js"></script>
+<script src="app/mapreview.js"></script><script src="app/mapcanvas.js"></script><script src="app/mapquery.js"></script><script src="app/mapimport.js"></script>
 <script src="app/localdiagnostics.js"></script>
-<script src="app/roadsection.js"></script><script src="app/editor.js"></script>
+<script src="app/roadsection.js"></script><script src="app/history.js"></script><script src="app/viewport.js"></script><script src="app/editor.js"></script>
 </body>
 </html>

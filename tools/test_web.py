@@ -119,6 +119,8 @@ def check(page, base):
     assert retired.isdisjoint(page.locator('#tiles .tile').evaluate_all('els=>els.map(el=>el.dataset.code)'))
     page.click('#more')
     page.click('#manage')
+    # The hosted build fetches the manager on first use.
+    page.wait_for_selector('.ouam-entry')
     assert retired <= set(page.locator('.ouam-entry').evaluate_all('els=>els.map(el=>el.dataset.code)'))
     page.click('[data-m="preview"][data-preview="original"]')
     wait_for_art()
@@ -133,6 +135,12 @@ def check(page, base):
             await el.decode()
             return el.naturalWidth > 0 && el.src === AtlasArtwork.original(el.dataset.original, el.dataset.view)
         }""")
+    page.keyboard.press('Escape')
+    # Photo labelling also loads on first use, from a verified file.
+    page.click('#more')
+    page.click('#label')
+    page.wait_for_selector('#ual-dialog', state='visible')
+    assert page.evaluate("""() => [...document.scripts].filter(s => s.src.includes('/static/')).every(s => s.integrity.startsWith('sha384-'))""")
     page.keyboard.press('Escape')
 
     # Bind all codes concurrently. Codes sharing a file should share a request.

@@ -34,15 +34,7 @@ function bounds(input){
  return [lon-dx,lat-dy,lon+dx,lat+dy].map(v=>Number(v.toFixed(7)))
 }
 async function lookup(bbox,signal){
- const [w,s,e,n]=bbox
- const query='[out:json][timeout:20][bbox:'+[s,w,n,e].join(',')+'];'+
-  '(way[highway];way[building];way[amenity];way[barrier];way[leisure];node[highway];node[amenity];'+
-  'way[natural~"^(wood|water|grassland)$"];way[landuse~"^(forest|grass|meadow|village_green|recreation_ground|reservoir|basin)$"];'+
-  'way[waterway=riverbank];way[boundary~"^(protected_area|national_park)$"];node[entrance];'+
-  'rel[type=multipolygon][leisure];rel[type=multipolygon][natural~"^(wood|water|grassland)$"];'+
-  'rel[type=multipolygon][landuse~"^(forest|grass|meadow|village_green|recreation_ground|reservoir|basin)$"];'+
-  'rel[type=multipolygon][waterway=riverbank];rel[boundary~"^(protected_area|national_park)$"];'+
-  'node[emergency];node[shop];node[public_transport];node[natural];node[power];node[barrier];node[leisure];node[man_made];node[railway];);out geom;'
+ const query=window.AtlasMapQuery.overpass(bbox)
  let input
  try{
   const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),
@@ -299,6 +291,7 @@ function attach(download,apply,current){
    '차도 '+stats.roads+'구간 · 건물 '+stats.buildings+'동'):'범위를 줄여 주세요.'
   $('mapOmitted').textContent=!hasContent()?'가져올 항목이 있는 곳을 선택하세요.':
    [stats.roads||stats.buildings?summary:'',stats.skipped?'주황색 건물 '+stats.skipped+'동 제외':'',
+    data.omittedLarge?'지나치게 큰 수면·경계 '+data.omittedLarge+'개 생략':'',
     '정보가 없는 폭과 층수, 용도는 추정합니다.'].filter(Boolean).join(' · ')
   $('mapAngle').textContent=layout&&options().align?(-layout.angle).toFixed(1)+'°':''
   $('mapApply').disabled=!hasContent()||!!pending||map.isDrawing?.()

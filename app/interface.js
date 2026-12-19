@@ -24,6 +24,8 @@ const icons={
  building:'M3 21h18M5 21V5l9-3v19M14 9h5v12M8 8h2M8 12h2M8 16h2',
  eye:'M2 12Q12-3 22 12Q12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
  layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+ park:'M12 3 6 12h3l-4 6h14l-4-6h3ZM12 18v3M3 21h18',
+ assets:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
  label:'M3 3h9l10 10-9 9L3 12zM8 8h.1',open:'M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z',
  save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',search:'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 1 0 15 0ZM16 16l5 5',
  pointer:'M4 3l16 9-7 2-3 7Z',pan:'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7-3 0-5-2l-5-7q-1-3 2-2l3 3Z',
@@ -37,6 +39,10 @@ const icons={
 }
 const icon=name=>'<svg aria-hidden="true" class="icon" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
+// Jump within the help dialog without changing the address. A hash change
+// would add a history entry without the recovery draft reference.
+for(const button of document.querySelectorAll('#helpMenu [data-help]'))
+ button.onclick=()=>$(button.dataset.help)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
 
 // Camera changes always require an explicit choice, even on wide screens.
 function disclosure(id,query,action){

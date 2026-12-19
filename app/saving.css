@@ -40,6 +40,8 @@
 #draftList [data-resume]{flex:1;min-width:0;display:grid;justify-content:start;text-align:left;gap:2px;color:var(--accent)}
 #draftList strong{overflow:hidden;text-overflow:ellipsis}
 #draftList span{font-size:12px;color:var(--muted)}
+#draftList #tidyDrafts{width:100%;margin:2px 0 8px;padding:10px;border:1px solid var(--edge);color:#953900;justify-content:center}
+#draftList #tidyDrafts:hover{background:#fff4e8}
 @media(min-width:1081px) and (max-width:1260px){
  .brand{flex-basis:224px}
  .fileTitle{padding-left:12px}

@@ -51,3 +51,4 @@
  .finderZoom{top:7px;right:7px}
  #finderResults{max-height:124px}
 }
+#finderTilesFetch.suggested{outline:2px solid var(--accent,#1769ce);outline-offset:2px}

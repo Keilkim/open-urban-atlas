@@ -65,7 +65,30 @@ function create(directory,{diagnostics=false}={}){
   })
   return tail
  }
- return {name,folder:directory.name,write}
+ // Keep a copy of a personal facility in facilities/ beside the scene files.
+ // The name carries a content key, so an existing file already holds it.
+ async function facility(fileName,text){
+  if(typeof fileName!=='string'||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}\.facility\.json$/u.test(fileName)||fileName.startsWith('.'))
+   throw new TypeError('시설물 파일 이름을 확인하세요.')
+  const folder=await directory.getDirectoryHandle('facilities',{create:true})
+  try{
+   await folder.getFileHandle(fileName)
+   return false
+  }catch(error){
+   if(error.name!=='NotFoundError')throw error
+  }
+  const handle=await folder.getFileHandle(fileName,{create:true})
+  const stream=await handle.createWritable()
+  try{
+   await stream.write(text)
+   await stream.close()
+  }catch(error){
+   try{await stream.abort()}catch{}
+   throw error
+  }
+  return true
+ }
+ return {name,folder:directory.name,write,facility}
 }
 return {supported,pick,create}
 })()
