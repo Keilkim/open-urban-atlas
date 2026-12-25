@@ -337,6 +337,7 @@
  .studioSamples svg{width:84px;height:56px}
  .studioFoot{gap:5px;padding:7px 10px max(7px,env(safe-area-inset-bottom))}
  .studioFoot button{min-width:44px;padding-inline:11px}
+ #drawingDialog summary{min-width:44px}
  #drawingError{margin:0 10px 8px}
 }
 /* The narrowest phones name the step one is at. */

@@ -6790,6 +6790,13 @@ workspace.addEventListener('wheel',e=>{
 document.addEventListener('wheel',e=>{
  if(e.ctrlKey&&View.wheel(e).kind==='pinch')e.preventDefault()
 },{passive:false})
+// A quick stroke with a finger ends as a fling for Chrome on Android and Linux, also
+// where nothing scrolls. It then takes the next tap as the stop of that fling, and a
+// press on 완료 within half a second did nothing. These surfaces follow the finger
+// themselves, so the browser needs no gesture there.
+const followed='#canvas,#mapCanvas,#finderCanvas,#parkMap,#compoundMap,#drawingTurn,#sunPad,#lightHours,.editing .stage>svg'
+for(const surface of document.querySelectorAll('#canvas,#mapCanvas,#finderCanvas,#parkMap,#compoundMap,#drawingStage,#drawingTurn,#lightPanel'))
+ surface.addEventListener('touchmove',e=>{if(e.cancelable&&e.target.closest(followed))e.preventDefault()},{passive:false})
 // Safari reports that pinch as a gesture with a scale of its own. It does so
 // for fingers on glass as well, which the touch view already follows.
 let spread=1

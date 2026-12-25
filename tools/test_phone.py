@@ -34,8 +34,8 @@ TEXT = """()=>[...document.querySelectorAll('body *')].flatMap(n=>{
 })"""
 
 def patient(page):
-    """The browser turns a touch into a click a moment later, on Linux after the
-    call has returned. So a tap ends here when its click has arrived."""
+    """Every tap has to arrive as a click. Chrome on Linux and Android swallows the one
+    after a quick stroke, if it takes the stroke for a fling."""
     page.add_init_script("window.clicks=0;addEventListener('click',()=>clicks++,true)")
     tap = page.tap
 
