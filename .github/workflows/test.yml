@@ -43,6 +43,8 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: npm ci
       - run: pip install -r requirements-dev.txt
+      # The image has no Korean letters, so words and buttons would be narrower than on any user's screen.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
       # The tests drive the stable Chrome that GitHub's Ubuntu image ships with.
       - run: google-chrome --version
       # All of them run, so that one failure does not hide the next.

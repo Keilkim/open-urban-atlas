@@ -440,7 +440,7 @@ summary{cursor:pointer;font-weight:600}
  :is(input:not([type=checkbox],[type=range],[type=color]),select,textarea){font-size:16px!important}
  #inspector :is(button,select,.lotNumber,.hex),:is(.floating,#objectTools,#pickTools,.topbar nav) button,
  :is(#objectTools,#pickTools) .junctionTools button{min-height:40px}
- #inspector :is(.sizeRow button,.sq){min-width:40px}
+ #saveStatus,.topbar nav button,#inspector :is(.sizeRow button,.sq,#copy,#remove,#exitInspect){min-width:40px}
  #inspector.inkPanel .hex{width:96px}
  .find :is(.sq,#newDrawing,#endDetails),.filters button{min-width:40px;height:40px}
  .search{padding:0 7px;gap:4px}
