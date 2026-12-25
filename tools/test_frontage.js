@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','striping','contacts','lots','access','constraints','ground','frontage'])require('../app/'+name)
+for(const name of ['catalog','striping','contacts','lots','access','constraints','plots','ground','frontage'])require('../app/'+name)
 const {orient,supports}=AtlasFrontage
 const road=(id,x,y,r=0,repeat=5,roadWidthMm=7200)=>R.create(id,'road.straight',x,y,r,0,{repeat,roadWidthMm})
 const walk=(id,x,y,r=0,repeat=5)=>R.create(id,'sidewalk.paving',x,y,r,0,{repeat})

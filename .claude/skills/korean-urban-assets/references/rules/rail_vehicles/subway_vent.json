@@ -1,0 +1,234 @@
+{
+ "id": "subway_vent",
+ "nameKo": "지하철 환기구",
+ "aliases": [
+  "환풍구",
+  "지하철 환풍구"
+ ],
+ "level": "below",
+ "inCatalog": "partial",
+ "catalogCode": "transit.subway_vent",
+ "proposedCode": "transit.subway_vent",
+ "descriptionKo": "땅속 역과 선로의 공기를 바꾸는 구멍. 카탈로그 모형은 높이 1.45 m 하나뿐이다. 침수가능지역 기준 2 m보다 낮고, 바닥에 납작한 형과 유리로 된 형이 없다.",
+ "parts": [
+  "옆벽",
+  "덮개(그레이팅)",
+  "덮개를 받치는 턱",
+  "물 막는 턱",
+  "안쪽 사다리"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "보도 위로 솟은 높이",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "침수가능지역(물에 잠길 수 있는 땅) 기준이다. 일반지역에는 높이 숫자가 없다. 낮추려면 물막이를 따로 둔다"
+  },
+  {
+   "key": "floorLipMm",
+   "labelKo": "바닥형 환기구의 턱 높이",
+   "unit": "mm",
+   "min": 300,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "공기를 내보내는 환기구를 보도 바닥에 낼 때"
+  },
+  {
+   "key": "sidewalkClearMm",
+   "labelKo": "옆에 남는 보도 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "coverLedgeMm",
+   "labelKo": "덮개를 받치는 턱",
+   "unit": "mm",
+   "min": 50,
+   "max": null,
+   "default": 50,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 15000,
+   "default": 7600,
+   "step": 200,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다. 카탈로그 모형 크기"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": 4000,
+   "default": 2600,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다. 카탈로그 모형 크기"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "모양",
+   "options": [
+    "솟은 형",
+    "바닥형"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "wall",
+   "labelKo": "벽",
+   "options": [
+    "유리(안이 보임)",
+    "돌이나 금속"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "솟은 유리 환기구",
+   "params": {
+    "heightMm": 2000
+   },
+   "whyKo": "새로 만드는 환기구. 사람이 못 올라간다",
+   "choices": {
+    "type": "솟은 형",
+    "wall": "유리(안이 보임)"
+   }
+  },
+  {
+   "nameKo": "바닥형 환기구",
+   "params": {
+    "floorLipMm": 300,
+    "sidewalkClearMm": 2000
+   },
+   "whyKo": "보도에 납작하게 두고 물 막는 턱만 올린다",
+   "choices": {
+    "type": "바닥형"
+   }
+  },
+  {
+   "nameKo": "높은 환기탑",
+   "params": {
+    "heightMm": 3000,
+    "lengthMm": 4000,
+    "widthMm": 3000
+   },
+   "whyKo": "찻길 옆 좁은 녹지"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "사람과 차가 올라오지 못하게 만들고 보도 2 m를 남긴다",
+   "refs": [
+    "R4",
+    "R2"
+   ]
+  },
+  {
+   "with": "landscape.green_strip",
+   "ruleKo": "되도록 보도보다 녹지 쪽에 둔다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.5.4(4)1)",
+   "force": "must",
+   "quote": "침수가능지역에서는 환기구의 지상개구부로 우수가 유입되지 않도록 보도면에서 2m 이상의 돌출형으로 계획하거나 2m 이상 돌출이 곤란한 경우에는 별도의 차수시설을 설치한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "물에 잠길 수 있는 땅의 환기구는 2 m 이상 솟게 한다"
+  },
+  {
+   "ref": "R2",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.5.4(4)1)",
+   "force": "exception",
+   "quote": "다만, 배기형 환기구를 보도에 바닥형으로 설치하는 경우에는 최소 유효폭 2m를 확보하고 0.3m 이상의 유입방지턱을 설치해야 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "바닥형 환기구는 턱을 30 cm 이상 두고 보도 2 m를 남긴다"
+  },
+  {
+   "ref": "R3",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.5.4(4)4)",
+   "force": "must",
+   "quote": "낙하방지턱은 50㎜ 이상 확보하도록 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "물건이 떨어지지 않게 5 cm 이상 턱을 둔다"
+  },
+  {
+   "ref": "R4",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.5.4(4)3)",
+   "force": "recommended",
+   "quote": "지상으로 노출되는 환기구는 도시미관을 고려하여 가급적 투시형으로 계획하고, 보행인의 접근 및 차량의 통행을 차단하는 구조로 계획한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "환기구는 되도록 속이 보이게 하고 사람과 차가 못 올라오게 한다"
+  },
+  {
+   "ref": "R5",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.5.4(1)2)",
+   "force": "must",
+   "quote": "인근 하천의 홍수기록을 참조하여 출입구 설치 장소의 지반고가 계획 홍수위보다 높은 경우는 일반지역, 낮은 경우는 침수가능지역으로 구분한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "땅이 홍수 때 물 높이보다 낮으면 침수가능지역이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "지하철이 지나는 길마다 있고, 지금 모형의 높이만 바꿔도 된다",
+ "unknownsKo": [
+  "일반지역 환기구의 높이와 크기를 정한 숫자는 없다"
+ ],
+ "order": 126
+}

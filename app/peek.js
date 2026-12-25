@@ -72,9 +72,17 @@ function attach(canvas,button,draw){
   if(!nodes[0]?.canPeek)return id
   return nodes.find(n=>n.dataset.id!==id)?.dataset.id||id
  }
+ // The next thing behind `from` at this place, and after the last one the front
+ // again. What `skip` knows is not meant, such as the ground.
+ function next(e,from,skip){
+  const nodes=stack(e)
+  if(!enabled()||!nodes[0]?.canPeek)return null
+  const all=nodes.filter((n,i)=>!i||!skip(n.dataset.id)),at=all.findIndex(n=>n.dataset.id===from)
+  return at<0||all.length<2?null:all[(at+1)%all.length]
+ }
  button.onclick=()=>{button.setAttribute('aria-pressed',String(!enabled()));clear()}
  window.addEventListener('blur',clear)
- return {hover,clear,behind,enabled}
+ return {hover,clear,behind,next,enabled}
 }
 root.AtlasPeek={attach}
 })(globalThis)

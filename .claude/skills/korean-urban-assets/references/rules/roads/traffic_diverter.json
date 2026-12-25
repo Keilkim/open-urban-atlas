@@ -1,0 +1,118 @@
+{
+ "id": "traffic_diverter",
+ "nameKo": "통행차단(교차로 막기)",
+ "aliases": [
+  "대각선차단",
+  "모달 필터"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.calming.diverter",
+ "descriptionKo": "동네 교차로에 화단이나 말뚝을 놓아 차가 한쪽으로만 지나가게 한 것. 걷는 사람과 자전거는 지나간다.",
+ "parts": [
+  "화단 또는 말뚝",
+  "사람·자전거 틈",
+  "안내 표지"
+ ],
+ "params": [
+  {
+   "key": "bikeGapMm",
+   "labelKo": "자전거가 지나는 틈",
+   "unit": "mm",
+   "min": 1200,
+   "max": 2000,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "막는 시설의 폭",
+   "unit": "mm",
+   "min": 500,
+   "max": 3000,
+   "default": 1500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "막는 방법",
+   "options": [
+    "대각선으로 막기",
+    "곧장 가기 막기",
+    "들어오는 길 막기",
+    "한쪽 차로만 막기"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "대각선 화단",
+   "params": {
+    "kind": "대각선으로 막기",
+    "bikeGapMm": 1500,
+    "depthMm": 1500
+   },
+   "whyKo": "네 갈래 길을 두 개의 굽은 길로 바꾼다"
+  },
+  {
+   "nameKo": "들어오는 길 막기",
+   "params": {
+    "kind": "들어오는 길 막기",
+    "bikeGapMm": 1500,
+    "depthMm": 1000
+   },
+   "whyKo": "한쪽 길을 막다른 길로 만든다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.four_way",
+   "ruleKo": "동네 교차로에만 쓰고 큰길에는 두지 않는다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 9. 나",
+   "force": "recommended",
+   "quote": "대각선으로 차단하여 특정 방향으로 유출을 제한하는 대각선차단, 교차로 중앙에 차단 구조물을 설치하여 직진 통행을 제한하는 직진차단, 교차로의 유입에서 차단하는 교차로차단, 교차로 직전에서 양방통행도로의 한쪽을 차단하는 편도차단이 있다.",
+   "file": "admrules/국토교통부___본부__예규__교통정온화 시설 설치 및 관리지침__본문.md",
+   "meaningKo": "대각선·직진·교차로·편도 차단 네 가지가 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제2장 3. 다",
+   "force": "must",
+   "quote": "간선도로 또는 보조간선도로 중 이동성의 기능이 중요한 도로에서는 교통정온화 시설을 설치해서는 안 된다.",
+   "file": "admrules/국토교통부___본부__예규__교통정온화 시설 설치 및 관리지침__본문.md",
+   "meaningKo": "차가 빨리 지나가야 하는 큰길에는 두지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "우리 거리에서는 잘 보이지 않고 크기 기준도 없다",
+ "unknownsKo": [
+  "크기는 지침에 숫자가 없다"
+ ],
+ "order": 35
+}

@@ -4,8 +4,8 @@ const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 for(const file of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
- 'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow',
- 'extrude','facility','daylight','buildings','mounts','scene','paving','snapping','slabs','handles'])require('../app/'+file)
+ 'lots','forecourt','access','ground','constraints','plots','cornercuts','frontage','modulerow',
+ 'extrude','facility','daylight','buildings','mounts','scene','paving','snapping','slabs','handles','strokepath','walkstroke'])require('../app/'+file)
 const P=AtlasPaving,G=AtlasGround,M=AtlasMounts,C=AtlasConstraints
 const path='sidewalk.paving',street='road.straight',opening='drainage.curb_opening',dot='sidewalk.tactile.dot'
 function item(id,code,[x,y,z],r,options={}){
@@ -107,9 +107,11 @@ for(const turn of [0,90,180,270])for(const side of [-1,1]){
   assert.deepEqual(still[1].position,at(0,6600+width/2))
   assert.deepEqual(still[9].position,at(0,8100,150))
   assert.deepEqual(still[10].position,at(0,6750,0))
-  const stroke=P.start([p],tile)
-  const batch=P.extend(stroke,at(6000,3600+width/2))
-  assert.equal(batch.issue,undefined)
+  const from=tile.position.slice(0,2),stroke=AtlasWalkStroke.start([p],tile,from)
+  AtlasWalkStroke.extend(stroke,at(6000,3600+width/2))
+  const batch=AtlasWalkStroke.plan(stroke)
+  assert.equal(batch.issue,null)
+  // The new cells go on in the row that was pressed, with its width.
   assert.deepEqual(batch.tiles.map(o=>o.position),[at(3000,3600+width/2),at(6000,3600+width/2)])
   assert.ok(batch.tiles.every(o=>o.options.walkWidthMm===width))
  }

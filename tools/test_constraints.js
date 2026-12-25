@@ -6,7 +6,7 @@ require('../app/catalog')
 const R=global.Recipes=require('../app/recipes')
 const contacts=require('../app/contacts')
 require('../app/roadjoins')
-const {check,planWidth,reflow,bounds,isBuilding}=require('../app/constraints')
+const {check,planWidth,reflow,bounds,occupied,isBuilding}=require('../app/constraints')
 assert.equal(AtlasConstraints.planWidth,planWidth)
 const road='road.straight',paving='sidewalk.paving',shop='building.commercial'
 const make=(id,code,x=0,y=0,options={},angle=0)=>R.create(id,code,x,y,angle,0,options)
@@ -64,16 +64,30 @@ const junction=make('junction',R.junction)
 const square=options(junction,{cornerStyle:'square'}),bevel=options(junction,{cornerStyle:'bevel'})
 for(const sx of [-1,1])for(const sy of [-1,1]){
   const lot=make('small',shop,sx*4550,sy*4550,{widthMm:1000,depthMm:1000})
-  const farther=move(lot,sx*4800,sy*4800)
+  const farther=move(lot,sx*4800,sy*4800),paved=(j,o)=>occupied(j,bounds(o))>.001
   blocked(check([junction],null,lot),junction)
-  assert.equal(check([square],null,lot),null)
-  assert.equal(check([junction],null,farther),null)
+  assert.deepEqual([paved(junction,lot),paved(square,lot),paved(junction,farther)],[true,false,false])
   blocked(check([farther],junction,bevel),farther)
   blocked(check([bevel],null,farther),bevel)
   assert.equal(check([farther],bevel,junction),null)
   const scene=planWidth([junction,farther],junction,resize(junction,19200))
   assert.ok(scene.changes,scene.message)
-  assert.equal(check([scene.changes[0]],null,id(scene.changes,'small')),null)
+  assert.equal(paved(scene.changes[0],id(scene.changes,'small')),false)
+  // The ramps, the tactile tiles and the signals stand on the three metres along
+  // the kerbs. A building goes behind them, and so does the crossing in its turn.
+  const behind=move(lot,sx*7100,sy*7100),inside=move(lot,sx*7000,sy*9000)
+  assert.equal(check([junction],null,behind),null)
+  assert.equal(check([behind],null,junction),null)
+  blocked(check([junction],null,inside),junction)
+  blocked(check([junction],null,move(lot,sx*9000,sy*7000)),junction)
+  blocked(check([junction],behind,inside),junction)
+  blocked(check([inside],null,junction),inside)
+  // An old drawing may have one there. It can be changed and moved off, not in.
+  const old=move(lot,sx*6800,sy*9000)
+  assert.equal(check([junction],old,options(old,{floors:3})),null)
+  assert.equal(check([junction],old,move(old,sx*6900,sy*9000)),null)
+  assert.equal(check([junction],old,behind),null)
+  blocked(check([junction],old,move(old,sx*6700,sy*9000)),junction)
 }
 const sample=require('../scenes/intersection.json').objects
 for(const o of sample.filter(o=>o.code.startsWith('building.')))
@@ -129,6 +143,21 @@ const fixed=freeze([...original,wall]),primary=id(fixed,'layer-3')
 assert.deepEqual(id(planWidth(fixed,primary,resize(primary,8400)).changes,'wall').position,[0,10300,0])
 assert.equal(planWidth(fixed,primary,resize(primary,6000)).changes.length,11)
 assert.deepEqual(wall.position,[0,9700,0])
+
+// A lot behind a strip of bare ground is met by the edge first. Only then it
+// moves along, with its house, and the strip does not open again.
+{
+  const walk=make('walk',paving,0,5100,{pavingGroup:'w'})
+  const yard=[8500,11500].map((y,i)=>make('yard'+i,paving,0,y,{site:true,pavingGroup:'y'}))
+  const home=make('home',shop,0,10500),far=freeze([r,walk,...yard,home])
+  const front=scene=>bounds(id(scene,'yard0'))[1]-bounds(id(scene,'walk'))[3]
+  assert.equal(front(far),400)
+  for(const [mm,gap,step] of [[7800,100,0],[8000,0,0],[8200,0,100],[9600,0,800]]){
+    const scene=apply(far,planWidth(far,r,resize(r,mm)).changes)
+    assert.equal(front(scene),gap,mm)
+    for(const o of [...yard,home])assert.equal(id(scene,o.instanceId).position[1],o.position[1]+step,mm)
+  }
+}
 const left=make('left',road,-10800,0,{},180),right=make('right',road,10800,0)
 const long=options(r,{repeat:2})
 const front=make('front',paving,9900,6600,{repeat:2},90)

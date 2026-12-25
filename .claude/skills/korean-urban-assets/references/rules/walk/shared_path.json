@@ -1,0 +1,363 @@
+{
+ "id": "shared_path",
+ "nameKo": "자전거ㆍ보행자 겸용도로",
+ "aliases": [
+  "겸용도로",
+  "하천 자전거길"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.shared_path",
+ "descriptionKo": "사람과 자전거가 함께 쓰는 길. 둘로 나눈 모양과 나누지 않은 모양이 있다. 강변과 넓은 보도에 많다.",
+ "parts": [
+  "자전거 띠",
+  "걷는 띠",
+  "나누는 선이나 띠",
+  "바닥 그림",
+  "옆 여유"
+ ],
+ "params": [
+  {
+   "key": "bikeWidthMm",
+   "labelKo": "자전거 띠 폭(나눌 때)",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R10",
+    "R11"
+   ],
+   "note": "한 줄에 1.5 m 이상, 오고 가는 두 줄이면 3 m 이상이다(R10). 어쩔 수 없으면 한 줄 1.2 m까지(R3), 보도에서는 심사를 거쳐 두 줄 1.7 m까지 된다(R11)."
+  },
+  {
+   "key": "walkWidthMm",
+   "labelKo": "걷는 띠 폭(나눌 때)",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R10",
+    "R11"
+   ],
+   "note": "어쩔 수 없는 보도에서는 심사를 거쳐 1.5 m까지 된다(R11)."
+  },
+  {
+   "key": "sharedWidthMm",
+   "labelKo": "전체 폭(안 나눌 때)",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R12",
+    "R13"
+   ],
+   "note": "둘로 나누는 것이 원칙이다(R13). 심사를 거치면 2 m까지 되고, 있던 보도를 쓰면 그 보도의 폭대로 한다(R12)."
+  },
+  {
+   "key": "sideClearMm",
+   "labelKo": "옆 여유",
+   "unit": "mm",
+   "min": 250,
+   "max": null,
+   "default": 250,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "headroomMm",
+   "labelKo": "머리 위 빈 높이",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6",
+    "R8"
+   ],
+   "note": "땅 모양 때문에 어쩔 수 없으면 더 낮출 수 있다(R8). 얼마까지인지는 숫자가 없다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "나누는 방법",
+   "options": [
+    "둘로 나눔",
+    "나누지 않음"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R13"
+   ]
+  },
+  {
+   "key": "divider",
+   "labelKo": "나누는 표시",
+   "options": [
+    "색 다른 포장",
+    "흰 선",
+    "낮은 화단",
+    "낮은 턱"
+   ],
+   "basis": "design",
+   "refs": [
+    "R14",
+    "R17"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "나누지 않은 길",
+   "params": {
+    "sharedWidthMm": 3000,
+    "type": "나누지 않음"
+   },
+   "whyKo": "사람과 자전거가 적은 곳"
+  },
+  {
+   "nameKo": "나눈 길",
+   "params": {
+    "bikeWidthMm": 1500,
+    "walkWidthMm": 2000,
+    "type": "둘로 나눔"
+   },
+   "whyKo": "지침이 정한 가장 좁은 폭"
+  },
+  {
+   "nameKo": "자전거가 오가는 넓은 길",
+   "params": {
+    "bikeWidthMm": 3000,
+    "walkWidthMm": 2500,
+    "type": "둘로 나눔"
+   },
+   "whyKo": "자전거 두 줄이 마주 지난다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.lane.bike",
+   "ruleKo": "자전거 띠는 지금 있는 자전거 통행로 조각을 쓴다",
+   "refs": []
+  },
+  {
+   "with": "crossing.bike",
+   "ruleKo": "차도를 건널 때는 자전거 횡단도로 잇는다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.*",
+   "ruleKo": "바닥 자전거 그림은 100 m마다, 그리고 시작·끝과 다른 길이 이어지는 곳에 그린다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "road.intersection.*",
+   "ruleKo": "시작·끝과 차도를 만나는 곳은 자전거 바닥을 짙은 붉은색으로 칠한다",
+   "refs": [
+    "R15"
+   ]
+  },
+  {
+   "with": "crossing.footbridge",
+   "ruleKo": "자전거와 함께 건너는 다리를 새로 놓으면 나눈 길 4.5 m 이상, 나누지 않은 길 3 m로 한다",
+   "refs": [
+    "R16"
+   ]
+  },
+  {
+   "with": "traffic_control.sign",
+   "ruleKo": "표지는 도시에서 200 m, 도시 밖에서 400 m마다 세운다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "5-2",
+   "force": "must",
+   "quote": "자전거 ・ 보행자 겸용도로 폭은 분리 시 자전거도로 유효폭 1.5m 이상, 보행자도로의 유효폭은 2.0m 이상으로 하고, 비분리시는 유효폭 3.0m 이상으로 설치한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "나누면 자전거 1.5 m + 사람 2 m, 안 나누면 3 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조",
+   "force": "must",
+   "quote": "자전거도로의 폭은 하나의 차로를 기준으로 1.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길은 한 줄에 1.5 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조 단서",
+   "force": "exception",
+   "quote": "지역 상황 등에 따라 부득이하다고 인정되는 경우에는 1.2미터 이상으로 할 수 있다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "어쩔 수 없으면 1.2 m까지 된다"
+  },
+  {
+   "ref": "R4",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "5-2 설명",
+   "force": "must",
+   "quote": "자전거・보행자 겸용도로는 측면에 0.25m 이상의 측방여유를 확보한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "길 옆에 25 cm 이상 여유를 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "폭은 1.5미터 이상으로 하고, 높이는 2.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길 위로 2.5 m를 비운다"
+  },
+  {
+   "ref": "R6",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "2-6",
+   "force": "must",
+   "quote": "보도 및 자전거도로의 시설한계 높이는 2.5m 이상으로 하며",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "보도 위로 2.5 m를 비운다"
+  },
+  {
+   "ref": "R7",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "7-4 설명",
+   "force": "must",
+   "quote": "자전거 횡단도의 폭은 인접한 자전거도로 폭에 맞게 설치한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "옆 자전거길과 같은 폭으로 그린다"
+  },
+  {
+   "ref": "R8",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조 단서",
+   "force": "exception",
+   "quote": "다만, 지형 상황 등으로 인하여 부득이 하다고 인정되는 경우에는 시설한계 높이를 축소할 수 있다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "땅 모양 때문에 어쩔 수 없으면 2.5 m보다 낮출 수 있다"
+  },
+  {
+   "ref": "R9",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "7-2 4) (2), 102쪽",
+   "force": "must",
+   "quote": "자전거․보행자 겸용도로에서 노면표시는 기본구간에 100m 간격, 시·종점부 및 접속부에 표시하고, 안전표지는 도시지역 200m, 지방지역 400m 간격으로 설치한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "바닥 그림은 100 m마다, 그리고 시작과 끝, 다른 길과 이어지는 곳에 그린다. 표지는 도시 200 m, 도시 밖 400 m마다 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "3-4 라, 25쪽",
+   "force": "must",
+   "quote": "분리형 자전거․보행자 겸용도로에서 자전거 통행로의 폭은 하나의 차로를 기준으로 1.5m 이상(양방향 3.0m 이상)으로 하며, 보행로의 폭은 2m 이상으로 한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "나누면 자전거 쪽은 한 줄 1.5 m, 오고 가는 두 줄 3 m 이상이고 걷는 쪽은 2 m 이상이다"
+  },
+  {
+   "ref": "R11",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "3-4 라 단서, 25쪽",
+   "force": "exception",
+   "quote": "보도 설치형 자전거·보행자 겸용도로의 자전거 통행로 폭은 양방향 1.7m 이상, 보행로는 1.5m 이상으로 할 수 있다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "어쩔 수 없는 보도에서는 심사를 거쳐 자전거 두 줄 1.7 m, 걷는 쪽 1.5 m까지 줄인다"
+  },
+  {
+   "ref": "R12",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "3-4 마 단서, 25쪽",
+   "force": "exception",
+   "quote": "등의 심의절차를 거쳐 2m 이상으로 할 수 있으며, 기존 설치된 보도를 활용하는 경우에는 해당 보도의 폭으로 할 수 있다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "나누지 않는 길도 심사를 거치면 2 m까지 되고, 있던 보도를 쓰면 그 보도의 폭대로 한다"
+  },
+  {
+   "ref": "R13",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "3-4 나, 25쪽",
+   "force": "must",
+   "quote": "자전거․보행자 겸용도로 설치시에는 분리형으로 설치하는 것을 원칙으로 한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "둘로 나누는 것이 원칙이다"
+  },
+  {
+   "ref": "R14",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "7-2 4) (5), 107쪽",
+   "force": "recommended",
+   "quote": "자전거․보행자 겸용도로 분리는 낮은 경계석 또는 노면표시로 할 수 있다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "낮은 턱이나 바닥에 그은 선으로 나눈다"
+  },
+  {
+   "ref": "R15",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제15조제2항",
+   "force": "must",
+   "quote": "자전거도로의 시작지점과 끝지점, 일반도로와의 접속구간, 교차로 등 자전거도로와 만나는 지점은 짙은 붉은색으로 포장하여 눈에 띄게 하여야 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "시작·끝과 차도를 만나는 곳은 짙은 붉은색으로 칠한다"
+  },
+  {
+   "ref": "R16",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "6-1 1) (2), 80쪽",
+   "force": "recommended",
+   "quote": "분리시설은 4.5m 이상, 비분리 시설은 3.0m로 설치할 수 있다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "새로 놓는 다리 위에서는 나눈 길 4.5 m 이상, 나누지 않은 길 3 m로 한다"
+  },
+  {
+   "ref": "R17",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "5-3 나, 68쪽",
+   "force": "must",
+   "quote": "보행자와 자전거이용자를 시각적으로 분리하기 위해 포장 면의 색상을 달리한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "자전거 쪽과 걷는 쪽은 바닥 색을 다르게 한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "강변과 넓은 보도에 흔하지만 나누는 모양이 여럿이다",
+ "order": 94
+}

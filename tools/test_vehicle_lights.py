@@ -46,7 +46,7 @@ def check(browser, source):
         }""")
         load(json.dumps(scene).encode())
         lit()
-        click('[data-quick-sky=night]')
+        click('[data-sky=night]')
         others = ['taxi', 'bus', 'other', 'truck', 'moto']
         lit(*others, 'car')
         click('#draw .unit[data-id="car"]', button='right')
@@ -71,6 +71,8 @@ def check(browser, source):
         click('#redo')
         lit(*others)
         click('#undo')
+        # The rider stays selected, and its toolbar would cover the next bicycle.
+        click('#pointer')
         click('#draw .unit[data-id="parked"]', button='right')
         click('#vehicleLights')
         click('#autoBikeLights')
@@ -78,10 +80,10 @@ def check(browser, source):
         click('#vehicleLights')
         enabled = [*others, 'riding', 'parked']
         lit(*enabled)
-        for period in ['day', 'off']:
-            click(f'[data-quick-sky={period}]')
+        for dark in ['[data-sky=day]', '#noLight']:
+            click(dark)
             lit()
-        click('[data-quick-sky=night]')
+        click('[data-sky=night]')
         lit(*enabled)
 
         saved = export('json')

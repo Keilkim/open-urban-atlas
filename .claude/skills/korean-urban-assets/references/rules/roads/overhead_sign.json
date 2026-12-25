@@ -1,0 +1,223 @@
+{
+ "id": "overhead_sign",
+ "nameKo": "도로 안내표지(편지식·문형식)",
+ "aliases": [
+  "방향표지",
+  "이정표",
+  "문형 표지",
+  "F형 표지"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.sign.overhead",
+ "descriptionKo": "길 위로 뻗은 큰 초록·파란 방향 안내판. 한쪽 기둥에서 팔이 나온 것과 길을 문처럼 가로지르는 것이 있다.",
+ "parts": [
+  "기둥",
+  "가로 팔",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "clearHeightMm",
+   "labelKo": "판 아래로 비우는 높이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "차도 기준 4.5 m보다 높게 잡혀 있다"
+  },
+  {
+   "key": "boardWidthMm",
+   "labelKo": "판 가로",
+   "unit": "mm",
+   "min": 2900,
+   "max": 6000,
+   "default": 3600,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "note": "편지식 3.6(4차로 이상 4.0) / 문형식 한 방향 1차로 2.9, 2차로 5.0, 3차로 6.0 m"
+  },
+  {
+   "key": "boardHeightMm",
+   "labelKo": "판 세로",
+   "unit": "mm",
+   "min": 2000,
+   "max": 2500,
+   "default": 2200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "편지식 2.2(4차로 이상 2.5), 문형식 2.0 m"
+  }
+ ],
+ "choices": [
+  {
+   "key": "mount",
+   "labelKo": "세우는 방법",
+   "options": [
+    "편지식(한쪽 팔)",
+    "현수식(매달림)",
+    "문형식(길을 가로지름)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "왕복 2차로 편지식",
+   "params": {
+    "mount": "편지식(한쪽 팔)",
+    "boardWidthMm": 3600,
+    "boardHeightMm": 2200,
+    "clearHeightMm": 5000
+   },
+   "whyKo": "동네 큰길"
+  },
+  {
+   "nameKo": "왕복 4차로 편지식",
+   "params": {
+    "mount": "편지식(한쪽 팔)",
+    "boardWidthMm": 4000,
+    "boardHeightMm": 2500,
+    "clearHeightMm": 5000
+   },
+   "whyKo": "도시 간선도로"
+  },
+  {
+   "nameKo": "한 방향 2차로 문형식",
+   "params": {
+    "mount": "문형식(길을 가로지름)",
+    "boardWidthMm": 5000,
+    "boardHeightMm": 2000,
+    "clearHeightMm": 5000
+   },
+   "whyKo": "넓은 길"
+  },
+  {
+   "nameKo": "한 방향 3차로 문형식",
+   "params": {
+    "mount": "문형식(길을 가로지름)",
+    "boardWidthMm": 6000,
+    "boardHeightMm": 2000,
+    "clearHeightMm": 5000
+   },
+   "whyKo": "아주 넓은 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "판 아래는 5 m 이상 비운다",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "with": "landscape.tree",
+   "ruleKo": "표지 앞 40 m(도시 밖은 70 m) 안에는 표지를 가리는 가로수를 두지 않는다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로표지규칙",
+   "article": "제10조제2항",
+   "force": "must",
+   "quote": "현수식(懸垂式: 기둥에 설치된 가로재에 표지판을 매다는 방식을 말한다. 이하 같다), 문형식(門形式) 및 부착식으로 구분한다.",
+   "file": "statutes/도로표지규칙__국토교통부령.md",
+   "meaningKo": "한쪽 팔에 다는 편지식, 매다는 현수식, 문처럼 가로지르는 문형식이 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로표지규칙",
+   "article": "별표 3 설치방법",
+   "force": "must",
+   "quote": "편지식\n\n       500\n                   보도",
+   "file": "annex/도로표지규칙_별표3_설치방법.txt",
+   "meaningKo": "편지식 표지판 아래는 500 cm를 비운다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로표지규칙",
+   "article": "별표 3 설치방법",
+   "force": "must",
+   "quote": "문형식\n\n\n                     500\n\n\n                           지점표지",
+   "file": "annex/도로표지규칙_별표3_설치방법.txt",
+   "meaningKo": "문형식 표지판 아래도 500 cm를 비운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로표지규칙",
+   "article": "별표 2 403-6",
+   "force": "must",
+   "quote": "403-6       2방향표지      편지식     360×220        400×250",
+   "file": "annex/도로표지규칙_별표2_지주규격.txt",
+   "meaningKo": "편지식 방향표지는 360 × 220 cm(4차로 이상 400 × 250 cm)"
+  },
+  {
+   "ref": "R5",
+   "law": "도로표지규칙",
+   "article": "별표 2 제4호",
+   "force": "must",
+   "quote": "편도 1차로                                              290×200",
+   "file": "annex/도로표지규칙_별표2_지주규격.txt",
+   "meaningKo": "한 방향 1차로 문형식 표지판은 290 × 200 cm"
+  },
+  {
+   "ref": "R6",
+   "law": "도로표지규칙",
+   "article": "별표 2 제4호",
+   "force": "must",
+   "quote": "편도 2차로                                              500×200",
+   "file": "annex/도로표지규칙_별표2_지주규격.txt",
+   "meaningKo": "2차로면 500 × 200 cm"
+  },
+  {
+   "ref": "R7",
+   "law": "도로표지규칙",
+   "article": "별표 2 제4호",
+   "force": "must",
+   "quote": "편도 3차로                                              600×200",
+   "file": "annex/도로표지규칙_별표2_지주규격.txt",
+   "meaningKo": "3차로면 600 × 200 cm"
+  },
+  {
+   "ref": "R8",
+   "law": "도로표지규칙",
+   "article": "별표 3 제4호가목",
+   "force": "must",
+   "quote": "도시지역에서는 도로표지 전방 최소 40미터 이내, 도시지역 밖에서는 70미터 이내의 가로수 등 장애물을 제거하여야 하며",
+   "file": "annex/도로표지규칙_별표3_설치방법.txt",
+   "meaningKo": "표지 앞 40 m(도시 밖은 70 m) 안의 가로수는 치운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰길 풍경에 늘 있고 판 크기가 표로 있다",
+ "order": 51
+}

@@ -1,5 +1,5 @@
 // Personal facilities kept on this device, offered in every scene under
-// "내 도면". Placing one copies it into the scene, so an exported scene
+// "내가 만든 것". Placing one copies it into the scene, so an exported scene
 // still opens anywhere. Nothing here leaves the browser.
 window.AtlasLibrary=(()=>{
 'use strict'
@@ -26,7 +26,7 @@ async function run(mode,task){
   const tx=db.transaction('facilities',mode)
   let result
   tx.oncomplete=()=>resolve(result())
-  tx.onabort=tx.onerror=()=>reject(tx.error||new Error('내 도면 저장소를 열 수 없습니다.'))
+  tx.onabort=tx.onerror=()=>reject(tx.error||new Error('이 기기에 저장해 둔 것을 열 수 없어요.'))
   result=task(tx.objectStore('facilities'))
  })
 }
@@ -46,13 +46,21 @@ function normalize(model){
  return {clean,text:JSON.stringify(clean)}
 }
 function id(model){return key(normalize(model).text)}
-async function put(model){
+// `follows`: nobody asked for this entry, it is the present look of something in
+// a scene. Its next look takes that place, `instead` names the one before. What
+// was saved on purpose has no such mark and is never replaced.
+async function put(model,{follows=false,instead=null}={}){
  const {clean,text}=normalize(model),entry={id:key(text),model:clean,time:Date.now()}
- const rows=await list()
- if(!rows.some(row=>row.id===entry.id)&&rows.length>=limit)
-  throw Error('이 기기의 내 도면이 '+limit+'개입니다. 사용하지 않는 도면을 먼저 삭제하세요.')
- await run('readwrite',store=>{store.put(entry);return ()=>entry.id})
- return entry
+ const rows=await list(),known=rows.find(row=>row.id===entry.id),old=rows.find(row=>row.id===instead&&row.id!==entry.id&&row.follows)
+ if(!known&&!old&&rows.length>=limit)
+  throw Error('이 기기에 직접 만든 것이 '+limit+'개 있어요. 안 쓰는 것을 먼저 지워 주세요.')
+ if(follows&&(!known||known.follows))entry.follows=true
+ await run('readwrite',store=>{
+  store.put(entry)
+  if(old)store.delete(old.id)
+  return ()=>entry.id
+ })
+ return {...entry,...(old&&{replaced:old.id})}
 }
 async function list(){
  const rows=await run('readonly',store=>{
@@ -61,12 +69,17 @@ async function list(){
  })
  const valid=[]
  for(const row of rows){
-  try{valid.push({id:row.id,model:Facility.read(row.model),time:row.time})}catch{}
+  try{valid.push({id:row.id,model:Facility.read(row.model),time:row.time,...(row.follows&&{follows:true})})}catch{}
  }
  return valid.sort((a,b)=>b.time-a.time)
 }
 function remove(entryId){
  return run('readwrite',store=>{store.delete(entryId);return ()=>true})
+}
+// The look it was made for is gone from the scene.
+async function release(entryId){
+ const own=(await list()).some(row=>row.id===entryId&&row.follows)
+ return own&&remove(entryId)
 }
 // A readable, unique file name for a copy in the linked folder.
 function fileName(model){
@@ -74,5 +87,5 @@ function fileName(model){
  const label=clean.nameKo.replace(/[^\p{L}\p{N} _-]+/gu,'-').replace(/\s+/g,' ').trim().slice(0,40)||'facility'
  return label+'-'+key(text).slice(0,8)+'.facility.json'
 }
-return {put,list,remove,id,fileName,limit}
+return {put,list,remove,release,id,fileName,limit}
 })()

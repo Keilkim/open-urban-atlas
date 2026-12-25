@@ -72,7 +72,14 @@ function open(scene,download,apply){
  const resetAnalysis=()=>{report=null;route=-1;$('parkResult').replaceChildren()}
  const status=(s,error=false)=>{
   $('parkStatus').dataset.error=String(error)
-  $('parkStatus').textContent=s||('영역 '+plan.areas.length+'개 · 길 '+plan.paths.length+'개 · 출입구 '+plan.entrances.length+'개'+(added.length?' · 추가 에셋 '+added.length+'개':''))
+  $('parkStatus').textContent=s||('영역 '+plan.areas.length+'개 · 길 '+plan.paths.length+'개 · 출입구 '+plan.entrances.length+'개'+(added.length?' · 추가한 물체 '+added.length+'개':''))
+ }
+ // A number outside its limits goes to the nearest one, with a word about it.
+ function within(el,label,unit){
+  const [min,max]=[el.min,el.max].map(Number),n=el.valueAsNumber
+  const said=Number.isFinite(n)?AtlasWords.limit(label,n,min,max,unit):''
+  if(said)el.value=Math.max(min,Math.min(max,n))
+  return said
  }
  function update(fn,keepInputs=false){
   const before=record()
@@ -193,16 +200,16 @@ function open(scene,download,apply){
  }
  function parkStats(a){
   const {areaM2,rule:r,facilityM2,pct,warnings,manual}=A.check(a,working())
-  let html='<div class="parkStats">'+measure(a.clipped?'잘린 면적':'도면 면적',fmt(areaM2)+' ㎡')
+  let html='<div class="parkStats">'+measure(a.clipped?'잘린 면적':'도면 면적',fmt(areaM2)+' m²')
   if(a.kind!=='park')return html+'</div>'
   if(r.type==='소공원')html+=measure('규모·유치거리','제한 없음')
-  if(r.minM2)html+=measure('규모 기준',fmt(r.minM2)+' ㎡ 이상')
+  if(r.minM2)html+=measure('규모 기준',fmt(r.minM2)+' m² 이상')
   if(r.reachM)html+=measure('유치거리',fmt(r.reachM)+' m 이하')
   if(r.maxPct||r.minPct)html+=measure('시설부지 기준',r.maxPct?r.maxPct+'% 이하':r.minPct+'% 이상')
-  if(pct!=null)html+=measure(manual?'입력한 시설부지':'그린 시설부지',fmt(facilityM2)+' ㎡ · '+fmt(pct)+'%')
+  if(pct!=null)html+=measure(manual?'입력한 시설부지':'그린 시설부지',fmt(facilityM2)+' m² · '+fmt(pct)+'%')
   return html+'</div><p>'+esc(r.guide)+'</p>'+messages(warnings)+
-   '<details><summary>시설부지 산정과 법령 기준</summary><p>입력한 값이 우선입니다. 빈칸이면 시설부지·운동장·놀이터로 그린 영역 중 공원 안에 들어오는 부분을 합산합니다. 산책로 등 다른 시설의 부지는 별도로 반영하세요.</p>'+
-   '<p>계획 검토용 일반 기준입니다. 예외와 조례, 최신 결정고시를 확인하세요. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1026069817" target="_blank" rel="noopener noreferrer">공원녹지법 제15조</a> · <a href="https://www.law.go.kr/lsInfoP.do?lsiSeq=289033" target="_blank" rel="noopener noreferrer">시행규칙 제6·9·11조</a></p></details>'
+   '<details><summary>시설부지 산정과 법령 기준</summary><p>입력한 값이 우선이에요. 빈칸이면 시설부지·운동장·놀이터로 그린 영역 중 공원 안에 들어오는 부분을 합산해요. 산책로 등 다른 시설의 부지는 별도로 반영하세요.</p>'+
+   '<p>계획 검토용 일반 기준이에요. 예외와 조례, 최신 결정고시를 확인하세요. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1026069817" target="_blank" rel="noopener noreferrer">공원녹지법 제15조</a> · <a href="https://www.law.go.kr/lsInfoP.do?lsiSeq=289033" target="_blank" rel="noopener noreferrer">시행규칙 제6·9·11조</a></p></details>'
  }
  function detail(keepInputs){
   const box=$('parkDetail'),a=current(),items=entries(plan)
@@ -215,8 +222,8 @@ function open(scene,download,apply){
    return
   }
   if(!a||drawing){
-   box.innerHTML=drawing?'<h3>'+esc(P.areas[drawing.kind]||P.paths[drawing.kind]||'출입구')+' 그리기</h3><p>위치를 차례로 찍으세요. 선택을 누르면 그리기를 취소합니다.</p>':
-    '<h3>계획할 공간을 선택하세요</h3><p>그리기를 눌러 새 공원, 산책로, 출입구를 추가하세요. 기존 영역을 선택하면 법정 유형과 시설부지 비율을 검토할 수 있습니다.</p><p>파란 점선은 계획 공원, 초록색 실선은 기존 공원입니다.</p>'
+   box.innerHTML=drawing?'<h3>'+esc(P.areas[drawing.kind]||P.paths[drawing.kind]||'출입구')+' 그리기</h3><p>위치를 차례로 찍으세요. 선택을 누르면 그리기를 취소해요.</p>':
+    '<h3>계획할 공간을 선택하세요</h3><p>그리기를 눌러 새 공원, 산책로, 출입구를 추가하세요. 기존 영역을 선택하면 법정 유형과 시설부지 비율을 검토할 수 있어요.</p><p>파란 점선은 계획 공원, 초록색 실선은 기존 공원이에요.</p>'
    return
   }
   const area=!!P.areas[a.kind],entry=a.kind==='entrance',park=a.kind==='park'
@@ -229,12 +236,12 @@ function open(scene,download,apply){
    if(park)html+='<label>공원 유형<select id="parkType">'+option('','미분류')+A.types.map(x=>option(x,x)).join('')+
     (a.type&&!A.types.includes(a.type)?option(a.type,a.type):'')+'</select></label>'+
     '<label><input type="checkbox" id="parkProposed" '+(a.proposed?'checked':'')+'> 신규 계획안에만 포함</label>'+
-    '<label>시설부지 (㎡)<input id="parkFacility" type="number" min="0" max="400000000" step="any" placeholder="도면 기준" value="'+(a.facilityMm2==null?'':a.facilityMm2/1e6)+'"></label>'
-   html+='<p>'+esc(source[a.source]||'로컬 도면')+(a.holes?.length?' · 내부 제외 영역 '+a.holes.length+'곳':'')+'</p><div id="parkMetrics">'+parkStats(a)+'</div>'
+    '<label>시설부지 (m²)<input id="parkFacility" type="number" min="0" max="400000000" step="any" placeholder="도면 기준" value="'+(a.facilityMm2==null?'':a.facilityMm2/1e6)+'"></label>'
+   html+='<p>'+esc(source[a.source]||'내 도면')+(a.holes?.length?' · 내부 제외 영역 '+a.holes.length+'곳':'')+'</p><div id="parkMetrics">'+parkStats(a)+'</div>'
    if(['wood','park','grass'].includes(a.kind)){
-    html+='<hr><h3>에셋 배치</h3><label>나무 간격 (m)<input id="parkSpacing" type="number" step=".5" min="2.5" max="50" value="'+spacing+'"></label>'+
+    html+='<hr><h3>나무와 시설 놓기</h3><label>나무 간격 (m)<input id="parkSpacing" type="number" step=".5" min="2.5" max="50" value="'+spacing+'"></label>'+
      '<div class="parkActions"><button id="parkGrow">나무 심기</button><button id="parkFurnish">벤치·가로등 놓기</button></div>'+
-     '<p>현재 경계를 기준으로 빈자리에 추정 배치합니다. 적용하면 독립 에셋이 되며 이후 경계를 바꿔도 함께 이동하지 않습니다.</p>'
+     '<p>경계 안의 빈자리에 고르게 놓아요. 적용한 뒤에는 경계를 바꿔도 따라 움직이지 않아요.</p>'
    }
   }else if(entry)html+='<h3>공원 출입구</h3><p>점을 끌어 길과 공원 경계가 만나는 곳에 놓으세요.</p>'
   else{
@@ -243,8 +250,8 @@ function open(scene,download,apply){
     '<label>바닥 재질<select id="parkSurface">'+option('','미지정')+options(P.surfaces)+
     (a.surface&&!Object.hasOwn(P.surfaces,a.surface)?option(a.surface,a.surface):'')+'</select></label>'+
     '<label>폭 (m)<input type="number" min=".2" max="30" step="any" id="parkWidth" value="'+a.widthMm/1000+'"></label>'+
-    '<label><input type="checkbox" id="parkCrossing" '+(a.crossing?'checked':'')+'> 도로 횡단 구간</label>'+
-    measure('평면 길이',fmt(length/1000)+' m')+(a.incline?measure('원본 경사',a.incline):'')+
+    '<label><input type="checkbox" id="parkCrossing" '+(a.crossing?'checked':'')+'> 차도를 건너는 구간</label>'+
+    measure('길이',fmt(length/1000)+' m')+(a.incline?measure('원본 경사',a.incline):'')+
     (a.bridge||a.tunnel?measure('입체 구간',a.bridge?'교량':'터널'):'')
   }
   box.innerHTML=html
@@ -263,12 +270,20 @@ function open(scene,download,apply){
   if($('parkDropPoint'))$('parkDropPoint').onclick=()=>update(()=>{
    current().points.splice(vertex,1);vertex=-1
   })
-  function field(id,key,value,init){
+  function field(id,key,value,init,label,unit){
    const el=$(id)
    if(!el)return
    if(init!==undefined)el.value=init
-   el.onchange=()=>update(()=>{
-    if(!el.checkValidity())throw Error('입력 범위를 확인하세요.')
+   el.onchange=()=>{
+    // What is no number brings the old one back. A site area may be left open.
+    if(el.type==='number'&&(el.validity.badInput||key==='widthMm'&&!el.value))return render()
+    const said=label?within(el,label,unit):''
+    if(change(el,key,value)&&said)status(said)
+   }
+  }
+  function change(el,key,value){
+   return update(()=>{
+    if(!el.checkValidity())throw Error('숫자를 입력하세요.')
     const row=current(),v=value(el)
     if(v==null||v===''||v===false)delete row[key]
     else row[key]=v
@@ -281,19 +296,27 @@ function open(scene,download,apply){
   field('parkName','name',e=>e.value.trim())
   field('parkType','type',e=>e.value,a.type||'')
   field('parkProposed','proposed',e=>e.checked)
-  field('parkFacility','facilityMm2',e=>e.value===''?null:Math.round(e.valueAsNumber*1e6))
+  field('parkFacility','facilityMm2',e=>e.value===''?null:Math.round(e.valueAsNumber*1e6),undefined,'시설부지',' m²')
   field('parkSurface','surface',e=>e.value,a.surface||'')
-  field('parkWidth','widthMm',e=>Math.round(e.valueAsNumber*1000))
+  field('parkWidth','widthMm',e=>Math.round(e.valueAsNumber*1000),undefined,'폭',' m')
   field('parkCrossing','crossing',e=>e.checked)
+  // What the field of the trees said last still counts when they are planted.
+  let spaced=''
   function grow(mode){
-   const input=$('parkSpacing')
-   if(!input.value||!input.reportValidity())return
-   spacing=input.valueAsNumber
+   const said=spaced
+   spaced=''
    const placed=P.plant(working(),[current()],spacing,mode)
-   if(!placed.length){status('놓을 공간이 부족합니다. 간격과 영역을 확인하세요.',true);return}
-   update(()=>{added=added.concat(placed)})
+   if(!placed.length){status('놓을 공간이 부족해요. 간격과 영역을 확인하세요.',true);return}
+   if(update(()=>{added=added.concat(placed)})&&said)status(said)
   }
   if($('parkGrow')){
+   $('parkSpacing').onchange=e=>{
+    const input=e.target
+    if(!Number.isFinite(input.valueAsNumber))input.value=spacing
+    spaced=within(input,'나무 간격',' m')
+    spacing=input.valueAsNumber
+    status(spaced)
+   }
    $('parkGrow').onclick=()=>grow('trees')
    $('parkFurnish').onclick=()=>grow('rest')
   }
@@ -301,13 +324,13 @@ function open(scene,download,apply){
  function terrainDetails(){
   const [l,t,r,b]=extent()
   $('terrainExtent').textContent='적용 범위 '+fmt((r-l)/1000)+' × '+fmt((b-t)/1000)+' m'
-  let label='평지 · 지도만 열면 고도는 포함되지 않습니다.'
+  let label='평지 · 지도만 열면 고도는 포함되지 않아요.'
   if(terrain){
    let min=Infinity,max=-Infinity
    for(const z of terrain.values){min=Math.min(min,z);max=Math.max(max,z)}
    label=terrain.percent!=null?'가정 경사 '+terrain.percent+'% · 방위 '+terrain.azimuth+'°':
     '입력 격자 '+terrain.cols+' × '+terrain.rows+' · 표고 '+fmt(terrain.originM+min/1000)+'~'+fmt(terrain.originM+max/1000)+' m'
-   label+=' · 높이 차 '+fmt((max-min)/1000)+' m. 낮은 곳은 청록, 높은 곳은 황토색입니다.'
+   label+=' · 높이 차 '+fmt((max-min)/1000)+' m. 낮은 곳은 청록, 높은 곳은 황토색이에요.'
   }
   $('parkTerrainStatus').textContent=label
   $('terrainClear').disabled=!terrain
@@ -320,7 +343,7 @@ function open(scene,download,apply){
   panel.innerHTML='<div class="parkStats">'+measure('분석 대상',r.total+'동')+measure('기존 → 계획 후',r.existing+'동 → '+r.covered+'동')+
    measure('새로 도달',r.gained+'동')+measure('거리 초과',r.missing-r.unlinked+'동')+measure('경로 미확인',r.unlinked+'동')+
    measure('출입구',r.entrances+'곳 · 추정 '+r.estimated+'곳')+'</div>'+
-   '<p>초록은 기존 도달, 파랑은 새로 도달, 주황은 거리 초과, 회색은 경로 미확인입니다. 건물을 누르면 최단 경로를 볼 수 있어요.</p>'+
+   '<p>초록은 기존 도달, 파랑은 새로 도달, 주황은 거리 초과, 회색은 경로 미확인이에요. 건물을 누르면 최단 경로를 볼 수 있어요.</p>'+
    (row?measure('선택 건물',row.distanceM==null?'경로 미확인':fmt(row.distanceM)+' m'):'')+
    '<button id="parkReport">분석 결과 저장 · JSON</button>'+messages(r.warnings)
   $('parkReport').onclick=()=>download(new Blob([JSON.stringify({format:'atlas-park-analysis/1',...r,
@@ -343,8 +366,8 @@ function open(scene,download,apply){
   $('parksApply').disabled=!!drawing
   $('parkHint').textContent=drawing?drawing.kind==='entrance'?'공원 경계에 출입구를 찍으세요.':
    drawing.points.length+'점 · '+(P.areas[drawing.kind]?'세 점 이상 찍고 첫 점을 누르거나 완료하세요.':'두 점 이상 찍고 완료하세요.'):
-   tab==='terrain'?'도면을 누르면 해당 지점의 높이를 확인합니다.':tab==='access'?'공원별 사각 경계의 중심에서 잰 원과 실제 이동 경로를 비교하세요.':
-   '빈 곳을 끌어 이동 · 큰 점을 끌어 수정 · 작은 점을 눌러 추가'
+   tab==='terrain'?'도면을 누르면 해당 지점의 높이를 확인해요.':tab==='access'?'공원별 사각 경계의 중심에서 잰 원과 실제 이동 경로를 비교하세요.':
+   '빈 곳을 끌면 화면이 움직이고, 큰 점을 끌면 모양이 바뀌어요. 작은 점을 누르면 점이 늘어요.'
   if(tab==='edit')detail(keepInputs===true)
   if(tab==='terrain')terrainDetails()
   if(tab==='access')showResult()
@@ -469,14 +492,24 @@ function open(scene,download,apply){
  $('parkEasy').checked=false
  $('parkLimit').oninput=$('parkEasy').onchange=()=>{resetAnalysis();paint()}
  $('parkRun').onclick=()=>{
-  const el=$('parkLimit')
-  if(!el.value||!el.reportValidity())return
-  report=A.analyze(working(),{limitM:el.valueAsNumber,stepFree:$('parkEasy').checked})
+  report=A.analyze(working(),{limitM:$('parkLimit').valueAsNumber,stepFree:$('parkEasy').checked})
   route=-1
   render()
  }
  $('terrainGrade').value=terrain?.percent??8
  $('terrainBearing').value=terrain?.azimuth??0
+ for(const [id,label,unit] of [['parkLimit','분석 거리',' m'],['terrainGrade','경사율','%'],['terrainBearing','오르막 방위','°']]){
+  let last=$(id).value
+  $(id).onchange=e=>{
+   const el=e.target,lost=!Number.isFinite(el.valueAsNumber)
+   if(lost)el.value=last
+   const said=within(el,label,unit)
+   last=el.value
+   if(!said&&!lost){status();return}
+   el.oninput?.()
+   status(said)
+  }
+ }
  $('terrainSet').onclick=()=>update(()=>{
   terrain=T.slope(extent(),$('terrainGrade').valueAsNumber,$('terrainBearing').valueAsNumber)
  })

@@ -1,0 +1,176 @@
+{
+ "id": "ship_lock",
+ "nameKo": "갑문(배 엘리베이터)",
+ "aliases": [
+  "운하 갑문",
+  "아라서해갑문",
+  "아라한강갑문"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.lock",
+ "descriptionKo": "물 높이가 다른 두 곳을 배가 지나게 하는 시설. 앞뒤 문 사이 방에 배를 넣고 물을 채우거나 뺀다.",
+ "parts": [
+  "앞문",
+  "뒷문",
+  "배가 들어가는 방",
+  "양쪽 벽",
+  "조작실",
+  "신호등"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "방 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 22000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "아라한강갑문 22 m, 아라서해갑문 28.5 m"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "방 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 150000,
+   "step": 5000,
+   "basis": "reference",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "아라한강갑문 150 m, 아라서해갑문 210 m(위키백과 값)"
+  },
+  {
+   "key": "liftMm",
+   "labelKo": "양쪽 물 높이 차",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "나란한 방 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 1,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ],
+   "note": "아라서해갑문은 2"
+  }
+ ],
+ "choices": [
+  {
+   "key": "state",
+   "labelKo": "문 상태",
+   "options": [
+    "위쪽 문 열림",
+    "아래쪽 문 열림"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한강 쪽 갑문",
+   "params": {
+    "widthMm": 22000,
+    "lengthMm": 150000,
+    "lanes": 1
+   },
+   "whyKo": "아라한강갑문"
+  },
+  {
+   "nameKo": "바다 쪽 갑문",
+   "params": {
+    "widthMm": 28500,
+    "lengthMm": 210000,
+    "lanes": 2
+   },
+   "whyKo": "아라서해갑문"
+  }
+ ],
+ "relations": [
+  {
+   "with": "vehicle.boat.cruise",
+   "ruleKo": "갑문보다 좁은 배만 지난다. 22 m 갑문에는 폭 20 m까지",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "인천항ㆍ경인항 선박통항규칙(인천지방해양수산청 고시)",
+   "article": "제10조제2항제1호",
+   "force": "recommended",
+   "quote": "아라서해갑문: 최대폭 28.5미터, 통과허용 선박 폭 26미터",
+   "file": "web/water_ara_port_rule.txt",
+   "meaningKo": "아라서해갑문은 폭 28.5 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "인천항ㆍ경인항 선박통항규칙(인천지방해양수산청 고시)",
+   "article": "제10조제2항제2호",
+   "force": "recommended",
+   "quote": "아라한강갑문: 최대폭 22미터, 통과허용 선박 폭 20미터",
+   "file": "web/water_ara_port_rule.txt",
+   "meaningKo": "아라한강갑문은 폭 22 m다."
+  },
+  {
+   "ref": "R3",
+   "law": "위키백과(영문) Ara Canal",
+   "article": "본문 표",
+   "force": "recommended",
+   "quote": "West Sea Locks: 2 locks 210 × 28.5 m",
+   "file": "web/water_ara_wiki.txt",
+   "meaningKo": "아라서해갑문은 길이 210 m, 폭 28.5 m가 두 줄이다."
+  },
+  {
+   "ref": "R4",
+   "law": "위키백과(영문) Ara Canal",
+   "article": "본문 표",
+   "force": "recommended",
+   "quote": "Han river lock 150 × 22 m",
+   "file": "web/water_ara_wiki.txt",
+   "meaningKo": "아라한강갑문은 길이 150 m, 폭 22 m다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 20 용어의 정의",
+   "force": "must",
+   "quote": "갑문(lock): 수위차가 있는 하천 또는 수로 간에 선박을 다니게 하기 위한 구조물로 상류 및 하류 두 개의 문비실과 그 중간의 갑실 및 갑문(lock gate)으로 이루어짐.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "갑문은 물 높이가 다른 두 곳을 배가 오르내리게 하는 물 엘리베이터다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "거리 그림에는 드물다. 크기는 실제 값이 있다",
+ "order": 219
+}

@@ -1,0 +1,225 @@
+{
+ "id": "arcade",
+ "nameKo": "필로티ㆍ회랑식 보도",
+ "aliases": [
+  "아케이드 보도",
+  "1층을 비운 보도"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.arcade",
+ "descriptionKo": "건물 1층 벽을 뒤로 물려 기둥 사이로 걷게 한 길. 비를 맞지 않는다. 시장 골목 전체를 덮는 지붕은 따로 다룬다.",
+ "parts": [
+  "기둥 줄",
+  "물러난 1층 벽",
+  "2층 바닥 아래면",
+  "바닥 포장",
+  "간판"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "바닥에서 천장까지",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 4500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "4 m는 필로티 아래에 공개공지(누구나 쉬는 빈터)를 둘 때의 전국 지침이다. 마곡은 4.5 m 또는 두 층, 건물 아래 공공보행통로는 6 m로 더 높다."
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "벽을 물린 깊이",
+   "unit": "mm",
+   "min": 2000,
+   "max": 6000,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [
+    "R4"
+   ],
+   "note": "물리는 선은 지구단위계획이 정한다. 전국 공통 숫자는 없다. 걷는 폭 2 m에 기둥 자리를 더했다."
+  },
+  {
+   "key": "columnGapMm",
+   "labelKo": "기둥 사이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 9000,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 없다."
+  },
+  {
+   "key": "opennessPct",
+   "labelKo": "벽이 뚫린 정도",
+   "unit": "%",
+   "min": 50,
+   "max": null,
+   "default": 70,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "법의 2분의 1을 50 %로 적었다. 필로티로 인정받는 최소다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "form",
+   "labelKo": "모양",
+   "options": [
+    "필로티(기둥만 있는 1층)",
+    "회랑(기둥이 늘어선 복도)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "낮은 필로티",
+   "params": {
+    "heightMm": 4000
+   },
+   "whyKo": "전국 지침의 아래 한계"
+  },
+  {
+   "nameKo": "상가 회랑",
+   "params": {
+    "heightMm": 4500,
+    "depthMm": 3000,
+    "form": "회랑(기둥이 늘어선 복도)"
+   },
+   "whyKo": "마곡 계획의 높이"
+  },
+  {
+   "nameKo": "두 층 높이 통로",
+   "params": {
+    "heightMm": 6000,
+    "depthMm": 5000
+   },
+   "whyKo": "누구나 지나는 통로로 쓸 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.commercial",
+   "ruleKo": "1층 앞쪽을 파내고 기둥을 세운다",
+   "refs": []
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "바깥 보도와 턱 없이 잇는다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "지구단위계획수립지침(국토교통부 훈령 제1765호)",
+   "article": "3-13-2(3)",
+   "force": "must",
+   "quote": "공개공지를 피로티구조로 할 경우에는 유효높이가 4m 이상이 되도록 한다.",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "필로티 아래 공개공지는 높이 4 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "마곡 도시개발구역 지구단위계획 시행지침(SH공사)",
+   "article": "제21조제1항제1호",
+   "force": "must",
+   "quote": "필로티 구조는 천정고의 유효높이가 ‘4.5미터 또는 2개층’이상이며",
+   "file": "web/magok_district_plan_201210.txt",
+   "meaningKo": "마곡에서는 필로티 높이를 4.5 m 또는 두 층 이상으로 했다"
+  },
+  {
+   "ref": "R3",
+   "law": "노원구역 지구단위계획 민간시행지침(서울특별시고시 제2012-181호)",
+   "article": "제25조제5항",
+   "force": "must",
+   "quote": "공공보행통로는 부득이한 경우 피로티 구조의 설치를 허용하며 이 경우 높이를 6m이상 확보하여야 한다.",
+   "file": "web/nowon_district_plan_2012-181.txt",
+   "meaningKo": "노원에서도 건물 아래 통로는 6 m 이상으로 했다"
+  },
+  {
+   "ref": "R4",
+   "law": "지구단위계획수립지침(국토교통부 훈령 제1765호)",
+   "article": "3-10-6",
+   "force": "recommended",
+   "quote": "벽면한계선은 특정한 층에서 보행공간(공공보행통로등) 등을 확보할 필요가 있는 경우에 사용할 수 있다.",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "특정한 층의 벽만 뒤로 물려 걷는 자리를 만드는 선이 벽면한계선이다. 그림에서는 1층에 쓴다"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법 시행령",
+   "article": "제119조제1항제3호다목",
+   "force": "must",
+   "quote": "필로티나 그 밖에 이와 비슷한 구조(벽면적의 2분의 1 이상이 그 층의 바닥면에서 위층 바닥 아래면까지 공간으로 된 것만 해당한다)의 부분은 그 부분이 공중의 통행이나 차량의 통행 또는 주차에 전용되는 경우와 공동주택의 경우에는 바닥면적에 산입하지 아니한다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "필로티(기둥만 있고 벽이 트인 층)로 치려면 벽의 절반 이상이 뚫려 있어야 한다. 사람이 지나다니는 데만 쓰면 바닥면적에 넣지 않는다"
+  },
+  {
+   "ref": "R6",
+   "law": "지구단위계획수립지침(국토교통부 훈령 제1765호)",
+   "article": "3-13-3",
+   "force": "recommended",
+   "quote": "공공통로의 경우에는 피로티나 공중회랑형 등도 인정하여 적극적으로 활용하도록 하며",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "건물 아래나 공중 복도 모양의 공공통로도 된다"
+  },
+  {
+   "ref": "R7",
+   "law": "마곡 도시개발구역 지구단위계획 시행지침(SH공사)",
+   "article": "정의 제25호",
+   "force": "must",
+   "quote": "열주에 의해 지탱되는 아치 또는 반원형의 천장 등을 연속적으로 가설한 구조물과 그것이 조성하는 개방된 통로공간을 말한다.",
+   "file": "web/magok_district_plan_201210.txt",
+   "meaningKo": "아케이드는 줄지은 기둥이 지붕을 받치고 그 아래로 걷는 길이다"
+  },
+  {
+   "ref": "R8",
+   "law": "노원구역 지구단위계획 민간시행지침(서울특별시고시 제2012-181호)",
+   "article": "제25조제2항",
+   "force": "must",
+   "quote": "대지내 통로는 단차가 없이 연속적으로 조성하여야 하며",
+   "file": "web/nowon_district_plan_2012-181.txt",
+   "meaningKo": "턱 없이 이어지게 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "건축법 시행령",
+   "article": "제27조의2",
+   "force": "recommended",
+   "quote": "공개 공지는 필로티의 구조로 설치할 수 있다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "큰 건물이 내놓는 공개공지는 필로티 아래에 둘 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "벽을 물리는 선은 지구단위계획에 있다. 없으면 3 m로 그린다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "상가 거리에 자주 보이지만 건물 부품을 함께 고쳐야 한다",
+ "unknownsKo": [
+  "회랑식 보도의 깊이 숫자가 전국 기준에 없다"
+ ],
+ "order": 106
+}

@@ -1,0 +1,166 @@
+{
+ "id": "outdoor_stage",
+ "nameKo": "야외공연장·야외무대",
+ "aliases": [
+  "야외음악당",
+  "관람석"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.outdoor_stage",
+ "descriptionKo": "낮은 무대와 계단식 객석. 잔디 언덕을 객석으로 쓰기도 한다.",
+ "parts": [
+  "무대",
+  "계단 객석",
+  "지붕(선택)",
+  "조명 기둥"
+ ],
+ "params": [
+  {
+   "key": "radiusMm",
+   "labelKo": "객석 반지름",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "둥글게 놓을 때"
+  },
+  {
+   "key": "rowDepthMm",
+   "labelKo": "앞뒤 간격",
+   "unit": "mm",
+   "min": 650,
+   "max": null,
+   "default": 800,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "등받이 없는 의자일 때"
+  },
+  {
+   "key": "aisleMm",
+   "labelKo": "세로 통로 폭",
+   "unit": "mm",
+   "min": 800,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "slopeDeg",
+   "labelKo": "객석 기울기",
+   "unit": "deg",
+   "min": null,
+   "max": 30,
+   "default": 15,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "15도 이하가 좋고 30도까지"
+  },
+  {
+   "key": "rows",
+   "labelKo": "줄 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 8,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "seat",
+   "labelKo": "객석",
+   "options": [
+    "돌계단",
+    "나무 계단",
+    "잔디 언덕"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 야외무대",
+   "params": {
+    "rows": 4,
+    "radiusMm": 8000,
+    "seat": "잔디 언덕"
+   },
+   "whyKo": "동네 공원"
+  },
+  {
+   "nameKo": "큰 야외공연장",
+   "params": {
+    "rows": 16,
+    "radiusMm": 25000,
+    "seat": "돌계단"
+   },
+   "whyKo": "큰 공원"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.4.3(1)",
+   "force": "must",
+   "quote": "원호배열의 경우 객석의 배열이 가능토록 반경이 6 m 이상으로 한다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "둥근 객석"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.4.4(2)",
+   "force": "must",
+   "quote": "좌판의 전후간격은 평의자의 경우 65 cm 이상으로 하며",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "앞뒤 간격"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.4.4(4)",
+   "force": "must",
+   "quote": "세로통로의 폭은 객석이 양측에 있으면 80 cm 이상으로 하고",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "통로"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.4.2(4)",
+   "force": "must",
+   "quote": "객석에서의 부각은 15° 이하가 바람직하며 최대 30°까지 허용된다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "너무 가파르지 않게"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 공원에 하나씩 있다",
+ "order": 314
+}

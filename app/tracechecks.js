@@ -32,6 +32,8 @@ function toolbars(doc,workspace,report){
    if(button.id==='traceBadge')continue
    const r=button.getBoundingClientRect()
    if(!r.width||!r.height||root.getComputedStyle(button).visibility!=='visible')continue
+   // On a small screen the light card scrolls.
+   if(r.bottom>rect.bottom+1&&button.closest('.lightBody'))continue
    if(outside(r)){clipped=true;continue}
    if(covered)continue
    const hit=doc.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
@@ -66,7 +68,7 @@ function inspect(expectedUnits){
   report('svg-invalid','도면을 그리는 좌표나 크기에 잘못된 값이 있어요.')
  // Open panels and soft keyboards can intentionally cover the work area.
  const open=id=>byId(id)?.hidden===false
- if(!['secondary','paletteDirections','lightPanel','choiceList','inspector'].some(open)&&
+ if(!['secondary','paletteDirections','choiceList','inspector'].some(open)&&
     !doc.activeElement?.matches('input,textarea,[contenteditable]'))toolbars(doc,workspace,report)
  return issues
 }

@@ -1,0 +1,198 @@
+{
+ "id": "motorboat",
+ "nameKo": "모터보트",
+ "aliases": [
+  "동력보트",
+  "고무보트",
+  "수상오토바이",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.motor",
+ "descriptionKo": "엔진으로 달리는 작은 배. 고무보트와 수상오토바이도 법에서 같은 동력 수상레저기구로 묶는다.",
+ "parts": [
+  "배 몸통",
+  "앞 유리",
+  "조종석",
+  "엔진",
+  "물결 자국"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "조종면허 시험용 배가 5 m 이상이다. 모든 배에 거는 규칙은 아니다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2300,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "시험용 배가 2 m 이상이다"
+  },
+  {
+   "key": "heightAboveWaterMm",
+   "labelKo": "물 위 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "모터보트",
+    "고무보트",
+    "수상오토바이"
+   ],
+   "basis": "law",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "roof",
+   "labelKo": "조종석 지붕",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "모터보트",
+   "params": {
+    "kind": "모터보트",
+    "lengthMm": 6000,
+    "widthMm": 2300
+   },
+   "whyKo": "수상스키를 끄는 배"
+  },
+  {
+   "nameKo": "면허 시험용 보트",
+   "params": {
+    "kind": "모터보트",
+    "lengthMm": 5500,
+    "widthMm": 2100,
+    "roof": "있음",
+    "heightAboveWaterMm": 2200
+   },
+   "whyKo": "지붕이 있다"
+  },
+  {
+   "nameKo": "고무보트",
+   "params": {
+    "kind": "고무보트",
+    "lengthMm": 4000,
+    "widthMm": 1800,
+    "heightAboveWaterMm": 900
+   },
+   "whyKo": "그림용 크기"
+  },
+  {
+   "nameKo": "수상오토바이",
+   "params": {
+    "kind": "수상오토바이",
+    "lengthMm": 3200,
+    "widthMm": 1200,
+    "heightAboveWaterMm": 1100
+   },
+   "whyKo": "그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.dock_floating",
+   "ruleKo": "수상레저 선착장에 댄다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "수상레저안전법 시행령",
+   "article": "별표 3 제1호",
+   "force": "recommended",
+   "quote": "나. 길이 5미터 이상 다. 전폭 2미터 이상",
+   "file": "annex/수상레저안전법시행령_실기시험용기구규격.txt",
+   "meaningKo": "조종면허 시험용 모터보트는 길이 5 m, 폭 2 m 이상이다. 모든 배에 거는 규칙은 아니다."
+  },
+  {
+   "ref": "R2",
+   "law": "수상레저안전법 시행령",
+   "article": "제2조제1항",
+   "force": "must",
+   "quote": "1. 수상오토바이 2. 모터보트 3. 고무보트 4. 세일링요트(돛과 기관이 설치된 것을 말한다. 이하 같다)",
+   "file": "statutes/수상레저안전법__시행령.md",
+   "meaningKo": "법에서 동력 수상레저기구로 꼽는 배들이다."
+  },
+  {
+   "ref": "R3",
+   "law": "수상레저안전법 시행령",
+   "article": "별표 3 제1호",
+   "force": "recommended",
+   "quote": "빗물이나 햇빛을 차단할 수 있도록 조종석에 지붕이 설치되어 있을 것",
+   "file": "annex/수상레저안전법시행령_실기시험용기구규격.txt",
+   "meaningKo": "시험용 모터보트는 조종석에 지붕이 있다."
+  },
+  {
+   "ref": "R4",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호나목",
+   "force": "must",
+   "quote": "수상레저기구의 계류장ㆍ탑승장ㆍ매표소ㆍ화장실 및 수상레저활동을 하는 사람을 위한 대기시설을 갖출 것",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "수상레저 가게에는 배 매는 곳, 타는 곳, 매표소, 화장실, 대기실이 있어야 한다."
+  },
+  {
+   "ref": "R5",
+   "law": "유·도선의 규격 및 시설·설비기준",
+   "article": "제3조",
+   "force": "must",
+   "quote": "「수상레저안전법」에 따른 수상레저기구와「낚시 관리 및 육성법」에 따른 낚시어선,「체육시설의 설치ㆍ이용에 관한 법률」에 따른 요트, 조정, 카누 등에는 적용하지 아니한다.",
+   "file": "admrules/행정안전부___본부__고시__유·도선의 규격 및 시설·설비기준__본문.md",
+   "meaningKo": "모터보트, 요트, 조정, 카누에는 유선·도선의 크기 기준이 없다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "수상레저 배로 자주 쓴다. 크기 규칙은 거의 없다",
+ "unknownsKo": [
+  "고무보트와 수상오토바이의 실제 크기"
+ ],
+ "order": 213
+}

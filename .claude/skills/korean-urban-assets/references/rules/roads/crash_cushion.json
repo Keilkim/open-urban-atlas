@@ -1,0 +1,168 @@
+{
+ "id": "crash_cushion",
+ "nameKo": "충격흡수시설",
+ "aliases": [
+  "크래시 쿠션",
+  "충격흡수대"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.crash_cushion",
+ "descriptionKo": "기둥이나 벽 앞에서 차의 충격을 받아 주는 상자나 통 묶음. 갈라지는 길 앞에 놓는다.",
+ "parts": [
+  "앞쪽 표지판",
+  "충격을 받는 몸통",
+  "뒤쪽 고정부"
+ ],
+ "params": [
+  {
+   "key": "zoneWidthMm",
+   "labelKo": "비워 두는 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "좁아도 2 m, 보통 2.5 m, 권장 3.5 m"
+  },
+  {
+   "key": "zoneLengthMm",
+   "labelKo": "비워 두는 길이",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 3500,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "시속 50 km 2.5~3.5, 80 km 5~7.5 m"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "앞뒤 폭이 같음",
+    "뒤로 갈수록 넓음"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "시속 50 km 길",
+   "params": {
+    "shape": "앞뒤 폭이 같음",
+    "zoneWidthMm": 2500,
+    "zoneLengthMm": 3500
+   },
+   "whyKo": "도시 지하차도 입구"
+  },
+  {
+   "nameKo": "시속 80 km 길",
+   "params": {
+    "shape": "뒤로 갈수록 넓음",
+    "zoneWidthMm": 2500,
+    "zoneLengthMm": 7500
+   },
+   "whyKo": "고가 갈림길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.underpass",
+   "ruleKo": "지하차도와 터널 입구 벽 앞에 둔다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "road.ramp",
+   "ruleKo": "램프가 갈라지는 자리 앞에 둔다",
+   "refs": []
+  },
+  {
+   "with": "street_furniture.delineator_post",
+   "ruleKo": "앞에 시선유도봉을 3~5 m 간격으로 세운다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "traffic_control.sign.hazard_stripe",
+   "ruleKo": "앞면에 노랑·검정 빗금을 칠한다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "3.1.2 종류, 73쪽",
+   "force": "recommended",
+   "quote": "일자형 충격흡수시설은 단면 폭이 전면부터 후면까지 일정한 시설로",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "일자형과 뒤로 갈수록 넓어지는 확장형이 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "표 3.2 (3.3.2 설치), 79쪽",
+   "force": "recommended",
+   "quote": "50 | 2 | 2.5 | 0.5 | 2.5 | 3.5 | 1 | 3.5 | 5 | 1.5",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "시속 50 km 길: 폭 2 m, 길이 2.5 m 자리는 비워 둔다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "표 3.2 (3.3.2 설치), 79쪽",
+   "force": "recommended",
+   "quote": "80 | 2 | 5 | 0.5 | 2.5 | 7.5 | 1 | 3.5 | 10 | 1.5",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "시속 80 km 길: 폭 2 m, 길이 5 m 이상, 권장 3.5 × 10 m"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.3 시선유도봉, 79쪽",
+   "force": "recommended",
+   "quote": "지하차도, 고가도로, 터널 및 유출로 전방등 차선이 분리되는 안전지대나 충돌 위험 시설물 앞 : 3～5m",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "지하차도·고가도로 앞에서는 3~5 m 간격"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.3.1 다, 84쪽",
+   "force": "must",
+   "quote": "방호울타리의 단부 전면에 충격흡수시설이 설치되어 있는 경우에는 충격흡수시설의 전면을 위와 동일한 방법으로 도색하거나 반사지를 부착하며",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "앞에 놓인 충격흡수시설에 빗금을 칠한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "지하차도 입구와 고가 갈림길에 꼭 보이지만 모양이 제품마다 다르다",
+ "unknownsKo": [
+  "제품의 실제 크기는 자료에 없다. 아래 값은 비워 두라는 자리의 크기다"
+ ],
+ "order": 38
+}

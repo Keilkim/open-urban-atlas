@@ -1,0 +1,285 @@
+{
+ "id": "revetment",
+ "nameKo": "호안(비탈 덮개)",
+ "aliases": [
+  "축대",
+  "하천 옹벽",
+  "돌붙임",
+  "돌망태"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.revetment",
+ "descriptionKo": "물살에 흙이 깎이지 않게 비탈을 덮는 시설. 풀, 자연석, 돌망태(철망에 돌을 채운 것), 콘크리트 블록 등으로 만든다.",
+ "parts": [
+  "비탈 덮개",
+  "위쪽 끝 띠",
+  "아래쪽 받침",
+  "바닥 돌"
+ ],
+ "params": [
+  {
+   "key": "slopeN",
+   "labelKo": "비탈 기울기",
+   "unit": "ratio",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 0.25,
+   "basis": "design",
+   "refs": [],
+   "note": "1:n. 붙는 둑의 기울기를 따른다. 1:2보다 급한 도시 하천은 비탈 전체를 덮는다(R8)"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "덮는 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "물가 호안은 둔치 높이까지, 둑 호안은 홍수 물 높이까지 덮는다(R5, R9). 큰 돌을 쌓을 때는 1~3 m가 알맞다(R10)"
+  },
+  {
+   "key": "headBandMm",
+   "labelKo": "위쪽 끝 띠 폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": 2000,
+   "default": 1500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "비탈 덮개가 끝나는 위쪽 평평한 곳에 더 까는 돌이나 블록의 폭"
+  }
+ ],
+ "choices": [
+  {
+   "key": "place",
+   "labelKo": "놓이는 자리",
+   "options": [
+    "물가 (저수호안)",
+    "둔치 위 비탈 (고수호안)",
+    "둑 비탈 (제방호안)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "cover",
+   "labelKo": "덮개 재료",
+   "options": [
+    "풀",
+    "자연석 쌓기",
+    "돌 붙이기",
+    "돌망태",
+    "콘크리트 블록",
+    "나무틀과 통나무",
+    "돌 붙인 벽"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "풀 비탈",
+   "params": {
+    "cover": "풀",
+    "slopeN": 3,
+    "heightMm": 2000
+   },
+   "whyKo": "물살이 느린 곳"
+  },
+  {
+   "nameKo": "자연석을 쌓은 물가",
+   "params": {
+    "cover": "자연석 쌓기",
+    "slopeN": 0.5,
+    "heightMm": 1500,
+    "place": "물가 (저수호안)"
+   },
+   "whyKo": "산책로가 있는 도시 하천의 물가"
+  },
+  {
+   "nameKo": "돌망태 비탈",
+   "params": {
+    "cover": "돌망태",
+    "slopeN": 1.5,
+    "heightMm": 2000
+   },
+   "whyKo": "철망에 돌을 채워 계단처럼 쌓는다"
+  },
+  {
+   "nameKo": "콘크리트 블록 비탈",
+   "params": {
+    "cover": "콘크리트 블록",
+    "slopeN": 2,
+    "heightMm": 3000,
+    "place": "둑 비탈 (제방호안)"
+   },
+   "whyKo": "물살이 센 하천의 둑"
+  },
+  {
+   "nameKo": "돌 붙인 벽",
+   "params": {
+    "cover": "돌 붙인 벽",
+    "slopeN": 0,
+    "heightMm": 4000
+   },
+   "whyKo": "자리가 좁은 도심 하천. 청계천의 높은 벽이 이 모양이다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.floodplain",
+   "ruleKo": "물가 호안의 윗면은 둔치와 같은 높이로 맞춘다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "water.bridge",
+   "ruleKo": "다리, 보, 낙차공의 위아래에는 호안을 둔다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "벽 위 길에는 1.2 m 이상 난간을 세운다. 지금 있는 보호펜스는 1.1 m라 조금 낮다",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.1.1(5)⑤",
+   "force": "recommended",
+   "quote": "일반적으로 망태공, 연결콘크리트, 블록, 전석, 잡석 등을 1.5~2.0 m 정도의 폭으로 설치한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "비탈 덮개 위쪽 끝에는 1.5~2 m 폭의 띠를 더 깐다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.1.1(10)",
+   "force": "must",
+   "quote": "호안은 설치 위치에 따라 고수호안, 저수호안, 제방호안으로 구분된다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "놓이는 자리에 따라 세 가지로 나눈다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.2(6)",
+   "force": "recommended",
+   "quote": "비탈덮기의 종류는 식생공, 돌채움 비탈방틀공, 콘크리트붙임공 및 콘크리트블록공, 아스팔트붙임공, 파일공, 어소 콘크리트블록공, 콘크리트셀 블록공, 돌붙임공, 돌쌓기공, 사석공, 돌망태공, 섬유대호안, 지오셀 호안, 자연형호안, 바이오폴리머 호안 등이 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "풀, 돌, 블록, 돌망태 등 여러 재료로 덮는다."
+  },
+  {
+   "ref": "R4",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "호안시설 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "저수호안 : 조경석쌓기, 목재방틀, 조경석쌓기 등 12,510m 고수호안 : 벽체돌붙임 41,889㎡",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천 물가는 자연석 쌓기와 나무틀, 높은 벽은 돌 붙임으로 되어 있다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.2(3)",
+   "force": "recommended",
+   "quote": "일반적으로 저수호안의 마루높이는 고수부지와 같은 높이로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물가 호안의 윗면은 둔치 높이에 맞춘다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.1.2(3)",
+   "force": "must",
+   "quote": "교량, 보, 낙차공 등의 구조물 상하류에는 호안을 설치하여 구조물을 보호해야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "다리·보·낙차공의 위아래에는 호안을 둔다."
+  },
+  {
+   "ref": "R7",
+   "law": "조경설계기준 KDS 34 50 55(조경관리시설)",
+   "article": "4.9.2",
+   "force": "must",
+   "quote": "높이는 바닥의 마감면으로부터 120 cm 이상으로 한다. (2) 간살의 간격은 15 cm 이하로 한다.",
+   "file": "guides/kds34/KDS_34_50_55_조경관리시설.txt",
+   "meaningKo": "안전난간은 1.2 m 이상이고 살 사이는 15 cm 이하이다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.1.2(6)",
+   "force": "must",
+   "quote": "도시하천에서 비탈경사가 1 : 2 또는 이보다 급경사일 경우에는 전면적으로 호안을 설치한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "도시 하천 비탈이 1:2보다 급하면 비탈 전체를 덮는다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.2(2)",
+   "force": "recommended",
+   "quote": "고수호안에서 비탈덮기의 높이는 일반적으로 계획홍수위로 하나, 특수한 경우에는 제방둑마루까지로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 비탈의 호안은 홍수 물 높이까지 덮는다."
+  },
+  {
+   "ref": "R10",
+   "law": "조경설계기준 KDS 34 50 45(조경석 및 인조암)",
+   "article": "4.4(3)",
+   "force": "recommended",
+   "quote": "조경석 쌓기의 높이는 1∼3 m 정도가 바람직하며 그 이상은 안정성에 대해 검토를 해야 한다.",
+   "file": "guides/kds34/KDS_34_50_45_조경석_및_인조암.txt",
+   "meaningKo": "큰 돌 쌓기는 1~3 m 높이가 알맞다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제6조제1항",
+   "force": "must",
+   "quote": "호안[호안: 제방과 하안(河岸)을 보호하기 위하여 비탈면에 설치하는 구조물을 말한다. 이하 같다]",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "호안은 물살에 깎이지 않게 비탈을 덮는 시설이다."
+  },
+  {
+   "ref": "R12",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "구조물 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "천변난간 : 9,785m",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천 가장자리에는 난간이 9.8 km쯤 이어진다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "하천 그림의 인상을 가장 크게 바꾼다. 종류가 기준서에 적혀 있다",
+ "unknownsKo": [
+  "재료마다 돌이나 블록 한 개의 크기는 기준서에 없다"
+ ],
+ "order": 169
+}

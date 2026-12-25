@@ -1,0 +1,256 @@
+{
+ "id": "bus_double_decker",
+ "nameKo": "2층버스",
+ "aliases": [
+  "이층버스",
+  "더블데커"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.bus_double_decker",
+ "descriptionKo": "2층에도 자리가 있는 큰 버스. 광역버스와 시티투어버스에 쓴다. 높이가 4 m에 가까워 낮은 굴다리를 못 지난다.",
+ "parts": [
+  "1층",
+  "2층",
+  "계단",
+  "앞문과 가운데 문",
+  "큰 앞 유리",
+  "열린 지붕(시티투어)"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 13000,
+   "default": 12990,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 2490,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R2",
+    "R4",
+    "R5",
+    "R6"
+   ],
+   "note": "예외: 관광지를 오가는 2층버스(시티투어)만 2,750까지 된다"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 3995,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R7",
+    "R2"
+   ],
+   "note": "법이 정한 가장 높은 값이 4,000"
+  },
+  {
+   "key": "floorHeightMm",
+   "labelKo": "땅에서 1층 바닥까지 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 340,
+   "default": 340,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R9"
+   ],
+   "note": "2층 저상버스 기준. 예외: 길 사정에 따라 조정할 수 있다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "닫힘",
+    "2층 지붕이 열림(시티투어)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "광역 2층버스",
+   "params": {
+    "lengthMm": 12990,
+    "heightMm": 3995
+   },
+   "whyKo": "일렉시티 더블데커 크기",
+   "choices": {
+    "roof": "닫힘"
+   }
+  },
+  {
+   "nameKo": "시티투어 2층버스",
+   "params": {
+    "heightMm": 3995
+   },
+   "whyKo": "2층이 열려 있고 보호 판을 두른다",
+   "choices": {
+    "roof": "2층 지붕이 열림(시티투어)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "rail.underbridge",
+   "ruleKo": "높이 4.5 m로 비운 굴다리는 지나지만 3 m 굴다리는 못 지난다",
+   "refs": [
+    "R10",
+    "R11"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "길이 : 13미터(연결자동차의 경우에는 16.7미터를 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 길이는 13 m, 끌고 가는 차까지 이으면 16.7 m까지다"
+  },
+  {
+   "ref": "R2",
+   "law": "현대자동차: 일렉시티 더블데커",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "전장 (mm) | 12,990 | 전폭 (mm) | 2,490 | 전고 (mm) | 3,995",
+   "file": "web/vehicle_hyundai_doubledecker.txt",
+   "meaningKo": "2층 전기버스는 12.99 × 2.49 × 3.995 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R4",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 31",
+   "force": "exception",
+   "quote": "2.75미터 나. 저상트레일러 너 비 이내 다. 보도용 자동차(TV중계차 등) 라. 환경측정용 자동차 마. 2층대형승합자동차",
+   "file": "annex/자동차기준_별표31_길이너비특례.txt",
+   "meaningKo": "관광지를 오가는 2층버스와 저상트레일러는 폭 2.75 m까지 된다"
+  },
+  {
+   "ref": "R5",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제114조제1항",
+   "force": "exception",
+   "quote": "2층대형승합자동차(「여객자동차 운수사업법 시행규칙」 제17조제1항제1호 가목2)에 따라 한정면허를 하는 경우만을 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "폭 예외는 관광지를 오가는 허락(한정면허)을 받은 2층버스에만 쓴다"
+  },
+  {
+   "ref": "R6",
+   "law": "여객자동차 운수사업법 시행규칙",
+   "article": "제17조제1항제1호가목2)",
+   "force": "must",
+   "quote": "관광지를 기점 또는 종점으로 하는 경우로서 관광의 편의를 제공하기 위하여 필요하다고 인정되는 경우",
+   "file": "statutes/여객자동차운수사업법__시행규칙.md",
+   "meaningKo": "그 허락은 관광지에서 떠나거나 관광지로 가는 버스에 준다"
+  },
+  {
+   "ref": "R7",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R8",
+   "law": "저상버스 표준모델에 관한 기준",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "저상면 높이 ㆍ340mm 이하",
+   "file": "annex/저상버스표준모델_별표1_기준_2026-670.txt",
+   "meaningKo": "저상버스 바닥은 땅에서 34 cm 이하다 (내려받은 본문은 2027-01-01 시행본이고 이 숫자는 예전 기준과 같다)"
+  },
+  {
+   "ref": "R9",
+   "law": "저상버스 표준모델에 관한 기준",
+   "article": "별표 1",
+   "force": "exception",
+   "quote": "단, 휠체어가 편리하고 안전하게 승하차 할 수 있는 법위 내에서 도로여건 등을 감안, 높이 조정 가능",
+   "file": "annex/저상버스표준모델_별표1_기준_2026-670.txt",
+   "meaningKo": "길 사정에 따라 바닥 높이를 조정할 수 있다 (내려받은 본문은 2027-01-01 시행본이고 이 문장은 예전과 같다)"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "찻길 위로 4.5 m는 비워 둔다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제2호",
+   "force": "exception",
+   "quote": "소형차도로인 경우: 3미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 차만 다니는 길은 3 m까지 낮춘다"
+  },
+  {
+   "ref": "R12",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제19조제11항",
+   "force": "must",
+   "quote": "정면은 140센티미터 이상의 판넬을 설치할 것",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "지붕이 열린 2층은 앞을 1.4 m 이상 판으로 막는다"
+  },
+  {
+   "ref": "R13",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제19조제11항",
+   "force": "must",
+   "quote": "옆면은 110센티미터 이상, 뒷면은 120센티미터 이상의 판넬을 설치하거나",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "옆은 1.1 m, 뒤는 1.2 m 이상 막는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "눈에 잘 띄고 크기 자료가 확실하다",
+ "order": 151
+}

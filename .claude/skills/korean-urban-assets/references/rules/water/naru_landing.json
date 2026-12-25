@@ -1,0 +1,110 @@
+{
+ "id": "naru_landing",
+ "nameKo": "나루터",
+ "aliases": [
+  "나루",
+  "옛 배터"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.naru",
+ "descriptionKo": "다리가 없던 때 배로 강을 건너던 자리. 물가 돌계단이나 흙바닥에 나룻배를 대고, 옆에 주막이 있었다.",
+ "parts": [
+  "물가 돌바닥",
+  "말뚝",
+  "주막",
+  "나루 표지석",
+  "큰 나무"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "물가 바닥 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 크기가 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "물가에서 안쪽까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 크기가 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "state",
+   "labelKo": "모습",
+   "options": [
+    "옛 나루",
+    "표지석만 남은 나루터"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "옛 나루",
+   "params": {
+    "state": "옛 나루"
+   },
+   "whyKo": "나룻배와 주막을 함께 둔다"
+  },
+  {
+   "nameKo": "나루터 표지석",
+   "params": {
+    "state": "표지석만 남은 나루터",
+    "widthMm": 2000,
+    "depthMm": 2000
+   },
+   "whyKo": "지금 한강 물가의 모습"
+  }
+ ],
+ "relations": [
+  {
+   "with": "vehicle.boat.wooden_ferry",
+   "ruleKo": "나룻배를 물가에 댄다",
+   "refs": []
+  },
+  {
+   "with": "building.house",
+   "ruleKo": "옆에 주막을 둔다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "한국민족문화대백과사전 나루",
+   "article": "나루의 생활 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "시골 길가나 나루터에는 으레 술과 밥을 팔고 나그네를 유숙시키는 여관 겸 주점이 있었다.",
+   "file": "web/water_naru_E0011329.txt",
+   "meaningKo": "나루터에는 주막이 있었다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "역사 그림에 쓴다",
+ "unknownsKo": [
+  "나루터의 크기 자료를 찾지 못했다"
+ ],
+ "order": 226
+}

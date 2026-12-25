@@ -45,7 +45,7 @@ def run(browser, folder):
       const good=recipes.every(c=>[45,135,225,315].every(v=>{
         const tmp=document.createElement('div')
         tmp.innerHTML=recipePreview(c,v)
-        return tmp.querySelectorAll('use').length>0&&Array.from(tmp.querySelectorAll('use')).every(x=>document.querySelector(x.getAttribute('href')))
+        return tmp.querySelector('use,path')&&Array.from(tmp.querySelectorAll('use')).every(x=>document.querySelector(x.getAttribute('href')))
       }))
       return good ? recipes.length : -1
     }""")==recipes
@@ -125,7 +125,7 @@ def run(browser, folder):
     saved['objects'][0]['sha256']='bad'
     item.write_text(json.dumps(saved))
     page.set_input_files('#sceneFile',item)
-    page.wait_for_function("document.getElementById('hint').textContent.includes('해시')")
+    page.wait_for_function("document.getElementById('hint').textContent.includes('다른 버전')")
     assert count()==1
     click('#more')
     click('#manage')

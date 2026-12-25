@@ -255,4 +255,39 @@ for(const x of [17600,-4800]){
  const withCut=G.context([...lots,click(h).parts[0].entry])
  assert.ok(withCut.entries.get('site-garage').ramp.through)
 }
+// A dropped kerb that is let go anywhere stays on the nearest kerb that has room
+// for it. Without `far` it is only taken from right beside one.
+let moved=0
+for(const angle of angles){
+ const at=(x,y)=>R.rot([x,y,0],angle).map((n,i)=>n+[300,-700,0][i])
+ const place=(id,code,x,y,opt={},turn=0)=>obj(id,code,...at(x,y).slice(0,2),opt,(angle+turn)%360)
+ const street=[place('r',road,0,0,{lengthMm:30000}),place('n',paving,0,-5100,{lengthMm:30000}),place('s',paving,0,5100,{lengthMm:30000})]
+ const cut=(id,x,side=1,widthMm=1800)=>({...place(id,ramp,x,side*4650,{widthMm,walkHeightMm:150},side>0?180:0)})
+ const go=(x,y,objects,far=60000,widthMm=1800)=>B.snap({...cut('moved',0,1,widthMm),position:at(x,y)},objects,100,300,far)
+ const is=(result,x,side)=>{
+  assert.deepEqual(result?.position.map(Math.round),cut('',x,side).position.map(Math.round))
+  assert.equal(result.rotation,cut('',x,side).rotation)
+  moved++
+ }
+ is(go(3000,4650,street),3000,1)
+ assert.equal(go(3000,9000,street,0),null)
+ is(go(3000,9000,street),3000,1)
+ is(go(3000,40000,street),3000,1)
+ assert.equal(go(3000,40000,street,20000),null)
+ // On the street it goes to the near kerb, past the end to the last spot.
+ is(go(-4000,-900,street),-4000,-1)
+ is(go(-4000,900,street),-4000,1)
+ is(go(22000,6000,street),14100,1)
+ // Beside one that is there already, on the side of the hand.
+ for(const side of [-1,1]){
+  const spot=go(2000+side*200,4650,[...street,cut('old',2000)]),apart=Math.abs(R.rot(spot.position.map((n,i)=>n-at(2000,4650)[i]),-angle)[0])
+  assert.ok(apart>=2400-50&&apart<=2500,apart)
+  assert.ok(B.valid([...street,cut('old',2000)],{...cut('moved',0),...spot}))
+  moved++
+ }
+ // Wider than any free stretch of kerb: there is no spot.
+ const full=[-12000,-6000,0,6000,12000].map(x=>cut('c'+x,x,1,4800)),south=[street[0],street[2],...full]
+ assert.equal(go(1000,4650,south,60000,3600),null)
+}
+console.log('PASS · '+moved+' dropped kerbs that were let go away from their kerb')
 console.log('PASS · '+cases+' street orientations and widths, '+pairs+' square joins in four views, junction strokes, detached paving, protected landings and merged ramps')

@@ -2,7 +2,9 @@
 'use strict'
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
-for(const file of ['catalog','inks','maplayout','mapshapes','mapedits','haebangchon','mapdata'])require('../app/'+file)
+globalThis.Recipes=require('../app/recipes')
+for(const file of ['catalog','inks','striping','contacts','roadjoins','ground','slabs','junction','maplayout','mapshapes','mapclearance','mapjoins',
+ 'mapmarkings','mapedits','mapzebra','mapfittings','haebangchon','mapdata'])require('../app/'+file)
 const {modify,frame}=AtlasMapEdits,{read,maxPoints,maxShapes}=AtlasMapShapes
 const road=points=>({kind:'road',widthMm:4000,points})
 const building=points=>({kind:'building',style:'villa',floors:3,points})
@@ -183,4 +185,56 @@ for(const [i,shape] of shapes.entries())if(shape.kind==='road'){
  assert.deepEqual(modify(moved,i,{type:'move',dx:-121,dy:233}),shapes)
 }
 assert(joined)
-console.log('Free-angle outline edits and shared road vertices passed')
+
+// A street drawn by hand gives the streets it meets a point on their own line.
+// Everything stationed along them stays where it is.
+{
+ const at=(row,t)=>{
+  const {lengthMm}=frame(row)
+  return Math.round(t*lengthMm)
+ }
+ const streets=freeze(read([
+  {...road([[0,0],[20000,0],[40000,0]]),assetId:'main',crossings:[{at:.75,widthMm:3000}],
+   walks:{right:{walkWidthMm:3000,walkHeightMm:150,gaps:[[.25,.5]]}}},
+  {...road([[60000,20000],[60000,10000]]),assetId:'side',crossings:[{at:.5,widthMm:3000}]},
+  building([[0,20000],[8000,20000],[8000,26000],[0,26000]])
+ ]))
+ const drawn=road([[10000,0],[30000,0],[60000,-5000]])
+ const next=modify(streets,null,{type:'add',roads:[drawn],
+  joints:[{road:0,edge:1,point:[30000,0]},{road:0,edge:0,point:[10000,0]}],grown:[{road:1,start:false,point:[60000,-5000]}]})
+ assert.equal(next.length,4)
+ assert.deepEqual(next[0].points,[[0,0],[10000,0],[20000,0],[30000,0],[40000,0]])
+ assert.deepEqual([next[0].crossings,next[0].walks],[streets[0].crossings,streets[0].walks])
+ assert.deepEqual(next[1].points,[[60000,20000],[60000,10000],[60000,-5000]])
+ assert.equal(at(next[1],next[1].crossings[0].at),5000)
+ assert.equal(next[2],streets[2])
+ assert.deepEqual(next[3].points,drawn.points)
+ assert.deepEqual([next[0].assetId,next[1].assetId,next[3].assetId],['main','side',undefined])
+ assert.throws(()=>modify(streets,null,{type:'add',roads:[]}),fail)
+ assert.throws(()=>modify(Array(maxShapes).fill(streets[0]),null,{type:'add',roads:[drawn]}),fail)
+
+ // One end is pulled in past a bend, or out. What stands beside the street
+ // keeps its distance from the other end.
+ const inward=modify(streets,0,{type:'end',side:1,keep:1,point:[16000,0]})
+ assert.deepEqual(inward[0].points,[[0,0],[16000,0]])
+ assert.deepEqual(inward[0].walks.right.gaps.flat().map(t=>at(inward[0],t)),[10000,16000])
+ assert.equal(inward[0].crossings[0].at,1)
+ const outward=modify(streets,0,{type:'end',side:-1,keep:2,point:[-10000,0]})
+ assert.deepEqual(outward[0].points,[[-10000,0],[20000,0],[40000,0]])
+ assert.equal(at(outward[0],outward[0].crossings[0].at),40000)
+ assert.deepEqual(outward[0].walks.right.gaps.flat().map(t=>at(outward[0],t)),[20000,30000])
+ // A gap that lies beyond the new end is no gap any more.
+ const short=modify(streets,0,{type:'end',side:1,keep:1,point:[9000,0]})
+ assert.equal(short[0].walks.right.gaps,undefined)
+ const joined=modify(streets,1,{type:'end',side:1,keep:1,point:[40000,0],joints:[]})
+ assert.deepEqual(joined[1].points,[[60000,20000],[40000,0]])
+ for(const action of [{side:0,keep:1,point:[0,0]},{side:1,keep:0,point:[0,0]},{side:1,keep:9,point:[0,0]},{side:1,keep:1,point:[NaN,0]}])
+  assert.throws(()=>modify(streets,0,{type:'end',...action}),fail)
+ assert.throws(()=>modify(streets,2,{type:'end',side:1,keep:1,point:[0,0]}),fail)
+
+ // A corner put on another street gives that street the same point.
+ const onto=modify(streets,1,{type:'vertex',vertex:1,dx:-30000,dy:-10000,joints:[{road:0,edge:1,point:[30000,0]}]})
+ assert.deepEqual(onto[1].points.at(-1),[30000,0])
+ assert.deepEqual(onto[0].points[2],[30000,0])
+}
+console.log('Free-angle outline edits, joined ends and shared road vertices passed')

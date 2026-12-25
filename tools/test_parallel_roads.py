@@ -59,7 +59,7 @@ def check(browser, source):
         click('#blank')
         if page.get_attribute('#snap', 'aria-pressed') == 'false':
             click('#snap')
-        click('#startRoad')
+        click('#tiles [data-code="road.straight"]')
         drag((-13000, 0), (13000, 0))
         click('#pointer')
         click('[data-brush="road.straight"]')
@@ -68,22 +68,37 @@ def check(browser, source):
         assert [o['rotation'] for o in junction] == [0, 90]
         click('#pointer')
         mouse.click(*point(0, 6600))
+        # Turned on the spot it would lie along the other street. It turns beside it.
         click('#turnObject')
-        rejected(junction)
+        beside = save()
+        assert beside[0] == junction[0] and beside[1]['rotation'] % 180 == 0, beside
+        assert abs(beside[1]['position'][1] - beside[0]['position'][1]) == 7200, beside
+        assert '옮겨서 돌렸어요' in page.inner_text('#hint')
+        page.keyboard.press('Control+z')
+        assert save() == junction
 
-        # Moving the arm away first should permit the same quarter-turn.
-        click('#pointer')
+        # Moving the arm away first permits the same quarter-turn in its place.
+        # It is still selected; only then does a drag move a street.
         drag((0, 6600), (0, 14200))
         moved = save()
-        assert moved[0] == junction[0] and moved[1]['position'][1] > 11000
+        # It comes to rest with its end on the kerb of the other street.
+        end = moved[1]['position'][1] - moved[1]['options']['lengthMm'] / 2
+        assert moved[0] == junction[0] and end == moved[0]['position'][1] + 3600, moved
         click('#turnObject')
         turned = save()
         assert turned[1]['rotation'] == 180
         if not page.is_visible('#copy'):
             click('#toggleProperties')
+        # A copy put on the other street lands beside it, not on top.
         click('#copy')
-        mouse.click(*point(0, 0))
-        rejected(turned)
+        mouse.click(*point(3000, 0))
+        beside = save()
+        assert len(beside) == 3 and beside[:2] == turned
+        assert abs(beside[2]['position'][1] - turned[0]['position'][1]) >= 7200
+        page.keyboard.press('Control+z')
+        assert save() == turned
+        mouse.click(*point(0, 11000))
+        click('#copy')
         mouse.click(*point(0, -10500))
         triple = save()
         assert len(triple) == 3 and triple[:2] == turned
@@ -110,7 +125,7 @@ def check(browser, source):
         # of the boundary with ordinary 100 mm snapping enabled.
         for y in (-5600, -6500):
             click('#blank')
-            click('#startRoad')
+            click('#tiles [data-code="road.straight"]')
             drag((-13000, y), (13000, y))
             click('#pointer')
             mouse.click(*point(-10000, y))
@@ -118,7 +133,10 @@ def check(browser, source):
             page.select_option('#roadWidth', '3000')
             click('#pointer')
             click('[data-brush="road.straight"]')
-            drag((0, 0), (0, 1100))
+            # Without snapping the arm stops short instead of joining.
+            click('#snap')
+            drag((0, 0), (0, 600))
+            click('#snap')
             pair = save()
             assert [o['rotation'] for o in pair] == [0, 90]
             click('#pointer')
@@ -130,13 +148,14 @@ def check(browser, source):
                 continue
             connected = save()
             assert connected[0]['options']['roadWidthMm'] == 19200
-            assert connected[1] == pair[1]
-            click('#pointer')
+            assert connected[1] == pair[1], [pair, connected]
+            # The arm ends at it and goes along. Hardly any of it is left, so this one stays.
             drag((-10000, y), (-10000, 0))
-            rejected(connected, '전부 가려져요')
+            rejected(connected, '이어진 차도가 없어져요')
 
         # The asphalt clears the other road. Its five attached paving
-        # cells, however, would cover most of the opposing sidewalk.
+        # cells would cover most of the opposing sidewalk, so all of it
+        # stops where the two sidewalks meet.
         fresh()
         for y in (-8600, 8600):
             pick('road.straight')
@@ -148,8 +167,15 @@ def check(browser, source):
         banks = save()
         assert len(banks) == 12
         click('#snap')
+        mouse.click(*point(-9000, -8600))
         drag((-9000, -8600), (-9000, -2600))
-        rejected(banks, '다른 보도')
+        beside = save()
+        assert beside[1] == banks[1] and beside[7:] == banks[7:]
+        assert all(abs(beside[7]['position'][1] - o['position'][1] - 3000) < 1 for o in beside[2:7]), beside
+        dy = beside[0]['position'][1] - banks[0]['position'][1]
+        assert all(abs(beside[i]['position'][1] - banks[i]['position'][1] - dy) < 1 for i in range(2, 7)), beside
+        page.keyboard.press('Control+z')
+        assert save() == banks
         drag((-9000, -8600), (-9000, -5600))
         closer = save()
         assert closer[1] == banks[1] and closer[7:] == banks[7:]
@@ -163,6 +189,7 @@ def check(browser, source):
 
         # Two separate crossings look valid on their own. On snapping
         # the roads together a signal base would block the opposite cut.
+        # The one that comes along makes room on its own street.
         fresh()
         for start, end in [(-20200, -6200), (6000, 19900)]:
             pick('road.straight')
@@ -177,12 +204,22 @@ def check(browser, source):
         crossings = save()
         assert len(crossings) == 4
         join = (-15500 + other - edge, 0)
+        mouse.click(*point(-15500, 0))
         drag((-15500, 0), join)
-        rejected(crossings, '신호기')
+        apart = save()
+        assert apart[1] == crossings[1] and len(apart) == 4, apart
+        assert apart[0]['position'][0] - left['position'][0] == other - edge
+        mine, theirs = sorted((o['position'][0], o['options']['widthMm']) for o in apart[2:])
+        assert apart[0]['position'][0] < mine[0] < other and theirs[0] == other + 1900, apart
+        assert theirs[0] - mine[0] >= (mine[1] + theirs[1]) / 2, apart
+        assert '횡단보도' in page.inner_text('#hint'), page.inner_text('#hint')
+        page.keyboard.press('Control+z')
+        assert save() == crossings
         drag((edge - 1900, 0), (edge - 5100, 0))
         spaced = save()
         assert spaced[:2] == crossings[:2] and spaced[-1] == crossings[-1]
         assert spaced[2]['position'][0] < edge - 4900
+        mouse.click(*point(-15500, 0))
         drag((-15500, 0), join)
         joined = save()
         assert joined[0]['position'][0] - left['position'][0] == other - edge
@@ -203,6 +240,7 @@ def check(browser, source):
         page.keyboard.press('Delete')
         remaining = save()
         assert remaining == original[1:] and len(remaining) == 2
+        mouse.click(*point(0, 9600))
         drag((0, 9600), (9900, 9600))
         moved = save()
         assert moved[0]['position'][0] > 9500

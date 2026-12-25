@@ -113,11 +113,66 @@ def run(browser,source):
         page.close()
 
 
+def finger(browser, source):
+    """On a phone another tap on what is selected goes on to the thing behind it, and then to the front again."""
+    context = browser.new_context(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True)
+    page = context.new_page()
+    page.set_default_timeout(6000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    try:
+        page.goto((ROOT / source).as_uri())
+        scene = page.evaluate("""() => {
+          const item = (instanceId, code, position, options={}) => {
+            const {version, sha256} = ATLAS.items[code];
+            return {instanceId, code, position, rotation:0, options, version, sha256};
+          };
+          return {...ATLAS.scene, view:45, objects:[
+            item('lot', 'sidewalk.paving', [0,0,0], {site:true, lengthMm:12000, walkWidthMm:20000, walkHeightMm:0}),
+            item('rear', 'street_furniture.bench', [-4800,-4800,0]),
+            item('front', 'building.commercial', [0,0,0], {buildingType:'retail', widthMm:8000, depthMm:6000, floors:3})
+          ]};
+        }""")
+        page.set_input_files('#sceneFile', dict(name='peek.json', mimeType='application/json', buffer=json.dumps(scene).encode()))
+        page.wait_for_selector(REAR)
+        spot = """node => {
+          const b = node.getBoundingClientRect(), x = b.x + b.width/2, y = b.y + b.height/2;
+          if (document.elementFromPoint(x,y).closest('.unit').dataset.id !== 'front') throw Error('Not hidden');
+          return [x,y];
+        }"""
+        point = page.locator(REAR).evaluate(spot)
+
+        def tap(at):
+            page.touchscreen.tap(*at)
+            page.wait_for_timeout(60)
+            if not page.is_visible('#objectTools'):
+                return None
+            if page.is_hidden('#inspector'):
+                page.locator('#objectTools button:visible', has_text='속성').tap()
+            code = page.get_attribute('#inspector', 'data-code')
+            page.click('#exitInspect') if page.is_visible('#exitInspect') else None
+            return code
+
+        villa, bench = 'building.commercial', 'street_furniture.bench'
+        assert [tap(point) for _ in range(4)] == [villa, bench, villa, bench]
+        # Another place on the building is the building. With only the lot behind it,
+        # it stays selected.
+        front = page.locator(FRONT).evaluate('n=>{const b=n.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height*.72]}')
+        assert [tap(front) for _ in range(3)] == [villa]*3
+        page.tap('#peekBtn')
+        assert [tap(point) for _ in range(2)] == [villa]*2
+        assert not errors, errors
+        print('PASS ·', source, '· phone: another tap reaches behind the building')
+    finally:
+        context.close()
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome', headless=True)
         try:
             for source in ('index.html','Open-Urban-Atlas.html'):
                 run(browser,source)
+                finger(browser,source)
         finally:
             browser.close()

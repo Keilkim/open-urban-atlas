@@ -1,0 +1,424 @@
+{
+ "id": "river_channel",
+ "nameKo": "하천 물길",
+ "aliases": [
+  "강",
+  "천",
+  "개천",
+  "도랑",
+  "시내"
+ ],
+ "level": "water",
+ "inCatalog": "yes",
+ "proposedCode": "water.channel",
+ "descriptionKo": "물이 모여 흐르는 긴 물길. 강, 천, 개천은 부르는 이름이고 법에서는 국가하천, 지방하천, 소하천으로 나눈다. 2026-12-25 편집기에는 가져온 공원 지도 속 평평한 물 그림만 있고, 폭과 비탈이 있는 하천은 없다.",
+ "parts": [
+  "물 표면",
+  "물길 바닥",
+  "비탈",
+  "둔치",
+  "둑"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "하천 폭 (양쪽 둑 사이)",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 30000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [
+    "R1",
+    "R20"
+   ],
+   "note": "법은 하천 폭을 숫자로 정하지 않는다. 소하천으로 지정하는 폭은 평균 2 m부터다(R1). 서울 한강은 다리 길이로 보아 800 m 안팎부터다(R13)"
+  },
+  {
+   "key": "waterWidthPct",
+   "labelKo": "평소 물이 찬 폭 (하천 폭의 몇 %)",
+   "unit": "%",
+   "min": 20,
+   "max": null,
+   "default": 40,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "소하천 기준에서 온 값이다. 100%면 둔치 없이 물이 가득 찬다"
+  },
+  {
+   "key": "bankSlopeN",
+   "labelKo": "비탈 기울기",
+   "unit": "ratio",
+   "min": 2,
+   "max": null,
+   "default": 3,
+   "step": 0.5,
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R14",
+    "R21"
+   ],
+   "note": "1:n. 높이 1에 가로 n. 소하천은 2, 국가하천과 지방하천의 둑은 3 이상이다(R14). 자리가 모자라면 더 급하게 할 수도 있다(R21). 벽으로 된 도시 하천은 호안에서 벽을 고른다"
+  },
+  {
+   "key": "waterDropMm",
+   "labelKo": "땅에서 물까지 내려간 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "bendRatio",
+   "labelKo": "한 번 굽이치는 길이 (하천 폭의 몇 배)",
+   "unit": "ratio",
+   "min": 8,
+   "max": 12,
+   "default": 10,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "하천 폭에 곱하는 값이다. 곧은 도시 하천에는 쓰지 않는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "grade",
+   "labelKo": "하천 등급",
+   "options": [
+    "국가하천",
+    "지방하천",
+    "소하천",
+    "등급 없는 도랑"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6"
+   ]
+  },
+  {
+   "key": "section",
+   "labelKo": "가로로 자른 모양",
+   "options": [
+    "둔치 없이 한 번에 파인 모양",
+    "둔치가 있는 모양",
+    "둔치가 두 단인 모양"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R7",
+    "R8",
+    "R9"
+   ]
+  },
+  {
+   "key": "plan",
+   "labelKo": "위에서 본 모양",
+   "options": [
+    "굽이치는 물길",
+    "곧은 물길"
+   ],
+   "basis": "law",
+   "refs": [
+    "R19"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "가장 좁은 소하천",
+   "params": {
+    "widthMm": 2000,
+    "grade": "소하천",
+    "section": "둔치 없이 한 번에 파인 모양",
+    "bankSlopeN": 2,
+    "waterWidthPct": 50
+   },
+   "whyKo": "소하천으로 지정되는 가장 좁은 평균 폭"
+  },
+  {
+   "nameKo": "동네 개천",
+   "params": {
+    "widthMm": 10000,
+    "grade": "소하천",
+    "section": "둔치 없이 한 번에 파인 모양",
+    "bankSlopeN": 2,
+    "waterWidthPct": 40
+   },
+   "whyKo": "작은 하천은 보통 둔치가 없다"
+  },
+  {
+   "nameKo": "산책로가 있는 도시 하천",
+   "params": {
+    "widthMm": 40000,
+    "grade": "지방하천",
+    "section": "둔치가 있는 모양",
+    "waterWidthPct": 30
+   },
+   "whyKo": "물가에 산책로와 자전거길이 들어간다"
+  },
+  {
+   "nameKo": "큰 지방하천",
+   "params": {
+    "widthMm": 120000,
+    "grade": "지방하천",
+    "section": "둔치가 있는 모양",
+    "waterWidthPct": 40
+   },
+   "whyKo": "둔치에 운동장이 들어간다"
+  },
+  {
+   "nameKo": "한강 같은 큰 강",
+   "params": {
+    "widthMm": 1000000,
+    "grade": "국가하천",
+    "section": "둔치가 있는 모양",
+    "waterWidthPct": 80
+   },
+   "whyKo": "서울 한강 다리는 가장 짧은 것이 795 m다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "양쪽 둑 사이가 하천 폭이다. 물길 자리의 땅과 길은 겹쳐 쌓지 않고 잘라 낸다",
+   "refs": []
+  },
+  {
+   "with": "water.bridge",
+   "ruleKo": "길이 하천을 건널 때는 하천 폭보다 긴 다리를 놓는다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "하천 위를 길로 덮지 않는다. 계획에 있는 도로 다리만 놓는다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "water.riffle",
+   "ruleKo": "여울은 하천 폭의 4~6배마다 하나씩 둔다",
+   "refs": [
+    "R12"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "소하천정비법 시행령",
+   "article": "제2조",
+   "force": "must",
+   "quote": "평균 하천 폭이 2미터 이상이고 시점(始點)에서 종점(終點)까지의 전체길이가 500미터 이상인 것이어야 한다.",
+   "file": "statutes/소하천정비법__시행령.md",
+   "meaningKo": "소하천은 평균 폭 2 m, 길이 500 m부터다."
+  },
+  {
+   "ref": "R2",
+   "law": "소하천설계기준",
+   "article": "제6장 2.5.2(1)",
+   "force": "recommended",
+   "quote": "수면폭(W)와 하폭(B)의 비, W/B는 0.2 이상이어야 하며, 상시 수면폭은 하폭의 약 20% 정도를 요구한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "평소에도 하천 폭의 20%쯤은 물이 차 있어야 보기 좋다."
+  },
+  {
+   "ref": "R3",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.3(2)",
+   "force": "must",
+   "quote": "제방의 비탈경사는 1:2.0 보다 완만하게 설치함을 원칙으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 둑은 1:2보다 완만하게 한다."
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.7.2 그림 4.7-1",
+   "force": "recommended",
+   "quote": "사행 파장은 하폭의 8-12배",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "물길이 한 번 굽이치는 길이는 하천 폭의 8~12배다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천법",
+   "article": "제7조제1항",
+   "force": "must",
+   "quote": "하천은 국가하천과 지방하천으로 구분한다.",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "하천법의 하천은 두 등급뿐이다."
+  },
+  {
+   "ref": "R6",
+   "law": "소하천정비법",
+   "article": "제2조제1호",
+   "force": "must",
+   "quote": "\"소하천\"이란 「하천법」의 적용 또는 준용을 받지 아니하는 하천으로서 제3조에 따라 그 명칭과 구간이 지정ㆍ고시된 하천을 말한다.",
+   "file": "statutes/소하천정비법__법률.md",
+   "meaningKo": "하천법에 들지 않는 작은 물길을 시·군·구가 따로 지정한 것이 소하천이다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 14 20 2.7(1)",
+   "force": "must",
+   "quote": "횡단계획은 하천 본래의 자연적인 형상이 되도록 계획하며, 필요한 경우에 한하여 복단면 또는 복복단면으로 계획한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둔치가 있는 단면(복단면)은 필요할 때만 만든다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 14 20 2.7(3)",
+   "force": "recommended",
+   "quote": "급류하천이나 계획홍수량이 작은 하천에서는 일반적으로 단단면을 적용한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "작은 하천은 보통 둔치 없이 한 번에 파인 모양이다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제4조제1항",
+   "force": "must",
+   "quote": "하천의 횡단구조는 하천 본래의 자연적인 형상이 되도록 계획하여야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "하천을 가로로 자른 모양은 원래의 자연스러운 모양을 따른다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(1)",
+   "force": "must",
+   "quote": "교량의 길이는 하천폭 이상이어야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "다리는 하천 폭보다 짧을 수 없다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천법",
+   "article": "제46조제5호",
+   "force": "must",
+   "quote": "하천을 복개하는 행위. 다만, 하천기본계획에서 정하는 경우로서 도로의 교량을 설치하는 경우는 제외한다.",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "하천을 덮는 일은 금지다. 계획에 있는 도로 다리만 예외다."
+  },
+  {
+   "ref": "R12",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.7.2 그림 4.7-1",
+   "force": "recommended",
+   "quote": "여울 사이의 거리 = 하폭의 4-6배",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "여울과 여울 사이는 하천 폭의 4~6배 떨어진다."
+  },
+  {
+   "ref": "R13",
+   "law": "서울시 내 손안에 서울: 한강다리 이야기",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "가장 짧은 다리 잠수교, 795m",
+   "file": "web/water_hanbridge_tmi.txt",
+   "meaningKo": "서울 한강 다리 가운데 가장 짧은 것이 795 m다."
+  },
+  {
+   "ref": "R14",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제5항",
+   "force": "must",
+   "quote": "제방의 비탈면 경사는 1:3 이하로 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "높이 1에 가로 3 이상으로 완만해야 한다."
+  },
+  {
+   "ref": "R15",
+   "law": "하천법",
+   "article": "제2조제1호",
+   "force": "must",
+   "quote": "\"하천\"이라 함은 지표면에 내린 빗물 등이 모여 흐르는 물길로서 공공의 이해와 밀접한 관계가 있어 제7조제2항 및 제3항에 따라 국가하천 또는 지방하천으로 지정된 것을 말하며",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "법에서 하천은 국가하천이나 지방하천으로 지정된 물길이다. 강이나 천은 이름일 뿐 등급이 아니다."
+  },
+  {
+   "ref": "R16",
+   "law": "하천법",
+   "article": "제7조제2항제1호",
+   "force": "must",
+   "quote": "유역면적 합계가 200제곱킬로미터 이상인 하천",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "빗물이 모여드는 땅이 200㎢ 이상이면 국가하천이 될 수 있다."
+  },
+  {
+   "ref": "R17",
+   "law": "하천법",
+   "article": "제7조제3항",
+   "force": "must",
+   "quote": "지방하천은 지방의 공공이해와 밀접한 관계가 있는 하천으로서 시ㆍ도지사가 그 명칭과 구간을 지정하는 하천을 말한다.",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "지방하천은 시·도지사가 이름과 구간을 정한다."
+  },
+  {
+   "ref": "R18",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제2조제4항",
+   "force": "must",
+   "quote": "저수로(低水路: 평상시 물이 흐르는 부분을 말한다. 이하 같다)",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "저수로는 비가 안 올 때 물이 흐르는 자리다."
+  },
+  {
+   "ref": "R19",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제2조제2항",
+   "force": "must",
+   "quote": "하천의 선형(線形)은 기존의 하천 선형을 중심으로 물의 흐름이 원활하도록 계획하여야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "위에서 본 물길 모양은 원래 흐르던 모양을 따른다."
+  },
+  {
+   "ref": "R20",
+   "law": "소하천정비법 시행령",
+   "article": "제2조 단서",
+   "force": "exception",
+   "quote": "다만, 재해 예방이나 생활환경 개선을 위하여 소하천으로 지정할 특별한 필요가 있는 경우에는 그러하지 아니하다.",
+   "file": "statutes/소하천정비법__시행령.md",
+   "meaningKo": "꼭 필요하면 폭 2 m가 안 되는 물길도 소하천으로 지정할 수 있다."
+  },
+  {
+   "ref": "R21",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.3(3)",
+   "force": "exception",
+   "quote": "부득이 하게 비탈경사를 1:2.0 보다 급하게 결정해야 하는 경우에는 제방 또는 지반의 토질조건, 홍수지속시간 등을 고려하여",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "땅 모양 때문에 어쩔 수 없으면 안전을 따져 본 뒤 1:2보다 급하게 할 수 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "하천구역과 하천기본계획은 나라와 시·도가 정한다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "다른 하천 시설이 모두 이 물길 위와 옆에 놓인다. 가장 먼저 있어야 한다",
+ "unknownsKo": [
+  "하천 폭을 홍수량으로 정하는 표나 식은 하천설계기준과 소하천설계기준에 없다",
+  "물길 깊이와 물 깊이의 기준값은 없다",
+  "개천이라는 말은 하천법과 소하천정비법 본문에 없다"
+ ],
+ "order": 166
+}

@@ -1,0 +1,330 @@
+{
+ "id": "flyover_underspace",
+ "nameKo": "고가 하부 공간(다리 밑 주차장·공원·체육시설)",
+ "aliases": [
+  "고가 밑 주차장",
+  "다리 밑 공원",
+  "교각 하부 공간"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.flyover.underspace",
+ "descriptionKo": "고가도로 밑 빈 땅을 주차장, 작은 공원, 운동장, 창고로 쓰는 자리. 기둥 사이에 맞춰 칸을 나눈다.",
+ "parts": [
+  "기둥 사이 바닥",
+  "주차선 또는 운동 바닥",
+  "낮은 울타리",
+  "조명",
+  "출입구"
+ ],
+ "params": [
+  {
+   "key": "clearHeightMm",
+   "labelKo": "바닥에서 고가 밑까지 높이",
+   "unit": "mm",
+   "min": 2100,
+   "max": null,
+   "default": 4500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3",
+    "R13"
+   ],
+   "note": "차를 세우는 자리 2.1 m, 큰 차가 지나가는 길이 있으면 4.5 m 이상. 작은 길은 어쩔 수 없으면 4.2 m까지(R13)"
+  },
+  {
+   "key": "aisleWidthMm",
+   "labelKo": "주차장 통로 폭",
+   "unit": "mm",
+   "min": 3500,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5",
+    "R6"
+   ],
+   "note": "직각 주차 6.0 / 60도 4.5 / 45도 3.5 m. 출입구가 하나면 60도 5.5, 45도 5.0 m"
+  },
+  {
+   "key": "bayWidthMm",
+   "labelKo": "주차 칸 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R7"
+   ],
+   "note": "길이는 5.0 m 이상"
+  },
+  {
+   "key": "entranceWidthMm",
+   "labelKo": "주차장 출입구 폭",
+   "unit": "mm",
+   "min": 3500,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R8"
+   ],
+   "note": "주차 자리가 50대 이상이면 들어가는 곳과 나가는 곳을 나누거나 5.5 m 이상으로 한다"
+  },
+  {
+   "key": "siteWidthMm",
+   "labelKo": "쓰는 땅의 폭",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 16000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값. 직각 주차 두 줄이면 5 + 6 + 5 = 16 m"
+  }
+ ],
+ "choices": [
+  {
+   "key": "use",
+   "labelKo": "쓰임",
+   "options": [
+    "주차장",
+    "공원",
+    "체육시설",
+    "광장",
+    "창고·점포"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "두 줄 직각 주차장",
+   "params": {
+    "use": "주차장",
+    "siteWidthMm": 16000,
+    "aisleWidthMm": 6000,
+    "bayWidthMm": 2500,
+    "clearHeightMm": 4500
+   },
+   "whyKo": "왕복 4차로 고가 폭에 맞는다"
+  },
+  {
+   "nameKo": "한 줄 직각 주차장",
+   "params": {
+    "use": "주차장",
+    "siteWidthMm": 11000,
+    "aisleWidthMm": 6000,
+    "bayWidthMm": 2500,
+    "clearHeightMm": 3000
+   },
+   "whyKo": "좁은 고가 밑"
+  },
+  {
+   "nameKo": "쌈지공원",
+   "params": {
+    "use": "공원",
+    "siteWidthMm": 12000,
+    "clearHeightMm": 4500
+   },
+   "whyKo": "벤치와 운동기구, 그늘에 강한 풀"
+  },
+  {
+   "nameKo": "농구장",
+   "params": {
+    "use": "체육시설",
+    "siteWidthMm": 16000,
+    "clearHeightMm": 7000
+   },
+   "whyKo": "높은 고가 밑. 그물 울타리를 두른다"
+  },
+  {
+   "nameKo": "창고·점포 줄",
+   "params": {
+    "use": "창고·점포",
+    "siteWidthMm": 10000,
+    "clearHeightMm": 4000
+   },
+   "whyKo": "기둥 사이마다 한 칸씩"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.flyover",
+   "ruleKo": "기둥을 해치지 않는 자리에만 둔다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "building.gas_station",
+   "ruleKo": "기름이나 가스를 다루는 시설은 고가 밑에 둘 수 없다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "고가 밑에 길이 있으면 그 길을 막지 않는다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "주차장 출입구는 횡단보도에서 5 m 넘게 떨어뜨린다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "parking.lot",
+   "ruleKo": "주차 칸과 통로 규칙은 보통 주차장과 같다",
+   "refs": [
+    "R7",
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로법 시행령",
+   "article": "제55조제9호",
+   "force": "must",
+   "quote": "고가도로의 노면 밑에 설치하는 사무소ㆍ점포ㆍ창고ㆍ자동차주차장ㆍ광장ㆍ공원, 체육시설, 그 밖에 이와 유사한 시설(유류ㆍ가스 등 인화성 물질을 취급하는 사무소ㆍ점포ㆍ창고 등은 제외한다)",
+   "file": "statutes/도로법__시행령.md",
+   "meaningKo": "고가 밑에는 허가를 받아 사무소·점포·창고·주차장·광장·공원·체육시설을 둘 수 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제7호",
+   "force": "must",
+   "quote": "노외주차장에서 주차에 사용되는 부분의 높이는 주차바닥면으로부터 2.1미터 이상으로 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "차를 세우는 자리 위는 2.1 m 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제3호",
+   "force": "must",
+   "quote": "직각주차 │6.0미터 │6.0미터",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "직각주차장 통로는 6 m"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제3호",
+   "force": "must",
+   "quote": "60도 대향주차 │4.5미터 │5.5미터",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "60도 주차장 통로는 4.5 m(출입구가 하나면 5.5 m)"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제3호",
+   "force": "must",
+   "quote": "45도 대향주차 │3.5미터 │5.0미터",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "45도 주차장 통로는 3.5 m(출입구가 하나면 5.0 m)"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호 표",
+   "force": "must",
+   "quote": "일반형 │2.5미터 이상│5.0미터 이상",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "주차 칸은 2.5 × 5.0 m 이상"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제4호",
+   "force": "must",
+   "quote": "노외주차장의 출입구 너비는 3.5미터 이상으로 하여야 하며, 주차대수 규모가 50대 이상인 경우에는 출구와 입구를 분리하거나 너비 5.5미터 이상의 출입구를 설치하여 소통이 원활하도록 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "출입구는 3.5 m 이상. 50대 이상이면 들어가는 곳과 나가는 곳을 나누거나 5.5 m 이상으로 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로법 시행령",
+   "article": "별표 2 제1호사목",
+   "force": "must",
+   "quote": "고가도로의 구조보전에 지장이 없는 곳에 설치할 것",
+   "file": "annex/도로법시행령_별표2_도로점용허가기준.txt",
+   "meaningKo": "고가 기둥을 해치지 않는 자리에 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로법 시행령",
+   "article": "제45조제3호",
+   "force": "must",
+   "quote": "고가도로의 노면 밑에 유류ㆍ가스 등의 인화성물질을 취급하는 사무소ㆍ점포ㆍ창고 등의 시설을 설치하는 행위",
+   "file": "statutes/도로법__시행령.md",
+   "meaningKo": "고가 밑에 기름·가스를 다루는 시설은 둘 수 없다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로법 시행령",
+   "article": "별표 2 제1호사목",
+   "force": "must",
+   "quote": "이 경우 고가도로의 노면 밑에 다른 도로가 있는 경우에는 그 도로의 점용에 지장을 주지 않아야 된다.",
+   "file": "annex/도로법시행령_별표2_도로점용허가기준.txt",
+   "meaningKo": "고가 밑에 길이 있으면 그 길을 막지 않는다"
+  },
+  {
+   "ref": "R12",
+   "law": "주차장법 시행규칙",
+   "article": "제5조제5호",
+   "force": "must",
+   "quote": "횡단보도(육교 및 지하횡단보도를 포함한다)로부터 5미터 이내에 있는 도로의 부분",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "주차장 출입구는 횡단보도에서 5 m 넘게 떨어뜨린다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길은 어쩔 수 없으면 4.2 m까지"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로 땅을 빌려 쓰는 허가(도로점용)를 받는다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "고가가 있으면 거의 늘 함께 보이고, 둘 수 있는 시설이 법에 적혀 있다",
+ "unknownsKo": [
+  "고가 밑 시설이 기둥에서 얼마나 떨어져야 하는지는 숫자가 없다",
+  "체육시설 천장 높이는 종목마다 달라 자료를 따로 봐야 한다"
+ ],
+ "order": 6
+}

@@ -1,0 +1,455 @@
+{
+ "id": "turn_lane",
+ "nameKo": "좌회전·우회전 차로",
+ "aliases": [
+  "좌회전 포켓",
+  "포켓차로",
+  "회전차로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.intersection.turn_lane",
+ "descriptionKo": "교차로 앞에서 도는 차만 따로 서서 기다리는 짧은 차로. 비스듬히 넓어지는 구간, 속도를 줄이는 구간, 기다리는 구간으로 이어진다.",
+ "parts": [
+  "벌어지는 빗면",
+  "감속 구간",
+  "대기 구간",
+  "화살표",
+  "정지선",
+  "빗금 표시"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R14"
+   ],
+   "note": "우회전차로도 같다(R14). 큰 차가 적고 땅이 모자라면 2.75 m까지(R2, R3)"
+  },
+  {
+   "key": "queueCars",
+   "labelKo": "기다리는 차 수",
+   "unit": "count",
+   "min": 2,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5",
+    "R13"
+   ],
+   "note": "신호가 한 번 도는 동안 모이는 차. 적어도 2대. 빗면 다음의 곧은 길이는 2 × 차 수 × 7 m보다 짧지 않게 한다(R13). 4대면 56 m"
+  },
+  {
+   "key": "decelMm",
+   "labelKo": "속도를 줄이는 길이",
+   "unit": "mm",
+   "min": 20000,
+   "max": null,
+   "default": 30000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7",
+    "R13",
+    "R15",
+    "R21"
+   ],
+   "note": "빗면까지 넣은 길이다(R13). 시속 30·40·50·60 km에서 20·30·50·70 m. 땅이 모자라면 15·20·35·45 m까지(R7). 도시의 우회전차로는 시속 30·40·50·60 km에 10·20·30·40 m이고 빗면은 따로 더한다(R15, R21)"
+  },
+  {
+   "key": "taperRatio",
+   "labelKo": "벌어지는 빗면 비율",
+   "unit": "ratio",
+   "min": 8,
+   "max": null,
+   "default": 8,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R9"
+   ],
+   "note": "1:n. 시속 50 km까지 1:8, 60 km부터 1:15가 가장 짧은 값이다. 자리가 없으면 1:4까지(R9)"
+  },
+  {
+   "key": "approachTaperRatio",
+   "labelKo": "곧장 가는 차로가 비켜나는 비율",
+   "unit": "ratio",
+   "min": 20,
+   "max": null,
+   "default": 30,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R16",
+    "R17",
+    "R18",
+    "R24"
+   ],
+   "note": "1:n. 좌회전차로 자리를 내려고 곧장 가는 차로가 옆으로 1 m 비켜날 때 앞으로 n m. 시속 30·40·50·60 km에서 20·30·35·40. 비켜나는 폭은 좌회전차로 폭의 절반이다. 폭 3 m, 시속 40 km면 1.5 × 30 = 45 m(R24). 자리가 없으면 8·10·15·20까지(R17). 분리대를 파서 만들면 필요 없다(R18)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "side",
+   "labelKo": "도는 쪽",
+   "options": [
+    "좌회전",
+    "우회전"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 교차로 좌회전차로",
+   "params": {
+    "side": "좌회전",
+    "laneWidthMm": 3000,
+    "queueCars": 2,
+    "decelMm": 20000,
+    "taperRatio": 8,
+    "approachTaperRatio": 20
+   },
+   "whyKo": "시속 30 km. 빗면 24 m + 곧은 길 28 m. 곧장 가는 차로는 그 앞 30 m에 걸쳐 비켜난다"
+  },
+  {
+   "nameKo": "보통 교차로 좌회전차로",
+   "params": {
+    "side": "좌회전",
+    "laneWidthMm": 3000,
+    "queueCars": 4,
+    "decelMm": 30000,
+    "taperRatio": 8,
+    "approachTaperRatio": 30
+   },
+   "whyKo": "시속 40 km. 빗면 24 m + 곧은 길 56 m. 곧장 가는 차로는 그 앞 45 m에 걸쳐 비켜난다"
+  },
+  {
+   "nameKo": "큰길 좌회전차로",
+   "params": {
+    "side": "좌회전",
+    "laneWidthMm": 3000,
+    "queueCars": 8,
+    "decelMm": 70000,
+    "taperRatio": 15,
+    "approachTaperRatio": 40
+   },
+   "whyKo": "시속 60 km. 빗면 45 m + 곧은 길 112 m. 곧장 가는 차로는 그 앞 60 m에 걸쳐 비켜난다"
+  },
+  {
+   "nameKo": "우회전차로",
+   "params": {
+    "side": "우회전",
+    "laneWidthMm": 3000,
+    "queueCars": 2,
+    "decelMm": 30000,
+    "taperRatio": 8
+   },
+   "whyKo": "우회전하는 차가 많은 곳. 도시의 시속 50 km 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.median",
+   "ruleKo": "분리대 자리를 좌회전차로로 쓰려면 분리대 폭 4 m(최소 3.25 m)가 필요하다. 그러면 곧장 가는 차로가 비켜나지 않아도 된다",
+   "refs": [
+    "R10",
+    "R18"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "좌회전차로는 곧장 가는 차로와 따로 둔다. 자리가 모자라면 곧장 가는 차로를 25 cm쯤 좁힌다(3 m까지)",
+   "refs": [
+    "R11",
+    "R22"
+   ]
+  },
+  {
+   "with": "road.island",
+   "ruleKo": "우회전차로를 떼어 놓는 세모 교통섬은 걷는 사람을 위해 될 수 있으면 만들지 않는다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.safety_zone",
+   "ruleKo": "좌회전차로 앞에 생기는 세모 자리는 빗금으로 칠한다",
+   "refs": [
+    "R20"
+   ]
+  },
+  {
+   "with": "road.intersection.*",
+   "ruleKo": "좌회전차로를 두 줄로 하면 꺾어 나가는 길도 두 차로가 되어야 한다",
+   "refs": [
+    "R19"
+   ]
+  },
+  {
+   "with": "sidewalk.driveway",
+   "ruleKo": "우회전차로가 놓인 구간에는 샛길이나 차량 진입로를 붙이지 않는다",
+   "refs": [
+    "R23"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.center_line",
+   "ruleKo": "좌회전차로 자리는 가운데 선을 마주 오는 쪽으로 옮겨서 낸다. 분리대를 파서 만들면 옮기지 않아도 된다",
+   "refs": [
+    "R25",
+    "R18"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 1) 차로폭, 73쪽",
+   "force": "recommended",
+   "quote": "좌회전 차로의 폭은 3.0m 이상을 표준으로 하지만",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "좌회전차로는 폭 3 m가 기본이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제4항",
+   "force": "exception",
+   "quote": "불가피한 경우에는 회전차로의 폭과 설계속도가 시속 40킬로미터 이하인 도시지역 차로의 폭은 2.75미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없으면 회전차로와 느린 도시 길은 2.75 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R3",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 1) 차로폭, 73쪽",
+   "force": "exception",
+   "quote": "대형자동차의 구성비가 작고 용지 등의 제약이 심한 기존 교차로의 개선인 경우에는 2.75m까지 축소할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "큰 차가 적고 땅이 모자란 옛 교차로를 고칠 때는 2.75 m까지"
+  },
+  {
+   "ref": "R4",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 4) 좌회전 차로의 길이, 77쪽",
+   "force": "must",
+   "quote": "1대 미만의 경우에도 최소 2대의 자동차가 대기할 공간은 확보되어야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "적어도 차 2대가 기다릴 길이를 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 4) 좌회전 차로의 길이, 77쪽",
+   "force": "recommended",
+   "quote": "그 값을 7.0m(대형차 혼입률 15%로 가정)하여 계산하되",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "차 한 대가 기다리는 길이를 7 m로 잡는다"
+  },
+  {
+   "ref": "R6",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-6, 76쪽",
+   "force": "recommended",
+   "quote": "설계속도(km/h)  80  70  60  50  40  30  비 고 기준치(m)  125  95  70  50  30  20",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "속도를 줄이는 길이: 80·70·60·50·40·30 km/h에서 125·95·70·50·30·20 m"
+  },
+  {
+   "ref": "R7",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-6, 76쪽",
+   "force": "exception",
+   "quote": "최소치(m)  80  65  45  35  20  15",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "땅이 모자라면 80·65·45·35·20·15 m까지"
+  },
+  {
+   "ref": "R8",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 3) 차로 테이퍼, 75쪽",
+   "force": "recommended",
+   "quote": "설계속도 50km/시 이하에서는 1 : 8, 설계속도 60km/시 이상에서는 1 : 15를 사용 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "옆으로 빠지는 빗면은 1:8, 빠른 길은 1:15"
+  },
+  {
+   "ref": "R9",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 3) 차로 테이퍼, 75쪽",
+   "force": "exception",
+   "quote": "시가지 등에서 용지폭의 제약이 심한 경우에는 그 값을 1 : 4까지 사용할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "자리가 모자라면 빗면을 1:4까지 줄인다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-4-2 중앙분리대의 폭",
+   "force": "recommended",
+   "quote": "평면교차로에서 중앙분리대를 좌회전차로로 활용할 경우에는 중앙분리대의 폭은 4.0m\n정도 확보하는 것이 바람직하나 부득이한 경우 최소 3.25m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "분리대 안에 좌회전차로를 넣으려면 폭 4 m(최소 3.25 m)"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제32조제4항",
+   "force": "must",
+   "quote": "교차로에서 좌회전차로가 필요한 경우에는 직진차로와 분리하여 설치하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "좌회전차로는 직진차로와 따로 둔다"
+  },
+  {
+   "ref": "R12",
+   "law": "사람중심도로 설계지침",
+   "article": "제29조제3항",
+   "force": "recommended",
+   "quote": "우회전차로의 도류화를 위한 교통섬은 횡단 보행자 안전을 위하여 가급적 설치하지 않으며",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "우회전 교통섬은 될 수 있으면 만들지 않는다"
+  },
+  {
+   "ref": "R13",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 4) 좌회전 차로의 길이, 77쪽",
+   "force": "recommended",
+   "quote": "L = Ls + Ld = (1.5 × N × S) + (l - T) (단, L ≥ 2.0 × N × S)",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "빗면 다음의 곧은 길이 = 1.5 × 차 수 × 7 m + (속도 줄이는 길이 − 빗면 길이). 2 × 차 수 × 7 m보다 짧으면 안 된다"
+  },
+  {
+   "ref": "R14",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.3 다. 우회전 차로 폭, 82쪽",
+   "force": "recommended",
+   "quote": "부가차로의 폭은 3.00m 이상을 표준으로 하지만 이 차로를 이용하는 자동차의 주행속도가 낮고 대형자동차의 구성비가 작으며 용지 등의 제약이 심한 경우 2.75m 까지 축소할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "우회전차로도 폭 3 m가 기본이고 어쩔 수 없으면 2.75 m까지"
+  },
+  {
+   "ref": "R15",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-9, 87쪽",
+   "force": "recommended",
+   "quote": "도시지역 80  60  40  30  20  10 (a=3.0/초2)",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "도시의 우회전차로에서 속도를 줄이는 길이: 시속 80·70·60·50·40·30 km에서 80·60·40·30·20·10 m"
+  },
+  {
+   "ref": "R16",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-5, 74쪽",
+   "force": "recommended",
+   "quote": "설계속도(km/시)  30  40  50  60  70  80 기준값  1/20  1/30  1/35  1/40  1/50  1/55",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "곧장 가는 차로가 옆으로 1 m 비켜날 때 앞으로 20·30·35·40·50·55 m(시속 30~80 km)"
+  },
+  {
+   "ref": "R17",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-5, 74쪽",
+   "force": "exception",
+   "quote": "최소값  1/8  1/10  1/15  1/20  1/20  1/25",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "자리가 없으면 앞으로 8·10·15·20·20·25 m까지 줄인다(시속 30~80 km)"
+  },
+  {
+   "ref": "R18",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 2) 접근로 테이퍼, 74쪽",
+   "force": "recommended",
+   "quote": "폭이 넓은 중앙분리대를 이용하여 좌회전 차로를 설치하는 경우는 접근로 테이퍼 자체가 필요 없다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "넓은 분리대를 파서 좌회전차로를 넣으면 곧장 가는 차로가 비켜날 필요가 없다"
+  },
+  {
+   "ref": "R19",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.2.4 차로계획, 58쪽",
+   "force": "must",
+   "quote": "만일 2개의 좌회전 차로를 설치할 필요가 있는 경우, 좌회전 방향의 유출부는 2차로가 필요하고",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "좌회전차로가 두 줄이면 꺾어 나가는 길도 두 차로가 있어야 한다"
+  },
+  {
+   "ref": "R20",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 나. (2), 71쪽",
+   "force": "must",
+   "quote": "좌회전 차로를 설치할 경우에는 사선표시 부분의 설계가 불가피하다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "좌회전차로 앞에 생기는 세모 자리는 빗금으로 칠한다"
+  },
+  {
+   "ref": "R21",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.4 마. 2) 테이퍼, 88쪽",
+   "force": "recommended",
+   "quote": "테이퍼(taper)는 나란히 이웃하는 2개의 차로를 변이 구간에 걸쳐서 연결하여 접속하는 부분으로 변속차로 길이에 포함되지 않는다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "우회전차로에서는 빗면을 속도 줄이는 길이에 넣지 않는다"
+  },
+  {
+   "ref": "R22",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 1) 차로폭, 73쪽",
+   "force": "exception",
+   "quote": "부가차로를 설치하는 경우에는 직진차로폭을 25cm 정도 축소하는 것이 가능하며, 용지 등의 제약이 심한 경우는 차로폭을 3.0m까지 축소할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "도는 차로를 넣을 자리가 모자라면 곧장 가는 차로를 25 cm쯤, 심하면 3 m까지 좁힌다"
+  },
+  {
+   "ref": "R23",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 3.1.3 최소 설치 간격, 108쪽",
+   "force": "must",
+   "quote": "일반적으로 교차로의 상류부에 접속로를 연결하는 경우의 최소설치간격은 교차로의 우회전 차로의 길이보다 길어야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "교차로 앞에 붙는 샛길이나 진입로는 우회전차로가 시작되기 전에 붙인다"
+  },
+  {
+   "ref": "R24",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 다. 5) 신호교차로 좌회전 차로 길이 설치 예 ③, 79쪽",
+   "force": "recommended",
+   "quote": "접근로 테이퍼(AT) = 3.0×1/2×30 = 45m",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "곧장 가는 차로는 좌회전차로 폭의 절반만 비켜난다. 폭 3 m, 시속 40 km면 45 m에 걸쳐 비켜난다"
+  },
+  {
+   "ref": "R25",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.2 나. (2), 71쪽",
+   "force": "recommended",
+   "quote": "교차로 유입부의 중앙선을 좌측으로 옮기고 좌회전 차로의 폭을 확보한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "좌회전차로 자리는 가운데 선을 왼쪽(마주 오는 쪽)으로 옮겨서 낸다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰 교차로마다 있지만 길 폭을 함께 바꿔야 한다",
+ "order": 4
+}

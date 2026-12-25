@@ -1,0 +1,185 @@
+{
+ "id": "fountain",
+ "nameKo": "분수",
+ "aliases": [
+  "바닥분수",
+  "물놀이 분수",
+  "광장 분수",
+  "분수·연못",
+  "조경분수",
+  "벽천",
+  "못"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.fountain",
+ "descriptionKo": "물줄기를 뿜는 시설. 물받이 연못이 있는 분수와 바닥 구멍에서 솟는 바닥분수가 있다.",
+ "parts": [
+  "물줄기",
+  "물받이",
+  "노즐(물 나오는 구멍)",
+  "둘레 배수 홈",
+  "조명"
+ ],
+ "params": [
+  {
+   "key": "jetHeightMm",
+   "labelKo": "물줄기 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없다. 나머지 크기를 이 값에 맞춘다"
+  },
+  {
+   "key": "basinRatio",
+   "labelKo": "물받이 너비 (물줄기 높이의 몇 배)",
+   "unit": "ratio",
+   "min": 2,
+   "max": null,
+   "default": 2,
+   "step": 0.5,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "바람이 센 곳은 4배"
+  },
+  {
+   "key": "clearRatio",
+   "labelKo": "둘레를 비우는 폭 (물줄기 높이의 몇 배)",
+   "unit": "ratio",
+   "min": 3,
+   "max": null,
+   "default": 3,
+   "step": 0.5,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "물이 바람에 날리는 거리"
+  },
+  {
+   "key": "waterDepthMm",
+   "labelKo": "사람이 들어가는 물의 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": 300,
+   "default": 200,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "물놀이용일 때 30 cm까지. 바닥분수는 물이 고이지 않는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "물받이 연못 분수",
+    "바닥분수"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 바닥분수",
+   "params": {
+    "kind": "바닥분수",
+    "jetHeightMm": 1000
+   },
+   "whyKo": "동네 공원과 광장"
+  },
+  {
+   "nameKo": "물받이 연못 분수",
+   "params": {
+    "kind": "물받이 연못 분수",
+    "jetHeightMm": 3000,
+    "basinRatio": 2
+   },
+   "whyKo": "물받이가 6 m"
+  },
+  {
+   "nameKo": "바람 센 강가 분수",
+   "params": {
+    "kind": "물받이 연못 분수",
+    "jetHeightMm": 5000,
+    "basinRatio": 4
+   },
+   "whyKo": "물받이가 20 m"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "바닥분수 둘레에는 배수 홈을 두르거나 바깥으로 완만하게 낮춘다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.4.2(3)",
+   "force": "must",
+   "quote": "분수의 경우 수조의 너비는 분수 높이의 2배, 바람의 영향을 크게 받는 지역은 분수 높이의 4배를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "물받이 너비는 물줄기 높이의 2배, 바람이 센 곳은 4배다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.4.2(5)",
+   "force": "must",
+   "quote": "바람에 의한 흩어짐을 고려하여 주변에 분출높이의 3배 이상의 공간을 확보한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "분수 둘레는 물줄기 높이의 3배 이상 비운다."
+  },
+  {
+   "ref": "R3",
+   "law": "물환경보전법 시행규칙",
+   "article": "별표 19의2",
+   "force": "must",
+   "quote": "운영기간 중 물놀이형 수경시설의 수심을 30cm 이하로 유지하고",
+   "file": "annex/물환경보전법시행규칙_별표19의2_수경시설.txt",
+   "meaningKo": "사람이 들어가 노는 분수와 물길은 물 깊이가 30 cm 이하다."
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.4.2(2)",
+   "force": "recommended",
+   "quote": "수조의 윗면이 개방된 분수와 윗면이 화강석 판석과 같이 덮여 있는 바닥분수로 나누어진다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "물받이가 보이는 분수와 바닥에서 솟는 바닥분수가 있다."
+  },
+  {
+   "ref": "R5",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.4.2(6)",
+   "force": "recommended",
+   "quote": "바닥분수 가장자리에 트렌치를 도입하거나 바닥분수 외곽으로 경사가 완만하게 낮아지도록 조성한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "바닥분수 둘레에는 배수 홈을 두른다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "광장과 공원에 흔하고 높이 하나로 나머지 크기가 정해진다. 공공건축·공원 표에도 같은 코드로 있으니 하나만 만든다",
+ "order": 184
+}

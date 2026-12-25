@@ -1,0 +1,179 @@
+{
+ "id": "boardwalk",
+ "nameKo": "물가 데크길",
+ "aliases": [
+  "나무 데크",
+  "생태 관찰로",
+  "갈대밭 데크"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.deck_path",
+ "descriptionKo": "물가나 습지 위에 기둥을 세우고 나무판을 깐 길. 땅과 풀을 밟지 않고 걷는다.",
+ "parts": [
+  "나무판",
+  "난간",
+  "짧은 기둥",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "걷는 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "휠체어가 다니는 데크의 가장 좁은 값이다. 소하천 기준은 1 m(R4)"
+  },
+  {
+   "key": "deckHeightMm",
+   "labelKo": "땅에서 바닥까지 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 1000,
+   "default": 500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "풀밭을 보는 데크는 1 m보다 낮게 한다"
+  },
+  {
+   "key": "railHeightMm",
+   "labelKo": "난간 높이",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "바닥에서 난간 위까지"
+  },
+  {
+   "key": "barGapMm",
+   "labelKo": "난간 살 사이",
+   "unit": "mm",
+   "min": null,
+   "max": 150,
+   "default": 120,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "아이 몸이 빠지지 않는 틈"
+  }
+ ],
+ "choices": [
+  {
+   "key": "rail",
+   "labelKo": "난간",
+   "options": [
+    "양쪽",
+    "한쪽",
+    "없음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "좁은 관찰로",
+   "params": {
+    "widthMm": 1200,
+    "deckHeightMm": 400,
+    "rail": "양쪽"
+   },
+   "whyKo": "휠체어가 다니는 가장 좁은 폭"
+  },
+  {
+   "nameKo": "보통 데크길",
+   "params": {
+    "widthMm": 2000,
+    "deckHeightMm": 500,
+    "rail": "양쪽"
+   },
+   "whyKo": "두 사람이 비켜 간다"
+  },
+  {
+   "nameKo": "낮고 넓은 데크",
+   "params": {
+    "widthMm": 3000,
+    "deckHeightMm": 300,
+    "rail": "없음"
+   },
+   "whyKo": "앉아 쉬는 자리. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.reed",
+   "ruleKo": "갈대와 물억새 밭 사이를 지나게 놓는다",
+   "refs": []
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "지금 있는 보호펜스는 1.1 m라 데크 난간보다 낮다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.2(8)",
+   "force": "must",
+   "quote": "난간 높이는 120 cm 이상으로 하며, 장애인이 이용하는 데크는 최소 120 cm의 폭이 확보되도록 계획한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "데크 난간은 1.2 m 이상, 휠체어가 다니는 데크는 폭 1.2 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.2(5)",
+   "force": "must",
+   "quote": "식물의 길이를 고려함과 동시에 출입을 방지하기 위하여 데크의 높이를 100 cm 미만으로 한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "풀밭 위 데크는 1 m보다 낮게 놓는다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 55(조경관리시설)",
+   "article": "4.9.2",
+   "force": "must",
+   "quote": "높이는 바닥의 마감면으로부터 120 cm 이상으로 한다. (2) 간살의 간격은 15 cm 이하로 한다.",
+   "file": "guides/kds34/KDS_34_50_55_조경관리시설.txt",
+   "meaningKo": "안전난간은 1.2 m 이상이고 살 사이는 15 cm 이하이다."
+  },
+  {
+   "ref": "R4",
+   "law": "소하천설계기준",
+   "article": "제9장 4.4.6(4)",
+   "force": "must",
+   "quote": "안전을 위한 난간의 높이는 1.2m 이상으로 하며, 장애인용 데크는 최소 1m 이상의 폭을 확보하도록 설계한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 데크도 난간은 1.2 m 이상이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "하천공원과 습지에 흔하고 폭과 난간 높이가 기준에 있다. 보행 표의 데크길과 같은 코드이니 하나만 만든다",
+ "order": 185
+}

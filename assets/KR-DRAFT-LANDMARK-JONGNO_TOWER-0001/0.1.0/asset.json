@@ -1,0 +1,121 @@
+{
+  "assetId": "KR-DRAFT-LANDMARK-JONGNO_TOWER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landmark.jongno_tower",
+  "nameKo": "종로타워",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDMARK-JONGNO_TOWER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      64000,
+      40000,
+      134000
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 33,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 134000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -32000,
+      -20000
+    ],
+    [
+      32000,
+      -20000
+    ],
+    [
+      32000,
+      20000
+    ],
+    [
+      -32000,
+      20000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/landmark.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -33741,
+        -151515,
+        71062,
+        168721
+      ],
+      "sha256": "69b770e1ead19044a8df54b5bfd2115ad87ff19f84f3e5f9d4484f8d6da70fc1"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -33741,
+        -151515,
+        71062,
+        173097
+      ],
+      "sha256": "5335477b8b6b272904d6a7bdeb5f6fa03a782d5eae0efdb653df4e849104f30b"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -37320,
+        -151515,
+        71062,
+        173097
+      ],
+      "sha256": "0985fba3b1499527a969ff14ffa4cbb23d0ed27dcbf49f789704277701dd23c8"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -37320,
+        -151515,
+        71062,
+        168721
+      ],
+      "sha256": "e2da95e5680b0722b263c59d40cbbbc289917ca0b131f67df76b3a1c880f8325"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "glassFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "windowFill"
+  ]
+}

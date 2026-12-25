@@ -1,0 +1,116 @@
+{
+  "assetId": "KR-DRAFT-BUILDING-PUBLIC-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "building.public",
+  "nameKo": "공공건물",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-BUILDING-PUBLIC-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      30000,
+      20000,
+      14300
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 3,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "flat",
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -15000,
+      -10000
+    ],
+    [
+      15000,
+      -10000
+    ],
+    [
+      15000,
+      10000
+    ],
+    [
+      -15000,
+      10000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-city.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -18960,
+        -24580,
+        40692,
+        35562
+      ],
+      "sha256": "e656fb434721fbe4fd48e7585f353a0908a84d80d4cca172f443253d0178c344"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -18960,
+        -22980,
+        40692,
+        35562
+      ],
+      "sha256": "9e631af561a08d48945eb998c281ad382c619a9386deb9ad14e3033630e87553"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -21731,
+        -22980,
+        40692,
+        35562
+      ],
+      "sha256": "5f956ded7d80a4a26859563b58e26f606d344c592914ee12565c823c536fbd2f"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -21731,
+        -24580,
+        40692,
+        35562
+      ],
+      "sha256": "a0de1b24ef74c35d5f9681819b58ebf59c9bd7668bdeb5d1cdc9b619459004f8"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "sidewalkFill",
+    "windowFill"
+  ]
+}

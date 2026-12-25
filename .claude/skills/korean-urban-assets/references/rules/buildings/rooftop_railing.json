@@ -1,0 +1,105 @@
+{
+ "id": "rooftop_railing",
+ "nameKo": "옥상 난간(높이 바로잡기)",
+ "aliases": [
+  "파라펫",
+  "옥상 울타리"
+ ],
+ "level": "building",
+ "inCatalog": "partial",
+ "catalogCode": "building.rooftop.railing",
+ "proposedCode": "building.rooftop.railing",
+ "descriptionKo": "옥상 둘레 난간. 목록의 옥상 난간은 3,570 × 160 × 1,160 mm로 1.2 m에 40 mm 모자란다.",
+ "parts": [
+  "세로 살",
+  "손잡이",
+  "기둥",
+  "벽 난간"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "2층 이상인 층의 옥상과 발코니도 같다. 풀을 심었으면 마감면에서 잰다"
+  },
+  {
+   "key": "panelMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "쇠살",
+    "유리",
+    "벽"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "쇠살 난간",
+   "params": {
+    "kind": "쇠살"
+   },
+   "whyKo": "보통"
+  },
+  {
+   "nameKo": "유리 난간",
+   "params": {
+    "kind": "유리",
+    "heightMm": 1300
+   },
+   "whyKo": "전망 좋은 옥상"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "제40조제1항",
+   "force": "must",
+   "quote": "의 주위에는 높이 1.2미터 이상의 난간을 설치하여야 한다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "떨어지지 않게 막는 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 70 46 옥상녹화 (국토교통부고시 제2024-743호)",
+   "article": "1.6.1(1)",
+   "force": "must",
+   "quote": "옥상 이용면(녹화, 시설, 포장 마감면)에 접한 파라펫은 건축법에 따른 안전 높이(1.2m)를 확보하여야 한다.",
+   "file": "guides/kds34/KDS_34_70_46_옥상녹화.txt",
+   "meaningKo": "풀을 심은 옥상에서도 1.2 m"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "지금 높이 1,160 mm가 법의 1.2 m보다 낮다",
+ "order": 297
+}

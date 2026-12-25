@@ -158,7 +158,7 @@ function plan(shapes){
   trim(a,1,u+k*r);trim(b,-1,v+k*r)
   const arc=curve(q,a,angle,k,r)
   const center=step(arc[0],a,0,r)
-  const corner={p:node.p,ids:[a.i,b.i],sides:[a.sign,-b.sign],r,arc,center}
+  const corner={p:node.p,ids:[a.i,b.i],ends:[a.j,b.j],sides:[a.sign,-b.sign],r,arc,center}
   node.corners.push(corner)
   corners.push(corner)
  }
@@ -168,8 +168,17 @@ function plan(shapes){
 // that constrain a return. Share its plan across drawing and hit checks.
 // Call plan() for mutable input or if the result needs to be modified.
 const plans=new WeakMap()
+// Walks, crossings and paint do not bear on a return. While a brush shows what
+// it would lay, one array after another differs in nothing else.
+let recent=[]
+const alike=(a,b)=>a===b||a.kind===b.kind&&a.widthMm===b.widthMm&&a.roadClass===b.roadClass&&(a.points===b.points||
+ a.points.length===b.points.length&&a.points.every(([x,y],i)=>x===b.points[i][0]&&y===b.points[i][1]))
 function cached(shapes){
- if(!plans.has(shapes))plans.set(shapes,plan(shapes))
+ if(!plans.has(shapes)){
+  const twin=recent.find(list=>list.length===shapes.length&&list.every((s,i)=>alike(s,shapes[i])))
+  plans.set(shapes,twin?plans.get(twin):plan(shapes))
+  recent=[shapes,...recent.filter(s=>s!==twin)].slice(0,4)
+ }
  return plans.get(shapes)
 }
 return {plan,cached}

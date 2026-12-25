@@ -188,4 +188,23 @@ for(const n of verify(custom,[2,0,0,0]).nodes){
  assert.equal(n.sha256,null)
 }
 verify(sceneOf([]),[0,0,0,0])
+// The command reads what the editor draws: a stream, a footbridge and a roundabout with
+// a size of its own.
+{
+ for(const name of ['bearing','words','inks','sizes','kits','levels','overpass','roundabout','streams','streamplan','plots','plotedges','terraces','bendwalks','islands','roadjoins','sidecorners',
+  'intersections','scramble','frontage','modulerow','extrude','facility','daylight','setfit','scene'])require('../app/'+name)
+ const put=(id,code,x,y,turn=0,options={})=>{const {version,sha256}=ATLAS.items[code];return {...R.create(id,code,x,y,turn,0,options),version,sha256}}
+ const town=AtlasScene.decode(sceneOf([put('street','road.straight',0,0,0,{lengthMm:60000,roadWidthMm:9600}),put('stream','water.stream',-15000,0,90),
+  put('bridge',AtlasOverpass.code,12000,0,0,{widthMm:3000,roadWidthMm:9600,stairWidthMm:1500}),put('ring','road.intersection.roundabout',80000,0,0,{ring:'small',roadWidthMm:9600})]))
+ const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'ua-town-'))
+ let run
+ try{
+  fs.writeFileSync(dir+'/town.json',JSON.stringify(town))
+  run=require('node:child_process').spawnSync(process.execPath,[__dirname+'/analyze.mjs','--json',dir+'/town.json'],{encoding:'utf8'})
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+ assert.equal(run.status,0,run.stderr)
+ const [{graph}]=JSON.parse(run.stdout)
+ assert.deepEqual(graph,JSON.parse(JSON.stringify(AtlasAnalysis.build(town))))
+ for(const id of ['stream','bridge','ring'])assert.ok(graph.nodes.filter(n=>n.ownerId===id).length>1,id+' has parts')
+}
 console.log('PASS · '+Object.keys(fixtures).length+' scenes, generated relations, owner IDs, camera independence, surfaces, neighbour counts, live contacts, recipes and custom drawings')

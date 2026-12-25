@@ -85,7 +85,7 @@ for(const angle of [45,135,225,315]){
   }
 }
 
-async function checkGlb(o){
+async function checkGlb(o,expectedLights=[]){
   const result=glb(o),data=Buffer.from(await result.arrayBuffer())
   assert.equal(result.type,'model/gltf-binary')
   assert.equal(data.toString('ascii',0,4),'glTF')
@@ -96,6 +96,26 @@ async function checkGlb(o){
   const model=JSON.parse(data.toString('utf8',20,20+length))
   assert.equal(data.readUInt32LE(offset-8),data.length-offset)
   assert.equal(data.toString('ascii',offset-4,offset),'BIN\x00')
+  const root=model.nodes[model.scenes[model.scene].nodes[0]]
+  assert.equal(root.mesh,0)
+  if(expectedLights.length){
+    const ext='KHR_lights_punctual'
+    assert.deepEqual(model.extensionsUsed,[ext])
+    assert.ok(!model.extensionsRequired?.includes(ext))
+    const lights=model.extensions[ext].lights
+    assert.equal(lights.length,expectedLights.length)
+    assert.equal(root.children.length,lights.length)
+    expectedLights.forEach((location,i)=>{
+      const node=model.nodes[root.children[i]]
+      assert.equal(node.extensions[ext].light,i)
+      assert.equal(lights[i].type,'point')
+      location.forEach((n,k)=>near(node.translation[k],n))
+    })
+  }else{
+    assert.equal(model.extensionsUsed,undefined)
+    assert.equal(model.extensions,undefined)
+    assert.equal(model.nodes.length,1)
+  }
   const attr=model.meshes[0].primitives[0].attributes
   const read=(key,i)=>{
     const acc=model.accessors[attr[key]],view=model.bufferViews[acc.bufferView]
@@ -118,4 +138,14 @@ async function checkGlb(o){
     }
   })
 }
-checkGlb({...wide,profile:arch}).then(()=>console.log('PASS · profile validation, stretch bands, four projections, connected mesh, GLB axes and normals'))
+// Independent physical coordinates for the two fixed ends and the moving
+// middle, including contraction to the shortest allowed central segment.
+const lamps=[[.125,.25],[.5,.25],[.875,.25]]
+Promise.all([
+  checkGlb({...wide,profile:arch}),
+  checkGlb({...wide,profile:arch,lights:lamps},[[-2.6,2.4,.3],[.1,2.4,.3],[2.6,2.4,.3]]),
+  checkGlb({...box,stretch:{...stretch,endMm:2100},widthMm:700,lights:lamps},
+    [[-.05,2.4,.3],[0,2.4,.3],[.05,2.4,.3]]),
+  checkGlb({...tall,profile:rect,depthMm:1300,lights:lamps.map(([x,y])=>[y,x])},
+    [[-1.45,3.8,.65],[-1.45,2,.65],[-1.45,.3,.65]])
+]).then(()=>console.log('PASS · profile validation, stretch bands, four projections, mesh, GLB axes, normals and lamp positions'))

@@ -1,0 +1,180 @@
+{
+ "id": "height_gate",
+ "nameKo": "높이제한 문·표지",
+ "aliases": [
+  "높이제한틀",
+  "차높이제한 표지"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.height_gate",
+ "descriptionKo": "낮은 다리나 지하차도 앞에 세워 키 큰 차가 못 들어가게 알리는 문 모양 틀과 숫자 표지.",
+ "parts": [
+  "양쪽 기둥",
+  "노란·검은 가로대",
+  "숫자 표지"
+ ],
+ "params": [
+  {
+   "key": "structureHeightMm",
+   "labelKo": "뒤에 있는 구조물의 실제 높이",
+   "unit": "mm",
+   "min": 2300,
+   "max": 4700,
+   "default": 3500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "4.7 m보다 낮으면 단다(4.7 m는 빼고). 아래 값은 지하주차장 통로 높이"
+  },
+  {
+   "key": "signValueMm",
+   "labelKo": "표지에 적는 숫자",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3300,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "실제 높이에서 20 cm를 뺀 값. 따로 고르지 않고 계산한다"
+  },
+  {
+   "key": "gateWidthMm",
+   "labelKo": "문 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": 12000,
+   "default": 7000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "차도 폭에 맞춘 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "굴다리 앞",
+   "params": {
+    "structureHeightMm": 3500,
+    "signValueMm": 3300,
+    "gateWidthMm": 6000
+   },
+   "whyKo": "3.3 m라고 적는다"
+  },
+  {
+   "nameKo": "소형차 전용 지하도로 앞",
+   "params": {
+    "structureHeightMm": 3200,
+    "signValueMm": 3000,
+    "gateWidthMm": 8000
+   },
+   "whyKo": "3.0 m라고 적는다"
+  },
+  {
+   "nameKo": "지하주차장 입구",
+   "params": {
+    "structureHeightMm": 2300,
+    "signValueMm": 2100,
+    "gateWidthMm": 6000
+   },
+   "whyKo": "2.1 m라고 적는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.underpass",
+   "ruleKo": "안쪽 높이가 4.7 m보다 낮으면 앞에 세운다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "traffic_control.sign",
+   "ruleKo": "숫자는 실제 높이보다 20 cm 작게 적는다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "rail.underbridge",
+   "ruleKo": "철길 밑에서는 틀을 실제 높이보다 10 cm 낮게 만들어 다리 20~50 m 앞(통로 박스는 5~15 m 앞)에 세운다",
+   "refs": [
+    "R4",
+    "R5",
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "제18조(시설한계) 해설 제5호",
+   "force": "recommended",
+   "quote": "① 차도의 노면으로부터 상단 여유 폭이 4.7m 미만인 구조물에 설치하되, 해당 구조",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "4.7 m가 안 되는 다리나 지하차도 앞에 단다"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호가목",
+   "force": "must",
+   "quote": "높이는 주차바닥면으로부터 2.3미터 이상으로 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "건물이나 지하 주차장의 통로 위는 2.3 m 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 221 차높이제한",
+   "force": "must",
+   "quote": "있는 경우에 설치하되, 당해 구조물 높이에 20센티미터를 뺀 수치를 표시하여 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.txt",
+   "meaningKo": "실제 높이에서 20 cm를 뺀 숫자를 적는다"
+  },
+  {
+   "ref": "R4",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "4.1.3 (2) ③ 나",
+   "force": "must",
+   "quote": "차량통과한계틀 설치높이는 구조물의 실제 통과높이보다 0.1 m 낮게 설치한다.",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "철길 밑을 지나는 길에서는 틀을 실제 높이보다 10 cm 낮게 만든다"
+  },
+  {
+   "ref": "R5",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "4.1.3 (2) ③ 가 (가)",
+   "force": "must",
+   "quote": "(가) 교량: 전방 20 m~50 m 부근에 지형여건 감안 설치",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "다리는 20~50 m 앞에 틀을 세운다"
+  },
+  {
+   "ref": "R6",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "4.1.3 (2) ③ 가 (나)",
+   "force": "must",
+   "quote": "(나) 통로박스: 전방 5 m~15 m 부근에 지형여건 감안 설치",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "통로 박스는 5~15 m 앞에 틀을 세운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "낮은 굴다리와 주차장 앞에 흔하지만 틀 크기 기준은 없다",
+ "unknownsKo": [
+  "문 모양 틀의 굵기와 색은 자료에 없다"
+ ],
+ "order": 49
+}

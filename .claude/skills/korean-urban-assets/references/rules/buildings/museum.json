@@ -1,0 +1,151 @@
+{
+ "id": "museum",
+ "nameKo": "박물관·미술관",
+ "aliases": [
+  "미술관",
+  "전시관",
+  "과학관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.museum",
+ "descriptionKo": "창이 적고 큰 덩어리로 된 전시 건물. 앞에 조각 마당이 있다.",
+ "parts": [
+  "큰 전시 덩어리",
+  "로비",
+  "야외 전시장",
+  "조형물"
+ ],
+ "params": [
+  {
+   "key": "exhibitAreaM2",
+   "labelKo": "전시실 넓이",
+   "unit": "m2",
+   "min": 82,
+   "max": null,
+   "default": 1000,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "제1종 전문박물관·미술관은 100㎡ 이상(야외전시장이면 2,000㎡ 이상), 제2종 자료관·기념관·향토관 등은 82㎡ 이상"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 45000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 28000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 14000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "setbackMm",
+   "labelKo": "길에서 물러난 거리",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "사람이 많이 쓰는 건물로 조례가 정한 경우다. 조례가 3~6 m 사이에서 가장 짧은 거리를 정한다. 더 물러나도 된다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 전시관",
+   "params": {
+    "exhibitAreaM2": 100,
+    "widthMm": 16000,
+    "depthMm": 12000,
+    "heightMm": 6000
+   },
+   "whyKo": "마을 역사관"
+  },
+  {
+   "nameKo": "시립 미술관",
+   "params": {
+    "exhibitAreaM2": 2000,
+    "heightMm": 20000
+   },
+   "whyKo": "도시 대표 시설"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "박물관 및 미술관 진흥법 시행령",
+   "article": "별표 2 제2호가목",
+   "force": "must",
+   "quote": "1) 100제곱미터 이상의 전시실 또는 2,000제곱미터 이상의 야외전시장",
+   "file": "annex/박물관법시행령_별표2_등록요건.txt",
+   "meaningKo": "제1종 전문박물관과 미술관의 전시실 넓이. 야외전시장 2,000㎡로 대신할 수 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "박물관 및 미술관 진흥법 시행령",
+   "article": "별표 2 제2호나목",
+   "force": "must",
+   "quote": "1) 82제곱미터 이상의 전시실",
+   "file": "annex/박물관법시행령_별표2_등록요건.txt",
+   "meaningKo": "제2종(자료관·사료관·기념관·향토관 등)의 전시실 넓이"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "별표 1 제5호라목",
+   "force": "must",
+   "quote": "전시장(박물관, 미술관, 과학관, 문화관, 체험관, 기념관, 산업전시장",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 문화 및 집회시설"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "별표 2 제1호라목",
+   "force": "must",
+   "quote": "다중이 이용하는 건축물로서 건축 ·3미터 이상 6미터 이하",
+   "file": "annex/건축법시행령_별표2_대지의공지.txt",
+   "meaningKo": "길에서 물러나는 거리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "도시마다 있지만 모양이 제각각이다",
+ "order": 275
+}

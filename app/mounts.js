@@ -15,15 +15,17 @@ const sockets=new Map(R.expand(R.create('s',signal+'assembly',0,0)).parts
 const label=c=>!c?'':sockets.has(c)?'신호등 지주':c==='utility.pole_attachment'?'전주':
  c===wire?'가까운 두 전주':c===camera?'기둥 또는 건물 외벽':roof(c)?'건물 옥상':
  walls.includes(c)?'건물 외벽':c===treeDrain?'가로수':c.startsWith(mark)?'차도':surfaceLabel(c)||''
-const instruction=c=>c===wire?'전주를 두 개 놓고 한쪽을 누르면 가까운 전주와 연결됩니다.':
+const instruction=c=>c===wire?'전주를 두 개 놓고 한쪽을 누르면 가까운 전주와 연결돼요.':
  roof(c)&&c!=='building.rooftop.antenna'?'평평한 옥상이 있는 건물을 누르세요.':
  label(c)+'에만 설치할 수 있어요. '+(sockets.has(c)?'신호등 지주를 누르세요.':
  roof(c)||walls.includes(c)?'건물을 누르세요.':'설치할 곳을 누르세요.')
 const dimensions=c=>globalThis.ATLAS.items[c].design.dimensions
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const constrain=(v,span)=>clamp(v,-Math.max(0,span)/2,Math.max(0,span)/2)
-const building=p=>globalThis.AtlasConstraints.isBuilding(p)
+// Custom silhouettes, landmarks and courts have no flat wall planes or roof sockets.
+const building=p=>!p?.options?.drawingKind&&!p?.code?.startsWith('landmark.')&&!globalThis.AtlasKits?.isYard(p?.code)&&globalThis.AtlasConstraints.isBuilding(p)
 const pitches=['building.house','building.industrial']
+const pitched=host=>pitches.includes(host.code)||!!globalThis.AtlasCivic?.bareRoof(host.options?.buildingType)
 const rootId=id=>id.split('/')[0]
 function accepts(code,host){
  if(!host||!label(code))return false
@@ -35,7 +37,7 @@ function accepts(code,host){
  if(code===camera&&poles.includes(c))return true
  if(code.startsWith(mark))return [road,'road.alley',R.junction].includes(c)
  // The unfinished frame has neither finished walls nor a rooftop.
- return c!=='building.construction'&&building(host)&&(!roof(code)||code==='building.rooftop.antenna'||!pitches.includes(c))
+ return c!=='building.construction'&&building(host)&&(!roof(code)||!pitched(host)||code==='building.rooftop.antenna'&&!host.options?.buildingType)
 }
 // Static illustrations include rooftop equipment in their catalogue heights.
 // Match the terrace and wall planes in art/city.js and art/more-city.js.
@@ -43,13 +45,10 @@ const shells={
  'building.commercial':[7780,4930,8098,-145],'building.villa':[7340,4860,10353,-180],
  'building.apartment':[20000,9300,34341],'building.office':[13800,10920,25087],
  'building.school':[22400,8480,13437],'building.house':[7760,6100,7264],
- 'building.industrial':[14740,9900,7824]
+ 'building.industrial':[14740,9900,7824],'building.public':[30000,16800,12000,-1600]
 }
 function shell(host){
- if(host.options.buildingType){
-  const B=globalThis.AtlasBuildings
-  return B.blocks(host.options).map(b=>({...b,top:B.height(host.options,b)}))
- }
+ if(host.options.buildingType)return globalThis.AtlasBuildings.host(host.options)
  const [w,d,top,y=0]=shells[host.code]
  return [{x:0,y,w,d,top}]
 }
@@ -58,7 +57,7 @@ function roofSpot(host,b,m,w,d){
  if(!host.options.buildingType)return [x,y]
  // The closest unobstructed centre is either the pointer or the boundary
  // of an existing rooftop unit expanded by the fitting's half-size.
- const blocks=globalThis.AtlasBuildings.roofFeatures(b,host.options.buildingType).map(q=>({
+ const blocks=globalThis.AtlasBuildings.equipment(host.options,b).map(q=>({
   x:q.x-b.x,y:q.y-b.y,w:(q.w+w)/2+40,d:(q.d+d)/2+40}))
  let best,distance=Infinity
  for(const a of [x,...blocks.flatMap(q=>[q.x-q.w,q.x+q.w])]){
@@ -154,7 +153,7 @@ const world=(h,offset)=>rot(offset,angle(h)).map((v,i)=>v+h.position[i])
 const worldHit=(h,x,y)=>G.support(h,world(h,[x,y]))
 const roadHalf=h=>(h.code==='road.alley'?dimensions(h.code)[1]:h.options.roadWidthMm||7200)/2
 const halfDepth=h=>(h.options.walkWidthMm||3000)/2
-const halfTile=h=>1500*(h.options.repeat||1)
+const halfTile=h=>(h.options.lengthMm||3000*(h.options.repeat||1))/2
 const inwardFace=(axis,sign)=>axis==='x'?(sign>0?270:90):(sign>0?0:180)
 function surfaceContact(code,host,point,view,rotation){
  const m={id:host.instanceId,x:0,y:0,face:0}
@@ -482,7 +481,7 @@ function follow(objects,strict=false){
   const options={...o.options}
   const next=pose(o.code,m,host,index.get(m.end),options)
   if(!next||next.position.some(n=>!Number.isFinite(n)||Math.abs(n)>1e7)){
-   if(strict)throw Error('부착할 대상을 찾을 수 없거나 설치할 공간이 부족합니다.')
+   if(strict)throw Error('부착할 대상을 찾을 수 없거나 설치할 공간이 부족해요.')
    // Deleting a support also removes its fittings on the same undo entry.
    objects.splice(i,1)
   }else if(next.rotation!==o.rotation||o.options.mapAngleDeg!==options.mapAngleDeg||o.position.some((n,j)=>n!==next.position[j])||
@@ -502,7 +501,8 @@ function surfaceIssue(objects,changes=[],removed=[],roads=[]){
  if(removed.length)rebindRoads(draft,removed,[...added.values()])
  const index=hosts(draft)
  const shrinking=new Set(objects.filter(o=>o.code===paving&&updates.has(o.instanceId)&&
-   (updates.get(o.instanceId).options.walkWidthMm??3000)<(o.options.walkWidthMm??3000)).map(o=>o.instanceId))
+   ((updates.get(o.instanceId).options.walkWidthMm??3000)<(o.options.walkWidthMm??3000)||
+    halfTile(updates.get(o.instanceId))<halfTile(o))).map(o=>o.instanceId))
  const cells=new Set(),stripes=new Map()
  let covered
  for(const o of draft){
@@ -522,7 +522,7 @@ function surfaceIssue(objects,changes=[],removed=[],roads=[]){
    // A shorter host can clamp several previously distinct grid cells
    // onto one position. Leave the layout intact until there is room.
    const key=next.position.join('/')
-   if(cells.has(key))return {blockerId:o.instanceId,message:'점자블록이 겹칩니다. 보도 폭을 조금 더 남겨 주세요.'}
+   if(cells.has(key))return {blockerId:o.instanceId,message:'점자블록이 겹쳐요. 보도 폭을 조금 더 남겨 주세요.'}
    cells.add(key)
   }
   if(!next){

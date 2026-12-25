@@ -5,7 +5,10 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {pen}=require('../art/pen')
 const shelter='transit.bus_stop.shelter'
-const art={...require('../art/mobility'),...require('../art/metro'),...require('../art/sidewalk')}
+require('../app/sizes')
+const art=Object.assign({},...require('../art/models').map(name=>require('../art/'+name)))
+// Floors with railings: their drawings call p.layer.
+const decks=Object.keys(AtlasSizes.stand).filter(code=>{const marks={},p=pen(45,marks);p.size=AtlasSizes.of(code);art[code](p);return Object.keys(marks).length})
 const output=path.join(__dirname,'../app/shelterparts.js')
 global.window=global
 require('../app/views')
@@ -59,10 +62,11 @@ function splitOutline(d,parts,layers){
   return paths
 }
 const library={}
-for(const code of [shelter,'street_furniture.shade','landscape.tree_guard','transit.subway_elevator','transit.subway_stairs']){
+for(const code of [shelter,'street_furniture.shade','landscape.tree_guard','transit.subway_elevator','transit.subway_stairs',...decks]){
   const views=library[code]={}
   for(const angle of [45,135,225,315]){
     const layers={},p=pen(angle,layers)
+    p.size=AtlasSizes.of(code)
     art[code](p)
     const {body,svg}=p.finish()
     assert.equal(body,window.VIEWS[code][angle],code+' differs from app/views.js at '+angle)

@@ -1,0 +1,281 @@
+{
+ "id": "detention_basin",
+ "nameKo": "유수지와 저류지",
+ "aliases": [
+  "유수지",
+  "저류지",
+  "빗물 저류조",
+  "홍수조절지"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.basin",
+ "descriptionKo": "큰비 때 물을 잠깐 가두는 낮은 땅. 평소에는 비어 있어 체육공원이나 주차장, 습지로 쓴다.",
+ "parts": [
+  "낮은 바닥",
+  "둘레 비탈",
+  "물 들어오는 곳",
+  "물 나가는 곳",
+  "울타리",
+  "산책로"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 60000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 100000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "둘레 땅보다 낮은 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "shortTreeOffsetMm",
+   "labelKo": "키 작은 나무와 둑 아래 끝 사이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "하천 옆 저류지에 심을 때"
+  },
+  {
+   "key": "tallTreeOffsetMm",
+   "labelKo": "키 큰 나무와 둑 아래 끝 사이",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "하천 옆 저류지에 심을 때"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "동네 유수지",
+    "공원·운동장 저류시설",
+    "하천 옆 저류지"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "key": "cover",
+   "labelKo": "덮개",
+   "options": [
+    "열려 있음",
+    "덮고 위를 씀"
+   ],
+   "basis": "law",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "key": "topUse",
+   "labelKo": "평소 쓰임 (덮은 위나 바닥)",
+   "options": [
+    "길",
+    "광장",
+    "주차장",
+    "운동장",
+    "녹지"
+   ],
+   "basis": "law",
+   "refs": [
+    "R7",
+    "R4",
+    "R9"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "열린 동네 유수지",
+   "params": {
+    "kind": "동네 유수지",
+    "cover": "열려 있음",
+    "depthMm": 4000
+   },
+   "whyKo": "덮지 않는 것이 원칙"
+  },
+  {
+   "nameKo": "위를 주차장으로 쓰는 유수지",
+   "params": {
+    "kind": "동네 유수지",
+    "cover": "덮고 위를 씀",
+    "topUse": "주차장"
+   },
+   "whyKo": "덮으면 정해진 쓰임만 된다"
+  },
+  {
+   "nameKo": "운동장 저류시설",
+   "params": {
+    "kind": "공원·운동장 저류시설",
+    "depthMm": 1000,
+    "topUse": "운동장"
+   },
+   "whyKo": "비가 오면 잠깐 물이 찬다"
+  },
+  {
+   "nameKo": "하천 옆 습지 저류지",
+   "params": {
+    "kind": "하천 옆 저류지",
+    "widthMm": 150000,
+    "lengthMm": 400000
+   },
+   "whyKo": "평소에는 습지공원"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.pump_station",
+   "ruleKo": "빗물펌프장과 붙어 있다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "water.levee",
+   "ruleKo": "하천 옆 저류지는 둑 옆에 두고 큰비 때 물을 받는다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천점용허가 세부기준",
+   "article": "제41조제3호",
+   "force": "must",
+   "quote": "키 작은 수목을 식재할 경우에는 제방 앞비탈기슭, 월류시설 및 배수문에서 5m이상을 이격시키고",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "저류지의 키 작은 나무는 둑 아래 끝에서 5 m 이상 뗀다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천점용허가 세부기준",
+   "article": "제41조제4호",
+   "force": "must",
+   "quote": "키 큰 수목을 식재할 경우에는 제방 앞비탈기슭, 월류시설 및 배수문에서 15m이상을 이격시키고",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "키 큰 나무는 15 m 이상 뗀다."
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제118조제1호",
+   "force": "must",
+   "quote": "유수시설 : 집중강우로 인하여 급증하는 제내지 및 저지대의 배수량을 조절하고 이를 하천에 방류하기 위하여 일시적으로 저장하는 시설",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "유수시설은 큰비 때 마을 빗물을 잠깐 모았다가 하천으로 보내는 못이다."
+  },
+  {
+   "ref": "R4",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제118조제2호",
+   "force": "must",
+   "quote": "저류시설 : 빗물을 일시적으로 모아 두었다가 바깥수위가 낮아진 후에 방류하기 위한 시설",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "저류시설은 공원이나 운동장에 빗물을 잠깐 가두는 시설이다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제13조제1항제1호",
+   "force": "must",
+   "quote": "저류지(貯流池): 하천의 홍수량을 일시적으로 저류할 수 있는 기능을 가진 시설 중 하천변에 설치한 시설",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "저류지는 하천 옆에서 홍수 물을 잠깐 받아 주는 땅이다."
+  },
+  {
+   "ref": "R6",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제119조제2호",
+   "force": "must",
+   "quote": "유수시설은 원칙적으로 복개하지 않을 것.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "유수지는 덮지 않는 것이 원칙이다. 관리 계획을 세운 곳만 덮을 수 있다."
+  },
+  {
+   "ref": "R7",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제119조제3호",
+   "force": "must",
+   "quote": "제2호가목에 따라 복개된 유수시설은 도로ㆍ광장ㆍ주차장ㆍ체육시설ㆍ자동차운전연습장 및 녹지의 용도로만 사용할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "건물 없이 덮은 유수지 위는 길, 광장, 주차장, 운동장, 운전연습장, 녹지로만 쓴다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 60 4.6(2)",
+   "force": "recommended",
+   "quote": "저류부에는 샛강, 생태서식처 등의 친환경적인 공간과 공원 및 주제시설 등의 친수공간으로 조성할 수 있으며",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "저류지 바닥은 공원이나 습지로 꾸밀 수 있다."
+  },
+  {
+   "ref": "R9",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제119조제3호의2",
+   "force": "must",
+   "quote": "제2호나목에 따라 유수시설을 복개하는 경우 해당 유수시설에 건축하는 건축물은 다음 각 목의 용도로만 사용할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "덮고 건물을 세우려면 심의를 거쳐야 하고, 펌프장, 공공청사, 문화시설, 주차 건물 같은 정해진 쓰임만 된다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도시계획시설로 정해 짓는다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "저지대 동네마다 있다. 위를 쓰는 방법이 법에 정해져 있다",
+ "unknownsKo": [
+  "넓이와 깊이의 기준값은 없다"
+ ],
+ "order": 196
+}

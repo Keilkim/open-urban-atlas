@@ -1,120 +1,134 @@
-#quickSky{
- display:flex;align-items:center;gap:2px;padding:3px;background:#f3f5f8;
- border:1px solid #e5e9ef;border-radius:12px;margin-left:auto
+/* The light stands at the bottom right, above the bar with the dial and the
+   zoom. The property panel above it takes what is left, see placeChrome() in
+   editor.js. */
+#lightPanel,#environment{right:var(--inset);bottom:calc(var(--inset) + var(--bar-below,44px) + 8px);transform-origin:100% 100%}
+#lightPanel{z-index:3;width:210px;padding:0;gap:0;flex-direction:column;align-items:stretch;overflow:hidden;touch-action:none}
+/* Folded it is a round piece of the same sky. */
+#environment{
+ width:44px;height:44px;padding:0;border:2px solid var(--paper);border-radius:50%;overflow:hidden;
+ background:linear-gradient(var(--sky-top),var(--sky-low));box-shadow:0 0 0 1px var(--edge),var(--shadow);transition:transform .16s cubic-bezier(.23,1,.32,1)
 }
-#quickSky button{height:31px;gap:5px;padding:4px 10px;font-size:12px;border-radius:8px;color:var(--muted)}
-#quickSky button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 4px #152b4a29}
-@media(max-width:1240px){#quickSky button{padding-inline:7px}}
-@media(max-width:1080px){#quickSky{display:none}}
+#environment svg{flex:none}
+#environment.off{background:var(--wash)}
+@media(hover:hover){#environment:enabled:hover{background:linear-gradient(var(--sky-top),var(--sky-low));transform:scale(1.06)}#environment.off:enabled:hover{background:var(--hover)}}
+#environment:active,#environment:enabled:hover:active{transform:scale(.95)}
 #lightPanel{
- z-index:5;right:var(--inset);top:calc(var(--inset) + 55px);width:332px;
- max-width:calc(100% - 2 * var(--inset));max-height:calc(100% - 76px - var(--inset));
- overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:10px 15px 9px;
- border-radius:20px;background:#fffffff7;box-shadow:0 10px 38px #111f3c22,0 2px 5px #1726420a;
- --light-button:44px
+ transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1);
+ @starting-style{opacity:0;transform:scale(.9)}
 }
-.lightTitle,.lightTiles,.lightRow,.lightTint,#lightingDetails summary{display:flex;align-items:center}
-.lightTitle{position:sticky;top:-10px;z-index:1;background:var(--paper)}
-.lightTitle h2{font-size:16px;margin-right:auto}
-.lightTitle button{font-size:12px;color:var(--accent)}
-.lightTitle .sq{margin-right:-6px;color:var(--muted)}
-.lightTiles{margin:6px 0 12px;padding:4px;border-radius:14px;background:#eff1f6;gap:3px}
-.lightTiles button{flex:1;min-height:var(--light-button);padding:4px;gap:7px;border-radius:11px;font-size:13px;font-weight:650}
-.lightTiles button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #142a462b,0 0 0 1px #778aa41c;color:var(--accent)}
-.skyPicture{width:22px;height:22px}
+.skyLine{display:flex;flex:none}
+.skyBox{position:relative;flex:1;min-width:0}
 #sunPad{
- display:block;width:100%;aspect-ratio:300/178;cursor:crosshair;touch-action:none;
- user-select:none;-webkit-user-select:none;border-radius:15px;background:#f3f6fc
+ display:block;width:100%;aspect-ratio:174/88;cursor:pointer;touch-action:none;outline-offset:-3px;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
-#sunKnob{cursor:grab;filter:drop-shadow(0px 2px 4px #161c4738)}
-#sunRing,#sunFoot{cursor:grab}
-#sunArc,#sunDrop{pointer-events:none}
-#sunPad:active :is(#sunRing,#sunFoot){cursor:grabbing}
-#sunPad:active,#sunPad:active #sunKnob{cursor:grabbing}
-#lightTip{margin:8px 0 3px;color:var(--muted);text-align:center;font-size:12px}
-#lightingDetails{border-top:1px solid var(--edge);padding-top:3px;margin-top:6px}
-#lightingDetails summary{
- min-height:40px;gap:8px;font-size:13px;font-weight:600;cursor:pointer;list-style:none;
- border-radius:8px;padding:0 7px;color:var(--accent)
+#sunKnob{cursor:grab}
+#lightPanel.held :is(#sunPad,#sunKnob){cursor:grabbing}
+.skyTop{stop-color:var(--sky-top)}
+.skyLow{stop-color:var(--sky-low)}
+.skyHalo{stop-color:var(--sky-glow)}
+#stars{stroke:#fff;stroke-width:1.9;stroke-linecap:round;opacity:var(--sky-stars)}
+#skyPath{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:.1 4.6;stroke-linecap:round;opacity:.6;transition:opacity .16s}
+.moving #skyPath{opacity:1}
+#town{fill:var(--sky-town);pointer-events:none}
+#town .rooms{fill:var(--sky-lamp);opacity:var(--sky-rooms)}
+.land{fill:var(--sky-land);pointer-events:none}
+.sunBody{fill:var(--sky-sun);stroke:var(--sky-sun);stroke-width:2.6;stroke-linecap:round}
+.sunBody circle{stroke:#fff;stroke-width:1.6}
+.moonBody{fill:#fff3c9}
+.moonBody circle{fill:#4a5f97;stroke:#c9d6ff;stroke-width:1.2}
+:is(#lightPanel,#environment).night .sunBody,:is(#lightPanel,#environment):not(.night) .moonBody{display:none}
+#skyLight{pointer-events:none}
+#skyLight :is(.sunBody,.moonBody){transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.held:not(.moving) #skyLight :is(.sunBody,.moonBody){transform:scale(1.14)}
+/* On the ground, where neither the sun nor the moon gets. */
+#lightHour{
+ position:absolute;inset:auto 0 0;height:17%;display:grid;place-content:center;pointer-events:none;
+ color:var(--ink);font-size:var(--small);font-weight:600;line-height:1;font-variant-numeric:tabular-nums
 }
-#lightingDetails summary::-webkit-details-marker{display:none}
-#lightingDetails summary::after{
- content:"";width:7px;height:7px;flex:none;margin-left:auto;border:solid currentColor;
- border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)
+#lightPanel.dark #lightHour{color:#fff}
+.skySide{display:flex;flex-direction:column;flex:none;width:34px;border-left:1px solid var(--edge)}
+.skySide button{
+ flex:1;min-width:0;min-height:0;padding:0 4px;border-radius:0;outline-offset:-2px;
+ white-space:normal;word-break:keep-all;line-height:1.25;font-size:var(--small);color:var(--muted)
 }
-#lightingDetails[open] summary::after{transform:translateY(2px) rotate(225deg)}
-#lightingDetails p{font-size:12px;color:var(--muted);word-break:keep-all;margin:8px 0;line-height:1.65}
-.lightDivider{height:1px;background:var(--edge);margin:5px 0}
-.lightRow{height:40px;gap:9px;font-size:12px;font-weight:550}
-.lightTint{gap:8px}
-.lightTint .lightRow{flex:1;min-width:0}
-#lampColor{width:32px;height:32px;cursor:pointer;border:1px solid #d7dce3;background:white;padding:2px;border-radius:50%}
-#lampColor::-webkit-color-swatch-wrapper{padding:0}
-#lampColor::-webkit-color-swatch{border:0;border-radius:50%}
-.lightRow span{width:75px;flex:none}
-.lightRow output{text-align:right;min-width:35px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-.lightRow input{appearance:none;min-width:0;flex:1;cursor:pointer;touch-action:pan-y;
- margin:0;height:38px;background:none;border-radius:18px}
+#noLight{border-top:1px solid var(--edge)}
+
+.lightBody{padding:7px 9px 3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+/* The strip is the day itself. The words stand below at their hours. */
+.lightLine{display:flex;align-items:center;gap:8px}
+.lightLine .lightRow{flex:1;min-width:0}
+#lightHours{position:relative;height:36px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#lightHours::before{
+ content:"";position:absolute;inset:2px 0 auto;height:16px;border-radius:8px;box-shadow:inset 0 0 0 1px #14181c1f;
+ background:linear-gradient(90deg,#f0a98e,#ffdcab 14%,#b3dcff 26%,#8fc8fa 45%,#ffd796 58%,#ff9a6e 68%,#7d6097 76%,#2b3a6e 85%,#141f42)
+}
+#lightHours :is(i,button){position:absolute;left:calc(10px + (100% - 20px)*var(--at));transform:translateX(-50%)}
+#lightHours i{top:0;width:20px;height:20px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #14181c8c,0 1px 4px #14181c73,inset 0 0 0 1px #14181c40;pointer-events:none}
+#lightHours button{bottom:0;height:17px;min-width:0;min-height:0;padding:0 3px;font-size:var(--small);color:var(--muted);background:none;cursor:pointer}
+#lightHours button[aria-pressed=true]{color:var(--ink);font-weight:600}
+@media(hover:hover){#lightHours button:hover{color:var(--ink)}}
+#lightPanel.moving #lightHours,#lightPanel.moving #lightHours button{cursor:grabbing}
+#light-clock{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+#lightHours:has(#light-clock:focus-visible){outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r)}
+
+.lightRow{display:flex;align-items:center;gap:8px;height:30px;font-size:var(--small)}
+.lightRow span{flex:none}
+#lightingDetails .lightRow span{width:54px}
+.lightRow input[type=range]{appearance:none;min-width:0;flex:1;cursor:pointer;touch-action:pan-y;margin:0;padding:0;height:28px;background:none}
 .lightRow input:focus-visible{outline-offset:-2px}
-.lightRow input::-webkit-slider-runnable-track{background:var(--strip);border-radius:9px;height:13px;box-shadow:inset 0 0 0 1px #18345e0d}
-.lightRow input::-webkit-slider-thumb{appearance:none;border:0;width:23px;height:23px;border-radius:50%;margin-top:-5px;
- background:#fff;box-shadow:0 0 0 1px #263e6221,0 1px 5px #14284a54}
-.lightRow input::-moz-range-track{background:var(--strip);border-radius:9px;height:13px}
-.lightRow input::-moz-range-thumb{border:0;width:23px;height:23px;border-radius:50%;
- background:#fff;box-shadow:0 0 0 1px #263e6221,0 1px 5px #14284a54}
-#light-time{--strip:linear-gradient(90deg,#74c0ff,#ffe7ae 31%,#ff9678,#7b6ca4 73%,#13234c)}
-#light-height{--strip:linear-gradient(90deg,#d8e5f8,#6ca4e1)}
+.lightRow input::-webkit-slider-runnable-track{background:var(--strip);border-radius:4px;height:8px}
+.lightRow input::-webkit-slider-thumb{appearance:none;border:1px solid var(--muted);width:18px;height:18px;border-radius:50%;margin-top:-5px;background:#fff}
+.lightRow input::-moz-range-track{background:var(--strip);border-radius:4px;height:8px}
+.lightRow input::-moz-range-thumb{border:1px solid var(--muted);width:16px;height:16px;border-radius:50%;background:#fff}
+/* The tracks show the light itself, so they keep colours of their own. */
+#light-brightness{--strip:linear-gradient(90deg,#3a4356,#a9b4c4 47%,#5b6675 49%,#5b6675 51%,#a9b4c4 53%,#fff7d6);border-radius:4px}
 #light-shadow{--strip:linear-gradient(90deg,#eaedf1,#263750)}
 #light-lamps{--strip:linear-gradient(90deg,#27395c,#7786a3,#f8ce88,#fff3b8)}
 #light-windows{--strip:linear-gradient(90deg,#1b2c46,#967266,#ecad65,#ffdda2)}
 #light-tint{--strip:linear-gradient(90deg,#ff9b39,#ffe1a4,#fffbde,#cdeaff,#83bfff)}
-@media(max-width:850px){
- .view button{padding-inline:7px;font-size:12px}
- .view .rule{margin-inline:2px}
+#lampColor{flex:none;width:28px;height:24px;cursor:pointer;border:1px solid var(--edge);background:var(--paper);padding:2px;border-radius:var(--r)}
+#lampColor::-webkit-color-swatch-wrapper{padding:0}
+#lampColor::-webkit-color-swatch{border:0;border-radius:3px}
+#lightingDetails{border-top:1px solid var(--edge);margin-top:2px;padding:2px 0}
+#lightMore{flex:none;height:28px;padding:3px 5px;margin-right:-5px;gap:4px;font-size:var(--small);color:var(--muted)}
+#lightMore::after{
+ content:"";width:6px;height:6px;flex:none;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-1px) rotate(45deg)
 }
-@media(max-width:720px),(max-height:600px){
- #lightPanel{top:auto;bottom:var(--inset);max-height:calc(100% - 66px);width:285px;padding:6px 12px 8px;--light-button:36px}
- .lightTitle{top:-6px}
- .lightTiles{margin:2px 0 8px}
- #lightTip{margin:6px 0}
+#lightMore[aria-expanded=true]{background:none;color:var(--ink)}
+#lightMore[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+
+/* No light: the sky and the strip have lost their colour until they are touched. */
+#lightPanel.off :is(#skyLight,#stars,#skyPath,#town,.land){filter:grayscale(1)}
+#lightPanel.off{--sky-top:#e4e7ea!important;--sky-low:#f3f4f5!important;--sky-glow:#fff!important;--sky-town:#c6ccd3!important;--sky-land:#dadee3!important}
+#lightPanel.off #lightHours{filter:grayscale(1);opacity:.6}
+#lightPanel.off .lightRow{opacity:.5}
+#lightPanel.off #lightHour{color:var(--muted)}
+#lightPanel.off #noLight{color:var(--accent);background:var(--tint);font-weight:600}
+.off :is(.sunBody,.moonBody circle){fill:var(--paper);stroke:var(--muted)}
+.off .sunBody circle{stroke:var(--muted)}
+.off .moonBody path{fill:var(--muted)}
+
+/* A finger needs more room. */
+@media(pointer:coarse),(max-width:720px),(max-height:490px){
+ #lightPanel{width:232px}
+ #turnNote,#paletteDirections{--beside:47px}
+ #lightHours{height:46px}
+ #lightHours::before{height:22px}
+ #lightHours i{width:26px;height:26px}
+ #lightHours :is(i,button){left:calc(13px + (100% - 26px)*var(--at))}
+ /* A tap on the strip above a word means the word. */
+ #lightHours button{height:46px;padding:27px 3px 0;min-width:28px!important;font-size:var(--text)}
+ .lightRow{height:40px;font-size:var(--text)}
+ #lightingDetails .lightRow span{width:60px}
+ .lightRow input[type=range]{height:40px}
+ .lightRow input::-webkit-slider-thumb{width:24px;height:24px;margin-top:-8px}
+ .lightRow input::-moz-range-thumb{width:22px;height:22px}
+ #lampColor{width:44px;height:40px}
+ #lightMore{height:40px;padding:3px 6px;font-size:var(--text)}
+ .skySide{width:45px}
+ .skySide button{padding:0 7px;font-size:var(--text)}
 }
-@media(max-width:720px) and (min-height:491px){
- #lightPanel{position:fixed;bottom:0;left:0;right:0;max-width:none;width:100%;border-radius:20px 20px 0 0;
-  padding:7px max(16px,calc(50% - 160px)) max(10px,env(safe-area-inset-bottom));max-height:49dvh;--light-button:40px}
- .lightTitle{top:-7px}
- #sunPad{width:min(100%,max(156px,calc((49dvh - 261px) * 1.68)));margin:auto}
- .lightRow{height:36px}
-}
-@media(max-width:720px) and (min-height:491px) and (max-height:680px){
- #lightPanel{--light-button:32px}
- .lightTitle button{height:32px}
- .lightTiles{padding:2px;margin-bottom:5px}
- #sunPad{width:min(100%,max(132px,calc((49dvh - 220px) * 1.68)))}
- #lightTip{display:none}
- #lightingDetails{margin-top:1px;padding-top:0}
- #lightingDetails summary{min-height:34px}
-}
-/* On landscape phones and tablets, use the library area. Covering half
-   the street would hide the very shadows the user wants to change. */
-@media(max-height:490px) and (min-width:568px),(min-width:721px) and (max-width:1080px){
- #lightPanel{position:fixed;inset:var(--bar) auto 0 0;width:var(--rail);max-width:none;max-height:none;
-  padding:6px 9px 8px;border-radius:0;background:white;--light-button:36px}
- .lightTiles button{gap:4px;font-size:12px}
- .skyPicture{width:18px;height:18px}
- #lightTip{font-size:11px}
- .lightRow span{width:69px}
-}
-@media(max-height:420px) and (min-width:568px){
- #lightPanel{--light-button:32px}
- .lightTitle button{height:32px}
- .lightTiles{padding:2px;margin-bottom:4px}
- #lightTip{display:none}
- #sunPad{width:min(100%,max(118px,calc((100dvh - var(--bar) - 207px) * 1.68)));margin:auto}
- .lightRow{height:34px}
- #lightingDetails{margin-top:2px;padding-top:0}
- #lightingDetails summary{min-height:34px}
-}
-@media(hover:hover){
- #lightingDetails summary:hover,.lightTiles button:not([aria-pressed=true]):hover{background:var(--tint)}
- #sunKnob:hover{filter:drop-shadow(0px 2px 7px #2f304260)}
-}
+/* Narrower it may be higher, and shows all of its lines on the smallest phone. */
+@media(max-width:345px){#lightPanel{width:210px}}
+@media(prefers-reduced-motion:reduce){#lightPanel{@starting-style{opacity:1;transform:none}}}

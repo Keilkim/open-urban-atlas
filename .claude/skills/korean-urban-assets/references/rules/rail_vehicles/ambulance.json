@@ -1,0 +1,225 @@
+{
+ "id": "ambulance",
+ "nameKo": "구급차",
+ "aliases": [
+  "앰뷸런스",
+  "119 구급차"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.ambulance",
+ "descriptionKo": "흰 승합차에 띠와 녹십자를 그린 차. 응급 환자용(특수)은 빨간 띠, 일반용은 초록 띠다. 119 구급차의 색은 소방 규정에서 따로 정할 수 있다.",
+ "parts": [
+  "차체(승합차)",
+  "가운데 띠",
+  "녹십자",
+  "경광등",
+  "뒷문",
+  "기관 이름"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5175,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "그랜드 스타렉스 구급차 크기"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1920,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2115,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ],
+   "note": "경광등까지 잰 값"
+  },
+  {
+   "key": "bandWidthMm",
+   "labelKo": "가운데 띠 폭",
+   "unit": "mm",
+   "min": 50,
+   "max": 100,
+   "default": 100,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "특수구급차(빨간 띠)",
+    "일반구급차(초록 띠)",
+    "119 구급차"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "특수구급차",
+   "params": {
+    "bandWidthMm": 100
+   },
+   "whyKo": "병원 응급실 앞. 빨간 글씨로 응급출동이라고 쓴다",
+   "choices": {
+    "kind": "특수구급차(빨간 띠)"
+   }
+  },
+  {
+   "nameKo": "일반구급차",
+   "params": {
+    "bandWidthMm": 100
+   },
+   "whyKo": "환자를 옮기는 차",
+   "choices": {
+    "kind": "일반구급차(초록 띠)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.office",
+   "ruleKo": "병원 앞에 세운다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "현대자동차: 그랜드 스타렉스 특장차 제원",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장 (mm) | 5,175 | 5,175",
+   "file": "web/vehicle_hyundai_starex_special_spec.txt",
+   "meaningKo": "승합차 구급차는 길이 5.175 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "현대자동차: 그랜드 스타렉스 특장차 제원",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전폭 (mm) | 1,920 | 1,920 | 1,990",
+   "file": "web/vehicle_hyundai_starex_special_spec.txt",
+   "meaningKo": "구급차 폭 1.92 m, 어린이차 폭 1.99 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "현대자동차: 그랜드 스타렉스 특장차 제원",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "경광등 포함시 2,115mm",
+   "file": "web/vehicle_hyundai_starex_special_spec.txt",
+   "meaningKo": "경광등까지 높이 2.115 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제3조제2항",
+   "force": "must",
+   "quote": "구급차 전ㆍ후ㆍ좌ㆍ우면의 중앙 부위에는 너비 5센티미터 이상 10센티미터 이하의 띠를 가로로 표시하여야 한다.",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "가운데에 폭 5~10 cm 띠를 두른다"
+  },
+  {
+   "ref": "R5",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제3조제2항",
+   "force": "must",
+   "quote": "특수구급차(이하 \"특수구급차\"라 한다)는 붉은색으로, 같은 항에 따른 일반구급차(이하 \"일반구급차\"라 한다)는 녹색으로 한다.",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "응급용은 빨간 띠, 일반용은 초록 띠다"
+  },
+  {
+   "ref": "R6",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제3조제1항",
+   "force": "exception",
+   "quote": "119구조대 및 119구급대의 구급차에 대해서는 소방관계법령에서 따로 정할 수 있다.",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "119 구급차의 색은 소방 규정에서 따로 정할 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제3조제1항",
+   "force": "must",
+   "quote": "구급차는 바탕색이 흰색이어야 하며, 전ㆍ후ㆍ좌ㆍ우면 중 2면 이상에 각각 별표 1의 녹십자 표시를 하여야 한다.",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "구급차는 흰색 바탕에 녹십자를 두 면 이상 붙인다"
+  },
+  {
+   "ref": "R8",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제3조제3항",
+   "force": "must",
+   "quote": "특수구급차는 전ㆍ후ㆍ좌ㆍ우면 중 2면 이상에 붉은색으로 \"응급출동\"이라는 표시를 하여야 한다.",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "응급용 구급차에는 빨간 글씨로 응급출동이라고 쓴다"
+  },
+  {
+   "ref": "R9",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제3조제4항",
+   "force": "must",
+   "quote": "일반구급차는 붉은색 또는 녹색으로 \"환자이송\" 또는 \"환자후송\"이라는 표시를 할 수 있다.",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "일반 구급차에는 환자이송이나 환자후송이라고 쓸 수 있다"
+  },
+  {
+   "ref": "R10",
+   "law": "구급차의 기준 및 응급환자이송업의 시설 등 기준에 관한 규칙",
+   "article": "제4조제1항",
+   "force": "must",
+   "quote": "구급차 환자실의 길이는 운전석과의 구획 칸막이에서 뒷문의 안쪽 면까지 290센티미터 이상이어야 하고",
+   "file": "statutes/구급차의기준및응급환자이송업의시설등기준에관한규칙__보건복지부령.md",
+   "meaningKo": "환자실은 길이 2.9 m 이상이어야 한다(새 기준, 2027년부터 차례로 적용)"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "승합차 모형에 색과 표시만 바꾸면 된다",
+ "unknownsKo": [
+  "119 구급차의 색과 크기를 정한 규정은 읽지 못했다"
+ ],
+ "order": 155
+}

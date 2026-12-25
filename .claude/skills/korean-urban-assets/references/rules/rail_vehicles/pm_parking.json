@@ -1,0 +1,234 @@
+{
+ "id": "pm_parking",
+ "nameKo": "전동킥보드 주차 자리",
+ "aliases": [
+  "개인형 이동장치 주차장",
+  "킥보드 거치대",
+  "PM 주차구역"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.pm_parking",
+ "descriptionKo": "전동킥보드를 모아 세우는 자리. 바닥에 선을 긋고 파란 표지를 세우거나 낮은 거치대를 둔다.",
+ "parts": [
+  "바닥 선",
+  "주차장 표지",
+  "거치대"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "자리 길이",
+   "unit": "mm",
+   "min": 3450,
+   "max": 6950,
+   "default": 3450,
+   "step": 700,
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ],
+   "note": "다섯 대 3.45 m에서 한 대 늘 때마다 0.7 m씩, 열 대 6.95 m까지. 더 필요하면 자리를 하나 더 만든다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "자리 폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": 2000,
+   "default": 1500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": "1.5 m 이상. 전기자전거도 세우면 2 m까지"
+  },
+  {
+   "key": "sidewalkClearMm",
+   "labelKo": "옆에 남기는 보도 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "reference",
+   "refs": [
+    "R2"
+   ],
+   "note": "용산구가 2022년에 쓴 기준"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "모양",
+   "options": [
+    "바닥 선만",
+    "거치대"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "다섯 대 자리",
+   "params": {
+    "lengthMm": 3450,
+    "widthMm": 1500
+   },
+   "whyKo": "가장 작은 자리. 지하철 출입구 옆",
+   "choices": {
+    "type": "바닥 선만"
+   }
+  },
+  {
+   "nameKo": "열 대 자리",
+   "params": {
+    "lengthMm": 6950,
+    "widthMm": 1500
+   },
+   "whyKo": "가장 큰 자리. 사람이 많이 타는 역 앞",
+   "choices": {
+    "type": "바닥 선만"
+   }
+  },
+  {
+   "nameKo": "전기자전거도 세우는 자리",
+   "params": {
+    "lengthMm": 6950,
+    "widthMm": 2000
+   },
+   "whyKo": "폭을 2 m로 넓힌 자리",
+   "choices": {
+    "type": "거치대"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "traffic_control.sign",
+   "ruleKo": "주차장 표지를 길 오른쪽에 세운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "보도 2 m가 남는 곳에만 둔다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "street_furniture.pm_parking",
+   "ruleKo": "자리를 옆으로 이을 때는 0.3~0.5 m, 앞뒤로 둘 때는 1 m 이상 띄운다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "차를 세우면 안 되는 곳(횡단보도 10 m 안, 정류장 10 m 안 같은 곳)에는 만들지 않는다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "세그웨이: 전동킥보드 MAX G2 제원",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "Dimesions (L*W*H)1210*570*1264",
+   "file": "web/vehicle_segway_max_g2_ap.txt",
+   "meaningKo": "큰 전동킥보드는 1.21 × 0.57 × 1.264 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "서울신문: 용산구 전동킥보드 주차장",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "보행 시 방해되지 않는 장소 및 유효 보도폭 2m 이상 확보 지역",
+   "file": "web/pm_parking_yongsan.txt",
+   "meaningKo": "용산구는 보도 2 m가 남는 곳에만 만든다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일련번호 320의2",
+   "force": "must",
+   "quote": "개인형 이동장치가 주차할 수 있는 장소 및 필요한 지점 또는 구간의 도로 우측에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "킥보드 주차장 표지를 길 오른쪽에 세운다"
+  },
+  {
+   "ref": "R4",
+   "law": "바이라인네트워크(2026-12-03): 공유 모빌리티 의견 조사",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "최고속도 시속 25km에서 20km로 하향 등의 내용을 담은 ‘개인형 이동수단의 안전 및 관리에 관한 법률안’이 계류돼 있다.",
+   "file": "web/pm_law_byline_192883.txt",
+   "meaningKo": "전동킥보드 법안이 2026년 12월 초 현재 국회에 있다. 통과되면 최고 속도가 20 km로 낮아진다"
+  },
+  {
+   "ref": "R5",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "8.1 마. 3. ③, 197쪽",
+   "force": "recommended",
+   "quote": "주차시설 최소 가로길이는 최소 주차대수 5대를 기\n준으로 하여 3.45m로 하며, 최대 가로길이는 주차대수 10대를 기준으로 6.95m이하로 한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "다섯 대 자리는 길이 3.45 m, 열 대 자리는 6.95 m 이하다. 한 자리는 5대에서 10대까지다"
+  },
+  {
+   "ref": "R6",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "8.1 마. 3. ③, 197쪽",
+   "force": "recommended",
+   "quote": "1.2m~1.3m로 앞뒤 여유길이를 고려하여 최소 1.5m 이상 확보해야 하며",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "폭은 1.5 m 이상이다"
+  },
+  {
+   "ref": "R7",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "8.1 마. 3. ③, 197쪽",
+   "force": "recommended",
+   "quote": "세로길이를 2.0m까지 확장할 수 있다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "전기자전거도 세우는 곳은 폭을 2 m까지 넓힌다"
+  },
+  {
+   "ref": "R8",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "8.1 마. 3. ③, 198쪽",
+   "force": "recommended",
+   "quote": "인접하여 2개 이상의 주차시설을 좌우로 설치하는 경우 주차시설 간격은 최소 0.3m~0.5m를\n 두도록 하며, 앞뒤로 설치하는 경우 PM의 주차나 출차가 용이하도록 주차시설 간격은 최소\n 1.0m 이상 확보해야 한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "자리를 옆으로 이으면 0.3~0.5 m, 앞뒤로 두면 1 m 이상 띄운다"
+  },
+  {
+   "ref": "R9",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "8.1 마. 3. ①, 196쪽",
+   "force": "must",
+   "quote": "하지만 PM 주차시설이 필요하다고 판단되는 경우라도 ‘도로교통법’에 의거 주․정차 금지장소\n 에는 설치할 수 없다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "차를 세우면 안 되는 곳에는 킥보드 자리도 만들 수 없다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "요즘 거리에 흔하고 만들기 쉽다",
+ "unknownsKo": [
+  "법에는 표지만 있고 크기는 없다. 여기 크기는 사람중심도로 설계지침 해설(2024-04)의 권장값이다",
+  "전동킥보드 법안이 국회에 있어 통과되면 주차 규칙이 새로 생길 수 있다(2026년 12월 3일 기사)"
+ ],
+ "order": 146
+}

@@ -49,16 +49,16 @@ def run(browser, source):
     try:
         p.goto(source if source.startswith('http') else (ROOT/source).as_uri(), timeout=40000)
         click('#blank')
-        click('#startKits')
-        assert p.locator('#tiles .tile').count() == 15
+        click('#kitFilter')
+        assert p.locator('#tiles .tile').count() == 18
         assert 'landscape.zelkova' in search('나무')
         click('#kitFilter')
         assert p.input_value('#query') == ''
-        assert p.locator('#tiles .tile').count() == 15
+        assert p.locator('#tiles .tile').count() == 18
         assert p.locator('#tiles [data-code="street_furniture.bench"]').count() == 0
         assert 'street_furniture.bench' in search('벤치')
         for query in ('그룹', '세트', '묶음', '조합'):
-            assert len(search(query)) == 15
+            assert len(search(query)) == 18
         for query in ('점자블럭', '따릉이', '차양막', '도시철도', '보도 턱 낮춤', '버스 쉼터', '횡단보도 신호등'):
             assert search(query), query
         assert 'kit.tree' in search('나무 벤치')
@@ -66,9 +66,31 @@ def run(browser, source):
         choose('자전거 주차장')
         mouse.click(970, 526)
         assert len(save()['objects']) == 1 and p.locator('#draw .unit').count() == 5
+        # Everyday words, with the card that Enter takes marked beforehand.
+        for word,code in [('도로','road.straight'),('찻길','road.straight'),('인도','sidewalk.paving'),('교차로','road.intersection.four_way'),
+                          ('집','building.house'),('표지판','traffic_control.sign')]:
+            assert search(word)[0] == code, word
+            assert p.locator('#tiles .best').get_attribute('data-code') == code, word
+        for word in ('땅','부지','터','대지'):
+            search(word)
+            assert p.locator('#tiles .best').get_attribute('data-brush') == 'site', word
+        press('Enter')
+        assert p.locator('#tiles .active').get_attribute('data-brush') == 'site'
+        # Looking through the cards leaves the tool in the hand alone.
+        p.fill('#query', '')
+        assert p.get_attribute('#canvas', 'data-tool') == 'place' and not p.locator('#tiles .best').count()
+        drag((700,560),(860,640))
+        assert [o['options'].get('site') for o in save()['objects'][1:]] and p.is_visible('#finishPick')
+        press('Control+z')
         choose('가로등')
         assert not search('없는이름') and not p.locator('#tiles .active').count()
-        assert p.get_attribute('#canvas', 'data-tool') == 'pointer'
+        assert p.get_attribute('#canvas', 'data-tool') == 'place' and p.is_visible('#finishPick')
+        click('#clearSearch')
+        assert p.input_value('#query') == '' and p.locator('#tiles .tile').count() > 5
+        assert p.get_attribute('#canvas', 'data-tool') == 'place' and p.is_visible('#finishPick')
+        # Another shelf means that another thing is wanted.
+        click('[data-shelf=road]')
+        assert p.get_attribute('#canvas', 'data-tool') == 'pointer' and p.is_hidden('#finishPick')
         choose('가로등')
         choose('벤치')
         mouse.click(695,392)
@@ -86,9 +108,9 @@ def run(browser, source):
         press('Control+y')
         assert camera() == view and save()['objects'] == bench
 
-        # Placement starts on the card, the mouse crosses the welcome panel.
+        # Placement starts on the card, the mouse crosses the start sentence.
         click('#blank')
-        click('#startKits')
+        click('#kitFilter')
         card = p.locator('#tiles [data-code="kit.shade"]').bounding_box()
         drag((card['x']+40, card['y']+45),(810,425))
         original = save()['objects']
@@ -126,10 +148,12 @@ def run(browser, source):
                            ('transit.bus_stop.assembly',4)]:
             key = code if '.' in code else 'kit.'+code
             click('#blank')
-            click('#startKits')
+            click('#kitFilter')
             click(f'#tiles [data-code="{key}"]')
             press('r')
             mouse.click(*point(0,0))
+            assert p.is_visible('#finishPick'), key
+            click('#finishPick')
             assert p.is_visible('#splitGround'), key
             click('#splitGround')
             parts = save()['objects']
@@ -143,15 +167,16 @@ def run(browser, source):
         # A crossing 100 mm off the manual ramp must keep the opposite bank.
         p.set_viewport_size(dict(width=1400,height=900))
         click('#blank')
-        click('#startRoad')
+        click('[data-shelf="road"]')
+        click('#tiles [data-code="road.straight"]')
         assert p.get_attribute('#tiles [data-code="road.straight"]','aria-pressed') == 'true'
         drag(point(-7200,0),point(7200,0))
         click('[data-brush="sidewalk.paving"]')
+        # The brush stays armed between the two strokes.
         for y in (5100,-5100):
-            if y<0:
-                click('#nextSteps [data-next=moreWalk]')
             drag(point(-6000,y),point(6000,y))
-        click('[data-brush="curb.ramp"]')
+        click('#categories [data-shelf="road"]')
+        click('#tiles [data-brush="curb.ramp"]')
         mouse.click(*point(100,3600))
         choose('횡단보도 조합')
         mouse.click(*point(0,0))

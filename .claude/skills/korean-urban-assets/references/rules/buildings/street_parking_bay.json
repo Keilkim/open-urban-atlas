@@ -1,0 +1,221 @@
+{
+ "id": "street_parking_bay",
+ "nameKo": "노상주차 칸(길가 주차선)",
+ "aliases": [
+  "노상주차장",
+  "거주자우선주차구역",
+  "평행주차 칸"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.parking_bay",
+ "descriptionKo": "차도 가장자리에 길과 나란히 그은 주차 칸. 거주자우선주차 칸이 대표적이다.",
+ "parts": [
+  "흰 실선",
+  "칸 번호",
+  "안내 표지"
+ ],
+ "params": [
+  {
+   "key": "bayWidthMm",
+   "labelKo": "칸 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "경차 전용 1.7 m"
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "칸 길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "보통 6.0 m. 보도가 없는 주거지역 길은 5.0 m, 경차 전용 4.5 m"
+  },
+  {
+   "key": "bays",
+   "labelKo": "이어진 칸 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "lineWidthMm",
+   "labelKo": "선 굵기",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 100,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "이 규칙에는 선 색만 있다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "칸 종류",
+   "options": [
+    "일반",
+    "주거지역 길",
+    "경차",
+    "장애인"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ]
+  },
+  {
+   "key": "lineColor",
+   "labelKo": "선 색",
+   "options": [
+    "흰색",
+    "파란색(경차)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보통 길",
+   "params": {
+    "kind": "일반",
+    "bayLengthMm": 6000
+   },
+   "whyKo": "2.0 × 6.0 m"
+  },
+  {
+   "nameKo": "보도 없는 주택가 길",
+   "params": {
+    "kind": "주거지역 길",
+    "bayLengthMm": 5000
+   },
+   "whyKo": "2.0 × 5.0 m"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "너비 6 m가 안 되는 길에는 못 그린다. 구·시 조례로 예외가 있다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "주간선도로(가장 큰 길)에는 못 그린다. 넓은 분리대처럼 차가 다니는 데 문제가 없는 자리는 예외다. 4 %보다 가파른 길에도 못 그린다",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제1호",
+   "force": "must",
+   "quote": "│일반형 │2.0미터 이상│6.0미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "나란히 세우는 보통 칸"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제1호",
+   "force": "exception",
+   "quote": "│보도와 차도의 구분이 │2.0미터 이상│5.0미터 이상│\n│없는 주거지역의 도로",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "보도가 없는 주거지역 길은 5 m로 줄일 수 있다"
+  },
+  {
+   "ref": "R3",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제1호",
+   "force": "exception",
+   "quote": "│경형 │1.7미터 이상│4.5미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "경차 전용 칸"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제2항",
+   "force": "must",
+   "quote": "흰색 실선(경형자동차 전용주차구획의 주차단위구획은 파란색 실선)으로 표시하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "선 색"
+  },
+  {
+   "ref": "R5",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호나목",
+   "force": "must",
+   "quote": "다만, 평행주차형식인 경우에는 주차\n대수 1대에 대하여 폭 2미터 이상, 길이 6미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "나란히 세우는 장애인 칸"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "너비 6미터 미만의 도로에 설치해서는 안 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "좁은 길에는 못 그린다"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "주간선도로에 설치하여서는 아니 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "가장 큰 길에는 못 그린다"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제4호",
+   "force": "must",
+   "quote": "종단경사도(자동차 진행방향의 기울기를 말한다. 이하 같다)가 4퍼센트를 초과하는 도로에 설치하여서는 아니 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "4 %보다 가파른 길에는 못 그린다. 조건을 갖추면 6 %까지 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "5 m짜리 짧은 칸만 용도지역(주거지역)을 본다. \"보도 없는 주택가 길\" 하나로 고르게 하면 지도 없이도 그릴 수 있다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "한국 주택가 길에서 가장 흔한 표시이고 숫자가 분명하다",
+ "order": 236
+}

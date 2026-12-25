@@ -3,9 +3,9 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const file of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
- 'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow',
- 'extrude','facility','daylight','buildings','mounts','scene','paving','snapping','slabs','handles'])require('../app/'+file)
+for(const file of ['catalog','sizes','bearing','kits','levels','overpass','streams','avenue','inks','striping','contacts','roadjoins','sidecorners',
+ 'lots','forecourt','access','ground','constraints','plots','cornercuts','frontage','modulerow',
+ 'extrude','facility','daylight','buildings','mounts','scene','paving','snapping','slabs','handles','setfit','streamplan'])require('../app/'+file)
 const P=AtlasPaving,G=AtlasGround,C=AtlasConstraints
 const paving='sidewalk.paving'
 function item(id,code,[x,y,z],rotation=0,options={}){
@@ -68,4 +68,32 @@ G.settleMany(next,[...original,...changes])
 assert.equal(next.length,3)
 assert.deepEqual(next[2].position,dot.position)
 assert.deepEqual(AtlasScene.decode({...ATLAS.scene,objects:next}).objects,next)
+// Cells of other sizes lie along the gap or across it. Either way the cell
+// grows over the gap and keeps its other three sides.
+for(const turn of [0,90,180,270])for(const across of [false,true])for(const [deep,long] of [[3000,3000],[2300,3000],[1000,3000],[4100,1800],[3000,4500],[2650,3000]]){
+ const at=(x,y)=>R.rot([x,y,0],turn),size=n=>n===3000?{repeat:1}:{lengthMm:n},wide=n=>n===3000?{}:{walkWidthMm:n}
+ if(!across&&(deep<1800||deep%100))continue
+ const cell=item('cell',paving,at(0,-deep/2),(turn+90*across)%360,across?{...size(deep),...wide(long)}:{...size(long),...wide(deep)})
+ const bank=item('bank',paving,at(0,2300),turn,{lengthMm:12000}),name=[turn,across,deep,long].join(' ')
+ const stroke=P.start([cell,bank],item('seed',paving,at(0,400)),at(0,400))
+ // Its sides keep to whole 10 cm, as in the panel.
+ if(deep%100){assert.equal(stroke.gap,undefined,name);continue}
+ const [grown]=P.extend(stroke,at(0,400)).changes
+ const want=[[-long/2,-deep],[long/2,800]].map(p=>at(...p)),axis=i=>want.map(p=>p[i]).sort((a,b)=>a-b)
+ assert.deepEqual(C.bounds(grown),[axis(0)[0],axis(1)[0],axis(0)[1],axis(1)[1]],name)
+ assert.equal(C.check([cell,bank],cell,grown),null,name)
+ assert.deepEqual(AtlasScene.decode({...ATLAS.scene,objects:[grown,bank]}).objects,[grown,bank],name)
+}
+// A row of cells over a stream gets shorter down to the bank and no further. What is
+// left would hang over the water.
+for(const turn of [0,90]){
+ const at=(x,y)=>R.rot([x,y,0],turn),cells=Array.from({length:12},(_,i)=>item('c'+i,paving,at(3000*i-16500,0),turn,{walkHeightMm:150,pavingGroup:'g'}))
+ const river=item('river','water.stream',at(0,0),(turn+90)%180),scene=[river,...cells],shape=P.grid(cells)
+ for(const side of [1,-1]){
+  assert.equal(P.columns(scene,shape,side,9,String).removed?.length,3)
+  const {removed,message,blockerId}=P.columns(scene,shape,side,7,String)
+  assert.deepEqual([removed,blockerId],[undefined,'river'])
+  assert.match(message,/건너편까지 이으면/)
+ }
+}
 console.log('PASS narrow paving gaps, 4 views, continuous fill, individual station, opposite banks, protection and reload')

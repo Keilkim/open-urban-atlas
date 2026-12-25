@@ -124,8 +124,128 @@ def run(browser, entry):
         assert items(save()) == before
         page.click('#redo')
         assert items(save()) == after
+
+        # Two crossings right behind the corners of a T, a sidewalk along the main
+        # street. A wider street slides them outwards instead of being refused.
+        corner = page.evaluate("""base => {
+            const make = (id, code, x, y, rotation, options) => ({...Recipes.create(id, code, x, y, rotation, 0, options),
+                version: ATLAS.items[code].version, sha256: ATLAS.items[code].sha256});
+            const cross = {roadWidthMm: 7200, widthMm: 3000, signals: true};
+            return {...base, objects: [make('main', 'road.straight', -3600, 0, 0, {repeat: 8}),
+                make('side', 'road.straight', 0, 14400, 90, {repeat: 4}),
+                make('a', 'crossing.assembly', -11100, 0, 0, cross), make('b', 'crossing.assembly', 0, 11100, 90, cross),
+                ...Array.from({length: 18}, (_, i) => make('w' + i, 'sidewalk.paving', -28500 + i * 3000, -5100, 0, {pavingGroup: 'w'}))]};
+        }""", {k: v for k, v in layers.items() if k != 'objects'})
+
+        def at(x, y):
+            return page.locator('#world').evaluate("""(node, [x, y]) => {
+                const p = new DOMPoint((x-y)*Math.sqrt(3)/2, (x+y)/2).matrixTransform(node.getScreenCTM());
+                return [p.x, p.y];
+            }""", [x, y])
+
+        def pick(x, y):
+            page.click('#pointer')
+            page.mouse.click(*at(x, y))
+            if not page.is_visible('#streetWidth'):
+                page.click('#toggleProperties')
+            page.wait_for_selector('#streetWidth')
+
+        load(corner, 'main')
+        before = items(save())
+        for x, y, name in ((15000, 1500, 'main'), (1500, 22000, 'side')):
+            pick(x, y)
+            page.fill('#streetWidth', '13.2')
+            page.press('#streetWidth', 'Enter')
+            assert page.input_value('#streetWidth') == '13.2'
+            assert '횡단보도는 모퉁이 밖으로 옮겼' in page.inner_text('#hint'), page.inner_text('#hint')
+            after = items(save())
+            assert after[name]['options']['roadWidthMm'] == 13200
+            assert -20000 < after['a']['position'][0] < -11100 and after['a']['position'][1] == 0, after['a']
+            assert 11100 < after['b']['position'][1] < 20000 and after['b']['position'][0] == 0, after['b']
+            page.click('#undo')
+            assert items(save()) == before, 'One undo brings the crossings back'
+
+        # Only the sidewalk beside the wider part moves, and it says so.
+        pick(15000, 1500)
+        page.locator('#inspector details').evaluate_all('list => list.forEach(n => n.open = true)')
+        page.click('#sectionStart')
+        page.mouse.move(*at(-27000, 0))
+        page.mouse.down()
+        page.mouse.move(*at(-18000, 0), steps=6)
+        page.mouse.up()
+        page.click('#sectionMore')
+        page.click('#sectionApply')
+        assert '옆의 보도 3칸도 함께 맞췄어요' in page.inner_text('#hint'), page.inner_text('#hint')
+        after = items(save())
+        assert sorted(round(o['position'][0]) for o in after.values() if o['position'][1] == -6300) == [-25500, -22500, -19500]
+        assert sum(o['position'][1] == -5100 for o in after.values()) == 15
+        page.click('#undo')
+        assert items(save()) == before
+
+        # Back at the old width that sidewalk is one again.
+        def section(x, y, lo, hi, *steps):
+            pick(x, y)
+            page.locator('#inspector details').evaluate_all('list => list.forEach(n => n.open = true)')
+            page.click('#sectionStart')
+            page.mouse.move(*at(lo, 0))
+            page.mouse.down()
+            page.mouse.move(*at(hi, 0), steps=6)
+            page.mouse.up()
+            for button in steps:
+                page.click(button)
+            page.click('#sectionApply')
+
+        def walks():
+            return sum(o['code'] == 'sidewalk.paving' for o in items(save()).values())
+
+        section(15000, 1500, -27000, -18000, '#sectionMore')
+        pick(-22000, 1500)
+        page.fill('#streetWidth', '7.2')
+        page.press('#streetWidth', 'Enter')
+        assert '옆의 보도 3칸도 함께 맞췄어요' in page.inner_text('#hint'), page.inner_text('#hint')
+        page.click('#pointer')
+        page.mouse.click(*at(15000, -5100))
+        page.keyboard.press('Delete')
+        assert walks() == 0, 'All of the sidewalk is one thing again'
+        page.click('#undo')
+        assert walks() == 18
+
+        # A second crossing behind the first one slides on before it.
+        pair = copy.deepcopy(corner)
+        second = copy.deepcopy(next(o for o in pair['objects'] if o['instanceId'] == 'a'))
+        second.update(instanceId='c', position=[-17100, 0, 0])
+        pair['objects'].append(second)
+        load(pair, 'main')
+        pick(1500, 22000)
+        page.fill('#streetWidth', '9.6')
+        page.press('#streetWidth', 'Enter')
+        assert page.input_value('#streetWidth') == '9.6'
+        after = items(save())
+        assert after['a']['position'][0] < -11100 and after['c']['position'][0] <= after['a']['position'][0] - 3000, (after['a'], after['c'])
+
+        # A lot right at the kerb takes the ground that a narrower part gives up.
+        yard = {**corner, 'objects': [o for o in corner['objects'] if o['instanceId'] == 'main']}
+        yard['objects'] += page.evaluate("""() => [0, 1, 2, 3].map(i => ({...Recipes.create('lot' + i, 'sidewalk.paving', 0, 5100 + i * 3000, 0, 0,
+            {site: true, repeat: 6, pavingGroup: 'lot'}), version: ATLAS.items['sidewalk.paving'].version, sha256: ATLAS.items['sidewalk.paving'].sha256}))""")
+        house['position'] = [-3000, 10000, 150]
+        yard['objects'].append(house)
+        load(yard, 'main')
+        before = items(save())
+        # It opens with the next wider step.
+        section(15000, 1500, -15000, 3000, '#sectionLess', '#sectionLess')
+        after = items(save())
+        assert after['main']['options']['roadWidthMm'] == 6000
+        assert after['width-house']['position'][:2] == house['position'][:2]
+        for x, kerb in ((-8000, 3000), (0, 3000), (6000, 3600)):
+            found = page.evaluate("""([objects, x, y]) => {
+                const {plots} = AtlasGround.context(objects);
+                return objects.filter(o => (plots.get(o.instanceId) || []).some(({box: [l, t, r, b]}) => x > l && x < r && y > t && y < b)).length;
+            }""", [list(after.values()), x, kerb + 100])
+            assert found == 1, (x, found)
+        page.click('#undo')
+        assert items(save()) == before
         assert not errors, errors
-        print(f'PASS · {entry} · 연결된 차도 폭, 양쪽 보도 높이, 횡단·경사로, 실행 취소·다시 실행, 인접 건물 이동')
+        print(f'PASS · {entry} · 연결된 차도 폭, 양쪽 보도 높이, 횡단·경사로, 실행 취소·다시 실행, 인접 건물 이동, 비켜나는 횡단보도, 일부 구간의 보도')
     finally:
         page.close()
 

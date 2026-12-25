@@ -93,7 +93,9 @@ def check(browser, source, width, height):
                     page.tap('#snap')
                 choose('가로수 보호대', 'tree_guard')
                 tap(130, 179)
-                assert not objects() and page.is_visible('#obstacle')
+                # The reason stays up until the next press, and saving is one.
+                expect(page.locator('#obstacle')).to_be_visible()
+                assert not objects()
                 choose('수목 지지대', 'sapling')
                 tap(x, y)
                 choose('가로수 보호대', 'tree_guard')

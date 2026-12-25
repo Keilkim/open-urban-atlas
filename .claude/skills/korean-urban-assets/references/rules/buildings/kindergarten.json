@@ -1,0 +1,168 @@
+{
+ "id": "kindergarten",
+ "nameKo": "유치원",
+ "aliases": [
+  "유아학교"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.kindergarten",
+ "descriptionKo": "알록달록한 2층 건물과 작은 모래 마당.",
+ "parts": [
+  "낮은 건물",
+  "바깥 놀이터",
+  "낮은 울타리",
+  "통학차 자리"
+ ],
+ "params": [
+  {
+   "key": "pupils",
+   "labelKo": "원아 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 80,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floorAreaM2",
+   "labelKo": "건물 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 320,
+   "step": 20,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "40명까지 5 × 인원, 41명부터 80 + 3 × 인원. 80명이면 320㎡ 이상"
+  },
+  {
+   "key": "yardAreaM2",
+   "labelKo": "바깥 마당 넓이",
+   "unit": "m2",
+   "min": 160,
+   "max": null,
+   "default": 200,
+   "step": 20,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "40명까지 160㎡, 41명부터 120 + 인원"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "fenceHeightMm",
+   "labelKo": "울타리 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1200,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "유치원 울타리 높이 기준은 찾지 못했다. 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 유치원",
+   "params": {
+    "pupils": 40,
+    "floorAreaM2": 200,
+    "yardAreaM2": 160,
+    "floors": 1
+   },
+   "whyKo": "5 × 40 = 200㎡"
+  },
+  {
+   "nameKo": "큰 유치원",
+   "params": {
+    "pupils": 150,
+    "floorAreaM2": 530,
+    "yardAreaM2": 270
+   },
+   "whyKo": "80 + 3 × 150 = 530㎡"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.gas_station",
+   "ruleKo": "아파트 단지 안에 지을 때는 주유소에서 50 m 이상 떨어진다. 아파트처럼 25 m로 줄일 수 없다",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "고등학교 이하 각급 학교 설립ㆍ운영 규정",
+   "article": "별표 1 유치원",
+   "force": "must",
+   "quote": "40명 이하              41명 이상\n 유 치 원              5N                 80+3N",
+   "file": "annex/학교설립규정_교사면적.txt",
+   "meaningKo": "유치원 건물 넓이. 40명 이하, 41명 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "고등학교 이하 각급 학교 설립ㆍ운영 규정",
+   "article": "별표 2 유치원",
+   "force": "must",
+   "quote": "40명이하                   41명이상\n 유 치 원\n 160                   120+N",
+   "file": "annex/학교설립규정_체육장.txt",
+   "meaningKo": "바깥 놀이 마당의 넓이"
+  },
+  {
+   "ref": "R4",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제9조의2제1항",
+   "force": "must",
+   "quote": "수평거리 50미터 이상 떨어진 곳에 배치해야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "아파트 단지 안에 유치원을 놓을 때 위험물 시설과의 거리"
+  },
+  {
+   "ref": "R5",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제9조의2제2항",
+   "force": "exception",
+   "quote": "수평거리 25미터 이상 떨어진 곳에 공동주택등(제1호의 경우에는 유치원ㆍ어린이집ㆍ다함께돌봄센터를 제외한다)을 배치할 수 있다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "주유소에서 25 m로 줄여 주는 예외에 유치원은 들어가지 않는다"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "별표 1 제10호가목",
+   "force": "must",
+   "quote": "학교(유치원, 초등학교, 중학교, 고등학교, 전문대학, 대학, 대학교",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 교육연구시설"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "흔하고 넓이 공식이 있지만 모양이 자유롭다",
+ "order": 267
+}

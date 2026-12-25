@@ -124,3 +124,20 @@ micro_detail.paving_crack,포장 균열,asset,포장 표면에 더하는 국소 
 micro_detail.patch,포장 보수 흔적,asset,기존 포장 위 다른 재료나 색으로 채워진 국소 영역,전체 포장 재질 코드와 분리,material|shape,context_detail,P2
 micro_detail.stain,표면 얼룩,asset,표면에 덧입히는 독립 얼룩 무늬,재료의 기본색이나 빛에 따른 그림자는 제외,pattern|shape,single,P2
 micro_detail.fastener,고정 철물,asset,부품을 잇는 외부 노출 철물 단품,본체와 함께 그린 작은 선은 별도 레코드로 세지 않음,material|shape,single,P2
+landmark.lotte_world_tower,롯데월드타워,asset,위로 갈수록 좁아지는 유리 외피와 두 갈래로 열린 꼭대기를 갖춘 잠실의 초고층 건물,저층부 쇼핑몰은 제외하고 평면 폭은 도안 비율,floorCount|roofType|heightMm,facade,P2
+landmark.n_seoul_tower,N서울타워,asset,원통 기둥 위에 전망대와 철탑을 올린 남산의 전파탑,남산 지형과 케이블카는 제외하고 전망대 지름은 도안 비율,shape|material|heightMm,facade,P2
+landmark.building_63,63빌딩,asset,아래로 갈수록 넓어지는 금빛 유리 외피를 갖춘 여의도의 고층 건물,주변 별관은 제외하고 평면 폭은 도안 비율,floorCount|roofType|heightMm,facade,P2
+landmark.trade_tower,무역센터 트레이드타워,asset,서로 반대쪽으로 계단처럼 올라가는 두 몸체를 맞댄 삼성동의 고층 건물,코엑스 전시장과 쇼핑몰은 제외하고 평면 폭은 도안 비율,floorCount|roofType|heightMm,facade,P2
+landmark.jongno_tower,종로타워,asset,세 기둥이 본체 위로 타원형 최상층을 띄워 올린 종각의 고층 건물,지하 연결부는 제외하고 본체 폭은 도안 비율,floorCount|roofType|heightMm,facade,P2
+landmark.national_assembly,국회의사당,asset,24개 기둥이 둘러싼 본체 위에 큰 돔을 얹은 여의도의 의사당 본관,의원회관과 도서관은 제외하고 전체 높이는 도안 값,floorCount|roofType|heightMm,facade,P2
+landmark.sungnyemun,숭례문,asset,홍예문이 하나인 석축 위에 정면 다섯 칸의 중층 문루를 올린 도성의 남쪽 정문,좌우 성곽은 제외하고 석축과 문루의 치수는 도안 비율,bayCount|roofType|heightMm,facade,P2
+landmark.gwanghwamun,광화문,asset,홍예문이 셋인 석축 위에 정면 세 칸의 중층 문루를 올린 경복궁의 정문,월대와 궁장은 제외하고 석축과 문루의 치수는 도안 비율,bayCount|roofType|heightMm,facade,P2
+landmark.ddp,동대문디자인플라자,asset,금속 패널로 감싼 비정형 곡면 외피가 이어지는 동대문의 복합 문화시설,공원과 지하 광장은 제외하고 평면과 높이는 도안 비율,shape|material|heightMm,facade,P2
+building.public,공공건물,asset,주민센터와 도서관처럼 주민이 함께 쓰는 공공 건물의 독립 외피,학교 교사동과 민간 업무용 건물은 별도,floorCount|roofType,facade,P1
+street_furniture.basketball_floor,농구장 바닥,asset,28 x 15 m 코트에 선을 긋고 둘레 5 m를 비운 바닥,농구대는 별도,material|widthMm,context_detail,P2
+street_furniture.futsal_floor,풋살장 바닥,asset,40 x 20 m 구장에 선을 긋고 둘레 2.5 m를 비운 바닥,골대는 별도,material|widthMm,context_detail,P2
+street_furniture.play_floor,놀이터 바닥,asset,떨어져도 덜 다치게 고무를 깐 놀이터 바닥,놀이 기구는 별도,material|widthMm,context_detail,P2
+street_furniture.basketball_hoop,농구대,asset,기둥 하나에 백보드와 그물 달린 골대를 건 시설,코트 바닥과 선은 별도,material|heightMm,two_angles,P2
+street_furniture.goal,풋살 골대,asset,폭 3 m 높이 2 m의 틀에 그물을 씌운 골대,구장 바닥과 선은 별도,material|heightMm,two_angles,P2
+street_furniture.slide,미끄럼틀,asset,지붕 있는 발판에서 32도로 내려오는 놀이 기구,그네와 놀이터 바닥은 별도,material|heightMm,two_angles,P2
+street_furniture.swing,그네,asset,두 사람이 나란히 타는 그네와 틀,미끄럼틀과 놀이터 바닥은 별도,material|heightMm,two_angles,P2

@@ -30,7 +30,7 @@ async function run(mode,task){
   const list=tx.objectStore('list'),scenes=tx.objectStore('scenes')
   let result
   tx.oncomplete=()=>resolve(result())
-  tx.onabort=()=>reject(tx.error||new Error('다른 탭에서 바뀐 작업입니다.'))
+  tx.onabort=()=>reject(tx.error||new Error('다른 탭에서 바뀐 작업이에요.'))
   result=task(list,scenes)
  })
 }

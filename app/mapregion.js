@@ -166,7 +166,7 @@ function polygons(item,region,emit){
 }
 function clip(data,crop){
  if(!crop?.ring)return data
- if(!valid(crop.ring))throw Error('선택 영역은 가로·세로 1 m, 넓이 1 ㎡ 이상이며 경계가 서로 교차하지 않아야 합니다.')
+ if(!valid(crop.ring))throw Error('선택 영역은 가로·세로 1 m, 넓이 1 m² 이상이며 경계가 서로 교차하지 않아야 해요.')
  const r=ring(crop.ring)
  if(twice(r)<0)r.reverse()
  const box=bounds(r),fence=edges(r)

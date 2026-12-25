@@ -79,6 +79,19 @@ assert.deepEqual(tee,before)
 // Across a 4 m alley the 6 m return used to swallow the extra width
 // of a 12 m walk, leaving a pointed hole next to the 1.8 m bank.
 const size=walkWidthMm=>({walkWidthMm,walkHeightMm:150})
+// A wider bank almost reaching the kerb radius must not make a hook
+// in the site. Both inner margins stop at their straight tangent lines.
+for(const w of [4200,5500,5900,6000]){
+ const corner=[street([[30000,0],[0,0]],{left:size(3000)}),street([[0,0],[0,30000]],{left:size(w)})]
+ const ends=corner.map((road,i)=>{
+  const ring=footprints(corner,i,'left',road.walks.left)[1]
+  const inner=w===6000?ring.slice(-1):ring.slice(ring.length/2)
+  for(const [x,y] of inner)assert.ok(x>=3600+w-1e-6&&y>=6600-1e-6,[w,x,y])
+  return inner[0]
+ })
+ close(ends[0][0],ends[1][0])
+ close(ends[0][1],ends[1][1])
+}
 const through=[[0,-30000],[0,0],[0,30000]],cross=[[-30000,0],[0,0],[30000,0]]
 for(const backwards of [false,true]){
  const side=backwards?'right':'left'

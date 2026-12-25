@@ -1,0 +1,114 @@
+{
+ "id": "flood_wall",
+ "nameKo": "물막이벽",
+ "aliases": [
+  "홍수방어벽",
+  "홍수방지벽",
+  "파라펫"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.flood_wall",
+ "descriptionKo": "둑을 더 높일 자리가 없을 때 둑마루 위에 세우는 낮은 벽.",
+ "parts": [
+  "벽",
+  "이음매",
+  "드나드는 틈의 문"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "둑마루에서 벽 위까지",
+   "unit": "mm",
+   "min": null,
+   "max": 1000,
+   "default": 800,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "소하천 기준의 가장 높은 값이다(R1). 큰 하천은 벽 아래 끝이 홍수 물 높이보다 낮을 때만 1 m를 권한다(R2)"
+  },
+  {
+   "key": "thicknessMm",
+   "labelKo": "벽 두께",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "material",
+   "labelKo": "재료",
+   "options": [
+    "콘크리트",
+    "돌 붙임",
+    "투명 유리"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "콘크리트 물막이벽",
+   "params": {
+    "material": "콘크리트",
+    "heightMm": 1000
+   },
+   "whyKo": "가장 높은 값"
+  },
+  {
+   "nameKo": "투명 물막이벽",
+   "params": {
+    "material": "투명 유리",
+    "heightMm": 1000
+   },
+   "whyKo": "강이 보인다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "흙 둑의 둑마루 위에 세운다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.5(3)",
+   "force": "must",
+   "quote": "홍수방어벽은 토사제방의 둑마루 표면에서 여유고를 포함한 상단까지의 높이가 1m 이하가 되도록 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "둑 위 물막이벽은 1 m 이하로 한다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.10(2)②",
+   "force": "recommended",
+   "quote": "여유고를 포함한 벽면의 높이가 1 m를 넘지 않는 것이 바람직하다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "벽 아래 끝은 홍수 물 높이보다 위에 두는 것이 좋다. 그러지 못할 때는 벽이 1 m를 넘지 않는 것이 좋다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "간단한 벽이라 금방 만든다. 높이 한계가 분명하다",
+ "order": 203
+}

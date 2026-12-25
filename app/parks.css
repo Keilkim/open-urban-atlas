@@ -1,52 +1,49 @@
-#parkShortcut,#mapOverlayOpen{pointer-events:auto;font-size:12px;padding:6px 10px;color:#126452;border:1px solid #b8daca;background:#f2fcf7}
+#parkShortcut,#mapOverlayOpen{pointer-events:auto;font-size:var(--small);padding:6px 10px;border:1px solid var(--edge);background:var(--paper)}
 #mapOverlayOpen{margin-top:10px}
-#mapOverlayNote{font-size:12px;color:var(--muted);margin-top:5px}
+#mapOverlayNote{font-size:var(--small);color:var(--muted);margin-top:5px}
 #mapParks,#mapPlant{width:16px;height:16px;margin:0}
-#parksDialog{border:0;padding:0;border-radius:18px;color:var(--ink);width:min(1150px,96vw);max-width:none;max-height:95dvh;box-shadow:0 22px 72px #16294138;word-break:keep-all;font-variant-numeric:tabular-nums;overscroll-behavior:contain}
-#parksDialog .dialogHead,#parksDialog footer,.parkTools,.parkNav,.parkTabs,.parkActions{display:flex;align-items:center;gap:6px}
+#parksDialog{border:1px solid var(--edge);padding:0;border-radius:var(--r2);color:var(--ink);background:var(--paper);width:min(1150px,96vw);max-width:none;max-height:95dvh;box-shadow:var(--lift);word-break:keep-all;font-variant-numeric:tabular-nums;overscroll-behavior:contain}
+#parksDialog .dialogHead,#parksDialog footer,.parkTools,.parkNav,.parkActions{display:flex;align-items:center;gap:6px}
 #parksDialog .dialogHead{justify-content:space-between;padding:10px 15px 10px 20px}
 .parkLayout{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:min(700px,calc(94dvh - 120px));min-height:370px;border-block:1px solid var(--edge)}
 .parkStage{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative}
 .parkTools{padding:8px 12px;flex-wrap:wrap;border-bottom:1px solid var(--edge)}
 #parkUndo{margin-left:auto}
-#parksDialog :is(#parkUndo,#parkRedo){font-size:18px;padding:3px 9px}
 #parksDialog button{min-height:34px}
 #parkMap{touch-action:none;width:100%;height:100%;background:#f6f8f9;display:block;cursor:grab;outline-offset:-4px}
 #parkMap [data-pick],#parkMap [data-route]{cursor:pointer}
 #parkMap [data-vertex]{cursor:move}
 #parkMap [data-insert],#parkMap[data-mode=draw],#parkMap[data-mode=draw] *{cursor:crosshair}
-.parkNav,#parkScale{position:absolute;bottom:56px;border-radius:10px;background:#fffffff5;box-shadow:var(--shadow)}
+.parkNav,#parkScale{position:absolute;bottom:56px;border:1px solid var(--edge);border-radius:var(--r2);background:var(--paper);box-shadow:var(--shadow)}
 .parkNav{left:14px;padding:3px;gap:2px}
-#parkScale{right:14px;padding:6px 12px;color:#455969;font-size:11px;pointer-events:none}
+#parkScale{right:14px;padding:6px 12px;color:var(--muted);font-size:var(--small);pointer-events:none}
 #parkScale span{display:block;height:5px;border:1px solid currentColor;border-top:0}
-#parkHint,#parkStatus{font-size:12px;color:var(--muted)}
+#parkHint,#parkStatus{font-size:var(--small);color:var(--muted)}
 #parkHint{padding:9px 15px;min-height:39px;border-top:1px solid var(--edge)}
 #parkStatus{margin-right:auto;overflow-wrap:anywhere}
-#parkStatus[data-error=true]{color:#a13414}
-.parkPanel{display:flex;flex-direction:column;border-left:1px solid var(--edge);font-size:13px;min-height:0}
-.parkTabs{margin:14px 16px 0;background:#eff2f5;padding:3px;border-radius:11px}
-.parkTabs button{flex:1;color:var(--muted);padding:6px 8px}
-.parkTabs button[aria-pressed=true]{background:white;box-shadow:0 1px 6px #2941561c;font-weight:680;color:#145ea9}
+#parkStatus[data-error=true]{color:var(--danger)}
+.parkPanel{display:flex;flex-direction:column;border-left:1px solid var(--edge);min-height:0}
+.parkTabs{margin:14px 16px 0}
+.parkTabs button{padding:6px 8px}
 .parkScroll{padding:6px 18px 20px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .parkPanel label,.parkMeasure{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;min-height:24px}
 .parkPanel label:has(input[type=checkbox]){justify-content:flex-start;cursor:pointer}
-#parksDialog select,.parkPanel input:not([type=checkbox]){border:1px solid #c8d1d9;background:#fff;border-radius:8px;padding:6px 8px;min-height:34px;font-size:13px;min-width:0}
+#parksDialog select,.parkPanel input:not([type=checkbox]){border:1px solid var(--edge);background:var(--paper);border-radius:var(--r);padding:6px 8px;min-height:34px;min-width:0}
 .parkPanel select,.parkPanel input[type=text]{width:65%}
 .parkPanel input[type=number]{width:105px}
-.parkPanel input[type=checkbox]{width:17px;height:17px;margin:0}
-.parkPanel h3{font-size:15px;letter-spacing:-.02em;margin:15px 0 8px}
-.parkPanel p,.parkPanel details,.parkMessage{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}
-.parkPanel summary{color:#1761ad;cursor:pointer}
-.parkPanel a{color:#175da1;text-underline-offset:2px}
+.parkPanel input[type=checkbox]{width:16px;height:16px;margin:0}
+.parkPanel h3{font-size:var(--title);margin:15px 0 8px}
+.parkPanel p,.parkPanel details,.parkMessage{font-size:var(--small);line-height:1.6;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}
+.parkPanel summary{color:var(--ink)}
+.parkPanel a{color:var(--accent);text-underline-offset:2px}
 .parkPanel hr{border:0;border-top:1px solid var(--edge);margin:15px 0}
-.parkPanel button:not(.parkTabs button),#parkFinish,#parkStart{color:#175c9f;background:#eef5ff}
-.parkPanel button:not(.parkTabs button):hover,#parkStart:hover{background:#e1effe}
-.parkPanel #parkDelete{background:#fff1ec;color:#a33821;margin-left:auto}
+.parkPanel button:not(.parkTabs button),#parkFinish,#parkStart{border:1px solid var(--edge)}
+.parkPanel #parkDelete{color:var(--danger);margin-left:auto}
 .parkActions{flex-wrap:wrap}
-.parkStats{background:#f0f8f5;border-radius:10px;padding:9px 12px;margin:12px 0;color:#235047}
+.parkStats{border:1px solid var(--edge);border-radius:var(--r);padding:9px 12px;margin:12px 0}
 .parkStats .parkMeasure{margin:4px 0}
-.parkMeasure strong{text-align:right}
-.parkPanel p.parkMessage{color:#8a511d;padding-left:8px;border-left:2px solid #e6b17c}
+.parkMeasure strong{text-align:right;font-weight:600}
+.parkPanel p.parkMessage{color:var(--warn)}
 #parksDialog footer{padding:10px 18px;min-height:60px}
 #parksApply{padding-inline:17px}
 @media(max-width:770px){
@@ -55,12 +52,12 @@
  .parkLayout{display:block;height:auto}
  .parkStage{height:clamp(300px,46dvh,420px)}
  .parkTools{padding:5px 6px;gap:3px}
- .parkTools button,#parksDialog :is(#parkUndo,#parkRedo){padding-inline:7px;font-size:12px}
+ .parkTools button:not(.sq){padding-inline:7px}
+ #parksDialog button{min-height:40px}
+ #parksDialog .sq{width:40px}
  #parksDialog .parkTools select{max-width:110px}
  .parkPanel{border:0;border-top:1px solid var(--edge)}
  .parkTabs{margin-top:8px}
  .parkScroll{overflow:visible}
- #parksDialog footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--edge)}
- #parkStatus,#parkHint{font-size:11px}
- .parkNav,#parkScale{bottom:56px}
+ #parksDialog footer{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--edge)}
 }

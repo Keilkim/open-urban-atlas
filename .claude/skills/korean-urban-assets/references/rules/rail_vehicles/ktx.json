@@ -1,0 +1,246 @@
+{
+ "id": "ktx",
+ "nameKo": "KTX(고속열차)",
+ "aliases": [
+  "고속철도 열차",
+  "KTX-산천",
+  "KTX-청룡"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.ktx",
+ "descriptionKo": "시속 300 km 안팎으로 달리는 기차. KTX는 20칸 388 m, KTX-산천은 10칸 201 m다. 길어서 그림에는 앞칸과 가운데 칸 몇 개만 놓는다.",
+ "parts": [
+  "앞칸(동력차)",
+  "가운데 칸",
+  "뾰족한 앞머리",
+  "전기 받는 틀",
+  "바퀴"
+ ],
+ "params": [
+  {
+   "key": "headLengthMm",
+   "labelKo": "앞칸 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 22607,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "KTX. 청룡은 26,250(도면에 적힌 숫자를 앞칸으로 읽었다)"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2814,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "KTX 앞칸. 청룡은 3,150"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4100,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "KTX 앞칸"
+  },
+  {
+   "key": "trainLengthMm",
+   "labelKo": "열차 전체 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 388000,
+   "step": 1000,
+   "basis": "reference",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "산천은 201,000"
+  },
+  {
+   "key": "carCount",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 20,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R5",
+    "R4",
+    "R6"
+   ],
+   "note": "산천 10칸, 청룡 8칸"
+  }
+ ],
+ "choices": [
+  {
+   "key": "model",
+   "labelKo": "종류",
+   "options": [
+    "KTX",
+    "KTX-산천",
+    "KTX-청룡"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "KTX",
+   "params": {
+    "trainLengthMm": 388000,
+    "carCount": 20
+   },
+   "whyKo": "먼저 나온 고속열차",
+   "choices": {
+    "model": "KTX"
+   }
+  },
+  {
+   "nameKo": "KTX-산천",
+   "params": {
+    "trainLengthMm": 201000,
+    "carCount": 10
+   },
+   "whyKo": "앞머리가 둥근 열차",
+   "choices": {
+    "model": "KTX-산천"
+   }
+  },
+  {
+   "nameKo": "KTX-청룡",
+   "params": {
+    "headLengthMm": 26250,
+    "widthMm": 3150,
+    "carCount": 8
+   },
+   "whyKo": "새 고속열차",
+   "choices": {
+    "model": "KTX-청룡"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "rail.track",
+   "ruleKo": "고속철도 선로는 두 줄 사이를 4.5 m 이상 띄운다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "rail.station_platform",
+   "ruleKo": "낮은 승강장에 선다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "한국철도공사 차량 데이터 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "30,22607,4100,2814",
+   "file": "web/rail_korail_car_table_2025.txt",
+   "meaningKo": "KTX 앞칸(동력차)은 22.607 × 2.814 m, 높이 4.1 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "현대자동차그룹: KTX-청룡 제원",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "3,150mm 26,250mm 23,500mm",
+   "file": "web/rail_hmg_ktx_156529.txt",
+   "meaningKo": "KTX-청룡 도면에는 3.15 m, 26.25 m, 23.5 m가 적혀 있다. 폭, 앞칸, 가운데 칸으로 읽었다"
+  },
+  {
+   "ref": "R3",
+   "law": "한국철도공사 영문 안내 (KTX)",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "The total length of a train set is 388m",
+   "file": "web/rail_korail_eng_1269.txt",
+   "meaningKo": "KTX 한 편성은 20칸, 388 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "한국철도공사 영문 안내 (KTX)",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "A KTX-Sancheon train set has a total of 10 cars: 2 motive power units and 8 passenger cars. Its total length is 201m",
+   "file": "web/rail_korail_eng_1269.txt",
+   "meaningKo": "KTX-산천은 앞뒤 동력차까지 열 칸, 201 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "한국철도공사 영문 안내 (KTX)",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "A KTX train set consists of 20 cars in total: 2 motive power units, 2 motorized cars, and 16 passenger cars.",
+   "file": "web/rail_korail_eng_1269.txt",
+   "meaningKo": "KTX는 앞뒤 동력차까지 스무 칸이다"
+  },
+  {
+   "ref": "R6",
+   "law": "현대자동차그룹: KTX-청룡 제원",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "8량 1편성 / 515석",
+   "file": "web/rail_hmg_ktx_156529.txt",
+   "meaningKo": "KTX-청룡은 여덟 칸이다"
+  },
+  {
+   "ref": "R7",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제14조제1항 표(그림을 옮김)",
+   "force": "must",
+   "quote": "250<V≤350 : 4.5",
+   "file": "annex/철도건설기준_제14조_궤도중심간격표_옮김.txt",
+   "meaningKo": "고속철도는 4.5 m 이상이다"
+  },
+  {
+   "ref": "R8",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제22조제3항제1호",
+   "force": "must",
+   "quote": "일반여객 열차로 객차에 승강계단이 있는 열차가 정차하는 구간의 승강장의 높이는 레일면에서 500밀리미터",
+   "file": "admrules/국토교통부___본부__고시__철도의 건설기준에 관한 규정__본문.md",
+   "meaningKo": "계단이 달린 기차의 승강장은 레일 위 50 cm다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "거리 그림에는 드물고 길다. 철길과 역을 만든 뒤에 한다",
+ "unknownsKo": [
+  "산천의 앞칸 길이와 폭은 저장한 자료에 없다"
+ ],
+ "order": 161
+}

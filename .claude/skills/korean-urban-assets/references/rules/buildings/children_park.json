@@ -1,0 +1,207 @@
+{
+ "id": "children_park",
+ "nameKo": "어린이공원",
+ "aliases": [
+  "동네 공원",
+  "놀이공원(작은)"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.children",
+ "descriptionKo": "집에서 걸어가는 작은 공원. 놀이터·의자·나무가 있고 최소 세 면이 길에 닿는다.",
+ "parts": [
+  "놀이터",
+  "나무",
+  "잔디",
+  "긴 의자",
+  "파고라",
+  "화장실",
+  "입구 턱"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "공원 넓이",
+   "unit": "m2",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R6"
+   ],
+   "note": "이미 집이 꽉 찬 동네에서는 더 작게 만들 수 있다(R6)"
+  },
+  {
+   "key": "facilitySharePct",
+   "labelKo": "시설 자리 비율",
+   "unit": "%",
+   "min": null,
+   "max": 60,
+   "default": 50,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "놀이터·마당처럼 풀과 나무가 아닌 자리"
+  },
+  {
+   "key": "buildingSharePct",
+   "labelKo": "건물 비율",
+   "unit": "%",
+   "min": null,
+   "max": 5,
+   "default": 2,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "1,500㎡ 공원이면 건물 75㎡까지"
+  },
+  {
+   "key": "roadSides",
+   "labelKo": "길에 닿는 면",
+   "unit": "count",
+   "min": 3,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "세 면 이상이 원칙이다. 자리 때문에 어쩔 수 없고 드나드는 데 문제가 없으면 예외다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "play",
+   "labelKo": "놀이터",
+   "options": [
+    "없음",
+    "작은 놀이터",
+    "큰 놀이터"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "toilet",
+   "labelKo": "화장실",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "가장 작은 어린이공원",
+   "params": {
+    "areaM2": 1500
+   },
+   "whyKo": "30 × 50 m쯤"
+  },
+  {
+   "nameKo": "넓은 어린이공원",
+   "params": {
+    "areaM2": 3000,
+    "play": "큰 놀이터",
+    "toilet": "있음"
+   },
+   "whyKo": "55 × 55 m쯤"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.house",
+   "ruleKo": "집에서 250 m 안에 하나씩 둔다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "road.alley",
+   "ruleKo": "최소 세 면이 길에 닿게 놓는다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "building.senior_center",
+   "ruleKo": "경로당은 넣을 수 없다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "250미터         1천5백제곱미터\n 나. 어린이공원                 제한 없음\n                                           이하            이상",
+   "file": "annex/도시공원법시행규칙_규모기준.txt",
+   "meaningKo": "1,500㎡ 이상, 집에서 250 m 안"
+  },
+  {
+   "ref": "R2",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "별표 4",
+   "force": "must",
+   "quote": "나. 어린이공원                 전부 해당                  100분의 60이하",
+   "file": "annex/도시공원법시행규칙_별표4_시설부지면적.txt",
+   "meaningKo": "시설 자리는 60 %까지"
+  },
+  {
+   "ref": "R3",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제6조제4항",
+   "force": "must",
+   "quote": "도시공원은 공원이용자가 안전하고 원활하게 도시공원에 모였다가 흩어질 수 있도록 원칙적으로 3면 이상이 도로에 접하도록 설치되어야 한다.",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "세 면이 길에 닿는다"
+  },
+  {
+   "ref": "R4",
+   "law": "도시공원·녹지의 유형별 세부기준 등에 관한 지침",
+   "article": "4-1-2(2)(사)",
+   "force": "must",
+   "quote": "어린이공원의 건폐율은 당해 공원면적의 5% 이내로 하고, 공원시설 부지면적은 당해 공원면적의 60% 이하로 한다.",
+   "file": "admrules/국토교통부___본부__훈령__도시공원·녹지의 유형별 세부기준 등에 관한 지침__본문.md",
+   "meaningKo": "건물은 5 %까지"
+  },
+  {
+   "ref": "R5",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제9조제1항제3호",
+   "force": "must",
+   "quote": "경로당 및 노인복지관은 제외한다",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "어린이공원에는 경로당을 못 넣는다"
+  },
+  {
+   "ref": "R6",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제6조제2항",
+   "force": "exception",
+   "quote": "이미 시가지가 조성되어 새로이 별표 3의 규모에 적합한 도시공원을 설치하는 것이 어려운 지역에는 그 면적을 별표 3의 기준 이하로 설치할 수 있다.",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "이미 집이 꽉 찬 동네에서는 정해진 넓이보다 작게 만들 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도시계획시설이라 용도지역 건축제한을 받지 않는다. 넓이와 비율은 공원 규칙이 정한다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "주택가마다 있고 넓이와 시설 비율이 법에 있다",
+ "order": 248
+}

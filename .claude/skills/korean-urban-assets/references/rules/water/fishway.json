@@ -1,0 +1,232 @@
+{
+ "id": "fishway",
+ "nameKo": "어도(물고기 길)",
+ "aliases": [
+  "물고기 계단",
+  "어류 통로"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.fishway",
+ "descriptionKo": "보나 물턱 옆에 붙여 물고기가 오르게 만든 길. 위가 열린 좁은 물길 안에 칸막이가 줄지어 있다.",
+ "parts": [
+  "양쪽 벽",
+  "바닥",
+  "칸막이",
+  "들어가는 곳",
+  "나가는 곳"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "물길 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "note": "표준도면의 폭: 계단식 2 m, 아이스하버식 3 m, 버티컬슬롯식 2 m, 도벽식 1 m"
+  },
+  {
+   "key": "poolDepthMm",
+   "labelKo": "웅덩이 모양일 때 물 깊이",
+   "unit": "mm",
+   "min": 700,
+   "max": null,
+   "default": 700,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ],
+   "note": "도벽식 같은 물길 모양은 0.2 m 이상"
+  },
+  {
+   "key": "slopeN",
+   "labelKo": "바닥 기울기",
+   "unit": "ratio",
+   "min": null,
+   "max": null,
+   "default": 25,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ],
+   "note": "1:n. 버티컬슬롯식은 1/25보다 급하면 물고기가 오르기 어렵다. 다른 모양의 숫자는 없다"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "물길 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 25000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "물 높이 차 × 기울기 숫자. 1 m 차이에 25 m"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "모양",
+   "options": [
+    "계단식",
+    "아이스하버식",
+    "버티컬슬롯식",
+    "도벽식"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "계단식",
+   "params": {
+    "type": "계단식",
+    "widthMm": 2000
+   },
+   "whyKo": "칸막이 위로 물이 넘는다"
+  },
+  {
+   "nameKo": "아이스하버식",
+   "params": {
+    "type": "아이스하버식",
+    "widthMm": 3000
+   },
+   "whyKo": "칸막이 가운데가 높고 양쪽으로 물이 넘는다"
+  },
+  {
+   "nameKo": "버티컬슬롯식",
+   "params": {
+    "type": "버티컬슬롯식",
+    "widthMm": 2000,
+    "slopeN": 25
+   },
+   "whyKo": "칸막이에 세로 틈이 있다"
+  },
+  {
+   "nameKo": "도벽식",
+   "params": {
+    "type": "도벽식",
+    "widthMm": 1000
+   },
+   "whyKo": "벽에서 짧은 판이 엇갈려 나온다. 물 깊이 0.2 m 이상"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.weir",
+   "ruleKo": "보와 낙차공 옆에 붙인다",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 그림 1.6-1",
+   "force": "recommended",
+   "quote": "계단식 어도 기본도(B=2m)",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "계단식 표준도면의 폭은 2 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 그림 1.6-2",
+   "force": "recommended",
+   "quote": "아이스하버식 어도 기본도(B=3m)",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "아이스하버식 표준도면의 폭은 3 m다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 그림 1.6-3",
+   "force": "recommended",
+   "quote": "버티칼슬롯식 어도 기본도(B=2m)",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "버티컬슬롯식 표준도면의 폭은 2 m다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 그림 1.6-4",
+   "force": "recommended",
+   "quote": "도벽식 어도 기본도(B=1m)",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "도벽식 표준도면의 폭은 1 m다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 4.1.3(2)",
+   "force": "must",
+   "quote": "어도 내부의 수심은 수로형식의 경우 격벽 사이에서 0.2 m 이상으로 하고, 풀형식의 경우 0.7 m 이상으로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "칸막이 웅덩이 모양은 물 깊이 0.7 m, 물길 모양은 0.2 m 이상이다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 표 1.6-1",
+   "force": "recommended",
+   "quote": "경사를 1/25 이상으로 급하게 할 경우 빠른 유속으로 어류의 이동이 제한된다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "버티컬슬롯식이 1/25보다 급하면 물고기가 오르기 어렵다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 10 1.6.1(5)",
+   "force": "must",
+   "quote": "본 설계기준에서는 계단식, 아이스하버식, 버티컬슬롯식, 도벽식 어도를 표준형식의 어도로 설정한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물고기 길의 표준 모양은 네 가지다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천점용허가 세부기준",
+   "article": "제13조제3항제2호",
+   "force": "must",
+   "quote": "어류의 이동을 위한 적절한 구조의 어도를 설치할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "보에는 물고기가 오르는 길을 붙인다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 20 4.1(5)",
+   "force": "recommended",
+   "quote": "하상유지시설을 설치하는 경우는 어도를 설치하거나 하상유지시설의 본체를 완경사 구조로 하는 등의 대책을 강구할 필요가 있다",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "낙차공에도 물고기 길을 두거나 완만하게 만든다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "보를 만들면 꼭 따라온다. 표준 모양이 네 가지로 정해져 있다",
+ "unknownsKo": [
+  "칸막이 간격과 높이는 기준서 그림에 숫자가 없다"
+ ],
+ "order": 193
+}

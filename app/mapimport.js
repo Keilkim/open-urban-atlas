@@ -37,7 +37,7 @@ async function lookup(bbox,signal){
  const query=window.AtlasMapQuery.overpass(bbox)
  let input
  try{
-  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),
+  const res=await fetch('https://overpass.private.coffee/api/interpreter?data='+encodeURIComponent(query),
    {credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal})
   if(!res.ok||Number(res.headers.get('content-length'))>Data.maxBytes)throw Error()
   const reader=res.body.getReader(),chunks=[]
@@ -51,14 +51,14 @@ async function lookup(bbox,signal){
   }
   input=JSON.parse(await new Blob(chunks).text())
  }catch{
-  throw Error('Overpass에서 지도를 받지 못했습니다. 잠시 후 다시 시도하거나 지도 파일을 여세요.')
+  throw Error('Overpass에서 지도를 받지 못했어요. 잠시 후 다시 시도하거나 지도 파일을 여세요.')
  }
  return Data.parse(input,bbox)
 }
 function table(id,rows){
  const target=$(id)
  target.replaceChildren()
- if(!rows.length)target.textContent='이 구역에서 찾은 항목이 없습니다.'
+ if(!rows.length)target.textContent='이 구역에서 찾은 항목이 없어요.'
  for(const {label,count,basis} of rows){
   const row=document.createElement('div'),value=document.createElement('span')
   row.className='mapRow'
@@ -104,7 +104,8 @@ function street({plane,project,scale,current,begin,tip}){
   active=true
   button.setAttribute('aria-pressed','true')
   canvas.classList.add('streetPicking')
-  tip('길을 누르거나 보려는 방향으로 끌면 위치와 방향을 Google에 보내 새 창에서 엽니다. Esc로 취소하세요.')
+  tip('길을 누르거나 보려는 방향으로 끌면 위치와 방향을 Google에 보내 새 창에서 열어요. '+
+   ($('mapTools').contains(button)?'그만두려면 ‘지도 도구’에서 한 번 더 누르세요.':'그만두려면 ‘스트리트 뷰’를 다시 누르세요.'))
  }
  function nearest(point){
   const scene=current(),slack=Math.min(3000,5/scale())
@@ -144,7 +145,7 @@ function street({plane,project,scale,current,begin,tip}){
   const [dx,dy]=AtlasBearing.rot([x,y],frame.angle)
   const [lon,lat]=frame.lonLat(frame.x+dx/1000,frame.y+dy/1000)
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
-   tip('이 지점의 지도 좌표를 확인할 수 없습니다.');return
+   tip('이 지점의 위치를 알 수 없어요.');return
   }
   const heading=(Math.round(Math.atan2(u,-v)*180/Math.PI+frame.angle)+360)%360
   const url='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+
@@ -156,7 +157,8 @@ function street({plane,project,scale,current,begin,tip}){
   tip('Google 스트리트 뷰 · 주변 영상 유무는 Google에서 확인하세요. 창이 열리지 않으면 팝업 설정을 확인하세요.')
  }
  function point(e){
-  if(!active)return
+  // Space turns the pointer into a hand here too.
+  if(!active||!drag&&$('workspace').matches('.hand,.panning'))return
   e.stopImmediatePropagation()
   e.preventDefault()
   if(e.type==='pointerdown'){
@@ -207,7 +209,7 @@ function attach(download,apply,current){
   $('mapSurvey').textContent='에셋 조사'+(review.gaps.length?' · '+review.gaps.length:'')
   $('mapStreetTitle').textContent='Google 스트리트 뷰 · '+review.locations.length+'곳'
   $('mapNotice').textContent=review.locations.length?
-   '누르면 Google에 위치와 방향을 보내 새 탭에서 엽니다. 주변 영상 유무는 미확인입니다.':'선택한 구역에 조사할 길이 없습니다.'
+   '누르면 Google에 위치와 방향을 보내 새 탭에서 열어요. 주변 영상 유무는 미확인이에요.':'선택한 구역에 조사할 길이 없어요.'
   const links=$('mapLinks')
   links.replaceChildren()
   review.locations.forEach(({url,label,heading},i)=>{
@@ -268,10 +270,13 @@ function attach(download,apply,current){
   $('mapWidthLabel').textContent=options().width.toFixed(1)+' m'
   $('mapOriginal').setAttribute('aria-pressed',original)
   $('mapBlocks').setAttribute('aria-pressed',!original)
+  $('mapMethodGuide').textContent=original?
+   '굽은 길과 건물 모양을 유지해요. 가져온 길의 연결 분석이 필요하면 직각 블록을 고르세요.':
+   '연결을 분석할 수 있도록 길을 직각으로 맞춰요. 녹지와 산책로는 제외돼요.'
   $('mapAlignLabel').hidden=original
   $('mapMethodNote').textContent=original?
-   '지도에 표시된 경계와 길을 가져옵니다. 공원의 법정 유형과 경계는 최신 결정고시에서 확인하세요.':
-   '기존 차도와 건물로 조립합니다. 녹지와 산책로를 가져오려면 지도 각도 유지를 선택하세요.'
+   '지도에 표시된 경계와 길을 가져와요. 공원의 법정 유형과 경계는 최신 결정고시에서 확인하세요.':
+   '기존 차도와 건물로 조립해요. 녹지와 산책로를 가져오려면 지도 각도 유지를 선택하세요.'
   $('mapFixturesLabel').hidden=$('mapParksLabel').hidden=$('mapPlantLabel').hidden=true
   $('mapOverlayOpen').hidden=$('mapOverlayNote').hidden=!original
   let summary=''
@@ -291,8 +296,9 @@ function attach(download,apply,current){
    '차도 '+stats.roads+'구간 · 건물 '+stats.buildings+'동'):'범위를 줄여 주세요.'
   $('mapOmitted').textContent=!hasContent()?'가져올 항목이 있는 곳을 선택하세요.':
    [stats.roads||stats.buildings?summary:'',stats.skipped?'주황색 건물 '+stats.skipped+'동 제외':'',
+    data.instead?'상세 지도가 응답하지 않아 간편 지도로 불러왔어요. 시설물 일부가 빠질 수 있어요':'',
     data.omittedLarge?'지나치게 큰 수면·경계 '+data.omittedLarge+'개 생략':'',
-    '정보가 없는 폭과 층수, 용도는 추정합니다.'].filter(Boolean).join(' · ')
+    '정보가 없는 폭과 층수, 용도는 추정해요.'].filter(Boolean).join(' · ')
   $('mapAngle').textContent=layout&&options().align?(-layout.angle).toFixed(1)+'°':''
   $('mapApply').disabled=!hasContent()||!!pending||map.isDrawing?.()
   drawPreview()
@@ -315,7 +321,7 @@ function attach(download,apply,current){
   data=source
   if(!source.buildings.length&&!source.roads.some(r=>AtlasMapLayout.roadTypes.has(r.tags.highway))&&
      (source.areas?.length||source.roads.some(r=>AtlasParkImport.pathKinds.has(r.tags.highway))))original=true
-  $('mapOverlayNote').textContent='OSM · WGS84 GeoJSON · 공원명, 공원구분, 경도, 위도가 있는 CSV'
+  $('mapOverlayNote').textContent='OSM, GeoJSON 또는 공원명, 공원구분, 경도, 위도가 있는 CSV'
   body.hidden=false
   credit('mapSourceCredit',data.osm,data.openFreeMap)
   $('mapName').textContent=name
@@ -356,7 +362,7 @@ function attach(download,apply,current){
    if(pending!==request||!dialog.open)return
    retrySample=true
    delete window.ATLAS_HAEBANGCHON
-   error('해방촌 예제를 받지 못했습니다. 예제를 다시 누르거나 지도 파일을 여세요.')
+   error('해방촌 예제를 받지 못했어요. 예제를 다시 누르거나 지도 파일을 여세요.')
   }finally{
    clearTimeout(timeout)
    if(pending===request)stop()
@@ -402,7 +408,7 @@ function attach(download,apply,current){
    AtlasParkImport.convert(next.data,crop)
    data=next.data
    credit('mapSourceCredit',data.osm,data.openFreeMap)
-   $('mapOverlayNote').textContent=next.note+' · 참고용 자료입니다. 결정고시에서 확인하세요.'
+   $('mapOverlayNote').textContent=next.note+' · 참고용 자료예요. 결정고시에서 확인하세요.'
    $('mapParks').checked=true
    map.load(data,crop)
   }catch(err){error(err instanceof SyntaxError?'OSM XML, GeoJSON, Overpass JSON 또는 CSV를 확인하세요.':err.message)}

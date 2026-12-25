@@ -1,0 +1,177 @@
+{
+ "id": "futsal_court",
+ "nameKo": "풋살장",
+ "aliases": [
+  "미니 축구장"
+ ],
+ "level": "ground",
+ "inCatalog": "yes",
+ "proposedCode": "sports.futsal_court",
+ "descriptionKo": "작은 축구장. 인조잔디 바닥과 높은 그물 울타리가 특징이다.",
+ "parts": [
+  "인조잔디",
+  "흰 선",
+  "작은 골대 2개",
+  "그물 울타리",
+  "조명 기둥"
+ ],
+ "params": [
+  {
+   "key": "courtLengthMm",
+   "labelKo": "경기장 길이",
+   "unit": "mm",
+   "min": 38000,
+   "max": 42000,
+   "default": 40000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "기본 40 m, 국제경기 38~42 m"
+  },
+  {
+   "key": "courtWidthMm",
+   "labelKo": "경기장 폭",
+   "unit": "mm",
+   "min": 18000,
+   "max": 22000,
+   "default": 20000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "기본 20 m, 국제경기 18~22 m"
+  },
+  {
+   "key": "marginMm",
+   "labelKo": "선 밖 여유",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "lineWidthMm",
+   "labelKo": "선 굵기",
+   "unit": "mm",
+   "min": 80,
+   "max": 80,
+   "default": 80,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "fenceHeightMm",
+   "labelKo": "그물 울타리 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "울타리 높이를 정한 기준은 찾지 못했다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "surface",
+   "labelKo": "바닥",
+   "options": [
+    "인조잔디",
+    "우레탄"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "없음",
+    "막 지붕"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본",
+   "params": {
+    "courtLengthMm": 40000,
+    "courtWidthMm": 20000
+   },
+   "whyKo": "가장 흔한 크기"
+  },
+  {
+   "nameKo": "작은 풋살장",
+   "params": {
+    "courtLengthMm": 38000,
+    "courtWidthMm": 18000
+   },
+   "whyKo": "국제 규격의 가장 작은 값"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.14.1(1)",
+   "force": "recommended",
+   "quote": "경기장의 크기는 길이 40 m, 폭 20 m이며, 국제경기에 필요한 길이는 38∼42 m, 폭 18∼22 m이다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "풋살장 크기"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.14.1(2)",
+   "force": "recommended",
+   "quote": "경기장 주위 여유폭은 2.5 m이며 모든 라인의 폭은 8 cm이다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "둘레 여유와 선 굵기"
+  },
+  {
+   "ref": "RF",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "2.2.2(2)③",
+   "force": "recommended",
+   "quote": "운동의 종류에 따라 공이 튀어나가지 않도록 운동장 경계에 울타리를 반영한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "공이 나가는 종목은 둘레에 울타리를 친다. 높이 숫자는 없다"
+  },
+  {
+   "ref": "RO",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제101조제1항제1호",
+   "force": "exception",
+   "quote": "체육시설은 국제적으로 통용되는 규격으로 설치하되, 그 규모는 시ㆍ군의 여건에 따라 적정하게 정할 것. 다만, 시장ㆍ군수 또는 구청장이 설치하는 생활체육시설에 대하여는 그러하지 아니하다.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "큰 경기장은 국제 규격을 따르지만 동네 생활체육시설은 꼭 그러지 않아도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "코트 크기는 용도지역과 무관하다. 1종전용주거·전용공업·일반공업·보전녹지지역 등에는 큰 체육시설을 새로 정하지 못하지만 구청장·시장이 만드는 생활체육시설은 1종전용주거지역에도 된다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "도심 공원과 옥상에 흔하고 크기·여유 폭이 기준에 있다",
+ "unknownsKo": [
+  "그물 울타리 높이",
+  "골대 크기는 조경설계기준에 없다"
+ ],
+ "order": 233
+}

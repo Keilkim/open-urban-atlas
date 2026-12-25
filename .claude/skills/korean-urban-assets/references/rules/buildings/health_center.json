@@ -1,0 +1,161 @@
+{
+ "id": "health_center",
+ "nameKo": "보건소",
+ "aliases": [
+  "보건지소",
+  "건강생활지원센터"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.health_center",
+ "descriptionKo": "초록 간판을 단 2~4층 진료소. 앞에 넓은 경사로와 현관 지붕이 있다.",
+ "parts": [
+  "몸통",
+  "초록 표지",
+  "현관 지붕",
+  "경사로",
+  "선별진료 천막 자리"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 32000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 18000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "rampSlopeN",
+   "labelKo": "경사로 기울기",
+   "unit": "ratio",
+   "min": 12,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "1:n"
+  }
+ ],
+ "choices": [
+  {
+   "key": "signColor",
+   "labelKo": "표지 색",
+   "options": [
+    "보건그린"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "size",
+   "labelKo": "규모",
+   "options": [
+    "보건지소",
+    "보건소"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보건지소",
+   "params": {
+    "size": "보건지소",
+    "widthMm": 16000,
+    "depthMm": 10000,
+    "floors": 1
+   },
+   "whyKo": "읍·면"
+  },
+  {
+   "nameKo": "보건소",
+   "params": {
+    "size": "보건소"
+   },
+   "whyKo": "시·군·구"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "지역보건법 시행규칙",
+   "article": "별표 3 Ⅱ",
+   "force": "must",
+   "quote": "색상 No. : 보건그린 PANTONE Color 320 C, 라이트 그린 PANTONE Color 331 C",
+   "file": "annex/지역보건법시행규칙_별표3_시설장비표시.txt",
+   "meaningKo": "표지에 쓰는 두 가지 초록"
+  },
+  {
+   "ref": "R2",
+   "law": "지역보건법 시행규칙",
+   "article": "별표 3 Ⅱ",
+   "force": "must",
+   "quote": "지역보건의료기관은 다음의 표지와 함께 해당 지역 명을 표시하여야 한다.",
+   "file": "annex/지역보건법시행규칙_별표3_시설장비표시.txt",
+   "meaningKo": "표지에 지역 이름을 쓴다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호나목",
+   "force": "must",
+   "quote": "경사로의 기울기는 12분의 1 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "경사로 기울기"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호바목",
+   "force": "must",
+   "quote": "지역자치센터, 파출소, 지구대, 소방서, 우체국, 방송국, 보건소, 공공도서관, 건강보험공단 사무소 등 주민의 편의를 위하여 공공업무를 수행하는 시설로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 1천 제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "1천㎡ 미만이면 제1종 근린생활시설, 넘으면 업무시설(공공업무시설)로 본다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "구마다 하나 있고 색 규칙만 있다",
+ "unknownsKo": [
+  "건물 크기"
+ ],
+ "order": 270
+}

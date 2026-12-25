@@ -1,0 +1,411 @@
+{
+ "id": "truck",
+ "nameKo": "화물차",
+ "aliases": [
+  "트럭",
+  "1톤 트럭",
+  "카고트럭",
+  "탑차"
+ ],
+ "level": "vehicle",
+ "inCatalog": "partial",
+ "catalogCode": "vehicle.truck",
+ "proposedCode": "vehicle.truck",
+ "descriptionKo": "카탈로그 화물차는 길이 5.4 m 하나뿐이다. 동네에서 자주 보는 1톤 트럭은 5 m쯤으로 더 작고, 큰 트럭은 10~12.7 m로 훨씬 크다. 상자형 짐칸 같은 짐칸 모양도 없다.",
+ "parts": [
+  "앞머리",
+  "짐칸",
+  "바퀴",
+  "문",
+  "뒤 발판"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 13000,
+   "default": 5105,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "기본값은 전기 1톤 트럭(긴 짐칸)"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 1740,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "기본값은 1톤 트럭"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 1970,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "기본값은 1톤 트럭. 상자형 짐칸을 얹으면 더 높다"
+  },
+  {
+   "key": "axleCount",
+   "labelKo": "바퀴 축 수",
+   "unit": "count",
+   "min": 2,
+   "max": 5,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다. 큰 트럭은 3~4축"
+  }
+ ],
+ "choices": [
+  {
+   "key": "size",
+   "labelKo": "크기",
+   "options": [
+    "소형(1톤까지)",
+    "중형(1톤 넘고 5톤 아래)",
+    "대형(5톤 이상)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R7",
+    "R8",
+    "R9"
+   ]
+  },
+  {
+   "key": "body",
+   "labelKo": "짐칸 모양",
+   "options": [
+    "열린 짐칸(일반형)",
+    "지붕 있는 짐칸(밴형)",
+    "덤프형",
+    "사다리ㆍ크레인ㆍ쓰레기 수거(특수용도형)",
+    "견인차(구난형)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "1톤 트럭",
+   "params": {
+    "lengthMm": 5105,
+    "widthMm": 1740,
+    "heightMm": 1970
+   },
+   "whyKo": "택배, 과일 장사, 이삿짐. 동네에서 자주 본다",
+   "choices": {
+    "size": "소형(1톤까지)"
+   }
+  },
+  {
+   "nameKo": "1톤 짧은 트럭",
+   "params": {
+    "lengthMm": 4850,
+    "widthMm": 1740,
+    "heightMm": 2100
+   },
+   "whyKo": "네 바퀴로 굴리는 짧은 형"
+  },
+  {
+   "nameKo": "2.5~4톤 트럭",
+   "params": {
+    "lengthMm": 6870,
+    "widthMm": 2140,
+    "heightMm": 2300
+   },
+   "whyKo": "이삿짐, 가구. 마이티 크기",
+   "choices": {
+    "size": "중형(1톤 넘고 5톤 아래)"
+   }
+  },
+  {
+   "nameKo": "택배 상자 트럭",
+   "params": {
+    "lengthMm": 5105,
+    "widthMm": 1740
+   },
+   "whyKo": "1톤 트럭에 지붕 있는 짐칸을 얹는다. 상자 높이는 정한 숫자가 없다",
+   "choices": {
+    "size": "소형(1톤까지)",
+    "body": "지붕 있는 짐칸(밴형)"
+   }
+  },
+  {
+   "nameKo": "큰 카고트럭",
+   "params": {
+    "lengthMm": 11710,
+    "widthMm": 2490,
+    "heightMm": 3290
+   },
+   "whyKo": "화물 터미널과 고속도로. 엑시언트 크기",
+   "choices": {
+    "size": "대형(5톤 이상)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.industrial",
+   "ruleKo": "공장과 창고 앞에 세운다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "법이 정한 가장 큰 트럭은 13 × 2.5 × 4 m",
+   "refs": [
+    "R1",
+    "R3",
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "길이 : 13미터(연결자동차의 경우에는 16.7미터를 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 길이는 13 m, 끌고 가는 차까지 이으면 16.7 m까지다"
+  },
+  {
+   "ref": "R2",
+   "law": "현대자동차: 포터 II 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장(mm) 5,105",
+   "file": "web/vehicle_hyundai_porter2_catalog.txt",
+   "meaningKo": "전기 1톤 트럭은 길이 5.105 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R4",
+   "law": "현대자동차: 포터 II 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전폭(mm) 1,740",
+   "file": "web/vehicle_hyundai_porter2_catalog.txt",
+   "meaningKo": "1톤 트럭은 폭 1.74 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R6",
+   "law": "현대자동차: 포터 II 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전고(mm) 1,970",
+   "file": "web/vehicle_hyundai_porter2_catalog.txt",
+   "meaningKo": "전기 1톤 트럭은 높이 1.97 m다"
+  },
+  {
+   "ref": "R7",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "최대적재량이 1톤 이하이고, 총중량이 3.5톤 이하인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "1톤까지 싣는 트럭이 소형이다"
+  },
+  {
+   "ref": "R8",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "최대적재량이 1톤 초과 5톤 미만이거나, 총중량이 3.5톤 초과 10톤 미만인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "1톤 넘게 5톤 못 되게 싣는 트럭이 중형이다"
+  },
+  {
+   "ref": "R9",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "최대적재량이 5톤 이상이거나, 총중량이 10톤 이상인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "5톤 이상 싣는 트럭이 대형이다"
+  },
+  {
+   "ref": "R10",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "보통의 화물운송용인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "일반형은 보통 짐칸이 있는 트럭이다"
+  },
+  {
+   "ref": "R11",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "지붕구조의 덮개가 있는 화물운송용인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "밴형은 짐칸에 지붕이 있다"
+  },
+  {
+   "ref": "R12",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "적재함을 원동기의 힘으로 기울여 적재물을 중력에 의하여 쉽게 미끄러뜨리는 구조의 화물운송용인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "덤프형은 짐칸을 기울여 짐을 쏟는다"
+  },
+  {
+   "ref": "R13",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "특정한 용도를 위하여 특수한 구조로 하거나, 기구를 장치한 것으로서 위 어느 형에도 속하지 아니하는 화물운송용인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "특수용도형은 기구를 단 트럭이다"
+  },
+  {
+   "ref": "R14",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "고장·사고 등으로 운행이 곤란한 자동차를 구난·견인 할 수 있는 구조인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "구난형은 고장 난 차를 끄는 견인차다"
+  },
+  {
+   "ref": "R15",
+   "law": "현대자동차: 포터 II 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장(범퍼가드 장착 시)(mm) 4,850(4,905) 4,775(4,830) 4,810(4,865) 5,175(5,230)",
+   "file": "web/vehicle_hyundai_porter2_catalog.txt",
+   "meaningKo": "1톤 트럭은 길이 4.8~5.2 m다"
+  },
+  {
+   "ref": "R16",
+   "law": "현대자동차: 포터 II 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전고(mm) 2,100",
+   "file": "web/vehicle_hyundai_porter2_catalog.txt",
+   "meaningKo": "1톤 트럭은 높이 2.1 m다"
+  },
+  {
+   "ref": "R17",
+   "law": "현대자동차: 마이티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장 (mm) 5,300 5,300 6,100 6,870 7,370 5,300 6,100 6,370 6,870 7,370 7,370",
+   "file": "web/vehicle_hyundai_mighty_2026_08_spec.txt",
+   "meaningKo": "2.5~4톤급 트럭은 길이 5.3~7.4 m다"
+  },
+  {
+   "ref": "R18",
+   "law": "현대자동차: 마이티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전폭 (mm) 2,025 2,025 2,140 2,140 2,140",
+   "file": "web/vehicle_hyundai_mighty_2026_08_spec.txt",
+   "meaningKo": "폭은 2.0~2.1 m다"
+  },
+  {
+   "ref": "R19",
+   "law": "현대자동차: 마이티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전고 (mm) 2,275 2,290 2,300 2,300 2,300",
+   "file": "web/vehicle_hyundai_mighty_2026_08_spec.txt",
+   "meaningKo": "높이는 2.3 m 안팎이다"
+  },
+  {
+   "ref": "R20",
+   "law": "현대자동차: 엑시언트 취급설명서",
+   "article": "취급설명서",
+   "force": "recommended",
+   "quote": "전장 | mm | 10,210 | 11,710 | 12,710",
+   "file": "web/vehicle_hyundai_xcient_manual.txt",
+   "meaningKo": "큰 트럭은 길이 10.2~12.7 m다"
+  },
+  {
+   "ref": "R21",
+   "law": "현대자동차: 엑시언트 취급설명서",
+   "article": "취급설명서",
+   "force": "recommended",
+   "quote": "전폭 | mm | 2,490",
+   "file": "web/vehicle_hyundai_xcient_manual.txt",
+   "meaningKo": "큰 트럭은 폭 2.49 m다"
+  },
+  {
+   "ref": "R22",
+   "law": "현대자동차: 엑시언트 취급설명서",
+   "article": "취급설명서",
+   "force": "recommended",
+   "quote": "전고 | mm | 3,290",
+   "file": "web/vehicle_hyundai_xcient_manual.txt",
+   "meaningKo": "큰 트럭 앞머리는 높이 3.29 m다"
+  },
+  {
+   "ref": "R23",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "대형자동차 2.5 4.0 13.0 6.5 2.5 4.0 12.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도로를 그릴 때 쓰는 대형차는 13 × 2.5 × 4 m다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "거리 어디나 있고 크기 자료가 확실하다. 1톤 트럭부터 만들면 된다",
+ "unknownsKo": [
+  "5톤급 트럭의 실제 크기는 이번에 저장한 자료에 없다"
+ ],
+ "order": 152
+}

@@ -1,0 +1,145 @@
+{
+ "id": "groyne",
+ "nameKo": "수제(물살 돌리개)",
+ "aliases": [
+  "거석수제",
+  "물가 돌출부"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.groyne",
+ "descriptionKo": "물가에서 물 쪽으로 내민 돌무더기. 물살을 돌려 물가가 깎이지 않게 한다. 좁은 하천에는 두지 않는다.",
+ "parts": [
+  "돌무더기",
+  "끝부분 큰 돌"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 7000,
+   "max": 9000,
+   "default": 7000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "큰 강의 값이다. 청계천 같은 도시 하천의 돌 수제는 크기 자료가 없다(R4)"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "물 쪽으로 내민 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "수제와 수제 사이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "위에서 본 모양",
+   "options": [
+    "곧은 모양",
+    "L 모양",
+    "T 모양"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "큰 강 수제",
+   "params": {
+    "widthMm": 7000,
+    "lengthMm": 15000,
+    "shape": "곧은 모양"
+   },
+   "whyKo": "물살이 부딪치는 바깥쪽 물가에 줄지어 놓는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "좁은 하천에는 두지 않는 것이 좋다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.8.2(2)",
+   "force": "recommended",
+   "quote": "대하천은 7∼9 m, 수심과 수제 높이의 비가 0.1∼0.4의 범위로 한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "큰 강의 수제 폭은 7~9 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 15 1.6.2(1)④",
+   "force": "recommended",
+   "quote": "형태: 직선형수제, L형수제, T형수제",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "수제 모양은 직선, L, T 세 가지다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 15 4.2(2)",
+   "force": "recommended",
+   "quote": "저수로가 좁은 하천 또는 하폭이 좁은 하천에서는 수제를 설치하지 않는 것이 좋다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "좁은 하천에는 수제를 두지 않는다."
+  },
+  {
+   "ref": "R4",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "생물서식처 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "거석수제 : 69개소 거석놓기 : 117개소",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 큰 돌로 만든 작은 수제가 69곳 있다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제7조제1항",
+   "force": "must",
+   "quote": "수제(水制: 물이 흐르는 방향과 유속 등을 제어하기 위하여 호안 또는 하안 전면부에 설치하는 구조물을 말한다. 이하 같다)",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "수제는 물가에서 물 쪽으로 내밀어 물살을 돌리는 시설이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 강에만 있고 잘 보이지 않는다",
+ "order": 223
+}

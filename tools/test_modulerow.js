@@ -93,6 +93,63 @@ busy.push({...tree,position:[-6000,0,0]})
 assert.equal(plan(busy,first).issue,null)
 assert(plan(busy,first,at(first,3600)).issue)
 
+// A row leaves out what stands in its way and goes on behind it. A strip in one
+// piece is parted there. Kerbs and lanes are of no use with holes in them.
+{
+ const ground=(code,x=0,y=0,angle=0,options={})=>R.create('seed',code,x,y,angle,0,options)
+ const things=[R.create('tree','landscape.tree',9000,0),R.create('road','road.straight',30000,0,90)]
+ for(const code of [fence,hedge,strip,'street_furniture.construction_fence']){
+  const step=ATLAS.items[code].design.dimensions[0],to=[45000,200,0]
+  for(const back of [false,true]){
+   const row=back?plan(things,ground(code,45000),[0,200,0]):plan(things,ground(code),to)
+   assert.equal(row.issue,null)
+   const boxes=row.items.map(o=>AtlasConstraints.bounds(o)).sort((a,b)=>a[0]-b[0])
+   for(const [l,,r] of boxes)assert(r<=26400||l>=33600,code+' stands in the street')
+   for(const o of row.items)assert.equal(AtlasConstraints.check(things,null,o),null)
+   assert.deepEqual([...new Set(row.left.map(l=>l.blockerId))].sort(),['road','tree'])
+   const cells=row.items.reduce((n,o)=>n+(o.options.repeat||1),0)
+   assert.equal(cells+row.left.length,1+Math.round(45000/step),code)
+   assert(boxes[0][0]<3600&&boxes.at(-1)[2]>42000,code+' does not reach both ends')
+  }
+  assert.equal(plan(things,ground(code,9000)).issue.blockerId,'tree')
+  assert.equal(plan(things,ground(code,30000,0,90),[30000,step/2,0]).issue.blockerId,'road')
+ }
+ const house=[R.create('house','building.house',12000,0)]
+ assert.equal(plan(house,ground(high),[24000,0,0]).issue.blockerId,'house')
+}
+// Turning off from another row it starts at the side of that row. On the last
+// piece it closes the corner, further in it goes to the nearest joint.
+for(const code of [fence,hedge,'street_furniture.construction_fence']){
+ const [step,depth]=ATLAS.items[code].design.dimensions,tile=code.endsWith('construction_fence')
+ const row=plan([],R.create('seed',code,0,0),[step*4,0,0]).items.map((o,i)=>({...o,instanceId:'row'+i})),far=step*4.5
+ const from=(hand,to,extra)=>plan(row,{...R.create('seed',code,...hand)},[...to,0],null,{hand:[...hand,0],reach:900,...extra})
+ const cells=({items})=>items.flatMap(o=>{
+  const [l,t,r,b]=AtlasConstraints.bounds(o)
+  return [[l,t,r,b].map(Math.round)]
+ })
+ for(const side of [1,-1]){
+  for(const x of [far,far-step*.6,far+500]){
+   const turned=from([x,60],[x+40,side*step*2.9])
+   assert.equal(turned.issue,null)
+   const all=cells(turned),span=i=>all.map(b=>b[i])
+   assert(all.every(b=>b[0]===far-depth&&b[2]===far),code+' leaves the corner open')
+   assert.equal(side>0?Math.min(...span(1)):Math.max(...span(3)),side*depth/2)
+   assert.equal(Math.max(...span(3))-Math.min(...span(1)),step*3)
+   for(const o of turned.items)assert.equal(AtlasConstraints.check(row,null,o),null)
+  }
+  const branch=cells(from([step*1.6,0],[step*1.6,side*step*2]))
+  assert(branch.every(b=>(b[0]+b[2])/2===step*1.5),code+' misses the joint')
+ }
+ // In line it goes on, drawing back changes nothing, and Alt leaves it alone.
+ const on=cells(from([far-200,60],[far+step*2,90]))
+ assert.equal(Math.min(...on.map(b=>b[0])),far)
+ assert(on.every(b=>b[1]===-depth/2))
+ const back=from([far-200,0],[step,30])
+ assert(!back.items.length||tile&&!back.issue,'drawing back lays '+back.items.length)
+ // Released a little off its last piece, the next stroke still turns there.
+ const corner=cells(from([far-step*.4,step*.7],[far-step*.4,step*3],{last:[far,0,0]}))
+ assert(corner.every(b=>b[2]===far)&&Math.min(...corner.map(b=>b[1]))===depth/2)
+}
 // A slanted map host defines the row axis. A large cross-track movement
 // must neither rotate it to the next quadrant nor inflate the repeat count.
 const {outline,join,conflict}=AtlasModules
@@ -139,7 +196,36 @@ for(const [rotation,mapAngleDeg] of [[0,22.12],[90,-45],[180,0],[270,-13.68],[0,
  close(points[8],pos(-1800,-width/2))
  close(points[10],pos(1800,width/2))
  const rotated={...panel,rotation:(rotation+90)%360,instanceId:'turned',position:pos(3400)}
- assert.equal(plan([rotated],panel,pos(7200)).issue.blockerId,'turned')
+ // One piece would stand in the other fence. The rest of the row stays.
+ const past=plan([rotated],panel,pos(7200))
+ assert.equal(past.issue,null)
+ assert.equal(past.items.length,2)
+ past.items.forEach((o,i)=>close(o.position,pos(7200*i)))
+ assert.deepEqual(past.left.map(l=>l.blockerId),['turned'])
+ assert.equal(plan([{...rotated,position:pos(100)}],panel).issue.blockerId,'turned')
  assert.equal(join({...panel,options:{...options,directionLocked:true}},[rotated],900),undefined)
 }
-console.log('PASS · 8 module rows, 4 directions, map bearings, lock, joins, repeat, bike marks, retracing and limits')
+// The edge of a raised lot. Every row leaves out the piece that it runs through
+// and goes on behind it, also a kerb or a drain, which otherwise has no gaps.
+{
+ const edge=at=>(item,row)=>{
+  const half=ATLAS.items[item.code].design.dimensions[0]*(item.options.repeat||1)/2,x=item.position[0]
+  return row&&x-half<at-1&&x+half>at+1?{edge:true,message:'edge',name:'edge'}:null
+ }
+ const laid=(code,to,at)=>{
+  const row=plan([],{...seed(code),position:[0,0,150]},[to,0,150],undefined,undefined,edge(at)),step=ATLAS.items[code].design.dimensions[0]
+  assert.equal(row.issue,null)
+  const cells=row.items.flatMap(o=>Array.from({length:o.options.repeat||1},(_,i)=>Math.round((o.position[0]-step*((o.options.repeat||1)-1)/2)/step+i)))
+  for(const o of row.items)assert.equal(edge(at)(o,true),null)
+  return [cells,row.left?.length||0]
+ }
+ for(const code of ['street_furniture.fence','landscape.hedge','drainage.trench']){
+  const step=ATLAS.items[code].design.dimensions[0]
+  assert.deepEqual(laid(code,step*5,step*2),[[0,1,3,4,5],1],code)
+  // Between two pieces nothing is lost, whatever the strips are stored as.
+  assert.deepEqual(laid(code,step*5,step*2.5),[[0,1,2,3,4,5],0],code)
+ }
+ // One piece alone is no row. It stands where the hand puts it.
+ assert.equal(plan([],seed('street_furniture.fence'),undefined,undefined,undefined,edge(0)).items.length,1)
+}
+console.log('PASS · 8 module rows, 4 directions, map bearings, lock, joins, corners, gaps, repeat, bike marks, retracing, limits and the edge of a raised lot')

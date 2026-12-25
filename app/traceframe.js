@@ -131,7 +131,7 @@ function chrome(width,height){
   if(w>1&&h>1)out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+radius+
     '" fill="'+fill+'" stroke="#d5dbe3"/>'
  }
- const areas=['header.topbar','#library','#startHere','#workspace > .floating','#inspector','#lightPanel','#paletteDirections']
+ const areas=['header.topbar','#library','#startHere','#workspace > .floating','#inspector','#paletteDirections']
  for(const selector of areas)for(const node of document.querySelectorAll(selector)){
   if(!visible(node))continue
   const box=node.getBoundingClientRect()

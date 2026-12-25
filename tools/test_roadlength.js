@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','contacts','striping','lots','forecourt','access','ground',
- 'constraints','snapping','assembly','avenue','cornercuts','buildings','mounts','analysis','handles'])require('../app/'+name)
+ 'constraints','plots','snapping','assembly','avenue','cornercuts','buildings','mounts','analysis','handles','strokepath','roadstroke'])require('../app/'+name)
 
 const road='road.straight'
 for(const turn of [0,90,180,270]){
@@ -37,6 +37,21 @@ for(const turn of [0,90,180,270]){
   assert.equal(AtlasHandles.resized(main,info,1,delta,0).options.lengthMm,length)
  const odd=item('odd',road,0,0,0,{lengthMm:10321})
  assert.deepEqual(AtlasHandles.resized(odd,AtlasHandles.spans(odd)[0],-1,0,0),odd)
+ // Whole modules are pulled just as freely, and stay modules when they fit.
+ const modules=item('whole',road,0,0,0,{repeat:3}),free=AtlasHandles.spans(modules)[0]
+ assert.equal(free.key,'lengthMm');assert.equal(free.length,21600)
+ assert.equal(AtlasHandles.resized(modules,free,1,1000,0).options.lengthMm,22600)
+ assert.deepEqual(AtlasHandles.resized(modules,free,1,7190,0).options,{repeat:4})
+ assert.equal(AtlasHandles.measure(AtlasHandles.resized(modules,free,1,7190,0),free).length,28800)
+ // A pulled end meets the street ahead, across it, or the next one in line.
+ const ahead=item('x',road,20100,0,90,{lengthMm:40000}),pull=AtlasRoadStroke.pull
+ for(const [travel,met] of [[2000,null],[4000,13200],[7000,13200],[13200,13200],[14000,13200],[15500,null]])
+  assert.equal(pull(main,1,travel,[main,ahead]),met,'street ahead '+travel)
+ assert.equal(pull(main,-1,-4000,[main,ahead]),null)
+ const inLine=item('l',road,24000,0,0,{lengthMm:20000}),higher=item('h',road,24000,0,0,{lengthMm:20000},300)
+ for(const travel of [1500,3000,3500,5000])assert.equal(pull(main,1,travel,[main,inLine]),3500)
+ assert.equal(pull(main,1,900,[main,inLine]),null)
+ assert.equal(pull(main,1,3000,[main,higher]),null)
  const alley=item('alley',road,0,0,0,{lengthMm:21000,roadWidthMm:3000})
  const lot=x=>item('lot','building.villa',x,-5500,0,{depthMm:8000})
  assert.equal(AtlasAccess.contact(lot(9200),[alley]).p,alley)
@@ -61,4 +76,4 @@ for(const turn of [0,90,180,270]){
  expect(14100,10800,90,null)         // corner only
  expect(0,0,90,null,100)             // other elevation
 }
-console.log('PASS · exact road length, grips, driveway contact, snapping and road links at four angles')
+console.log('PASS · exact road length, grips, pulled ends, driveway contact, snapping and road links at four angles')

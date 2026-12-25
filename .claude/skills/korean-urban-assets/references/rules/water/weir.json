@@ -1,0 +1,285 @@
+{
+ "id": "weir",
+ "nameKo": "보(물막이 턱)",
+ "aliases": [
+  "가동보",
+  "고정보",
+  "수중보",
+  "농업용 보"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.weir",
+ "descriptionKo": "하천을 가로막아 물 높이를 올리는 낮은 벽. 물이 위로 넘쳐흐른다. 움직이는 문이 있으면 가동보, 없으면 고정보라 한다.",
+ "parts": [
+  "벽(물이 넘는 곳)",
+  "움직이는 문",
+  "문 사이 기둥",
+  "물받이 바닥",
+  "물고기 길",
+  "관리 다리"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "하천을 가로지르는 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 30000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "하천 폭에 맞춘다"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "바닥에서 보 윗면까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "세운 문은 바닥과 홍수 물 높이의 가운데보다 낮아야 한다(R9)"
+  },
+  {
+   "key": "pierMm",
+   "labelKo": "문 사이 기둥 두께",
+   "unit": "mm",
+   "min": 1500,
+   "max": 3000,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "권장 범위"
+  },
+  {
+   "key": "pierSharePct",
+   "labelKo": "기둥 두께의 합 (하천 폭의 몇 %)",
+   "unit": "%",
+   "min": null,
+   "max": 10,
+   "default": 8,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "이 값을 넘으면 문을 넓히거나 기둥을 줄인다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "고정보",
+    "가동보",
+    "고정보와 가동보를 섞음"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "key": "plan",
+   "labelKo": "위에서 본 모양",
+   "options": [
+    "곧은 것",
+    "비스듬한 것",
+    "꺾인 것",
+    "둥근 것"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "key": "drive",
+   "labelKo": "문을 움직이는 힘",
+   "options": [
+    "기름 압력",
+    "공기 압력",
+    "물 압력",
+    "동력 없음"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "시골 고정보",
+   "params": {
+    "kind": "고정보",
+    "lengthMm": 20000,
+    "heightMm": 1000
+   },
+   "whyKo": "논에 물을 대는 낮은 보"
+  },
+  {
+   "nameKo": "도시 가동보",
+   "params": {
+    "kind": "가동보",
+    "lengthMm": 40000,
+    "heightMm": 1500,
+    "pierMm": 1500
+   },
+   "whyKo": "평소에 물을 채워 두고 홍수 때 눕힌다"
+  },
+  {
+   "nameKo": "큰 강의 보",
+   "params": {
+    "kind": "고정보와 가동보를 섞음",
+    "lengthMm": 300000,
+    "heightMm": 4000,
+    "pierMm": 3000
+   },
+   "whyKo": "기둥 위에 관리 다리가 있다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.fishway",
+   "ruleKo": "물고기가 오르는 길을 꼭 붙인다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "water.revetment",
+   "ruleKo": "보의 위아래 비탈은 호안으로 덮는다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "water.channel",
+   "ruleKo": "되도록 곧게, 물 흐름과 직각으로 놓는다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 05 4.3.5(3)",
+   "force": "recommended",
+   "quote": "일반적으로 1.5~3.0 m 정도로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "보기둥 두께는 1.5~3 m쯤이다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 05 4.3.5(4)",
+   "force": "must",
+   "quote": "관리교의 교각을 포함한 보기둥의 폭은 하천폭의 10%를 초과하지 않도록 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "보기둥 폭을 다 더해도 하천 폭의 10%를 넘지 않는다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제9조제4항",
+   "force": "must",
+   "quote": "가동보(可動洑): 조작이 가능한 보 2. 고정보(固定洑): 조작이 불가능한 보",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "문을 움직이는 가동보와 움직이지 않는 고정보가 있다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 05 1.6.1(3)",
+   "force": "recommended",
+   "quote": "평면형상에 따라 직선형, 경사형, 굴절형 및 원호형으로 분류한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "위에서 본 모양은 곧은 것, 비스듬한 것, 꺾인 것, 둥근 것이 있다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천점용허가 세부기준",
+   "article": "제13조제3항제1호",
+   "force": "must",
+   "quote": "평면형상은 되도록 직선으로 하되 그 방향은 홍수시의 유수방향과 직각방향을 원칙으로 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "보는 되도록 곧게, 물 흐름과 직각으로 놓는다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 05 1.6.1(5)",
+   "force": "recommended",
+   "quote": "가동보는 작동 방식에 따라 유압식, 공압식, 수압식 및 무동력 가동보로 분류한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "문을 움직이는 힘은 기름, 공기, 물 등이 있다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천점용허가 세부기준",
+   "article": "제13조제3항제2호",
+   "force": "must",
+   "quote": "어류의 이동을 위한 적절한 구조의 어도를 설치할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "보에는 물고기가 오르는 길을 붙인다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.1.2(3)",
+   "force": "must",
+   "quote": "교량, 보, 낙차공 등의 구조물 상하류에는 호안을 설치하여 구조물을 보호해야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "다리·보·낙차공의 위아래에는 호안을 둔다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 05 4.3.1",
+   "force": "must",
+   "quote": "가동보를 세웠을 때 높이는 치수상 안전성 확보를 위하여 보 지점의 계획하상고와 계획홍수위의 중간값보다 낮아야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "세운 문은 바닥과 홍수 물 높이의 가운데보다 낮아야 한다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제9조제1항",
+   "force": "must",
+   "quote": "하천의 횡단 방향으로 설치하는 시설 중 흐르는 물의 월류(越流)를 허용하는 시설을 말한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "보는 하천을 가로막되 물이 위로 넘쳐흐르는 시설이다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제9조제6항",
+   "force": "must",
+   "quote": "최대 인양 시의 가동부 하단이 계획홍수위에 별표 2에 따른 여유높이를 더한 높이보다 높아야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "위로 드는 문은 홍수 물 높이에 여유를 더한 것보다 높이 올라간다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "하천마다 있지만 문과 기둥을 만들려면 손이 간다",
+ "unknownsKo": [
+  "문 한 칸의 폭은 보 기준에 숫자가 없다"
+ ],
+ "order": 191
+}

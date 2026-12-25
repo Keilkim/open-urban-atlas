@@ -1,0 +1,206 @@
+{
+ "id": "skybridge",
+ "nameKo": "건물 사이 연결통로",
+ "aliases": [
+  "구름다리",
+  "공중 연결통로",
+  "연결복도"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "building.skybridge",
+ "descriptionKo": "두 건물을 땅 위에서 잇는 복도. 길 위를 지나가기도 한다.",
+ "parts": [
+  "바닥",
+  "벽 또는 유리창",
+  "지붕",
+  "받침 보",
+  "건물과 만나는 문"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "너비",
+   "unit": "mm",
+   "min": null,
+   "max": 5000,
+   "default": 4000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "건축위원회 심의를 거치면 더 넓게도 된다."
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 5000,
+   "default": 3500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "건축위원회 심의를 거치면 더 높게도 된다."
+  },
+  {
+   "key": "windowPct",
+   "labelKo": "벽에서 창이 차지하는 넓이",
+   "unit": "%",
+   "min": 10,
+   "max": null,
+   "default": 60,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "법의 10분의 1을 10 %로 적었다. 벽이 막힌 모양일 때만 지킨다."
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "길 위 빈 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "차도 위를 지날 때. 동네 길은 어쩔 수 없으면 4.2 m."
+  },
+  {
+   "key": "spanMm",
+   "labelKo": "건물 사이 거리",
+   "unit": "mm",
+   "min": 4000,
+   "max": 40000,
+   "default": 12000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 없다. 두 건물 사이를 재서 정한다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "enclosure",
+   "labelKo": "벽 모양",
+   "options": [
+    "유리창이 있는 막힌 통로",
+    "기둥과 난간만 있는 열린 통로"
+   ],
+   "basis": "design",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "유리 통로",
+   "params": {
+    "widthMm": 4000,
+    "heightMm": 3500,
+    "windowPct": 80
+   },
+   "whyKo": "밖이 보이는 흔한 모양"
+  },
+  {
+   "nameKo": "가장 큰 통로",
+   "params": {
+    "widthMm": 5000,
+    "heightMm": 5000
+   },
+   "whyKo": "심의 없이 지을 수 있는 가장 큰 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "차도 위로 4.5 m 이상 비운다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "building.commercial",
+   "ruleKo": "두 건물 벽에 붙는다. 붙는 층 바닥 높이를 맞춘다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "제81조제5항제4호",
+   "force": "must",
+   "quote": "너비 및 높이가 각각 5미터 이하일 것.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "연결통로는 너비와 높이가 5 m 이하다"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "제81조제5항제4호 단서",
+   "force": "exception",
+   "quote": "지방건축위원회의 심의를 거쳐 그 기준을 완화하여 적용할 수 있다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "심의를 거치면 5 m보다 크게도 된다"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "제81조제5항제3호",
+   "force": "must",
+   "quote": "밀폐된 구조인 경우 벽면적의 10분의 1 이상에 해당하는 면적의 창문을 설치할 것.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "벽으로 막힌 연결통로는 벽 넓이의 10 % 이상을 창으로 낸다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위로 4.5 m는 비워 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "동네 길은 어쩔 수 없으면 4.2 m까지 된다"
+  },
+  {
+   "ref": "R6",
+   "law": "건축법 시행령",
+   "article": "제81조제5항제6호",
+   "force": "must",
+   "quote": "연결복도가 설치된 대지 면적의 합계가 「국토의 계획 및 이용에 관한 법률 시행령」 제55조에 따른 개발행위의 최대 규모 이하일 것. 다만, 지구단위계획구역에서는 그러하지 아니하다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "이어진 땅들의 넓이를 더한 값에 한계가 있고 그 한계는 용도지역마다 다르다. 지구단위계획구역은 예외다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "이어진 땅들의 넓이를 더한 한계가 용도지역마다 다르지만 그림에는 필요 없다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "드물고 건물 두 채가 함께 있어야 한다",
+ "unknownsKo": [
+  "길 위를 지나면 도로 사용 허가(도로점용)도 봐야 하는데, 그 허가 기준에는 건물 사이 통로만을 위한 숫자가 없다"
+ ],
+ "order": 85
+}

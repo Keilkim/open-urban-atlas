@@ -42,7 +42,9 @@ def select_road(page):
         return [p.x,p.y]
     }""")
     page.mouse.click(x, y)
-    page.click('#toggleProperties')
+    # Undo keeps the street selected and its properties open.
+    if page.is_hidden('#mapRoadLabel'):
+        page.click('#toggleProperties')
     expect(page.locator('#mapRoadLabel')).to_be_visible()
 
 
@@ -64,7 +66,7 @@ def run(browser):
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto((ROOT / 'index.html').as_uri())
     page.click('#blank')
-    page.click('#startMap')
+    page.click('#quickMap')
     upload(page, '#mapFile', 'junction.geojson', fixture())
     expect(page.locator('#mapName')).to_have_text('junction.geojson')
     expect(page.locator('#mapOriginal')).to_have_attribute('aria-pressed', 'true')
@@ -105,7 +107,9 @@ def run(browser):
     select_road(page)
     page.click('#mapMore')
     expect(page.locator('#mapMeasure')).to_have_text('폭 5.4 m')
-    page.click('#mapPoints')
+    # Point editing stays on through undo and redo as well.
+    if page.get_attribute('#mapPoints', 'aria-pressed') != 'true':
+        page.click('#mapPoints')
     page.click('[data-map-edge="0"]')
     assert len(shapes(page)[0]['points']) == 4
     page.click('#mapRemovePoint')
@@ -181,9 +185,7 @@ def run(browser):
     expect(page.locator('#mapOverlap')).to_contain_text('1동')
     page.click('#undo')
     expect(page.locator('#mapOverlap')).to_contain_text('2동')
-    page.click('#environment')
     page.click('[data-sky="night"]')
-    page.click('#closeLight')
     page.click('#mapRoadView')
     page.click('#save')
     svg = download(page, '#svgOut')

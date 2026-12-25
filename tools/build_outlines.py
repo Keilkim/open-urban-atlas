@@ -24,6 +24,8 @@ LINE_ONLY = {"traffic_control.marking.safety_zone", "utility.wire", "micro_detai
 SLABS = {"road.straight", "road.lane.bus", "road.lane.bike", "road.alley", "road.curve"}
 STRUCTURAL = {"building.rooftop.antenna", "building.rooftop.railing", "building.awning",
               "traffic_control.signal.pole", "transit.subway_entrance", "building.construction"}
+# A frame of thick bars is lined on its inner side too.
+FRAMES = {"street_furniture.swing"}
 
 
 def parts(geometry, kind):
@@ -94,11 +96,14 @@ def outline(code, body):
     merged = union_all(shapes)
     # Fill interior rings, then union again so pieces fully inside a hole do
     # not leave a second outside line (e.g. spokes and wheel hubs).
-    shells = [Polygon(g.exterior) for g in parts(merged, "Polygon") if g.area > .01]
+    def rings(g):
+        return [g.exterior, *(g.interiors if code in FRAMES else ())]
+
+    shells = [Polygon(rings(g)[0], rings(g)[1:]) for g in parts(merged, "Polygon") if g.area > .01]
     solid = union_all(shells)
     if solid.is_empty:
         raise ValueError(f"{code}: no silhouette")
-    exterior = union_all([g.exterior for g in parts(solid, "Polygon")])
+    exterior = union_all([ring for g in parts(solid, "Polygon") for ring in rings(g)])
     # Use the full precision silhouette for line removal. A polygon touching
     # the silhouette at only a vertex must not lose its other line segments.
     clip = exterior.buffer(1, quad_segs=3)
@@ -111,7 +116,7 @@ def outline(code, body):
         inner[i] = "".join(path(line) for line in parts(rest, "LineString") if line.length > .1)
     x0, y0, x1, y1 = solid.bounds
     tolerance = min(3, max(.1, math.hypot(x1-x0, y1-y0) * .00038))
-    outline_d = "".join(path(g.exterior, True) for g in parts(solid.simplify(tolerance), "Polygon"))
+    outline_d = "".join(path(ring, True) for g in parts(solid.simplify(tolerance), "Polygon") for ring in rings(g))
     if not outline_d:
         raise ValueError(f"{code}: no outline after simplification")
     return outline_d, inner

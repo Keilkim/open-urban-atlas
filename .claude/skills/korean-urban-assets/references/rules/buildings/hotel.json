@@ -1,0 +1,131 @@
+{
+ "id": "hotel",
+ "nameKo": "호텔·여관",
+ "aliases": [
+  "숙박시설",
+  "모텔",
+  "여관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.hotel",
+ "descriptionKo": "창이 같은 간격으로 이어진 높은 건물. 앞에 차를 대는 지붕이 있다.",
+ "parts": [
+  "객실 층",
+  "로비",
+  "앞 지붕(드롭오프)",
+  "세로 간판"
+ ],
+ "params": [
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 32000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 17000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "setbackMm",
+   "labelKo": "길에서 물러난 거리",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "1,000㎡ 이상(일반숙박시설은 빼고). 조례가 3~6 m 사이에서 가장 짧은 거리를 정한다. 더 물러나도 된다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "호텔",
+    "모텔",
+    "여관"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "도심 호텔",
+   "params": {
+    "kind": "호텔",
+    "floors": 15
+   },
+   "whyKo": "큰길가"
+  },
+  {
+   "nameKo": "동네 여관",
+   "params": {
+    "kind": "여관",
+    "floors": 4,
+    "widthMm": 14000,
+    "depthMm": 12000
+   },
+   "whyKo": "골목"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제15호가목",
+   "force": "must",
+   "quote": "일반숙박시설 및 생활숙박시설",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 숙박시설"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 2 제1호다목",
+   "force": "must",
+   "quote": "해당 용도로 쓰는 바닥면적의 합계 ·3미터 이상 6미터 이하\n\n  가 1,000제곱미터 이상인 판매시설,\n\n  숙박시설(일반숙박시설은 제외한다),\n\n  문화 및 집회시설(전시장 및 동·식\n\n  물원은 제외한다) 및 종교시설",
+   "file": "annex/건축법시행령_별표2_대지의공지.txt",
+   "meaningKo": "길에서 물러나는 거리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "주거지역에는 대개 지을 수 없다. 자세한 것은 zoning 설명을 본다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "흔하지만 겉모습이 업무용 건물과 비슷하다",
+ "order": 310
+}

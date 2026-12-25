@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-BASKETBALL_FLOOR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.basketball_floor",
+  "nameKo": "농구장 바닥",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-BASKETBALL_FLOOR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      38000,
+      25000,
+      20
+    ],
+    "attributes": {
+      "material": {
+        "value": "asphalt",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 38000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -19000,
+      -12500
+    ],
+    [
+      19000,
+      -12500
+    ],
+    [
+      19000,
+      12500
+    ],
+    [
+      -19000,
+      12500
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -27360,
+        -15830,
+        54722,
+        31662
+      ],
+      "sha256": "a5c44cbf00a0626a1ffab5e7cd98b83abc94d6ecfaff1d0473e782c64009dbde"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -27360,
+        -15830,
+        54722,
+        31662
+      ],
+      "sha256": "7b2869c7e4c9615a4038e2f2ae7b3117a81f309d36e7ddbde0503d90952edf46"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -27360,
+        -15830,
+        54722,
+        31662
+      ],
+      "sha256": "9fcda089e7a92dd4960d7ae5fe456507516107fb225bc37d922ca9dff6220b10"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -27360,
+        -15830,
+        54722,
+        31662
+      ],
+      "sha256": "a36d2445da7686703d07e771af41f66a26df200a6b9f8b40f5de70340a3fb72e"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "innerStroke",
+    "outerStroke",
+    "roofFill"
+  ]
+}

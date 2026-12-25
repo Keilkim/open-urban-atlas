@@ -108,24 +108,27 @@ def run(browser, source):
         brush('sidewalk.paving')
         click('#flatHeight')
         drag((-6000,5100),(6000,5100))
-        click('#nextSteps [data-next=moreWalk]')
         click('#pavingHeight')
         drag((-6000,-5100),(6000,-5100))
         base=objects()
         assert len(base)==11 and [o['options']['walkHeightMm'] for o in base[1:]]==[0]*5+[150]*5,base
         brush('curb.ramp')
-        for point in [(137,43),(0,3600),(0,-6600)]:
+        for point in [(137,43),(0,3600),(0,-9600)]:
             mouse.move(*pt(*point))
             expect_selector('#snapGuide [data-curb="invalid"]')
             assert p.is_visible('#obstacle') and not p.locator('#ghost .unit').count()
             mouse.click(*pt(*point))
             assert objects()==base
+        # A hand that strays from the line still lowers the kerb it began on.
         drag((0,-3600),(0,0))
+        strayed=objects()
+        assert strayed[:-1]==base and strayed[-1]['position']==[0,-4650,0],strayed[-1]
+        click('#undo')
         assert objects()==base
         # Turning off grid snap changes precision, never the mounting rule.
         for modifier in ('Alt','snap'):
-            if modifier=='snap':
-                brush('curb.ramp')
+            # Undo keeps the brush in the hand. Its card would put it away.
+            assert p.get_attribute('#streetTools [data-brush="curb.ramp"]','aria-pressed')=='true'
             if modifier=='Alt':
                 p.keyboard.down('Alt')
             else:
@@ -140,7 +143,6 @@ def run(browser, source):
             assert objects()[-1]['position']==[9,-4650,0]
             click('#undo')
         assert objects()==base
-        brush('curb.ramp')
         drag((-4200,-3600),(3900,-3600),False)
         expect_selector('#snapGuide [data-curb="valid"]')
         p.keyboard.press('Escape')
@@ -156,15 +158,25 @@ def run(browser, source):
         assert objects()==base
         click('#redo')
         assert objects()==lowered
-        # A missed click leaves move mode open for a retry. A missed drag
-        # cancels the whole gesture, including intermediate valid previews.
+        # Let go in the middle of the street it goes to the nearest kerb, by a
+        # press as well as by a drag, and one undo step brings it back. Here the
+        # other side has no kerb, its sidewalk is flush with the street.
         click('#pointer')
-        mouse.click(*pt(0,-4650,75))
-        assert p.is_hidden('#turnObject') and p.is_hidden('#copy')
-        click('#moveHere')
-        mouse.click(*pt(135,264))
-        assert p.is_visible('#workspace.aiming') and p.is_visible('#obstacle')
-        mouse.click(*pt(1200,-3600))
+        def across():
+            there=objects()
+            assert there[:-1]==lowered[:-1]
+            assert there[-1]['position']==[135,-4650,0] and there[-1]['rotation']==0,there[-1]
+            assert there[-1]['options']['widthMm']==8100
+            click('#undo')
+            assert objects()==lowered
+        for x,y in ((135,264),(1200,-3600)):
+            mouse.click(*pt(0,-4650,75))
+            assert p.is_hidden('#turnObject') and p.is_hidden('#copy')
+            click('#moveHere')
+            mouse.click(*pt(x,y))
+            assert not p.is_visible('#workspace.aiming') and p.is_hidden('#obstacle')
+            if y>0:
+                across()
         assert objects()[-1]['position']==[1200,-4650,0]
         click('#undo')
         assert objects()==lowered
@@ -172,29 +184,36 @@ def run(browser, source):
         mouse.down()
         mouse.move(*pt(1200,-4650,75),steps=4)
         mouse.move(*pt(135,264,75),steps=4)
-        expect_selector('#snapGuide [data-curb="invalid"]')
+        assert not p.locator('#snapGuide [data-curb="invalid"]').count()
         mouse.up()
-        assert objects()==lowered
+        across()
         # Legacy standalone ramps still load and can be reattached.
         prior=data()
         prior['objects'][-1]['position']=[135,264,0]
         reopen(prior)
         drag((135,264,75),(-150,-4650,75))
         assert objects()==lowered
-        # A site is filled in strips. A building sits on it, facing -Y
-        # towards the first street, with the same frontage after a reload.
+        # A site is filled in strips, as large as the drag. A building sits on
+        # it, facing -Y towards the first street, with the same frontage after
+        # a reload.
         for _ in range(2):
             click('#decrease')
         brush('site')
-        drag((-4500,8100),(4500,14100))
+        drag((-6000,6600),(6000,15600))
         prepared=objects()
         assert len(prepared)==15 and all(o['options']['site'] and o['options']['repeat']==4 for o in prepared[-3:]),prepared[-3:]
+        assert [o['position'] for o in prepared[-3:]]==[[0,y,0] for y in (8100,11100,14100)],prepared[-3:]
         click('#build')
-        drag((-4800,6600),(4800,15600),False)
+        # The drag is projected onto the raised site under the cursor.
+        # Use the displayed surface for both corners, just like the ramp above.
+        assert prepared[-1]['options'].get('walkHeightMm',150)==150
+        drag((-4800,6600,150),(4800,15600,150),False)
         expect_selector('#snapGuide [data-front="180"]')
         mouse.up()
         lot=objects()[-1]
-        assert lot['rotation']==180 and lot['options']['widthMm']==9600 and lot['position']==[0,12600,150],lot
+        # One pixel is 30 mm here, a corner may lie on the next line of the grid.
+        assert lot['rotation']==180 and lot['options']['widthMm']==9600 and lot['position'][2]==150,lot
+        assert all(abs(a-b)<=100 for a,b in zip(lot['position'],(0,12600))),lot
         pick('transit.subway_stairs')
         mouse.click(*pt(0,-5100))
         metro=objects()[-1]
@@ -203,11 +222,10 @@ def run(browser, source):
         p.wait_for_timeout(100)
         p.keyboard.press('r')
         mouse.click(*pt(-6500,-5100))
-        # The manually turned 6.6 m flight would protrude into traffic.
-        assert p.is_visible('#obstacle') and objects()[-1]==metro
-        mouse.click(*pt(-6500,-7300))
+        # The manually turned 6.6 m flight would protrude into traffic. It moves back to the kerb.
         manual=objects()[-1]
         assert manual['rotation'] in (0,180) and manual['options']['directionLocked'],manual
+        assert manual['position'][1]==-6900 and p.is_hidden('#obstacle'),manual
         reopen(data())
         click('#blank')
         pick('road.intersection.four_way')

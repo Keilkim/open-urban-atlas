@@ -42,7 +42,7 @@ def run(browser, url):
     page.click('#network [data-close]')
     assert save()==before
     page.set_input_files('#sceneFile',ROOT/'scenes/station.json')
-    page.wait_for_function("document.getElementById('summary').textContent.startsWith('32개')")
+    page.wait_for_function("document.getElementById('sceneTitle').textContent==='station'")
     page.click('#more')
     page.click('#analyze')
     expected=json.loads(subprocess.check_output(['node','tools/analyze.mjs','--json','scenes/station.json'],cwd=ROOT))
@@ -54,12 +54,14 @@ def run(browser, url):
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
         assert db.execute('SELECT SUM(degree)/2 FROM atlas_degree').fetchone()[0]==int(page.inner_text('#pairCount'))==33
     page.locator('.networkPeer').first.click()
-    target=page.inner_text('#networkDetail > small').split(' · ')[0]
+    target=page.get_attribute('#networkDetail','data-node')
     page.click('#networkLocate')
     assert page.is_visible('#objectTools')
     page.click('#more')
     page.click('#analyze')
-    assert page.inner_text('#networkDetail > small').startswith(target+' · ')
+    assert page.get_attribute('#networkDetail','data-node')==target
+    # Names and numbers are for people. Keys and coordinates stay in the files.
+    assert target not in page.inner_text('#network') and ' mm' not in page.inner_text('#network')
     page.keyboard.press('Escape')
     page.click('#blank')
     page.set_viewport_size({'width':390,'height':844})

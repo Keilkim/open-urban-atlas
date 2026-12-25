@@ -1,0 +1,284 @@
+{
+ "id": "bike_crossing",
+ "nameKo": "자전거 횡단도",
+ "aliases": [
+  "자전거횡단도"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "crossing.bike",
+ "descriptionKo": "자전거가 차도를 건너는 자리. 횡단보도 옆에 붙이고, 짙은 붉은 바닥에 흰 실선과 자전거 그림으로 나타낸다. 두 방향이면 가운데에 점선을 긋는다.",
+ "parts": [
+  "옆 흰 실선",
+  "가운데 점선",
+  "자전거 그림",
+  "표지판",
+  "짙은 붉은 바닥"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 2400,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R6",
+    "R7",
+    "R9"
+   ],
+   "note": "옆 자전거길 폭에 맞춘다. 한 줄이 1.5 m 이상이다. 가운데 점선으로 두 방향을 나누면 2.4 m 이상이고(R7), 경찰 편람의 그림은 4 m 이상이다(R9). 어쩔 수 없으면 한 줄에 1.2 m까지 된다(R6)."
+  },
+  {
+   "key": "lineWidthMm",
+   "labelKo": "선 폭",
+   "unit": "mm",
+   "min": 100,
+   "max": 150,
+   "default": 150,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R9"
+   ],
+   "note": ""
+  },
+  {
+   "key": "dashMm",
+   "labelKo": "점선에서 칠한 길이",
+   "unit": "mm",
+   "min": 500,
+   "max": 1000,
+   "default": 500,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R9"
+   ],
+   "note": "빈 길이도 칠한 길이와 같다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "direction",
+   "labelKo": "방향",
+   "options": [
+    "한 방향",
+    "두 방향(가운데 점선)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R7"
+   ]
+  },
+  {
+   "key": "surface",
+   "labelKo": "바닥",
+   "options": [
+    "짙은 붉은색",
+    "차도 바닥 그대로"
+   ],
+   "basis": "law",
+   "refs": [
+    "R11",
+    "R12",
+    "R13"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한 방향",
+   "params": {
+    "widthMm": 1500,
+    "direction": "한 방향"
+   },
+   "whyKo": "자전거길 한 줄과 이어질 때"
+  },
+  {
+   "nameKo": "두 방향",
+   "params": {
+    "widthMm": 3000,
+    "direction": "두 방향(가운데 점선)"
+   },
+   "whyKo": "강변 자전거길과 이어질 때"
+  },
+  {
+   "nameKo": "두 방향 넓은 것",
+   "params": {
+    "widthMm": 4000,
+    "direction": "두 방향(가운데 점선)",
+    "lineWidthMm": 150,
+    "dashMm": 500
+   },
+   "whyKo": "경찰 편람 그림의 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 옆에 붙인다. 맞닿은 쪽 선은 그리지 않아도 된다",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "with": "road.lane.bike",
+   "ruleKo": "옆 자전거길과 같은 폭으로 그린다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "교차로 쪽부터 자전거 횡단도, 횡단보도 차례로 두는 것이 좋다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "curb.ramp",
+   "ruleKo": "자전거 횡단도와 이어지는 보도는 턱을 낮춘다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "7-4 설명",
+   "force": "must",
+   "quote": "자전거 횡단도의 폭은 인접한 자전거도로 폭에 맞게 설치한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "옆 자전거길과 같은 폭으로 그린다"
+  },
+  {
+   "ref": "R2",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조",
+   "force": "must",
+   "quote": "자전거도로의 폭은 하나의 차로를 기준으로 1.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길은 한 줄에 1.5 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "그림 7.3",
+   "force": "recommended",
+   "quote": "자전거 횡단도 폭 2.4~3.0m",
+   "file": "web/B_fig_sidewalk_ch7.txt",
+   "meaningKo": "그림에는 두 방향을 합쳐 2.4~3.0 m로 그려져 있다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 534",
+   "force": "must",
+   "quote": "횡단보도가 있는 교차로에서는 횡단보도 측면에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "자전거 횡단도는 횡단보도 옆에 붙인다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 Ⅰ. 일반기준 제2호가목(2)",
+   "force": "recommended",
+   "quote": "자전거횡단표시를 횡단보도표시와 접하여 설치할 경우에는 접하는 측의 측선을 생략할 수 있다.",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "횡단보도와 맞닿은 쪽 선은 그리지 않아도 된다"
+  },
+  {
+   "ref": "R6",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조 단서",
+   "force": "exception",
+   "quote": "지역 상황 등에 따라 부득이하다고 인정되는 경우에는 1.2미터 이상으로 할 수 있다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "어쩔 수 없으면 1.2 m까지 된다"
+  },
+  {
+   "ref": "R7",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "4-3 1), 45쪽",
+   "force": "must",
+   "quote": "자전거 횡단도는 백색실선으로 노면의 전폭을 가로질러 설치하며, 필요에 따라 그 폭을 2등분하는 백색점선을 중앙에 설치하며, 이 경우 자전거 횡단도 최소폭 2.4m 이상을 확보 후 설치해야한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "흰 실선으로 차도를 가로질러 그린다. 가운데 점선으로 두 방향을 나누면 폭이 2.4 m 이상이어야 한다"
+  },
+  {
+   "ref": "R8",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "4-3 1), 45쪽",
+   "force": "recommended",
+   "quote": "교차로에서는 교차로 다음에 자전거횡단도, 횡단보도 순으로 설치하는 것을 권장하며",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "교차로 쪽부터 자전거 횡단도, 횡단보도 차례로 두는 것이 좋다"
+  },
+  {
+   "ref": "R9",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "<그림 4-4>, 46쪽(경찰청 편람 2022-05-17의 그림)",
+   "force": "recommended",
+   "quote": "선의 폭 w = 10~15cm, 칠한 길이와 빈 길이 l1 = l2 = 50~100cm 가운데 점선이 없는 자전거횡단도의 폭 d1 = 2.4m, 가운데 점선이 있는 자전거횡단도의 폭 d2 = 4m 이상",
+   "file": "web/A_fig_bikeguide_ch3_ch7.txt",
+   "meaningKo": "선 폭 10~15 cm, 점선은 칠한 길이와 빈 길이가 50~100 cm로 같다. 가운데 점선이 있으면 폭 4 m 이상으로 그렸다. 그림을 눈으로 옮겼다"
+  },
+  {
+   "ref": "R10",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "4-3 1), 45쪽",
+   "force": "must",
+   "quote": "자전거등 이용자의 주행안전을 위해 자전거횡단도와 연결되는 보도는 턱 낮추기를 한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "자전거 횡단도와 이어지는 보도는 턱을 낮춘다"
+  },
+  {
+   "ref": "R11",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제15조제2항",
+   "force": "must",
+   "quote": "자전거도로의 시작지점과 끝지점, 일반도로와의 접속구간, 교차로 등 자전거도로와 만나는 지점은 짙은 붉은색으로 포장하여 눈에 띄게 하여야 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "시작·끝과 차도를 만나는 곳은 짙은 붉은색으로 칠한다"
+  },
+  {
+   "ref": "R12",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "4-1 마, 41쪽",
+   "force": "must",
+   "quote": "자전거도로가 일반도로와 교차되는 부분에는 일반차도와 구별하기 위하여 포장 색상을 암적색으로 한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "자전거길이 차도를 가로지르는 부분은 짙은 붉은색으로 칠한다"
+  },
+  {
+   "ref": "R13",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "표 5-10, 75쪽",
+   "force": "recommended",
+   "quote": "Munsell HV/C 5R 3/4 KS 0075 L*a*b 30.25 20.68 8.56 sRGB 105 58 59",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "짙은 붉은색은 화면 색(sRGB)으로 105, 58, 59다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "자전거길이 있는 거리에 필요하다",
+ "unknownsKo": [
+  "점선의 빈 길이가 그림마다 다르다. 법의 534번 그림은 점선 옆에 8과 50~100(cm)이라고만 적었고, 자전거 지침의 그림 4-3은 8 cm를 빈 길이로 보았다. 지침이 따르라고 한 경찰 편람의 그림은 빈 길이도 50~100 cm라서 그것을 썼다"
+ ],
+ "order": 116
+}

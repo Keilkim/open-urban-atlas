@@ -43,7 +43,7 @@ function prepare(objects,skipId){
    // A road drawn after the sidewalk can hide part of a continuous strip.
    // Only offer straight curb strokes on the remaining visible stretches.
    const panels=layout.network?.masks?.get(o.instanceId)?.panels,curves=layout.curves?.get(o.instanceId)
-   const point=s=>localX?[c.sign*1500*(o.options.repeat||1),s]:[s,c.sign*(o.options.walkWidthMm||3000)/2]
+   const point=s=>localX?[c.sign*(o.options.lengthMm||3000*(o.options.repeat||1))/2,s]:[s,c.sign*(o.options.walkWidthMm||3000)/2]
    const edge=[point(c.from),point(c.to)]
    const spans=panels||curves?root.AtlasSideCorners.fragments(edge,panels,curves||[]):[edge]
    // Use this tile's local returns: a raised tile on another level can
@@ -216,18 +216,36 @@ function plan(start,end,width=1800,merge=true){
  if(!parts.length||parts.some(p=>!p))return null
  return {parts,paths:parts.map(p=>p.guide),ids:parts.flatMap(p=>p.ids),length:parts.reduce((n,p)=>n+p.length,0)}
 }
-// Relocating an existing ramp requires room for its entire width.
-function snap(candidate,objects,step,reach){
- const state=prepare(objects,candidate.instanceId)
- const h=hit(state,candidate.position,reach,0,null,{straightOnly:true})
- if(!h)return null
- const e=h.edge,width=candidate.options?.widthMm||1800
- if(step>0)h.station=clamp(e.origin+root.AtlasSnap.grid(h.station-e.origin,step),e.lo,e.hi)
- const part=segment(e,h.station,h.station,width,false)
- if(!part||part.length!==width)return null
- const {rotation,position}=part.entry
- return {position,rotation,options:{...candidate.options},ids:part.ids,targetId:e.id,
-  label:state.bare?'보도 턱낮춤':'경계석 턱낮춤',guide:part.guide.map(([x,y])=>[x,y,e.z])}
+// Relocating an existing ramp requires room for its entire width. One that is moved
+// off its kerb goes to the nearest spot within `far` that has it, beside another cut
+// or on another kerb.
+function snap(candidate,objects,step,reach,far=0){
+ const state=prepare(objects,candidate.instanceId),p=candidate.position,width=candidate.options?.widthMm||1800
+ function settle(e,station){
+  if(step>0)station=clamp(e.origin+root.AtlasSnap.grid(station-e.origin,step),e.lo,e.hi)
+  const part=segment(e,station,station,width,false)
+  if(!part||part.length!==width)return null
+  const {rotation,position}=part.entry
+  return {position,rotation,options:{...candidate.options},ids:part.ids,targetId:e.id,
+   label:state.bare?'보도 턱낮춤':'경계석 턱낮춤',guide:part.guide.map(([x,y])=>[x,y,e.z])}
+ }
+ const h=hit(state,p,reach,0,null,{straightOnly:true}),here=h&&settle(h.edge,h.station)
+ if(here||!far)return here||null
+ const spots=[]
+ for(const e of state.edges){
+  // It lies on the walk behind the line of the kerb.
+  const d=(e.line-p[e.v])*e.sign,aside=Math.max(0,-d,d-2*INSET)
+  const beside=e.occupied.flatMap(o=>[o.lo-width/2-600,o.hi+width/2+600])
+  for(const s of [p[e.u],...beside]){
+   const station=clamp(s,e.lo+width/2,e.hi-width/2),way=Math.hypot(aside,station-p[e.u])
+   if(e.hi-e.lo>=width&&way<=far)spots.push({e,station,way})
+  }
+ }
+ for(const {e,station} of spots.sort((a,b)=>a.way-b.way)){
+  const spot=settle(e,station)
+  if(spot)return spot
+ }
+ return null
 }
 // The inspector preserves the centre. A grip preserves the opposite end.
 // In either case, stop at the nearest occupied cut or end of the same curb.

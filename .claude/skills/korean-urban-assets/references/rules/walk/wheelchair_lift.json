@@ -1,0 +1,180 @@
+{
+ "id": "wheelchair_lift",
+ "nameKo": "휠체어 리프트",
+ "aliases": [
+  "계단 리프트",
+  "수직형 리프트"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.wheelchair_lift",
+ "descriptionKo": "계단 벽을 따라 휠체어를 태워 나르는 받침판, 또는 낮은 높이를 위아래로 오르는 작은 판.",
+ "parts": [
+  "받침판",
+  "레일",
+  "안전판",
+  "부르는 단추",
+  "타는 자리"
+ ],
+ "params": [
+  {
+   "key": "platformWidthMm",
+   "labelKo": "받침판 폭",
+   "unit": "mm",
+   "min": 760,
+   "max": null,
+   "default": 800,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "계단을 따라가는 것은 76 cm, 위아래로 오르는 것은 90 cm 이상."
+  },
+  {
+   "key": "platformLengthMm",
+   "labelKo": "받침판 길이",
+   "unit": "mm",
+   "min": 1050,
+   "max": null,
+   "default": 1100,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "계단을 따라가는 것은 105 cm, 위아래로 오르는 것은 120 cm 이상."
+  },
+  {
+   "key": "waitSpaceMm",
+   "labelKo": "위아래 타는 자리",
+   "unit": "mm",
+   "min": 1400,
+   "max": null,
+   "default": 1400,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "가로세로 모두 1.4 m."
+  },
+  {
+   "key": "foldedMm",
+   "labelKo": "접었을 때 벽에서 나온 길이",
+   "unit": "mm",
+   "min": null,
+   "max": 600,
+   "default": 400,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "60 cm 미만이어야 한다(60 cm는 안 된다)."
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "종류",
+   "options": [
+    "계단을 따라가는 것",
+    "위아래로 오르는 것"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "계단 리프트",
+   "params": {
+    "platformWidthMm": 800,
+    "platformLengthMm": 1100,
+    "type": "계단을 따라가는 것"
+   },
+   "whyKo": "옛 지하보도와 역에 남아 있다"
+  },
+  {
+   "nameKo": "수직형 리프트",
+   "params": {
+    "platformWidthMm": 900,
+    "platformLengthMm": 1200,
+    "type": "위아래로 오르는 것"
+   },
+   "whyKo": "건물 앞 몇 단 높이"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.footbridge.elevator",
+   "ruleKo": "장애물 없는 생활환경 인증에서는 리프트를 오르내리는 시설로 쳐 주지 않는다. 승강기를 먼저 쓴다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제11호나목(1)",
+   "force": "must",
+   "quote": "경사형 휠체어리프트는 휠체어받침판의 유효면적을 폭 0.76미터 이상, 길이 1.05미터 이상으로 하여야 하며",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "계단을 따라가는 리프트의 받침판은 76 × 105 cm 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제11호다목",
+   "force": "must",
+   "quote": "폭 0.9미터 이상, 깊이 1.2미터 이상",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "위아래로 움직이는 리프트는 안쪽이 90 × 120 cm 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제11호가목(1)",
+   "force": "must",
+   "quote": "수 있는 설비를 갖춘 1.4미터×1.4미터 이상의 승강장을 갖추어야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "계단 위와 아래에 1.4 m × 1.4 m의 타는 자리를 둔다"
+  },
+  {
+   "ref": "R4",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제11호나목(3)",
+   "force": "must",
+   "quote": "벽면으로부터 0.6미터 이상 돌출되지 아니하도록 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "접었을 때 벽에서 60 cm 이상 나오지 않는다"
+  },
+  {
+   "ref": "R5",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 2 2.1.1",
+   "force": "must",
+   "quote": "휠체어용 리프트는 수직이동수단으로 인정하지 아니함",
+   "file": "annex/BF인증기준_별표2_도로.txt",
+   "meaningKo": "인증에서는 휠체어 리프트를 오르내리는 시설로 쳐 주지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "승강기로 바뀌는 중이라 새 그림에는 드물다",
+ "unknownsKo": [
+  "레일이 벽에서 떨어진 거리는 기준에 없다"
+ ],
+ "order": 100
+}

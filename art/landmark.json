@@ -1,0 +1,11 @@
+{
+  "landmark.lotte_world_tower": [[71000, 71000, 555000], [123, "mixed", 555000]],
+  "landmark.n_seoul_tower": [[42000, 42000, 236700], ["cylindrical", "mixed", 236700]],
+  "landmark.building_63": [[78000, 46000, 249000], [60, "flat", 249000]],
+  "landmark.trade_tower": [[64000, 50000, 228000], [54, "mixed", 228000]],
+  "landmark.jongno_tower": [[64000, 40000, 134000], [33, "flat", 134000]],
+  "landmark.national_assembly": [[122000, 81000, 68000], [7, "mixed", 68000]],
+  "landmark.sungnyemun": [[29000, 12600, 18900], [5, "pitched", 18900]],
+  "landmark.gwanghwamun": [[34500, 14700, 21700], [3, "pitched", 21700]],
+  "landmark.ddp": [[258000, 124000, 29000], ["irregular", "metal", 29000]]
+}

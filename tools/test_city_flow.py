@@ -18,9 +18,9 @@ def check(browser, source):
 
     def begin(tool):
         click('#blank')
-        click('#start' + tool)
-        for _ in range(3):
-            click('#decrease')
+        click({'Road': '#tiles [data-code="road.straight"]', 'Walk': '#tiles [data-code="sidewalk.paving"]',
+               'Site': '#tiles [data-brush="site"]'}[tool])
+        click('#decrease')
 
     def point(x, y, z=0):
         return page.locator('#world').evaluate("""(world,[x,y,z])=>{
@@ -57,15 +57,31 @@ def check(browser, source):
     try:
         page.goto((ROOT / source).as_uri(), timeout=30000)
         begin('Road')
-        # Leaving the canvas previously committed a 36 m hidden road.
+        # A stroke that ends over the list is kept as far as the paper goes. It once
+        # ran on below the list, where nobody saw it.
         drag((-5300, 0), (4100, 0), leave=True)
+        drawn = objects()
+        assert drawn and all(o['code'] == 'road.straight' for o in drawn), drawn
+        ends = [point(o['position'][0] + side * o['options']['lengthMm'] / 2, o['position'][1])[0]
+                for o in drawn if o['rotation'] % 180 == 0 for side in (-1, 1)]
+        room = page.evaluate("document.querySelector('#library').getBoundingClientRect().right")
+        lane = point(7200, 0)[0] - point(0, 0)[0]
+        assert room - lane < min(ends) < room + lane, (ends, room, lane)
+        click('#undo')
         assert objects() == []
         drag((-7200, 0), (7200, 0))
         original = objects()
         assert len(original) == 1
         road()
         drag((-5300, 300), (5200, 500))
-        assert page.is_visible('#groundMode') and objects() == original
+        # A stroke along a street lays a second one flush beside it, never on it.
+        assert '바로 옆에 붙여' in page.inner_text('#hint'), page.inner_text('#hint')
+        both = [o['position'][1] for o in objects()]
+        assert len(both) == 2 and abs(both[1] - both[0]) == 7200, both
+        click('#undo')
+        assert objects() == original
+        click('#pointer')
+        tap(0, 1500)
         click('#groundMode')
         click('#sectionStart')
         tap(0, 10300)
@@ -80,7 +96,8 @@ def check(browser, source):
         click('#redo')
         assert objects() == widened
 
-        # The last permissible frame must never leak into the saved file.
+        # Dropped on the asphalt a bench stands at the kerb, off the street,
+        # and that is one undo step, however fast the hand was.
         begin('Road')
         drag((-7200, 0), (7200, 0))
         choose('벤치', 'street_furniture.bench')
@@ -90,20 +107,26 @@ def check(browser, source):
         assert len(initial) == 2
         for steps in (1, 30):
             drag((0, 9800, 240), (0, -300), steps=steps)
-            assert '차도' in page.inner_text('#obstacle')
+            assert page.is_hidden('#obstacle') and '빈자리' in page.inner_text('#hint')
+            street, bench = objects()
+            assert street == initial[0] and bench['rotation'] == initial[1]['rotation']
+            x, y, _ = bench['position']
+            assert abs(x) < 300 and 3600 < abs(y) < 4300, bench
+            click('#undo')
             assert objects() == initial
         click('#undo')
-        assert objects() == initial[:1], 'A rejected drag consumed an undo step'
+        assert objects() == initial[:1], 'A drag took more than one undo step'
 
         # Release directly over the road without a move sample there.
         # Chromium normally coalesces these samples on fast gestures.
         choose('보도블록', 'sidewalk.paving')
-        tap(0, 7400)
+        # Far enough from the street not to be pulled to its kerb.
+        tap(0, 9400)
         click('#finishPick')
         tile = objects()
         assert len(tile) == 2
         cdp = page.context.new_cdp_session(page)
-        mouse.move(*point(0, 7400, 150))
+        mouse.move(*point(0, 9400, 150))
         mouse.down()
         mouse.move(*point(0, 5450, 150), steps=6)
         x, y = point(0, -500)
@@ -111,6 +134,11 @@ def check(browser, source):
                                                  x=x, y=y, clickCount=1, buttons=0))
         mouse.up()
         cdp.detach()
+        # It comes to lie at the kerb nearest to the release, not to the last sample.
+        moved = objects()
+        assert moved[0] == tile[0] and moved[1]['position'][1] == -5100, moved
+        assert '겹치지 않게' in page.inner_text('#hint')
+        click('#undo')
         assert objects() == tile
         click('#undo')
         assert objects() == tile[:1]
@@ -129,6 +157,9 @@ def check(browser, source):
         drag((-7400, 0), (7300, 0))
         click('[data-next=walk]')
         drag((-6000, 5100), (6000, 5100))
+        # The brush stays armed for the next strip until 완료.
+        assert page.get_attribute('#pointer', 'aria-pressed') == 'false'
+        click('#finishPick')
         assert page.get_attribute('#pointer', 'aria-pressed') == 'true'
         walk = objects()
         group = {o['options']['pavingGroup'] for o in walk[1:]}
@@ -157,11 +188,19 @@ def check(browser, source):
         drag((-6000, -3000), (6000, 3000))
         page.keyboard.press('Escape')
         site = objects()
-        assert len(site) == 3
+        # As large as the drag, two rows of 12 m.
+        assert [(o['position'], o['options']['repeat']) for o in site] == [([0, -1500, 0], 4), ([0, 1500, 0], 4)]
+        # The ground stays put until it is selected, so that looking around
+        # cannot push it away. 완료 leaves the new lot selected.
+        page.keyboard.press('Escape')
+        drag((3000, 0, 150), (3000, 3000, 150))
+        assert objects() == site
+        click('#fit')
+        tap(3000, 0, 150)
         drag((3000, 0, 150), (3000, 3000, 150))
         shifted = objects()
         deltas = {tuple(b-a for a,b in zip(old['position'], new['position'])) for old,new in zip(site, shifted)}
-        assert len(shifted) == 3 and len(deltas) == 1 and (0, 0, 0) not in deltas
+        assert len(shifted) == 2 and len(deltas) == 1 and (0, 0, 0) not in deltas
         click('#undo')
         assert objects() == site
         click('#redo')
@@ -172,7 +211,12 @@ def check(browser, source):
                             ('나무','landscape.tree'), ('신호','traffic_control.signal.assembly')]:
             choose(query, code)
             tap(0, 0)
-        assert [o['code'] for o in objects()] == ['transit.bus_stop.assembly', 'street_furniture.bench']
+        # The bench fits under the shelter. The tree and the signal stand right
+        # beside the platform, and nothing stands in anything else.
+        rows = objects()
+        assert [o['code'] for o in rows] == ['transit.bus_stop.assembly', 'street_furniture.bench', 'landscape.tree', 'traffic_control.signal.assembly']
+        assert page.evaluate('list=>list.every(o=>!AtlasConstraints.check(list.filter(q=>q!==o),null,o))', rows), rows
+        assert all(max(map(abs, o['position'][:2])) < 5000 for o in rows), rows
         assert not errors, errors
         print('PASS', source, '· invalid drops, draw order, duplicate taps, width, site grouping, saved geometry and undo')
     finally:

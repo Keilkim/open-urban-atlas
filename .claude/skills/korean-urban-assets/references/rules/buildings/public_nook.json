@@ -1,0 +1,107 @@
+{
+ "id": "public_nook",
+ "nameKo": "공공공지(길가 쉼터)",
+ "aliases": [
+  "공지",
+  "미관광장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.public_nook",
+ "descriptionKo": "길가에 비워 둔 작은 땅. 의자와 나무, 조형물이 있다.",
+ "parts": [
+  "포장",
+  "긴 의자",
+  "등나무",
+  "조형물",
+  "나무"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "필요한 만큼 작게 만들라고만 되어 있다. 그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "길가 띠",
+   "params": {
+    "widthMm": 3000
+   },
+   "whyKo": "보도와 건물 사이"
+  },
+  {
+   "nameKo": "작은 쉼터",
+   "params": {
+    "widthMm": 8000,
+    "lengthMm": 12000
+   },
+   "whyKo": "모퉁이"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "막힌 담을 두르지 않는다. 드나들기 쉽게 트여 있어야 한다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제60조",
+   "force": "must",
+   "quote": "공공공지는 공공목적을 위하여 필요한 최소한의 규모로 설치하여야 한다.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "필요한 만큼만"
+  },
+  {
+   "ref": "R2",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제61조제2호",
+   "force": "must",
+   "quote": "지역 주민의 요구를 고려하여 긴의자, 등나무ㆍ담쟁이 등의 조경물, 조형물",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "넣을 수 있는 것"
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제61조제3호",
+   "force": "must",
+   "quote": "주민의 접근이 쉬운 개방된 구조로 설치하고",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "트여 있어야 한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰 건물·아파트 둘레에 흔하지만 크기가 자유롭다",
+ "order": 285
+}

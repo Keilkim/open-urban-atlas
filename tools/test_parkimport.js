@@ -42,7 +42,7 @@ assert.equal(plan.paths[0].surface,'wood')
 assert.equal(plan.paths[0].incline,'up')
 assert.doesNotMatch(JSON.stringify(plan),/987654321|private|tags|37\.00|127\.00/)
 assert.deepEqual(read(JSON.parse(JSON.stringify(plan))),plan)
-assert.throws(()=>parse({elements:[rel,pieces[0]]},bbox,scale),/좌표/)
+assert.throws(()=>parse({elements:[rel,pieces[0]]},bbox,scale),/위치/)
 const closed=outer.concat([outer[0]])
 const one=way(1,closed,{landuse:'forest'})
 const duplicate={...rel,tags:{type:'multipolygon',landuse:'forest'},members:[member(1,'outer'),inner]}
@@ -82,7 +82,7 @@ assert.deepEqual(localPlan.areas.map(a=>a.kind),['park','park','wood','water','f
 assert.equal(localPlan.areas[0].type,undefined)
 assert.equal(localPlan.areas[0].holes.length,1)
 assert.deepEqual(localPlan.entrances,[[-50000,0],[-38000,-38000]])
-assert.throws(()=>collection(feature('Polygon',[ring(outer),[[0,1],[2,3]]],{leisure:'park'})),/좌표/)
+assert.throws(()=>collection(feature('Polygon',[ring(outer),[[0,1],[2,3]]],{leisure:'park'})),/위치/)
 const planning=collection(
  polygon({공원명:'새솔공원',공원구분:'도보권근린공원',시설면적:'2,000'},rect(1,1,30,30)),
  polygon({FIG_ATRB_CD:'UQT205',LBL_NM:'봄길'},rect(40,1,15,15)),

@@ -1,0 +1,120 @@
+{
+ "id": "flood_alarm",
+ "nameKo": "홍수 경보기와 출입 차단문",
+ "aliases": [
+  "경보 스피커",
+  "하천 진입 차단기",
+  "사이렌 기둥"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.flood_alarm",
+ "descriptionKo": "물이 갑자기 불어날 때 소리로 알리고 산책로 들어가는 곳을 막는 시설.",
+ "parts": [
+  "기둥",
+  "스피커",
+  "경광등",
+  "차단문",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "poleHeightMm",
+   "labelKo": "경보 기둥 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "gateWidthMm",
+   "labelKo": "차단문 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "산책로 폭에 맞춘다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "state",
+   "labelKo": "차단문",
+   "options": [
+    "열림",
+    "닫힘"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "평소",
+   "params": {
+    "state": "열림"
+   },
+   "whyKo": "산책로로 들어갈 수 있다"
+  },
+  {
+   "nameKo": "홍수 때",
+   "params": {
+    "state": "닫힘"
+   },
+   "whyKo": "들어가는 곳을 막는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.riverside_walk",
+   "ruleKo": "물 높이와 빠르기가 갑자기 바뀌는 구간의 입구에 둔다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "water.stairs",
+   "ruleKo": "빠져나갈 길(대피로)을 함께 둔다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.6(1)",
+   "force": "must",
+   "quote": "홍수시 수위 및 유속이 급격히 변하는 구역에는 홍수경보시설 및 진입차단 시설을 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물이 갑자기 불어나는 곳에는 경보기와 출입 차단문을 둔다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제17조제3항",
+   "force": "must",
+   "quote": "홍수 발생 시 수위가 급상승할 우려가 있는 곳에는 경보시설과 대피로 등 안전시설을 설치하여야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "물이 갑자기 불어날 수 있는 곳에는 경보시설과 대피로를 둔다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "설치는 꼭 해야 하지만 크기 기준이 없다",
+ "unknownsKo": [
+  "기둥과 문의 크기 기준은 없다"
+ ],
+ "order": 205
+}

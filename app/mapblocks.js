@@ -167,7 +167,8 @@ function current(shapes){
  if(!cache.has(shapes))cache.set(shapes,subdivision(shapes))
  return cache.get(shapes)
 }
-function faces(shapes){return current(shapes).faces}
+// With a ring also the pieces that this cuts out of the land.
+function faces(shapes,ring){return (ring?subdivision(shapes,ring):current(shapes)).faces}
 function locate({faces,boxes,edges,streets},pos,requireStreet=false){
  if(edges.some(s=>spans(pos,s)&&onLine(pos,s.a,s.end)))return null
  const i=faces.findIndex((f,i)=>spans(pos,boxes[i])&&inside(f.points,pos)&&!f.holes.some(h=>inside(h,pos)))
@@ -198,26 +199,10 @@ function atCrop(shapes,pos,rect){
 // Site vertices are rounded to whole millimetres on import. Allow only
 // the diagonal of the half-millimetre rounding error on each axis.
 const snap=Math.SQRT1_2+eps
-function match([x,y],[u,v],edges){
- const dx=u-x,dy=v-y,length=Math.hypot(dx,dy),c=dx/length,s=dy/length
- const parts=[]
- for(const {a,b,sign} of edges){
-  if(Math.abs(cross(a[0]-x,a[1]-y,c,s))>snap||Math.abs(cross(b[0]-x,b[1]-y,c,s))>snap)continue
-  const start=(a[0]-x)*c+(a[1]-y)*s,end=(b[0]-x)*c+(b[1]-y)*s
-  const lo=Math.min(start,end),hi=Math.max(start,end)
-  if(hi<=eps||lo>=length-eps)continue
-  parts.push({lo,hi,side:start<end?sign:-sign})
- }
- let covered=0,side=0
- for(const span of parts.sort((a,b)=>a.lo-b.lo)){
-  if(span.lo>covered+snap||side&&side!==span.side)return
-  covered=Math.max(covered,span.hi)
-  side=span.side
- }
- if(side&&covered>=length-snap)return side>0?'right':'left'
-}
-function banks(shapes,site){
- const edges=[],out=[]
+// The plan follows the outer ring, then the holes. Clipping a long source
+// way to each frontage avoids paving the next block on the same street.
+function boundaries(site){
+ const edges=[]
  for(const [j,ring] of [site.points,...(site.holes||[])].entries()){
   let area=0
   for(const [i,[x,y]] of ring.entries()){
@@ -225,20 +210,266 @@ function banks(shapes,site){
    area+=cross(a-u,b-v,x-u,y-v)
   }
   const sign=Math.sign(area)*(j?-1:1)
-  if(sign)for(const [i,b] of ring.entries())edges.push({a:ring.at(i-1),b,sign})
- }
- // The brush covers the complete source way. A partial match would
- // pave past a T, around the wrong side, or down another city block.
- for(const [index,{kind,points}] of shapes.entries())if(kind==='road'){
-  let key
-  for(let i=1;i<points.length;i++){
-   const side=match(points[i-1],points[i],edges)
-   if(!side||key&&side!==key){key=null;break}
-   key=side
+  if(sign)for(const [i,a] of ring.entries()){
+   const b=ring[(i+1)%ring.length]
+   edges.push({a,b,sign,order:edges.length})
   }
-  if(key)out.push({index,key})
+ }
+ return edges
+}
+function matches([x,y],[u,v],edges){
+ const dx=u-x,dy=v-y,length=Math.hypot(dx,dy),c=dx/length,s=dy/length
+ const spans=[]
+ for(const {a,b,sign,order} of edges){
+  if(Math.abs(cross(a[0]-x,a[1]-y,c,s))>snap||Math.abs(cross(b[0]-x,b[1]-y,c,s))>snap)continue
+  const start=(a[0]-x)*c+(a[1]-y)*s,end=(b[0]-x)*c+(b[1]-y)*s
+  const lo=Math.min(start,end),hi=Math.max(start,end)
+  if(hi<=snap||lo>=length-snap||hi-lo<=eps)continue
+  const first=lo<snap?0:lo,last=hi>length-snap?length:hi
+  const station=(Math.max(0,lo)+Math.min(length,hi))/2
+  spans.push({first,last,key:(start<end?sign:-sign)>0?'right':'left',
+   order:order+(station-start)/(end-start),from:start<end?a:b,to:start<end?b:a})
+ }
+ return {length,spans:spans.sort((a,b)=>a.first-b.first)}
+}
+const integer=p=>p.map(x=>Math.round(x)+0)
+// Gentle bends and extra survey points are one continuous walk. Keep a
+// break at a real corner so both approaches have independent width grips.
+function straight([x,y],[u,v],[a,b]){
+ const dx=u-x,dy=v-y,da=a-u,db=b-v
+ return dx*da+dy*db>Math.cos(.24)*Math.hypot(dx,dy)*Math.hypot(da,db)
+}
+function roadParts({points},edges,index){
+ const pieces=[]
+ let distance=0
+ function add(a,b,start,end,span){
+  if(order(a,b)===0)return
+  const last=pieces.at(-1),key=span?.key
+  if(last&&last.key===key&&(!key||straight(last.points.at(-2),a,b))){
+   last.points.push(b)
+   last.length=end-last.start
+   if(key)last.order=Math.min(last.order,span.order)
+  }else pieces.push({index,key,points:[a,b],order:span?.order,start,length:end-start})
+ }
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],{length,spans}=matches(a,b,edges)
+  let cursor=0,p=a
+  for(const span of spans){
+   const {first,last,from,to}=span
+   if(last<=cursor)continue
+   if(first>cursor+snap){
+    const q=integer(from)
+    add(p,q,distance+cursor,distance+first)
+    cursor=first;p=q
+   }
+   const q=last===length?b:integer(to)
+   add(p,q,distance+cursor,distance+last,span)
+   p=q;cursor=last
+  }
+  if(cursor<length)add(p,b,distance+cursor,distance+length)
+  distance+=length
+ }
+ return pieces
+}
+const plans=new WeakMap()
+function frontages(shapes,site){
+ const prev=plans.get(site)
+ if(prev?.shapes===shapes)return prev
+ const edges=boundaries(site),ways=new Map(),sections=[]
+ for(const [i,road] of shapes.entries())if(road.kind==='road'){
+  const pieces=roadParts(road,edges,i)
+  if(!pieces.some(p=>p.key))continue
+  ways.set(i,pieces)
+  for(const p of pieces)if(p.key)sections.push(p)
+ }
+ const plan={shapes,ways,sections:sections.sort((a,b)=>a.order-b.order)}
+ plans.set(site,plan)
+ return plan
+}
+function sections(shapes,site){return frontages(shapes,site).sections}
+// Legacy query for the subset that needs no clipping along a source way.
+function banks(shapes,site){
+ const out=[]
+ for(const [index,parts] of frontages(shapes,site).ways){
+  const key=parts[0].key
+  if(key&&parts.every(p=>p.key===key))out.push({index,key})
  }
  return out
 }
-return {face,faces,atCrop,banks}
+
+// Keep the original road ID on its first section and preserve the opposite
+// bank. Crossing positions are fractions of a way, so rebase them in mm, and
+// the gaps of a walk with them.
+function split(road,parts){
+ const last=parts.at(-1),total=last.start+last.length
+ const rotation=road.sourceAngleDeg!=null?road.sourceAngleDeg-AtlasMapEdits.frame(road).angle:0
+ const rows=parts.map(({points,start,length},i)=>{
+  const row={...road,points}
+  if(i)delete row.assetId
+  if(road.sourceAngleDeg!=null)row.sourceAngleDeg=(360+rotation+AtlasMapEdits.frame(row).angle)%360
+  delete row.crossings
+  if(road.walks){
+   row.walks={}
+   for(const [side,{gaps,...walk}] of Object.entries(road.walks)){
+    const own=(gaps||[]).map(g=>g.map(t=>Math.max(0,Math.min(1,(t*total-start)/length)))).filter(([a,b])=>(b-a)*length>1)
+    if(own.length!==1||own[0][1]-own[0][0]<1)row.walks[side]=own.length?{...walk,gaps:own}:walk
+   }
+   if(!Object.keys(row.walks).length)delete row.walks
+  }
+  return row
+ })
+ for(const crossing of road.crossings||[]){
+  const d=crossing.at*total
+  const i=parts.findLastIndex(p=>p.start<=d)
+  const {start,length}=parts[i]
+  const list=rows[i].crossings??=[]
+  list.push({...crossing,at:Math.min(1,(d-start)/length)})
+ }
+ return rows
+}
+// Several blocks lie along one long way. Cut it wherever a side of one of them
+// ends. A cut keeps the point of the block it comes from.
+function cut(road,lists){
+ if(lists.length===1)return lists[0]
+ const stops=[],{points}=road
+ for(const parts of lists)for(const {start,length,points:p} of parts)stops.push({at:start,p:p[0]},{at:start+length,p:p.at(-1)})
+ stops.sort((a,b)=>a.at-b.at)
+ const ends=stops.filter((s,i)=>!i||s.at-stops[i-1].at>1),along=[0]
+ for(const [i,[x,y]] of points.entries())if(i)along.push(along[i-1]+Math.hypot(x-points[i-1][0],y-points[i-1][1]))
+ return ends.slice(1).map((end,i)=>({start:ends[i].at,length:end.at-ends[i].at,
+  points:[ends[i].p,...points.filter((_,k)=>along[k]>ends[i].at+1&&along[k]<end.at-1),end.p]}))
+}
+// The whole bank of a way as one section, for a street beside no block.
+const wholes=new WeakMap()
+function whole(shapes,index,key){
+ if(!wholes.has(shapes))wholes.set(shapes,new Map())
+ const plan=wholes.get(shapes),id=index+key
+ if(!plan.has(id)){
+  const part={index,key,points:shapes[index].points,order:0,start:0,length:AtlasMapEdits.frame(shapes[index]).lengthMm}
+  plan.set(id,{source:index,parts:[part],part})
+ }
+ return plan.get(id)
+}
+// A block ends at the streets or, where they run off the map, at its edge.
+const land=(shapes,pos,bounds)=>face(shapes,pos)||(bounds?atCrop(shapes,pos,bounds):null)
+function ring(shapes,pos,bounds){
+ const site=land(shapes,pos,bounds),wants=[]
+ if(site)for(const [source,parts] of frontages(shapes,site).ways)for(const part of parts)if(part.key)wants.push({source,parts,part,site})
+ return wants
+}
+// The side of the block that begins at this kerb.
+function side(shapes,{index,key,x,y,u,v},bounds){
+ const deep=(shapes[index].widthMm/2+100)*(key==='left'?-1:1),p=[x-v*deep,y+u*deep]
+ let best=null,d=Infinity
+ for(const want of ring(shapes,p,bounds))if(want.source===index&&want.part.key===key){
+  const {distance}=AtlasMapFittings.nearest(want.part,p)
+  if(distance<d){best=want;d=distance}
+ }
+ return best||whole(shapes,index,key)
+}
+// The sidewalk brush. A press means the nearest kerb or, with `round`, every
+// side of the block. A drag means the sides that it ran along. `px` is a pixel
+// in mm.
+function brush(shapes,pos,{bounds,reach,px,round}){
+ return {shapes,bounds,reach,px,round,pos,from:pos,last:null,sides:new Map(),run:0,way:0}
+}
+function extend(state,pos){
+ const {shapes,bounds,reach,px,from,sides}=state
+ const dx=pos[0]-from[0],dy=pos[1]-from[1],length=Math.hypot(dx,dy)
+ state.pos=pos
+ // Leave the tremor of a hand at rest out of it.
+ if(length<5*px)return
+ state.from=pos
+ state.way+=length
+ const n=Math.ceil(length/(8*px))
+ for(let i=0;i<n;i++){
+  const t=(i+.5)/n,kerb=AtlasMapFittings.kerb(shapes,[from[0]+dx*t,from[1]+dy*t],reach,state.last)
+  state.last=kerb
+  if(!kerb||Math.abs(dx*kerb.u+dy*kerb.v)<.75*length)continue
+  const want=side(shapes,kerb,bounds),old=sides.get(want.part)
+  if(old)old.run+=length/n
+  else sides.set(want.part,{want,run:length/n})
+  state.run+=length/n
+ }
+}
+function wanted({shapes,bounds,reach,px,round,pos,sides,run,way}){
+ if(run>=40*px&&(!round||run>way/2)){
+  const list=[...sides.values()],least=Math.min(Math.max(24*px,run*.12),Math.max(...list.map(s=>s.run)))
+  return list.filter(s=>s.run>=least).map(s=>s.want)
+ }
+ const all=round?ring(shapes,pos,bounds):[]
+ if(all.length)return all
+ const kerb=AtlasMapFittings.kerb(shapes,pos,reach)
+ return kerb?[side(shapes,kerb,bounds)]:[]
+}
+// Lay the wanted banks that have no walk yet, and close the gaps of a walk where
+// a house is gone. Each stays clear of the houses: `narrowed` counts the ones
+// that had to be narrower, `lost` the places left out, `blocked` those with a
+// house, and `fresh` marks the banks that changed. The caller commits the entire
+// result as a single undoable edit.
+function pave(shapes,wants,value,{changeSurface=false,solids}={}){
+ const next=shapes.slice(),splits=new Map(),banks=[],missing=[],used=new Set()
+ const old=({source,part})=>shapes[source].walks?.[part.key]
+ let repainted=0
+ for(const source of new Set(wants.map(w=>w.source))){
+  const road=shapes[source],list=wants.filter(w=>w.source===source)
+  const work=list.filter(w=>!old(w)||changeSurface&&old(w).surface!==value.surface)
+  // A street with nothing to do stays in one piece.
+  const parts=work.length?cut(road,[...new Set(work.map(w=>w.parts))]):[{points:road.points,start:0,length:Infinity}]
+  const rows=parts.length===1?[{...road}]:split(road,parts),indices=rows.map((_,j)=>j?next.length+j-1:source)
+  if(next.length+rows.length-1>AtlasMapShapes.maxShapes)throw Error('지도 도형이 너무 많아요. 구역을 줄이거나 한 구간에만 보도를 놓으세요.')
+  for(const want of list)for(const [j,{points,start,length}] of parts.entries()){
+   const {part,site}=want,{key}=part
+   if(Math.min(start+length,part.start+part.length)-Math.max(start,part.start)<=1)continue
+   const bank={...part,...(parts.length>1?{points,start,length}:{}),index:indices[j],source,site}
+   const own=rows[j].walks?.[key]
+   if(own&&work.includes(want)){
+    const patch={...own}
+    if(value.surface)patch.surface=value.surface
+    else delete patch.surface
+    rows[j].walks={...rows[j].walks,[key]:patch}
+    used.add(source)
+    repainted++
+   }
+   if(own){bank.own=rows[j].walks[key];bank.fresh=bank.own!==own}
+   if(own&&!own.gaps)banks.push(bank)
+   else if(!missing.some(b=>b.index===bank.index&&b.key===key))missing.push(bank)
+  }
+  rows.forEach((row,j)=>{next[indices[j]]=work.length?AtlasMapShapes.read([row])[0]:road})
+  if(rows.length>1)splits.set(road.assetId,indices)
+ }
+ const {shapes:laid,plans}=AtlasMapWalkFit.lay(next,missing,value,{solids})
+ let added=0,filled=0
+ const failed=[]
+ for(const {bank,walk} of plans){
+  const {own}=bank
+  if(own){
+   // Put it back as it was unless there is less to leave out now.
+   const share=w=>(w?.gaps||[]).reduce((n,[a,b])=>n+b-a,0)
+   if(!walk||share(walk)>share(own)-1e-4)laid[bank.index]={...laid[bank.index],walks:{...laid[bank.index].walks,[bank.key]:own}}
+   else{filled++;used.add(bank.source);bank.fresh=true}
+  }else if(walk){added++;used.add(bank.source);bank.fresh=true}
+  else{failed.push(bank);continue}
+  banks.push(bank)
+ }
+ const idle=new Set(failed.map(b=>b.source).filter(i=>!used.has(i)&&splits.has(shapes[i].assetId)))
+ if(idle.size){
+  // No walk came of cutting these streets, so leave them whole.
+  const rest=pave(shapes,wants.filter(w=>!idle.has(w.source)||old(w)),value,{changeSurface,solids})
+  const mine=plans.filter(p=>!p.walk&&idle.has(p.bank.source))
+  return {...rest,lost:rest.lost+mine.length,blocked:rest.blocked+mine.filter(p=>p.blocked).length}
+ }
+ banks.sort((a,b)=>a.order-b.order)
+ return {shapes:added||filled||repainted?laid:shapes,splits,banks,added,filled,repainted,
+  lost:plans.reduce((n,{walk})=>n+(walk?walk.gaps?.length||0:1),0),blocked:plans.reduce((n,p)=>n+p.blocked,0),
+  narrowed:plans.filter(p=>p.walk&&!p.bank.own&&p.walk.walkWidthMm<value.walkWidthMm).length}
+}
+// Every inward bank of a block, or just one selected section.
+function perimeter(shapes,site,value,only,changeSurface=false,solids){
+ const wants=[]
+ for(const [source,parts] of frontages(shapes,site).ways)for(const part of parts)
+  if(part.key&&(!only||part===only))wants.push({source,parts,part,site})
+ return pave(shapes,wants,value,{changeSurface,solids})
+}
+return {face,faces,atCrop,banks,sections,whole,ring,brush,extend,wanted,pave,perimeter}
 })()

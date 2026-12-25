@@ -9,7 +9,8 @@ const platform='transit.bus_stop.platform',stop='transit.bus_stop.assembly'
 const lift='transit.subway_elevator',stairs='transit.subway_stairs'
 const metro='kit.metro',platforms=[platform,stop,lift,stairs,metro]
 const hasPlatform=o=>platforms.includes(o.code)
-const surfaces=[...base,'road.island','crossing.raised_deck',...platforms,'sidewalk.driveway','sidewalk.border']
+const isSpace=o=>o.options?.drawingKind==='space'
+const surfaces=new Set([...base,'road.island','crossing.raised_deck',...platforms,'sidewalk.driveway','sidewalk.border',...Object.keys(global.AtlasSizes?.stand||{})])
 const choices={
  roadWidthMm:[6000,7200,8400,9600,13200,19200],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
  cornerRadiusMm:[1200,1800,2400],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none']
@@ -28,6 +29,16 @@ function allowed(code,key,current){
 // An exact road joint may fall between two 100 mm increments.
 const roadLength={min:100,max:86400,step:100}
 const walkWidth={min:1800,max:12000,step:100}
+// Private ground can also stand well above the street, as a flat block with
+// upright walls. Below the last kerb height it has the heights of a walk.
+const lotRise={kerb:choices.walkHeightMm.at(-1),max:12000,step:100,snap:500}
+function lotHeight(mm,step=lotRise.step){
+ const low=choices.walkHeightMm.reduce((a,b)=>Math.abs(b-mm)<Math.abs(a-mm)?b:a)
+ const high=Math.min(lotRise.max,Math.round(mm/step)*step)
+ return high>lotRise.kerb&&Math.abs(high-mm)<=Math.abs(low-mm)?high:low
+}
+const isLot=o=>o.code===paving&&o.options?.site===true
+const raised=o=>isLot(o)&&o.options.walkHeightMm>lotRise.kerb
 const rampWidth={min:600,max:86400,step:300}
 const islandAxes=[
  {axis:0,key:'widthMm',label:'길이',length:4200,min:1200,max:30000,step:100},
@@ -76,7 +87,9 @@ function readArms(input){
 function read(code,params){
  const output={}
  for(const key of fields(code))if(Object.hasOwn(params,key)){
-  if(!allowed(code,key,params[key]).includes(params[key]))throw Error('도로와 보도 설정값을 확인하세요.')
+  if(key==='walkHeightMm'&&isLot({code,options:params})){
+   if(lotHeight(params[key])!==params[key])throw Error('대지 높이를 확인하세요.')
+  }else if(!allowed(code,key,params[key]).includes(params[key]))throw Error('차도와 보도 설정값을 확인하세요.')
   output[key]=params[key]
  }
  if(code===road){
@@ -90,7 +103,7 @@ function read(code,params){
    output.lengthMm=n
   }
   if(Object.hasOwn(params,'roadClass')){
-   if(!['local','collector','minor','major'].includes(params.roadClass))throw Error('도로 기능을 확인하세요.')
+   if(!['local','collector','minor','major'].includes(params.roadClass))throw Error('도로 종류를 확인하세요.')
    output.roadClass=params.roadClass
   }
  }
@@ -118,22 +131,32 @@ function read(code,params){
   if(!Number.isInteger(n)||n<min||n>max||n%step)throw Error('교통섬 치수를 확인하세요.')
   output[key]=n
  }
+ // A fitted perimeter can end in a partial slab. Its length and its
+ // kerb-to-back width must remain independent when either street changes.
+ // It closes the rest between two kerbs, so it is exact to the millimetre.
+ if(code===paving&&Object.hasOwn(params,'lengthMm')){
+  const n=params.lengthMm,valid=Number.isInteger(n)&&n>=walkWidth.step&&n<=walkWidth.max
+  if(!valid&&!params.site)throw Error('보도 길이를 확인하세요.')
+  if(valid)output.lengthMm=n
+ }
  if(code===paving&&params.site===true){
   output.site=true
   // A fitted site can absorb up to 250 mm at each boundary. Keep ignoring
   // unrelated legacy sidewalk widths when reading ordinary site strips.
   const n=params.walkWidthMm
-  if(Number.isInteger(n)&&Math.abs(n-3000)<=500&&n%walkWidth.step===0)output.walkWidthMm=n
+  if(Number.isInteger(n)&&(output.lengthMm?n>=walkWidth.min&&n<=walkWidth.max:Math.abs(n-3000)<=500&&n%walkWidth.step===0))output.walkWidthMm=n
  }
  else if(code===paving&&Object.hasOwn(params,'walkWidthMm')){
   const n=params.walkWidthMm
-  if(!Number.isInteger(n)||n<walkWidth.min||n>walkWidth.max||n%walkWidth.step)throw Error('보도 폭을 확인하세요.')
+  if(!Number.isInteger(n)||n<walkWidth.min||n>walkWidth.max||n%walkWidth.step&&!output.lengthMm)throw Error('보도 폭을 확인하세요.')
   output.walkWidthMm=n
  }
  if(code===zebra&&R.widthsFor(code).includes(params.widthMm))output.widthMm=params.widthMm
  if(code==='curb.ramp'&&Number.isInteger(params.widthMm)&&params.widthMm>=rampWidth.min&&params.widthMm<=rampWidth.max&&params.widthMm%rampWidth.step===0)output.widthMm=params.widthMm
+ if(global.AtlasOverpass?.supports(code))Object.assign(output,global.AtlasOverpass.read(params))
+ if(global.AtlasRoundabout?.supports(code))Object.assign(output,global.AtlasRoundabout.read(params))
  if(mounted(code)&&Object.hasOwn(params,'liftMm')){
-  if(!Number.isInteger(params.liftMm)||params.liftMm<0||params.liftMm>1000)throw Error('설치 높이는 0~1000 mm 사이입니다.')
+  if(!Number.isInteger(params.liftMm)||params.liftMm<0||params.liftMm>1000)throw Error('설치 높이는 0~1000 mm 사이예요.')
   output.liftMm=params.liftMm
  }
  return output
@@ -284,6 +307,16 @@ function mounted(c){
  return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
   c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
 }
+// Landmarks, signs and drains always lay at street level, whatever was under
+// them. Inside a raised lot they would be gone, so there they stand on its top.
+const fixed=c=>/^(landmark|drainage)\./.test(c)&&!mounted(c)||c==='traffic_control.sign'
+const settles=c=>mounted(c)||fixed(c)
+function putOn(objects,o,layout=context(objects)){
+ if(o.options?.mount||!fixed(o.code))return
+ const top=surface(objects.filter(raised),o.position,null,layout)
+ if(top.priority)o.position[2]=top.z
+ else if(o.position[2]>lotRise.kerb)o.position[2]=0
+}
 // A crossing near the mouth of a T or X has one inbound stop bar.
 // Mid-block crossings have two. Derive both from the road's actual
 // clearance and allowed exits in the local frame of the crossing.
@@ -352,21 +385,58 @@ function approaches(objects,network){
  return rows
 }
 // Contacts are derived state, never serialized into an asset or user scene.
-// Reuse the last result while moving an unrelated figure or changing the camera.
-let lastPlan='',lastContacts
+// Reuse the last results while moving an unrelated figure or changing the camera. A
+// street under the brush is looked at with and without the new piece, in turn.
+const recent=new Map()
 function context(objects){
- const footprint=objects.filter(o=>[road,paving,C,zebra,'curb.ramp'].includes(o.code)||o.options?.buildingType)
- const key=JSON.stringify(footprint.map(o=>[o.instanceId,o.code,o.position,o.rotation,o.options]))
- if(key!==lastPlan){
-  lastContacts=(global.AtlasAccess||global.AtlasContacts).resolve(footprint)
-  if(global.AtlasRoadJoins){
-   lastContacts.network=global.AtlasRoadJoins.resolve(footprint)
-   lastContacts.curves=lastContacts.network.curves
+ let footprint=objects.filter(o=>[road,paving,C,zebra,'curb.ramp'].includes(o.code)||o.options?.buildingType)
+ const Plots=footprint.some(o=>o.code===paving&&o.options.site)&&global.AtlasPlots
+ const streams=objects.filter(o=>o.code==='water.stream')
+ const around=Plots?footprint.concat(objects.filter(o=>o.code===J||Plots.covers(o)&&!footprint.includes(o))):footprint.concat(streams)
+ // A house that stands half on a raised lot changes its walls, see terraces.js. In the
+ // corner of two streets it makes their kerb less round, see roadjoins.js.
+ const meeting=[0,90].every(turn=>footprint.some(o=>o.code===road&&o.rotation%180===turn))
+ const houses=meeting||objects.some(raised)?objects.filter(o=>global.AtlasRoadJoins?.isHouse(o)):[]
+ const Ring=global.AtlasRoundabout,rings=Ring?objects.filter(Ring.is):[]
+ const beside=rings.length?around.concat(objects.filter(o=>o.code.startsWith('road.intersection.')&&!around.includes(o))):around
+ // The pieces of a lot are copies of it, with its colour.
+ const key=JSON.stringify([...new Set([...beside,...houses])].map(o=>[o.instanceId,o.code,o.position,o.rotation,o.options,o.ink]))
+ let contacts=recent.get(key)
+ recent.delete(key)
+ if(!contacts){
+  const mouths=new Map(rings.map(o=>[o.instanceId,Ring.mouths(o,beside)]))
+  const network=global.AtlasRoadJoins?.resolve([...new Set([...footprint,...streams,...houses])]),bends=network?.bends||[]
+  // What is left of a lot meets the streets that cut it with an edge of its own.
+  // Its kerb is as round as that of a walk, but no crossing lowers it.
+  // So is the sidewalk of a roundabout. A flat lot simply runs on below it.
+  const rims=objects.some(raised)?rings.flatMap(o=>Ring.rims({...o,mouths:mouths.get(o.instanceId)})):[]
+  const plots=Plots?Plots.split(around,{bends,rims,corners:(network?.corners||[]).map(c=>({...c,lowered:false}))}):new Map()
+  if(plots.size)footprint=footprint.flatMap(o=>plots.get(o.instanceId)||[o])
+  // No kerb meets a raised lot, and nobody drives off the houses on it.
+  const high=footprint.filter(raised),onHigh=o=>!!o.options?.buildingType&&high.some(p=>support(p,o.position))
+  if(high.length)footprint=footprint.filter(o=>!raised(o)&&!onHigh(o))
+  // Outside a bend a lot lies where the streets are stored, so it has no straight kerb.
+  contacts=(global.AtlasAccess||global.AtlasContacts).resolve(footprint.filter(o=>!o.turn))
+  contacts.plots=plots
+  contacts.mouths=mouths
+  if(network){
+   contacts.network=network
+   contacts.curves=network.curves
+   if(bends.length){
+    global.AtlasBendWalks.trim(contacts.paving,network.masks)
+    global.AtlasBendWalks.border(plots,bends[0].walks||[],network.masks,contacts.paving)
+   }
+   for(const pieces of plots.values())for(const p of pieces){
+    network.masks?.set(p.instanceId,p.mask)
+    if(p.curves)network.curves.set(p.instanceId,p.curves)
+   }
   }
-  lastContacts.approaches=approaches(footprint,lastContacts.network)
-  lastPlan=key
+  contacts.approaches=approaches(footprint,contacts.network)
+  contacts.terraces=high.length?global.AtlasTerraces?.plan(around.filter(o=>!onHigh(o)),contacts,houses):null
  }
- return lastContacts
+ if(recent.size>7)recent.delete(recent.keys().next().value)
+ recent.set(key,contacts)
+ return contacts
 }
 function attach(root,layout){
  if(!layout)return root
@@ -380,6 +450,7 @@ function attach(root,layout){
   curves:layout.curves?.get(id),contacts:layout.paving.get(id)||[],gaps:layout.gaps?.get(id)}
  if(root.code===C)return {...root,landings:layout.crossings.get(id)||{},approaches:layout.approaches?.get(id)}
  if(root.code==='curb.ramp')return {...root,ramp:layout.ramps.get(id)}
+ if(layout.mouths?.has(id))return {...root,mouths:layout.mouths.get(id)}
  return root
 }
 function landing(root,sign){
@@ -404,10 +475,21 @@ function support(root,point){
   const z=global.AtlasForecourt.level(o,x,t,root.approachDropMm||0)
   return {id:root.instanceId,z:root.position[2]+z,priority:3,label:z<0&&o.frontage==='garage'?'지하 진입 경사로':'건물 앞 사유지'}
  }
- if(!surfaces.includes(c))return
+ if(global.AtlasRoundabout?.is(root))return global.AtlasRoundabout.support(root,point)
+ if(!surfaces.has(c)&&!isSpace(root))return
+ // Most streets and strips of a scene are far from the place that is asked for.
+ if((c===paving||c===road)&&!o.mapAngleDeg&&!root.through&&!root.ramp&&!root.mask?.fills){
+  const i=root.rotation%180?1:0,wide=c===road?o.roadWidthMm||7200:o.walkWidthMm||3000
+  const long=o.lengthMm||(o.widthMm||global.ATLAS.items[c].design.dimensions[0])*(o.repeat||1)
+  if(Math.abs(point[i]-root.position[i])>long/2||Math.abs(point[1-i]-root.position[1-i])>wide/2)return
+ }
  const [X,Y]=(o.mapAngleDeg?global.AtlasBearing.rot:rot)([point[0]-root.position[0],point[1]-root.position[1]],360-root.rotation-(o.mapAngleDeg||0))
  const x=Math.abs(X),y=Math.abs(Y),z=root.position[2],H=o.walkHeightMm??150
  const surface=(height,label,priority)=>({z:Math.round(z+height),label,priority,id:root.instanceId})
+ if(isSpace(root)){
+  if(x<=o.widthMm/2&&y<=o.depthMm/2)return surface(o.heightMm,'공간 바닥',5)
+  return
+ }
  if(c===metro){
   // Only the two entrances support people. Keep the open gap at pavement height.
   const [w,d]=global.AtlasKits.items[c].design.dimensions
@@ -450,9 +532,11 @@ function support(root,point){
  const item=global.ATLAS.items[c===stop?platform:c]
  const dims=item.design.dimensions
  if(c==='road.island')return islandContains(o,x,y)?surface(dims[2],item.nameKo,3):null
- const width=c==='curb.ramp'?o.widthMm||1800:dims[0]
- const length=c===road&&o.lengthMm||width*(o.repeat||1)
- if(x>length/2||y>(c===road?o.roadWidthMm||7200:c===paving?o.walkWidthMm||3000:dims[1])/2)return
+ const width=o.widthMm||(c==='curb.ramp'?1800:dims[0])
+ const length=(c===road||c===paving)&&o.lengthMm||width*(o.repeat||1)
+ const fill=root.mask?.fills&&global.AtlasBendWalks.level([X,Y],root.mask.fills)
+ if(fill)return surface(H,fill==='curb'&&H>0?'경계석':'보도',2)
+ if(x>length/2||y>(c===road?o.roadWidthMm||7200:c===paving?o.walkWidthMm||3000:o.depthMm||dims[1])/2)return
  if(c===road){
   if(root.joins&&global.AtlasRoadJoins.outside(root.joins,X,Y,(o.roadWidthMm||7200)/2))return
   return surface(0,'차도',1)
@@ -465,26 +549,35 @@ function support(root,point){
   if(level!=null)return surface(level,'낮춤 구간',4)
   if(zone==='curb'&&H>0)return surface(H,'경계석',2)
  }
- if(c===paving)return surface(H,o.site?'대지':'보도',2)
+ if(root.mask?.round&&!global.AtlasBendWalks.outside([X,Y],[root.mask.round]))return
+ // A lot runs on under the streets and walks that cross it.
+ if(c===paving)return surface(H,o.site?'대지':'보도',o.site?.5:2)
  if(c==='curb.ramp')return surface(H*clamp((750-Y)/1500),'경사로',5)
  if(c.startsWith('curb.transition.'))return surface(H*(.5+(c.endsWith('left')?-X:X)/1200),'전이 연석',4)
  if(c.startsWith('curb.'))return surface(c.endsWith('low')?0:H,'경계석',4)
- return surface(dims[2],item.nameKo,hasPlatform(root)?6:3)
+ return surface(global.AtlasSizes?.stand[c]??dims[2],item.nameKo,hasPlatform(root)?6:3)
 }
+// What nobody can stand on: a lamp, a tree, a house without a yard or a way in.
+const bare=(o,layout)=>o.options?.buildingType?!o.options.frontDepthMm&&!layout.entries?.get(o.instanceId)?.ramp:
+ !surfaces.has(o.code)&&!isSpace(o)&&!global.AtlasRoundabout?.is(o)
 function surface(objects,point,skip,layout=context(objects)){
  let best={z:0,priority:0,label:'기준면'}
  for(const root of objects){
-  if(root.instanceId===skip||layout.network?.covered.has(root.instanceId))continue
-  const shaped=root.code===C||root.code==='curb.ramp'||root.options?.buildingType||
+  if(root.instanceId===skip||bare(root,layout)||layout.network?.covered.has(root.instanceId))continue
+  // A raised strip that runs on under a street would lift what stands there.
+  if(raised(root)&&layout.plots?.get(root.instanceId)?.every(p=>!support(p,point)))continue
+  const shaped=root.code===C||root.code==='curb.ramp'||root.options?.buildingType||layout.mouths?.has(root.instanceId)||
    root.code===road&&layout.network?.byId.has(root.instanceId)||root.code===paving&&
-    (layout.curves?.has(root.instanceId)||layout.network?.masks?.get(root.instanceId)?.panels)
-  const s=support(shaped?attach(root,layout):root,point)
+    (layout.curves?.has(root.instanceId)||['panels','fills'].some(k=>layout.network?.masks?.get(root.instanceId)?.[k]))
+  // Lots along both sides of a bend have the ground up to its curve as well.
+  const more=layout.plots?.get(root.instanceId)?.find(p=>p.added&&support(p,point))
+  const s=support(more||(shaped?attach(root,layout):root),point)
   if(!s||s.priority<best.priority)continue
   // At a shared corner each ramp removes material from the same pavement.
   const sharedCut=s.label==='낮춤 구간'&&best.label===s.label
   if(s.priority>best.priority||(sharedCut?s.z<=best.z:s.z>=best.z))best=s
  }
- if(!best.priority&&layout.network?.corners.length){
+ if(best.priority<1&&layout.network?.corners.length){
   for(const c of layout.network.corners){
    if(c.ids.includes(skip))continue
    if(global.AtlasSideCorners.level(point,[c])==='road')return {z:c.z,priority:1,label:'차도',id:c.ids[0]}
@@ -492,21 +585,53 @@ function surface(objects,point,skip,layout=context(objects)){
  }
  return best
 }
+// Tells what can be the floor at a place, for someone who asks for many places in one
+// scene. A street or a strip counts as far as it goes, with the pieces that a bend adds
+// to it, a house as far as its yard, and anything else always.
+function floors(objects,layout=context(objects)){
+ const list=objects.filter(o=>!bare(o,layout)).map(o=>{
+  const {rotation,position:[x,y],options={}}=o,pieces=layout.plots?.get(o.instanceId)||[]
+  if(options.buildingType&&!layout.entries?.get(o.instanceId)?.ramp){
+   const far=Math.hypot(options.widthMm/2,options.depthMm/2+options.frontDepthMm)+5
+   return {o,box:[x-far,y-far,x+far,y+far]}
+  }
+  const known=(o.code===road||o.code===paving)&&!options.mapAngleDeg&&!layout.network?.masks?.get(o.instanceId)?.fills&&pieces.every(p=>p.box&&!p.mask?.fills)
+  if(!known)return {o}
+  const half=[options.lengthMm||(options.widthMm||global.ATLAS.items[o.code].design.dimensions[0])*(options.repeat||1),
+   o.code===road?options.roadWidthMm||7200:options.walkWidthMm||3000].map(n=>n/2+5)
+  const [w,h]=rotation%180?half.reverse():half,boxes=[[x-w,y-h,x+w,y+h],...pieces.map(p=>p.box)]
+  return {o,box:[0,1,2,3].map(i=>Math[i<2?'min':'max'](...boxes.map(b=>b[i])))}
+ })
+ return ([x,y])=>{
+  const found=[]
+  for(const {o,box:b} of list)if(!b||b[0]<=x&&b[2]>=x&&b[1]<=y&&b[3]>=y)found.push(o)
+  return found
+ }
+}
 // A building rests on its own site. A neighbouring sidewalk only
 // supplies a fallback level for lots drawn directly on the base plane.
-function foundation(objects,item,bank,layout){
+function foundation(objects,item,bank,layout=context(objects)){
+ // A lift or a bus platform never stands on another one, see settleSurfaces.
+ if(hasPlatform(item))return surface(objects.filter(o=>!hasPlatform(o)),item.position,item.instanceId,layout)
+ if(isSpace(item))return surface(objects.filter(o=>!isSpace(o)&&!hasPlatform(o)),item.position,item.instanceId,layout)
+ // The round corner of a street gives way to a house, so its lot is there again.
+ if(layout.network?.corners.length&&global.AtlasRoadJoins.isHouse(item)&&global.AtlasSideCorners.level(item.position,layout.network.corners)==='road')
+  layout=context(objects.filter(o=>o.instanceId!==item.instanceId).concat(item))
  if(item.options.buildingType&&bank?.height!=null){
+  let site
   for(const pad of objects)if(pad.code===paving&&pad.options.site){
-   const site=support(pad,item.position)
-   if(site)return site
+   if(raised(pad)&&layout.plots?.get(pad.instanceId)?.every(p=>!support(p,item.position)))continue
+   const next=support(pad,item.position)
+   if(next&&(!site||raised(pad)&&next.z>site.z))site=next
   }
+  if(site)return site
   return {label:bank.p?.code===road?'골목 접점':'보도 접점',z:bank.height}
  }
- return surface(objects,item.position,item.instanceId,layout)
+ return global.AtlasLevels?.support(objects,item,layout)||surface(objects,item.position,item.instanceId,layout)
 }
 // Re-evaluate only anchors touched by a changed surface, preserving unrelated manual Z values.
-function settle(objects,before,after){
- settleMany(objects,[before,after])
+function settle(objects,before,after,shapes){
+ settleMany(objects,[before,after],shapes)
 }
 // Deleting or shortening the supporting pavement must not leave a loose
 // slope. Check only previously linked ramps so old drawings with detached
@@ -525,14 +650,23 @@ function detachLostCuts(objects,changes){
  return changes.concat(loose.filter(o=>linked.has(o.instanceId)))
 }
 // A linked drag changes many supports, but only needs one final surface layout.
-function settleMany(objects,changes){
- settleSurfaces(objects,detachLostCuts(objects,changes))
+function settleMany(objects,changes,shapes){
+ settleSurfaces(objects,detachLostCuts(objects,changes),shapes)
  global.AtlasMounts?.follow(objects)
 }
-function settleSurfaces(objects,changes){
- const edited=changes.filter(o=>o&&(o.options?.buildingType||surfaces.includes(o.code)))
+function settleSurfaces(objects,changes,shapes){
+ const edited=changes.concat(global.AtlasOverpass?.refresh(objects,shapes)||[]).filter(o=>o&&(o.options?.buildingType||global.AtlasRoadJoins?.isHouse(o)||isSpace(o)||surfaces.has(o.code)||global.AtlasSetFit?.is(o.code)||global.AtlasLevels?.has(o)||global.AtlasPlots?.covers(o)))
  if(!edited.length)return
- const layout=context(objects)
+ const layout=context(objects),now=new Set(objects),was=new Map(changes.filter(o=>o&&!now.has(o)).map(o=>[o.instanceId,o]))
+ // What a plan carried to another place has lost the floor that it had. What stood on
+ // none, as in an older drawing, keeps its height.
+ let floors
+ const moved=new Set(changes.filter(o=>{
+  const from=now.has(o)?was.get(o.instanceId)?.position:null
+  if(!from?.some((n,i)=>i<2&&n!==o.position[i]))return false
+  floors??=objects.map(o=>was.get(o.instanceId)||o).concat([...was.values()]).filter(o=>o.code===paving)
+  return floors.some(floor=>support(floor,from))
+ }))
  const touched=[]
  // Moving a narrow manual ramp can restore a wider automatic one, including
  // anchors outside the manual footprint. A nearby crossing can also trim a wing.
@@ -564,7 +698,7 @@ function settleSurfaces(objects,changes){
    if(bankChanged||edited.some(o=>{
     if(o.instanceId===edge?.roadId)return true
     const [x,y]=A.local(obj,o.position)
-    const half=o.code===road?(o.options.lengthMm||7200*(o.options.repeat||1))/2:o.code===paving?1500*(o.options.repeat||1):4500
+    const half=o.code===road||o.code===paving?(o.options.lengthMm||(o.code===road?7200:3000)*(o.options.repeat||1))/2:4500
     return Math.abs(x)<half+obj.options.widthMm/2&&y>=f-10&&y<=f+walkWidth.max+9600
    }))touched.push(obj)
   }
@@ -583,11 +717,18 @@ function settleSurfaces(objects,changes){
    const [x,y]=rot([point[0]-o.position[0],point[1]-o.position[1]],360-o.rotation)
    return Math.abs(x)<=(o.options.widthMm||1800)/2+1200&&Math.abs(y)<=1050
   }
+  // The arms of a junction set take the ground of a lot. Nobody stays in the air there.
+  if(global.AtlasSetFit?.is(o.code)&&global.AtlasSetFit.boxes(o).some(([l,t,r,b])=>point[0]>=l&&point[0]<=r&&point[1]>=t&&point[1]<=b))return true
   return support(o,point)
  }
+ // A raised lot that loses ground to a street also gives up the narrow rest behind it.
+ const {covers:cuts,meet:touch,takes}=global.AtlasPlots||{},lotOf=o=>o.options.pavingGroup||o.instanceId
+ const cut=cuts&&objects.some(raised)?edited.filter(cuts).flatMap(takes):[]
+ const hit=new Set(cut.length?objects.filter(o=>raised(o)&&cut.some(b=>touch(global.AtlasConstraints.bounds(o),b))).map(lotOf):[])
+ const shrunk=hit.size?objects.filter(o=>raised(o)&&hit.has(lotOf(o))):[]
  // Re-evaluate only anchors on a return that appeared, moved or disappeared.
  let corners=[]
- const changesCorner=o=>o.code===road||o.code===C||o.code===zebra
+ const changesCorner=o=>o.code===road||o.code===C||o.code===zebra||global.AtlasRoadJoins.holds(o)
  if(layout.network&&edited.some(changesCorner)){
   const current=new Set(objects.filter(changesCorner))
   const previous=new Map([...current].map(o=>[o.instanceId,o]))
@@ -601,22 +742,48 @@ function settleSurfaces(objects,changes){
   }
   corners=[...diff.values()]
  }
+ // A walk also carries the ground up to the bend it runs around.
+ const paved=edited.some(o=>o.code===paving)
  const changed=point=>edited.some(o=>affected(o,point))||touched.some(o=>affected(o,point))||
+  shrunk.some(o=>affected(o,point))||paved&&global.AtlasBendWalks?.outside(point,layout.network?.bends)||
   corners.length&&(global.AtlasSideCorners.level(point,corners)||global.AtlasSideCorners.height?.(point,corners,150)!=null)
+ const level=(base,obj)=>{
+  const mapped=!base.priority&&shapes?.length&&global.AtlasMapOrient.surface(shapes,obj.position)
+  return (mapped?.z??base.z)+(obj.options.liftMm||0)
+ }
+ // A space rests on the underlying site. Resolve it before platforms and
+ // furniture, including when the previous site/support has been removed.
+ if(objects.some(isSpace)){
+  const terrain=objects.filter(o=>!isSpace(o)&&!hasPlatform(o))
+  for(const obj of objects)if(isSpace(obj)&&(edited.includes(obj)||changed(obj.position))){
+   const z=level(surface(terrain,obj.position,obj.instanceId,layout),obj)
+   if(z!==obj.position[2]){obj.position[2]=z;touched.push(obj)}
+  }
+ }
  // Set the platform bases before their passengers, independent of scene order.
  // A grade change under the centre can move the entire slab past a tile edge.
  if(objects.some(hasPlatform)){
   const terrain=objects.filter(o=>!hasPlatform(o))
   for(const obj of objects){
    if(!hasPlatform(obj)||!(edited.includes(obj)||changed(obj.position)))continue
-   const z=surface(terrain,obj.position,obj.instanceId,layout).z+(obj.options.liftMm||0)
+   const z=level(surface(terrain,obj.position,obj.instanceId,layout),obj)
    if(z!==obj.position[2]){obj.position[2]=z;touched.push(obj)}
   }
  }
+ const rises=edited.some(raised)||shrunk.length>0
+ // Stairs can turn or get narrower, also by a lot beside them that is raised or
+ // lowered, and those of a stream when one of its bridges comes or goes. Nobody
+ // stays in the air where they were.
+ const {covers,meet}=global.AtlasPlots||{},{bounds}=global.AtlasConstraints||{}
+ const stairs=edited.some(isLot)&&global.AtlasLevels?objects.filter(global.AtlasLevels.has):
+  objects.filter(o=>o.code==='water.stream'&&edited.some(q=>covers(q)&&meet(bounds(o),bounds(q))))
+ const above=global.AtlasLevels?.concerns(edited.concat(stairs),objects,layout)
  for(const obj of objects){
-  if(obj.options?.mount||!mounted(obj.code)||hasPlatform(obj)||!changed(obj.position))continue
+  if(rises&&fixed(obj.code)&&changed(obj.position))putOn(objects,obj,layout)
+  if(obj.options?.mount||!mounted(obj.code)||hasPlatform(obj)||isSpace(obj)||!moved.has(obj)&&!changed(obj.position)&&!above?.(obj))continue
   const bank=layout.entries?.get(obj.instanceId)
-  obj.position[2]=foundation(objects,obj,bank,layout).z+(obj.options.liftMm||0)
+  obj.position[2]=level(foundation(objects,obj,bank,layout),obj)
+  obj.position=global.AtlasStreams?.ashore(objects,obj,layout)||obj.position
  }
 }
 function unit(root,code,id,x,y,r,z,options={}){
@@ -636,6 +803,9 @@ function assemble(root){
   return {parts:[part],relations:global.AtlasMounts.relations(root)}
  }
  if(global.AtlasKits?.items[root.code])return global.AtlasKits.expand(root)
+ if(global.AtlasOverpass?.supports(root))return global.AtlasOverpass.expand(root)
+ if(global.AtlasRoundabout?.is(root))return global.AtlasRoundabout.expand(root)
+ if(global.AtlasStreams?.supports(root))return global.AtlasStreams.expand(root)
  if(root.covered&&root.code===paving)return {parts:[],relations:[]}
  const A=global.AtlasAvenue
  if(A&&root.code===A.strip&&root.options.repeat>1){
@@ -767,5 +937,5 @@ function assemble(root){
  }
  return {parts,relations}
 }
-global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,roadWidth,dragWidth,walkWidth,rampWidth,islandAxes,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,hasPlatform,support,surface,foundation,settle,settleMany,expand,base}
+global.AtlasGround={context,attach,landing,choices,allowed,defaults,roadLength,roadWidth,dragWidth,walkWidth,lotRise,lotHeight,isLot,raised,rampWidth,islandAxes,fields,read,cornerRadius,settings,arm,editArm,sector,contour,diagonalRamp,profile,inset,level,mounted,settles,putOn,hasPlatform,support,surface,floors,foundation,settle,settleMany,expand,base}
 })(globalThis)

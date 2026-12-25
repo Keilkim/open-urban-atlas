@@ -1,0 +1,162 @@
+{
+ "id": "delineator_post",
+ "nameKo": "시선유도봉",
+ "aliases": [
+  "차선규제봉",
+  "탄력봉",
+  "분리봉"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.delineator_post",
+ "descriptionKo": "차가 넘어오지 못하게 바닥에 줄지어 세운 주황색 플라스틱 봉. 밟혀도 다시 선다.",
+ "parts": [
+  "주황색 봉",
+  "옆 선과 같은 색의 반사 띠",
+  "바닥 고정판"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 400,
+   "max": null,
+   "default": 400,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "시속 60 km 이하 길 40 cm, 70 km 이상 길 70 cm. 아파트 단지는 45 cm(R4)"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "간격",
+   "unit": "mm",
+   "min": 2000,
+   "max": 10000,
+   "default": 3000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "지하차도나 고가 앞은 3~5 m"
+  },
+  {
+   "key": "diameterMm",
+   "labelKo": "굵기",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 80,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "단지 안 도로 기준에 있는 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "도시 길",
+   "params": {
+    "heightMm": 400,
+    "gapMm": 3000,
+    "diameterMm": 80
+   },
+   "whyKo": "시속 60 km 이하"
+  },
+  {
+   "nameKo": "빠른 길",
+   "params": {
+    "heightMm": 700,
+    "gapMm": 5000,
+    "diameterMm": 80
+   },
+   "whyKo": "시속 70 km 이상"
+  },
+  {
+   "nameKo": "아파트 단지",
+   "params": {
+    "heightMm": 450,
+    "gapMm": 2000,
+    "diameterMm": 80
+   },
+   "whyKo": "주차장 갈림길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.ramp",
+   "ruleKo": "지하차도·고가 앞 갈라지는 자리에 세운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.safety_zone",
+   "ruleKo": "안전지대 빗금 위에 줄지어 세운다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.3 시선유도봉, 74쪽",
+   "force": "recommended",
+   "quote": "설계속도가 70km/시 이상인 도로에는 높이 70cm 정도의 시선유도봉을 설치하고, 60km/시 이하인 도로에는 40cm 정도의 시선유도봉을 설치한다.",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "느린 길은 40 cm, 빠른 길은 70 cm짜리를 세운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.3 시선유도봉, 79쪽",
+   "force": "recommended",
+   "quote": "시선유도봉은 차량의 주행속도 및 설치목적에 따라 2～10m 범위 내에서 적절한 간격을 유지할 수 있도록 설치한다.",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "2~10 m 간격으로 세운다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.3 시선유도봉, 79쪽",
+   "force": "recommended",
+   "quote": "지하차도, 고가도로, 터널 및 유출로 전방등 차선이 분리되는 안전지대나 충돌 위험 시설물 앞 : 3～5m",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "지하차도·고가도로 앞에서는 3~5 m 간격"
+  },
+  {
+   "ref": "R4",
+   "law": "단지내도로 교통안전시설의 설치ㆍ관리기준",
+   "article": "시선유도봉",
+   "force": "recommended",
+   "quote": "단지내도로에 적용시 높이는 45㎝로 하고, 지름은 8㎝ 규모의 시설물을 설치한다.",
+   "file": "admrules/국토교통부___본부__고시__단지내도로 교통안전시설의 설치·관리기준__본문.md",
+   "meaningKo": "단지 안 시선유도봉은 높이 45 cm, 지름 8 cm"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.3 시선유도봉, 75쪽",
+   "force": "recommended",
+   "quote": "시선유도봉의 몸체 색상은 주황색을 원칙으로 하되",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "몸통은 주황색이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "갈림길과 우회전 자리에 아주 흔하다",
+ "order": 53
+}

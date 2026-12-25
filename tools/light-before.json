@@ -1,0 +1,8 @@
+[
+ [{"time":0,"sunX":-37,"sunY":9,"shadow":23,"lamps":0,"windows":0,"tint":26},"#f1f6fc","#65727d","#aa3322","#cfe3ea"],
+ [{"time":50,"sunX":-92,"sunY":25,"shadow":53,"lamps":58,"windows":56,"tint":13},"#e4c3b4","#715f66","#b2322c","#d2a476"],
+ [{"time":100,"sunX":-38,"sunY":26,"shadow":20,"lamps":92,"windows":88,"tint":24},"#101b33","#1d2e4b","#251f30","#e4bd78"],
+ [{"time":37,"sunX":-37,"sunY":9,"shadow":23,"lamps":0,"windows":41,"tint":70},"#e7d0c7","#6e646c","#b03229","#beb7b2"],
+ [{"time":76,"sunX":-38,"sunY":26,"shadow":20,"lamps":92,"windows":12,"tint":24},"#766c71","#454658","#69282e","#6e656b"],
+ [{"time":50,"sunX":-92,"sunY":25,"shadow":53,"lamps":58,"windows":56,"tint":13,"color":"#80e3da"},"#e4c3b4","#715f66","#b2322c","#8bb6b4"]
+]

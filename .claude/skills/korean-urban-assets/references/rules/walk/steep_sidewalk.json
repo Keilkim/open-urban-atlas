@@ -1,0 +1,203 @@
+{
+ "id": "steep_sidewalk",
+ "nameKo": "급경사 보도",
+ "aliases": [
+  "비탈길 보도",
+  "계단 붙은 보도"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.steep",
+ "descriptionKo": "언덕이라 1/12보다 가파른 보도. 미끄럼 방지 바닥을 깔고, 넓으면 한쪽에 계단과 손잡이를 붙인다.",
+ "parts": [
+  "미끄럼 방지 바닥",
+  "손잡이",
+  "옆 계단",
+  "평평한 쉼터"
+ ],
+ "params": [
+  {
+   "key": "slopeRatio",
+   "labelKo": "기울기",
+   "unit": "ratio",
+   "min": null,
+   "max": 12,
+   "default": 8,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "1:n. 새 보도는 1/18, 어려워도 1/12까지다. 이 항목은 이미 그보다 가파른 옛길을 위한 것이다. 기본 8은 그림용 값."
+  },
+  {
+   "key": "restSpacingMm",
+   "labelKo": "평평한 쉼터 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 30000,
+   "default": 30000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "가로세로 1.5 m의 평평한 자리를 둔다."
+  },
+  {
+   "key": "stairWidthMm",
+   "labelKo": "옆 계단 폭",
+   "unit": "mm",
+   "min": 600,
+   "max": 2000,
+   "default": 1000,
+   "step": 100,
+   "basis": "design",
+   "refs": [
+    "R1"
+   ],
+   "note": "계단을 붙이라고만 하고 폭 숫자는 없다."
+  },
+  {
+   "key": "handrailHeightMm",
+   "labelKo": "손잡이 높이",
+   "unit": "mm",
+   "min": 800,
+   "max": 900,
+   "default": 850,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "layout",
+   "labelKo": "모양",
+   "options": [
+    "폭 2 m 이상: 비탈+손잡이+계단",
+    "폭 2 m 미만: 비탈+차도 쪽 손잡이",
+    "보도 없음: 담장에 손잡이"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "계단이 붙은 언덕 보도",
+   "params": {
+    "slopeRatio": 8,
+    "layout": "폭 2 m 이상: 비탈+손잡이+계단"
+   },
+   "whyKo": "넓은 언덕길"
+  },
+  {
+   "nameKo": "좁은 언덕 보도",
+   "params": {
+    "slopeRatio": 8,
+    "layout": "폭 2 m 미만: 비탈+차도 쪽 손잡이"
+   },
+   "whyKo": "계단을 놓을 자리가 없는 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "바닥을 거친 미끄럼 방지 포장으로 바꾼다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "sidewalk.stairs",
+   "ruleKo": "18 %보다 가파르면 전체를 계단으로 바꾸는 것이 공원 기준이다",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "6-6",
+   "force": "recommended",
+   "quote": "기존 보도의 종단선형경사가 1/12을 초과하는 불량한 곳 등에서 보행자의 낙상사고 방지 및 예방을 위하여 다음과 같이 안전시설물 설치를 검토할 수 있다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "1/12보다 가파른 옛 보도에는 미끄럼 방지 바닥, 손잡이, 계단을 붙인다"
+  },
+  {
+   "ref": "R2",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "3-3",
+   "force": "must",
+   "quote": "보도의 종단경사는 18분의 1 이하로 하여야 한다. 다만, 지형상 곤란한 경우에는 12분의 1까지 완화할 수 있다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "길 방향 기울기는 1/18, 어려우면 1/12"
+  },
+  {
+   "ref": "R3",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호가목3)가) 단서",
+   "force": "exception",
+   "quote": "지형상 불가능하거나 기존 도로의 증축ᆞ개축 시 불가피하다고 인정되는 경우에는 12분의 1까지 완화할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "언덕이라 어쩔 수 없으면 1/12까지 된다"
+  },
+  {
+   "ref": "R4",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "3-3 설명",
+   "force": "must",
+   "quote": "이 경우에는 30m마다 휴식참을 설치해야 한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "1/12까지 가파르면 30 m마다 평평한 쉼터를 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호가목1)다)",
+   "force": "must",
+   "quote": "30미터마다 1.5미터×1.5미터 이상의 수평면으로 된 참을 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "좁고 비탈진 보도는 30 m마다 평평한 쉼터를 둔다"
+  },
+  {
+   "ref": "R6",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호라목3)나)",
+   "force": "must",
+   "quote": "손잡이의 높이는 바닥면으로부터 0.8미터 이상 0.9미터 이하로 하여야 하며",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "손잡이는 바닥에서 80~90 cm 높이다"
+  },
+  {
+   "ref": "R7",
+   "law": "조경동선시설 KDS 34 50 50(국토교통부 고시 제2024-743호)",
+   "article": "4.8.1",
+   "force": "must",
+   "quote": "경사가 18%를 초과하는 경우는 보행에 어려움이 발생되지 않도록 계단을 설치한다.",
+   "file": "guides/kds34/KDS_34_50_50_조경동선시설.txt",
+   "meaningKo": "18 %보다 가파르면 비탈길 대신 계단으로 한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "언덕 동네에 흔하지만 땅의 기울기를 먼저 그려야 한다",
+ "unknownsKo": [
+  "붙이는 계단의 폭과 손잡이 간격 숫자가 없다"
+ ],
+ "order": 97
+}

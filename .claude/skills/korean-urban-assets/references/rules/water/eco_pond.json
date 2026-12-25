@@ -1,0 +1,241 @@
+{
+ "id": "eco_pond",
+ "nameKo": "생태연못과 습지",
+ "aliases": [
+  "생태습지",
+  "잠자리 연못",
+  "둠벙",
+  "인공습지"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.eco_pond",
+ "descriptionKo": "물풀과 곤충이 사는 얕은 못. 가장자리가 굽고 물 깊이가 여러 가지다.",
+ "parts": [
+  "얕은 물가",
+  "깊은 가운데",
+  "물풀",
+  "돌과 통나무",
+  "관찰 데크"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "가장 작은 크기 5 × 5 m"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "물을 맑게 하는 습지는 길이가 폭의 1~4배다(R5)"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "가장 깊은 곳",
+   "unit": "mm",
+   "min": 1000,
+   "max": 1500,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R9"
+   ],
+   "note": "얕으면 겨울에 바닥까지 언다. 가장자리는 얕게 시작한다. 잠자리 연못은 10~30 cm인 얕은 곳도 둔다(R9)"
+  },
+  {
+   "key": "openWaterPct",
+   "labelKo": "풀 없이 비워 둔 물 넓이",
+   "unit": "%",
+   "min": 60,
+   "max": null,
+   "default": 60,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "잠자리 연못의 값이다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "생태연못",
+    "잠자리 연못",
+    "농촌 둠벙",
+    "물 맑히는 습지"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 생태연못",
+   "params": {
+    "widthMm": 5000,
+    "lengthMm": 5000,
+    "kind": "생태연못"
+   },
+   "whyKo": "학교와 동네 공원"
+  },
+  {
+   "nameKo": "잠자리 연못",
+   "params": {
+    "widthMm": 8000,
+    "lengthMm": 12000,
+    "openWaterPct": 60,
+    "kind": "잠자리 연못"
+   },
+   "whyKo": "물 넓이의 60%를 비워 둔다"
+  },
+  {
+   "nameKo": "둠벙",
+   "params": {
+    "widthMm": 5000,
+    "lengthMm": 7000,
+    "kind": "농촌 둠벙"
+   },
+   "whyKo": "농촌의 작은 하천에 두는 물웅덩이. 그림용 크기"
+  },
+  {
+   "nameKo": "큰 습지",
+   "params": {
+    "widthMm": 30000,
+    "lengthMm": 70000,
+    "kind": "물 맑히는 습지"
+   },
+   "whyKo": "청계천 생태습지가 2,100㎡다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.reed",
+   "ruleKo": "물가에 갈대와 부들을 심는다. 물 깊이 0~30 cm에서 자란다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "sidewalk.deck_path",
+   "ruleKo": "관찰 데크를 물가에 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 20(생태못 및 인공습지)",
+   "article": "4.7.3(1)",
+   "force": "must",
+   "quote": "작고 얕은 연못은 겨울의 동결과 여름의 고온으로 인해 서식생물에 치명적인 영향을 받을 수 있으므로 최소 5×5 m의 크기와 1∼1.5 m의 수심을 확보한다.",
+   "file": "guides/kds34/KDS_34_70_20_생태못_및_인공습지.txt",
+   "meaningKo": "작고 얕으면 겨울에 얼고 여름에 뜨거워진다. 그래서 5×5 m, 깊이 1~1.5 m는 되어야 한다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 70 20(생태못 및 인공습지)",
+   "article": "4.2(3)",
+   "force": "must",
+   "quote": "최소 폭은 5 m 이상 확보하고 주변 식재를 위해 공간을 확보한다.",
+   "file": "guides/kds34/KDS_34_70_20_생태못_및_인공습지.txt",
+   "meaningKo": "생태연못은 폭 5 m 이상이다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 70 20(생태못 및 인공습지)",
+   "article": "4.4.2(3)바",
+   "force": "must",
+   "quote": "수 면적의 60% 이상은 개방 수면으로 하여 비상하는 곤충을 유도할 수 있도록 한다.",
+   "file": "guides/kds34/KDS_34_70_20_생태못_및_인공습지.txt",
+   "meaningKo": "잠자리 연못은 물 넓이의 60% 이상을 비워 둔다."
+  },
+  {
+   "ref": "R4",
+   "law": "소하천설계기준",
+   "article": "제8장 제1절 4.3(1)",
+   "force": "recommended",
+   "quote": "둠벙은 농촌지역의 소하천에서 주로 도입하며",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "둠벙은 농촌의 작은 하천에 주로 두는 물웅덩이다. 모아 둔 물을 하천에 보탠다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 60 05 4.3(3)",
+   "force": "recommended",
+   "quote": "인공습지의 형상: 유체의 저항을 최소화하기 위해 종/횡비가 1:1~4:1",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물을 맑게 하는 습지는 길이가 폭의 1~4배다."
+  },
+  {
+   "ref": "R6",
+   "law": "소하천설계기준",
+   "article": "제9장 표 4.3-1",
+   "force": "recommended",
+   "quote": "정수식물 0㎝ ∼ 약 30㎝",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "갈대·부들은 물 깊이 0~30 cm에서 자란다."
+  },
+  {
+   "ref": "R7",
+   "law": "조경설계기준 KDS 34 70 20(생태못 및 인공습지)",
+   "article": "4.2(4)",
+   "force": "must",
+   "quote": "호안은 곡선으로 처리하고, 바닥에 적정한 기울기를 두어 다양한 생물 서식공간으로 설계한다.",
+   "file": "guides/kds34/KDS_34_70_20_생태못_및_인공습지.txt",
+   "meaningKo": "가장자리는 곡선으로 한다."
+  },
+  {
+   "ref": "R8",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "생물서식처 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "생태습지 : 1개소(2,100㎡)",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천 생태습지는 2,100㎡다."
+  },
+  {
+   "ref": "R9",
+   "law": "조경설계기준 KDS 34 70 20(생태못 및 인공습지)",
+   "article": "4.4.2(3)다",
+   "force": "must",
+   "quote": "수심은 잠자리 산란·우화를 고려한 10~30cm, 겨울철 동결·여름철 수온을 고려한 1.0m 이상인 곳을 부분적으로 확보하며, 평균수심은 30cm 이상이 되도록 한다.",
+   "file": "guides/kds34/KDS_34_70_20_생태못_및_인공습지.txt",
+   "meaningKo": "잠자리 연못은 알을 낳는 10~30 cm 얕은 곳과, 겨울에 얼지 않는 1 m 넘는 깊은 곳을 함께 둔다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공원과 학교에 흔하고 가장 작은 크기가 정해져 있다",
+ "order": 198
+}

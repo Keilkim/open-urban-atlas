@@ -2,6 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 const R=require('../app/recipes')
+require('../app/strokepath')
 const S=require('../app/roadstroke')
 require('../app/roadjoins')
 const road=(id='new',x=0,y=0,r=0,options={},z=0)=>R.create(id,'road.straight',x,y,r,z,options)
@@ -39,7 +40,10 @@ assert.deepEqual(path([x,y,back,y,x]),[straight])
 assert.deepEqual(path([x,y,back,[0,0],x]),[straight,down,[7200,14400,0,180,21600],[0,7200,0,270,21600]])
 assert.deepEqual(path([[200,0],[100,14400]]),[[0,7200,0,90,21600]])
 assert.deepEqual(path([[7200,500],[10300,-350],[14400,410]]),[straight])
-assert.deepEqual(path(Array.from({length:145},(_,i)=>[i*100,i*95])),[straight])
+// A slanted line bends once and still ends at the hand. It must not depend on
+// which of two nearly equal axes a trembling hand happens to favour.
+for(const [k,end] of [[.95,13700],[1,14400],[1.05,15100]])
+ assert.deepEqual(path(Array.from({length:145},(_,i)=>[i*100,i*100*k])),[straight,[14400,end/2,0,90,end+7200]])
 const sampled=Array.from({length:144},(_,i)=>[14400,i*100+100])
 assert.deepEqual(path([x,...sampled]),[straight,down])
 for(const width of [3000,4500,6000,7200,8400,9600]){
@@ -65,8 +69,10 @@ const main=road('main',0,0,0,{repeat:3,roadWidthMm:9600})
 const branch=(from,to,snap=true,objects=[main])=>run([to],objects,road('new',...from),snap).roads[0]
 assert.deepEqual(run([], [main],road('new',0,0,90)),{roads:[],remove:[]})
 assert.deepEqual(run([[0,1000]], [main]),{roads:[],remove:[]})
-assert.equal(span(run([[3599,0]]).roads[0]),7200)
-assert.equal(span(run([[3600,0]]).roads[0]),14400)
+// The street ends where the hand stopped, not at the next whole module. Only
+// a hand that is already close to a whole module is drawn to it.
+for(const [to,mm] of [[3600,10800],[5000,12200],[6800,14000],[6900,14400],[7500,14400],[7600,14800]])
+ assert.equal(span(run([[to,0]]).roads[0]),mm,to)
 const t=branch([0,-20000],[0,-3200])
 assert.equal(range(t)[1],4800)
 assert.equal(range(branch([0,2600],[0,20000]))[0],-4800)
@@ -84,7 +90,22 @@ for(const side of [-1,1])for(const dir of [-1,1]){
  assert.deepEqual(range(edge),[-18000,18000])
  assert.equal(AtlasRoadJoins.resolve([main,edge]).nodes[0].kind,'tee')
  assert.equal(cross(6900,false).position[0],side*6900)
- assert.equal(AtlasRoadJoins.resolve([main,cross(6300)]).nodes[0].kind,'cross')
+ // Nor a stub of up to half a street, 0.9 to 3.4 m. A longer arm is meant.
+ for(const n of [6300,5800,5300,4800,3800])
+  assert.deepEqual([cross(n).position[0],AtlasRoadJoins.resolve([main,cross(n)]).nodes[0].kind],[side*7200,'tee'],n)
+ assert.equal(cross(3300).position[0],side*3300)
+ assert.equal(AtlasRoadJoins.resolve([main,cross(3300)]).nodes[0].kind,'cross')
+ // With its end below the new street there is no arm, and nothing moves.
+ assert.equal(cross(9000).position[0],side*9000)
+}
+// Two streets that end about here become clean corners both.
+{
+ const pair=[road('one',0,0,0,{lengthMm:21600}),road('two',500,20000,0,{lengthMm:21600})]
+ for(const n of [5000,6200,7000]){
+  const both=run([[n,34000]],pair,road('new',n,-14000)).roads[0]
+  assert.equal(both.position[0],7700,n)
+  assert.ok(AtlasRoadJoins.resolve([...pair,both]).nodes.every(o=>o.kind==='tee'))
+ }
 }
 
 const old=road('old',0,0,0,{repeat:2})
@@ -162,4 +183,78 @@ for(const angle of [0,90,180,270]){
  const four=place(extended,'vertical',[atSeam,-24000],[atSeam,15000])
  assert.deepEqual(nodes(four).map(n=>n.kind).sort(),['bend','cross'])
 }
-console.log('PASS · continuous turns, retracing, diagonal jitter, six widths, T/X snapping, collinear joins, custom styles, long drags')
+// A slanted stroke across a street makes one plain junction where the hand
+// crossed, never a second carriageway squeezed against the first.
+{
+ const through=R.create('through','road.straight',0,0,0,0,{lengthMm:36000})
+ const cross=(points,options)=>{
+  const state=S.start(R.create('new','road.straight',...points[0],0,0,{}),[through],true,{slack:900,step:100,...options})
+  for(const p of points.slice(1))S.extend(state,p)
+  const {roads,remove}=S.plan(state),objects=[through].filter(o=>!remove.includes(o.instanceId))
+   .concat(roads.map((o,i)=>({...o,instanceId:o.instanceId||'part'+i})))
+  return {objects,nodes:globalThis.AtlasRoadJoins.resolve(objects).nodes}
+ }
+ for(const degrees of [30,45,60,90,120,135,150])for(const wobble of [0,250]){
+  const [c,s]=[Math.cos(degrees*Math.PI/180),Math.sin(degrees*Math.PI/180)]
+  const points=Array.from({length:41},(_,i)=>{const t=-13000+650*i,w=wobble*Math.sin(i*1.7);return [2000+t*c-w*s,t*s+w*c]})
+  const {objects,nodes}=cross(points)
+  assert.equal(objects.length,2,degrees+'°')
+  assert.deepEqual(nodes.map(n=>n.kind),['cross'],degrees+'°')
+  assert.ok(Math.abs(nodes[0].x-2000)<900,degrees+'° meets at '+nodes[0].x)
+ }
+ // A hand that first runs beside the street and then turns means both parts.
+ const beside=cross([[-14000,-11000],[-6000,-11000],[8000,-11000],[8000,-4000],[8000,12000]])
+ assert.equal(beside.objects.length,3)
+ assert.deepEqual(beside.nodes.map(n=>n.kind).sort(),['bend','cross'])
+ // With a fixed direction the hand only sets the length.
+ for(const [axis,rotation] of [[0,0],[1,90]]){
+  const {objects}=cross([[-9000,-30000],[2000,-26000],[4000,-15000]],{axis})
+  assert.equal(objects.length,2)
+  assert.equal(objects[1].rotation%180,rotation)
+ }
+ // Going on from an open end lines up with it, also from half a street aside.
+ for(const aside of [-3000,-1200,900,3000]){
+  const {objects}=cross([[22000,aside],[33000,aside],[44000,aside]])
+  assert.equal(objects.length,1,aside+' mm aside')
+ }
+}
+// A stroke that runs into itself keeps the longest part that does not. Nothing
+// would be left of it if the whole stroke were refused.
+{
+ const C=require('../app/constraints'),number=roads=>roads.map((o,i)=>({...o,instanceId:o.instanceId||'part'+i}))
+ const clash=({roads})=>number(roads).some((o,i,all)=>C.check(all.slice(0,i),null,o,{stroke:true}))
+ const fit=points=>{
+  const state=S.start(road('new',...points[0]),[],true,{slack:900,step:100})
+  for(const p of points.slice(1))S.extend(state,p)
+  return {whole:S.plan(state),...S.fit(state,plan=>({issue:clash(plan)?{self:true}:null}))}
+ }
+ const total=roads=>roads.reduce((sum,o)=>sum+span(o),0)
+ for(const [points,mm] of [
+  [[[0,0],[-13738,-3313],[-3768,-5781],[6861,-5113],[-1299,-10923],[-3768,-521]],75000],
+  [[[0,0],[-11431,14156],[6708,22650],[-7011,33217],[3083,15119],[-4250,9457],[1759,3410]],110000],
+ ])for(const path of [points,points.slice().reverse()]){
+  const {whole,roads,issue,trimmed}=fit(path)
+  assert.ok(clash({roads:whole.roads})||path!==points)
+  assert.equal(issue,null)
+  assert.ok(!clash({roads}))
+  assert.equal(!!trimmed,clash({roads:whole.roads}))
+  assert.ok(total(roads)>mm,'kept '+total(roads))
+ }
+ // A loop closes into one block, wherever on it the hand began.
+ for(const [rx,ry] of [[9000,9000],[20000,14000]])for(let k=0;k<24;k++){
+  const at=i=>{const a=(k/24+i/40)*2*Math.PI;return [Math.round(rx*Math.cos(a)),Math.round(ry*Math.sin(a))]}
+  const {roads,issue}=fit(Array.from({length:40},(_,i)=>at(i)))
+  assert.equal(issue,null)
+  assert.equal(roads.length,4,'start '+k)
+  const plan=globalThis.AtlasRoadJoins.resolve(roads.map((o,i)=>({...o,instanceId:'side'+i})))
+  assert.deepEqual(plan.nodes.map(n=>n.kind),['bend','bend','bend','bend'],'start '+k)
+ }
+ // A narrow way back is spread to the width of the street instead.
+ for(const gap of [4000,5000,6500]){
+  const {roads,trimmed}=fit([[0,0],[40000,0],[40000,gap],[12000,gap]])
+  assert.ok(!trimmed)
+  assert.equal(roads.length,3)
+  assert.equal(Math.abs(roads[2].position[1]-roads[0].position[1]),7200)
+ }
+}
+console.log('PASS · continuous turns, retracing, diagonal jitter, six widths, T/X snapping, collinear joins, slanted crossings, fixed direction, custom styles, long drags, strokes that run into themselves')

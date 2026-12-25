@@ -125,7 +125,8 @@ def check_asset(folder, meta, tax, pilot, palette, embedded):
     require(meta["plannedProductionId"] == pilot.get("production_id") and meta["productionId"] == "A02"
             and meta["sourceModule"] in ("art/street.js", "art/city.js", "art/mobility.js", "art/more-city.js",
                                           "art/more-ground.js", "art/more-mobility.js", "art/traffic.js",
-                                          "art/metro.js", "art/sidewalk.js", "art/avenue.js", "art/construction.js")
+                                          "art/metro.js", "art/sidewalk.js", "art/avenue.js", "art/construction.js",
+                                          "art/landmark.js")
             and (ROOT / meta["sourceModule"]).is_file(), f"{code} 제작 출처")
     dims = meta["design"]["dimensions"]
     require(vector(dims, 3) and min(dims) > 0 and len(meta["footprint"]) >= 3
@@ -219,7 +220,7 @@ def main():
     recipes = {c for c in tax if tax[c]["kind"] == "recipe"}
     concepts = {c for c in assets if tax[c]["photo_protocol"] == "concept_only"}
     view_count = len(assets) * len(VIEWS)
-    require(assets | recipes == set(tax) and (len(assets - concepts), len(concepts), len(recipes)) == (110, 6, 9),
+    require(assets | recipes == set(tax) and (len(assets - concepts), len(concepts), len(recipes)) == (127, 6, 9),
             "초안의 현장 확인 대상·창작 도안·조합 수 불일치")
     require(set(embedded) == assets, "앱 내장 그림 목록 불일치")
     require(len(p0) == 30 and p0 - assets == {CROSSING, JUNCTION}

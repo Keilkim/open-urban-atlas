@@ -1,0 +1,498 @@
+{
+ "id": "traffic_island",
+ "nameKo": "교통섬·보행섬",
+ "aliases": [
+  "대피섬",
+  "안전섬"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "road.island",
+ "proposedCode": "road.island",
+ "descriptionKo": "차를 나누거나 건너던 사람이 쉬어 가게 차도 안에 돋운 섬. 지금 있는 섬은 4.2 × 1.8 m(약 7.6㎡) 하나라 기본 9㎡보다 작고, 세모 모양과 물방울 모양이 없다.",
+ "parts": [
+  "연석",
+  "섬 바닥",
+  "사람이 지나는 낮은 길",
+  "표지"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "넓이",
+   "unit": "m2",
+   "min": 9,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R5"
+   ],
+   "note": "자리가 없으면 도시 5㎡, 시골 7㎡까지(R5)"
+  },
+  {
+   "key": "refugeWidthMm",
+   "labelKo": "사람이 서는 폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "차도를 건너는 방향으로 잰 폭"
+  },
+  {
+   "key": "curbHeightMm",
+   "labelKo": "연석 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 250,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R9",
+    "R10",
+    "R11"
+   ],
+   "note": "25 cm 이하. 교차로의 섬에는 눕힌 연석을 쓰고 그때는 15 cm 이하다(R10, R11). 횡단보도와 만나는 자리는 턱을 없앤다(R9)"
+  },
+  {
+   "key": "sideGapMm",
+   "labelKo": "섬과 차로 사이 틈",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R14",
+    "R21"
+   ],
+   "note": "세모 섬은 시속 40~50 km 길 0.5~1 m, 60 km 0.75~1.5 m, 80 km 1~2 m(R14). 회전교차로의 분리교통섬은 들어오는 쪽 0.5 m, 나가는 쪽 1 m(R21). 자리마다 값이 달라 가장 작은 값을 아래 한계로 썼다"
+  },
+  {
+   "key": "cornerRadiusMm",
+   "labelKo": "섬 끝을 둥글린 반지름",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R15",
+    "R20",
+    "R21"
+   ],
+   "note": "세모 섬은 모서리에 따라 0.5~1.5 m(R15). 회전교차로의 분리교통섬은 들어오는 쪽 0.5 m, 나가는 쪽 1.5 m(R21). 큰 물방울 섬은 0.75 m(R20)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "길쭉한 보행섬",
+    "세모 섬(우회전)",
+    "물방울 섬(회전교차로)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R12",
+    "R8"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "긴 보행섬",
+   "params": {
+    "shape": "길쭉한 보행섬",
+    "areaM2": 12,
+    "refugeWidthMm": 2000
+   },
+   "whyKo": "6 × 2 m. 넓은 길의 횡단보도 가운데"
+  },
+  {
+   "nameKo": "세모 교통섬",
+   "params": {
+    "shape": "세모 섬(우회전)",
+    "areaM2": 20,
+    "refugeWidthMm": 3000
+   },
+   "whyKo": "옛 큰 교차로"
+  },
+  {
+   "nameKo": "회전교차로 섬",
+   "params": {
+    "shape": "물방울 섬(회전교차로)",
+    "areaM2": 10,
+    "refugeWidthMm": 2000
+   },
+   "whyKo": "들어오고 나가는 차 사이"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.refuge",
+   "ruleKo": "횡단보도가 지나는 자리는 바닥을 낮춘다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "road.intersection.turn_lane",
+   "ruleKo": "우회전차로를 나누는 세모 섬은 새로 만들 때 될 수 있으면 피한다. 걷는 사람이 먼저인 길(제한속도 시속 30 km 이하)에는 만들지 않는다",
+   "refs": [
+    "R7",
+    "R13",
+    "R26"
+   ]
+  },
+  {
+   "with": "road.intersection.roundabout.*",
+   "ruleKo": "회전교차로에는 들어오는 길마다 볼록한 분리교통섬을 둔다. 섬을 둘 자리가 모자란 초소형과 소형에서만 바닥에 그린다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.intersection.*",
+   "ruleKo": "세모 섬 바깥을 도는 우회전 길은 반지름 15~30 m로 돌리고 보통 차로보다 넓게 그린다. 반지름 18 m면 버스·트럭 5 m, 트레일러 7 m",
+   "refs": [
+    "R16",
+    "R17"
+   ]
+  },
+  {
+   "with": "road.intersection.three_way",
+   "ruleKo": "시골 국도에서 트레일러가 많이 드나드는 공장 지역의 세 갈래 교차로에는 샛길 입구에 길이 15~25 m, 폭 5 m까지인 큰 물방울 섬을 둔다. 큰길 가장자리에서 2~4 m 물러난다",
+   "refs": [
+    "R18",
+    "R19",
+    "R20",
+    "R27"
+   ]
+  },
+  {
+   "with": "landscape.tree",
+   "ruleKo": "섬 위에는 앞을 가리는 나무를 심지 않는다. 조형물이나 그늘막도 운전자의 앞을 가리지 않는 자리에만 둔다",
+   "refs": [
+    "R22",
+    "R23"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.safety_zone",
+   "ruleKo": "자리가 모자라 섬이 가장 작은 크기에도 못 미치면, 돋운 섬 대신 바닥에 빗금만 칠한다",
+   "refs": [
+    "R24"
+   ]
+  },
+  {
+   "with": "crossing.raised_deck",
+   "ruleKo": "이미 있는 교통섬으로 건너는 횡단보도는 바닥을 높여 차를 늦출 수 있다. 시속 30 km 이하로 묶는 길에서만 쓴다. 과속방지턱은 교차로에서 15 m 안에 둘 수 없다",
+   "refs": [
+    "R25",
+    "R29",
+    "R30"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도는 섬의 끝이나 모서리에서 1.5 m 이상 안쪽을 지나게 한다",
+   "refs": [
+    "R28"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 라. 크기와 명칭, 97쪽",
+   "force": "must",
+   "quote": "일반적인 교통섬의 최소 크기는 보행자의 대피장소에 필요하다고 인정되는 9㎡ 이상이 되어야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "교통섬은 9㎡ 이상이 기본이다"
+  },
+  {
+   "ref": "R2",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 1 제2호나목",
+   "force": "must",
+   "quote": "보행교통섬의 최소폭은 1.5미터로 하여야 한다.",
+   "file": "annex/보행안전법시행규칙_별표1_시설구조.txt",
+   "meaningKo": "사람이 서는 교통섬은 폭 1.5 m 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제2호나목3)",
+   "force": "must",
+   "quote": "보행섬의 최소 폭은 1.5미터로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "보행섬은 폭 1.5 m 이상"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제2항제1호",
+   "force": "must",
+   "quote": "차도에 접하여 연석을 설치하는 경우 그 높이는 25센티미터 이하로 할 것",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 옆 연석은 25 cm를 넘지 않는다"
+  },
+  {
+   "ref": "R5",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 라. 크기와 명칭, 97쪽",
+   "force": "exception",
+   "quote": "용지 폭 등의 제약으로 부득이한 경우에도 도시지역은 5㎡ 이상, 지방지역은 7㎡ 이상의 면적이 확보되어야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "어쩔 수 없으면 도시 5㎡, 시골 7㎡까지"
+  },
+  {
+   "ref": "R6",
+   "law": "사람중심도로 설계지침",
+   "article": "제2조",
+   "force": "recommended",
+   "quote": "도로 횡단 보행자의 안전 및 편의성과 교통정온화를 위해 도로의 중앙에 설치하는 보행자의 대피섬을 말한다.",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "보행섬은 길 가운데서 잠깐 쉬어 가는 섬이다"
+  },
+  {
+   "ref": "R7",
+   "law": "사람중심도로 설계지침",
+   "article": "제29조제3항",
+   "force": "recommended",
+   "quote": "우회전차로의 도류화를 위한 교통섬은 횡단 보행자 안전을 위하여 가급적 설치하지 않으며",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "우회전 교통섬은 될 수 있으면 만들지 않는다"
+  },
+  {
+   "ref": "R8",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제3편 3.3.5 교통섬 2) 분리교통섬, 201쪽",
+   "force": "recommended",
+   "quote": "회전교차로의 분리교통섬은 연석을 이용한 돌출된 형태의 설치를 원칙으로 하지만, 분리교통섬 규모가 작거나 설치가 불가능한 초소형 및 소형 회전교차로에서는 다음과 같은 형태를 고려한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "회전교차로에서는 들어오는 차와 나가는 차 사이에 볼록한 섬을 두는 것이 원칙이다. 자리가 모자란 초소형과 소형에서만 오돌토돌한 포장이나 바닥 그림으로 바꾼다"
+  },
+  {
+   "ref": "R9",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 마. 연석의 설치, 100쪽",
+   "force": "recommended",
+   "quote": "연석의 높이는 25cm 이하가 적당하며, 횡단보도와 접속되는 지점에서는 장애인, 유모차, 자전거 등의 통행을 위하여 턱이 없도록 설치해야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "연석은 25 cm 이하로 하고, 횡단보도와 만나는 자리는 턱을 없앤다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-6 연석 (3) 수직형과 경사형의 사용 위치",
+   "force": "recommended",
+   "quote": "평면교차로나 입체교차로에서 교통섬 또는 분리대에 설치되는 연석은 경사형으로 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "교차로의 교통섬에는 바퀴가 넘을 수 있게 눕힌 연석을 쓴다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-6 연석 (2) 경사형 연석",
+   "force": "recommended",
+   "quote": "전면의 경사가 1:1~1:1.2이면 포장 면으로부터의 높이는 15cm 이하이어야 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "앞면을 눕힌 연석은 높이 15 cm 이하다"
+  },
+  {
+   "ref": "R12",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 다. 형식의 선정, 94쪽",
+   "force": "recommended",
+   "quote": "도류시설물의 가장 일반적인 시설인 삼각교통섬은 직진 교통류와 우회전 교통류의 분리를 목적으로 우회전 차로의 설치시 주로 사용하는 삼각형 모양과",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "세모 섬은 곧장 가는 차와 우회전하는 차를 나눈다"
+  },
+  {
+   "ref": "R13",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3 다., 67쪽",
+   "force": "recommended",
+   "quote": "단, 사람 우선인 도로에서는 교통섬 설치를 지양해야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "걷는 사람이 먼저인 길에는 교통섬을 만들지 않는다"
+  },
+  {
+   "ref": "R14",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-13, 98쪽",
+   "force": "must",
+   "quote": "80  60  50∼40 구분 S1  2.00  1.50  1.00 S2  1.00  0.75  0.50 O1  1.50  1.00  0.50 O2  1.0  0.75  0.50",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "세모 섬은 차로에서 시속 40~50 km 길 0.5~1 m, 60 km 0.75~1.5 m, 80 km 1~2 m 떨어진다"
+  },
+  {
+   "ref": "R15",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-14, 98쪽",
+   "force": "must",
+   "quote": "선단의 최소 곡선변경(단위 : m) Ri  Ro  Rn 0.5∼1.0  0.5  0.5∼1.5",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "세모 섬의 뾰족한 끝은 반지름 0.5 m 이상으로 둥글린다"
+  },
+  {
+   "ref": "R16",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-11, 94쪽",
+   "force": "recommended",
+   "quote": "예) R=8m  예) R2=15~30m",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "세모 섬을 두면 우회전 길의 반지름은 15~30 m다. 섬이 없는 작은 모퉁이는 8 m쯤이다"
+  },
+  {
+   "ref": "R17",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-8, 84쪽",
+   "force": "recommended",
+   "quote": "17  7.5 18  7.0 5.0  8.0 19~ 6.5 21",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "우회전 길 폭: 반지름 18 m면 버스·트럭 기준 5 m, 트레일러 기준 7 m"
+  },
+  {
+   "ref": "R18",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 다. 형식의 선정, 95쪽",
+   "force": "recommended",
+   "quote": "지방지역의 국도에 적용 가능한 큰 물방울교통섬을 적용한 도류시설물은 세미트레일러의 진출입이 많은 공장지역의 세갈래교차로에 설치하는 것을 원칙으로",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "큰 물방울 섬은 시골 국도에서 트레일러가 많이 드나드는 공장 지역의 세 갈래 교차로에 둔다"
+  },
+  {
+   "ref": "R19",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.1.2 (3) 3) 큰 물방울교통섬 ①, 438쪽",
+   "force": "recommended",
+   "quote": "이 때 위 모서리가 상위도로의 측대에서 2.0~4.0m 떨어지도록 R을 결정하여야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "물방울 섬의 머리는 큰길 가장자리에서 2~4 m 물러난다"
+  },
+  {
+   "ref": "R20",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.1.2 (3) 3) 큰 물방울교통섬 ③, 440쪽",
+   "force": "recommended",
+   "quote": "물방울의 길이는 약 25m 되도록 하며 모서리는 R=0.75인 원곡선으로 둥글림을 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "두 길이 105도보다 크게 벌어져 만날 때 큰 물방울 섬은 길이 25 m쯤이고, 끝을 반지름 0.75 m로 둥글린다"
+  },
+  {
+   "ref": "R21",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제3편 3.3.5 그림 3-32, 202쪽",
+   "force": "recommended",
+   "quote": "섬과 차로 사이: 진입차로 쪽 0.5, 진출차로 쪽 1.0, 회전차로 쪽은 진입 모서리 0.5와 진출 모서리 1.0, 횡단보도 바깥 부분 0.5 섬 모서리 반지름: 진입 쪽 R=0.5, 진출 쪽 R=1.5",
+   "file": "guides/junction/junction_202506.figures.txt",
+   "meaningKo": "회전교차로의 분리교통섬은 들어오는 차로에서 0.5 m, 나가는 차로에서 1 m 떨어지고, 모서리는 반지름 0.5 m와 1.5 m다"
+  },
+  {
+   "ref": "R22",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.1 나. 기본 원칙 ③, 69쪽",
+   "force": "must",
+   "quote": "교통섬 내에 시인성을 떨어뜨리는 식수 등을 하여서는 안 된다",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "섬 안에는 앞을 가리는 나무 같은 것을 심지 않는다"
+  },
+  {
+   "ref": "R23",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.2 참고 1 교통섬 점검 체크리스트, 451쪽",
+   "force": "recommended",
+   "quote": "운전자 시야 방해시설은 없는가? ① 양호 - 분수, 교목, 조형물, 그늘막, 지하철 출입구",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "앞을 가리기 쉬운 것: 분수, 키 큰 나무, 조형물, 그늘막, 지하철 출입구"
+  },
+  {
+   "ref": "R24",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 라. 크기와 명칭, 97쪽",
+   "force": "recommended",
+   "quote": "교통섬이나 분리대가 필요하다고 판단되는데도 불구하고 폭 등의 최소 규정치를 만족하지 못할 경우에는 노면표시를 사용하는 것이 좋다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "섬이 필요해도 가장 작은 크기를 못 채우면 돋우지 말고 바닥에 그린다"
+  },
+  {
+   "ref": "R25",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.2.4 나. 보행안전성 개선, 449쪽",
+   "force": "recommended",
+   "quote": "차량의 교통섬 횡단보도에서의 저속통행을 유도하기 위해 노면요철포장, 고원식횡단보도, 과속방지턱 등의 교통정온화시설 설치한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "이미 있는 교통섬을 고칠 때는 섬으로 건너는 횡단보도 앞에서 오돌토돌한 포장이나 높인 횡단보도 같은 것으로 차를 늦춘다"
+  },
+  {
+   "ref": "R26",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.2.2 운영실태 점검, 445쪽",
+   "force": "recommended",
+   "quote": "사람 우선    - 교차로의 제한속도가 30km/h 이하",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "걷는 사람이 먼저인 길은 제한속도가 시속 30 km 이하인 길이다"
+  },
+  {
+   "ref": "R27",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.1.2 (3) 1) 설치형태 그림, 436쪽",
+   "force": "recommended",
+   "quote": "큰 물방울교통섬: 길이 15~25, 폭 5 이하, 상위도로에서 2~4 떨어짐",
+   "file": "guides/junction/junction_202506.figures.txt",
+   "meaningKo": "큰 물방울 섬은 길이 15~25 m, 폭 5 m까지이고 큰길에서 2~4 m 떨어진다"
+  },
+  {
+   "ref": "R28",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "부록 1.1.2 (3) 5) 분리섬 내 횡단보도 설치상세 그림, 444쪽",
+   "force": "recommended",
+   "quote": "물방울섬: 횡단보도 가장자리에서 섬 끝까지 1.5 이상 삼각섬: 횡단보도 양쪽 가장자리에서 섬 모서리까지 각각 1.5 이상",
+   "file": "guides/junction/junction_202506.figures.txt",
+   "meaningKo": "횡단보도는 섬의 끝이나 모서리에서 1.5 m 이상 안쪽을 지난다"
+  },
+  {
+   "ref": "R29",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 533",
+   "force": "must",
+   "quote": "제한속도를 30㎞/h 이하로 제한할 필요가 있는 도로에서 횡단보도를 노면보다 높게하여 운전자의 주의를 환기시킬 필요가 있는 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "높인 횡단보도는 시속 30 km 이하로 묶는 길에 둔다"
+  },
+  {
+   "ref": "R30",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 2.5.1",
+   "force": "must",
+   "quote": "교차로로부터 15미터 이내",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "과속방지턱은 교차로에서 15 m 안에 두지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "큰 교차로와 긴 횡단보도에 꼭 필요하고 최소 넓이가 있다",
+ "order": 39
+}

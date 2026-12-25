@@ -1,0 +1,150 @@
+{
+ "id": "campsite",
+ "nameKo": "야영장",
+ "aliases": [
+  "캠핑장",
+  "오토캠핑장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.campsite",
+ "descriptionKo": "천막 자리와 화장실, 취사장이 있는 곳. 자동차를 대는 자리도 있다.",
+ "parts": [
+  "천막 자리",
+  "화로",
+  "취사장",
+  "화장실",
+  "울타리",
+  "안내소"
+ ],
+ "params": [
+  {
+   "key": "siteAreaM2",
+   "labelKo": "천막 자리 하나",
+   "unit": "m2",
+   "min": 15,
+   "max": null,
+   "default": 25,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "자동차 야영장은 차 한 대에 50㎡ 이상"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "빌려주는 천막 사이",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "야영장이 미리 쳐 두고 빌려주는 천막과 트레일러 사이. 손님이 치는 천막 자리에는 정한 거리가 없다"
+  },
+  {
+   "key": "sites",
+   "labelKo": "자리 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "천막",
+    "자동차"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 야영장",
+   "params": {
+    "sites": 12
+   },
+   "whyKo": "15㎡ 이상"
+  },
+  {
+   "nameKo": "오토캠핑장",
+   "params": {
+    "kind": "자동차",
+    "siteAreaM2": 50,
+    "sites": 24
+   },
+   "whyKo": "차 한 대에 50㎡"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.public_toilet",
+   "ruleKo": "화장실·취사장 같은 건물은 모두 합쳐 야영장 넓이의 10 %보다 작게 짓는다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "관광진흥법 시행령",
+   "article": "별표 1 제4호다목(야영장업)",
+   "force": "must",
+   "quote": "야영용 천막을 칠 수 있는 공간은 천막 1개당 15제곱미터 이상을 확보할 것",
+   "file": "annex/관광진흥법시행령_별표1_등록기준.txt",
+   "meaningKo": "천막 한 채 자리"
+  },
+  {
+   "ref": "R2",
+   "law": "관광진흥법 시행령",
+   "article": "별표 1 제4호다목(야영장업)",
+   "force": "must",
+   "quote": "차량 1대당 50제곱미터 이상의 야영공간",
+   "file": "annex/관광진흥법시행령_별표1_등록기준.txt",
+   "meaningKo": "차 한 대 자리"
+  },
+  {
+   "ref": "R3",
+   "law": "관광진흥법 시행규칙",
+   "article": "별표 7 제1호바목",
+   "force": "must",
+   "quote": "야영용 시설 사이에는 3미터 이상의 거리를 두어야 한다.",
+   "file": "annex/관광진흥법시행규칙_별표7_야영장안전.txt",
+   "meaningKo": "야영장이 쳐 둔 천막과 트레일러는 불이 옮지 않게 3 m 이상 뗀다"
+  },
+  {
+   "ref": "R4",
+   "law": "관광진흥법 시행령",
+   "article": "별표 1 제4호다목(야영장업)",
+   "force": "must",
+   "quote": "바닥면적 합계가 야영장 전체면적의 100분의 10 미만일 것.",
+   "file": "annex/관광진흥법시행령_별표1_등록기준.txt",
+   "meaningKo": "건물은 적게"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "강변과 산 밑에 있고 자리 크기가 등록 기준에 있다",
+ "order": 318
+}

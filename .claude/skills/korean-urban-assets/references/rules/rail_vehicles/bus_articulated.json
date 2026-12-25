@@ -1,0 +1,198 @@
+{
+ "id": "bus_articulated",
+ "nameKo": "굴절버스",
+ "aliases": [
+  "두 칸 버스",
+  "전기 굴절버스"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.bus_articulated",
+ "descriptionKo": "두 칸을 이어 가운데가 꺾이는 긴 버스. 간선급행버스(BRT)처럼 전용차로를 달리는 노선에 어울린다.",
+ "parts": [
+  "앞칸",
+  "주름 이음",
+  "뒤칸",
+  "문 서너 개",
+  "지붕 위 상자"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 19000,
+   "default": 18000,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "보통 차는 13,000까지지만 굴절버스는 19,000까지 된다. 기본값은 그림용"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 2490,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "기본값은 그림용"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 3400,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "기본값은 그림용"
+  },
+  {
+   "key": "sectionCount",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "세 칸짜리는 따로 허락(특례)을 받아야 한다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "power",
+   "labelKo": "힘",
+   "options": [
+    "전기",
+    "천연가스",
+    "수소"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "두 칸 굴절버스",
+   "params": {
+    "lengthMm": 18000,
+    "sectionCount": 2
+   },
+   "whyKo": "간선급행버스 노선"
+  },
+  {
+   "nameKo": "곡선에서 꺾인 모습",
+   "params": {
+    "lengthMm": 18000
+   },
+   "whyKo": "사거리를 도는 장면. 가운데를 20도쯤 꺾는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.bus_stop.median",
+   "ruleKo": "긴 정류장이 필요하다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.lane.bus",
+   "ruleKo": "3.25 m 이상 차로를 달린다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 31",
+   "force": "exception",
+   "quote": "길 이 19미터 이내 라. 굴절버스",
+   "file": "annex/자동차기준_별표31_길이너비특례.txt",
+   "meaningKo": "굴절버스는 19 m까지 된다"
+  },
+  {
+   "ref": "R2",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R3",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R4",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제2조제35호",
+   "force": "must",
+   "quote": "각각 독립적인 차실을 갖춘 견인자동차와 피견인자동차를 연결하여 굴절이 되는 자동차로서",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "굴절버스는 두 칸을 이어 가운데가 꺾인다"
+  },
+  {
+   "ref": "R5",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "하나의 정차구역의 최대 길이는 일반버스 2대의 길이로 제한",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "한 정차 구역은 버스 두 대 길이까지다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제5항",
+   "force": "must",
+   "quote": "간선급행버스체계 전용차로의 차로폭은 3.25미터 이상으로 하되, 정류장의 앞지르기차로 등 부득이한 경우에는 3미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "간선급행버스 차로는 3.25 m 이상이다"
+  },
+  {
+   "ref": "R7",
+   "law": "이투데이: 3칸 굴절차량",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "3칸 굴절버스 시범운행 사업에 대해 자동차관리법상 차량의 길이 제한 등과 관련한 특례를 부여했다.",
+   "file": "web/vehicle_3sect_etoday.txt",
+   "meaningKo": "세 칸짜리 굴절버스는 따로 허락을 받아야 달린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "간선급행버스 그림에 필요하다. 꺾이는 이음을 새로 만들어야 한다",
+ "unknownsKo": [
+  "우리나라 굴절버스의 실제 길이ㆍ높이를 적은 공개 자료를 찾지 못했다"
+ ],
+ "order": 150
+}

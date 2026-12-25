@@ -2,10 +2,10 @@
 // footprint, not the contact area of individual feet under a canopy.
 window.AtlasBlueprint=function(o){
  'use strict'
- const E=window.AtlasExtrude,{widthMm:w,heightMm:h,depthMm:d,stretch:s}=o
+ const E=window.AtlasExtrude,{widthMm:w,heightMm:h,depthMm:d}=o
  const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" font-family="Arial,Apple SD Gothic Neo,Malgun Gothic,sans-serif">']
  const round=n=>Math.round(n*100)/100
- const fmt=n=>round(n/10)+' cm'
+ const fmt=n=>n<1000?round(n/10)+' cm':round(n/1000)+' m'
  const rect=(x,y,width,height,fill,extra='')=>parts.push('<rect x="'+round(x)+'" y="'+round(y)+'" width="'+round(width)+'" height="'+round(height)+'" fill="'+fill+'" '+extra+'/>')
  function label(x,y,value,size=16,color='#173f39',align='start',extra=''){
   const escaped=String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -39,20 +39,22 @@ window.AtlasBlueprint=function(o){
  const points=E.contour(o).map(p=>xy(p).join(',')).join(' ')
  parts.push('<defs><clipPath id="face"><polygon points="'+points+'"/></clipPath></defs><g clip-path="url(#face)">')
  rect(x,y,w*k,h*k,o.color)
- for(const a of o.details){
-  const [u,v]=xy(E.map(o,[a.x,a.y])),[r,b]=xy(E.map(o,[a.x+a.w,a.y+a.h]))
-  rect(u,v,r-u,b-v,a.color)
+ for(const {lo:[a,b],hi:[c,e],color} of E.patches(o)){
+  const [u,v]=xy([a*w,b*h]),[r,z]=xy([c*w,e*h])
+  rect(u,v,r-u,z-v,color)
  }
  parts.push('</g><polygon points="'+points+'" fill="none" stroke="#183c36" stroke-linejoin="round" stroke-width="2"/>')
- for(const anchor of o.lights||[]){
-  const [u,v]=xy(E.map(o,anchor))
-  parts.push('<circle cx="'+u+'" cy="'+v+'" r="4" fill="#ffcb54" stroke="#815109"/>')
+ for(const [i,anchor] of (o.lights||[]).entries()){
+  const [u,v]=xy(E.spot(o,anchor))
+  const {color,gain}=E.lightProfile(o,i)
+  parts.push('<circle cx="'+u+'" cy="'+v+'" r="4" fill="'+(gain?color||'#ffcb54':'none')+'" stroke="#815109"/>')
  }
  measure(x,y+h*k+19,w*k,fmt(w))
  measure(x-20,y+h*k,h*k,fmt(h),true)
  heading(775,154,'02   입체도')
  const iso=E.draw(o,45)
- parts.push('<svg x="790" y="184" width="330" height="327" viewBox="'+iso.box.join(' ')+'">'+iso.html+'</svg>')
+ // The sheet leaves the editor, so no colour may wait for the light of a scene.
+ parts.push('<svg x="790" y="184" width="330" height="327" viewBox="'+iso.box.join(' ')+'">'+(window.AtlasDaylight?.plain(iso.html)??iso.html)+'</svg>')
  heading(60,600,'03   평면 외곽')
  const top=691-d*k/2
  rect(x,top,w*k,d*k,'#e5f0ec','stroke="#48776b" stroke-width="1.6"')
@@ -64,7 +66,8 @@ window.AtlasBlueprint=function(o){
   label(775+124*i,638,key,15,'#507269')
   label(775+124*i,668,fmt(value),19,'#154d44','start','font-weight="600"')
  }
- if(s){
+ const bands=E.bands(o)
+ for(const [i,s] of bands.entries()){
   const across=s.axis==='x',a=s.startMm,b=s.baseMm-s.endMm,n=(across?w:h)-a-b
   const u=x+(across?a*k:0),v=y+(across?0:a*k)
   rect(u,v,(across?n:w)*k,(across?h:n)*k,'#ffbf49','fill-opacity=".24"')
@@ -73,12 +76,15 @@ window.AtlasBlueprint=function(o){
    if(across)line(u+offset,y-10,u+offset,y+h*k+10,'#ab6500',style)
    else line(x-10,v+offset,x+w*k+10,v+offset,'#ab6500',style)
   }
-  rect(775,697,15,15,'#ffbf49')
-  label(801,710,(across?'폭':'높이')+' 조절 구간   '+fmt(n),16,'#774606')
-  label(775,742,(across?'왼쪽 ':'위 ')+fmt(a)+' 고정      '+(across?'오른쪽 ':'아래 ')+fmt(b)+' 고정')
- }else label(775,712,'전체를 비례 조절')
+  const row=bands.length===1?710:693+i*38
+  const count=E.repeatLayout(o).find(b=>b.k===(across?0:1))?.count
+  rect(775,row-13,15,15,'#ffbf49')
+  label(801,row,(across?'옆으로':'위로')+' 늘어나는 곳   '+fmt(n)+(count?' · 무늬 '+count+(across?'칸':'줄'):''),16,'#774606')
+  label(775,row+(bands.length===1?32:17),(across?'왼쪽 ':'위 ')+fmt(a)+' 그대로      '+(across?'오른쪽 ':'아래 ')+fmt(b)+' 그대로',14)
+ }
+ if(!bands.length)label(775,712,'전체가 함께 늘어나요.')
  line(775,767,1138,767)
- label(775,796,'입력한 치수를 기준으로 그린 모형입니다.',15,'#507269')
+ label(775,796,'입력한 치수를 기준으로 그린 모형이에요.',15,'#507269')
  parts.push('</svg>')
  return new Blob(parts,{type:'image/svg+xml;charset=utf-8'})
 }

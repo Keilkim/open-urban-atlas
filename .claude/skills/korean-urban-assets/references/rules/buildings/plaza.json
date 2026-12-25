@@ -1,0 +1,154 @@
+{
+ "id": "plaza",
+ "nameKo": "광장",
+ "aliases": [
+  "역전광장",
+  "교통광장",
+  "근린광장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.plaza",
+ "descriptionKo": "나무와 의자가 둘레에 있고 가운데가 트인 넓은 바닥.",
+ "parts": [
+  "넓은 바닥 포장",
+  "둘레 나무",
+  "의자",
+  "조형물",
+  "바닥분수",
+  "게시판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "광장 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 2000,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "광장 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 30000,
+   "step": 2000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "plantDropMm",
+   "labelKo": "심는 자리가 낮은 정도",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 100,
+   "step": 50,
+   "basis": "design",
+   "refs": [
+    "R2"
+   ],
+   "note": "얼마나 낮출지는 정하지 않았다. 나무를 지키거나 보기 좋고 안전하게 하려고 필요하면 낮추지 않아도 된다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "교차점광장",
+    "역전광장",
+    "주요시설광장",
+    "중심대광장",
+    "근린광장",
+    "경관광장",
+    "지하광장",
+    "건축물부설광장"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "역 앞 광장",
+   "params": {
+    "kind": "역전광장",
+    "widthMm": 60000,
+    "depthMm": 40000
+   },
+   "whyKo": "역 앞"
+  },
+  {
+   "nameKo": "동네 작은 광장",
+   "params": {
+    "kind": "근린광장",
+    "widthMm": 20000,
+    "depthMm": 15000
+   },
+   "whyKo": "주택가 가운데"
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.subway_entrance",
+   "ruleKo": "지하광장은 지하철역과 바로 잇는다",
+   "refs": []
+  },
+  {
+   "with": "road.intersection.four_way",
+   "ruleKo": "교차점광장은 여러 길이 만나는 곳에 차를 나누려고 만든다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제50조제2호나목(1)",
+   "force": "must",
+   "quote": "주민의 사교, 오락, 휴식 및 공동체 활성화 등을 위하여 근린주거구역별로 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "동네마다 하나씩 두는 작은 광장"
+  },
+  {
+   "ref": "R2",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제51조제13호",
+   "force": "must",
+   "quote": "나무, 화초, 잔디 등을 심는 경우에는 그 식재면의 높이를 인접한 포장면의 바닥 높이보다 낮게 할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "심는 자리를 낮춰 빗물을 받는다"
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제49조제1항",
+   "force": "must",
+   "quote": "교통광장ㆍ일반광장ㆍ경관광장ㆍ지하광장 및 건축물부설광장",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광장의 다섯 갈래"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "역 앞·시청 앞에 있지만 크기가 제각각이다",
+ "unknownsKo": [
+  "광장 크기"
+ ],
+ "order": 284
+}

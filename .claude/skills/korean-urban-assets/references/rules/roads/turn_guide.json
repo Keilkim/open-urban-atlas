@@ -1,0 +1,225 @@
+{
+ "id": "turn_guide",
+ "nameKo": "교차로 안 유도선·유턴 구역",
+ "aliases": [
+  "좌회전 유도선",
+  "좌회전 대기 차로",
+  "유턴 구역선"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.turn_guide",
+ "descriptionKo": "교차로 안에서 차가 도는 길을 잇는 흰 점선. 좌회전하며 기다리는 자리와 유턴 구역도 점선으로 그린다.",
+ "parts": [
+  "점선",
+  "대기선(좌회전 자리)"
+ ],
+ "params": [
+  {
+   "key": "dashMm",
+   "labelKo": "점선에서 칠한 길이",
+   "unit": "mm",
+   "min": 500,
+   "max": 1000,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "빈 길이도 같다. 유턴 구역은 0.5 m로 정해져 있다"
+  },
+  {
+   "key": "waitLineMm",
+   "labelKo": "좌회전 대기선 폭",
+   "unit": "mm",
+   "min": 300,
+   "max": 600,
+   "default": 300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "uturnWidthMm",
+   "labelKo": "유턴 구역선 폭",
+   "unit": "mm",
+   "min": 300,
+   "max": 450,
+   "default": 300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "radiusMm",
+   "labelKo": "도는 길 반지름",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ],
+   "note": "직각에 가깝게 만나는 교차로에서 좌회전하는 길은 15~30 m면 알맞다(R7). 꼭 지키는 한계가 아니라 권하는 값이다. 더 작게 돌면 기다리는 차와 스치기 쉬워서 유도선이 오히려 더 필요하다. 유턴 구역에는 쓰지 않는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "도는 길 유도선",
+    "좌회전 대기 자리",
+    "유턴 구역"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "좌회전 유도선",
+   "params": {
+    "kind": "도는 길 유도선",
+    "dashMm": 1000,
+    "radiusMm": 15000
+   },
+   "whyKo": "좌회전차로가 두 줄인 큰 교차로"
+  },
+  {
+   "nameKo": "좌회전 대기 자리",
+   "params": {
+    "kind": "좌회전 대기 자리",
+    "dashMm": 500,
+    "waitLineMm": 300
+   },
+   "whyKo": "초록불에 교차로 안에서 기다린다"
+  },
+  {
+   "nameKo": "유턴 구역",
+   "params": {
+    "kind": "유턴 구역",
+    "dashMm": 500,
+    "uturnWidthMm": 300
+   },
+   "whyKo": "중앙선 자리에 흰 네모를 이어 그린다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.*",
+   "ruleKo": "교차로 안에서만 쓴다. 다른 차를 막지 않는 자리에 꼭 필요한 만큼만 그린다",
+   "refs": [
+    "R4",
+    "R5",
+    "R8"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.center_line",
+   "ruleKo": "유턴 구역은 한쪽이 3차로 이상인 길에서 중앙선 자리에 그린다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525 그림",
+   "force": "must",
+   "quote": "525 유도선표시: 점선 l1 = l2 = 50~100",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "교차로 안 점선은 0.5~1 m 칠하고 같은 만큼 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525의2 그림",
+   "force": "must",
+   "quote": "525의2 좌회전유도차로표시: 앞쪽 정지선의 폭 d = 30~60, 점선 l1 = l2 = 50~100",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "교차로 안 좌회전 대기선은 폭 30~60 cm"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 502 그림",
+   "force": "must",
+   "quote": "502 유턴구역선표시: 폭 30~45, 칠한 길이와 빈 길이 l1 = l2 = 50",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "폭 30~45 cm 네모를 50 cm씩 띄워 그린다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525",
+   "force": "must",
+   "quote": "교차로에서 통행하여야 할 통행유도선이 필요한 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "차가 도는 길을 알려 주는 점선이다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525의2",
+   "force": "must",
+   "quote": "교차로 안에서 좌회전하기 위해 대기하는 차량이 다른 교통을 방해하지 않는 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "다른 차를 막지 않는 자리에 그린다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 502",
+   "force": "must",
+   "quote": "편도 3차로 이상의 도로에서 차마의 유턴이 허용된 구간 또는 장소내의 필요한 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "유턴 구역은 한쪽이 3차로 이상인 길에 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.4 나. 도류로의 곡선반경, 83쪽",
+   "force": "recommended",
+   "quote": "교차각이 90도에 가까울 경우 도류로의 평면곡선반경을 15~30m 정도로 설계하면 무리가 없다. 평면곡선반경이 작은 경우에는 대기 자동차와 접촉할 수 있으므로, 운전자의 주행궤적을 명확하게 하기 위해서 유도차로를 함께 설치하는 것이 바람직하다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "직각에 가까운 교차로에서 좌회전하는 길은 반지름 15~30 m면 된다. 반지름이 작으면 유도선을 함께 그린다"
+  },
+  {
+   "ref": "R8",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 바. 유도차선, 101쪽",
+   "force": "recommended",
+   "quote": "유도차선의 설치는 최소한으로 하여 평면교차로 내에서 주행하는 자동차를 방해하지 않도록 배려하는 것이 필요하다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "유도선이 너무 많으면 헷갈리므로 꼭 필요한 만큼만 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰 교차로 안을 채우는 표시다",
+ "unknownsKo": [
+  "유도선의 폭은 법 그림에 숫자가 없다"
+ ],
+ "order": 73
+}

@@ -9,8 +9,8 @@ const require=createRequire(import.meta.url)
 globalThis.Recipes=require('../app/recipes.js')
 for(const name of ['terrain','parkimport'])require('../app/'+name+'.js')
 for(const name of ['bearing','mapshapes','maplayout','mapedits','mappresets','mapclearance','mapjoins','maporient','mapzebra','mapfittings'])require('../app/'+name+'.js')
-for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners','lots','forecourt','access','ground',
- 'constraints','islands','cornercuts','intersections','scramble','frontage','modulerow','extrude','facility','daylight','buildings','mounts','scene','analysis'])require('../app/'+name+'.js')
+for(const name of ['catalog','sizes','kits','levels','overpass','roundabout','streams','streamplan','words','avenue','inks','striping','contacts','roadjoins','sidecorners','lots','forecourt','access','ground',
+ 'constraints','plots','plotedges','terraces','bendwalks','islands','cornercuts','intersections','scramble','frontage','modulerow','extrude','facility','daylight','civic','civicplans','buildings','mounts','setfit','scene','analysis'])require('../app/'+name+'.js')
 
 function main(files){
  const json=files[0]==='--json'

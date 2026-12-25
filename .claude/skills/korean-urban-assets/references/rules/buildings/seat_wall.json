@@ -1,0 +1,133 @@
+{
+ "id": "seat_wall",
+ "nameKo": "앉음벽",
+ "aliases": [
+  "걸터앉는 벽",
+  "화단 턱"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.seat_wall",
+ "descriptionKo": "걸터앉을 수 있는 낮은 벽. 화단의 흙을 막는 턱을 겸한다.",
+ "parts": [
+  "낮은 벽",
+  "윗돌",
+  "뒤쪽 화단"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 340,
+   "max": 460,
+   "default": 420,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "흙을 막는 벽이면 화단보다 5 cm 높게 끝낸다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "윗면 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 400,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "곧음",
+    "굽음",
+    "ㄱ자"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "화단 둘레",
+   "params": {
+    "shape": "굽음"
+   },
+   "whyKo": "나무 아래"
+  },
+  {
+   "nameKo": "광장 가장자리",
+   "params": {
+    "shape": "곧음",
+    "lengthMm": 8000
+   },
+   "whyKo": "긴 자리"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.green_strip",
+   "ruleKo": "녹지와 포장이 만나는 선에 놓는다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.1.2(1)",
+   "force": "must",
+   "quote": "앉음벽의 높이는 34∼46 cm로 한다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "앉기 좋은 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.1.1(4)",
+   "force": "recommended",
+   "quote": "지형의 높이차 극복을 위한 흙막이구조물을 겸할 때는 녹지와 포장부위의 경계부에 배치한다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "놓는 자리"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.1.2(2)",
+   "force": "must",
+   "quote": "지형의 높이차 극복을 위한 흙막이구조물을 겸할 경우에는 녹지보다 5 cm 높게 마감하도록 설계하며",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "흙이 넘치지 않게 5 cm 높인다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "광장·공원 화단 둘레에 흔하다",
+ "order": 295
+}

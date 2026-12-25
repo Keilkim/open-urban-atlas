@@ -1,0 +1,119 @@
+{
+  "assetId": "KR-DRAFT-LANDMARK-DDP-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landmark.ddp",
+  "nameKo": "동대문디자인플라자",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDMARK-DDP-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      258000,
+      124000,
+      29000
+    ],
+    "attributes": {
+      "shape": {
+        "value": "irregular",
+        "status": "known",
+        "basis": "designed"
+      },
+      "material": {
+        "value": "metal",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 29000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -129000,
+      -62000
+    ],
+    [
+      129000,
+      -62000
+    ],
+    [
+      129000,
+      62000
+    ],
+    [
+      -129000,
+      62000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/landmark.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -115486,
+        -87022,
+        233889,
+        173000
+      ],
+      "sha256": "9b00dc78a9c77b9dabe6e94804ef4c4a7f4f886743ee9ff9d92defe0c21e59cc"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -149246,
+        -79298,
+        286658,
+        144956
+      ],
+      "sha256": "4d01dfde37b0678e9e3beea696285e711a352d6da7b838afb2aa79ce807d2597"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -118402,
+        -91957,
+        233889,
+        171269
+      ],
+      "sha256": "c12552db6be85535eda31b7bbed5da3c40e57c6f984debcd968e7997aad6bd13"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -137411,
+        -77513,
+        286658,
+        140148
+      ],
+      "sha256": "6e3e61b5e9ec8dc0ff157f64367b58715d434f31d4c440858f72089c38282703"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke",
+    "roofFill",
+    "vegetationFill",
+    "windowFill"
+  ]
+}

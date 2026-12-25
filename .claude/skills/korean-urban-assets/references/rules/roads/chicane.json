@@ -1,0 +1,282 @@
+{
+ "id": "chicane",
+ "nameKo": "지그재그 도로(시케인)",
+ "aliases": [
+  "시케인",
+  "S자 도로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.calming.chicane",
+ "descriptionKo": "곧은 길을 일부러 좌우로 흔들어 차를 느리게 하는 길. 둥글게 휘는 것과 꺾이는 것이 있다.",
+ "parts": [
+  "휘는 차로",
+  "엇갈린 화단",
+  "연석"
+ ],
+ "params": [
+  {
+   "key": "shiftMm",
+   "labelKo": "옆으로 밀리는 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": 4500,
+   "default": 2000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "note": ""
+  },
+  {
+   "key": "shiftLengthMm",
+   "labelKo": "미는 데 드는 길이",
+   "unit": "mm",
+   "min": 5500,
+   "max": 19750,
+   "default": 7750,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "note": "옆으로 2 m면 시속 30·40·50 km에서 7.75·11·13.5 m"
+  },
+  {
+   "key": "curveRadiusMm",
+   "labelKo": "휘는 반지름",
+   "unit": "mm",
+   "min": 30000,
+   "max": 90000,
+   "default": 30000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R2"
+   ],
+   "note": "시속 30 km 30 / 40 km 60 / 50 km 90 m"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "이어서 놓을 때 간격",
+   "unit": "mm",
+   "min": 10000,
+   "max": 40000,
+   "default": 20000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R8"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "모양",
+   "options": [
+    "둥글게 휨(슬라롬형)",
+    "꺾임(크랭크형)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "key": "designSpeed",
+   "labelKo": "길의 빠르기",
+   "options": [
+    "시속 30 km",
+    "시속 40 km",
+    "시속 50 km"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "단지 안 S자 길",
+   "params": {
+    "kind": "둥글게 휨(슬라롬형)",
+    "designSpeed": "시속 30 km",
+    "shiftMm": 2000,
+    "shiftLengthMm": 7750,
+    "curveRadiusMm": 30000,
+    "gapMm": 20000
+   },
+   "whyKo": "부드럽게 두 번 휜다"
+  },
+  {
+   "nameKo": "주차 칸을 엇갈린 길",
+   "params": {
+    "kind": "꺾임(크랭크형)",
+    "designSpeed": "시속 30 km",
+    "shiftMm": 2500,
+    "shiftLengthMm": 8500,
+    "curveRadiusMm": 30000,
+    "gapMm": 30000
+   },
+   "whyKo": "길가 주차를 좌우로 번갈아 둔다. 꺾인 모서리는 3~5 m로 둥글린다"
+  },
+  {
+   "nameKo": "시속 40 km 길",
+   "params": {
+    "kind": "둥글게 휨(슬라롬형)",
+    "designSpeed": "시속 40 km",
+    "shiftMm": 2000,
+    "shiftLengthMm": 11000,
+    "curveRadiusMm": 60000,
+    "gapMm": 40000
+   },
+   "whyKo": "완만하게 휜다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "시속 30~50 km 길에 쓰고, 차가 빨리 지나가야 하는 큰길에는 두지 않는다",
+   "refs": [
+    "R9",
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "with": "road.apartment_drive",
+   "ruleKo": "아파트 단지 길은 휘게 하거나 방지턱을 두어 시속 20 km로 다니게 한다",
+   "refs": [
+    "R12"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 나",
+   "force": "recommended",
+   "quote": "지그재그 형태의 도로에는 곡선 형태인 슬라롬형과 직선 형태인 크랭크형이 있으며",
+   "file": "admrules/국토교통부___본부__예규__교통정온화 시설 설치 및 관리지침__본문.md",
+   "meaningKo": "둥글게 휘는 슬라롬형과 꺾이는 크랭크형이 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 그림",
+   "force": "recommended",
+   "quote": "(A) 슬라롬형 지그재그 도로(편도 1차로) R1~2=30~60m",
+   "file": "web/A_fig_153569789_zigzag.txt",
+   "meaningKo": "슬라롬형은 반지름 30~60 m로 휜다"
+  },
+  {
+   "ref": "R3",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 그림",
+   "force": "recommended",
+   "quote": "(B) 크랭크형 지그재그 도로(편도 1차로) F(Fillet)1~2=3~5m",
+   "file": "web/A_fig_153569789_zigzag.txt",
+   "meaningKo": "크랭크형은 모서리를 3~5 m로 둥글린다"
+  },
+  {
+   "ref": "R4",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 표",
+   "force": "recommended",
+   "quote": "곡선반경(m) : 30km/h 30.0, 40km/h 60.0, 50km/h 90.0",
+   "file": "web/A_fig_153569789_zigzag.txt",
+   "meaningKo": "휘는 반지름은 시속 30 km에서 30 m"
+  },
+  {
+   "ref": "R5",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 표",
+   "force": "recommended",
+   "quote": "횡방향 어긋남 (X) 1.0 : 30km/h 5.50, 40km/h 7.75, 50km/h 9.50",
+   "file": "web/A_fig_153569789_zigzag.txt",
+   "meaningKo": "옆으로 1 m 밀려면 시속 30 km 길에서 5.5 m 길이"
+  },
+  {
+   "ref": "R6",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 표",
+   "force": "recommended",
+   "quote": "횡방향 어긋남 (X) 2.0 : 30km/h 7.75, 40km/h 11.00, 50km/h 13.50",
+   "file": "web/A_fig_153569789_zigzag.txt",
+   "meaningKo": "차로를 옆으로 2 m 밀려면 시속 30 km 길에서 7.75 m 길이가 든다"
+  },
+  {
+   "ref": "R7",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 표",
+   "force": "recommended",
+   "quote": "횡방향 어긋남 (X) 4.5 : 30km/h 11.00, 40km/h 16.00, 50km/h 19.75",
+   "file": "web/A_fig_153569789_zigzag.txt",
+   "meaningKo": "옆으로 4.5 m 밀려면 시속 30 km 길에서 11 m 길이"
+  },
+  {
+   "ref": "R8",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제3장 3. 마",
+   "force": "recommended",
+   "quote": "지그재그 형태의 도로를 연속적으로 설치할 경우 10∼40m 간격 범위 내에서 설치하되",
+   "file": "admrules/국토교통부___본부__예규__교통정온화 시설 설치 및 관리지침__본문.md",
+   "meaningKo": "이어서 놓을 때는 10~40 m 간격"
+  },
+  {
+   "ref": "R9",
+   "law": "사람중심도로 설계지침",
+   "article": "제27조제1항제1호",
+   "force": "recommended",
+   "quote": "시속 40킬로미터∼시속 50킬로미터 : 지그재그 형태의 도로, 소형 회전교차로, 차도폭 좁힘",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "시속 40~50 km 길에는 지그재그, 소형 회전교차로, 폭 좁힘"
+  },
+  {
+   "ref": "R10",
+   "law": "사람중심도로 설계지침",
+   "article": "제27조제1항제2호",
+   "force": "recommended",
+   "quote": "시속 30킬로미터 이하 : 지그재그 형태의 도로, 차도폭 좁힘, 교차로 폭 좁힘, 과속방지턱, 고원식 횡단보도, 포장면 표면처리, 진입억제시설",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "시속 30 km 이하 길에는 방지턱과 고원식 횡단보도도 쓴다"
+  },
+  {
+   "ref": "R11",
+   "law": "교통정온화 시설 설치 및 관리지침",
+   "article": "제2장 3. 다",
+   "force": "must",
+   "quote": "간선도로 또는 보조간선도로 중 이동성의 기능이 중요한 도로에서는 교통정온화 시설을 설치해서는 안 된다.",
+   "file": "admrules/국토교통부___본부__예규__교통정온화 시설 설치 및 관리지침__본문.md",
+   "meaningKo": "차가 빨리 지나가야 하는 큰길에는 두지 않는다"
+  },
+  {
+   "ref": "R12",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제26조제3항",
+   "force": "must",
+   "quote": "유선형(流線型) 도로로 설계하거나 도로 노면의 요철(凹凸) 포장 또는 과속방지턱의 설치 등을 통하여",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "단지 도로는 휘게 하거나 방지턱을 두어 천천히 달리게 한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "아파트 단지와 생활도로에 보이고 치수표가 있지만 길을 새로 그려야 한다",
+ "order": 34
+}

@@ -42,6 +42,8 @@ def check(browser, source):
         mouse.down()
         mouse.move(*point(x+4800, 4500), steps=7)
         mouse.up()
+        # The brush stays armed; 완료 opens the building drawn last.
+        click('#finishPick')
 
     def inspect():
         if not p.is_visible('#buildingType'):
@@ -60,9 +62,15 @@ def check(browser, source):
             click('#jsonOut')
         return json.loads(event.value.path().read_bytes())
 
-    def blocked(expected):
-        assert p.is_visible('#obstacle') and '가로수' in p.inner_text('#obstacle')
-        assert save() == expected
+    def limited(before, wanted, key='widthMm'):
+        # As far as the tree lets it, in one step, and nobody else moves.
+        now = save()
+        size = now['objects'][1]['options'][key]
+        assert before['objects'][1]['options'][key] < size < wanted*1000, size
+        assert p.inner_text('#hint') == f'가로수가 있어 {size/1000:g} m까지만 늘렸어요.' and p.is_hidden('#obstacle')
+        assert now['objects'][0] == before['objects'][0]
+        press('Control+z')
+        assert save() == before
 
     try:
         p.goto((ROOT / source).as_uri(), timeout=35000)
@@ -72,7 +80,7 @@ def check(browser, source):
         original = save()
         assert len(original['objects']) == 2
         edit('#lotWidth', 19)
-        blocked(original)
+        limited(original, 19)
         press('Control+z')
         assert save()['objects'] == original['objects'][:1]
         press('Control+y')
@@ -85,18 +93,33 @@ def check(browser, source):
         court = save()
         assert len(court['objects']) == 2
         edit('#lotDepth', 9.5)
-        blocked(court)
+        limited(court, 9.5, 'depthMm')
 
         blank()
         villa()
         house = save()
+        # A tree on the wall comes forward into the court, where it can be seen.
         tree(0, 0)
-        assert save() == house
+        [(x, y, _)] = [o['position'] for o in save()['objects'][1:]]
+        front = house['objects'][0]['position'][1]+house['objects'][0]['options']['depthMm']/2
+        assert abs(x) < 60 and y == front+480, (x, y, front)
+        press('Control+z')
+        assert save()['objects'] == house['objects']
         blank()
         tree(0, 0)
         planted = save()
-        villa()
-        blocked(planted)
+        # What is drawn later wins over small things, and says so. One undo
+        # brings the tree back.
+        choose('빌라', 'building.villa')
+        mouse.move(*point(-4800, -4500))
+        mouse.down()
+        mouse.move(*point(4800, 4500), steps=7)
+        assert '가로수 1개 지움' in p.inner_text('#hint'), p.inner_text('#hint')
+        mouse.up()
+        assert '가로수 1개를 지웠어요' in p.inner_text('#hint'), p.inner_text('#hint')
+        assert [o['code'] for o in save()['objects']] == ['building.villa']
+        press('Control+z')
+        assert save() == planted
 
         # The first copy candidate would bury the tree. Try the next side.
         blank()
@@ -122,7 +145,7 @@ def check(browser, source):
         assert len(garden['objects']) == 2
         mouse.click(*point(-12000, -4000, 2000))
         edit('#lotWidth', 81)
-        blocked(garden)
+        limited(garden, 81)
         edit('#lotWidth', 66)
         wider = save()
         assert wider['objects'][1]['options']['widthMm'] == 66000

@@ -16,7 +16,7 @@ for (const name of readdirSync(new URL('app/', import.meta.url))) {
 }
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'survey/**', 'archive/**', 'personas/**', 'examples/**', 'analysis-output/**', 'assets/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'private/**', 'survey/**', 'archive/**', 'personas/**', 'examples/**', 'analysis-output/**', 'assets/**'] },
   js.configs.recommended,
   {
     // Loaded in order by index.html. Some also export for the Node tests.

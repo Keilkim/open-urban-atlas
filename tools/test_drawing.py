@@ -8,6 +8,8 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
+from studio import centre, details, field, handle, model, picture, pull, save, step, views
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLE = '정류장 <b>1</b> & "A"'
@@ -33,21 +35,24 @@ def illustration(page):
     return {'name': 'reference-only.png', 'mimeType': 'image/png', 'buffer': base64.b64decode(data)}
 
 
-def check_glb(data, original, texture_size=(512, 512)):
+def check_glb(data, original, texture_size=(512, 512), lit=False):
     magic, version, length, size, kind = struct.unpack_from('<4sIII4s', data)
     assert (magic, version, length, kind) == (b'glTF', 2, len(data), b'JSON')
     model = json.loads(data[20:20+size])
     assert model['meshes'][0]['primitives'] and original not in data
     assert data[24+size:28+size] == b'BIN\x00'
     # The generated texture is a rasterization of editable patches.
-    # Additional faces use a 3 × 2 atlas of 512 px cells.
-    image, = model['images']
-    assert image['mimeType'] == 'image/png' and 'uri' not in image
-    view = model['bufferViews'][image['bufferView']]
-    assert 'uri' not in model['buffers'][view['buffer']]
-    offset = 28+size+view.get('byteOffset', 0)
-    png = data[offset:offset+view['byteLength']]
-    assert png.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack_from('>II', png, 16) == texture_size
+    # Additional faces use a 3 × 2 atlas of 512 px cells. Lit windows are a
+    # second picture of the same size.
+    assert len(model['images']) == (2 if lit else 1)
+    assert ('emissiveTexture' in model['materials'][0]) == lit
+    for image in model['images']:
+        assert image['mimeType'] == 'image/png' and 'uri' not in image
+        view = model['bufferViews'][image['bufferView']]
+        assert 'uri' not in model['buffers'][view['buffer']]
+        offset = 28+size+view.get('byteOffset', 0)
+        png = data[offset:offset+view['byteLength']]
+        assert png.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack_from('>II', png, 16) == texture_size
 
 
 def check(browser, source):
@@ -78,9 +83,8 @@ def check(browser, source):
         p.click('#newDrawing')
         p.wait_for_selector('#drawingDialog[open]')
         fixture = illustration(p)
-        p.set_input_files('#drawingFile', fixture)
-        p.wait_for_selector('#drawingStage')
-        p.wait_for_function("document.querySelectorAll('#drawingViews svg').length === 4")
+        picture(p, fixture)
+        assert len(views(p)) == 4 and p.locator('#drawingTurn > svg > *').count()
         return fixture['buffer']
 
     def drag(start, end):
@@ -92,44 +96,62 @@ def check(browser, source):
     def check_stage():
         p.click('#newDrawing')
         p.click('#drawingSample')
-        original = p.inner_html('#drawingViews')
-        p.click('#drawingCrop')
-        assert p.is_disabled('#drawingPlace')
-        image = p.locator('#drawingStage > image').bounding_box()
-        x, y, w, h = (image[k] for k in ('x', 'y', 'width', 'height'))
-        drag([x+.12*w, y+.25*h], [x+.61*w, y+.84*h])
-        assert p.is_enabled('#drawingPlace') and p.inner_html('#drawingViews') != original
+        look = lambda: [model(p), *views(p)]
+        original = look()
+        # Another part of the picture is another building. One step brings it back.
+        pull(p, 'edge', dx=-60, more='[data-i="1"]')
+        narrow = look()
+        assert narrow != original and p.is_enabled('#drawingPlace')
+        assert narrow[0]['widthMm'] < original[0]['widthMm']
         p.click('#drawingUndo')
-        assert p.inner_html('#drawingViews') == original
-        p.click('#drawingCrop')
-        drag([x+.62*w, y+.36*h], [x+.81*w, y+.78*h])
-        assert int(p.input_value('#drawingHeight')) > int(p.input_value('#drawingWidth'))
+        assert look() == original
+        pull(p, 'corner', 24, 60, '[data-i="0"]')
+        assert look() != original
         p.click('#drawingUndo')
+        assert look() == original
+        # The outline is still there for those who need it.
+        step(p, 'size')
+        details(p, 'Exact')
+        p.click('#drawingPoints')
         p.click('#drawingRect')
-        rectangle = p.inner_html('#drawingViews')
-        handle = p.locator('#drawingStage [data-point="0"]').bounding_box()
-        x, y = handle['x']+handle['width']/2, handle['y']+handle['height']/2
-        drag([x, y], [x+55, y+36])
-        assert p.inner_html('#drawingViews') != rectangle and p.is_enabled('#drawingDelete')
+        rectangle = look()
+        pull(p, 'point', 55, 36, '[data-i="0"]')
+        assert look() != rectangle and p.is_enabled('#drawingDelete')
+        p.click('#drawingDelete')
+        assert len(model(p)['profile']) == 3
         p.click('#drawingUndo')
-        assert p.inner_html('#drawingViews') == rectangle
-        p.click('#drawingOptions summary')
-        p.select_option('#drawingStretch','y')
-        assert p.locator('#drawingStage [data-band]').count() == 2
+        p.click('#drawingUndo')
+        assert look() == rectangle
         p.uncheck('#drawingDetails')
+        # Upwards only: the two ends of the zone are the only edges to move.
+        step(p, 'stretch')
+        if p.get_attribute('#drawingAxes [data-axis=x]', 'aria-checked') == 'true':
+            p.click('#drawingAxes [data-axis=x]')
+        p.click('#drawingAxes [data-axis=y]')
+        if not model(p).get('stretch'):
+            p.click('#drawingAxes [data-axis=y]')
+        assert p.locator('#drawingStage g[data-grab=zone]').count() == 2
+        assert model(p)['stretch']['axis'] == 'y'
         p.click('#drawingPlace')
-        p.click('#pickSettings')
+        # It stands in the scene at once, selected.
+        assert p.locator('#draw .unit').count() == 1
+        p.click('#toggleProperties')
         p.click('#rotate')
         if not p.is_visible('#lift'):
             p.click('#inspector .exactSize:has(#lift) > summary')
-        p.fill('#lift', '150')
+        p.fill('#lift', '15')
         p.locator('#lift').blur()
         p.click('#editDrawing')
+        step(p, 'size')
+        details(p, 'Exact')
         assert p.is_enabled('#drawingDetails') and not p.is_checked('#drawingDetails')
-        p.click('#drawingOptions summary')
         p.check('#drawingDetails')
         p.click('#drawingPlace')
-        assert p.input_value('#lift') == '150' and '90°' in p.inner_text('#inspector .row span')
+        placed, = json.loads(export('json'))['objects']
+        assert placed['options']['liftMm'] == 150 and placed['rotation'] == 90
+        # Without its building the card can go, and come back.
+        p.click('#remove')
+        p.locator(TILE).click()
         p.click('#pickSettings')
         p.click('#removeDrawing')
         assert not p.locator(TILE).count()
@@ -147,55 +169,56 @@ def check(browser, source):
         assert p.input_value('#snapStep') == '100'
         check_stage()
         original = upload()
-        assert p.is_hidden('#drawingWidth')
-        for axis in ('Width','Height','Depth'):
-            field = '#drawing'+axis
-            start = p.input_value(field)
-            before = p.inner_html('#drawingViews')
-            slider = p.locator(field+'Scale').bounding_box()
-            line = slider['y'] + slider['height']/2
-            drag([slider['x']+10,line], [slider['x']+slider['width']*.73,line])
-            assert p.input_value(field) != start and int(p.input_value(field)) % 10 == 0
-            assert p.inner_html('#drawingViews') != before
+        # Width and height at the edges of the picture, depth beside it. All of
+        # them stay on the 10 cm grid and take one step to undo.
+        step(p, 'size')
+        assert p.locator('#drawingDialog input[type=range]:visible').count() == 1
+        details(p, 'Exact')
+        for axis in ('Width', 'Height', 'Depth'):
+            control = '#drawing'+axis
+            start, before = p.input_value(control), views(p)
+            if axis == 'Depth':
+                slider = p.locator('#drawingDeep').bounding_box()
+                line = slider['y'] + slider['height']/2
+                drag([slider['x']+10, line], [slider['x']+slider['width']*.55, line])
+            else:
+                pull(p, 'wide' if axis == 'Width' else 'high', *((-70, 0) if axis == 'Width' else (0, 60)))
+            assert p.input_value(control) != start and round(float(p.input_value(control))*1000) % 100 == 0
+            assert views(p) != before
             p.keyboard.press('Control+z')
-            assert p.input_value(field) == start and p.inner_html('#drawingViews') == before
+            assert p.input_value(control) == start and views(p) == before
         p.fill('#drawingName', TITLE)
-        p.click('#drawingOptions summary')
-        for field, value in [('Width', 347), ('Height', 257), ('Depth', 116)]:
-            control = p.locator('#drawing'+field)
-            control.fill(str(value))
-            control.blur()
-            assert float(control.input_value()) == round(value/10)*10, field
-        p.select_option('#drawingStretch', 'x')
-        for field, value in [('Lead', '70'), ('Tail', '60')]:
-            p.fill('#drawing'+field, value)
-            p.locator('#drawing'+field).blur()
-        with p.expect_download() as download:
-            p.click('#drawingGlb')
-        check_glb(download.value.path().read_bytes(), original)
-        with p.expect_download() as download:
-            p.click('#drawingSvg')
-        sheet = download.value.path().read_bytes()
+        for name, value in [('Width', 3.47), ('Height', 2.57), ('Depth', 1.16)]:
+            assert float(field(p, name, value).input_value()) == round(value, 1), name
+        step(p, 'stretch')
+        for axis, on in (('x', 'true'), ('y', 'false')):
+            if p.get_attribute(f'#drawingAxes [data-axis={axis}]', 'aria-checked') != on:
+                p.click(f'#drawingAxes [data-axis={axis}]')
+        details(p, 'Zone')
+        for name, value in [('Lead', .7), ('Tail', .6)]:
+            field(p, name, value)
+        check_glb(save(p, 'Glb')[1], original, lit=True)
+        sheet = save(p, 'Svg')[1]
         assert len(ElementTree.fromstring(sheet).findall('{http://www.w3.org/2000/svg}svg')) == 4
         assert b'<image' not in sheet and b'base64,' not in sheet
-        with p.expect_download() as download:
-            p.click('#drawingPlan')
-        plan = download.value.path().read_bytes()
+        plan = save(p, 'Plan')[1]
         labels = ' '.join(ElementTree.fromstring(plan).itertext())
-        for label in (TITLE,'350 cm','260 cm','120 cm','220 cm','70 cm','60 cm'):
+        for label in (TITLE,'3.5 m','2.6 m','1.2 m','2.2 m','70 cm','60 cm'):
             assert label in labels, labels
-        assert b'<image' not in plan and b'base64,' not in plan
+        assert b'<image' not in plan and b'base64,' not in plan and b'var(' not in plan
         p.click('#drawingPlace')
         assert not p.is_visible('#drawingDialog')
         tile = p.locator(TILE)
         code = tile.get_attribute('data-code')
         assert TITLE in tile.text_content() and not tile.locator('b').count()
-        p.mouse.click(*point(0, 0))
-        p.click('#pointer')
         assert p.locator('#draw .unit').count() == 1
+        # In the middle of the view, on the grid.
+        x0, y0, z0 = json.loads(export('json'))['objects'][0]['position']
+        view, (sx, sy) = p.locator('#canvas').bounding_box(), point(x0, y0)
+        assert x0 % 100 == y0 % 100 == z0 == 0
+        assert abs(sx-view['x']-view['width']/2) < 12 and abs(sy-view['y']-view['height']/2) < 12
 
-        drag(point(0, 0, 1300), point(900, 300, 1300))
-        p.click('#toggleProperties')
+        drag(point(x0, y0, 1300), point(900, 300, 1300))
         p.click('#rotate')
         top = p.locator('#highlight [data-axis="2"]').bounding_box()
         x, y = top['x']+top['width']/2, top['y']+top['height']/2
@@ -232,11 +255,11 @@ def check(browser, source):
         assert b'base64,' not in raw and b'reference-only.png' not in raw
         saved = json.loads(raw)
         assert saved['objects'] == [edited]
-        model = saved['drawings'][code]
-        assert model['nameKo'] == TITLE
-        assert [model[k] for k in ('widthMm', 'heightMm', 'depthMm')] == [3500, 2600, 1200]
-        assert len(model['profile']) >= 5 and model['details'], model
-        band = model['stretch']
+        drawing = saved['drawings'][code]
+        assert drawing['nameKo'] == TITLE
+        assert [drawing[k] for k in ('widthMm', 'heightMm', 'depthMm')] == [3500, 2600, 1200]
+        assert len(drawing['profile']) >= 5 and drawing['details'], drawing
+        band = drawing['stretch']
         assert (band['axis'], band['startMm'], band['endMm'], band['baseMm']) == ('x', 700, 2900, 3500)
         p.click('#blank')
         load(raw)
@@ -246,9 +269,9 @@ def check(browser, source):
         assert TITLE in tile.text_content() and not tile.locator('b').count()
 
         # A failed load must leave the current geometry and placements intact.
-        for field, value in [('profile', [[0,0], [1,1], [1,0], [0,1]]), ('color', '#ff00gg')]:
+        for key, value in [('profile', [[0,0], [1,1], [1,0], [0,1]]), ('color', '#ff00gg')]:
             invalid = json.loads(raw)
-            invalid['drawings'][code][field] = value
+            invalid['drawings'][code][key] = value
             invalid['objects'][0]['position'][0] = 5200
             p.click('#pointer')
             hint = p.inner_text('#hint')
@@ -263,15 +286,14 @@ def check(browser, source):
         pair = json.loads(export('json'))['objects']
         assert len(pair) == 2 and pair[0] == edited
         p.click('#editDrawing')
-        assert p.input_value('#drawingHeight') == '260'
-        assert p.input_value('#drawingWidth') == '420'
-        p.click('#drawingOptions summary')
-        p.fill('#drawingHeight', '330')
-        p.locator('#drawingHeight').blur()
+        assert p.input_value('#drawingHeight') == '2.6'
+        assert p.input_value('#drawingWidth') == '4.2'
+        details(p, 'Exact')
+        field(p, 'Height', 3.3)
         p.click('#drawingPlace')
         changed = json.loads(export('json'))
         first, second = changed['objects']
-        assert first == edited and changed['drawings'][code] == model
+        assert first == edited and changed['drawings'][code] == drawing
         assert second['instanceId'] == pair[1]['instanceId'] and second['options']['heightMm'] == 3300
         p.click('#undo')
         assert json.loads(export('json'))['objects'] == pair
@@ -283,7 +305,7 @@ def check(browser, source):
         p.keyboard.press('Escape')
         assert not p.is_visible('#drawingDialog')
         assert not errors, errors
-        print('PASS ·', source, '· image → 10 cm drawing, GLB, placement, four views, history, exports, validation, mobile')
+        print('PASS ·', source, '· image → drawing on a 0.1 m grid, GLB, placement, four views, history, exports, validation, mobile')
     finally:
         p.close()
 

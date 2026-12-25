@@ -1,0 +1,119 @@
+{
+ "id": "funeral_hall",
+ "nameKo": "장례식장",
+ "aliases": [
+  "장례원"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.funeral_hall",
+ "descriptionKo": "넓은 주차장과 녹지로 둘러싸인 낮은 건물.",
+ "parts": [
+  "낮은 건물",
+  "넓은 현관 지붕",
+  "나무 띠",
+  "주차장"
+ ],
+ "params": [
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 2000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 22000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 장례식장",
+   "params": {
+    "widthMm": 24000,
+    "depthMm": 16000,
+    "floors": 2
+   },
+   "whyKo": "병원 옆"
+  },
+  {
+   "nameKo": "큰 장례식장",
+   "params": {
+    "floors": 4
+   },
+   "whyKo": "도시 외곽"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.school",
+   "ruleKo": "학교·도서관·청소년시설 가까이에는 두지 않는다. 둘레에 녹지 띠를 두른다",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제137조제5호가목",
+   "force": "must",
+   "quote": "인구밀집지역이나 학교ㆍ연구소ㆍ청소년시설 또는 도서관 등과 가까운 곳에는 설치하지 않을 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시계획시설로 정할 때 피할 자리"
+  },
+  {
+   "ref": "R2",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제137조제5호나목",
+   "force": "must",
+   "quote": "주위의 다른 건축물과 차단되도록 외곽에 녹지대 또는 조경시설을 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘레를 나무로 가린다"
+  },
+  {
+   "ref": "RZ",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제137조제5호라목",
+   "force": "must",
+   "quote": "준주거지역ㆍ일반상업지역ㆍ근린상업지역ㆍ일반공업지역ㆍ준공업지역ㆍ보전녹지지역ㆍ자연녹지지역 및 계획관리지역에 한정하여 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘 수 있는 용도지역"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "둘 수 있는 용도지역이 정해져 있다(RZ). 그림에는 필요 없다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시마다 몇 곳뿐이다",
+ "order": 311
+}

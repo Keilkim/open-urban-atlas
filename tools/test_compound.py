@@ -52,12 +52,30 @@ def check(browser, source):
         page.fill('#query', '아파트 단지')
         click('#tiles [data-code="building.apartment"]')
         mouse.click(*point(0, 0))
+        click('#finishPick')
         assert page.is_visible('#editCompound')
         assert page.locator('#libraryArt [data-part="tree"] use[href*="landscape-tree"]').count() >= 6
         original = options()
         mouse.dblclick(*point(-12000, -4000, 2000))
         page.wait_for_selector('#compoundDialog[open]')
+        # A number beyond the limits goes to the nearest one and says so. The
+        # keyboard stays in the field, and sizes read with one decimal.
+        field('Floors', 99)
+        assert page.input_value('#compoundFloors') == '24' and page.inner_text('#compoundHint') == '층수는 24층까지예요.'
+        field('Floors', '')
+        assert page.input_value('#compoundFloors') == '24'
         field('Floors', 16)
+        assert page.evaluate('document.activeElement.id') == 'compoundFloors'
+        shown = [page.input_value('#compound' + key) for key in ('Width', 'Depth', 'X', 'Y')]
+        assert all(len(value.partition('.')[2]) <= 1 for value in shown), shown
+        # What finds no room goes as far as there is some, in one step.
+        wide, at = float(shown[0]), float(shown[2])
+        for name, was, far, low in (('Width', wide, 999, wide), ('X', at, 999, at)):
+            field(name, far)
+            now = float(page.input_value('#compound' + name))
+            assert low < now < 60 and page.inner_text('#compoundHint').endswith(f'{now:g} m로 맞췄어요.'), (name, now, page.inner_text('#compoundHint'))
+            click('#compoundUndo')
+            assert float(page.input_value('#compound' + name)) == was
         click('#compoundPlan')
         drag((-13500, -2880), (-14500, -3880))
         assert float(page.input_value('#compoundX')) < -14
@@ -97,9 +115,7 @@ def check(browser, source):
         page.wait_for_selector('#draw .unit')
         assert options() == saved
         for sky in ('day', 'night'):
-            click('#environment')
             click(f'#lightPanel [data-sky="{sky}"]')
-            click('#closeLight')
             # The paved court used to cover the project's shadow layer.
             assert page.evaluate("""() => {
               const floor=document.querySelector('#draw use[href$="-ground"]')

@@ -106,7 +106,7 @@ def check(browser, source):
         click('#gridBtn')
         assert page.is_visible('#gridLegend')
         choose('펜스','street_furniture.fence')
-        drag((1000,300),(550,560))
+        drag(pt(-4100,-9000),pt(-4100,9000))
         fences=placements()
         assert len(fences)==6 and {o['rotation'] for o in fences}=={90},fences
         assert len({o['position'][0] for o in fences})==1
@@ -115,6 +115,20 @@ def check(browser, source):
         assert not placements()
         press('Control+y')
         assert placements()==fences
+
+        # Loose things come in a straight row at their usual distance, even if
+        # the hand drifts. A single one goes along with it. One step to undo.
+        for name,code,to,xs in (('볼라드','street_furniture.bollard',(-1300,700),[-6000,-4500,-3000,-1500]),
+                                ('가로등','street_furniture.streetlight',(9500,-900),[-6000,9000]),
+                                ('정류장 쉘터','transit.bus_stop.shelter',(1000,3000),[1000])):
+            click('#blank')
+            choose(name,code)
+            drag(pt(-6000,0),pt(*to))
+            row=placements()
+            assert {o['code'] for o in row}=={code} and [o['position'][0] for o in row]==xs,row
+            assert {o['position'][1] for o in row}=={0 if len(xs)>1 else 3000},row
+            press('Control+z')
+            assert not placements()
 
         # A new end snaps to the row centreline, even after switching snap size.
         click('#blank')
@@ -227,8 +241,35 @@ def check(browser, source):
         press('Control+z')
         assert placements()==original
         restore(planted)
+        # A double click opens the piece of the first click, also where that one had to
+        # step off the street. It used to leave a second one right behind it.
+        click('#blank')
+        choose('연속 차도','road.straight')
+        drag(pt(-17000,0),pt(17000,0))
+        press('Escape')
+        for code in ['street_furniture.fence','street_furniture.construction_fence','landscape.hedge','landscape.green_strip']:
+            page.evaluate('code=>pickAsset(code)',code)
+            spot=pt(2000,1200)
+            mouse.move(spot[0]-5,spot[1])
+            mouse.move(*spot)
+            mouse.dblclick(*spot)
+            street,piece=placements()
+            assert piece['code']==code and page.get_attribute('#pointer','aria-pressed')=='true',(code,piece)
+            assert page.locator('#highlight').evaluate('n=>n.childElementCount')
+            press('Control+z')
+            # A click and then a drag from there is one row that begins with that piece.
+            page.evaluate('code=>pickAsset(code)',code)
+            mouse.click(*spot)
+            street,first=placements()
+            drag(spot,pt(2000+15000,1200))
+            street,kept,*more=placements()
+            assert kept==first and more and all(abs(o['position'][1]-first['position'][1])<1 for o in more),(code,first,more)
+            press('Escape')
+            press('Control+z')
+            press('Control+z')
+            assert len(placements())==1
         assert not errors,errors
-        print('PASS',source,'· 6 fences, end joins, 45 blocks, bends and reverse in four views, undo, split, tree and guard')
+        print('PASS',source,'· 6 fences, end joins, 45 blocks, bends and reverse in four views, undo, split, tree and guard, double clicks beside a street')
     finally:
         page.close()
 

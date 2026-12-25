@@ -42,7 +42,7 @@ function open(scene,item,symbols,apply){
  const itemWithPlan=()=>({...item,options:{...options,compound:plan}})
  function hint(message=''){
   $('Hint').textContent=message||(adding?name(addKind.value)+' · 놓을 자리를 누르세요.':
-   top?'항목을 끌어 옮기세요. 정문 쪽이 아래입니다.':'항목을 끌어 옮기세요. 가려진 시설은 평면에서 선택하세요.')
+   top?'항목을 끌어 옮기세요. 정문 쪽이 아래예요.':'항목을 끌어 옮기세요. 가려진 시설은 평면에서 선택하세요.')
   $('Hint').classList.toggle('issue',!!message)
  }
  function paint(){
@@ -82,25 +82,28 @@ function open(scene,item,symbols,apply){
   choose.value=key
   const part=current()
   const number=(id,label,value,min,max,step=.1)=>
-   '<label class="row">'+label+'<input type="number" id="compound'+id+'" value="'+value+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>'
-  const xy=number('X','가로 위치 (m)',part.x/1000,-plan.widthMm/2000,plan.widthMm/2000)+
-   number('Y','세로 위치 (m)',part.y/1000,-plan.depthMm/2000,plan.depthMm/2000)
+   '<label class="row">'+label+'<input type="number" id="compound'+id+'" value="'+Math.round(value*10)/10+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>'
+  const reach=mm=>Math.floor(mm/200)/10
+  const xy=number('X','가로 위치 (m)',part.x/1000,-reach(plan.widthMm),reach(plan.widthMm))+
+   number('Y','세로 위치 (m)',part.y/1000,-reach(plan.depthMm),reach(plan.depthMm))
+  // The same thing keeps its fields, and with them the keyboard.
+  const write=html=>{window.AtlasFields.fill(fields,html,fields.dataset.key===key);fields.dataset.key=key}
   if(block(key)){
-   fields.innerHTML=number('Floors','층수',part.floors||options.floors,4,24,1)+
+   write(number('Floors','층수',part.floors||options.floors,4,24,1)+
     number('Width','동 폭 (m)',part.w/1000,6,60)+number('Depth','동 깊이 (m)',part.d/1000,5,38)+
     '<label class="row">외벽 색<input id="compoundWall" type="color" value="'+(part.fill||scene.style.buildingFill)+'" '+(ink.fill?'disabled':'')+'></label>'+
-    (ink.fill?'<small>전체 채움 색이 적용 중입니다.</small>':'')+xy+
-    '<button id="compoundInherit">단지 층수와 색 따르기</button>'
-   $('Floors').onchange=e=>changeNumber(e,'floors',1)
-   $('Width').onchange=e=>changeNumber(e,'w')
-   $('Depth').onchange=e=>changeNumber(e,'d')
+    (ink.fill?'<small>전체 채움 색이 적용 중이에요.</small>':'')+xy+
+    '<button id="compoundInherit">단지 층수와 색 따르기</button>')
+   $('Floors').onchange=e=>changeNumber(e,'층수','floors',1)
+   $('Width').onchange=e=>changeNumber(e,'동 폭','w')
+   $('Depth').onchange=e=>changeNumber(e,'동 깊이','d')
    $('Wall').onchange=e=>edit((p,t)=>{t.fill=e.target.value})
    $('Inherit').onclick=()=>edit((p,t)=>{delete t.floors;delete t.fill})
   }else{
-   fields.innerHTML=(part.heightMm?'<label class="row">수종<select id="compoundSpecies"></select></label>'+
+   write((part.heightMm?'<label class="row">수종<select id="compoundSpecies"></select></label>'+
     number('Height','높이 (m)',part.heightMm/1000,part.code===A.young?1.8:3,part.code===A.young?6:15):'')+xy+
     '<div class="row">'+(part.code?'<button id="compoundRotate">회전 · '+part.rotation+'°</button>':'')+
-    '<button id="compoundRemove">삭제</button></div>'
+    '<button id="compoundRemove">삭제</button></div>')
    if(part.heightMm){
     $('Species').replaceChildren(...A.trees.map(c=>new Option(name(c),c)))
     $('Species').value=part.code
@@ -109,7 +112,7 @@ function open(scene,item,symbols,apply){
      const {min,max}=A.span(t)
      t.heightMm=Math.max(min,Math.min(max,t.heightMm))
     })
-    $('Height').onchange=e=>changeNumber(e,'heightMm',1000,100)
+    $('Height').onchange=e=>changeNumber(e,'높이','heightMm',1000,100)
    }
    if(part.code)$('Rotate').onclick=()=>edit((p,t)=>{t.rotation=(t.rotation+90)%360})
    $('Remove').onclick=()=>edit(p=>{
@@ -118,14 +121,30 @@ function open(scene,item,symbols,apply){
     return 'b0'
    })
   }
-  $('X').onchange=e=>changeNumber(e,'x')
-  $('Y').onchange=e=>changeNumber(e,'y')
+  $('X').onchange=e=>changeNumber(e,'가로 위치','x')
+  $('Y').onchange=e=>changeNumber(e,'세로 위치','y')
   paint();hint(message)
  }
- function changeNumber(e,field,scale=1000,step=1){
-  const el=e.target,n=el.valueAsNumber
-  if(!Number.isFinite(n)||n<Number(el.min)||n>Number(el.max))return draw(el.min+'~'+el.max+' 사이로 입력하세요.')
-  edit((p,t)=>{t[field]=Math.round(n*scale/step)*step})
+ // A number outside the limits goes to the nearest one, and one that finds no
+ // room goes as far as there is some. The line below says so.
+ function changeNumber(e,label,field,scale=1000,step=1){
+  const el=e.target,typed=el.valueAsNumber
+  if(!Number.isFinite(typed))return draw()
+  const min=Number(el.min),max=Number(el.max),unit=scale===1?'층':' m'
+  const was=current()[field]??options[field],to=Math.round(Math.max(min,Math.min(max,typed))*scale/step)*step
+  const issue=n=>{
+   const next=copy(plan)
+   member(next,key)[field]=n
+   return L.planIssue(next)
+  }
+  const refused=issue(to),grid=scale===1?1:100
+  let n=to
+  while(n!==was&&issue(n))n+=Math.sign(was-n)*Math.min(grid,Math.abs(was-n))
+  if(n===was&&refused)return draw(refused)
+  const said=refused?(field==='x'||field==='y'?'빈자리가 있는 ':'자리가 좁아 ')+Math.round(n/scale*10)/10+unit+(unit==='층'?'으로':'로')+' 맞췄어요.':window.AtlasWords.limit(label,typed,min,max,unit)
+  if(n===was)return draw(said)
+  edit((p,t)=>{t[field]=n})
+  hint(said)
  }
  function edit(fn,automatic=false){
   const next=copy(plan)
@@ -153,7 +172,7 @@ function open(scene,item,symbols,apply){
   if(e.button!==0||drag)return
   if(adding){
    const [x,y]=point(e).map(snap),code=addKind.value
-   if(code!=='gate'&&plan.fixtures.length>=L.maxFixtures)return hint('단지 안에 시설을 '+L.maxFixtures+'개까지 놓을 수 있습니다.')
+   if(code!=='gate'&&plan.fixtures.length>=L.maxFixtures)return hint('단지 안에 시설을 '+L.maxFixtures+'개까지 놓을 수 있어요.')
    return edit(p=>{
     if(code==='gate'){p.gate={x,y};return 'gate'}
     const f={x,y,code,rotation:0}
@@ -231,10 +250,12 @@ function open(scene,item,symbols,apply){
  }
  dialog.onclose=()=>{
   map.replaceChildren();fields.replaceChildren()
+  delete fields.dataset.key
   map.classList.remove('blocked')
  }
  dialog.showModal()
  draw()
 }
+window.AtlasFields.attach($('Side'),{undo:back=>$(back?'Undo':'Redo').click(),leave:()=>$('Dialog').close()})
 return {open}
 })()

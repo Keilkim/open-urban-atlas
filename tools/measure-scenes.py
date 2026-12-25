@@ -59,6 +59,7 @@ def measure(page, kind, count, columns, pitch_x=5000):
     spare = page.locator('#draw .unit[data-id="discard"]')
     spare.wait_for(state='attached')
     spare.dispatch_event('contextmenu', {'button': 2})
+    page.click('#remove')
     spare.wait_for(state='detached')
 
     raw = export(page, 'json')

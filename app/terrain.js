@@ -49,7 +49,7 @@ function grid(bounds,cols,rows,metres,missing){
  size(cols,rows)
  if(metres.length!==cols*rows)invalid()
  for(const z of metres){
-  if(z===missing||z===null)throw Error('빈 높이값이 있습니다. 결측값을 채운 뒤 다시 불러오세요.')
+  if(z===missing||z===null)throw Error('빈 높이값이 있어요. 결측값을 채운 뒤 다시 불러오세요.')
   if(!finite(z,12000))invalid()
  }
  const x=(cols-1)/2,y=(rows-1)/2
@@ -313,7 +313,7 @@ function lot(t,p,view){
  if(!(w>0&&h>0))return
  const angle=((p.rotation||0)+(o.mapAngleDeg||0))*deg,c=Math.cos(angle),s=Math.sin(angle)
  const ring=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([a,b])=>[x+c*a-s*b,y+s*a+c*b])
- return foundation(t,ring,view)
+ return {...foundation(t,ring,view),ring}
 }
 function place(t,p,view,root=p,find){
  if(!t)return p
@@ -359,5 +359,5 @@ function place(t,p,view,root=p,find){
  }
  return unit
 }
-return {maxBytes,read,parse,slope,height,project,unproject,gripTravel,steps,sample,foundation,part,place,groundMatrix}
+return {maxBytes,read,parse,slope,height,project,unproject,gripTravel,steps,sample,foundation,lot,part,place,groundMatrix}
 })()

@@ -74,6 +74,8 @@ def check(browser, entry):
         }""")
         load(street)
         select('road')
+        assert page.input_value('#streetWidth') == '7.2'
+        page.click('#exitInspect')
         assert page.inner_text('#groundMode') == '폭 7.2 m'
         page.click('#groundMode')
         page.select_option('#roadWidth', '9600')
@@ -86,7 +88,8 @@ def check(browser, entry):
         page.click('#groundMode')
         page.fill('#walkWidth', '4.7')
         page.press('#walkWidth', 'Tab')
-        assert page.inner_text('#groundMode') == '폭 4.7 m'
+        # The number stands in the open panel, not a second time on the button.
+        assert page.inner_text('#groundMode') == '폭' and page.input_value('#walkWidth') == '4.7'
         full = save()
         for o in full['objects'][1:4]:
             assert o['position'][1] == -7150 and o['options']['walkWidthMm'] == 4700, o
@@ -138,6 +141,12 @@ def check(browser, entry):
         tee = json.loads((ROOT / 'scenes/widths.json').read_bytes())
         load(tee)
         assert islands.count() == 0
+        # The file holds the crossing of an earlier version: opening it takes
+        # the checksum of today, and nothing else changes.
+        opened = save()['objects']
+        same = lambda objects: [{k: v for k, v in o.items() if k != 'sha256'} for o in objects]
+        assert same(opened) == same(tee['objects'])
+        assert {o['code'] for o, old in zip(opened, tee['objects']) if o != old} <= {'crossing.assembly'}
         select('street')
         page.click('#groundMode')
         assert page.input_value('#roadWidth') == '13200'
@@ -153,7 +162,36 @@ def check(browser, entry):
                 assert by_id[old['instanceId']]['options']['roadWidthMm'] == 19200
         page.click('#undo')
         assert islands.count() == 0
-        assert save()['objects'] == tee['objects']
+        assert save()['objects'] == opened
+        # A block imported as native streets has four corners and 32 pads.
+        # The last pad before the NE corner is only 1.8 m long.
+        block = page.evaluate("""()=>{
+          const roads=[[[12,15],[48,15]],[[48,15],[48,45]],[[48,45],[12,45]],[[12,45],[12,15]]]
+            .map(points=>({points,tags:{highway:'residential',width:'7.2'}}))
+          const {objects}=AtlasMapLayout.convert({roads,buildings:[]},{x:0,y:0,w:60,h:60})
+          return {...ATLAS.scene,view:45,objects}
+        }""")
+        load(block)
+        select('map-1')
+        page.click('[data-next="block"]')
+        ring = save()['objects']
+        assert len(ring) == 36
+        assert len({o['options']['pavingGroup'] for o in ring[4:]}) == 1
+        select(ring[8]['instanceId'])
+        page.click('#groundMode')
+        page.click('#walkMore')
+        edited = save()
+        top = edited['objects'][4:14]
+        assert all(o['options']['walkWidthMm'] == 3100 for o in top)
+        assert top[-2]['options']['lengthMm'] == 1800
+        assert edited['objects'][14:24] == ring[14:24]
+        page.click('#undo')
+        assert save()['objects'] == ring
+        page.click('#redo')
+        assert save()['objects'] == edited['objects']
+        page.click('#blank')
+        load(edited)
+        assert save()['objects'] == edited['objects']
         assert not errors, errors
         print('PASS', entry, 'street width, adjacent pavement, house, ramp, mobile, grip, history, JSON, SVG islands')
     finally:

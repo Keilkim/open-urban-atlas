@@ -1,0 +1,204 @@
+{
+ "id": "pump_station",
+ "nameKo": "빗물펌프장",
+ "aliases": [
+  "배수펌프장",
+  "빗물 배수장"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "water.pump_station",
+ "descriptionKo": "큰비 때 낮은 동네의 빗물을 하천으로 퍼내는 건물. 둑 안쪽(마을 쪽)에 있고 옆에 빗물을 모으는 못이 있다.",
+ "parts": [
+  "펌프실",
+  "조작실",
+  "쓰레기 거르는 창살",
+  "물 내보내는 관",
+  "물 모으는 못"
+ ],
+ "params": [
+  {
+   "key": "leveeOffsetMm",
+   "labelKo": "둑 아래 끝에서 건물까지",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 10000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "펌프의 떨림이 둑을 흔들지 않게 한다"
+  },
+  {
+   "key": "floorRaiseMm",
+   "labelKo": "바닥을 둘레 땅보다 올린 높이",
+   "unit": "mm",
+   "min": 300,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "빗물이 들어오지 않게 한다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 24000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 9000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "펌프를 들어 올리는 큰 방이라 한 층이 높다. 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 펌프장",
+   "params": {
+    "widthMm": 12000,
+    "depthMm": 8000,
+    "heightMm": 6000
+   },
+   "whyKo": "동네 하나의 빗물"
+  },
+  {
+   "nameKo": "큰 펌프장",
+   "params": {
+    "widthMm": 40000,
+    "depthMm": 20000,
+    "heightMm": 12000
+   },
+   "whyKo": "낮은 지역 전체의 빗물"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "둑 안쪽에 짓고 둑에서 5 m 이상 뗀다",
+   "refs": [
+    "R3",
+    "R1"
+   ]
+  },
+  {
+   "with": "water.outlet",
+   "ruleKo": "물은 둑을 뚫은 통문으로 나간다. 나오는 곳에 날개벽과 도랑을 만든다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "water.basin",
+   "ruleKo": "옆에 빗물을 모으는 유수지를 둔다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천점용허가 세부기준",
+   "article": "제16조제2항",
+   "force": "must",
+   "quote": "제방의 비탈기슭에서 5미터 이상 떨어지도록 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "펌프장은 둑 아래 끝에서 5 m 이상 떨어진다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 35 4.3.2(7)②",
+   "force": "must",
+   "quote": "빗물의 침수를 방지하기 위하여 설비 주위의 지반보다 30 cm 이상 높게 하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "펌프장 바닥은 둘레 땅보다 30 cm 이상 높다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천점용허가 세부기준",
+   "article": "제16조제1항",
+   "force": "must",
+   "quote": "펌프실 및 토출수조(吐出水槽) 등은 제내지측에 설치하되 가능한 한 제방에서 떨어져서 설치하도록 하여야 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "펌프 건물은 둑 안쪽(마을 쪽)에 짓는다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천점용허가 세부기준",
+   "article": "제16조제4항",
+   "force": "must",
+   "quote": "배수통문의 유출부에는 날개벽을 설치하여야 하며, 고수부지를 거쳐 저수로까지의 구간은 도수로를 설치하여야 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "물이 나오는 구멍에는 날개벽을 달고 둔치를 지나는 물길을 만든다."
+  },
+  {
+   "ref": "R5",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제118조제1호",
+   "force": "must",
+   "quote": "유수시설 : 집중강우로 인하여 급증하는 제내지 및 저지대의 배수량을 조절하고 이를 하천에 방류하기 위하여 일시적으로 저장하는 시설",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "유수시설은 큰비 때 마을 빗물을 잠깐 모았다가 하천으로 보내는 못이다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제1항",
+   "force": "must",
+   "quote": "내수배제시설(제내지의 물을 하천으로 강제 배제하기 위한 시설을 말한다. 이하 같다)의 펌프는 진동으로 인한 제방의 피해가 발생하지 아니하도록 제방과 거리를 두어 설치하거나 진동 대책을 마련하여야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "빗물펌프장은 둑에서 떨어뜨린다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 35 4.3.2(7)①",
+   "force": "recommended",
+   "quote": "상부시설은 펌프실, 조작실, 관리실 등으로 이루어지고",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "땅 위에는 펌프실, 조작실, 관리실이 보인다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "강가 낮은 동네의 둑 옆에 있다. 건물 모양은 자유롭다",
+ "unknownsKo": [
+  "건물 크기 기준은 없다"
+ ],
+ "order": 195
+}

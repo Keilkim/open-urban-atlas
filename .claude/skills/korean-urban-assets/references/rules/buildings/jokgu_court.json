@@ -1,0 +1,142 @@
+{
+ "id": "jokgu_court",
+ "nameKo": "족구장",
+ "aliases": [
+  "족구 코트"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.jokgu_court",
+ "descriptionKo": "발로 공을 넘기는 코트. 낮은 그물과 선이 있다.",
+ "parts": [
+  "바닥",
+  "선",
+  "낮은 그물",
+  "기둥 2개"
+ ],
+ "params": [
+  {
+   "key": "courtLengthMm",
+   "labelKo": "코트 길이",
+   "unit": "mm",
+   "min": 15000,
+   "max": 15000,
+   "default": 15000,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "courtWidthMm",
+   "labelKo": "코트 폭",
+   "unit": "mm",
+   "min": 6500,
+   "max": 6500,
+   "default": 6500,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "marginMm",
+   "labelKo": "둘레에 비울 거리",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "옆은 6~7 m, 끝은 8 m 이상을 권한다"
+  },
+  {
+   "key": "antennaHeightMm",
+   "labelKo": "그물 양 끝 막대 높이",
+   "unit": "mm",
+   "min": 1500,
+   "max": 1500,
+   "default": 1500,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "surface",
+   "labelKo": "바닥",
+   "options": [
+    "흙",
+    "인조잔디",
+    "우레탄"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본",
+   "params": {
+    "courtLengthMm": 15000
+   },
+   "whyKo": "15 × 6.5 m"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.15(1)",
+   "force": "recommended",
+   "quote": "경기장의 규격은 사이드라인 15 m이며, 서브제한구역은 3 m, 경기장 폭은 6.5 m이다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "코트 크기"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.15(2)",
+   "force": "recommended",
+   "quote": "각 라인으로부터 5 m 이내에는 어떠한 장애물도 없어야 하며, 가능한 한 사이드쪽은 6∼7 m, 엔드라인쪽은 8 m 이상을 이격한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "선에서 5 m 안에는 나무·의자를 두지 않는다"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.15(3)",
+   "force": "recommended",
+   "quote": "안테나 높이는 1.5 m이며",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "그물 양 끝의 막대"
+  },
+  {
+   "ref": "RO",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제101조제1항제1호",
+   "force": "exception",
+   "quote": "체육시설은 국제적으로 통용되는 규격으로 설치하되, 그 규모는 시ㆍ군의 여건에 따라 적정하게 정할 것. 다만, 시장ㆍ군수 또는 구청장이 설치하는 생활체육시설에 대하여는 그러하지 아니하다.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "큰 경기장은 국제 규격을 따르지만 동네 생활체육시설은 꼭 그러지 않아도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "코트 크기는 용도지역과 무관하다. 1종전용주거·전용공업·일반공업·보전녹지지역 등에는 큰 체육시설을 새로 정하지 못하지만 구청장·시장이 만드는 생활체육시설은 1종전용주거지역에도 된다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "강변과 공원에 흔하고 선만 그으면 된다",
+ "order": 256
+}

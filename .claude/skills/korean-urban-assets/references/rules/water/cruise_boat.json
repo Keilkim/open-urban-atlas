@@ -1,0 +1,171 @@
+{
+ "id": "cruise_boat",
+ "nameKo": "유람선",
+ "aliases": [
+  "유선",
+  "관광선",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.cruise",
+ "descriptionKo": "강이나 호수를 구경시켜 주는 큰 배. 2~3층 객실과 옥상 갑판이 있다.",
+ "parts": [
+  "배 몸통",
+  "객실",
+  "옥상 갑판",
+  "난간",
+  "조타실",
+  "구명튜브"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 66000,
+   "step": 1000,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "한강을 다니는 1천 톤급 유람선. 서울시가 본 한강의 가장 큰 배는 130 m다(R3)"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "실제 폭은 찾지 못했다. 한강에서는 20 m까지 본다(R3)"
+  },
+  {
+   "key": "heightAboveWaterMm",
+   "labelKo": "물 위 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 9000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "실제 높이는 찾지 못했다. 한강에서는 10 m까지 본다(R3)"
+  },
+  {
+   "key": "decks",
+   "labelKo": "객실 층수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "style",
+   "labelKo": "모양",
+   "options": [
+    "현대식",
+    "물레방아 달린 옛 증기선 모양",
+    "거북선·황포돛배 모양"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한강 큰 유람선",
+   "params": {
+    "lengthMm": 66000,
+    "widthMm": 12000,
+    "decks": 3
+   },
+   "whyKo": "1천 톤급"
+  },
+  {
+   "nameKo": "작은 유람선",
+   "params": {
+    "lengthMm": 24000,
+    "widthMm": 6000,
+    "heightAboveWaterMm": 6000,
+    "decks": 1
+   },
+   "whyKo": "호수와 작은 강. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.dock_floating",
+   "ruleKo": "선착장은 배보다 길어야 한다. 서울시는 66 m 배를 대려고 65 m 선착장을 95 m로 늘리기로 했다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "water.low_bridge",
+   "ruleKo": "잠수교 밑을 지나려면 배 위로 1.2 m를 남기고 배 폭이 20 m보다 좁아야 한다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "서울시 환경분야 누리집: 한강 유람선",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "선박 길이가 약 66m인 1천 톤 급 유람선이 여의도 선착장에 정박할 수 있도록 현재 65m인 여의도 선착장을 95m로 확장한다",
+   "file": "web/water_yuram_521347.txt",
+   "meaningKo": "1천 톤급 유람선은 약 66 m이고, 대려면 선착장이 더 길어야 한다."
+  },
+  {
+   "ref": "R2",
+   "law": "서울시 미래한강본부 한강 운항기준",
+   "article": "잠수교 통항 시 준수사항",
+   "force": "must",
+   "quote": "여유고 1.2m 이상 을 확보하고, 선박 폭 20m 미만 인 선박만 통항하는 것을 원칙으로 합니다.",
+   "file": "web/water_hangang_navrule.txt",
+   "meaningKo": "잠수교 밑을 지날 때 배 꼭대기와 다리 사이는 1.2 m 이상, 배 폭은 20 m 미만이다."
+  },
+  {
+   "ref": "R3",
+   "law": "서울시 환경분야 누리집: 한강 유람선",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "폭 20m 이내, 수면에서 높이 10m 이내, 흘수* 4.5m 이내, 길이 130m 이내의 크기로",
+   "file": "web/water_yuram_521347.txt",
+   "meaningKo": "한강에 들어올 수 있는 배의 가장 큰 크기다."
+  },
+  {
+   "ref": "R4",
+   "law": "유선 및 도선 사업법",
+   "article": "제2조제1호",
+   "force": "must",
+   "quote": "\"유선사업\"이란 유선 및 유선장(遊船場)을 갖추고 수상에서 고기잡이, 관광, 그 밖의 유락(遊樂)을 위하여 선박을 대여하거나",
+   "file": "statutes/유선및도선사업법__법률.md",
+   "meaningKo": "유선은 놀거나 구경하려고 타거나 빌리는 배다. 유람선, 오리배가 여기에 든다. (내려받은 본문은 2027-04-14 시행본이고 이 정의는 2012년 개정 뒤 그대로다)"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "강 그림에서 가장 눈에 띄는 배다. 길이는 실제 사례가 있다",
+ "unknownsKo": [
+  "유람선의 실제 폭과 높이"
+ ],
+ "order": 182
+}

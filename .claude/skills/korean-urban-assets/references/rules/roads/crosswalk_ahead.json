@@ -1,0 +1,156 @@
+{
+ "id": "crosswalk_ahead",
+ "nameKo": "횡단보도 예고 표시(흰 마름모)",
+ "aliases": [
+  "다이아몬드 표시",
+  "마름모 표시"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.crosswalk_ahead",
+ "descriptionKo": "앞에 횡단보도가 있다고 미리 알리는 길쭉한 흰 마름모.",
+ "parts": [
+  "마름모 테"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": 5000,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": 1500,
+   "default": 1500,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "borderMm",
+   "labelKo": "테의 폭",
+   "unit": "mm",
+   "min": 200,
+   "max": 300,
+   "default": 200,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "속은 비운다"
+  },
+  {
+   "key": "distanceMm",
+   "labelKo": "횡단보도까지 거리",
+   "unit": "mm",
+   "min": 50000,
+   "max": 60000,
+   "default": 50000,
+   "step": 5000,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "필요하면 10~20 m 더 앞에 하나 더(R3)"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본",
+   "params": {
+    "lengthMm": 5000,
+    "widthMm": 1500,
+    "borderMm": 200,
+    "distanceMm": 50000
+   },
+   "whyKo": "횡단보도 50 m 앞"
+  },
+  {
+   "nameKo": "좁은 차로",
+   "params": {
+    "lengthMm": 5000,
+    "widthMm": 1200,
+    "borderMm": 200,
+    "distanceMm": 60000
+   },
+   "whyKo": "횡단보도 60 m 앞"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 50~60 m 앞에 그린다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "road.lane.*",
+   "ruleKo": "한쪽이 2차로 이상이면 차로마다 하나씩 그린다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 529 그림",
+   "force": "must",
+   "quote": "529 횡단보도예고표시: 마름모 길이 500, 폭 120~150, 테의 폭 20~30",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "흰 마름모는 길이 5 m, 폭 1.2~1.5 m, 테 20~30 cm"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 529",
+   "force": "must",
+   "quote": "횡단보도 전 50미터에서 60미터 노상에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "횡단보도 50~60 m 앞에 그린다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 529",
+   "force": "recommended",
+   "quote": "필요할 경우에는 10미터에서 20미터를 더한 거리에 추가 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "필요하면 10~20 m 더 앞에 하나 더 그린다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 529",
+   "force": "must",
+   "quote": "편도 2차로 이상의 도로에 있어서는 각 차로마다 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "차로마다 하나씩 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "횡단보도 앞 차로마다 있고 크기가 정해져 있다",
+ "order": 70
+}

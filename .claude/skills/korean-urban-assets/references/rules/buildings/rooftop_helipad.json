@@ -1,0 +1,177 @@
+{
+ "id": "rooftop_helipad",
+ "nameKo": "옥상 헬리포트",
+ "aliases": [
+  "헬기장",
+  "헬리패드"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "building.rooftop.helipad",
+ "descriptionKo": "옥상 바닥에 흰 선으로 네모를 그리고 가운데에 큰 H를 쓴 헬기 자리.",
+ "parts": [
+  "넓은 바닥",
+  "흰 둘레선",
+  "가운데 H와 동그라미",
+  "바람 자루",
+  "둘레 난간"
+ ],
+ "params": [
+  {
+   "key": "padMm",
+   "labelKo": "한 변 길이",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 22000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "22 m가 기준이고 옥상이 작으면 15 m까지 줄인다"
+  },
+  {
+   "key": "borderMm",
+   "labelKo": "둘레선 굵기",
+   "unit": "mm",
+   "min": 380,
+   "max": 380,
+   "default": 380,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "markMm",
+   "labelKo": "H 표시 지름",
+   "unit": "mm",
+   "min": 8000,
+   "max": 8000,
+   "default": 8000,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "hStrokeMm",
+   "labelKo": "H 글자 굵기",
+   "unit": "mm",
+   "min": 380,
+   "max": 380,
+   "default": 380,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "ringMm",
+   "labelKo": "동그라미 굵기",
+   "unit": "mm",
+   "min": 600,
+   "max": 600,
+   "default": 600,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본 헬리포트",
+   "params": {
+    "padMm": 22000
+   },
+   "whyKo": "큰 옥상"
+  },
+  {
+   "nameKo": "작은 헬리포트",
+   "params": {
+    "padMm": 15000
+   },
+   "whyKo": "옥상이 22 m가 안 될 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.office",
+   "ruleKo": "11층 이상이고 11층 위 층들의 넓이 합이 1만㎡ 이상인 건물 옥상에 만든다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "building.rooftop.tank",
+   "ruleKo": "가운데에서 반지름 12 m 안에는 물탱크·안테나를 두지 않는다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙",
+   "article": "제13조제1항제1호",
+   "force": "must",
+   "quote": "헬리포트의 길이와 너비는 각각 22미터이상으로 할 것. 다만, 건축물의 옥상바닥의 길이와 너비가 각각 22미터이하인 경우에는 헬리포트의 길이와 너비를 각각 15미터까지 감축할 수 있다.",
+   "file": "statutes/건축물의피난ㆍ방화구조등의기준에관한규칙__국토교통부령.md",
+   "meaningKo": "헬기 자리 크기"
+  },
+  {
+   "ref": "R2",
+   "law": "건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙",
+   "article": "제13조제1항제3호",
+   "force": "must",
+   "quote": "헬리포트의 주위한계선은 백색으로 하되, 그 선의 너비는 38센티미터로 할 것",
+   "file": "statutes/건축물의피난ㆍ방화구조등의기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘레 흰 선"
+  },
+  {
+   "ref": "R3",
+   "law": "건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙",
+   "article": "제13조제1항제4호",
+   "force": "must",
+   "quote": "헬리포트의 중앙부분에는 지름 8미터의 \"ⓗ\"표지를 백색으로 하되, \"H\"표지의 선의 너비는 38센티미터로, \"○\"표지의 선의 너비는 60센티미터로 할 것",
+   "file": "statutes/건축물의피난ㆍ방화구조등의기준에관한규칙__국토교통부령.md",
+   "meaningKo": "가운데 표시"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "제40조제4항",
+   "force": "must",
+   "quote": "층수가 11층 이상인 건축물로서 11층 이상인 층의 바닥면적의 합계가 1만 제곱미터 이상인 건축물의 옥상에는",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "이런 큰 건물 옥상에 만든다"
+  },
+  {
+   "ref": "R5",
+   "law": "건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙",
+   "article": "제13조제1항제2호",
+   "force": "must",
+   "quote": "헬리포트의 중심으로부터 반경 12미터 이내에는",
+   "file": "statutes/건축물의피난ㆍ방화구조등의기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘레를 비운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "높은 건물 옥상마다 있고 그림 규칙이 숫자까지 정해져 있다",
+ "order": 296
+}

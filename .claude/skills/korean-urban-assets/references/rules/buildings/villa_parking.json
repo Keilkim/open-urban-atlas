@@ -1,0 +1,311 @@
+{
+ "id": "villa_parking",
+ "nameKo": "빌라 앞 작은 주차장(8대 이하)",
+ "aliases": [
+  "필로티 주차장",
+  "빌라 주차장",
+  "부설주차장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "parking.small_lot",
+ "descriptionKo": "빌라나 작은 상가 앞마당에 그은 8칸 이하 주차 자리. 앞 골목길을 그대로 통로로 쓴다. 1층을 비우고 기둥 아래에 대기도 한다.",
+ "parts": [
+  "주차 칸",
+  "통로로 쓰는 앞길",
+  "1층 기둥",
+  "바퀴 멈춤턱",
+  "건물로 걷는 길"
+ ],
+ "params": [
+  {
+   "key": "bays",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": 1,
+   "max": 8,
+   "default": 4,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "9대부터는 공영주차장과 같은 규칙을 쓴다"
+  },
+  {
+   "key": "aisleWidthMm",
+   "labelKo": "통로 폭(앞길 포함)",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 6000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "직각 6.0, 60도 4.0, 45도 3.5, 나란히 3.0 m 이상. 앞길을 통로로 쓰면 길까지 더해 6 m(나란히 대면 4 m) 이상"
+  },
+  {
+   "key": "bayWidthMm",
+   "labelKo": "한 칸 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "entranceWidthMm",
+   "labelKo": "출입구 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "막다른 길에서는 2.5 m까지 줄일 수 있다"
+  },
+  {
+   "key": "walkGapMm",
+   "labelKo": "건물과 칸 사이",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R7"
+   ],
+   "note": "걷는 길이 필요할 때"
+  }
+ ],
+ "choices": [
+  {
+   "key": "angle",
+   "labelKo": "세우는 방향",
+   "options": [
+    "직각",
+    "60도",
+    "45도",
+    "나란히"
+   ],
+   "basis": "law",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "rows",
+   "labelKo": "칸 줄",
+   "options": [
+    "한 줄",
+    "앞뒤 두 줄"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "key": "place",
+   "labelKo": "자리",
+   "options": [
+    "건물 앞마당",
+    "1층 기둥 아래"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "골목을 통로로 쓰는 4칸",
+   "params": {
+    "bays": 4,
+    "rows": "한 줄",
+    "aisleWidthMm": 6000
+   },
+   "whyKo": "앞길이 4 m면 땅 안쪽을 2 m 비워 6 m를 맞춘다"
+  },
+  {
+   "nameKo": "앞뒤 두 줄 4칸",
+   "params": {
+    "bays": 4,
+    "rows": "앞뒤 두 줄"
+   },
+   "whyKo": "5대까지만 된다. 안쪽 차는 앞차가 빠져야 나온다"
+  },
+  {
+   "nameKo": "1층 기둥 아래 8칸",
+   "params": {
+    "bays": 8,
+    "place": "1층 기둥 아래"
+   },
+   "whyKo": "1층을 비운 빌라. 이 규칙으로 그릴 수 있는 가장 큰 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "보도가 없고 너비 12 m가 안 되는 길이면 그 길을 통로로 쓴다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "building.villa",
+   "ruleKo": "한 집에 1대, 60㎡ 이하 집은 0.7대로 센다. 끝수는 한 대로 올린다",
+   "refs": [
+    "R9",
+    "R10"
+   ]
+  },
+  {
+   "with": "building.house",
+   "ruleKo": "50㎡를 넘고 150㎡까지인 집은 1대",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "building.boundary_wall",
+   "ruleKo": "길과 주차선 사이에는 담장을 세우지 못한다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제5항",
+   "force": "must",
+   "quote": "부설주차장의 총주차대수 규모가 8대 이하인 자주식주차장의 구조 및 설비기준은 제1항 본문에도 불구하고 다음 각 호에 따른다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "8대까지만 쓰는 따로 정한 기준"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제5항제1호",
+   "force": "must",
+   "quote": "│평행주차 │3.0미터 │\n├───────┼──────┤\n│직각주차 │6.0미터 │\n├───────┼──────┤\n│60도 대향주차 │4.0미터 │\n├───────┼──────┤\n│45도 대향주차 │3.5미터 │",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "세우는 방향에 따른 통로 폭"
+  },
+  {
+   "ref": "R3",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제5항제2호",
+   "force": "must",
+   "quote": "보도와 차도의 구분이 없는 너비 12미터 미만의 도로에 접하여 있는 부설주차장은 그 도로를 차로로 하여 주차단위구획을 배치할 수 있다. 이 경우 차로의 너비는 도로를 포함하여 6미터 이상(평행주차형식인 경우에는 도로를 포함하여 4미터 이상)으로 하며",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "앞 골목을 통로로 쓸 수 있다"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호",
+   "force": "must",
+   "quote": "│일반형 │2.5미터 이상│5.0미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "보통 칸"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제5항제4호",
+   "force": "exception",
+   "quote": "주차대수 5대 이하의 주차단위구획은 차로를 기준으로 하여 세로로 2대까지 접하여 배치할 수 있다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "앞뒤로 두 대까지 붙일 수 있다"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제5항제5호",
+   "force": "must",
+   "quote": "출입구의 너비는 3미터 이상으로 한다. 다만, 막다른 도로에 접하여 있는 부설주차장으로서 시장ㆍ군수 또는 구청장이 차량의 소통에 지장이 없다고 인정하는 경우에는 2.5미터 이상으로 할 수 있다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "출입구 폭"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제5항제6호",
+   "force": "must",
+   "quote": "보행인의 통행로가 필요한 경우에는 시설물과 주차단위구획 사이에 0.5미터 이상의 거리를 두어야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "건물과 칸 사이"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행규칙",
+   "article": "제11조제6항",
+   "force": "must",
+   "quote": "도로와 주차구획선 사이에는 담장 등 주차장의 이용을 곤란하게 하는 장애물을 설치할 수 없다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "앞은 트여 있어야 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제27조제1항제1호",
+   "force": "must",
+   "quote": "세대당 주차대수가 1대(세대당 전용면적이 60제곱미터 이하인 경우에는 0.7대)이상이 되도록 해야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "집 수로 세는 주차 대수. 도시형 생활주택과 조례는 숫자가 다르다"
+  },
+  {
+   "ref": "R10",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제5호",
+   "force": "must",
+   "quote": "5. 다가구주택, 공동주택(기숙사는 ○ 「주택건설기준 등에 관한 규정」 제27\n 제외한다), 업무시설 중 오피스텔             조제1항에 따라 산정된 주차대수",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "빌라(다가구·다세대)도 위 숫자로 센다"
+  },
+  {
+   "ref": "R11",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제4호",
+   "force": "must",
+   "quote": "4. 단독주택(다가구주택은 제외한다) ○ 시설면적 50㎡ 초과 150㎡ 이하: 1대",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "단독주택의 주차 대수"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "칸과 통로 크기는 용도지역을 보지 않는다. 칸 수는 집 수와 넓이로 정하고 조례가 조금 바꾼다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "주택가 골목에서 가장 흔한 주차 모습이고, 큰 주차장과 다른 숫자가 법에 따로 있다",
+ "order": 238
+}

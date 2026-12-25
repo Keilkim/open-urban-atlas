@@ -1,0 +1,126 @@
+{
+ "id": "rowing_shell",
+ "nameKo": "조정 배",
+ "aliases": [
+  "조정",
+  "에이트",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.rowing",
+ "descriptionKo": "여러 사람이 뒤로 앉아 긴 노를 젓는 아주 길고 가는 경기 배.",
+ "parts": [
+  "가는 배 몸통",
+  "미끄러지는 의자",
+  "긴 노"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8200,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "1인 8.2 m, 8인 17.4 m"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 600,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "찾은 자료에 폭이 없다. 그림용 값"
+  },
+  {
+   "key": "seats",
+   "labelKo": "타는 사람 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 1,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "1인부터 8인까지. 8인 배에는 키잡이가 한 명 더 탄다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "1인 배",
+   "params": {
+    "lengthMm": 8200,
+    "seats": 1
+   },
+   "whyKo": "혼자 두 노를 젓는다"
+  },
+  {
+   "nameKo": "8인 배",
+   "params": {
+    "lengthMm": 17400,
+    "seats": 8
+   },
+   "whyKo": "키잡이가 함께 탄다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "곧고 넓은 강이나 호수에 놓는다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "Rowing NSW 조정 배 길이 표",
+   "article": "Boat Classes (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "1x = Single Sculling Skiff 8.2m",
+   "file": "web/water_rowing_nswbasics.txt",
+   "meaningKo": "한 사람이 타는 조정 배는 약 8.2 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "Rowing NSW 조정 배 길이 표",
+   "article": "Boat Classes (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "8+ = Coxed Eight Oar Boat 17.4m",
+   "file": "web/water_rowing_nswbasics.txt",
+   "meaningKo": "여덟 명이 젓는 배는 약 17.4 m다."
+  },
+  {
+   "ref": "R3",
+   "law": "유·도선의 규격 및 시설·설비기준",
+   "article": "제3조",
+   "force": "must",
+   "quote": "「수상레저안전법」에 따른 수상레저기구와「낚시 관리 및 육성법」에 따른 낚시어선,「체육시설의 설치ㆍ이용에 관한 법률」에 따른 요트, 조정, 카누 등에는 적용하지 아니한다.",
+   "file": "admrules/행정안전부___본부__고시__유·도선의 규격 및 시설·설비기준__본문.md",
+   "meaningKo": "모터보트, 요트, 조정, 카누에는 유선·도선의 크기 기준이 없다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "조정 경기장에서만 보인다",
+ "unknownsKo": [
+  "조정 배의 폭"
+ ],
+ "order": 228
+}

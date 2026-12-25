@@ -12,15 +12,14 @@ function arms(objects,node,nodes=[]){
  if(roads.some(o=>!o))return []
  const result=[]
  for(const axis of [0,1]){
-  const road=roads[axis],other=1-axis,mid=at(node,axis)
-  const span=(road.options.lengthMm??7200*(road.options.repeat||1))/2
+  const other=1-axis,mid=at(node,axis),{low,high}=node.streets[axis]
   const tangent=half(roads[other])+node.radius
   for(const sign of [-1,1]){
    // Two neighbours share the space between their curve tangents. Do
    // not assign the same strip of road to both sets of crossings.
-   let room=span+sign*(road.position[axis]-mid)
+   let room=sign>0?high-mid:mid-low
    for(const next of nodes){
-    if(next.ids[axis]!==road.instanceId)continue
+    if(next.streets[axis]!==node.streets[axis])continue
     const distance=sign*(at(next,axis)-mid)
     if(distance<=0)continue
     const crossing=objects.find(o=>o.instanceId===next.ids[other])
@@ -45,35 +44,37 @@ function arms(objects,node,nodes=[]){
 // Clear the approach through the far stripe and keep the surface continuous.
 function cutPaint(roads,byId,node,walks){
  for(const axis of [0,1]){
-  const road=roads.find(r=>r.id===node.ids[axis]),cross=roads.find(r=>r.id===node.ids[1-axis])
-  const join=byId.get(node.ids[axis])
-  if(!road||!cross||!join)continue
-  const mid=(at(node,axis)-road.p[axis])*road.dir,tangent=cross.h+node.radius
-  const end=sign=>{
-   const walk=walks.find(a=>a.axis===axis&&a.sign===sign)
-   return walk?walk.hi+pad:tangent
+  const cross=node.streets[1-axis]
+  for(const road of roads)if(node.streets[axis].parts.some(o=>o.id===road.id)){
+   const join=byId.get(road.id),mid=(at(node,axis)-road.p[axis])*road.dir,tangent=cross.h+node.radius
+   const end=sign=>{
+    const walk=walks.find(a=>a.axis===axis&&a.sign===sign)
+    return walk?walk.hi+pad:tangent
+   }
+   join.centers.push({from:mid-end(-road.dir),to:mid+end(road.dir)})
+   for(const a of walks)if(a.axis===axis){
+    const s=a.sign*road.dir
+    const from=mid+s*(tangent-1),to=mid+s*(a.hi+pad)
+    for(const sign of [-1,1])join.edges.push({from:Math.min(from,to),to:Math.max(from,to),sign})
+   }
+   for(const arc of join.arcs)if(arc.mid===mid)arc.scramble=true
   }
-  join.centers.push({from:mid-end(-road.dir),to:mid+end(road.dir)})
-  for(const a of walks)if(a.axis===axis){
-   const s=a.sign*road.dir
-   const from=mid+s*(tangent-1),to=mid+s*(a.hi+pad)
-   for(const sign of [-1,1])join.edges.push({from:Math.min(from,to),to:Math.max(from,to),sign})
-  }
-  for(const arc of join.arcs)if(arc.mid===mid)arc.scramble=true
  }
 }
 
 // Each diagonal joins opposite curb bisectors. Keeping the short sides
 // parallel to the tangent puts every point on the asphalt, even if the
-// carriageway widths differ. Taper the last stripe at very sharp corners.
-function diagonals(node,hx,hy){
- const x=S.entry(hx,node.radius,'round'),y=S.entry(hy,node.radius,'round')
- const length=Math.hypot(x,y),edge=S.diagonalWidth(width)/2*length/(x+y)
- const start=edge/Math.min(x,y),count=Math.max(1,Math.round((1-start)*length/800))
+// carriageway widths differ. Taper the last stripe at very sharp corners. A
+// house can make one corner less round than the others.
+function diagonals(node,hx,hy,corners){
  const bars=[]
  for(const sx of [-1,1])for(const sy of [-1,1]){
+  const r=corners.find(c=>c.sx===sx&&c.sy===sy)?.r||0
+  const x=S.entry(hx,r,'round'),y=S.entry(hy,r,'round')
+  const length=Math.hypot(x,y),edge=S.diagonalWidth(width)/2*length/(x+y)
+  const start=edge/Math.min(x,y),count=Math.max(1,Math.round((1-start)*length/800))
   const point=(t,sign)=>{
-   const d=sign>0?Math.min(edge,hy+node.radius-y*t):-Math.min(edge,hx+node.radius-x*t)
+   const d=sign>0?Math.min(edge,hy+r-y*t):-Math.min(edge,hx+r-x*t)
    return [node.x+sx*(x*t-d),node.y+sy*(y*t+d),node.z]
   }
   for(let j=0;j<count;j++){
@@ -104,7 +105,7 @@ function plan(objects,layout){
   if(roads.some(o=>!o))continue
   const walks=n.scrambleArms??arms(objects,n,nodes)
   list.push({instanceId:n.ids.join('/')+'/scramble',owner:n.ids[0],ids:n.ids,position:[n.x,n.y,n.z],
-   diagonals:diagonals(n,half(roads[1]),half(roads[0])),
+   diagonals:diagonals(n,half(roads[1]),half(roads[0]),layout.network.corners.filter(c=>c.ids===n.ids)),
    arms:walks.map(a=>straight(n,a,half(roads[a.axis])))})
  }
  return list

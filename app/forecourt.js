@@ -2,7 +2,7 @@
 // t=0 touches the facade, t=L touches the public pavement. Ground is z=0.
 (function (root) {
   'use strict'
-  const lengths={alley:1200,parking:5400,drive:3000,garage:6000}
+  const lengths={alley:1200,yard:5000,parking:5400,drive:3000,garage:6000}
   const n=Math.round,iso=Math.sqrt(3)/2
   const approach=(type,mm)=>type!=='alley'&&[100,150,200].includes(mm)?mm:0
   const startOfApron=L=>L-Math.min(1350,.48*L)
@@ -111,6 +111,7 @@
         path(rect(-half,0,half,Math.min(L*.11,150)),'door-sill',stone,.68)
         return
       }
+      if(type==='yard')return pavers(-half,half,1800)
       if(type==='parking')return parking()
       const edge=type==='garage'?gate+240:gate+120
       for(const sign of [-1,1]){

@@ -1,0 +1,304 @@
+{
+ "id": "light_rail_station",
+ "nameKo": "경전철 역",
+ "aliases": [
+  "경량전철 정거장",
+  "무인 전철역"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "transit.light_rail_station",
+ "descriptionKo": "두세 칸짜리 작은 전철이 서는 역. 지하철역보다 승강장이 좁고 짧다. 한 층짜리면 대합실 없이 승강장으로 바로 올라간다.",
+ "parts": [
+  "승강장",
+  "스크린도어",
+  "지붕",
+  "계단",
+  "엘리베이터",
+  "기둥"
+ ],
+ "params": [
+  {
+   "key": "sidePlatformWidthMm",
+   "labelKo": "선로 양옆 승강장 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "islandPlatformWidthMm",
+   "labelKo": "선로 사이 승강장 폭",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "carCount",
+   "labelKo": "열차 칸 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "우이신설선 2칸, 신림선 3칸"
+  },
+  {
+   "key": "platformLengthMm",
+   "labelKo": "승강장 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 32000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R3"
+   ],
+   "note": "열차 길이 + 5,000. 13.5 m 두 칸이면 32,000"
+  },
+  {
+   "key": "stairClearWidthMm",
+   "labelKo": "출입구 계단 유효폭(걸리는 것 없이 걷는 폭)",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ],
+   "note": ""
+  },
+  {
+   "key": "roadClearanceMm",
+   "labelKo": "찻길 위로 비우는 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R7",
+    "R8"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "floors",
+   "labelKo": "층 구성",
+   "options": [
+    "한 층(대합실 없음)",
+    "대합실이 따로 있는 두 층"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "key": "platformType",
+   "labelKo": "승강장 모양",
+   "options": [
+    "상대식(선로 양옆)",
+    "섬식(선로 사이)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "wheel",
+   "labelKo": "바퀴",
+   "options": [
+    "쇠바퀴(궤간 1,435)",
+    "고무바퀴(궤간 1,700)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "두 칸 역",
+   "params": {
+    "carCount": 2,
+    "platformLengthMm": 32000
+   },
+   "whyKo": "우이신설선 크기로 계산",
+   "choices": {
+    "wheel": "쇠바퀴(궤간 1,435)"
+   }
+  },
+  {
+   "nameKo": "세 칸 역",
+   "params": {
+    "carCount": 3,
+    "platformLengthMm": 34000
+   },
+   "whyKo": "신림선 28.9 m + 5 m",
+   "choices": {
+    "wheel": "고무바퀴(궤간 1,700)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "찻길 위로 4.5 m 이상 비운다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "rail.viaduct",
+   "ruleKo": "고가 선로와 이어진다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "걸어서 건널 수 있는 길이면 출입구 하나 이상, 아니면 양쪽에 하나씩 이상 둔다",
+   "refs": [
+    "R11"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.2.1(6)1)",
+   "force": "must",
+   "quote": "상대식 승강장은 중량전철의 경우 4m, 경량전철의 경우 3m를 최소 유효폭으로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "바깥쪽 승강장은 지하철 4 m, 경전철 3 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.2.1(6)2)",
+   "force": "must",
+   "quote": "섬식 승강장은 중량전철의 경우 8m, 경량전철의 경우 5m를 최소 유효폭으로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "가운데 승강장은 지하철 8 m, 경전철 5 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "서울시 내 손안에 서울: 신림선",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "길이 13.5m, 차폭 2.65m",
+   "file": "web/rail_sillim_1271786.txt",
+   "meaningKo": "우이신설선 한 칸은 13.5 × 2.65 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "서울시 내 손안에 서울: 신림선 편성",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "신림선경전철은 폭 2.4m, 길이 28.9m의 3량 1편성이며",
+   "file": "web/rail_sillim_913217.txt",
+   "meaningKo": "신림선은 세 칸에 28.9 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.2.1(5)1)",
+   "force": "must",
+   "quote": "승강장의 유효길이는 열차의 길이에 지상구간은 5m, 지하구간은 1m를 추가한 길이로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "땅 위 승강장은 열차보다 5 m 길게 한다"
+  },
+  {
+   "ref": "R6",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.3.2(2)2)",
+   "force": "must",
+   "quote": "최소유효폭은 중량전철은 3m 이상으로 하며 부득이한 경우라도 2m 이상으로 하고, 경량전철은 2m 이상으로 한다. 단, 에스컬레이터와 병행할 경우에는 1.5m 이상으로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "지하철 출입구 계단은 3 m 이상, 경전철은 2 m 이상이다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "찻길 위로 4.5 m는 비워 둔다"
+  },
+  {
+   "ref": "R8",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "4.1.3",
+   "force": "must",
+   "quote": "의 통과높이 H는 4.5 m로 한다. 동계 적설에 의한 한계높이의 감소 또는 포장 덧씌우기 등이 예상되는 경우를 고려하여 5.0 m 이상으로 하는 것이 바람직하다.",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "찻길 위 철도 다리는 4.5 m, 되도록 5 m를 비운다"
+  },
+  {
+   "ref": "R9",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.2.2(1)8)",
+   "force": "must",
+   "quote": "경량전철 정거장이 한 개 층인 경우 대합실은 승강장과 통합하고 별도 설치하지 아니한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "한 층짜리 경전철역은 대합실이 따로 없다"
+  },
+  {
+   "ref": "R10",
+   "law": "도시철도건설규칙",
+   "article": "제74조제1항",
+   "force": "must",
+   "quote": "경량전철 중 철제차륜을 사용하는 경우 궤간의 치수는 1천435밀리미터를 표준으로 하고, 고무차륜을 사용하는 경우 궤간의 치수는 1천700밀리미터",
+   "file": "statutes/도시철도건설규칙__국토교통부령.md",
+   "meaningKo": "경전철은 쇠바퀴 1,435 mm, 고무바퀴 1,700 mm다"
+  },
+  {
+   "ref": "R11",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.3.2(1)2)",
+   "force": "must",
+   "quote": "경량전철은 도로의 지상횡단이 가능한 경우에는 1개소 이상, 도로의 지상횡단이 불가능한 경우에는 도로 양측에 각각 1개소 이상 설치한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "경전철은 걸어서 건널 수 없는 길이면 양쪽에 하나씩 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "작아서 그리기 쉽고 폭과 길이 규칙이 분명하다. 고가 선로가 먼저 있어야 한다",
+ "unknownsKo": [
+  "우이신설선과 신림선은 땅속 노선이라 고가역의 실제 바깥 크기는 찾지 못했다"
+ ],
+ "order": 124
+}

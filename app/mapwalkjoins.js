@@ -136,7 +136,7 @@ function exposed(index,a,b,inside,z){
 // shared spans in local coordinates, alongside the existing tile seams.
 function shared(tile,index){
  const {options,position}=tile,angle=AtlasBearing.angle(tile)
- const half=[1500*(options.repeat||1),(options.walkWidthMm??3000)/2]
+ const half=[(options.lengthMm||3000*(options.repeat||1))/2,(options.walkWidthMm??3000)/2]
  const z=position[2]+(options.walkHeightMm??AtlasGround.defaults.walkHeightMm),seams=[]
  const world=(x,y)=>AtlasBearing.rot([x,y],angle).slice(0,2).map((v,i)=>v+position[i])
  for(const axis of ['x','y'])for(const sign of [-1,1]){

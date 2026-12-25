@@ -1,0 +1,254 @@
+{
+ "id": "river_footbridge",
+ "nameKo": "하천 보행교",
+ "aliases": [
+  "보행자 다리",
+  "무지개다리",
+  "출렁다리",
+  "섶다리"
+ ],
+ "level": "above",
+ "inCatalog": "yes",
+ "proposedCode": "water.footbridge",
+ "descriptionKo": "사람과 자전거만 건너는 다리. 평평한 것, 둥근 무지개다리, 줄에 매단 출렁다리, 나뭇가지와 흙으로 만든 옛 섶다리가 있다.",
+ "parts": [
+  "상판(걷는 판)",
+  "난간",
+  "기둥",
+  "양 끝 받침"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "다리 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 30000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "하천 폭보다 짧을 수 없다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "걷는 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "하천 보행교 폭은 하천 기준에 없다. 자전거와 함께 쓰면 3 m 이상이 무난하다(R9)"
+  },
+  {
+   "key": "railHeightMm",
+   "labelKo": "난간 높이",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "높이 2 m 이상인 다리"
+  },
+  {
+   "key": "archSlopeN",
+   "labelKo": "무지개다리의 가장 급한 기울기",
+   "unit": "ratio",
+   "min": 2,
+   "max": null,
+   "default": 6,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "1:n. 숫자가 작을수록 급하다"
+  },
+  {
+   "key": "clearanceMm",
+   "labelKo": "홍수 물 높이에서 다리 밑까지",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 600,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "하천이 크면 둑의 여유 높이 표에 맞춰 올린다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "다리 모양",
+   "options": [
+    "평평한 다리",
+    "무지개다리",
+    "출렁다리",
+    "섶다리"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "소하천 보행교",
+   "params": {
+    "lengthMm": 12000,
+    "widthMm": 2000,
+    "type": "평평한 다리"
+   },
+   "whyKo": "기둥 없이 한 번에 건넌다"
+  },
+  {
+   "nameKo": "자전거도 다니는 다리",
+   "params": {
+    "lengthMm": 40000,
+    "widthMm": 3000,
+    "type": "평평한 다리"
+   },
+   "whyKo": "자전거와 사람이 섞이는 폭"
+  },
+  {
+   "nameKo": "공원 무지개다리",
+   "params": {
+    "lengthMm": 15000,
+    "widthMm": 2000,
+    "type": "무지개다리",
+    "archSlopeN": 4
+   },
+   "whyKo": "호수와 공원"
+  },
+  {
+   "nameKo": "출렁다리",
+   "params": {
+    "lengthMm": 150000,
+    "widthMm": 1500,
+    "type": "출렁다리"
+   },
+   "whyKo": "계곡과 호수. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "소하천에는 물속 기둥을 세우지 않는다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "water.levee",
+   "ruleKo": "기둥은 둑 몸체 안에 세우지 않는다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(1)",
+   "force": "must",
+   "quote": "교량의 길이는 하천폭 이상이어야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "다리는 하천 폭보다 짧을 수 없다."
+  },
+  {
+   "ref": "R2",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.1(1)",
+   "force": "must",
+   "quote": "교량 연장은 설치지점의 계획하폭 이상으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 다리도 하천 폭보다 짧을 수 없다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 50(조경동선시설)",
+   "article": "4.10.3(4)",
+   "force": "must",
+   "quote": "높이가 2 m 이상인 보도교는 노면으로부터 120 cm 이상의 높이로 난간을 설치하며 부재 간 간격을 조절하여 신체가 빠지지 않도록 설계한다.",
+   "file": "guides/kds34/KDS_34_50_50_조경동선시설.txt",
+   "meaningKo": "2 m보다 높은 보행 다리는 난간이 1.2 m 이상이다."
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 50(조경동선시설)",
+   "article": "4.10.3(5)",
+   "force": "must",
+   "quote": "아치교(무지개다리)는 종단경사가 1/2를 넘지 않도록 하며, 미끄럼 방지를 위한 거친 표면처리가 되도록 설계한다.",
+   "file": "guides/kds34/KDS_34_50_50_조경동선시설.txt",
+   "meaningKo": "무지개다리의 가장 급한 곳도 1/2을 넘지 않는다."
+  },
+  {
+   "ref": "R5",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.2(2)",
+   "force": "must",
+   "quote": "교량형하고는 제방의 여유고 이상을 적용함을 원칙으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "다리 밑은 홍수 물 높이보다 둑의 여유 높이만큼 더 높아야 한다."
+  },
+  {
+   "ref": "R6",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 표 4.2-1",
+   "force": "must",
+   "quote": "계획홍수량(㎥/sec) 여유고(m) 200 미만 0.6 이상 200 ∼ 500 0.8 이상",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 둑의 여유 높이는 0.6 m, 물이 많으면 0.8 m다."
+  },
+  {
+   "ref": "R7",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.3(1)",
+   "force": "must",
+   "quote": "소하천 하도 내에는 교각을 설치하지 않는 것을 원칙으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 다리는 물속에 기둥을 세우지 않는다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.1(2)",
+   "force": "must",
+   "quote": "부득이한 경우를 제외하고는 제체 내에는 교량의 교각 등을 설치하지 말아야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 몸체 안에는 다리 기둥을 세우지 않는다."
+  },
+  {
+   "ref": "R9",
+   "law": "보도 설치 및 관리 지침",
+   "article": "자전거·보행자 겸용도로",
+   "force": "must",
+   "quote": "분리 시 자전거도로 유효폭 1.5m 이상, 보행자도로의 유효폭은 2.0m 이상으로 하고, 비분리시는 유효폭 3.0m 이상으로 설치한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "나누면 자전거 1.5 m와 보행 2 m, 섞으면 3 m 이상이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "산책로와 함께 자주 보인다. 모양이 여러 가지라 손이 더 간다",
+ "unknownsKo": [
+  "출렁다리 폭과 흔들림 기준은 이번에 찾지 않았다"
+ ],
+ "order": 187
+}

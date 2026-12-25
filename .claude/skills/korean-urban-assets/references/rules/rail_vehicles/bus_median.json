@@ -1,0 +1,408 @@
+{
+ "id": "bus_median",
+ "nameKo": "중앙차로 버스정류장",
+ "aliases": [
+  "중앙버스전용차로 정류장",
+  "간선급행버스 정류장",
+  "BRT 정류장",
+  "중앙버스정류장·BRT 정류장",
+  "중앙정류소",
+  "섬식 정류장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "transit.bus_stop.median",
+ "descriptionKo": "큰길 가운데 섬 모양으로 있는 버스정류장. 횡단보도로 건너가 타며 지붕, 난간, 안내판이 길게 이어진다.",
+ "parts": [
+  "섬 모양 승강장",
+  "긴 지붕",
+  "찻길 쪽 난간",
+  "안내판",
+  "횡단보도",
+  "버스 차로",
+  "앞지르는 차로"
+ ],
+ "params": [
+  {
+   "key": "platformWidthMm",
+   "labelKo": "승강장 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "권장값이다. 문과 벽으로 막은 정류장은 5,000부터"
+  },
+  {
+   "key": "platformLengthMm",
+   "labelKo": "승강장 길이",
+   "unit": "mm",
+   "min": 24000,
+   "max": null,
+   "default": 48000,
+   "step": 12000,
+   "basis": "guideline",
+   "refs": [
+    "R15",
+    "R16",
+    "R17",
+    "R18"
+   ],
+   "note": "버스 한 대에 12 m: 2대 24 / 3대 36 / 4대 48 / 5대 60 m 이상"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "버스 차로 폭",
+   "unit": "mm",
+   "min": 3250,
+   "max": null,
+   "default": 3250,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "note": "예외: 앞지르는 차로는 3,000까지. 카탈로그 버스전용차로는 3,200"
+  },
+  {
+   "key": "platformHeightMm",
+   "labelKo": "찻길에서 승강장까지 높이",
+   "unit": "mm",
+   "min": 150,
+   "max": 250,
+   "default": 200,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R8",
+    "R9"
+   ],
+   "note": "보도에 둔 정류장의 규정을 함께 쓴다. 간선급행버스(BRT) 기준은 저상버스 바닥 높이에 맞추라고 권한다"
+  },
+  {
+   "key": "spacingMm",
+   "labelKo": "정류장 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 500000,
+   "step": 50000,
+   "basis": "guideline",
+   "refs": [
+    "R10",
+    "R11"
+   ],
+   "note": "권장값. 표가 그림이라 눈으로 옮겼다"
+  },
+  {
+   "key": "busBays",
+   "labelKo": "한꺼번에 서는 버스 수(한 방향)",
+   "unit": "count",
+   "min": 2,
+   "max": 5,
+   "default": 4,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R15",
+    "R16",
+    "R17",
+    "R18"
+   ],
+   "note": "표가 2~5대를 다룬다"
+  },
+  {
+   "key": "passLaneWidthMm",
+   "labelKo": "추월차로 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R19"
+   ],
+   "note": "한 방향에 버스가 3대 이상 서면 앞지르는 차로를 둘지 검토한다(R20)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "form",
+   "labelKo": "승강장 놓는 법",
+   "options": [
+    "상대식(가는 쪽마다 하나)",
+    "섬식(가운데 하나)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "key": "shell",
+   "labelKo": "벽",
+   "options": [
+    "개방형",
+    "반개방형",
+    "폐쇄형"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R13"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "흔한 중앙 정류장",
+   "params": {
+    "platformWidthMm": 3500,
+    "platformLengthMm": 24000
+   },
+   "whyKo": "벽 없이 지붕만 있다",
+   "choices": {
+    "form": "상대식(가는 쪽마다 하나)",
+    "shell": "개방형"
+   }
+  },
+  {
+   "nameKo": "문이 있는 정류장",
+   "params": {
+    "platformWidthMm": 5000
+   },
+   "whyKo": "벽과 자동문으로 막아 냉난방을 한다",
+   "choices": {
+    "shell": "폐쇄형"
+   }
+  },
+  {
+   "nameKo": "버스 네 대가 서는 긴 정류장",
+   "params": {
+    "platformLengthMm": 48000
+   },
+   "whyKo": "두 대 구역 둘을 잇는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.lane.bus",
+   "ruleKo": "버스 차로는 3.25 m 이상",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "정류장 끝을 횡단보도와 잇는다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "무단횡단을 막는 울타리를 세운다",
+   "refs": [
+    "R14"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제18조제3항",
+   "force": "recommended",
+   "quote": "승객이 대기하는데 사용되는 승강장의 최소폭은 3.0m 이상으로 권장한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "중앙 정류장 승강장은 폭 3 m 이상을 권한다"
+  },
+  {
+   "ref": "R2",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제18조제5항",
+   "force": "recommended",
+   "quote": "폐쇄형 정류장의 승강장 최소 폭은 5.0m 이상 확보할 것을 권장한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "문과 벽이 있는 정류장은 폭 5 m 이상을 권한다"
+  },
+  {
+   "ref": "R3",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "하나의 정차구역의 최대 길이는 일반버스 2대의 길이로 제한",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "한 정차 구역은 버스 두 대 길이까지다"
+  },
+  {
+   "ref": "R4",
+   "law": "현대자동차: 일렉시티",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "전장 (mm) | 10,995 | 전폭 (mm) | 2,490 | 전고 (mm) | 3,400",
+   "file": "web/vehicle_hyundai_eleccity.txt",
+   "meaningKo": "전기 저상버스는 10.995 × 2.49 × 3.4 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제5항",
+   "force": "must",
+   "quote": "간선급행버스체계 전용차로의 차로폭은 3.25미터 이상으로 하되, 정류장의 앞지르기차로 등 부득이한 경우에는 3미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "간선급행버스 차로는 3.25 m 이상이다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제5항",
+   "force": "exception",
+   "quote": "정류장의 앞지르기차로 등 부득이한 경우에는 3미터 이상으로",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "정류장에서 앞지르는 차로는 3 m까지 줄인다"
+  },
+  {
+   "ref": "R7",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제12조제2항 표(그림을 옮김)",
+   "force": "must",
+   "quote": "고속국도를 제외한 그 밖의 도로 / 80 이상 : 3.50 , 3.25",
+   "file": "annex/BRT기술기준_제12조_제16조_표_옮김.txt",
+   "meaningKo": "도시의 간선급행버스 차로는 3.25 m, 느린 길은 3 m다"
+  },
+  {
+   "ref": "R8",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호버목1)",
+   "force": "must",
+   "quote": "버스정류장을 설치하는 보도와 차도의 높이 차이는 15센티미터 이상 25센티미터 이하로 해야 하며",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "정류장 턱은 15~25 cm다"
+  },
+  {
+   "ref": "R9",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제18조제4항",
+   "force": "recommended",
+   "quote": "승강장의 높이는 승객이 승하차에 불편이 없도록 저상버스 바닥 면과 최대한 근접하도록 설치하는 것을 권장한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "승강장은 저상버스 바닥 높이에 맞춘다"
+  },
+  {
+   "ref": "R10",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제16조제1항 표(그림을 옮김)",
+   "force": "recommended",
+   "quote": "혼용형 정류장 간 평균 거리 : 500m 이내",
+   "file": "annex/BRT기술기준_제12조_제16조_표_옮김.txt",
+   "meaningKo": "중앙 정류장은 500 m쯤마다 둔다"
+  },
+  {
+   "ref": "R11",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제16조제1항 표(그림을 옮김)",
+   "force": "recommended",
+   "quote": "전용형 정류장 간 평균 거리 : 800m 이내",
+   "file": "annex/BRT기술기준_제12조_제16조_표_옮김.txt",
+   "meaningKo": "전용 노선은 800 m쯤마다 둔다"
+  },
+  {
+   "ref": "R12",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제19조제1항",
+   "force": "must",
+   "quote": "간선급행버스 정류장은 승강대의 설치형식에 따라 섬식과 상대식 정류장으로 구분한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "가운데 하나로 쓰는 섬식, 양쪽에 두는 상대식이 있다"
+  },
+  {
+   "ref": "R13",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제20조제1항",
+   "force": "must",
+   "quote": "정류장 형식은 정류장의 외부분리 형태에 따라 개방형, 반개방형, 폐쇄형으로 구분한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "벽이 없는 것, 반만 있는 것, 다 막은 것이 있다"
+  },
+  {
+   "ref": "R14",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제25조제2항",
+   "force": "must",
+   "quote": "간선급행버스 정류장과 인근 보도에 방호울타리를 설치하여 승객의 무단횡단에 의한 사고를 예방하도록 설치해야 한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "무단횡단을 막는 울타리를 세운다"
+  },
+  {
+   "ref": "R15",
+   "law": "간선급행버스체계시설의 기술기준 해설",
+   "article": "정류장 용량 표",
+   "force": "recommended",
+   "quote": "2 (24m 이상) | 75 | 1.75",
+   "file": "web/A_brt_commentary_118373159.txt",
+   "meaningKo": "버스 2대가 서면 길이 24 m 이상"
+  },
+  {
+   "ref": "R16",
+   "law": "간선급행버스체계시설의 기술기준 해설",
+   "article": "정류장 용량 표",
+   "force": "recommended",
+   "quote": "3 (36m 이상) | 50 | 2.25",
+   "file": "web/A_brt_commentary_118373159.txt",
+   "meaningKo": "버스 3대면 36 m 이상"
+  },
+  {
+   "ref": "R17",
+   "law": "간선급행버스체계시설의 기술기준 해설",
+   "article": "정류장 용량 표",
+   "force": "recommended",
+   "quote": "4 (48m 이상) | 30 | 2.55",
+   "file": "web/A_brt_commentary_118373159.txt",
+   "meaningKo": "버스 4대면 48 m 이상"
+  },
+  {
+   "ref": "R18",
+   "law": "간선급행버스체계시설의 기술기준 해설",
+   "article": "정류장 용량 표",
+   "force": "recommended",
+   "quote": "5 (60m 이상) | 10 | 2.65",
+   "file": "web/A_brt_commentary_118373159.txt",
+   "meaningKo": "버스 5대면 60 m 이상"
+  },
+  {
+   "ref": "R19",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제5항",
+   "force": "must",
+   "quote": "이 경우 간선급행버스체계 전용차로의 차로폭은 3.25미터 이상으로 하되, 정류장의 앞지르기차로 등 부득이한 경우에는 3미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "BRT 차로는 3.25 m 이상, 정류장 추월차로는 3 m까지"
+  },
+  {
+   "ref": "R20",
+   "law": "간선급행버스체계시설의 기술기준 해설",
+   "article": "정류장",
+   "force": "recommended",
+   "quote": "정차면수가 방향당 2면을 초과하는 정류장은 추월차로 설치를 고려해야 하며",
+   "file": "web/A_brt_commentary_118373159.txt",
+   "meaningKo": "한 방향에 버스가 3대 이상 서는 정류장은 앞지르는 차로를 둘지 검토한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "큰 도시의 큰길에 흔하고 폭과 높이 규칙이 있다",
+ "unknownsKo": [
+  "지붕과 난간의 크기는 도시마다 다르다",
+  "길이는 버스 수로 계산한다"
+ ],
+ "order": 141
+}

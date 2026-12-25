@@ -1,0 +1,133 @@
+{
+ "id": "roller_rink",
+ "nameKo": "롤러스케이트장",
+ "aliases": [
+  "인라인스케이트장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.roller_rink",
+ "descriptionKo": "둥근 트랙 모양의 콘크리트 바닥과 바깥 난간.",
+ "parts": [
+  "콘크리트 트랙",
+  "바깥 난간",
+  "가운데 광장"
+ ],
+ "params": [
+  {
+   "key": "straightMm",
+   "labelKo": "곧은 구간 길이",
+   "unit": "mm",
+   "min": 34006,
+   "max": 58437,
+   "default": 34006,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "125 m 트랙 34.006, 200 m 트랙 58.437 m. 표의 두 값 중 하나"
+  },
+  {
+   "key": "radiusMm",
+   "labelKo": "둥근 구간 반지름",
+   "unit": "mm",
+   "min": 8770,
+   "max": 12930,
+   "default": 8770,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "표에는 \"반원주\" 8.770 / 12.930이라고 적혀 있다. 반지름으로 풀이하면 둘레가 125 / 200 m에 가깝다"
+  },
+  {
+   "key": "trackWidthMm",
+   "labelKo": "트랙 폭",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "125 m 트랙 6 m, 200 m 트랙 8 m"
+  },
+  {
+   "key": "railHeightMm",
+   "labelKo": "바깥 난간 높이",
+   "unit": "mm",
+   "min": 1000,
+   "max": 1000,
+   "default": 1000,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "125 m 트랙",
+   "params": {
+    "straightMm": 34006,
+    "radiusMm": 8770,
+    "trackWidthMm": 6000
+   },
+   "whyKo": "작은 트랙"
+  },
+  {
+   "nameKo": "200 m 트랙",
+   "params": {
+    "straightMm": 58437,
+    "radiusMm": 12930,
+    "trackWidthMm": 8000
+   },
+   "whyKo": "큰 트랙"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.10.1(2) 표 4.10-1",
+   "force": "recommended",
+   "quote": "125\n8.770\n34.006\n6",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "125 m 트랙의 둥근 구간·곧은 구간·폭"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.10.1(2) 표 4.10-1",
+   "force": "recommended",
+   "quote": "200\n12.930\n58.437\n8",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "200 m 트랙"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.10.1(3)",
+   "force": "recommended",
+   "quote": "안전을 위해 주로 외측에 높이 1.0 m의 스테인리스 스틸 난간을 설치한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "바깥쪽 난간"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "드물지만 크기가 표로 분명하다",
+ "order": 302
+}

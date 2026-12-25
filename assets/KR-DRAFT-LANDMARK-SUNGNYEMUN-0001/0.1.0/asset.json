@@ -1,0 +1,119 @@
+{
+  "assetId": "KR-DRAFT-LANDMARK-SUNGNYEMUN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landmark.sungnyemun",
+  "nameKo": "숭례문",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDMARK-SUNGNYEMUN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      29000,
+      12600,
+      18900
+    ],
+    "attributes": {
+      "bayCount": {
+        "value": 5,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "pitched",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 18900,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -14500,
+      -6300
+    ],
+    [
+      14500,
+      -6300
+    ],
+    [
+      14500,
+      6300
+    ],
+    [
+      -14500,
+      6300
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/landmark.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -17834,
+        -23730,
+        35669,
+        34062
+      ],
+      "sha256": "87ae0180fb1c2ec21997908dc9768a27ab6fead95a9087be702f703f9740ede2"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -17834,
+        -23730,
+        35669,
+        34062
+      ],
+      "sha256": "08ba02ca22cf5087779c34cb15132df4d87dbf3d0d913d758fd1644ea835082c"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -17834,
+        -23730,
+        35669,
+        34062
+      ],
+      "sha256": "071127ea0ce8852092f59ae683ac1a10544b3ea07818260bdf85a537852e6ef1"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -17834,
+        -23730,
+        35669,
+        34062
+      ],
+      "sha256": "6290bf13314419f159b65d629008196e72aa40cc4e18dfda03c4e81d7871fdf6"
+    }
+  },
+  "semanticRoles": [
+    "curbFill",
+    "outerStroke",
+    "sidewalkFill",
+    "windowFill"
+  ]
+}

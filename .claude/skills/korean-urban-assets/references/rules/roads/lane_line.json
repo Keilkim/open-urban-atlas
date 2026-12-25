@@ -1,0 +1,235 @@
+{
+ "id": "lane_line",
+ "nameKo": "차선",
+ "aliases": [
+  "차로 경계선",
+  "백색 점선",
+  "진로변경제한선",
+  "버스차로 선"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "traffic_control.marking.lane_line",
+ "proposedCode": "traffic_control.marking.lane_line",
+ "descriptionKo": "같은 쪽으로 가는 차로를 나누는 흰 선. 지금은 폭 13.5 cm 한 가지뿐이라 넘지 못하는 실선과 파란 버스차로 선이 없다.",
+ "parts": [
+  "선"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "선 폭",
+   "unit": "mm",
+   "min": 100,
+   "max": 150,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "버스차로를 한 줄로 그으면 15~20 cm, 두 줄이면 한 줄이 10~15 cm"
+  },
+  {
+   "key": "dashMm",
+   "labelKo": "점선에서 칠한 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 10000,
+   "default": 3000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "버스차로 점선은 3 m로 정해져 있다(R6)"
+  },
+  {
+   "key": "gapRatio",
+   "labelKo": "빈 길이 ÷ 칠한 길이",
+   "unit": "ratio",
+   "min": 1,
+   "max": 2,
+   "default": 1.5,
+   "step": 0.1,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "버스차로 점선은 1(3 m 칠하고 3 m 비움)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "style",
+   "labelKo": "선 모양",
+   "options": [
+    "흰 점선",
+    "흰 실선(넘지 못함)",
+    "파란 한 줄(출퇴근 버스차로)",
+    "파란 두 줄(종일 버스차로)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "시내 길",
+   "params": {
+    "style": "흰 점선",
+    "widthMm": 150,
+    "dashMm": 3000,
+    "gapRatio": 1.5
+   },
+   "whyKo": "3 m 칠하고 4.5 m 비운다"
+  },
+  {
+   "nameKo": "넓고 빠른 길",
+   "params": {
+    "style": "흰 점선",
+    "widthMm": 150,
+    "dashMm": 10000,
+    "gapRatio": 1
+   },
+   "whyKo": "10 m 칠하고 10 m 비운다"
+  },
+  {
+   "nameKo": "교차로 앞",
+   "params": {
+    "style": "흰 실선(넘지 못함)",
+    "widthMm": 150
+   },
+   "whyKo": "차로를 바꾸지 못하는 구간"
+  },
+  {
+   "nameKo": "종일 버스차로",
+   "params": {
+    "style": "파란 두 줄(종일 버스차로)",
+    "widthMm": 100,
+    "dashMm": 3000,
+    "gapRatio": 1
+   },
+   "whyKo": "파란 두 줄"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "한쪽이 2차로 이상인 길에 긋는다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.stop_line",
+   "ruleKo": "정지선 앞 50 m 안에서는 흰 실선으로 바꿀 수 있다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.lane.bus",
+   "ruleKo": "한쪽이 3차로 이상인 길에서 파란 선으로 나눈다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 503",
+   "force": "must",
+   "quote": "차로 경계선은 백색실선 또는 백색점선으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "차선은 흰 실선이나 흰 점선이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 506",
+   "force": "must",
+   "quote": "교차로 또는 횡단보도 등 차의 진로변경을 금지하는 도로구간에 백색실선을 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "교차로와 횡단보도 앞에서는 흰 실선으로 바뀐다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 504 전용차로표시",
+   "force": "must",
+   "quote": "출·퇴근시간에만 운영하는 구간은 단선으로, 그 외의 시간까지 운영하는 구간은 복선으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "출퇴근 시간만 전용이면 한 줄, 그 밖에는 두 줄로 긋는다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 2나(2)",
+   "force": "must",
+   "quote": "전용차로표시 및 노면전차전용로표시: 파란색",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "버스차로와 전차 길은 파란색이다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 503 그림",
+   "force": "must",
+   "quote": "503 차선표시: 폭 10~15, 점선은 칠한 길이 l1 = 300~1,000, 빈 길이 l2 = (1.0~2.0) l1",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "폭 10~15 cm, 3~10 m 칠하고 그 1~2배를 비운다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 504 그림",
+   "force": "must",
+   "quote": "504 전용차로표시: 한 줄 선의 폭 15~20, 두 줄 선은 한 줄의 폭 10~15, 점선은 l1 = l2 = 300",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "버스차로 선. 한 줄은 15~20 cm, 두 줄은 한 줄이 10~15 cm"
+  },
+  {
+   "ref": "R7",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 503",
+   "force": "must",
+   "quote": "편도 2차로 이상의 차도구간 내의 차로 경계를 표시할 필요가 있는 경우에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "한쪽이 2차로 이상인 길에 차선을 긋는다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 506",
+   "force": "recommended",
+   "quote": "편도 2차로 이상의 도로에는 정지선으로부터 50미터 이내의 구간에 설치할 수 있다",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "흰 실선은 정지선 앞 50 m 안에 둘 수 있다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 504 전용차로표시",
+   "force": "must",
+   "quote": "편도 3차로 이상의 도로에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "편도 3차로 이상 도로에 표시한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "차로가 둘 이상인 길마다 있고 폭과 점선 길이가 법 그림에 있다",
+ "order": 61
+}

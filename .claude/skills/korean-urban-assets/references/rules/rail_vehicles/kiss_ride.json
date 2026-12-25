@@ -1,0 +1,154 @@
+{
+ "id": "kiss_ride",
+ "nameKo": "배웅 정차 자리",
+ "aliases": [
+  "마중ㆍ배웅 주차장",
+  "잠깐 서는 자리",
+  "K&R"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "transit.kiss_ride",
+ "descriptionKo": "역이나 터미널 앞에서 사람을 태우고 내려 주는 짧은 정차 자리. 서는 줄과 지나가는 차로가 나란히 있다.",
+ "parts": [
+  "정차 칸",
+  "지나가는 차로",
+  "보도",
+  "표지"
+ ],
+ "params": [
+  {
+   "key": "bayLengthMm",
+   "labelKo": "차 한 대 칸 길이",
+   "unit": "mm",
+   "min": 6000,
+   "max": 8000,
+   "default": 6000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bayWidthMm",
+   "labelKo": "서는 줄 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "기준값"
+  },
+  {
+   "key": "passLaneWidthMm",
+   "labelKo": "지나가는 차로 폭",
+   "unit": "mm",
+   "min": 2400,
+   "max": 2700,
+   "default": 2700,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "carCount",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": 1,
+   "max": 20,
+   "default": 5,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "승객 수로 정한다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "길가에 나란히",
+    "고리 모양으로 돌아 나감"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "다섯 대 정차 자리",
+   "params": {
+    "carCount": 5
+   },
+   "whyKo": "작은 역 앞",
+   "choices": {
+    "shape": "길가에 나란히"
+   }
+  },
+  {
+   "nameKo": "고리 모양 정차 자리",
+   "params": {
+    "carCount": 10
+   },
+   "whyKo": "큰 역 앞",
+   "choices": {
+    "shape": "고리 모양으로 돌아 나감"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.station_plaza",
+   "ruleKo": "버스, 택시보다 역에서 멀리 둔다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.4(3)",
+   "force": "must",
+   "quote": "차량 1대의 단위정차면 길이는 6～8m로 하고, 정류차로의 폭은 2.5m를 기준으로 한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "차 한 대 자리는 길이 6~8 m, 폭 2.5 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.4(4)",
+   "force": "must",
+   "quote": "배웅주차장의 마중 및 환송을 위한 차로 폭은 2.4～2.7m를 확보하고",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "지나가는 차로는 폭 2.4~2.7 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "철도 설계기준 KDS 47 80 20 (고속ㆍ일반 철도역)",
+   "article": "2.3.1",
+   "force": "must",
+   "quote": "접근교통시설별 배치는 역사로부터 버스, 택시, 승용차 순으로 한다.",
+   "file": "annex/KDS_47_80_20_고속_일반_철도역.txt",
+   "meaningKo": "역에서 가까운 순서는 버스, 택시, 승용차다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 역에만 있고 노상주차 칸으로 비슷하게 그릴 수 있다",
+ "order": 143
+}

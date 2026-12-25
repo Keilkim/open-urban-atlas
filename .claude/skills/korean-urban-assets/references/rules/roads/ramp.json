@@ -1,0 +1,614 @@
+{
+ "id": "ramp",
+ "nameKo": "입체교차로 연결로(램프)",
+ "aliases": [
+  "램프",
+  "진출입로",
+  "IC 램프"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.ramp",
+ "descriptionKo": "높이가 다른 두 도로를 이어 주는 길. 대개 한 방향 1차로이고 휘면서 오르내린다.",
+ "parts": [
+  "1차로 차도",
+  "오른쪽 길어깨(넓음)",
+  "왼쪽 길어깨(좁음)",
+  "방호울타리",
+  "속도 줄이는 차로"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3250,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R5"
+   ],
+   "note": "A 3.5 / B·C·D 3.25 / E 3.0 m 이상"
+  },
+  {
+   "key": "rightShoulderMm",
+   "labelKo": "오른쪽 길어깨 폭",
+   "unit": "mm",
+   "min": 750,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "note": "A 2.5 / B 1.5 / C 1.0 / D 1.25 / E 0.75 m"
+  },
+  {
+   "key": "leftShoulderMm",
+   "labelKo": "왼쪽 길어깨 폭",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 750,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "note": "A 1.5 / B·C 0.75 / D·E 0.5 m"
+  },
+  {
+   "key": "radiusMm",
+   "labelKo": "휘는 반지름",
+   "unit": "mm",
+   "min": 30000,
+   "max": null,
+   "default": 60000,
+   "step": 5000,
+   "basis": "law",
+   "refs": [
+    "R8",
+    "R9",
+    "R10",
+    "R6",
+    "R7",
+    "R24",
+    "R25",
+    "R27",
+    "R32"
+   ],
+   "note": "시속 30 km 30 / 40 km 60 / 50 km 90 m 이상. 큰길에서 갈라지는 곳은 110 m 이상으로 더 완만하다(R27). 고리 모양은 작아도 30~70 m가 알맞다(R24). 법으로는 고리 모양만 시속 20 km, 15 m까지 되지만(R6, R7) 지침은 시속 30 km(R25), 고속도로는 40 km(R32)를 가장 느린 값으로 든다"
+  },
+  {
+   "key": "slopePct",
+   "labelKo": "오르내리는 경사",
+   "unit": "%",
+   "min": null,
+   "max": 12,
+   "default": 6,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R23"
+   ],
+   "note": "시속 30 km 12 / 40 km 11 / 50 km 10 % 이하. 꼭 필요하면 1 % 더(R23)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "standard",
+   "labelKo": "폭 기준",
+   "options": [
+    "A 넓은 램프(큰 차가 서 있어도 지나감)",
+    "B 보통 램프",
+    "C 좁은 램프",
+    "D 소형차 전용",
+    "E 소형차 전용(가장 좁음)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R36",
+    "R37",
+    "R38"
+   ]
+  },
+  {
+   "key": "shape",
+   "labelKo": "휘는 모양",
+   "options": [
+    "완만하게 휨",
+    "고리 모양(루프)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "A 넓은 램프",
+   "params": {
+    "standard": "A 넓은 램프(큰 차가 서 있어도 지나감)",
+    "laneWidthMm": 3500,
+    "rightShoulderMm": 2500,
+    "leftShoulderMm": 1500,
+    "radiusMm": 90000,
+    "slopePct": 6
+   },
+   "whyKo": "합계 7.5 m. 고속도로의 기본"
+  },
+  {
+   "nameKo": "B 보통 램프",
+   "params": {
+    "standard": "B 보통 램프",
+    "laneWidthMm": 3250,
+    "rightShoulderMm": 1500,
+    "leftShoulderMm": 750,
+    "radiusMm": 60000,
+    "slopePct": 6
+   },
+   "whyKo": "합계 5.5 m. 고속도로가 아닌 큰길의 기본"
+  },
+  {
+   "nameKo": "C 좁은 램프",
+   "params": {
+    "standard": "C 좁은 램프",
+    "laneWidthMm": 3250,
+    "rightShoulderMm": 1000,
+    "leftShoulderMm": 750,
+    "radiusMm": 30000,
+    "slopePct": 8
+   },
+   "whyKo": "합계 5.0 m. 도시고속도로의 기본"
+  },
+  {
+   "nameKo": "고리 모양 램프",
+   "params": {
+    "standard": "B 보통 램프",
+    "shape": "고리 모양(루프)",
+    "laneWidthMm": 3250,
+    "rightShoulderMm": 1500,
+    "leftShoulderMm": 750,
+    "radiusMm": 30000,
+    "slopePct": 6
+   },
+   "whyKo": "클로버 모양 교차로의 잎"
+  },
+  {
+   "nameKo": "소형차 전용 램프",
+   "params": {
+    "standard": "E 소형차 전용(가장 좁음)",
+    "laneWidthMm": 3000,
+    "rightShoulderMm": 750,
+    "leftShoulderMm": 500,
+    "radiusMm": 30000,
+    "slopePct": 8
+   },
+   "whyKo": "합계 4.25 m. 지하도로 출입구"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.flyover",
+   "ruleKo": "오른쪽으로 나가고 오른쪽으로 들어오는 것이 원칙이다",
+   "refs": [
+    "R17"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "큰길에는 속도를 바꾸는 차로를 붙인다. 큰길 60·램프 30 km/h면 줄이는 길이 80 m, 올리는 길이 70 m. 큰길 80·램프 40 km/h면 100 m, 135 m. 줄이는 차로 앞과 올리는 차로 뒤에는 60 m 이상 빗면을 더 붙인다",
+   "refs": [
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R26"
+   ]
+  },
+  {
+   "with": "street_furniture.delineator_post",
+   "ruleKo": "갈라지는 곳 앞에는 시선유도봉을 3~5 m 간격으로 세운다",
+   "refs": [
+    "R22"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "줄이는 차로는 처음부터 1:15~1:25로 비스듬히 벌어지고, 올리는 차로는 큰길과 나란히 가다가 붙는다. 갈라지는 곳의 반지름은 큰길이 시속 60 km면 110 m, 80 km면 170 m 이상이고, 그 뒤 35 m(80 km면 45 m) 이상에 걸쳐 천천히 작은 반지름으로 바꾼다",
+   "refs": [
+    "R33",
+    "R29",
+    "R34",
+    "R27",
+    "R28"
+   ]
+  },
+  {
+   "with": "curb.curve.outer",
+   "ruleKo": "큰길과 램프가 갈라지는 끝은 10~15 m를 연석으로 두른다. 맨 앞은 큰길 차로에서 2.5 m쯤(1~3 m) 떨어뜨리고 반지름 0.5~1 m로 둥글린다",
+   "refs": [
+    "R35",
+    "R30",
+    "R31"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제3항 표",
+   "force": "must",
+   "quote": "A기준   │3.50│2.50  │1.50",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "A기준: 차로 3.5 + 오른쪽 길어깨 2.5 + 왼쪽 1.5 m"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제3항 표",
+   "force": "must",
+   "quote": "B기준   │3.25│1.50  │0.75",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "B기준: 차로 3.25 + 오른쪽 길어깨 1.5 + 왼쪽 0.75 m"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제3항 표",
+   "force": "must",
+   "quote": "C기준   │3.25│1.00  │0.75",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "C기준: 차로 3.25 + 오른쪽 길어깨 1.0 + 왼쪽 0.75 m"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제3항 표",
+   "force": "must",
+   "quote": "D기준   │3.25│1.25  │0.50",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "D기준(작은 차 전용): 3.25 + 1.25 + 0.5 m"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제3항 표",
+   "force": "must",
+   "quote": "E기준   │3.00│0.75  │0.50",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "E기준(작은 차 전용): 3.0 + 0.75 + 0.5 m"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제2항 단서",
+   "force": "exception",
+   "quote": "다만, 루프 연결로(고리 모양으로 생긴 연결로를 말한다)의 경우에는 다음 표의 속도에서 시속 10킬로미터 이내의 속도를 뺀 속도를 설계속도로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "고리 모양 램프는 시속 10 km 더 느리게 만들 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "20             │ 15     │ 15     │ 15",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 20 km면 15 m 이상"
+  },
+  {
+   "ref": "R8",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "30             │ 30     │ 30     │ 30",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 30 km면 30 m 이상"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "40             │ 60     │ 55     │ 50",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 40 km면 60 m 이상"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "50             │ 90     │ 85     │ 80",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 50 km면 90 m 이상"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 표",
+   "force": "must",
+   "quote": "30        │    │      │    │      │7   │12          │8   │16",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 30 km 연결로 경사는 평지 7 %, 산지 12 % 이하"
+  },
+  {
+   "ref": "R12",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 표",
+   "force": "must",
+   "quote": "40        │    │      │6   │9     │7   │11          │7   │15",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 40 km 연결로 경사는 평지 7 %, 산지 11 % 이하"
+  },
+  {
+   "ref": "R13",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 표",
+   "force": "must",
+   "quote": "50        │    │      │5   │8     │7   │10          │7   │14",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 50 km 연결로 경사는 평지 7 %, 산지 10 % 이하"
+  },
+  {
+   "ref": "R14",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 표 비고",
+   "force": "must",
+   "quote": "산지등이란 산지, 구릉지 및 평지(지하차도 및 고가도로의 설치가 필요한 경우에만",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "고가도로와 지하차도는 평지에서도 더 가파른 산지 값을 쓴다"
+  },
+  {
+   "ref": "R15",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제2조제44호",
+   "force": "must",
+   "quote": "“연결로”란 도로가 입체적으로 교차할 때 교차하는 도로를 서로 연결하거나 높이가 다른 도로를 서로 연결하여 주는 도로를 말한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "램프는 높이가 다른 두 도로를 이어 주는 길이다"
+  },
+  {
+   "ref": "R16",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제2항 표",
+   "force": "must",
+   "quote": "60                 │60-40 │60-40 │60-40 │60-40 │60-30 │50-30 │50-30",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시 램프는 시속 30~60 km로 설계한다"
+  },
+  {
+   "ref": "R17",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제4항",
+   "force": "must",
+   "quote": "연결로의 형식은 오른쪽 진출입을 원칙으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "램프는 오른쪽으로 나가고 들어온다"
+  },
+  {
+   "ref": "R18",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제35조제1항 표",
+   "force": "must",
+   "quote": "30│                │185 │170 │155 │135 │115 │95│80",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "본선 60, 램프 30 km/h면 감속차로 80 m 이상"
+  },
+  {
+   "ref": "R19",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제35조제3항 표",
+   "force": "must",
+   "quote": "30│                │500 │390 │330 │240 │165 │110 │70",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "본선 60, 램프 30 km/h면 가속차로 70 m 이상"
+  },
+  {
+   "ref": "R20",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제35조제1항 표",
+   "force": "must",
+   "quote": "40│                │175 │160 │145 │120 │100 │85│65",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "본선 80, 램프 40 km/h면 감속차로 100 m 이상"
+  },
+  {
+   "ref": "R21",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제35조제3항 표",
+   "force": "must",
+   "quote": "40│                │470 │360 │300 │210 │135 │85  │－",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "본선 80, 램프 40 km/h면 가속차로 135 m 이상"
+  },
+  {
+   "ref": "R22",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.3 시선유도봉, 79쪽",
+   "force": "recommended",
+   "quote": "지하차도, 고가도로, 터널 및 유출로 전방등 차선이 분리되는 안전지대나 충돌 위험 시설물 앞 : 3～5m",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "지하차도·고가도로 앞에서는 3~5 m 간격"
+  },
+  {
+   "ref": "R23",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 단서",
+   "force": "exception",
+   "quote": "지형 상황, 주변 지장물 및 경제성을 고려하여 필요하다고 인정되는 경우에는 다음 표의 비율에 1퍼센트를 더한 값 이하로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "꼭 필요하면 1 %를 더 가파르게 할 수 있다"
+  },
+  {
+   "ref": "R24",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.4 라. 클로버형, 293쪽",
+   "force": "recommended",
+   "quote": "일반적인 루프 연결로의 최소 크기로는 30~70m가 적당하다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고리 모양 램프의 가장 작은 반지름은 30~70 m가 알맞다"
+  },
+  {
+   "ref": "R25",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.2 연결로의 설계속도 ④, 318쪽",
+   "force": "recommended",
+   "quote": "하급도로의 설계속도가 60km/시 이하인 경우의 연결로는 루프 연결로일 경우 설계속도의 최소 값으로 30km/시를 채택할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "아래쪽 길이 시속 60 km 이하면 고리 모양 램프는 시속 30 km까지 낮춰 설계할 수 있다"
+  },
+  {
+   "ref": "R26",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제35조제5항 표",
+   "force": "must",
+   "quote": "변이구간의      │90  │80  │70  │70│60│60│60│60│",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "속도를 바꾸는 차로에 붙이는 빗면은 큰길이 시속 80 km 이하면 60 m 이상"
+  },
+  {
+   "ref": "R27",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 5-11, 336쪽",
+   "force": "must",
+   "quote": "본선 설계속도 (km/시)    120   110       100   90      80   70            60 노즈 최소 평면곡선 250   230       200   185    170   140       110 반경(m)",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "큰길에서 갈라지는 곳의 반지름: 큰길 시속 60 km면 110 m, 80 km면 170 m 이상"
+  },
+  {
+   "ref": "R28",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 5-12, 337쪽",
+   "force": "must",
+   "quote": "규정값(m)       50    50      50       45     45     40     35",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "갈라진 뒤 반지름을 천천히 줄이는 길이: 큰길 시속 60 km면 35 m, 80 km면 45 m 이상"
+  },
+  {
+   "ref": "R29",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.4 가. 1) ③ 유출각, 333쪽",
+   "force": "recommended",
+   "quote": "이러한 조건을 만족시키는 유출각은 1/15~1/25이다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "빠져나가는 차로는 앞으로 15~25 m 갈 때 옆으로 1 m씩 벌어진다"
+  },
+  {
+   "ref": "R30",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.5 나. (1) ④, 349쪽",
+   "force": "recommended",
+   "quote": "옵셋은 1.0~3.0m, 통상 2.5m 정도로 설치해도 되지만",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "갈라지는 끝은 큰길 차로에서 1~3 m, 보통 2.5 m쯤 떨어뜨린다"
+  },
+  {
+   "ref": "R31",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.5 나. (1) ④, 350쪽",
+   "force": "recommended",
+   "quote": "노즈의 연석은 둥글게 처리한다. 그리고 연석의 반경은 0.5~1.0m로 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "갈라지는 끝의 연석은 반지름 0.5~1 m로 둥글린다"
+  },
+  {
+   "ref": "R32",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.2 연결로의 설계속도, 318쪽",
+   "force": "recommended",
+   "quote": "고속도로에서는 교통량이 적은 방향에 루프 연결로를 사용할 수 있으나, 연결로에 50km/시 이상의 설계속도를 채용하려면 넓은 용지가 필요하고, 추가 주행거리가 발생되므로 교통경제 측면에서 비경제적이다. 그러므로 루프 연결로만은 설계속도를 40km/시까지 줄일 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고속도로에서 고리 모양 램프는 시속 40 km까지 낮출 수 있다"
+  },
+  {
+   "ref": "R33",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.4 가. 1) ② 감속차로, 333쪽",
+   "force": "recommended",
+   "quote": "감속차로는 차량의 주행 궤적의 원활한 처리가 가능한 형식인 직접식으로 하는 것이 좋으나 본선의 평면선형이 곡선인 경우에는 여건에 맞추어 평행식으로 할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "속도를 줄이는 차로는 처음부터 비스듬히 벌어지는 모양이 좋다. 큰길이 굽은 곳에서는 나란히 가다가 벌어져도 된다"
+  },
+  {
+   "ref": "R34",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.5 가. ② 가속차로, 347쪽",
+   "force": "recommended",
+   "quote": "특별한 경우를 제외하고는 가속차로의 형식으로는 평행식을 사용하는 것이 바람직하다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "속도를 올리는 차로는 큰길과 나란히 가다가 붙는 모양이 좋다"
+  },
+  {
+   "ref": "R35",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.5 나. (1) ④, 348쪽",
+   "force": "recommended",
+   "quote": "또 노즈 구간은 선단으로부터 10~15m의 길이를 연석으로 둘러쌓아서 윤곽이 명확하게 식별되도록 확보한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "갈라지는 끝에서 10~15 m는 연석으로 둘러 눈에 잘 띄게 한다"
+  },
+  {
+   "ref": "R36",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.3 나. ①, 320쪽",
+   "force": "recommended",
+   "quote": "상급 도로가 고속도로인 경우에는 표준으로 A 기준 연결로를 사용하고",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고속도로의 램프는 A 기준이 기본이다"
+  },
+  {
+   "ref": "R37",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.3 나. ②, 320쪽",
+   "force": "recommended",
+   "quote": "상급도로가 도시고속도로인 경우, 일반적으로 연결로가 구조물로 축조되는 일이 많고, 이용하는 차량이 거의 승용차이며 용지 확보가 어렵다는 점 등을 감안하여 C 기준 연결로의 적용을 표준으로 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "도시고속도로의 램프는 C 기준이 기본이다"
+  },
+  {
+   "ref": "R38",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.3 나. ③, 320쪽",
+   "force": "recommended",
+   "quote": "상급도로가 일반도로인 경우에는 고속도로에 비하여 일반적으로 본선의 설계속도가 낮으므로 B 기준 연결로를 표준으로 사용하도록 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고속도로가 아닌 큰길의 램프는 B 기준이 기본이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "고가도로와 함께 나오지만 휘고 기우는 모양이라 만들기 어렵다",
+ "unknownsKo": [
+  "2차로 램프의 폭 배분은 표에 있지만 여기서는 1차로만 정리했다"
+ ],
+ "order": 15
+}

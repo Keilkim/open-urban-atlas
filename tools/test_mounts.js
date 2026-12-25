@@ -5,7 +5,7 @@ globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 for(const name of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
  'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow',
- 'extrude','facility','daylight','buildings','mounts','scene','analysis'])require('../app/'+name)
+ 'extrude','facility','daylight','civic','civicplans','buildings','mounts','scene','analysis'])require('../app/'+name)
 const M=AtlasMounts,G=AtlasGround,signal='traffic_control.signal.',post='utility.pole'
 function item(id,code,x=0,y=0,r=0,z=0,options={}){
  const {version,sha256}=ATLAS.items[code]
@@ -78,20 +78,22 @@ G.settle(connections,b,null)
 assert.deepEqual(connections,[a,c])
 for(const type of Object.keys(AtlasLots.types)){
  const o=AtlasLots.preset(type),building=item('house',AtlasLots.types[type].code,0,0,0,150,o)
- const top=AtlasBuildings.height(o)
+ // Nothing stands on a vault, on tiles or on a thin slab.
+ if(AtlasCivic.bareRoof(type))continue
+ const roof=block=>AtlasBuildings.host(o)[block].top,top=roof(0)
  const tank=mount('tank','building.rooftop.tank',building,[-top,-top,150])
  assert.equal(tank.position[2],top+150)
- const block=AtlasBuildings.blocks(o)[tank.options.mount.block]
- for(const q of AtlasBuildings.roofFeatures(block,type)){
+ const block=AtlasBuildings.host(o)[tank.options.mount.block]
+ for(const q of AtlasBuildings.equipment(o,block)){
   assert.ok(2*Math.abs(tank.position[0]-q.x)>=q.w+2050||2*Math.abs(tank.position[1]-q.y)>=q.d+2050)
  }
  const sign=mount('sign','signage.store',building,[-2800,o.depthMm/2-2800,150])
  const editable=[building,tank,sign]
  assert.deepEqual(read(editable).objects,editable)
  building.rotation=90
- o.floors++
+ if(o.floors<AtlasLots.types[type].limits.floors[1])o.floors++
  G.settleMany(editable,[building])
- assert.equal(editable[1].position[2],AtlasBuildings.height(o)+150)
+ assert.equal(editable[1].position[2],roof(tank.options.mount.block)+150)
  assert.equal(editable[2].rotation,(sign.rotation+90)%360)
  assert.deepEqual(read(editable).objects,editable)
 }

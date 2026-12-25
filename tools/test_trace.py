@@ -281,7 +281,7 @@ def exercise(browser, file, touch=False):
         if touch:
             p.tap('#blank')
             wait_for(p, "AtlasDiagnostics.snapshot(false).events.some(e=>e.type==='tap' && e.source==='touch')")
-            p.tap('#startKits')
+            p.tap('#kitFilter')
             p.tap('#tiles [data-code="road.intersection.four_way"]')
             p.tap('#pickJunction [data-cross-mode=scramble]')
             p.tap('#finishPick')
@@ -290,7 +290,7 @@ def exercise(browser, file, touch=False):
             wait_for(p, "AtlasDiagnostics.snapshot(false).events.some(e=>e.target==='밤')")
             taps = {e['target']: e['result'] for e in p.evaluate('AtlasDiagnostics.snapshot(false).events')
                     if e['type'] == 'tap'}
-            for key in ['세트 보기', '사거리', '스크램블', '배치 취소', '낮과 밤', '밤']:
+            for key in ['분류 · 세트', '사거리', '스크램블', '배치 취소', '빛 조절 펼치기', '밤']:
                 assert taps[key] != '변화 없음', taps
             p.tap('#traceBadge')
             p.wait_for_selector('#traceDialog[open]')

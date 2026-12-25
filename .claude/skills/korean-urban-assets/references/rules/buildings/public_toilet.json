@@ -1,0 +1,224 @@
+{
+ "id": "public_toilet",
+ "nameKo": "공중화장실",
+ "aliases": [
+  "공공화장실",
+  "공원화장실",
+  "개방화장실"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.public_toilet",
+ "descriptionKo": "남녀 입구가 따로 있는 작은 단층 건물. 입구 앞에 가림벽과 경사로가 있다.",
+ "parts": [
+  "남자 입구",
+  "여자 입구",
+  "가림벽",
+  "장애인 화장실 문",
+  "경사로",
+  "높은 창",
+  "표지판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "전체 크기 기준은 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3600,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "rampWidthMm",
+   "labelKo": "경사로 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "rampSlopeN",
+   "labelKo": "경사로 기울기",
+   "unit": "ratio",
+   "min": 12,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "1:n. 12보다 완만하게"
+  }
+ ],
+ "choices": [
+  {
+   "key": "entrance",
+   "labelKo": "입구",
+   "options": [
+    "남녀 따로"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "style",
+   "labelKo": "모양",
+   "options": [
+    "네모 지붕",
+    "박공지붕",
+    "한옥 지붕",
+    "컨테이너"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "공원 화장실",
+   "params": {
+    "style": "네모 지붕"
+   },
+   "whyKo": "보통 크기"
+  },
+  {
+   "nameKo": "한옥 화장실",
+   "params": {
+    "style": "한옥 지붕",
+    "heightMm": 4500
+   },
+   "whyKo": "관광지"
+  },
+  {
+   "nameKo": "작은 이동식",
+   "params": {
+    "style": "컨테이너",
+    "widthMm": 6000,
+    "depthMm": 2400,
+    "heightMm": 2600
+   },
+   "whyKo": "강변·축제장. 크기는 그림용"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.hedge",
+   "ruleKo": "눈에 바로 띄지 않게 나무나 격자 울타리로 살짝 가린다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "공중화장실 등에 관한 법률 시행령",
+   "article": "별표",
+   "force": "must",
+   "quote": "출입구는 남자용과 여자용이 구분되도록 따로 설치해야 하며, 복도나 도로 등을 통행하는 사람 등에게 화장실 내부가 직접 보이지 않도록 설치해야 한다.",
+   "file": "annex/공중화장실법시행령_별표_설치기준.txt",
+   "meaningKo": "남녀 입구를 나누고 안이 보이지 않게 가린다"
+  },
+  {
+   "ref": "R2",
+   "law": "공중화장실 등에 관한 법률",
+   "article": "제7조제1항",
+   "force": "must",
+   "quote": "여성화장실의 대변기 수는 남성화장실의 대ㆍ소변기 수의 합 이상이 되도록 설치하여야 한다.",
+   "file": "statutes/공중화장실등에관한법률__법률.md",
+   "meaningKo": "여자 쪽 칸 수가 같거나 많아야 한다. 부령이 정한 예외가 있다. (내려받은 본문은 2027-02-12 시행본이고 이 항은 2017년 개정 뒤 그대로다)"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제13호나목",
+   "force": "must",
+   "quote": "건물을 신축하는 경우에는 대변기의 유효바닥면적이 폭 1.6미터 이상, 깊이 2.0미터 이상이 되도록 설치하여야 하며",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "새 건물의 장애인 화장실 칸 크기"
+  },
+  {
+   "ref": "R4",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호가목",
+   "force": "must",
+   "quote": "경사로의 유효폭은 1.2미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "경사로 폭"
+  },
+  {
+   "ref": "R5",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호나목",
+   "force": "must",
+   "quote": "경사로의 기울기는 12분의 1 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "경사로 기울기"
+  },
+  {
+   "ref": "R6",
+   "law": "조경설계기준 KDS 34 50 55 조경관리시설 (국토교통부고시 제2024-743호)",
+   "article": "4.2.1(2)",
+   "force": "recommended",
+   "quote": "화장실 건물은 다른 건물과 식별할 수 있도록 하고, 이용자의 눈에 직접 띄지 않도록 수목 또는 트렐리스와 같은 시설로 적절히 차폐시킨다.",
+   "file": "guides/kds34/KDS_34_50_55_조경관리시설.txt",
+   "meaningKo": "공원 화장실은 나무로 살짝 가린다"
+  },
+  {
+   "ref": "R7",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호사목",
+   "force": "must",
+   "quote": "마을회관, 마을공동작업소, 마을공동구판장, 공중화장실, 대피소",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 제1종 근린생활시설"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "공원·시장·강변마다 있는 작은 건물이다",
+ "unknownsKo": [
+  "건물 크기 기준"
+ ],
+ "order": 245
+}

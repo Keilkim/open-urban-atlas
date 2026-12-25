@@ -1,0 +1,465 @@
+{
+ "id": "bus_stop",
+ "nameKo": "버스정류장(길가)",
+ "aliases": [
+  "버스정류소",
+  "가로변 정류장"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "transit.bus_stop.assembly",
+ "proposedCode": "transit.bus_stop.assembly",
+ "descriptionKo": "보도 가장자리의 버스 타는 곳. 카탈로그에는 표지, 지붕, 안내판, 6 m 승하차대가 있지만 차로에서 움푹 들어간 버스베이와 버스 두 대짜리 긴 정류장이 없다.",
+ "parts": [
+  "정류장 표지",
+  "지붕",
+  "의자",
+  "안내판",
+  "움푹 들어간 차로",
+  "흰 정차 칸",
+  "점자블록",
+  "턱"
+ ],
+ "params": [
+  {
+   "key": "stopLengthMm",
+   "labelKo": "버스가 서는 칸 길이",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 15000,
+   "step": 15000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "버스가 오래 서거나 여러 대가 서면 한 대마다 15,000을 더한다"
+  },
+  {
+   "key": "enterLengthMm",
+   "labelKo": "들어오는 비스듬한 길",
+   "unit": "mm",
+   "min": 12000,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "도시에서 시속 60, 50, 40 km일 때 20,000, 15,000, 12,000"
+  },
+  {
+   "key": "leaveLengthMm",
+   "labelKo": "나가는 비스듬한 길",
+   "unit": "mm",
+   "min": 13000,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "도시에서 시속 60, 50, 40 km일 때 25,000, 20,000, 13,000"
+  },
+  {
+   "key": "bayWidthMm",
+   "labelKo": "움푹 들어간 차로 폭",
+   "unit": "mm",
+   "min": 3500,
+   "max": null,
+   "default": 3500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "예외: 좁으면 3,000까지"
+  },
+  {
+   "key": "waitWidthMm",
+   "labelKo": "기다리는 자리 폭(보도 겸용)",
+   "unit": "mm",
+   "min": 2250,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R7",
+    "R8"
+   ],
+   "note": "예외: 사람이 적으면 1,500까지"
+  },
+  {
+   "key": "curbHeightMm",
+   "labelKo": "보도와 찻길 높이 차이",
+   "unit": "mm",
+   "min": 150,
+   "max": 250,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R9"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "정류장 종류",
+   "options": [
+    "버스베이(차로에서 들어감)",
+    "길가 정류소(차로에 바로 섬)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "key": "buses",
+   "labelKo": "함께 서는 버스",
+   "options": [
+    "한 대",
+    "두 대",
+    "세 대"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "shelter",
+   "labelKo": "지붕",
+   "options": [
+    "없음(표지만)",
+    "작은 지붕",
+    "긴 지붕"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "시속 40 km 길의 버스베이",
+   "params": {
+    "enterLengthMm": 12000,
+    "stopLengthMm": 15000,
+    "leaveLengthMm": 13000
+   },
+   "whyKo": "모두 더해 40 m",
+   "choices": {
+    "kind": "버스베이(차로에서 들어감)"
+   }
+  },
+  {
+   "nameKo": "시속 50 km 길의 버스베이",
+   "params": {
+    "enterLengthMm": 15000,
+    "stopLengthMm": 15000,
+    "leaveLengthMm": 20000
+   },
+   "whyKo": "모두 더해 50 m",
+   "choices": {
+    "kind": "버스베이(차로에서 들어감)"
+   }
+  },
+  {
+   "nameKo": "시속 60 km 길의 버스베이",
+   "params": {
+    "enterLengthMm": 20000,
+    "stopLengthMm": 15000,
+    "leaveLengthMm": 25000
+   },
+   "whyKo": "모두 더해 60 m",
+   "choices": {
+    "kind": "버스베이(차로에서 들어감)"
+   }
+  },
+  {
+   "nameKo": "버스 두 대가 서는 정류장",
+   "params": {
+    "stopLengthMm": 30000
+   },
+   "whyKo": "노선이 많은 정류장",
+   "choices": {
+    "buses": "두 대"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.four_way",
+   "ruleKo": "교차로에서 30~50 m 이상 띄운다",
+   "refs": [
+    "R12",
+    "R13"
+   ]
+  },
+  {
+   "with": "transit.subway_entrance",
+   "ruleKo": "지하철 출입구 가까이 둔다. 교차로 앞이면 정지선에서 50 m 뒤에 둔다",
+   "refs": [
+    "R14"
+   ]
+  },
+  {
+   "with": "sidewalk.tactile.dot",
+   "ruleKo": "점자블록을 깐다. 보도가 넓으면 점 모양과 줄 모양을 함께, 좁으면 점 모양만 깐다",
+   "refs": [
+    "R15",
+    "R16"
+   ]
+  },
+  {
+   "with": "transit.bus_stop.display",
+   "ruleKo": "노선 안내판은 바닥에서 1.5 m쯤에, 누르는 단추는 1.2 m 안에 단다",
+   "refs": [
+    "R17",
+    "R18"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.lane_line",
+   "ruleKo": "버스 서는 칸은 흰 실선으로 그린다",
+   "refs": [
+    "R19"
+   ]
+  },
+  {
+   "with": "vehicle.car",
+   "ruleKo": "정류장 10 m 안에는 다른 차를 세우지 않는다",
+   "refs": [
+    "R20"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "표 10-7",
+   "force": "must",
+   "quote": "버스정차로 길이(L2) 15 15 15 15 15 15 15",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "버스 한 대가 서는 칸은 15 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "must",
+   "quote": "버스 1대마다 15m를 더한 길이로 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "버스가 오래 설 것 같으면 버스 한 대마다 15 m를 더한다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "표 10-7",
+   "force": "must",
+   "quote": "감속차로 길이(L1) 35(95) 25 20 20 20 15 12",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "들어오는 길은 도시에서 12~20 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "표 10-7",
+   "force": "must",
+   "quote": "가속차로 길이(L3) 40(140) 30 25 25 25 20 13",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "나가는 길은 도시에서 13~25 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "must",
+   "quote": "변속차로의 폭은 3.50m로 하고, 부득이한 경우에는 3.00m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "버스가 드나드는 차로는 3.5 m, 좁으면 3 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "exception",
+   "quote": "부득이한 경우에는 3.00m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "자리가 좁으면 3 m까지 줄인다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "must",
+   "quote": "버스승강장의 폭은 보도 겸용으로 최소 2.25m를 필요로 한다. 단, 보행자 및 승강자가 적은 경우는 1.50m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "기다리는 곳은 폭 2.25 m, 한산하면 1.5 m다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "exception",
+   "quote": "보행자 및 승강자가 적은 경우는 1.50m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "한산한 정류장은 1.5 m까지 줄인다"
+  },
+  {
+   "ref": "R9",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호버목1)",
+   "force": "must",
+   "quote": "버스정류장을 설치하는 보도와 차도의 높이 차이는 15센티미터 이상 25센티미터 이하로 해야 하며",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "정류장 턱은 15~25 cm다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 1.(1)",
+   "force": "must",
+   "quote": "버스 승객의 승강을 위하여 본선 차로에서 분리하여 설치된 띠 모양의 공간",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "차로에서 움푹 들어간 정류장이 버스베이다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 1.(2)",
+   "force": "must",
+   "quote": "본선의 외측차로를 그대로 이용할 경우 그 공간",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "차로에 그대로 서는 곳은 버스정류소다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "must",
+   "quote": "평면교차로 부근에 버스정류장을 설치할 경우에는 엇갈림 길이 이상 떨어져야 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "교차로와는 정해진 거리만큼 띄운다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "표 10-7",
+   "force": "must",
+   "quote": "엇갈림 길이 80 50 40 30 50 40 30",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "교차로에서 30~50 m 이상 떨어진다"
+  },
+  {
+   "ref": "R14",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "4.2.1",
+   "force": "must",
+   "quote": "버스정류장이 교차로를 횡단하기 전에 위치하는 경우 도시철도역 유ㆍ출입구에 가능한 한 접근시키되 교차로 정지선까지의 이격거리 50m를 확보한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "교차로 앞 정류장은 정지선에서 50 m 뒤에 둔다"
+  },
+  {
+   "ref": "R15",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호버목3)",
+   "force": "must",
+   "quote": "버스정류장에는 시각장애인이 위치를 감지할 수 있도록 점자블록을 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "정류장에는 점자블록을 깐다"
+  },
+  {
+   "ref": "R16",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호버목3)",
+   "force": "must",
+   "quote": "승강장의 보도폭이 넓을 때에는 점형블록과 선형블록을 함께 설치하고, 보도폭이 좁을 때에는 점형블록만을 설치할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "보도가 넓으면 점 모양과 줄 모양 블록을 함께 깔고, 좁으면 점 모양만 깐다"
+  },
+  {
+   "ref": "R17",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호버목4)",
+   "force": "must",
+   "quote": "바닥에서 1.5미터 안팎에 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "노선 안내판은 바닥에서 1.5 m쯤에 단다"
+  },
+  {
+   "ref": "R18",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호버목6)",
+   "force": "must",
+   "quote": "버스정보 조회버튼을 바닥면으로부터 1.2미터이내에 설치하여야",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "도착 정보를 보는 단추는 바닥에서 1.2 m 안에 둔다"
+  },
+  {
+   "ref": "R19",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일련번호 523의2",
+   "force": "must",
+   "quote": "버스정류지 가장자리에 평행으로 정차하도록 지정된 장소에 백색의 실선으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "버스 서는 칸은 흰 실선으로 그린다"
+  },
+  {
+   "ref": "R20",
+   "law": "도로교통법",
+   "article": "제32조제4호",
+   "force": "must",
+   "quote": "버스여객자동차의 정류지(停留地)임을 표시하는 기둥이나 표지판 또는 선이 설치된 곳으로부터 10미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "정류장 10 m 안에는 다른 차가 서지 못한다. (내려받은 본문은 2027-04-14 시행본이고 이 조문은 2021년 개정 뒤 그대로다)"
+  },
+  {
+   "ref": "R21",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "표 10-7",
+   "force": "must",
+   "quote": "버스정류장 길이(L) 90(250) 70 60 60 60 50 40",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "모두 더하면 도시에서 40~60 m다"
+  },
+  {
+   "ref": "R22",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제14조제2항",
+   "force": "must",
+   "quote": "주간선도로에 설치하는 버스정류장은 차로와 분리하여 별도로 설치해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "큰길의 정류장은 차로에서 따로 빼낸다"
+  },
+  {
+   "ref": "R23",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "4.2.1",
+   "force": "recommended",
+   "quote": "버스정류장은 정거장 외부 출입구에 인접한 곳에 설치하며 가급적 베이(bay: 도로에서 분리된 별도의 공간에서 버스가 정차하는 방식을 말한다)방식으로 유도하고",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "역 앞 버스정류장은 되도록 차로에서 빼낸다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "거리에서 가장 흔한 시설이고 길이 표가 분명하다. 지금 조합에 움푹 들어간 차로만 더하면 된다",
+ "unknownsKo": [
+  "지붕(쉘터)의 크기는 도시마다 다르고 전국 기준이 없다"
+ ],
+ "order": 140
+}

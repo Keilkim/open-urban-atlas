@@ -39,7 +39,7 @@ def check(browser, entry):
         }""", [x, y])
         page.mouse.click(*point)
         if blocked:
-            assert page.is_visible('#obstacle') and '겹칩니다' in page.inner_text('#obstacle')
+            assert page.is_visible('#obstacle') and '겹쳐요' in page.inner_text('#obstacle')
             assert page.locator('#draw .unit').count() == 3
             return
         page.click('#pointer')

@@ -199,6 +199,13 @@ assert.equal(JSON.stringify(source),original)
  assert.deepEqual(radii(cached(wider)),[9000,9000])
  assert.deepEqual(cached(moved),updated)
  assert.equal(cached(blocked),previous)
+ // Walks and paint do not bear on a return. An array that differs in nothing
+ // else shares the plan, any other gets its own.
+ const paved=clear.map((s,i)=>i?s:{...s,points:s.points.map(p=>[...p]),ink:{fill:'#123456'},walks:{left:{walkWidthMm:3000,walkHeightMm:150}}})
+ assert.equal(cached(paved),cached(clear))
+ assert.deepEqual(plan(paved),cached(clear))
+ assert.notEqual(cached(paved.slice(0,2)),cached(clear))
+ assert.deepEqual(radii(cached(paved.map((s,i)=>i?s:{...s,roadClass:'minor'}))),radii(plan(paved.map((s,i)=>i?s:{...s,roadClass:'minor'}))))
 }
 
 const data=AtlasMapData.sample()

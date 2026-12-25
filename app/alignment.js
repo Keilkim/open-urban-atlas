@@ -16,7 +16,7 @@ function footprint(item){
 function resolve(candidate,objects,step=100,reach=250){
   if(!(step>0&&reach>0)||junction(candidate.code))return null
   const [x,y,z=0]=candidate.position
-  const a=footprint(candidate),ground=surface(candidate.code),matches=[null,null]
+  const a=candidate.outline||footprint(candidate),ground=surface(candidate.code),matches=[null,null]
   const area=(a[2]-a[0])*(a[3]-a[1])
   // Limit both the sideways pull and the length of a search along the line.
   // Otherwise distant rows across a large scene can attract the cursor.
@@ -25,10 +25,12 @@ function resolve(candidate,objects,step=100,reach=250){
   // 30–40 cm of the roadway. Prefer the actual kerb to the tile centre.
   const station=candidate.code.startsWith('transit.subway_')||candidate.code==='kit.metro'||
     candidate.code==='transit.bus_stop.assembly'||candidate.code==='transit.bus_stop.platform'
-  let pavement
+  let pavement,lots
+  const wholes=new Map()
   for(const t of objects){
     if(t===candidate||candidate.instanceId!=null&&candidate.instanceId===t.instanceId)continue
-    if(junction(t.code)||Math.abs(z-(t.position[2]||0))>300)continue
+    // What crosses above the street is no guide for what lies below it.
+    if(junction(t.code)||root.AtlasLevels?.has(t)||Math.abs(z-(t.position[2]||0))>300)continue
     // A fixture on continuous paving can meet the outside edge. Individual
     // 3 m tile centres and hidden joints should never pull it off course.
     const walk=t.code==='sidewalk.paving'&&!t.options?.site&&(!ground||candidate.code==='road.lane.bike')&&
@@ -36,6 +38,16 @@ function resolve(candidate,objects,step=100,reach=250){
     if(walk&&pavement===undefined)pavement=root.AtlasSnap.walkRun(candidate.position,objects)
     if(walk&&pavement&&t!==pavement.host)continue
     const b=walk&&pavement?pavement.bounds:footprint(t)
+    // Nor does the joint between two strips of a lot, which is not even drawn.
+    // It has the middle of the whole lot instead.
+    const lot=t.code==='sidewalk.paving'&&!!t.options?.site&&!t.options.mapAngleDeg&&!!root.AtlasPlots
+    if(lot)lots??=objects.filter(o=>root.AtlasPlots.isLot(o)&&!o.options.mapAngleDeg).map(o=>({o,b:footprint(o)}))
+    const joint=k=>lot&&!root.AtlasPlots.ends({o:t,b},lots,k),group=lot&&t.options.pavingGroup
+    if(group&&!wholes.has(group)){
+      const all=lots.filter(({o})=>o.options.pavingGroup===group&&Math.abs((o.position[2]||0)-(t.position[2]||0))<=10).map(r=>r.b)
+      wholes.set(group,[0,1,2,3].map(k=>(k<2?Math.min:Math.max)(...all.map(q=>q[k]))))
+    }
+    const whole=wholes.get(group)||b
     if(station&&t.code==='road.straight'){
       const u=t.rotation%180?1:0,v=1-u
       const sign=candidate.position[v]<t.position[v]?-1:1
@@ -60,13 +72,13 @@ function resolve(candidate,objects,step=100,reach=250){
       const limit=Math.min(onGrid?gridGap:radius,Math.max(60,Math.min(a[i+2]-a[i],b[i+2]-b[i])*.35))
       function offer(from,to,mid,precision=limit){
         const delta=to-from
-        if(Math.abs(delta)>precision)return
+        if(Math.abs(delta)>precision||!mid&&joint(to===b[i]?i:i+2))return
         const best=matches[i]
         const score=Math.abs(delta)+gap*limit*.12/range
         if(best&&(score>best.score||score===best.score&&(!mid||best.mid)))return
-        matches[i]={id:t.instanceId,delta,at:to,mid,score,b}
+        matches[i]={id:t.instanceId,delta,at:to,mid,score,b:mid?whole:b}
       }
-      if(!walk)offer(center(a,i),center(b,i),true)
+      if(!walk)offer(center(a,i),center(whole,i),true)
       offer(a[i],b[i],false)
       offer(a[i+2],b[i+2],false)
       offer(a[i],b[i+2],false)
@@ -77,7 +89,7 @@ function resolve(candidate,objects,step=100,reach=250){
         const precise=Math.min(90,limit*.5)
         for(const side of [i,i+2]){
           offer(center(a,i),b[side],false,precise)
-          if(!walk)offer(a[side],center(b,i),true,precise)
+          if(!walk)offer(a[side],center(whole,i),true,precise)
         }
       }
     }
@@ -97,9 +109,9 @@ function resolve(candidate,objects,step=100,reach=250){
     const point=q=>i?[q,m.at,z]:[m.at,q,z]
     lines.push([point(Math.min(a[j]+d,m.b[j])),point(Math.max(a[j+2]+d,m.b[j+2]))])
     if(m.id!=null)ids.add(m.id)
-    labels.push((i?'Y':'X')+(m.mid?' 중심':' 가장자리'))
+    labels.push(m.mid?'가운데':'끝선')
   }
-  return {position,lines,ids:[...ids],label:labels.join(' · ')+' 정렬'}
+  return {position,lines,ids:[...ids],label:[...new Set(labels)].join(' · ')+' 맞춤'}
 }
 
 // Keep editing effects off shared symbols and out of scene data.

@@ -1,0 +1,183 @@
+{
+ "id": "pergola",
+ "nameKo": "퍼걸러(그늘 기둥집)",
+ "aliases": [
+  "파고라",
+  "그늘시렁",
+  "등나무 쉼터"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "park.pergola",
+ "descriptionKo": "기둥 위에 나무 살을 얹어 그늘을 만드는 시설. 덩굴을 올리기도 한다.",
+ "parts": [
+  "기둥",
+  "보",
+  "살",
+  "의자",
+  "덩굴"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 2200,
+   "max": 3000,
+   "default": 2500,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "보통 2.2~2.6 m. 넓은 것은 3.0 m까지"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "폭 기준은 없다. 그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "shadePct",
+   "labelKo": "가림 비율",
+   "unit": "%",
+   "min": null,
+   "max": null,
+   "default": 70,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "하늘을 가리는 정도. 기준이 70 %라서 한계가 아니라 기본값으로만 쓴다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "직사각형",
+    "정사각형",
+    "원형",
+    "아치형"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "나무 살",
+    "투명판",
+    "천막"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본 퍼걸러",
+   "params": {
+    "shape": "직사각형",
+    "heightMm": 2400
+   },
+   "whyKo": "공원 쉼터"
+  },
+  {
+   "nameKo": "넓은 퍼걸러",
+   "params": {
+    "lengthMm": 9000,
+    "widthMm": 4500,
+    "heightMm": 3000
+   },
+   "whyKo": "넓은 그늘"
+  },
+  {
+   "nameKo": "둥근 퍼걸러",
+   "params": {
+    "shape": "원형",
+    "widthMm": 4000,
+    "lengthMm": 4000
+   },
+   "whyKo": "모퉁이 장식"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.bench",
+   "ruleKo": "아래에 긴 의자를 둔다. 머리 높이(88~105 cm)로 햇빛이 들지 않게 놓는다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.2.2(1)",
+   "force": "must",
+   "quote": "높이는 220∼260 cm를 기준으로 하며, 그늘시렁의 면적이 넓거나 조형상의 이유로 높이를 키울 경우에는 300 cm까지 가능하다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "퍼걸러 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.2.2(3)",
+   "force": "recommended",
+   "quote": "평면형태는 직사각형 및 정사각형을 기본으로 하며, 공간성격에 따라 원형⋅아치형⋅부정형으로 할 수 있다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "모양"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.2.2(5)",
+   "force": "must",
+   "quote": "해가림 덮개의 투영 밀폐도는 70%가 되도록 하고",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "얼마나 가려야 하나"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.2.2(6)",
+   "force": "recommended",
+   "quote": "의자는 하지의 12∼14시를 기준으로 사람의 앉은 목높이 이상(88∼105 cm) 광선이 비추지 않도록 배치한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "의자 자리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "공원·아파트마다 있고 높이 기준이 분명하다",
+ "order": 250
+}

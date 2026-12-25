@@ -5,7 +5,7 @@ function supported(){
  return globalThis.isSecureContext===true&&typeof globalThis.showDirectoryPicker==='function'
 }
 async function pick(){
- if(!supported())throw new DOMException('이 브라우저에서는 폴더를 선택할 수 없습니다.','NotSupportedError')
+ if(!supported())throw new DOMException('이 브라우저에서는 폴더를 선택할 수 없어요.','NotSupportedError')
  // Invoke directly during the button click, before any asynchronous work.
  return globalThis.showDirectoryPicker({id:'urban-atlas',mode:'readwrite'})
 }
@@ -17,7 +17,7 @@ function filename(){
  return 'urban-atlas-'+date+'-'+time+'-'+id+'.json'
 }
 function conflict(){
- return new DOMException('같은 이름의 파일이 있거나 다른 곳에서 파일을 변경했습니다.','InvalidModificationError')
+ return new DOMException('같은 이름의 파일이 있거나 다른 곳에서 파일을 변경했어요.','InvalidModificationError')
 }
 function create(directory,{diagnostics=false}={}){
  const name=diagnostics?filename().replace('urban-atlas-','atlas-trace-'):filename()
@@ -39,7 +39,7 @@ function create(directory,{diagnostics=false}={}){
   if(saved.size!==size||await saved.text()!==previous)throw conflict()
  }
  async function commit(text){
-  if(typeof text!=='string'||!text.length)throw new TypeError('저장할 장면이 없습니다.')
+  if(typeof text!=='string'||!text.length)throw new TypeError('저장할 장면이 없어요.')
   file??=await fresh()
   await verify()
   const stream=await file.createWritable({mode:'exclusive'})

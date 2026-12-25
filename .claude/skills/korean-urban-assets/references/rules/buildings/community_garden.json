@@ -1,0 +1,133 @@
+{
+ "id": "community_garden",
+ "nameKo": "도시텃밭",
+ "aliases": [
+  "주말농장",
+  "상자텃밭",
+  "텃밭"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.community_garden",
+ "descriptionKo": "작은 밭과 상자 텃밭이 줄지어 있다.",
+ "parts": [
+  "밭 구획",
+  "사이 길",
+  "농기구함",
+  "물통",
+  "원두막"
+ ],
+ "params": [
+  {
+   "key": "pathMm",
+   "labelKo": "사이 길 폭",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 600,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "boxHeightMm",
+   "labelKo": "상자 높이",
+   "unit": "mm",
+   "min": 200,
+   "max": null,
+   "default": 400,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "잎채소 200, 뿌리채소 400 mm"
+  },
+  {
+   "key": "plotWidthMm",
+   "labelKo": "한 구획 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "rows",
+   "labelKo": "구획 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 10,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "밭 구획",
+    "상자 텃밭"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "주말농장",
+   "params": {
+    "kind": "밭 구획",
+    "plotWidthMm": 3000,
+    "rows": 30
+   },
+   "whyKo": "넓은 밭"
+  },
+  {
+   "nameKo": "상자 텃밭",
+   "params": {
+    "kind": "상자 텃밭",
+    "plotWidthMm": 1200,
+    "boxHeightMm": 400
+   },
+   "whyKo": "옥상·학교"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 80 10 도시농업 (국토교통부고시 제2024-743호)",
+   "article": "4.1.2(2)",
+   "force": "must",
+   "quote": "농로는 관리기 및 사람의 원활한 이동을 위하여 폭원 60 cm를 확보하도록 한다.",
+   "file": "guides/kds34/KDS_34_80_10_도시농업.txt",
+   "meaningKo": "사이 길"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 80 10 도시농업 (국토교통부고시 제2024-743호)",
+   "article": "4.1.3(2)",
+   "force": "must",
+   "quote": "상자 높이는 잎채소류의 경우 높이 20 cm, 뿌리작물의 경우 높이 40 cm를 확보하여야 한다.",
+   "file": "guides/kds34/KDS_34_80_10_도시농업.txt",
+   "meaningKo": "상자 높이"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "공원·학교 둘레에 늘고 있다",
+ "order": 316
+}

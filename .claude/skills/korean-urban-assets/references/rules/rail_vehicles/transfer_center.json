@@ -1,0 +1,258 @@
+{
+ "id": "transfer_center",
+ "nameKo": "환승센터",
+ "aliases": [
+  "버스 환승센터",
+  "복합환승센터"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "transit.transfer_center",
+ "descriptionKo": "버스 여러 대가 나란히 서고 지하철이나 택시로 갈아타는 큰 정류장. 긴 섬 모양 승강장이 여러 줄로 있다.",
+ "parts": [
+  "섬 모양 승강장",
+  "버스 칸",
+  "지붕",
+  "횡단보도",
+  "안내판",
+  "에스컬레이터",
+  "택시 자리"
+ ],
+ "params": [
+  {
+   "key": "sidePlatformWidthMm",
+   "labelKo": "바깥쪽 버스 승강장 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "기다리는 자리 3,000에 지나갈 자리를 더해 기본값을 잡았다"
+  },
+  {
+   "key": "islandPlatformWidthMm",
+   "labelKo": "가운데 버스 승강장 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "양쪽에서 버스를 타므로 기다리는 자리 3,000 둘로 기본값을 잡았다. 철도 승강장이면 9,000부터(R1)"
+  },
+  {
+   "key": "bayExtraLengthMm",
+   "labelKo": "버스 칸이 버스보다 긴 만큼",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bayExtraWidthMm",
+   "labelKo": "버스 칸이 버스보다 넓은 만큼",
+   "unit": "mm",
+   "min": 500,
+   "max": 700,
+   "default": 600,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "sidewalkClearMm",
+   "labelKo": "보도에 계단을 둘 때 남기는 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "예외: 자리가 없으면 차도 쪽을 고쳐서 짓는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "주차장형",
+    "대중교통 연계수송형",
+    "터미널형"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "key": "bay",
+   "labelKo": "버스 세우는 모양",
+   "options": [
+    "나란히(평행)",
+    "비스듬히(톱날)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "역 앞 버스 환승센터",
+   "params": {
+    "islandPlatformWidthMm": 6000
+   },
+   "whyKo": "섬 모양 승강장 두세 줄",
+   "choices": {
+    "kind": "대중교통 연계수송형"
+   }
+  },
+  {
+   "nameKo": "차를 세우고 갈아타는 곳",
+   "params": {
+    "sidePlatformWidthMm": 4000
+   },
+   "whyKo": "큰 주차장 옆 정류장",
+   "choices": {
+    "kind": "주차장형"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.subway_entrance",
+   "ruleKo": "지하철역과 붙여 짓는다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "transit.taxi_stand",
+   "ruleKo": "택시 자리도 함께 둔다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.1.2(3)",
+   "force": "must",
+   "quote": "승강장 폭의 기준은 상대식 승강장은 4.0m 이상, 섬식 승강장은 9.0m 이상으로 한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "환승센터 안의 철도 승강장은 바깥쪽 4 m, 가운데 9 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.2.1(1)",
+   "force": "must",
+   "quote": "환승센터에 운영될 버스 제원을 기준으로 버스정차면의 길이는 3.0m, 폭은 0.5∼0.7m의 여유공간을 확보하여 버스정차면의 설계기준을 산정한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "버스 칸은 버스보다 3 m 길고 0.5~0.7 m 넓다"
+  },
+  {
+   "ref": "R3",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.2.2(4)",
+   "force": "must",
+   "quote": "버스승객 대기공간의 최소폭은 한 사람이 차지하는 폭을 0.75m로 하여 4명을 기준으로 삼아 3.0m로 한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "버스를 기다리는 자리는 폭 3 m 이상이다"
+  },
+  {
+   "ref": "R4",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.1.1(9)",
+   "force": "must",
+   "quote": "보도상에 설치할 경우 잔여 보행폭은 2m를 기준으로 하되, 부득이한 경우에는 보차선을 조정하여 설치한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "보도 위에 계단을 지으면 걸을 폭 2 m를 남긴다"
+  },
+  {
+   "ref": "R5",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "1.2.2(1)",
+   "force": "must",
+   "quote": "주차장형 환승센터: 대중교통 이용자의 주차 및 환승활동 지원을 주된 기능으로 하는 환승센터",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "차를 세우고 갈아타는 곳이다"
+  },
+  {
+   "ref": "R6",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "1.2.2(2)",
+   "force": "must",
+   "quote": "대중교통 연계수송형 환승센터: 대중교통수단 간의 연계수송 및 환승활동 지원을 주된 기능으로 하는 환승센터",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "버스와 지하철을 서로 갈아타는 곳이다"
+  },
+  {
+   "ref": "R7",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "1.2.2(3)",
+   "force": "must",
+   "quote": "터미널형 환승센터: 터미널 및 환승활동 지원을 주된 기능으로 하는 환승센터",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "터미널을 겸하는 곳이다"
+  },
+  {
+   "ref": "R8",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.5(6)",
+   "force": "must",
+   "quote": "택시 1대당 정차면의 길이는 6～8m로 한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "택시 한 대 자리는 길이 6~8 m다"
+  },
+  {
+   "ref": "R9",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.1.4(1)",
+   "force": "must",
+   "quote": "에스컬레이터의 유효폭은 1.2m를 기본으로 하며, 부득이한 경우에는 0.8m 이상으로 할 수 있다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "에스컬레이터는 폭 1.2 m가 기본이다"
+  },
+  {
+   "ref": "R10",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제32조제1호마목",
+   "force": "must",
+   "quote": "환승센터 및 복합환승센터는 제1종전용주거지역, 보전녹지지역, 보전관리지역 및 생산관리지역 외의 지역에 설치할 수 있다.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "환승센터는 제1종전용주거, 보전녹지, 보전관리, 생산관리지역만 빼고 지을 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "환승센터를 지을 수 없는 용도지역이 네 가지 있다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "크고 도시마다 모양이 다르다. 버스정류장 자산을 여러 개 이어 만들면 된다",
+ "unknownsKo": [
+  "전체 크기는 승객 수로 계산한다. 고정된 숫자가 없다"
+ ],
+ "order": 139
+}

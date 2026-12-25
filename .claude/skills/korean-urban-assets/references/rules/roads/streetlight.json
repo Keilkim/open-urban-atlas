@@ -1,0 +1,235 @@
+{
+ "id": "streetlight",
+ "nameKo": "가로등",
+ "aliases": [
+  "가로등 기둥",
+  "도로 조명"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "street_furniture.streetlight",
+ "proposedCode": "street_furniture.streetlight",
+ "descriptionKo": "밤에 길을 비추는 등. 지금은 높이 5.6 m 외등 한 가지뿐이라 큰길에 흔한 10 m쯤 되는 등과 팔이 둘인 등이 없다.",
+ "parts": [
+  "기둥",
+  "팔",
+  "등기구",
+  "기초"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "등 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ],
+   "note": "지침 계산 예의 값. 지금 있는 5.6 m 등은 골목이나 보도에 쓰면 어울린다(그림용 판단)"
+  },
+  {
+   "key": "armMm",
+   "labelKo": "팔 길이(차도 끝에서 등까지)",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ],
+   "note": "짧을수록 좋다(R5)"
+  },
+  {
+   "key": "spacingMm",
+   "labelKo": "간격",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "reference",
+   "refs": [
+    "R4"
+   ],
+   "note": "폭 19 m 길, 높이 10 m일 때 42.5 m까지 띄운 예가 있다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "layout",
+   "labelKo": "늘어놓는 방법",
+   "options": [
+    "한쪽",
+    "지그재그",
+    "마주보기",
+    "가운데 Y자"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "차도용 10 m",
+   "params": {
+    "layout": "마주보기",
+    "heightMm": 10000,
+    "armMm": 2000,
+    "spacingMm": 40000
+   },
+   "whyKo": "왕복 4차로 큰길"
+  },
+  {
+   "nameKo": "분리대 Y자",
+   "params": {
+    "layout": "가운데 Y자",
+    "heightMm": 10000,
+    "armMm": 2000,
+    "spacingMm": 40000
+   },
+   "whyKo": "가운데 녹지가 있는 길. 팔이 양쪽으로 뻗는다"
+  },
+  {
+   "nameKo": "동네 길",
+   "params": {
+    "layout": "한쪽",
+    "heightMm": 6000,
+    "armMm": 1000,
+    "spacingMm": 25000
+   },
+   "whyKo": "왕복 2차로. 그림용 값"
+  },
+  {
+   "nameKo": "보도용 외등",
+   "params": {
+    "layout": "지그재그",
+    "heightMm": 5600,
+    "armMm": 2000,
+    "spacingMm": 20000
+   },
+   "whyKo": "지금 있는 조각"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "신호등이 있는 교차로와 횡단보도에는 두는 것이 원칙이다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "하루 2만 5천 대 이상 다니는 시내 길에는 이어서 둔다. 폭이 같은 길에서는 높이를 맞춘다",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  },
+  {
+   "with": "road.median",
+   "ruleKo": "분리대가 있으면 Y자 기둥을 가운데 세울 수 있다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "landscape.tree",
+   "ruleKo": "가로수 가지에 가리지 않게 나무 사이에 세운다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "4.5.2, 23쪽",
+   "force": "must",
+   "quote": "차도폭, 조명기구의 배광 형식 등에 따라 한쪽배열, 지그재그배열, 마주보기배열, 중앙배열 중에서 적절한 것을 선택하여 사용한다",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "한쪽, 지그재그, 마주보기, 가운데 네 가지로 늘어놓는다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "4.5.2, 23쪽",
+   "force": "recommended",
+   "quote": "중앙분리대가 설치되어 있는 경우 Y형 등주를 이용하여, 중앙배열로 적용할 수 있다",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "분리대가 있으면 팔이 두 개인 Y자 기둥을 가운데 세울 수 있다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "부록 2.2, 67쪽",
+   "force": "recommended",
+   "quote": "오버행 - 2m ∙ 설치높이 - 일반적으로 적용되는 설치높이 H=10m",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "지침의 계산 예는 높이 10 m, 팔 길이 2 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "부록 2.2, 69쪽",
+   "force": "recommended",
+   "quote": "조명기구의 최대 간격 S는  42.5m가 된다",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "폭 19 m 길 예에서는 42.5 m까지 띄운다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "4.5.1 나, 23쪽",
+   "force": "recommended",
+   "quote": "오버행은 가능한 짧게 하는 것이 바람직하다",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "팔은 될 수 있으면 짧게 한다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "조명시설 3.2 나 1)",
+   "force": "must",
+   "quote": "다음에 해당하는 장소에서는 원칙적으로 조명시설을 설치한다. - 신호기가 설치된 교차로 또는 횡단보도",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "신호등이 있는 교차로와 횡단보도에는 가로등을 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "조명시설 3.1 나",
+   "force": "must",
+   "quote": "연평균 일 교통량(AADT)이 25,000대 이상인 시가지 도로에서는 원칙적으로 조명시설을 설치한다",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "하루 2만 5천 대 이상 다니는 시내 길에는 이어서 가로등을 두는 것이 원칙이다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "4.5.1, 23쪽",
+   "force": "must",
+   "quote": "도로폭이 동일한 연속되는 도로의 조명기구 설치높이는 일정하게 유지시킨다",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "폭이 같은 길에서는 가로등 높이를 똑같이 맞춘다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "모든 길에 있고 높이와 늘어놓는 방법만 바꾸면 된다",
+ "unknownsKo": [
+  "높이와 간격은 법에 정해진 숫자가 없다. 밝기 계산으로 정한다"
+ ],
+ "order": 77
+}

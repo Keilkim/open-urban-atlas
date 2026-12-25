@@ -1,0 +1,136 @@
+{
+ "id": "escape_ladder",
+ "nameKo": "비상대피사다리",
+ "aliases": [
+  "탈출 사다리",
+  "벽 사다리"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.escape_ladder",
+ "descriptionKo": "벽이 높은 하천에서 물이 불어날 때 벽을 타고 오르는 사다리. 청계천에 49곳이 있다.",
+ "parts": [
+  "세로대",
+  "발판",
+  "위쪽 손잡이",
+  "노란 안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "사다리 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 450,
+   "step": 50,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "하천용 숫자가 없어 어항의 구난 사다리 표준을 빌렸다"
+  },
+  {
+   "key": "stepMm",
+   "labelKo": "발판 사이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 300,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "어항 표준을 빌렸다"
+  },
+  {
+   "key": "wallGapMm",
+   "labelKo": "벽과 사다리 사이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 200,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "어항 표준을 빌렸다"
+  },
+  {
+   "key": "topExtendMm",
+   "labelKo": "위로 더 나온 손잡이 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "어항 표준을 빌렸다"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "전체 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "벽 높이를 따른다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "벽 사다리",
+   "params": {
+    "heightMm": 4000
+   },
+   "whyKo": "벽이 높은 도심 하천"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.revetment",
+   "ruleKo": "돌 붙인 벽처럼 곧은 벽에 붙인다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "어항시설의 안전시설 설치 및 관리 지침",
+   "article": "제14조제3호 (구난시설)",
+   "force": "recommended",
+   "quote": "구난사다리의 형상은 신속한 구난이 가능하도록 폭 0.45m, 상하발판간격 0.3m, 사다리상단 0.3m×0.45m 돌출, 벽면 간격 0.2m, 사다리 하단은 최저수위 이하를 표준으로 하며",
+   "file": "admrules/해양수산부___본부__예규__어항시설의 안전시설 설치 및 관리 지침__본문.md",
+   "meaningKo": "어항의 구난 사다리는 폭 0.45 m, 발판 간격 0.3 m가 표준이다."
+  },
+  {
+   "ref": "R2",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "기타시설 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "거치식 구명환 37개소 ･ 비상대피사다리 49개소",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 구명환 37곳, 비상대피사다리 49곳이 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "작고 만들기 쉽다. 벽이 높은 하천에만 쓴다",
+ "unknownsKo": [
+  "하천용 대피사다리의 크기 기준은 찾지 못했다"
+ ],
+ "order": 206
+}

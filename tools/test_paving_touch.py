@@ -49,7 +49,7 @@ def check(browser, width, height):
         if not page.is_visible('#paveArea'):
             page.tap('[data-brush="sidewalk.paving"]')
         page.tap('#paveArea')
-        drag(point(-3000, -3000), point(3000, 3000))
+        drag(point(-4500, -4500), point(4500, 4500))
         assert page.locator('#draw .unit').count() == 9
         page.tap('#pointer')
         center = point(0, 0, 150)
@@ -64,6 +64,15 @@ def check(browser, width, height):
         new = units.evaluate_all(coords)
         assert len(new) == len(old) and all(26 <= b-a <= 34 for a, b in zip(old, new)), (width, old, new)
         verify_controls('#objectTools button,#highlight [data-grip]')
+        if width == 745:
+            # The open light lies over half of the paving. The grips step aside, each to a place of its own.
+            # They do so with the next frame, sooner than a finger can follow.
+            settle = lambda: page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+            page.tap('#environment')
+            settle()
+            verify_controls('#objectTools button,#highlight [data-grip]')
+            page.tap('#closeLight')
+            settle()
         grip = page.locator('[data-grip="walkWidthMm"][data-side="1"]').bounding_box()
         x, y = grip['x']+grip['width']/2, grip['y']+grip['height']/2
         drag((x, y), (x+8, y-5), (x+14, y-8))
@@ -73,12 +82,13 @@ def check(browser, width, height):
         if width == 390:
             # At 64% the road's width grip covers the middle of the neighboring sidewalk.
             page.tap('#blank')
-            page.tap('#startWalk')
+            page.tap('#tiles [data-code="sidewalk.paving"]')
             page.tap('#decrease')
             page.tap('#decrease')
             drag(point(-3000, 0), point(0, 0), point(3000, 0))
             page.tap('[data-next="road"]')
             drag(point(-5250, -5100), point(0, -5100), point(4850, -5100))
+            page.tap('#finishPick')
             center = point(0, 0, 150)
             assert page.evaluate("""([x,y])=>document.elementFromPoint(x,y)
                 ?.closest('[data-grip]')?.dataset.grip""", center) == 'roadWidthMm'

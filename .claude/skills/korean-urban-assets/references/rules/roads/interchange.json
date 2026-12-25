@@ -1,0 +1,364 @@
+{
+ "id": "interchange",
+ "nameKo": "인터체인지(나들목)",
+ "aliases": [
+  "IC",
+  "나들목",
+  "JC"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.interchange",
+ "descriptionKo": "큰 도로 두 개를 램프로 이은 넓은 시설. 다이아몬드, 트럼펫, 클로버 모양이 있다.",
+ "parts": [
+  "본선 고가",
+  "램프",
+  "땅 위 교차로",
+  "녹지"
+ ],
+ "params": [
+  {
+   "key": "rampRadiusMm",
+   "labelKo": "램프 반지름",
+   "unit": "mm",
+   "min": 30000,
+   "max": null,
+   "default": 60000,
+   "step": 5000,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6",
+    "R7",
+    "R4",
+    "R12",
+    "R13",
+    "R20"
+   ],
+   "note": "램프 규칙과 같다. 고리 모양은 작아도 30~70 m가 알맞다(R12). 법으로는 시속 20 km, 15 m까지 되지만(R7, R4) 지침은 시속 30 km(R13), 고속도로는 40 km(R20)를 가장 느린 값으로 든다"
+  },
+  {
+   "key": "rampWidthMm",
+   "labelKo": "램프 폭(1차로 + 길어깨)",
+   "unit": "mm",
+   "min": 4250,
+   "max": 7500,
+   "default": 5500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "A~E 기준을 더한 값: 7.5 / 5.5 / 5.0 / 5.0 / 4.25 m"
+  },
+  {
+   "key": "lotAreaM2",
+   "labelKo": "전체 땅 넓이",
+   "unit": "m2",
+   "min": 35000,
+   "max": 150000,
+   "default": 35000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R9",
+    "R11",
+    "R16"
+   ],
+   "note": "지침이 적은 보통 크기다. 35,000㎡면 한 변이 190 m, 150,000㎡면 390 m쯤인 네모 땅이다. 모양마다 나눈 값은 지침에 없어서, 땅이 가장 적게 드는 다이아몬드형(R11)에 작은 값, 땅이 많이 드는 완전 클로버형(R16)에 큰 값을 골랐다. 원문은 35,000~150,000처럼 쉼표를 넣어 적었다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "모양",
+   "options": [
+    "다이아몬드형",
+    "불완전 클로버형",
+    "트럼펫형 + 땅 위 교차로",
+    "완전 클로버형",
+    "로터리형"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "key": "groundJunction",
+   "labelKo": "램프가 아래 길과 만나는 곳(다이아몬드형)",
+   "options": [
+    "교차로 두 개",
+    "교차로 하나로 모음",
+    "회전교차로 하나",
+    "회전교차로 두 개"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R14"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "다이아몬드형",
+   "params": {
+    "kind": "다이아몬드형",
+    "rampRadiusMm": 60000,
+    "rampWidthMm": 5500,
+    "groundJunction": "교차로 두 개",
+    "lotAreaM2": 35000
+   },
+   "whyKo": "램프 네 개와 땅 위 교차로 두 개. 땅이 가장 적게 들어 도시 길과 이을 때 많이 쓴다"
+  },
+  {
+   "nameKo": "트럼펫형",
+   "params": {
+    "kind": "트럼펫형 + 땅 위 교차로",
+    "rampRadiusMm": 60000,
+    "rampWidthMm": 5500
+   },
+   "whyKo": "땅 위 교차로와 함께 쓰는 실용적인 모양"
+  },
+  {
+   "nameKo": "완전 클로버형",
+   "params": {
+    "kind": "완전 클로버형",
+    "rampRadiusMm": 60000,
+    "rampWidthMm": 7500,
+    "lotAreaM2": 150000
+   },
+   "whyKo": "네 잎 클로버 모양. 아주 넓어서 도시에는 거의 없다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.ramp",
+   "ruleKo": "램프 규칙을 그대로 쓴다",
+   "refs": []
+  },
+  {
+   "with": "road.intersection.roundabout.teardrop",
+   "ruleKo": "땅 위 교차로 대신 회전교차로를 둘 수 있다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.interchange",
+   "ruleKo": "나들목끼리는 보통 2 km 이상(도시에서 어쩔 수 없어도 1 km) 떨어지므로 한 장면에는 하나만 그린다",
+   "refs": [
+    "R15",
+    "R19"
+   ]
+  },
+  {
+   "with": "road.intersection.turn_lane",
+   "ruleKo": "다이아몬드형은 땅 위 교차로 두 개 사이에 좌회전차로가 들어갈 만큼 띄운다. 아래쪽 길이 시속 40 km면 좌회전차로가 40 m쯤, 60 km면 180 m쯤 든다",
+   "refs": [
+    "R17"
+   ]
+  },
+  {
+   "with": "road.island",
+   "ruleKo": "다이아몬드형의 땅 위 교차로에는 교통섬을 두어 차가 램프로 거꾸로 들어가지 않게 한다",
+   "refs": [
+    "R18"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.2 불완전 입체교차, 274쪽",
+   "force": "recommended",
+   "quote": "실용성이 높은 것은 다이아몬드(Diamond)형, 불완전 클로버(Partial Cloverleaf)형, 트럼펫(Trumpet)형 등이다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "다이아몬드형, 불완전 클로버형, 트럼펫형을 많이 쓴다"
+  },
+  {
+   "ref": "R2",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.4 라. 클로버형, 292쪽",
+   "force": "recommended",
+   "quote": "클로버형은 네 갈래 교차로서 평면교차를 포함하지 않는 완전 입체교차형의 기본형으로서",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "네 잎 클로버 모양의 완전 클로버형은 땅 위 교차로가 하나도 없다"
+  },
+  {
+   "ref": "R3",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.3 로터리 입체교차, 286쪽",
+   "force": "recommended",
+   "quote": "한편 다섯 갈래 이상의 여러 갈래 교차에서 로터리형으로 인터체인지를 형성한다는 것은 교통동선이 많고 복잡하게 되므로 통상의 경우 시행되지 않는다. 다섯 갈래 이상의 교차는 이를 2개 이상의 교차로로 분리하여 1개소에 4선 이상의 갈래가 집중되지 않도록 설계한다. 이와 같은 처리를 할 수 없을 때에는 엇갈림을 수반하는 로터리형을 채택하는 것이 실질적이다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "다섯 갈래가 넘으면 교차로를 둘로 나눈다. 로터리형은 그럴 수 없을 때만 쓰는 드문 모양이다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "20             │ 15     │ 15     │ 15",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 20 km면 15 m 이상"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "30             │ 30     │ 30     │ 30",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 30 km면 30 m 이상"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조 표",
+   "force": "must",
+   "quote": "40             │ 60     │ 55     │ 50",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 40 km면 60 m 이상"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제34조제2항 단서",
+   "force": "exception",
+   "quote": "다만, 루프 연결로(고리 모양으로 생긴 연결로를 말한다)의 경우에는 다음 표의 속도에서 시속 10킬로미터 이내의 속도를 뺀 속도를 설계속도로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "고리 모양 램프는 시속 10 km 더 느리게 만들 수 있다"
+  },
+  {
+   "ref": "R8",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제3편 1.4.2 특수유형 3) 입체형 회전교차로, 146쪽",
+   "force": "recommended",
+   "quote": "입체형 회전교차로는 간선도로와 접속되는 고속도로 연결로 입체시설에 설치할 수 있으며",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "입체형은 고속도로 램프가 큰길과 만나는 곳에 둔다"
+  },
+  {
+   "ref": "R9",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 3.3.1 입지 조사, 254쪽",
+   "force": "recommended",
+   "quote": "인터체인지의 용지면적은 35,000~150,000m2나 되는 넓은 면적을 필요로 하며",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "나들목 하나에 땅이 35,000~150,000㎡나 든다"
+  },
+  {
+   "ref": "R10",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.4 라. 클로버형, 292쪽",
+   "force": "recommended",
+   "quote": "이 형식은 도시에서는 거의 사용되지 못하고 교외나 지방지역의 용지 편입이 양호한 지역에서나",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "클로버형은 도시에서는 거의 쓰지 못한다"
+  },
+  {
+   "ref": "R11",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.2 가. 다이아몬드형, 277쪽",
+   "force": "recommended",
+   "quote": "가로와 접속하는 인터체인지는 용지면적이 가장 적고 건설비도 저렴하므로 도로용량상의 관점에서 무리가 없는 경우나 하급도로의 교통량이 적은 경우 단순한 다이아몬드형, 또는 그 변형이 많이 사용된다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "도시 길과 잇는 나들목은 땅이 가장 적게 드는 다이아몬드형을 많이 쓴다"
+  },
+  {
+   "ref": "R12",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.4 라. 클로버형, 293쪽",
+   "force": "recommended",
+   "quote": "일반적인 루프 연결로의 최소 크기로는 30~70m가 적당하다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고리 모양 램프의 가장 작은 반지름은 30~70 m가 알맞다"
+  },
+  {
+   "ref": "R13",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.2 연결로의 설계속도 ④, 318쪽",
+   "force": "recommended",
+   "quote": "하급도로의 설계속도가 60km/시 이하인 경우의 연결로는 루프 연결로일 경우 설계속도의 최소 값으로 30km/시를 채택할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "아래쪽 길이 시속 60 km 이하면 고리 모양 램프는 시속 30 km까지 낮춰 설계할 수 있다"
+  },
+  {
+   "ref": "R14",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 6.3 다이아몬드형 부도로 접속부 처리, 389쪽",
+   "force": "recommended",
+   "quote": "부도로 접속부 교통 처리 방안은 2점 교차형, 1점 교차형, 회전교차로(단구형), 회전교차로(쌍구형) 등의 4가지 형식으로 구분한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "다이아몬드형 램프가 아래 길과 만나는 곳은 교차로 두 개, 교차로 하나, 회전교차로 하나, 회전교차로 두 개 가운데 고른다"
+  },
+  {
+   "ref": "R15",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 3.2 인터체인지의 배치 나. ③, 249쪽",
+   "force": "recommended",
+   "quote": "인터체인지 간격이 최소 2km, 최대 30km가 되도록 함",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "나들목끼리는 2~30 km 떨어진다"
+  },
+  {
+   "ref": "R16",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.4 라. 클로버형, 292쪽",
+   "force": "recommended",
+   "quote": "그러나 이들의 결점은 다음과 같다. ① 용지가 많이 소요된다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "완전 클로버형은 땅이 많이 든다"
+  },
+  {
+   "ref": "R17",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 6-9, 389쪽",
+   "force": "recommended",
+   "quote": "316       13      310    60.0m   45.0m   약 180m 부도로 60km/시, 2차로 주도로 80km/시, 4차로 소형                       119       3       150    45.0m   24.0m   약 40m 부도로 40km/시, 2차로",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "땅 위 교차로 두 개 사이에 드는 좌회전차로 길이: 아래쪽 길이 시속 40 km면 40 m쯤, 60 km면 180 m쯤"
+  },
+  {
+   "ref": "R18",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 4.2.2 가. 다이아몬드형, 276쪽",
+   "force": "recommended",
+   "quote": "다이아몬드형에서는 근접한 2개소의 십자로가 있어 잘못된 유입이 발생하기 쉬우므로 적절한 표지를 설치하는 것이 요구되며, 특히, 이와 같은 위험을 배제하기 위해 평면교차부에서 교통섬을 설치, 도류화하는 방법을 권장하고 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "다이아몬드형은 차가 램프로 잘못 들어가기 쉬워서 땅 위 교차로에 교통섬을 두면 좋다"
+  },
+  {
+   "ref": "R19",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 3.2 인터체인지의 배치, 251쪽",
+   "force": "exception",
+   "quote": "도시부에서 최소 간격이 2km 미만인 경우에는 반드시 두 입체시설을 일체화로 계획하여야 하며, 부득이한 경우에는 최소 간격을 1km로 할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "도시에서 2 km보다 가까우면 나들목 두 개를 하나로 묶고, 어쩔 수 없을 때만 1 km까지 붙인다"
+  },
+  {
+   "ref": "R20",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 5.3.2 연결로의 설계속도, 318쪽",
+   "force": "recommended",
+   "quote": "고속도로에서는 교통량이 적은 방향에 루프 연결로를 사용할 수 있으나, 연결로에 50km/시 이상의 설계속도를 채용하려면 넓은 용지가 필요하고, 추가 주행거리가 발생되므로 교통경제 측면에서 비경제적이다. 그러므로 루프 연결로만은 설계속도를 40km/시까지 줄일 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고속도로에서 고리 모양 램프는 시속 40 km까지 낮출 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "편집기 한 화면보다 훨씬 크다",
+ "unknownsKo": [
+  "모양마다 땅이 얼마나 드는지는 지침에도 나뉘어 있지 않다(전체로 35,000~150,000㎡라고만 적혀 있다)"
+ ],
+ "order": 16
+}

@@ -1,0 +1,138 @@
+{
+ "id": "motorcycle",
+ "nameKo": "오토바이",
+ "aliases": [
+  "이륜차",
+  "배달 오토바이",
+  "스쿠터"
+ ],
+ "level": "vehicle",
+ "inCatalog": "partial",
+ "catalogCode": "vehicle.motorcycle",
+ "proposedCode": "vehicle.motorcycle",
+ "descriptionKo": "카탈로그 모형의 크기는 법 한계 안이라 그대로 써도 된다. 뒤에 상자를 단 배달 오토바이가 없다.",
+ "parts": [
+  "차체",
+  "바퀴",
+  "손잡이",
+  "배달 상자",
+  "번호판"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 2040,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "대형은 4,000까지. 기본값은 카탈로그 모형"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2000,
+   "default": 730,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "기본값은 카탈로그 모형"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 2000,
+   "default": 1340,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "기본값은 카탈로그 모형"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "스쿠터",
+    "배달 오토바이(상자)",
+    "큰 오토바이",
+    "세 바퀴 짐차"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "rider",
+   "labelKo": "사람",
+   "options": [
+    "없음",
+    "한 명"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "배달 오토바이",
+   "params": {
+    "lengthMm": 2040
+   },
+   "whyKo": "음식점 앞. 뒤에 상자를 단다",
+   "choices": {
+    "kind": "배달 오토바이(상자)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.storefront",
+   "ruleKo": "음식점 앞에 세운다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제59조",
+   "force": "must",
+   "quote": "이륜자동차는 측차를 제외한 공차상태에서 길이 2.5미터(대형의 경우에는 4미터), 너비 2미터, 높이 2미터를 초과하여서는 아니된다.",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "오토바이는 길이 2.5 m(대형 4 m), 폭과 높이 2 m까지다"
+  },
+  {
+   "ref": "R2",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "3륜 이상인 것으로서 최대적재량이 100kg이하인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "바퀴가 셋인 작은 짐차도 이륜차에 든다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "배달 상자만 더하면 우리나라 거리다운 그림이 된다",
+ "unknownsKo": [
+  "배달 상자의 크기를 정한 규정은 찾지 못했다"
+ ],
+ "order": 164
+}

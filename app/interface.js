@@ -3,7 +3,6 @@ window.AtlasInterface=(()=>{
 'use strict'
 const $=id=>document.getElementById(id)
 const icons={
- orbit:'M6 21C6 12 10 7 19 4M11 2.8 19 4 16.5 12',
  homeView:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
  all:'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 6.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM6.5 14l4 7h-8ZM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z',
@@ -12,15 +11,22 @@ const icons={
  people:'M4.5 7.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM2 20v-1a6 6 0 0 1 12 0v1M15 4.5a3.5 3.5 0 0 1 0 7M17 14a5.5 5.5 0 0 1 5 5.5v.5',
  bench:'M4 5h16v6H4ZM2 14h20v3H2ZM6 11v3M18 11v3M5 17v3M19 17v3',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20m-16 0 1.5-1.5m13-13L20 4',
+ dusk:'M5 15a7 7 0 0 1 14 0M2 15h20M6 19h12M12 3v2M4 7l1.5 1.5M20 7l-1.5 1.5',
+ moon:'M20.5 14.5A9 9 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z',
  graph:'M3 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M11 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M9 7l6-1M8 9l4 7M17 8l-2 7',
  road:'M3 21 7 3M21 21 17 3M12 4v3M12 11v3M12 18v3',
  walk:'M3 4h18v16H3zM3 9h18M3 15h18M8 4v5M15 9v6M8 15v5',
- site:'M2 11l10-6 10 6-10 6zM2 15l10 6 10-6',
  ramp:'M3 7h6l8 8h4v4h-6l-8-8H3ZM14 4l6 6M20 5v5h-5',
+ drive:'M3 5h5v14M21 5h-5v14M12 20V9M9 12l3-3 3 3',
+ zebra:'M3 5h18M3 19h18M6 9v6M10 9v6M14 9v6M18 9v6',
+ lamp:'M7 21V7a3 3 0 0 1 3-3h4M14 3h6v3h-6ZM17 9v3M13 9l-1 2M21 9l1 2M4 21h6',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+ filter:'M4 5h16l-6 7v5l-4 3v-8Z',
  more:'M5 12h.3M12 12h.3M19 12h.3',
  move:'M3 12h18M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4M8 7l4-4 4 4M8 17l4 4 4-4',
  settings:'M4 7h4m4 0h8M4 17h9m4 0h3M12 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
  drawing:'M4 4h10M4 4v16h16v-9M4 17l5-6 4 4 3-3 4 4M18 2v6m-3-3h6M9 8h.2',
+ landmark:'M12 2v5M9 7h6l1.5 4h-9ZM10 11v8M14 11v8M6 21l1-2h10l1 2ZM3 21h18',
  building:'M3 21h18M5 21V5l9-3v19M14 9h5v12M8 8h2M8 12h2M8 16h2',
  eye:'M2 12Q12-3 22 12Q12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
  layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
@@ -35,6 +41,7 @@ const icons={
  reset:'M3 11l9-8 9 8M6 9v12h12V9m-8 12v-7h4v7',
  new:'M4 4h16v16H4zM7 12h10m-5-5v10',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
  fit:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',grid:'M4 4h16v16H4ZM12 4v16M4 12h16',
+ down:'M6 9l6 6 6-6',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6M12 7h.01',close:'M5 5l14 14m0-14L5 19'
 }
 const icon=name=>'<svg aria-hidden="true" class="icon" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>'
@@ -43,6 +50,22 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afte
 // would add a history entry without the recovery draft reference.
 for(const button of document.querySelectorAll('#helpMenu [data-help]'))
  button.onclick=()=>$(button.dataset.help)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+
+// The drawing takes the focus back after Esc. Show where it is only to someone
+// who tabs around with the keyboard, not as a frame around a mouse drawing.
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab')document.documentElement.dataset.input='keys'
+},true)
+document.addEventListener('pointerdown',()=>{delete document.documentElement.dataset.input},true)
+// On a phone the property panel covers exactly the palette, and a notice stands
+// below the tool in the hand, however many lines that takes.
+// Set where they are used: a variable on the page restyles every drawn object.
+const measure=new ResizeObserver(()=>{
+ const tool=$('pickTools'),under=tool.offsetTop+tool.offsetHeight+8+'px'
+ $('inspector').style.setProperty('--shelf',$('library').offsetHeight+'px')
+ for(const id of ['warning','obstacle','fileNotice'])$(id).style.setProperty('--under',under)
+})
+for(const id of ['library','pickTools'])measure.observe($(id))
 
 // Camera changes always require an explicit choice, even on wide screens.
 function disclosure(id,query,action){
@@ -67,6 +90,11 @@ function disclosure(id,query,action){
   }
  }
  if(action){
+  // A dialog gives the focus back to what had it. The item in the menu is
+  // hidden by then, so the button of the menu has to have it before.
+  if(action==='menu')panel.addEventListener('click',event=>{
+   if(event.target.closest('button'))toggle.focus({preventScroll:true})
+  },true)
   panel.addEventListener('click',event=>{
    if(!event.target.closest('button'))return
    close(!document.querySelector('dialog[open]'))
@@ -93,6 +121,13 @@ function disclosure(id,query,action){
  show(false)
 }
 disclosure('more','all','menu')
+// Beside the drawing of a phone there is no room for the buttons of a map. They
+// wait in a menu next to the tools, and only the source stays at the foot.
+const narrow=matchMedia('(max-width:935px),(max-height:490px)')
+const placeMap=()=>narrow.matches?$('mapTools').append($('mapMenu')):$('mapFootnote').prepend($('mapMenu'))
+placeMap()
+narrow.addEventListener('change',placeMap)
+disclosure('mapMenuButton',narrow.media,'menu')
 disclosure('chooseView','all','view')
 disclosure('filterToggle','all')
 const syncMotion=window.AtlasChoices.attach($('motionFilter'))
@@ -109,43 +144,17 @@ document.addEventListener('keydown',event=>{
  query.select()
  query.focus()
 })
-function results(count,filtered){
+function results(count,filtered,meant){
  syncMotion()
- $('results').textContent=count+'개'
+ // The line is only seen when the cards belong to another word than the one typed.
+ $('results').textContent=meant&&count?'‘'+meant+'’ 검색 결과예요.':count+'개'
+ $('results').classList.toggle('srOnly',!meant||!count)
  $('filterToggle').classList.toggle('filtered',filtered)
  $('filterToggle').setAttribute('aria-label',filtered?'필터 적용 중':'필터')
  $('emptyResults').hidden=!!count
 }
-function orbit(turn){
- let timer,held
- function stop(){
-  clearTimeout(timer)
-  held=null
- }
- for(const button of document.querySelectorAll('[data-orbit]')){
-  const direction=Number(button.dataset.orbit)
-  button.title=button.getAttribute('aria-label')+' · 15°씩 · 길게 누르면 계속 회전 · Shift+클릭 90°'
-  let repeated=false
-  function repeat(){
-   repeated=true
-   turn(direction*15)
-   timer=setTimeout(repeat,100)
-  }
-  button.onpointerdown=e=>{
-   if(e.button!==0||!e.isPrimary)return
-   stop()
-   held=e.pointerId
-   repeated=false
-   button.setPointerCapture(held)
-   timer=setTimeout(repeat,350)
-  }
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])
-   button.addEventListener(name,e=>{if(held===e.pointerId)stop()})
-  button.oncontextmenu=e=>e.preventDefault()
-  button.onclick=e=>{if(!e.detail||!repeated)turn(direction*(e.shiftKey?90:15))}
- }
- window.addEventListener('blur',stop)
- document.addEventListener('visibilitychange',stop)
-}
-return {icon,results,syncStep,orbit}
+// Choices about the screen itself belong to this device, not to the drawing.
+function kept(key){try{return localStorage.getItem(key)}catch{return null}}
+function keep(key,value){try{localStorage.setItem(key,value)}catch{}}
+return {icon,results,syncStep,kept,keep}
 })()

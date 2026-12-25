@@ -50,3 +50,52 @@ for(const view of [45,135,225,315])for(const rotation of [0,90,180,270]){
  assert.equal(off.halos.size,0)
 }
 console.log('PASS · facility light validation, fixed ends, 16 rotations, mounting offset, rear occlusion, lamp power')
+
+const settings=[{color:'#ff8040',intensity:125,aimDeg:30,reachMm:3200},null,{intensity:0}]
+const directed={...scaled,lightSettings:settings}
+assert.deepEqual(F.parse(F.serialize(directed)),directed)
+assert.deepEqual(F.library({'drawing.1':directed})['drawing.1'],directed)
+assert.deepEqual(F.read({...scaled,lightSettings:[null,null,null]}),scaled)
+assert.throws(()=>F.read({...plain,lightSettings:settings}))
+for(const invalid of [null,false,3,{},[],[null],[null,null,null,null]])assert.throws(()=>F.read({...scaled,lightSettings:invalid}))
+for(const bad of [false,[],{color:'#f0f'},{color:'<svg>'},{color:'#ff2233" onload="'},{intensity:-1},
+ {intensity:201},{intensity:1.25},{aimDeg:91},{aimDeg:NaN},{reachMm:-100},{reachMm:12100},
+ {reachMm:123},{reachMm:'400'},{bad:'property'}]){
+ assert.throws(()=>F.read({...scaled,lightSettings:[null,bad,null]}))
+}
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,[a,b])
+for(const angle of [45,135,225,315]){
+ const [a,b,c]=D.drawingLights(directed,angle)
+ assert.equal(a.color,'#ff8040')
+ assert.equal(a.gain,1.25)
+ assert.equal(b.directed,false)
+ assert.equal(c.gain,0)
+ const target=project([-2100+1600,600+3200*Math.cos(Math.PI/6),0],angle)
+ close(a.pool[0],target[0]);close(a.pool[1],target[1])
+ const item={x:0,y:0,angle,code:'drawing.1',instanceId:'light',options:F.sizes(directed),html:''}
+ const fx=D.lighting({...scene,drawings:{'drawing.1':directed},view:angle},[item],project)
+ assert.match(fx.gradients,/stop-color="#ff8040"/)
+ assert.match(fx.floor,/url\(#lightPoolff8040\)/)
+ assert.equal(fx.floor.match(/<ellipse /g).length,2)
+ if(a.front)assert.equal(fx.halos.get('light').match(/data-facility-light/g).length,2)
+}
+async function checkBeam(){
+ const blob=AtlasExtrude.glb(directed)
+ const data=Buffer.from(await blob.arrayBuffer())
+ const json=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
+ const [spot,plain,off]=json.extensions.KHR_lights_punctual.lights
+ assert.equal(spot.type,'spot')
+ assert.equal(spot.intensity,1.25)
+ close(spot.color[1],((128/255+.055)/1.055)**2.4)
+ assert.ok(spot.range>4&&spot.spot.outerConeAngle>0&&spot.spot.outerConeAngle<=Math.PI/2)
+ assert.deepEqual(plain,{type:'point'})
+ assert.deepEqual(off,{type:'point',intensity:0})
+ // Transform the local -Z unit vector by the emitted quaternion.
+ const [x,y,z,w]=json.nodes[json.nodes[0].children[0]].rotation
+ close(Math.hypot(x,y,z,w),1)
+ close(-2*(x*z+w*y),.4)
+ close(-2*(y*z-w*x),-.6)
+ close(2*(x*x+y*y)-1,.8*Math.cos(Math.PI/6))
+ console.log('PASS · per-light presets, scene gain, aim, floor target, muted lamps and GLB spot rotation')
+}
+checkBeam().catch(error=>{console.error(error);process.exitCode=1})

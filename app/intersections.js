@@ -7,7 +7,7 @@ const quadrant=(x,y)=>x>0?(y>0?0:3):(y>0?1:2)
 const sector=c=>quadrant(c.sx,c.sy)
 const four=[0,1,2,3]
 function read(rows){
- const ids=new Set(),invalid=()=>{throw Error('교차로의 연결 도로와 턱낮춤 설정을 확인하세요.')}
+ const ids=new Set(),invalid=()=>{throw Error('교차로에 이어진 차도와 턱낮춤 설정을 확인하세요.')}
  if(!Array.isArray(rows)||rows.length>3000)invalid()
  return rows.map(row=>{
   const id=row?.roadId
@@ -125,7 +125,7 @@ function hit(target,point,network,objects){
  const [x,y,z]=point
  let best,score=Infinity
  for(const n of network.nodes){
-  if(n.z!==z||!tile&&!n.ids.includes(target.instanceId))continue
+  if(n.z!==z||!tile&&!n.streets.some(s=>s.parts.some(o=>o.id===target.instanceId)))continue
   const corners=network.corners.filter(c=>c.ids===n.ids)
   const half=i=>(objects.find(o=>o.instanceId===n.ids[i]).options.roadWidthMm||7200)/2
   const dx=Math.abs(x-n.x)-(corners.length?Math.abs(corners[0].x-n.x):half(1))
@@ -133,9 +133,9 @@ function hit(target,point,network,objects){
   const i=quadrant(x-n.x,y-n.y)
   const corner=corners.find(c=>sector(c)===i)
   const inside=dx<=0&&dy<=0
-  const dist=n.radius-Math.hypot(n.radius-dx,n.radius-dy)
+  const r=corner?.r??n.radius,dist=r-Math.hypot(r-dx,r-dy)
   const apron=tile&&corner?.lowered&&root.AtlasSideCorners.height([x,y],[corner],150)!=null
-  const lip=apron||corner&&dx>=-800&&dy>=-800&&Math.max(dx,dy)<=n.radius+800&&dist>=-1100&&dist<=2500
+  const lip=apron||corner&&dx>=-800&&dy>=-800&&Math.max(dx,dy)<=r+800&&dist>=-1100&&dist<=2500
   if(!lip&&!inside){
    if(tile||!n.scramble)continue
    // The outside bars of a wide crossing can lie well beyond the

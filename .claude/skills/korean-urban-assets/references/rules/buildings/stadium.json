@@ -1,0 +1,182 @@
+{
+ "id": "stadium",
+ "nameKo": "종합운동장",
+ "aliases": [
+  "공설운동장"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "sports.stadium",
+ "descriptionKo": "400 m 트랙과 축구장, 관람석을 갖춘 시·군의 큰 운동장.",
+ "parts": [
+  "트랙",
+  "축구장",
+  "관람석",
+  "조명탑",
+  "지붕"
+ ],
+ "params": [
+  {
+   "key": "trackLengthMm",
+   "labelKo": "트랙 한 바퀴",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 400000,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "1·2종 경기장 400 m"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "트랙 한 줄 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1250,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "1.25 m를 표준으로 한다"
+  },
+  {
+   "key": "fieldAreaM2",
+   "labelKo": "경기장 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 20640,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R6"
+   ],
+   "note": "세 도시 크기 모두 20,640㎡다. 지역 사정에 맞게 조정할 수 있다(R6)"
+  },
+  {
+   "key": "seats",
+   "labelKo": "관람석 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R6"
+   ],
+   "note": "5,000 / 10,000 / 15,000석. 지역 사정에 맞게 조정할 수 있다(R6)"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "군·작은 시",
+   "params": {
+    "seats": 5000
+   },
+   "whyKo": "인구 10만 명 미만"
+  },
+  {
+   "nameKo": "소도시",
+   "params": {
+    "seats": 10000
+   },
+   "whyKo": "10만~15만 명"
+  },
+  {
+   "nameKo": "중도시",
+   "params": {
+    "seats": 15000
+   },
+   "whyKo": "15만 명 이상"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.1.1(5) 표 4.1-1",
+   "force": "recommended",
+   "quote": "1주의 거리\n400\n400\n300 또는 400",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "트랙 한 바퀴 길이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.1.2(1)",
+   "force": "recommended",
+   "quote": "코스의 폭은 1.25 m를 표준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "트랙 한 줄의 폭"
+  },
+  {
+   "ref": "R3",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 운동장",
+   "force": "recommended",
+   "quote": "경기장 면적 20,640㎡ 20,640㎡ 20,640㎡",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "경기장 넓이는 세 크기가 같다"
+  },
+  {
+   "ref": "R4",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 운동장",
+   "force": "recommended",
+   "quote": "관람석 수 5,000석 10,000석 15,000석",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "도시 크기별 관람석"
+  },
+  {
+   "ref": "R5",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.1.1(1)",
+   "force": "recommended",
+   "quote": "트랙과 필드의 장축은 북-남 혹은 북북서-남남동 방향으로, 관람자를 위해서는 메인스탠드를 트랙의 서쪽에 배치한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "긴 쪽은 남북, 본부석은 서쪽"
+  },
+  {
+   "ref": "RZ",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제100조제2호",
+   "force": "must",
+   "quote": "제1종전용주거지역ㆍ유통상업지역ㆍ전용공업지역ㆍ일반공업지역ㆍ보전녹지지역ㆍ생산관리지역ㆍ보전관리지역ㆍ농림지역 및 자연환경보전지역외의 지역에 설치할 것. 다만, 시장ㆍ군수 또는 구청장이 설치하는 생활체육시설은 제1종전용주거지역에도 설치할 수 있으며",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘 수 있는 땅의 종류를 정한 규칙. 크기와는 무관하다"
+  },
+  {
+   "ref": "R6",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 비고",
+   "force": "exception",
+   "quote": "위 설치기준은 해당 시·군의 인구·지형·교통 등 지역 여건을 고려하여 조정할 수 있음.",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "표의 숫자는 지역 사정에 맞게 바꿀 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "건축법 시행령",
+   "article": "별표 1 제5호다목",
+   "force": "must",
+   "quote": "체육관 및 운동장으로서 관람석의 바닥면적의 합계가 1천 제곱미터 이상인 것을 말한다",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "관람석이 1,000㎡ 이상이면 건축법에서는 문화 및 집회시설(관람장)이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기는 인구로 정하고 용도지역은 보지 않는다. 둘 수 없는 용도지역은 따로 있다(RZ)."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시에 하나뿐인 큰 시설이다",
+ "order": 301
+}

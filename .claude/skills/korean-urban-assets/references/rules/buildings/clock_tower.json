@@ -1,0 +1,67 @@
+{
+ "id": "clock_tower",
+ "nameKo": "시계탑·상징탑",
+ "aliases": [
+  "상징탑",
+  "기념탑"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.clock_tower",
+ "descriptionKo": "네거리나 광장 가운데의 높은 시계.",
+ "parts": [
+  "기둥",
+  "시계",
+  "받침"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "4 m를 넘으면 신고한다(R1). 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "광장 시계탑",
+   "params": {
+    "heightMm": 5000
+   },
+   "whyKo": "역 앞"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "제118조제1항제3호",
+   "force": "must",
+   "quote": "높이 4미터를 넘는 장식탑, 기념탑, 첨탑, 광고탑, 광고판, 그 밖에 이와 비슷한 것",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "4 m 넘으면 신고"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 55 조경관리시설 (국토교통부고시 제2024-743호)",
+   "article": "4.15(1)",
+   "force": "recommended",
+   "quote": "예술성과 독창성이 있는 형태로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_55_조경관리시설.txt",
+   "meaningKo": "모양은 자유롭다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "광장에 드물게 있다",
+ "order": 313
+}

@@ -1,0 +1,187 @@
+{
+ "id": "large_store",
+ "nameKo": "대형마트·백화점",
+ "aliases": [
+  "마트",
+  "쇼핑센터",
+  "백화점",
+  "판매시설"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.large_store",
+ "descriptionKo": "창이 거의 없는 큰 상자와 넓은 주차장. 백화점은 높고 유리 장식이 있다.",
+ "parts": [
+  "큰 덩어리",
+  "큰 간판",
+  "주차장 입구",
+  "옥상 주차장",
+  "짐 내리는 자리",
+  "앞 광장"
+ ],
+ "params": [
+  {
+   "key": "salesAreaM2",
+   "labelKo": "파는 자리 넓이",
+   "unit": "m2",
+   "min": 3000,
+   "max": null,
+   "default": 9000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "3,000㎡부터 \"대규모점포\". 원문은 \"3천제곱미터\""
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 80000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 55000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "setbackMm",
+   "labelKo": "길에서 물러난 거리",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "1,000㎡ 이상 판매시설. 조례가 3~6 m 사이에서 가장 짧은 거리를 정한다. 더 물러나도 된다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "대형마트",
+    "백화점",
+    "쇼핑센터"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "대형마트",
+   "params": {
+    "kind": "대형마트",
+    "floors": 2
+   },
+   "whyKo": "낮고 넓다"
+  },
+  {
+   "nameKo": "백화점",
+   "params": {
+    "kind": "백화점",
+    "floors": 9,
+    "widthMm": 60000,
+    "salesAreaM2": 30000
+   },
+   "whyKo": "높다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "parking.building",
+   "ruleKo": "150㎡마다 주차 1대. 9,000㎡면 60대",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "유통산업발전법",
+   "article": "제2조제3호다목",
+   "force": "must",
+   "quote": "매장면적의 합계가 3천제곱미터 이상일 것",
+   "file": "statutes/유통산업발전법__법률.md",
+   "meaningKo": "대규모점포의 조건"
+  },
+  {
+   "ref": "R2",
+   "law": "유통산업발전법",
+   "article": "별표 제1호",
+   "force": "must",
+   "quote": "제외한 매장면적의 합계가 3천제곱미터 이상인 점포의 집단으로서 식품·가전 및 생활용품을 중심으로 점원의 도움 없이 소비자에게 소매하는 점포의 집단",
+   "file": "annex/유통산업발전법_별표_대규모점포종류.txt",
+   "meaningKo": "대형마트의 뜻"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "별표 2 제1호다목",
+   "force": "must",
+   "quote": "해당 용도로 쓰는 바닥면적의 합계 ·3미터 이상 6미터 이하\n\n  가 1,000제곱미터 이상인 판매시설,\n\n  숙박시설(일반숙박시설은 제외한다),\n\n  문화 및 집회시설(전시장 및 동·식\n\n  물원은 제외한다) 및 종교시설",
+   "file": "annex/건축법시행령_별표2_대지의공지.txt",
+   "meaningKo": "길에서 물러나는 거리"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "○ 시설면적 150㎡당 1대(시설면적/150㎡)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "주차 대수"
+  },
+  {
+   "ref": "RZ",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제83조제9호",
+   "force": "must",
+   "quote": "준주거지역ㆍ중심상업지역ㆍ일반상업지역ㆍ근린상업지역ㆍ유통상업지역ㆍ준공업지역ㆍ자연녹지지역 및 계획관리지역에 한하여 설치할 것.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시장으로 결정할 때 둘 수 있는 용도지역"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기는 용도지역과 무관하다. 둘 수 있는 땅은 정해져 있다(RZ)."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "도시마다 있지만 크고 단순한 덩어리다",
+ "order": 280
+}

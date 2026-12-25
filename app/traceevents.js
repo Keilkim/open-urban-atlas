@@ -18,49 +18,46 @@ const reasons={
  overlap:'다른 물체와 겹쳐 배치가 제한됐어요.',placement:'이 위치나 크기로는 적용할 수 없었어요.'
 }
 const buttons={
- pointer:'선택',pan:'화면 이동',blank:'새 화면',load:'열기',save:'저장',saveStatus:'저장 위치',
+ pointer:'선택',pan:'화면 이동',blank:'새 화면',load:'열기',save:'저장',saveStatus:'자동 저장',
  increase:'확대',decrease:'축소',fit:'화면 맞춤',undo:'실행 취소',redo:'다시 실행',more:'추가 도구',
- reset:'예제 열기',help:'도움말',manage:'에셋 관리',analyze:'연결 분석',newDrawing:'이미지로 만들기',
- groundMode:'폭 또는 바닥 설정',chooseView:'장면 시점',turnObject:'물체 회전',turnPick:'배치 회전',
- pickSettings:'배치 설정',toggleProperties:'선택 속성',finishPick:'배치 완료',moveHere:'이동',addDetail:'부품 추가',
+ reset:'예제 열기',help:'도움말',manage:'에셋 관리',analyze:'연결 분석',newDrawing:'내 건물',
+ groundMode:'폭 또는 바닥 설정',chooseView:'장면 시점',dial:'나침반',turnSnap:'회전 스냅',turnObject:'물체 회전',turnPick:'배치 회전',
+ pickSettings:'배치 설정',toggleProperties:'선택 속성',finishPick:'배치 완료',moveHere:'옮기기',addDetail:'추가',
  remove:'삭제',copy:'복제',filterToggle:'검색 필터',clearSearch:'검색 초기화',snap:'스냅',snapStepButton:'격자 간격',
- pavingHeight:'턱 있는 보도',flatHeight:'평면 보도',paveArea:'보도 영역',paveLine:'보도 선',paint:'스타일',splitGround:'분리',cancelMove:'이동 취소',
- roadWidth:'차도 폭',walkWidth:'보도 폭',walkHeight:'보도 높이',crossingMode:'횡단 방식',lowering:'횡단부 낮춤',
- walkMore:'보도 폭 늘리기',walkLess:'보도 폭 줄이기',cornerStyle:'코너 모양',cornerRadius:'코너 반경',
- rampWidth:'턱낮춤 폭',roadClass:'도로 기능',trafficIslands:'교통섬',edgeLines:'가장자리 흰선',centerLines:'중앙선',
- treeHeight:'나무 높이',treeGuard:'나무 보호대',autoFace:'자동 방향',curbAccess:'보도 턱 자동 낮춤',
- startFolder:'자동 저장 폴더 지정',offerFolder:'자동 저장 폴더 지정',startLocal:'브라우저에만 저장',
- startRoad:'차도 그리기 시작',startWalk:'보도 깔기',startSite:'대지 깔기',startKits:'세트 보기',gridBtn:'격자 표시',peekBtn:'가린 곳 보기',zoomPct:'기본 배율',
- used:'사용 중인 물체',mine:'내 도면',communityFilter:'공용 시설물',motionFilterButton:'조절 가능 여부',
- exitInspect:'속성 닫기',endDetails:'목록으로 돌아가기',environment:'낮과 밤',sunPad:'빛의 방향과 높이',
- noLight:'효과 끄기',closeLight:'환경 닫기'
+ pavingHeight:'턱 있는 보도',flatHeight:'평면 보도',paveArea:'보도 영역',paveLine:'보도 선',paint:'채움과 선',splitGround:'분리',cancelMove:'취소',
+ roadWidth:'차도 폭',walkWidth:'보도 폭',walkHeight:'턱 높이',crossingMode:'횡단 방식',lowering:'횡단부 낮춤',
+ walkMore:'보도 폭 늘리기',walkLess:'보도 폭 줄이기',cornerStyle:'모퉁이 모양',cornerRadius:'모퉁이 반경',
+ rampWidth:'턱낮춤 폭',roadClass:'도로 종류',trafficIslands:'교통섬',edgeLines:'가장자리 흰선',centerLines:'중앙선',
+ treeHeight:'나무 높이',treeGuard:'나무 보호대',autoFace:'자동 방향',curbAccess:'보도 턱낮춤',
+ offerFolder:'자동 저장 폴더 지정',gridBtn:'격자 표시',peekBtn:'가린 곳 보기',zoomPct:'기본 배율',
+ used:'사용 중인 물체',mine:'내가 만든 것',communityFilter:'공용 시설물',motionFilterButton:'조절 가능 여부',
+ exitInspect:'속성 닫기',endDetails:'목록으로 돌아가기',environment:'빛 조절 펼치기',sunPad:'해와 달의 위치',
+ noLight:'빛 끄기 또는 켜기',closeLight:'빛 조절 접기',lightHours:'시간 띠',lightMore:'빛 자세히',
+ mapMenuButton:'지도 도구'
 }
 const sizes={roadWidthMm:'차도 폭',walkWidthMm:'보도 폭',widthMm:'폭',depthMm:'깊이',heightMm:'높이',floors:'층수',lengthMm:'길이'}
 const modes={standard:'일반 횡단',diagonal:'대각 횡단',scramble:'스크램블'}
-const names={'curb.ramp':'턱낮춤','road.straight':'연속 차도','sidewalk.paving':'보도블록',
- 'road.intersection.four_way':'사거리','crossing.zebra':'횡단보도 단품'}
 function asset(code){
  if(!code)return ''
- if(Object.hasOwn(names,code))return names[code]
  const items=root.ATLAS?.items
  return items&&Object.hasOwn(items,code)?items[code].nameKo:'사용자 시설물'
 }
 function target(node){
- const a=node.closest('button,input,select,[data-grip],[data-part],[role=option],.unit,#sunPad')
+ const a=node.closest('button,input,select,[data-grip],[data-part],[role=option],.unit,#sunPad,#dial,#lightHours')
  if(!a)return node.closest('#canvas')?'도면':node.closest('#library')?'에셋 목록':'편집 화면'
  const d=a.dataset
  if(d.next&&Object.hasOwn(root.AtlasShelves.actions,d.next))return root.AtlasShelves.actions[d.next][1]
- if(d.variant==='complex')return '아파트 단지'
+ if(d.variant)return root.AtlasLots.types[d.variant].name
  if(a.id==='finishPick'||a.id==='exitPick')return $('finishPick').textContent==='취소'?'배치 취소':'배치 완료'
  if(d.code)return asset(d.code)
- if(d.sky||d.quickSky)return ({day:'낮',dusk:'노을',night:'밤',off:'효과 끄기'})[d.sky||d.quickSky]||'시간대'
- if(d.light)return ({time:'시간대',height:'빛 높이',shadow:'그림자 농도',lamps:'가로등과 불빛',windows:'실내등',tint:'조명 색'})[d.light]||'빛 조절'
- if(d.shelf)return '분류 · '+({all:'기본',road:'길',building:'건물',nature:'나무',transit:'교통',people:'사람',stuff:'시설',kits:'세트'})[d.shelf]
+ if(d.sky)return ({morning:'아침',day:'낮',dusk:'노을',night:'밤'})[d.sky]||'시간대'
+ if(d.light)return ({brightness:'밝기',shadow:'그림자',lamps:'가로등',windows:'창문 불빛',tint:'빛 색'})[d.light]||'빛 조절'
+ if(d.shelf)return '분류 · '+({all:'기본',road:'길',building:'건물',landmark:'명소',nature:'나무',transit:'교통',people:'사람',stuff:'시설',kits:'세트'})[d.shelf]
  if(d.grip||d.dimension)return sizes[d.grip||d.dimension]||'크기'
- if(d.part)return ({ramp:'턱낮춤',walk:'횡단보도',paving:'코너 보도',diagonal:'대각 횡단보도'})[d.part]||'교차로 일부'
+ if(d.part)return ({ramp:'턱낮춤',walk:'횡단보도',paving:'모퉁이 보도',diagonal:'대각 횡단보도'})[d.part]||'교차로 일부'
  if(d.crossMode)return modes[d.crossMode]
- if(d.lower)return (d.lower==='all'?'전체':'이 코너')+(a.ariaPressed==='true'?' 턱 복원':' 턱낮춤')
- if(d.angle||d.orbit||a.id==='resetView')return '시점 전환'
+ if(d.lower)return (d.lower==='all'?'전체':'이 모퉁이')+(a.ariaPressed==='true'?' 턱 복원':' 턱낮춤')
+ if(d.angle||a.id==='resetView')return '시점 전환'
  if(a.classList.contains('unit'))return '물체'
  return buttons[a.id]||(a.matches('select,input,[role=option]')?'속성 변경':'도구')
 }

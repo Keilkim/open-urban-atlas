@@ -105,8 +105,8 @@ def check(browser, source):
             click('#redo')
             assert capture()['objects']==loop and count('road-bend')==8
 
-        # One tee, then extend the same stem through the joint. A repeated
-        # stroke over existing asphalt must not add objects or undo entries.
+        # One tee, then extend the same stem through the joint. The same stroke
+        # once more lays a second street right beside the one that is there.
         reset()
         brush('road.straight')
         draw((-14400,0),(14400,0))
@@ -114,6 +114,7 @@ def check(browser, source):
         draw((0,-14400),(0,0))
         tee=capture()['objects']
         assert len(tee)==2 and count('road-return')==4,tee
+        click('#finishPick')
         assert p.is_visible('#junctionTools [data-lower=all]')
         assert p.is_hidden('#junctionTools [data-cross-mode=scramble]')
         click('#junctionTools [data-lower=all]')
@@ -126,6 +127,7 @@ def check(browser, source):
         assert len(cross)==2 and count('road-return')==8,cross
         assert cross[1]['instanceId']==tee[1]['instanceId']
         assert p.evaluate('objects=>AtlasAnalysis.build({...ATLAS.scene,objects}).edges.some(e=>e.type==="connected")',cross)
+        p.keyboard.press('Escape')
         click('#junctionTools [data-cross-mode=scramble]')
         assert count('scramble')==1 and p.locator('#highlight [data-corner]').count()==4
         marked=capture()['objects']
@@ -137,6 +139,10 @@ def check(browser, source):
         assert capture()['objects']==cross and not count('scramble')
         brush('road.straight')
         draw((0,-14400),(0,14400))
+        twin=capture()['objects']
+        assert len(twin)==3 and twin[:2]==cross,twin
+        assert abs(twin[2]['position'][0])==7200 and twin[2]['position'][1]==0 and twin[2]['options']['repeat']==5,twin[2]
+        click('#undo')
         assert capture()['objects']==cross
         click('#undo')
         assert capture()['objects']==tee
@@ -147,63 +153,132 @@ def check(browser, source):
         if not p.is_visible('#roadClass'):
             click('#toggleProperties')
         p.select_option('#roadClass','major')
-        assert '검토' in p.inner_text('#inspector')
+        assert '작아요' in p.inner_text('#inspector')
         assert '14.4 m' in p.inner_text('#inspector')
         p.select_option('#roadClass','collector')
-        assert '10 m' in p.inner_text('#inspector') and '검토' not in p.inner_text('#inspector')
+        assert '10 m' in p.inner_text('#inspector') and '작아요' not in p.inner_text('#inspector')
         assert any(r['options'].get('roadClass')=='collector' for r in capture()['objects'])
 
         # Fold back in the same drag. The two parallel legs are only 4 m
-        # apart on a 7.2 m road. Dropping must keep the tool ready to retry.
+        # apart on a 7.2 m road. The later side moves out until both fit.
         reset()
         brush('road.straight')
         tight=[(-10000,-3000),(10000,-3000),(10000,1000),(-10000,1000)]
         draw(*tight)
-        assert '겹쳐요' in p.inner_text('#obstacle')
-        assert not capture()['objects']
-        mouse.move(*pt(*tight[0]))
-        mouse.down()
-        for pair in tight[1:]:
-            mouse.move(*pt(*pair),steps=10)
-        p.wait_for_selector('#snapGuide polygon',state='attached')
-        assert '겹쳐요' in p.inner_text('#obstacle')
-        # Backtrack to the last corner before releasing, increase the
-        # spacing, then complete the same U without lifting the pointer.
-        for pair in [tight[-2],(10000,6400),(-10000,6400)]:
-            mouse.move(*pt(*pair),steps=10)
-        mouse.up()
         assert p.is_hidden('#obstacle') and not p.locator('#snapGuide polygon').count()
-        corrected=capture()['objects']
-        assert len(corrected)==3 and count('road-bend')==4
+        folded=capture()['objects']
+        assert len(folded)==3 and count('road-bend')==4
+        assert folded[2]['position'][1]-folded[0]['position'][1]==7200,folded
         click('#undo')
         assert not capture()['objects']
         click('#redo')
-        assert capture()['objects']==corrected
+        assert capture()['objects']==folded
 
-        # A perpendicular road could previously hide both tiles in a
-        # sidewalk group, leaving them in the export but unselectable.
-        for n in (1500,6000):
+        # The brush stays armed for the next street and through an undo.
+        # Pressing its card again also means one more street.
+        reset()
+        brush('road.straight')
+        draw((-14400,-9000),(9000,-9000))
+        draw((-14400,9000),(9000,9000))
+        assert len(capture()['objects'])==2
+        p.keyboard.press('Control+z')
+        brush('road.straight')
+        draw((-14400,5000),(9000,5000))
+        rows=capture()['objects']
+        assert [o['position'][1] for o in rows]==[-9000,5000],rows
+        # A slanted stroke bends once and ends under the hand.
+        reset()
+        brush('road.straight')
+        draw((-11000,-9000),(9000,8000))
+        slant=capture()['objects']
+        assert [o['rotation'] for o in slant]==[0,90] and count('road-bend')==2,slant
+        assert slant[1]['position'][0]==9000
+
+        # R holds the brush to one direction, then the other, then lets go.
+        reset()
+        brush('road.straight')
+        label=lambda:p.inner_text('#turnPick').strip()
+        assert label().endswith('자유'),label()
+        turned=[]
+        for angle in (0,90):
+            p.keyboard.press('r')
+            assert not label().endswith('자유')
+            draw((-11000,-9000),(9000,8000))
+            only=capture()['objects']
+            assert len(only)==1 and not count('road-bend'),only
+            turned.append(only[0]['rotation']%180)
+            click('#undo')
+            assert not capture()['objects']
+        assert sorted(turned)==[0,90],turned
+        p.keyboard.press('r')
+        assert label().endswith('자유')
+        draw((-11000,-9000),(9000,8000))
+        assert [o['rotation'] for o in capture()['objects']]==[0,90]
+
+        # A chosen width stays with the brush, also beside a street of
+        # another width and after the brush was put down.
+        reset()
+        brush('road.straight')
+        draw((-14400,-9000),(9000,-9000))
+        click('#pickSettings')
+        p.select_option('#roadWidth','13200')
+        click('#exitInspect')
+        draw((-14400,9000),(9000,9000))
+        p.keyboard.press('Escape')
+        brush('road.straight')
+        draw((-3000,-9000),(-3000,3000))
+        wide=[o['options'].get('roadWidthMm',7200) for o in capture()['objects']]
+        assert wide==[7200,13200,13200],wide
+
+        # Held at the edge of the window the brush pulls the paper along the
+        # street, which goes on straight. Starting at the edge does not.
+        reset()
+        brush('road.straight')
+        box=p.locator('#canvas').bounding_box()
+        right,middle=box['x']+box['width'],box['y']+box['height']/2
+        shift=lambda:p.evaluate("()=>document.querySelector('#world').getScreenCTM().e")
+        still=shift()
+        mouse.move(right-8,middle)
+        mouse.down()
+        mouse.move(right-14,middle+6,steps=4)
+        p.wait_for_timeout(250)
+        assert shift()==still
+        p.keyboard.press('Escape')
+        mouse.up()
+        assert not capture()['objects'] and p.is_visible('#pickTools')
+        x,y=pt(0,0)
+        mouse.move(x,y)
+        mouse.down()
+        mouse.move(right-4,y-(right-4-x)*.57735,steps=9)
+        p.wait_for_function("x=>document.querySelector('#world').getScreenCTM().e<x-60",arg=still)
+        mouse.up()
+        long=capture()['objects']
+        assert not count('road-bend') and len({(o['rotation'],o['position'][0]) for o in long})==1,long
+
+        # A perpendicular road could previously hide a whole sidewalk,
+        # leaving it in the export but unselectable.
+        # What the street covers completely now gives way to it.
+        for n in (3000,6000):
             reset()
-            click('#startWalk')
+            click('#tiles [data-code="sidewalk.paving"]')
             click('#paveArea')
             draw((-n,0),(n,0))
             walk=capture()['objects']
-            assert len(walk)==(2 if n==1500 else 5)
+            assert len(walk)==(2 if n==3000 else 4),walk
+            click('#finishPick')
             click('[data-next=road]')
             draw((0,-8500),(0,8500))
-            if n==1500:
-                assert '전부 가려' in p.inner_text('#obstacle')
-                assert capture()['objects']==walk
-                for tile in walk:
-                    assert p.locator(f'#draw .unit[data-id="{tile["instanceId"]}"]').count()
-                draw((8500,-8500),(8500,8500))
+            assert p.is_hidden('#obstacle')
+            edited=capture()['objects']
+            assert edited[-1]['code']=='road.straight' and abs(edited[-1]['position'][0])<=100,edited
+            if n==3000:
+                # Nothing of the sidewalk would be left to see or to select.
+                assert len(edited)==1 and '보도 2칸' in p.inner_text('#hint'),edited
             else:
                 # Keep normal partial clipping of the longer group.
                 middle=walk[len(walk)//2]
                 assert not p.locator(f'#draw .unit[data-id="{middle["instanceId"]}"]').count()
-            assert p.is_hidden('#obstacle')
-            edited=capture()['objects']
-            assert edited[:-1]==walk and edited[-1]['code']=='road.straight'
+                assert edited[:-1]==walk
             click('#undo')
             assert capture()['objects']==walk
             click('#undo')

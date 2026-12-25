@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const file of ['catalog','inks','striping','contacts','ground','constraints','roadjoins','roadstroke',
+for(const file of ['catalog','inks','striping','contacts','ground','constraints','roadjoins','strokepath','roadstroke',
  'cornercuts','sidecorners','intersections','scramble','islands','lots','avenue','scene'])require('../app/'+file)
 const G=AtlasGround,I=AtlasIntersections,J=AtlasRoadJoins,code='road.straight',all=[0,1,2,3]
 const road=(id,x,y,r,lengthMm=86400,roadWidthMm=7200)=>{

@@ -1,0 +1,187 @@
+{
+ "id": "taxi",
+ "nameKo": "택시",
+ "aliases": [
+  "개인택시",
+  "대형택시",
+  "모범택시"
+ ],
+ "level": "vehicle",
+ "inCatalog": "partial",
+ "catalogCode": "vehicle.taxi",
+ "proposedCode": "vehicle.taxi",
+ "descriptionKo": "카탈로그 택시는 길이 4.5 m다. 크기로 중형택시를 나누는 선(길이 4.7 m, 폭 1.7 m 초과)보다 짧다. 대형택시(승합차)와 색 바꾸기가 없다.",
+ "parts": [
+  "차체",
+  "지붕 표시등",
+  "옆면 글씨",
+  "번호판"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4900,
+   "step": 50,
+   "basis": "design",
+   "refs": [
+    "R1"
+   ],
+   "note": "정한 숫자는 없다. 4.7 × 1.7 m보다 크거나 엔진이 1,600시시 이상이면 중형택시다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1850,
+   "step": 10,
+   "basis": "design",
+   "refs": [
+    "R1"
+   ],
+   "note": "기본값은 그림용"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1600,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다. 카탈로그 모형 높이(지붕 표시등까지)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "중형택시",
+    "대형택시(승합차)",
+    "모범ㆍ고급택시"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "주황",
+    "은색",
+    "흰색",
+    "검정"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "중형택시",
+   "params": {
+    "lengthMm": 4900,
+    "widthMm": 1850
+   },
+   "whyKo": "보통 택시",
+   "choices": {
+    "kind": "중형택시"
+   }
+  },
+  {
+   "nameKo": "대형택시",
+   "params": {
+    "lengthMm": 5255,
+    "widthMm": 1995,
+    "heightMm": 1990
+   },
+   "whyKo": "스타리아 크기의 승합차",
+   "choices": {
+    "kind": "대형택시(승합차)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.taxi_stand",
+   "ruleKo": "택시 한 대에 6~8 m 칸을 잡는다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "여객자동차 운수사업법 시행규칙",
+   "article": "제9조제1항제3호가목·나목",
+   "force": "must",
+   "quote": "가. 배기량 1,600시시 이상의 승용자동차(승차정원 5인승 이하의 것만 해당한다) 나. 길이 4.7미터 초과이면서 너비 1.7미터를 초과하는 승용자동차",
+   "file": "statutes/여객자동차운수사업법__시행규칙.md",
+   "meaningKo": "4.7 × 1.7 m보다 크면 중형택시다. 엔진이 1,600시시 이상이면 더 작아도 중형이다"
+  },
+  {
+   "ref": "R2",
+   "law": "환승센터 및 복합환승센터 설계ㆍ배치 기준",
+   "article": "4.3.5(6)",
+   "force": "must",
+   "quote": "택시 1대당 정차면의 길이는 6～8m로 한다.",
+   "file": "admrules/국토교통부___본부__고시__환승센터 및 복합환승센터 설계ㆍ배치 기준__본문.md",
+   "meaningKo": "택시 한 대 자리는 길이 6~8 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "여객자동차 운수사업법 시행규칙",
+   "article": "제9조제1항제1호나목",
+   "force": "must",
+   "quote": "길이 3.6미터 이하이면서 너비 1.6미터 이하인 승용자동차",
+   "file": "statutes/여객자동차운수사업법__시행규칙.md",
+   "meaningKo": "경형 택시는 3.6 × 1.6 m 안이다"
+  },
+  {
+   "ref": "R4",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장 (mm) 5,255",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "스타리아(승합차)는 길이 5.255 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전폭 (mm) 1,995",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "폭은 1.995 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "투어러 : 1,990",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "승합차 높이는 1.99 m다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "있는 모형을 조금 늘리고 색을 바꾸면 된다",
+ "unknownsKo": [
+  "택시 색은 도시마다 다르고 전국 규정은 찾지 못했다"
+ ],
+ "order": 163
+}

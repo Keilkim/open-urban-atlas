@@ -28,7 +28,7 @@ function readInk(raw,global=false){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('채움과 선 설정을 확인하세요.')
  const ink={}
  if(global){
-  if(!modes.includes(raw.mode))throw Error('지원하지 않는 스타일입니다.')
+  if(!modes.includes(raw.mode))throw Error('지원하지 않는 스타일이에요.')
   ink.mode=raw.mode
   if(raw.accentPeople===false)ink.accentPeople=false
  }
@@ -100,16 +100,35 @@ function faceRole(code,p){
  }
  return ''
 }
+// Landmarks rise to hundreds of metres. Scale their strokes with the body so a
+// view that fits the whole tower still shows its lines.
+function strokeGain(code){
+ if(!code.startsWith('landmark.'))return 1
+ return Math.max(1,Math.max(...window.ATLAS.items[code].design.dimensions)/40000)
+}
+// Gilded panes at every shade step of art/landmark.js. They light up at night.
+const gilt=new Set(Array.from({length:26},(_,i)=>shade('#f3cf7c',(25+i)/50)))
+// Curved landmark walls have no edges to draw, so diagrams keep the face shading.
+// Colours outside the shared palette become a matching tint of the diagram blue.
+function landmarkFill(p,role,style,ink){
+ if(ink.fill)return p.face?shade(ink.fill,p.shade):ink.fill
+ if(ink.mode==='mono')return paper
+ if(role)return shade(style[role]||paper,p.shade)
+ const [r,g,b]=p.fill.slice(1).match(/../g).map(k=>parseInt(k,16))
+ const light=(r*.3+g*.59+b*.11)/255
+ return '#'+[118,146,184].map(n=>Math.round(n+(255-n)*light).toString(16).padStart(2,'0')).join('')
+}
 function body(code,angle,vi,scene,ink,tiled,id,model){
  const {style}=scene,flat=ink.mode!=='original'||ink.fill
  const legacy=!scene.ink&&!ink.fill&&!ink.local
  const rawLines=legacy||(!flat&&ink.innerWidth===22&&ink.outerWidth===34&&
   ink.innerStroke===colors.innerStroke&&ink.outerStroke===colors.outerStroke)
  const palette=variantColors(code,vi),path=!model&&window.OUTLINES[code][angle]
- const person=code.startsWith('people.'),building=code.startsWith('building.')
+ const person=code.startsWith('people.'),landmark=code.startsWith('landmark.'),building=landmark||code.startsWith('building.')
  const signal=code==='traffic_control.signal.head'||code==='traffic_control.signal.countdown'
  const facade=building||code.startsWith('vehicle.')
- const {innerWidth:inside,outerWidth:outside,innerStroke:inner,outerStroke:outer}=ink
+ const {innerStroke:inner,outerStroke:outer}=ink,gain=strokeGain(code)
+ const inside=ink.innerWidth*gain,outside=ink.outerWidth*gain
  const riderAccent=model?.rider&&ink.accentPeople!==false&&!ink.local&&style.personStroke
  const fragments=[]
  const stroke=(c,w,role='innerStroke')=>w?' stroke="'+c+'" stroke-width="'+w+'" data-stroke="'+role+'"':''
@@ -123,10 +142,10 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
  // the silhouette in each depth layer, then cover its interior with
  // the actual faces. No SVG filter or bitmap is needed on export.
  const contours=model&&!rawLines&&outside&&!joined
- let contour='',start=0
+ let contour='',limbs='',start=0
  function finishContour(){
-  if(contour)fragments[start]='<path d="'+contour+'" fill="none"'+stroke(outer,outside,'outerStroke')+'/>'
-  contour=''
+  if(contour||limbs)fragments[start]=(contour&&'<path d="'+contour+'" fill="none"'+stroke(outer,outside,'outerStroke')+'/>')+limbs
+  contour=limbs=''
  }
  if(contours&&!layers)fragments.push('')
  let index=0
@@ -156,7 +175,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    fragments.push('<polygon points="'+p.points+'" fill="'+(ink.mode==='mono'?inner:p.fill)+'"/>')
    continue
   }
-  const fill=flat?(ink.fill||style[role]||paper):
+  const fill=flat?(landmark&&p.tag==='polygon'?landmarkFill(p,role,style,ink):ink.fill||style[role]||paper):
     (p.face?shade(style[p.face],p.shade):palette.get(p.fill)||p.fill)
   if(p.tag==='polyline'){
    let line
@@ -165,6 +184,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
     // Thick painted parts, including limbs and tree branches, have their own silhouette.
     if(p.rider&&p.stroke==='#283d50')line=stroke(riderAccent||outer,p.width+outside*.7,'outerStroke')
     else line=stroke(flat?fill:p.stroke,p.width,'body')
+    if(contours&&!p.rider)limbs+='<polyline points="'+p.points+'" fill="none"'+stroke(outer,p.width+outside,'outerStroke')+'/>'
    }else{
     if(!inside||flat&&building&&texture.has(p.stroke))continue
     line=p.line==='sharedSeam'?stroke(style.sharedSeam,p.width*inside/22,'sharedSeam'):
@@ -192,7 +212,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    if(flat&&code==='road.straight'&&role==='laneMarking')line=stroke(inner,inside*.55)
   }
   if(contours&&!p.rider)contour+='M'+p.points+'Z'
-  const material=building&&role==='windowFill'?'var(--room2,'+fill+')':
+  const material=building&&(role==='windowFill'||landmark&&gilt.has(p.fill))?'var(--room2,'+fill+')':
     code==='street_furniture.streetlight'&&p.fill==='#ffe8a3'?'var(--bulb,'+fill+')':fill
   fragments.push('<polygon points="'+p.points+'" fill="'+material+'"'+line+tint+'/>',detail)
  }
@@ -252,10 +272,12 @@ function library(host){
   const tile=root.code.startsWith('road.intersection.')
   const kind=p.options.round?'round':p.options.unmarked?'unmarked':''
   const rider=p.code==='vehicle.bicycle'&&p.options.rider===true
+  // A changed size is drawn again. Scaling the picture would distort it.
+  const sized=window.AtlasSizes.key(p.code,p.options)
   if(!variants[p.code]||ink.mode!=='original'||ink.fill)vi=0
   const override=local?[ink.fill||'multi',ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#',''):''
   const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),String(angle).replace('.','_'),vi,tile?'tile':'',kind,rider?'rider':'',
-   stretch||oblique&&p.options.widthMm?p.options.widthMm:'',override].filter(v=>v!=='').join('-')+pitchSuffix()
+   sized||(stretch||oblique&&p.options.widthMm?p.options.widthMm:''),override].filter(v=>v!=='').join('-')+pitchSuffix()
   let entry=cache.get(id)
   if(!entry){
    const node=document.createElementNS(ns,'g')
@@ -264,13 +286,13 @@ function library(host){
    node.setAttribute('stroke-linecap','round')
    node.setAttribute('stroke-linejoin','round')
    host.append(node)
-   const ratio=oblique&&p.options.widthMm?p.options.widthMm/window.ATLAS.items[p.code].design.dimensions[0]:1
-   const model=(oblique||rider)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
+   const ratio=!sized&&oblique&&p.options.widthMm?p.options.widthMm/window.ATLAS.items[p.code].design.dimensions[0]:1
+   const model=(oblique||rider||sized)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
    const draw=()=>{
     node.innerHTML=kind?special(p.options,scene,ink,angle):body(p.code,angle,vi,scene,ink,tile,id,model)
     if(stretch&&!oblique)stretchGround(node,stretch)
    }
-   if(oblique||rider||kind||!window.AtlasArtwork?.lazy)draw()
+   if(oblique||rider||sized||kind||!window.AtlasArtwork?.lazy)draw()
    else{
     if(!window.VIEWS[p.code]){
      const [x,y,w,h]=window.ATLAS.items[p.code].views[angle].bounds
@@ -349,5 +371,5 @@ function library(host){
  }
  return {refresh,symbol,building,prune,bounds:key=>cache.get(key)?.bounds}
 }
-return {preset,current,effective,hex,readInk,library}
+return {preset,current,effective,hex,readInk,strokeGain,library}
 })()

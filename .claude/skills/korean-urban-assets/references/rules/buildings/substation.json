@@ -1,0 +1,102 @@
+{
+ "id": "substation",
+ "nameKo": "변전소·전기 설비 건물",
+ "aliases": [
+  "변전소",
+  "배전사업소",
+  "가스 정압기실"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "utility.substation",
+ "descriptionKo": "창이 거의 없는 상자 건물이나 울타리 안의 철탑 설비.",
+ "parts": [
+  "창 없는 상자",
+  "큰 문",
+  "울타리",
+  "환기 창"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 24000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 18000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "실내 변전소",
+   "params": {
+    "heightMm": 14000
+   },
+   "whyKo": "도심"
+  },
+  {
+   "nameKo": "작은 설비 건물",
+   "params": {
+    "widthMm": 6000,
+    "depthMm": 4000,
+    "heightMm": 3500
+   },
+   "whyKo": "동네 가스·통신 설비"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호아목",
+   "force": "must",
+   "quote": "변전소, 도시가스배관시설, 통신용 시설(해당 용도로 쓰는 바닥면적의 합계가 1천제곱미터 미만인 것에 한정한다), 정수장, 양수장 등",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "동네에 전기·가스·수도를 보내는 시설은 제1종 근린생활시설이다. 넓이 한계 1,000㎡는 통신용 시설에만 붙는다"
+  },
+  {
+   "ref": "R2",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제68조제2호나목",
+   "force": "must",
+   "quote": "수요지역의 중심부에 가까운 곳에 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "전기를 쓰는 곳 가까이에 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시에 드물고 겉모습이 단순하다",
+ "order": 312
+}

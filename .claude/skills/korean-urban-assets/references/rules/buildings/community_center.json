@@ -1,0 +1,269 @@
+{
+ "id": "community_center",
+ "nameKo": "주민센터(행정복지센터)",
+ "aliases": [
+  "동사무소",
+  "행정복지센터",
+  "읍·면사무소",
+  "지역자치센터"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.community_center",
+ "descriptionKo": "동네 행정 업무를 보는 2~4층 건물. 앞에 경사로, 국기 게양대, 게시판, 장애인 주차 칸이 있다.",
+ "parts": [
+  "네모난 몸통",
+  "유리 현관과 지붕",
+  "경사로",
+  "간판",
+  "국기 게양대",
+  "게시판",
+  "장애인 주차 칸"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 30000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "크기를 정한 법이 없다. 사례 두 곳의 한 층 넓이가 약 580~950㎡여서 30 × 20 m로 잡았다"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "땅 위 층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "사례는 3층과 4층"
+  },
+  {
+   "key": "storeyHeightMm",
+   "labelKo": "한 층 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3900,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "rampWidthMm",
+   "labelKo": "경사로 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": ""
+  },
+  {
+   "key": "rampSlopeN",
+   "labelKo": "경사로 기울기",
+   "unit": "ratio",
+   "min": 12,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "1:n. 12보다 완만하게"
+  }
+ ],
+ "choices": [
+  {
+   "key": "skin",
+   "labelKo": "바깥 마감",
+   "options": [
+    "벽돌",
+    "돌판",
+    "유리+패널"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "extra",
+   "labelKo": "함께 있는 시설",
+   "options": [
+    "없음",
+    "작은도서관",
+    "체육시설"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 읍·면사무소",
+   "params": {
+    "widthMm": 24000,
+    "depthMm": 14000,
+    "floors": 2
+   },
+   "whyKo": "시골 읍내"
+  },
+  {
+   "nameKo": "보통 동 센터",
+   "params": {
+    "floors": 3
+   },
+   "whyKo": "신장2동 사례가 지상 3층"
+  },
+  {
+   "nameKo": "복합 청사",
+   "params": {
+    "widthMm": 36000,
+    "depthMm": 24000,
+    "floors": 4,
+    "extra": "작은도서관"
+   },
+   "whyKo": "요즘 새로 짓는 형태"
+  }
+ ],
+ "relations": [
+  {
+   "with": "parking.lot",
+   "ruleKo": "1천㎡가 안 되는 센터는 300㎡마다, 큰 센터는 150㎡마다 주차 1대",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  },
+  {
+   "with": "building.post_office",
+   "ruleKo": "보건소·우체국과 한곳에 모아 둔다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호바목",
+   "force": "must",
+   "quote": "지역자치센터, 파출소, 지구대, 소방서, 우체국, 방송국, 보건소, 공공도서관, 건강보험공단 사무소 등 주민의 편의를 위하여 공공업무를 수행하는 시설로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 1천 제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "1천㎡ 미만이면 제1종 근린생활시설, 넘으면 업무시설(공공업무시설)로 본다"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 1 제14호가목",
+   "force": "must",
+   "quote": "공공업무시설: 국가 또는 지방자치단체의 청사와 외국공관의 건축물로서 제1종 근린생활시설에 해당하지 아니하는 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "큰 센터는 업무시설이다"
+  },
+  {
+   "ref": "R3",
+   "law": "사례: 오산시 신장2동 행정복지센터 (경기일보)",
+   "article": "기사",
+   "force": "recommended",
+   "quote": "신장2동 행정복지센터는 지하 1층, 지상 3층 규모로 총 연면적 3,817.04㎡의 공간에",
+   "file": "web/center_osan_sinjang2_2025.txt",
+   "meaningKo": "실제 사례 하나"
+  },
+  {
+   "ref": "R4",
+   "law": "사례: 군산시 조촌동 행정복지센터 (전북일보)",
+   "article": "기사",
+   "force": "recommended",
+   "quote": "지하 1층~지상 4층, 연면적 2,906.8㎡ 규모로 조성된",
+   "file": "web/center_gunsan_jochon_2025.txt",
+   "meaningKo": "실제 사례 둘"
+  },
+  {
+   "ref": "R5",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호나목",
+   "force": "must",
+   "quote": "경사로의 기울기는 12분의 1 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "휠체어 경사로는 1/12보다 완만하게"
+  },
+  {
+   "ref": "R6",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호가목",
+   "force": "must",
+   "quote": "경사로의 유효폭은 1.2미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "경사로 폭"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제11호",
+   "force": "must",
+   "quote": "11. 그 밖의 건축물         ○ 시설면적 300㎡당 1대(시설면적/300㎡)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "1천㎡가 안 되는 공공시설(제3호바목)은 여기에 들어간다"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "○ 시설면적 150㎡당 1대(시설면적/150㎡)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "업무시설의 주차 대수"
+  },
+  {
+   "ref": "R9",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제95조제1항제5호",
+   "force": "recommended",
+   "quote": "동사무소, 보건소 및 우체국 등 지역 주민이 많이 이용하는 공공청사는 이용자의 편의를 위하여 일정한 지역에 집단화하여 설치하고",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "주민이 자주 가는 관청은 모아 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "동마다 하나씩 있는 대표 공공건물이다",
+ "unknownsKo": [
+  "센터 건물의 크기 기준"
+ ],
+ "order": 241
+}

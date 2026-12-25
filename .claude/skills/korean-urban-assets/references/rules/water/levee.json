@@ -1,0 +1,461 @@
+{
+ "id": "levee",
+ "nameKo": "제방(둑)",
+ "aliases": [
+  "둑",
+  "강둑",
+  "천변 둑"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.levee",
+ "descriptionKo": "홍수 물이 마을로 넘치지 않게 하천을 따라 쌓은 흙 언덕. 윗면(둑마루)은 관리 차가 다니고 산책로나 자전거길로도 쓴다. 국가하천과 지방하천의 둑이다.",
+ "parts": [
+  "둑마루(윗면)",
+  "물 쪽 비탈",
+  "마을 쪽 비탈",
+  "마을 쪽 턱(측단)",
+  "비탈 아래 끝"
+ ],
+ "params": [
+  {
+   "key": "crestWidthMm",
+   "labelKo": "둑마루 폭",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R21"
+   ],
+   "note": "홍수량이 1초에 200㎥ 미만이면 4 m, 5,000 미만 5 m, 10,000 미만 6 m, 그 이상 7 m가 가장 좁은 값이다. 안쪽 땅이 높거나 장애물이 있으면 4 m까지 줄일 수 있다(R21)"
+  },
+  {
+   "key": "freeboardMm",
+   "labelKo": "여유 높이 (큰 홍수의 물 높이 위로 더 쌓는 높이)",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "홍수량에 따라 0.6 / 0.8 / 1.0 / 1.2 / 1.5 / 2.0 m. 아주 작은 하천은 0.3 m까지 줄인다(R17). 마을 땅이 홍수 물보다 높은 곳도 줄일 수 있다(R18)"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "둑 높이 (땅에서 둑마루까지)",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 4000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ],
+   "note": "0.6 m보다 낮으면 둑으로 보지 않는다. 실제 높이는 홍수 물 높이에 여유 높이를 더한 값이다"
+  },
+  {
+   "key": "waterSlopeN",
+   "labelKo": "물 쪽 비탈 기울기",
+   "unit": "ratio",
+   "min": 3,
+   "max": null,
+   "default": 3,
+   "step": 0.5,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "1:n. 자리가 모자라면 더 급하게 할 수 있다(R19)"
+  },
+  {
+   "key": "landSlopeN",
+   "labelKo": "마을 쪽 비탈 기울기",
+   "unit": "ratio",
+   "min": 3,
+   "max": null,
+   "default": 3,
+   "step": 0.5,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "1:n. 아주 넓은 둑(대규격제방)은 30 이상으로 완만하다(R20)"
+  },
+  {
+   "key": "bermWidthMm",
+   "labelKo": "마을 쪽 턱 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ],
+   "note": "턱을 만들 때만 쓴다. 국가하천 4 m, 지방하천 2 m 이상"
+  }
+ ],
+ "choices": [
+  {
+   "key": "body",
+   "labelKo": "둑 재료",
+   "options": [
+    "흙 둑",
+    "콘크리트 벽 둑"
+   ],
+   "basis": "law",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "key": "crestUse",
+   "labelKo": "둑마루 쓰임",
+   "options": [
+    "풀밭과 흙길",
+    "산책로",
+    "자전거길",
+    "차도"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R9",
+    "R10"
+   ]
+  },
+  {
+   "key": "berm",
+   "labelKo": "마을 쪽 턱",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 하천 둑",
+   "params": {
+    "crestWidthMm": 4000,
+    "freeboardMm": 600,
+    "heightMm": 2000
+   },
+   "whyKo": "큰 홍수 때 1초에 200㎥보다 적게 흐른다"
+  },
+  {
+   "nameKo": "지방하천 둑",
+   "params": {
+    "crestWidthMm": 5000,
+    "freeboardMm": 800,
+    "heightMm": 3000
+   },
+   "whyKo": "1초에 200~500㎥"
+  },
+  {
+   "nameKo": "큰 지방하천 둑",
+   "params": {
+    "crestWidthMm": 5000,
+    "freeboardMm": 1000,
+    "heightMm": 4000
+   },
+   "whyKo": "1초에 500~2,000㎥"
+  },
+  {
+   "nameKo": "국가하천 둑",
+   "params": {
+    "crestWidthMm": 5000,
+    "freeboardMm": 1200,
+    "heightMm": 5000,
+    "berm": "있음",
+    "bermWidthMm": 4000
+   },
+   "whyKo": "1초에 2,000~5,000㎥"
+  },
+  {
+   "nameKo": "큰 강 둑",
+   "params": {
+    "crestWidthMm": 6000,
+    "freeboardMm": 1500,
+    "heightMm": 6000,
+    "berm": "있음",
+    "bermWidthMm": 4000
+   },
+   "whyKo": "1초에 5,000~10,000㎥"
+  },
+  {
+   "nameKo": "가장 큰 강 둑",
+   "params": {
+    "crestWidthMm": 7000,
+    "freeboardMm": 2000,
+    "heightMm": 8000,
+    "berm": "있음",
+    "bermWidthMm": 4000
+   },
+   "whyKo": "1초에 10,000㎥ 이상"
+  },
+  {
+   "nameKo": "마을 쪽이 아주 완만한 둑",
+   "params": {
+    "crestWidthMm": 7000,
+    "freeboardMm": 2000,
+    "heightMm": 8000,
+    "landSlopeN": 30
+   },
+   "whyKo": "대규격제방. 비탈이 완만해 언덕 공원처럼 보인다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.tree",
+   "ruleKo": "둑 몸체에는 나무를 심지 않는 것이 원칙이다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "landscape.cherry",
+   "ruleKo": "벚나무와 느티나무는 마을 쪽 턱에 심는다. 뿌리가 둑에 닿지 않게 한다",
+   "refs": [
+    "R12",
+    "R13"
+   ]
+  },
+  {
+   "with": "water.revetment",
+   "ruleKo": "물 쪽 비탈은 홍수 물 높이까지 호안으로 덮는다",
+   "refs": [
+    "R14"
+   ]
+  },
+  {
+   "with": "water.bridge",
+   "ruleKo": "다리 기둥은 둑 몸체 안에 세우지 않는다",
+   "refs": [
+    "R15"
+   ]
+  },
+  {
+   "with": "road.alley",
+   "ruleKo": "둑마루로 올라오는 찻길은 약 2 km마다 하나 둔다",
+   "refs": [
+    "R16"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "200 미만 4 200 이상 5,000 미만 5 5,000 이상 10,000 미만 6 10,000 이상 7",
+   "file": "annex/하천의구조시설기준규칙_별표3_둑마루폭.txt",
+   "meaningKo": "둑마루 폭은 홍수량에 따라 4, 5, 6, 7 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제4항",
+   "force": "must",
+   "quote": "둑마루폭(제방 윗부분의 폭을 말한다)은 별표 3에 따른 값 이상으로 하여야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "둑 윗면의 폭은 표의 값보다 좁을 수 없다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "별표 2",
+   "force": "must",
+   "quote": "200 미만 0.6 200 이상 500 미만 0.8 500 이상 2,000 미만 1.0 2,000 이상 5,000 미만 1.2 5,000 이상 10,000 미만 1.5 10,000 이상 2.0",
+   "file": "annex/하천의구조시설기준규칙_별표2_여유높이.txt",
+   "meaningKo": "여유 높이는 홍수량에 따라 0.6, 0.8, 1.0, 1.2, 1.5, 2.0 m다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제3항",
+   "force": "must",
+   "quote": "계획홍수위(이하 \"계획홍수위\"라 한다)에 별표 2에 따른 여유높이를 더한 값 이상으로 하여야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "둑은 큰 홍수의 물 높이보다 여유만큼 더 높아야 한다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 1.2(3)",
+   "force": "must",
+   "quote": "이 기준에서 언급하는 제방은 평균 높이가 0.6 m 이상인 제방을 의미한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "0.6 m보다 낮으면 이 기준의 제방이 아니다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제5항",
+   "force": "must",
+   "quote": "제방의 비탈면 경사는 1:3 이하로 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "높이 1에 가로 3 이상으로 완만해야 한다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.9(2)",
+   "force": "must",
+   "quote": "그 폭은 국가하천에는 4.0 m 이상, 지방하천에서는 2.0 m 이상으로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 안쪽 턱(측단)은 국가하천 4 m, 지방하천 2 m 이상이다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "제방은 흙으로 쌓는다. 다만, 토지이용 상황 및 장애물 등으로 인하여 흙으로 쌓는 것이 부적절한 경우에는 그 전부 또는 일부를 콘크리트, 강재(鋼材) 또는 이에 준하는 벽체 구조로 축조할 수 있다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "둑은 흙으로 쌓는다. 자리가 없으면 벽으로 바꿀 수 있다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.4(4)",
+   "force": "recommended",
+   "quote": "둑마루를 자전거 도로, 인라인스케이트, 마라톤코스, 산책로 등으로 조성하는 경우에는 관리용 도로의 기능을 훼손하지 않는 범위 내에서 이용목적에 적합한 포장을 할 수 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 위를 산책로나 자전거길로 써도 된다. 관리 차가 다닐 수 있어야 한다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천점용허가 세부기준",
+   "article": "제23조제2항",
+   "force": "must",
+   "quote": "자전거도로는 원칙적으로 제방 마루, 고수부지에 설치하도록 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "자전거길은 둑 위나 둔치에 놓는다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.9(4)",
+   "force": "must",
+   "quote": "제방상의 식수는 제방의 보호를 위해 원칙적으로 금지하나, 치수상 지장이 없는 범위에서는 가능하다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑에는 원칙적으로 나무를 심지 않는다."
+  },
+  {
+   "ref": "R12",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "표 4.10-1",
+   "force": "recommended",
+   "quote": "느티나무, 벚나무 자귀나무, 밤나무, 소나무, 상수리, 참오동 측단",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "느티나무와 벚나무는 둑 안쪽 턱(측단)에 심는다."
+  },
+  {
+   "ref": "R13",
+   "law": "하천점용허가 세부기준",
+   "article": "제38조제2항제4호",
+   "force": "must",
+   "quote": "생태측단에 키 큰 수목을 심을 경우에는 수목의 뿌리가 성목시에도 계획제방의 제체에 침입하지 않도록 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "둑 안쪽 턱에는 뿌리가 둑에 닿지 않게 키 큰 나무를 심을 수 있다."
+  },
+  {
+   "ref": "R14",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 10 4.2(2)",
+   "force": "recommended",
+   "quote": "고수호안에서 비탈덮기의 높이는 일반적으로 계획홍수위로 하나, 특수한 경우에는 제방둑마루까지로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 비탈의 호안은 홍수 물 높이까지 덮는다."
+  },
+  {
+   "ref": "R15",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.1(2)",
+   "force": "must",
+   "quote": "부득이한 경우를 제외하고는 제체 내에는 교량의 교각 등을 설치하지 말아야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 몸체 안에는 다리 기둥을 세우지 않는다."
+  },
+  {
+   "ref": "R16",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.6(5)",
+   "force": "recommended",
+   "quote": "접근도로는 제방(관리용도로)연장 약 2 km 마다 1개소를 설치하고",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑길로 올라오는 찻길은 2 km마다 하나쯤 둔다."
+  },
+  {
+   "ref": "R17",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.3(6)②",
+   "force": "exception",
+   "quote": "계획홍수량이 50 ㎥/s 이하이고 제방고가 1.0 m 이하인 하천에서는 0.3 m 이상을 확보하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "아주 작은 하천은 여유 0.3 m까지 줄일 수 있다."
+  },
+  {
+   "ref": "R18",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "별표 2 비고",
+   "force": "exception",
+   "quote": "위 표에도 불구하고 여유높이를 완화하여 적용할 수 있다.",
+   "file": "annex/하천의구조시설기준규칙_별표2_여유높이.txt",
+   "meaningKo": "둑 안쪽 땅이 홍수 물 높이보다 높은 곳 등에서는 여유를 줄일 수 있다."
+  },
+  {
+   "ref": "R19",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제5항 단서",
+   "force": "exception",
+   "quote": "물이 흐르는 단면 유지 및 장애물 등의 이유가 있는 경우에는 1:3보다 급하게 할 수 있으며",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "자리가 모자라면 더 급하게 할 수 있다."
+  },
+  {
+   "ref": "R20",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.5(5)",
+   "force": "must",
+   "quote": "대규격제방의 뒷비탈경사는 1:30 또는 이보다 완만한 경사를 갖도록 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "아주 넓은 둑은 마을 쪽 비탈을 1:30보다 완만하게 한다."
+  },
+  {
+   "ref": "R21",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "별표 3 비고",
+   "force": "exception",
+   "quote": "위 표에도 불구하고 둑마루폭을 4m와 침투 및 비탈안정성 검토결과에 따른 허용 둑마루폭 중 큰 값 이상으로 할 수 있다.",
+   "file": "annex/하천의구조시설기준규칙_별표3_둑마루폭.txt",
+   "meaningKo": "둑 안쪽 땅이 홍수 물보다 높거나 장애물이 있으면, 안전을 따져 본 뒤 4 m까지 줄일 수 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "폭, 높이, 기울기가 법에 표로 정해져 있고 하천마다 보인다",
+ "unknownsKo": [
+  "홍수량은 하천마다 하천기본계획에 적혀 있다. 그림에서는 여섯 단계 가운데 고른다"
+ ],
+ "order": 167
+}

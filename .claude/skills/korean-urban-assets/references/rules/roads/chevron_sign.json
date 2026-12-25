@@ -1,0 +1,199 @@
+{
+ "id": "chevron_sign",
+ "nameKo": "갈매기표지(굽은 길 화살표)",
+ "aliases": [
+  "커브 표지",
+  "쉐브론"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.sign.chevron",
+ "descriptionKo": "굽은 길 바깥쪽에 줄지어 세워 휘는 방향을 알리는 화살표 판. 빠른 길에 쓰고, 시속 60 km 이하로 만드는 도시 길에는 쓰지 않는다.",
+ "parts": [
+  "노란 바탕에 검은 꺾쇠 하나를 그린 판",
+  "가는 기둥"
+ ],
+ "params": [
+  {
+   "key": "boardWidthMm",
+   "labelKo": "판 가로",
+   "unit": "mm",
+   "min": 300,
+   "max": 750,
+   "default": 450,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R7",
+    "R8"
+   ],
+   "note": "세로는 60 cm다. 작은 판 30 × 45 cm는 차가 하루 400대 이하인 길에, 큰 판 75 × 90 cm는 한쪽 3차로 이상인 자동차전용도로에 쓴다(R7, R8)"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "바닥에서 판 아래까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1200,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "간격",
+   "unit": "mm",
+   "min": 8000,
+   "max": 45000,
+   "default": 12000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "굽은 반지름 50 m까지 8 / 80 m까지 12 / 125 m까지 15 / 180 m까지 20 / 245 m까지 22 m, 더 완만하면 25~45 m"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "급하게 굽은 길",
+   "params": {
+    "boardWidthMm": 450,
+    "heightMm": 1200,
+    "gapMm": 8000
+   },
+   "whyKo": "반지름 50 m 이하"
+  },
+  {
+   "nameKo": "보통 굽은 길",
+   "params": {
+    "boardWidthMm": 450,
+    "heightMm": 1200,
+    "gapMm": 15000
+   },
+   "whyKo": "반지름 81~125 m"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.curve",
+   "ruleKo": "굽은 길 바깥쪽에 이어 세운다. 길어깨 끝에서 0~2 m 되는 자리다",
+   "refs": [
+    "R3",
+    "R9"
+   ]
+  },
+  {
+   "with": "road.curve",
+   "ruleKo": "시속 60 km 이하로 만드는 도시 길에는 쓰지 않는다. 차가 빠르게 달리는 길의 표지다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제1편 3.3.1",
+   "force": "recommended",
+   "quote": "판의 규격은 가로 45센티미터, 세로 60센티미터를 표준적인 규격으로 한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "판은 45 × 60 cm"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제1편 3.4",
+   "force": "recommended",
+   "quote": "설치 높이는 노면으로부터 표지판 하단까지의 높이를 120센티미터로 하여 설치하는 것을 표준으로 한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "길에서 판 아래까지 120 cm"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "3.4 다 설치 간격 표, 39쪽",
+   "force": "recommended",
+   "quote": "50 이하 | 8 | 246～320 | 25 | 51～ 80 | 12 | 321～405 | 30 | 81～125 | 15 | 406～500 | 35 | 126～180 | 20 | 501～650 | 38 | 181～245 | 22 | 651～900 | 45",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "굽은 반지름 50 m 이하면 8 m, 51~80 m면 12 m, 81~125 m면 15 m마다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "3.4 다 설치 간격 표, 39쪽",
+   "force": "recommended",
+   "quote": "50 이하 | 8 | 246～320 | 25 | 51～ 80 | 12 | 321～405 | 30 | 81～125 | 15 | 406～500 | 35 | 126～180 | 20 | 501～650 | 38 | 181～245 | 22 | 651～900 | 45",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "완만하게 굽으면 25~45 m마다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "3.3.1 형상, 36쪽",
+   "force": "recommended",
+   "quote": "지주의 형상은 원통형을, 직경은 50mm를 표준으로 한다.",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "기둥은 굵기 5 cm 둥근 파이프"
+  },
+  {
+   "ref": "R6",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "4.2 가 1, 78쪽",
+   "force": "recommended",
+   "quote": "시선유도표지나 갈매기표지의 경우 이동성이 강조되는 도로에서 설치되는 안전시설이므로 도시지역도로에 적용하지 않는다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "시속 60 km 이하로 만드는 도시 길에는 갈매기표지를 쓰지 않는다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "<그림 3.2>, 36쪽",
+   "force": "recommended",
+   "quote": "표준 45 60 22.5 30 1.9 3.8 소형 30 45 15 22.5 1.2 3.8 대형 75 90 37.5 45 2.5 4.8",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "판은 보통 45 × 60, 작은 것 30 × 45, 큰 것 75 × 90 cm다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "3.3.1 설명, 35쪽",
+   "force": "recommended",
+   "quote": "축소형은 교통량이 1일 400대 이하의 소 교통량 도로 또는 1차로의 연결로 교량 등 도로 구조물에 의해 표준형의 설치 공간이 충분치 않아 표지판의 손상을 가져다 줄 수 있는 곳에 적용한다. 확대형은 편도 3차로 이상의 자동차 전용도로에 적용하며",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "작은 판은 차가 하루 400대 이하인 길이나 자리가 좁은 곳에, 큰 판은 한쪽 3차로 이상인 자동차전용도로에 쓴다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "3.4 가 설치 위치, 39쪽",
+   "force": "recommended",
+   "quote": "일반적으로 길어깨 가장자리로부터 0～200cm 되는 곳에 지형에 맞게 설치한다.",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "길어깨 끝에서 바깥으로 0~2 m 되는 자리에 세운다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "3.3.3 가, 37쪽",
+   "force": "must",
+   "quote": "갈매기표지의 바탕은 황색, 꺾음표시는 검정색으로 한다.",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "노란 바탕에 검은 꺾쇠를 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "굽은 길에 늘 있고 크기·높이·간격이 모두 정해져 있다",
+ "order": 54
+}

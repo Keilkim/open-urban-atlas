@@ -1,0 +1,189 @@
+{
+ "id": "police_box",
+ "nameKo": "지구대·파출소",
+ "aliases": [
+  "파출소",
+  "치안센터",
+  "경찰서"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.police_box",
+ "descriptionKo": "경찰 순찰차가 서 있는 1~3층 작은 건물. 큰 간판과 경광등이 있다.",
+ "parts": [
+  "작은 몸통",
+  "현관",
+  "큰 간판",
+  "순찰차 자리",
+  "국기 게양대"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 14000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준을 찾지 못했다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "사례는 2층과 3층"
+  },
+  {
+   "key": "storeyHeightMm",
+   "labelKo": "한 층 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3600,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "lotAreaM2",
+   "labelKo": "땅 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 568,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R2"
+   ],
+   "note": "성호여수지구대 사례"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "파출소",
+    "지구대",
+    "경찰서"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "cars",
+   "labelKo": "순찰차",
+   "options": [
+    "없음",
+    "1대",
+    "2대"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "파출소",
+   "params": {
+    "kind": "파출소",
+    "floors": 2
+   },
+   "whyKo": "풍천파출소 사례가 2층"
+  },
+  {
+   "nameKo": "지구대",
+   "params": {
+    "kind": "지구대",
+    "floors": 3,
+    "cars": "2대"
+   },
+   "whyKo": "성남 사례가 3층"
+  },
+  {
+   "nameKo": "경찰서",
+   "params": {
+    "kind": "경찰서",
+    "widthMm": 45000,
+    "depthMm": 22000,
+    "floors": 5
+   },
+   "whyKo": "구마다 하나 있는 큰 건물. 크기는 그림용"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호바목",
+   "force": "must",
+   "quote": "지역자치센터, 파출소, 지구대, 소방서, 우체국, 방송국, 보건소, 공공도서관, 건강보험공단 사무소 등 주민의 편의를 위하여 공공업무를 수행하는 시설로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 1천 제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "1천㎡ 미만이면 제1종 근린생활시설, 넘으면 업무시설(공공업무시설)로 본다"
+  },
+  {
+   "ref": "R2",
+   "law": "사례: 성남 성호여수지구대 (경기일보)",
+   "article": "기사",
+   "force": "recommended",
+   "quote": "중원구 여수동 401번지 일원 568㎡ 부지에 지상 3층 규모로 지구대 건물을 신축하고",
+   "file": "web/police_seongho_20260314.txt",
+   "meaningKo": "실제 사례"
+  },
+  {
+   "ref": "R3",
+   "law": "사례: 안동 풍천파출소 (경북매일)",
+   "article": "기사",
+   "force": "recommended",
+   "quote": "이번 신청사는 지상 2층 규모로 건립됐으며",
+   "file": "web/police_pungcheon_20261216.txt",
+   "meaningKo": "실제 사례"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "별표 1 제14호가목",
+   "force": "must",
+   "quote": "공공업무시설: 국가 또는 지방자치단체의 청사와 외국공관의 건축물로서 제1종 근린생활시설에 해당하지 아니하는 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "경찰서처럼 큰 관청은 업무시설이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "큰 네거리마다 있는 작은 건물이다",
+ "unknownsKo": [
+  "지구대·파출소의 크기 기준",
+  "간판과 색 기준"
+ ],
+ "order": 242
+}

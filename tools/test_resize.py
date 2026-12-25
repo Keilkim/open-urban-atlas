@@ -114,6 +114,14 @@ def check(browser, source):
         drag('repeat', 89, 51)
         assert p.is_visible('#obstacle') and save() == before
         click('#toggleProperties')
+        # A typed length grows at the free end. The one beside the other cell stays.
+        click('#widen')
+        grown, beside = save()
+        assert p.is_hidden('#obstacle') and beside == before[1]
+        assert grown['options']['repeat'] == 2 and grown['position'] == [-1500, 0, 0]
+        load(*[('sidewalk.paving', {'repeat': 1}, x) for x in (0, 3000, -3000)])
+        before = save()
+        assert p.is_visible('#widen')
         click('#widen')
         assert p.is_visible('#obstacle') and save() == before
         click('#toggleProperties')
@@ -150,7 +158,7 @@ def check(browser, source):
         for _ in range(16):
             click('#widen')
         assert p.is_disabled('#widen')
-        assert '12000 mm' in p.inner_text('#inspector')
+        assert '12 m' in p.inner_text('#inspector .sizeRow')
 
         load(('road.island', {}))
         drag('widthMm', 90, 52)
@@ -174,10 +182,13 @@ def check(browser, source):
         assert fill('#lotWidth', 6.025) == 6
         assert p.is_visible('#lotDepth')
         assert fill('#lotWidth', 24) == 24
-        assert fill('#lotWidth', 25) == 24 and p.is_visible('#obstacle')
+        # The nearest possible number, and a sentence instead of a refusal.
+        assert fill('#lotWidth', 25) == 24 and p.is_hidden('#obstacle')
+        assert '24 m까지예요' in p.inner_text('#hint'), p.inner_text('#hint')
         assert fill('#lotDepth', 5) == 5
         assert fill('#lotFloors', 7) == 7
-        assert fill('#lotFloors', 4.5) == 7 and p.is_visible('#obstacle')
+        assert fill('#lotFloors', 4.4) == 4 and p.is_hidden('#obstacle')
+        assert p.inner_text('#hint') == '층수를 4층으로 바꿨어요.', p.inner_text('#hint')
 
         # A building that was enlarged after placement can require a scale
         # smaller than the initial zoom limit. A zoom-in must remain one step.
@@ -191,6 +202,7 @@ def check(browser, source):
         p.mouse.down()
         p.mouse.move(*points[1], steps=6)
         p.mouse.up()
+        click('#finishPick')
         if not p.is_visible('#buildingType'):
             click('#toggleProperties')
         p.select_option('#buildingType', 'complex')

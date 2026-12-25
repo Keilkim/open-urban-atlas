@@ -1,0 +1,351 @@
+Two examples of Route A + B (전망데크, 징검다리) and one of Route D (개울 건너기), made for the files of the morning
+of 2026-12-25. For reading only: the line numbers and counts have moved since, and the app has its own 징검다리 now.
+
+--- a/app/constraints.js
++++ b/app/constraints.js
+@@ -4,7 +4,7 @@
+ 'use strict'
+ const ROAD='road.straight',JUNCTION='road.intersection.four_way',CROSS='crossing.assembly'
+ const PAVING='sidewalk.paving',RAMP='curb.ramp',EPS=10
+ const solids=new Set(['villa','office','apartment','commercial','house','school','industrial','construction'].map(s=>'building.'+s))
+ // Landmarks occupy their footprint like any other building.
+ const building=o=>solids.has(o?.code)||!!o?.code?.startsWith?.('landmark.')||o?.options?.drawingKind==='building'
+ const street=o=>o.code.startsWith('road.')
+@@ -656,7 +656,7 @@
+   return null
+ }
+ 
+-const movable=code=>code==='road.lane.bike'||!!global.AtlasKits?.items[code]||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
++const movable=code=>code==='road.lane.bike'||!!global.AtlasKits?.items[code]||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.|water\.)/.test(code)||
+   ['traffic_control.sign','signage.wayfinding','utility.pole','utility.cabinet','utility.hydrant','transit.taxi_stand'].includes(code)
+ 
+ const contains=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]
+--- a/app/editor.js
++++ b/app/editor.js
+@@ -2,7 +2,7 @@
+ 'use strict'
+ const $=id=>document.getElementById(id), A=window.ATLAS, R=window.Recipes, Ink=window.AtlasInks
+ const {icon}=window.AtlasInterface,Bearing=window.AtlasBearing
+-const groups={road:'도로',sidewalk:'보도',curb:'연석',crossing:'횡단보도',drainage:'배수',traffic_control:'교통 제어',street_furniture:'가로시설',transit:'대중교통',utility:'설비',landscape:'조경',building:'건물',landmark:'서울 명소',vehicle:'차량',people:'인물',signage:'간판과 안내',micro_detail:'표면 세부'}
++const groups={road:'도로',sidewalk:'보도',curb:'연석',crossing:'횡단보도',drainage:'배수',traffic_control:'교통 제어',street_furniture:'가로시설',transit:'대중교통',utility:'설비',landscape:'조경',building:'건물',landmark:'서울 명소',vehicle:'차량',people:'인물',signage:'간판과 안내',micro_detail:'표면 세부',water:'하천',park:'공원'}
+ const group=code=>window.AtlasKits.items[code]?.category||code.split('.')[0],clone=o=>JSON.parse(JSON.stringify(o)),canvas=$('canvas')
+ const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
+ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
+--- a/app/ground.js
++++ b/app/ground.js
+@@ -290,7 +290,7 @@
+ }
+ function mounted(c){
+  if(c.startsWith('drawing.')||global.AtlasKits?.items[c]||c==='road.lane.bike'||c==='drainage.trench')return true
+- return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
++ return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail|water)\./.test(c)||
+   c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
+ }
+ // A crossing near the mouth of a T or X has one inbound stop bar.
+--- a/app/inkpanel.js
++++ b/app/inkpanel.js
+@@ -1,14 +1,14 @@
+ window.drawInkPanel=({node,scene,object,code=object?.code,local,checkpoint,render,change,close,styles,title,closeIcon})=>{
+  const Ink=window.AtlasInks,$=id=>node.querySelector('#'+id)
+  const roles={buildingFill:'건물 벽',windowFill:'창문',roofFill:'지붕',roadFill:'차도',laneMarking:'노면 표시',
+-  sidewalkFill:'보도',curbFill:'연석',tactileFill:'점자블록',metalFill:'금속',glassFill:'유리',vegetationFill:'나뭇잎',
++  sidewalkFill:'보도',curbFill:'연석',tactileFill:'점자블록',metalFill:'금속',glassFill:'유리',vegetationFill:'나뭇잎',waterFill:'물',
+   sharedSeam:'포장 이음선',shadowFill:'그림자',personFill:'사람',personStroke:'사람 선'}
+  const ink=()=>Ink.effective(scene,local?code:'',local?object.ink:null)
+  const scope=local?object:scene
+  const mode=ink().mode
+  const family=local?code.split('.')[0]:''
+- const role=({building:'buildingFill',road:'roadFill',landscape:'vegetationFill',people:'personFill',sidewalk:'sidewalkFill',
+-  curb:'curbFill',crossing:'laneMarking'})[family]
++ const role=({building:'buildingFill',road:'roadFill',park:'sidewalkFill',landscape:'vegetationFill',people:'personFill',sidewalk:'sidewalkFill',
++  curb:'curbFill',crossing:'laneMarking',water:'curbFill'})[family]
+  const fallback=()=>scene.style[role]||'#ffffff'
+  const presets={diagram:'건축 도해',mono:'흑백',original:'원본'}
+  const buttons=Object.entries(presets).map(([id,label])=>{
+--- a/app/inks.js
++++ b/app/inks.js
+@@ -14,7 +14,7 @@
+    innerStroke:'#303941',outerStroke:'#171e25',sharedSeam:'#e6e5e3',
+    buildingFill:'#d6e2f1',roofFill:'#acc0dd',windowFill:'#ffffff',
+    glassFill:'#eaf1f9',metalFill:'#f7f9fc',roadFill:'#e6e5e3',sidewalkFill:'#f1f0ee',
+-   curbFill:'#ffffff',tactileFill:'#e4e6e8',personFill:'#fff6d5',personStroke:'#977322'
++   curbFill:'#ffffff',tactileFill:'#e4e6e8',waterFill:'#cfe5f4',personFill:'#fff6d5',personStroke:'#977322'
+   })
+  }
+  return {ink:{mode,innerWidth,outerWidth},style,strokeScale:1}
+--- a/app/kits.js
++++ b/app/kits.js
+@@ -62,6 +62,14 @@
+   ['bin','street_furniture.bin',2270,-640,0,'seat2'],
+   ['lamp','street_furniture.streetlight',-3350,-400,0,'sign']
+  ],'36d3b3160c174d388842fbdf5ef7204d5be7ec0dfe38c6ac20d994344de8cffd')
++kit('stream','water','개울 건너기','징검다리 · 안내판 · 벤치 · 화분',
++ '징검다리 돌다리 개울 하천 산책로 냇가 쉼터 의자',
++ [10700,2100,2500],[
++  ['stones','water.stepping_stones',0,0],
++  ['guide','signage.wayfinding',-3200,-700,0,'stones'],
++  ['seat','street_furniture.bench',3450,-700,0,'stones'],
++  ['planter','street_furniture.planter',-4700,-700,0,'guide']
++ ],'dc4f0bd174f0c702c677f009ce11c28a9e7acf3b1ac20493567c821f8b199f6c')
+ // Extend only the runtime catalogue. The source asset bundle stays reproducible.
+ function install(atlas){
+  for(const [code,item] of Object.entries(items)){
+--- a/app/manager.js
++++ b/app/manager.js
+@@ -7,8 +7,8 @@
+   const groups = {
+     road:'도로', sidewalk:'보도', curb:'연석', crossing:'횡단보도', drainage:'배수',
+     traffic_control:'교통 제어', street_furniture:'가로시설', transit:'대중교통',
+-    utility:'설비', landscape:'조경', building:'건물', landmark:'서울 명소', vehicle:'차량', people:'사람',
+-    signage:'간판과 안내', micro_detail:'표면 세부'
++    utility:'설비', park:'공원', landscape:'조경', building:'건물', landmark:'서울 명소', vehicle:'차량', people:'사람',
++    signage:'간판과 안내', micro_detail:'표면 세부', water:'하천'
+   };
+   const shots = {
+     single:'형태를 식별할 수 있는 현장 사진 1장 이상',
+--- a/app/palette.js
++++ b/app/palette.js
+@@ -81,7 +81,8 @@
+     'kit.taxi': '택시정류장 택시승강장',
+     'transit.subway_elevator': '엘리베이터 엘레베이터 승강기',
+     'transit.subway_stairs': '계단 지하도',
+-    'transit.subway_vent': '환기구 환풍구'
++    'transit.subway_vent': '환기구 환풍구',
++    'water.stepping_stones': '돌다리 디딤돌'
+   };
+   // A lot is a brush with a card of its own, not an entry of the catalogue.
+   const lotNames = '대지 땅 부지 터 토지 필지 택지 바닥 공터 빈터 빈땅 마당 집터 건물터'.split(' ');
+@@ -131,6 +132,8 @@
+     'street_furniture.bike_rack': '자전거 주차 따릉이',
+     'vehicle.bicycle': '자전거 타는 사람 자전거 탑승자 자전거 라이더',
+     'road.lane.bike': '자전거도로 자전거 동선 자전거길 자전거 전용도로',
++    'water.stepping_stones': '개울 건너기 하천 개천 냇가',
++    'park.viewing_deck': '전망대 스카이워크 관찰대',
+     'road.intersection.four_way': '교차로 스크램블 대각선 횡단보도 코너 턱낮춤'
+   };
+   const compact = text => text.toLowerCase().replace(/\s+/g,'')
+--- a/app/shelves.js
++++ b/app/shelves.js
+@@ -9,13 +9,13 @@
+ const first={
+  all:['road.straight','sidewalk.paving','road.intersection.four_way','building.commercial','building.villa','landscape.sapling','people.walking'],
+  road:['road.straight','sidewalk.paving','crossing.assembly','curb.ramp','road.intersection.four_way'],
+  building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school'],
+  landmark:['landmark.lotte_world_tower','landmark.n_seoul_tower','landmark.building_63','landmark.gwanghwamun','landmark.sungnyemun','landmark.ddp','landmark.national_assembly','landmark.trade_tower','landmark.jongno_tower'],
+  nature:['landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
+  transit:['vehicle.bus','vehicle.car','vehicle.taxi','vehicle.bicycle','transit.bus_stop.assembly','transit.subway_entrance','transit.subway_elevator','transit.subway_vent'],
+  people:['people.walking','people.standing','people.accompanied_child','people.wheelchair'],
+  stuff:['street_furniture.streetlight','street_furniture.bench','street_furniture.shade','street_furniture.bin','street_furniture.fence','street_furniture.bollard'],
+- kits:['road.intersection.four_way','crossing.assembly','kit.bus','kit.tree','kit.metro','kit.shade','kit.bike','kit.taxi']
++ kits:['road.intersection.four_way','crossing.assembly','kit.bus','kit.tree','kit.metro','kit.shade','kit.bike','kit.taxi','kit.stream']
+ }
+ const families={road:'road',sidewalk:'road',curb:'road',crossing:'road',traffic_control:'road',
+  building:'building',landmark:'landmark',landscape:'nature',transit:'transit',vehicle:'transit',people:'people'}
+--- a/app/sizes.js
++++ b/app/sizes.js
+@@ -3,16 +3,31 @@
+ (function(root){
+ 'use strict'
+ const rows={
++ // 난간 높이 1.2 m 이상, 난간 살 사이 15 cm 이하(지침). 다른 한계는 그림용 값.
++ 'park.viewing_deck':[
++  {axis:0,key:'widthMm',label:'폭',length:6000,min:2000,max:20000,step:500},
++  {axis:1,key:'depthMm',label:'내민 길이',length:3000,min:1500,max:20000,step:500},
++  {key:'railHeightMm',label:'난간 높이',length:1200,min:1200,max:1500,step:50},
++  {key:'barGapMm',label:'난간 살 사이',length:120,min:80,max:150,step:10},
++  {key:'rail',label:'난간',length:'살 난간',values:['살 난간','유리 난간']}
++ ],
++ // 디딤돌 간격 40~70 cm: 조경설계기준 KDS 34 50 45 4.3(4). One stone every 600 mm.
++ 'water.stepping_stones':[
++  {axis:0,key:'widthMm',label:'길이',length:4800,min:1200,max:30000,step:600}
++ ]
+ }
+ // Names that set several sizes at once. The first one is the default size.
+ // A size that no name mentions, such as a length someone dragged, stays.
+ const kinds={
++ 'park.viewing_deck':{'전망데크':{},'작은 물가 데크':{widthMm:4000,depthMm:2000},'넓은 전망데크':{widthMm:10000,depthMm:5000,rail:'유리 난간'},'하늘길':{widthMm:3000,depthMm:15000,rail:'유리 난간'}}
+ }
+ // Floors people stand on, in mm above the ground, and 0 for a roof on posts.
+ // With railings or a roof, the drawing starts its far half with
+ // p.layer?.('rear') and its near half with p.layer?.('front'). Whoever stands
+ // on the floor or under the roof is painted between the two.
+ const stand={
++ 'park.viewing_deck':450,
++ 'water.stepping_stones':150
+ }
+ const axes=code=>Object.hasOwn(rows,code)?rows[code]:null
+ // The nearest allowed value. Careless input and old limits never fail.
+--- a/art/models.js
++++ b/art/models.js
+@@ -1,3 +1,3 @@
+ // Single catalogue order for the saved views and the browser's live projections.
+ module.exports=['street','city','mobility','traffic','more-city','more-ground',
+-  'more-mobility','avenue','metro','sidewalk','construction','landmark']
++  'more-mobility','avenue','metro','sidewalk','construction','landmark','water','park']
+--- a/art/pen.js
++++ b/art/pen.js
+@@ -4,7 +4,7 @@
+   buildingFill:'#f8e6c6',windowFill:'#83c8cf',roofFill:'#bdcfce',
+   roadFill:'#657580',laneMarking:'#fffdf1',sidewalkFill:'#e4e4db',
+   curbFill:'#becacb',tactileFill:'#ffbf26',metalFill:'#859ca3',glassFill:'#a2dde2',
+-  vegetationFill:'#6cb681',shadowFill:'#243947'
++  vegetationFill:'#6cb681',shadowFill:'#243947',waterFill:'#8fd3e6'
+ }
+ function shade(input,f=1) {
+   let c=colors[input] || input
+--- /dev/null
++++ b/art/water.js
+@@ -0,0 +1,35 @@
++// Stream crossings in mm. People walk along X and the water runs along Y.
++'use strict'
++// KDS 34 50 45 4.3(3)-(7): stones of 30 to 60 cm, 40 to 70 cm apart with 8 to 10 cm
++// between them, long side across the walk, tops 15 cm above the water.
++// Offset, half length, half width and a slight turn keep the row hand-laid.
++const pitch=600,top=150,vary=[[-25,250,295,.03],[35,255,285,-.03],[-15,250,300,.02],
++  [30,255,290,-.03],[-35,250,295,.03],[15,255,290,-.02]]
++const corners=[[1,.55],[.62,1],[-.6,1],[-1,.5],[-1,-.6],[-.55,-1],[.6,-1],[1,-.55]]
++function outline([x,y,a,b,turn],z,grow=0){
++  const c=Math.cos(turn),s=Math.sin(turn)
++  return corners.map(([u,v])=>{
++    const m=u*(a+grow),n=v*(b+grow)
++    return [x+m*c-n*s,y+m*s+n*c,z]
++  })
++}
++function stones(p){
++  const count=Math.round(p.size.widthMm/pitch)
++  const row=Array.from({length:count},(_,i)=>[(i-(count-1)/2)*pitch,...vary[i%vary.length]])
++  // The ripples lie on the water, so every one goes below every stone.
++  for(const stone of row)p.poly(outline(stone,0,90),'waterFill',0)
++  // Paint the far stones first, seen from this side.
++  const depth=([x,y])=>x*p.dx+y*p.dy
++  for(const stone of row.slice().sort((a,b)=>depth(a)-depth(b))){
++    const low=outline(stone,0),cap=outline(stone,top)
++    low.forEach((a,i)=>{
++      const j=(i+1)%low.length,b=low[j],nx=b[1]-a[1],ny=a[0]-b[0]
++      if(nx*p.dx+ny*p.dy>0)p.poly([a,b,cap[j],cap[i]],'curbFill',9,Math.abs(nx)>Math.abs(ny)?.77:.9)
++    })
++    p.poly(cap,'curbFill',14)
++  }
++}
++
++module.exports={
++  'water.stepping_stones':stones
++}
+--- /dev/null
++++ b/art/water.json
+@@ -0,0 +1,3 @@
++{
++  "water.stepping_stones": [[4800,860,150], ["stone",1,600]]
++}
+--- a/data/taxonomy.csv
++++ b/data/taxonomy.csv
+@@ -133,3 +133,6 @@
+ landmark.sungnyemun,숭례문,asset,홍예문이 하나인 석축 위에 정면 다섯 칸의 중층 문루를 올린 도성의 남쪽 정문,좌우 성곽은 제외하고 석축과 문루의 치수는 도안 비율,bayCount|roofType|heightMm,facade,P2
+ landmark.gwanghwamun,광화문,asset,홍예문이 셋인 석축 위에 정면 세 칸의 중층 문루를 올린 경복궁의 정문,월대와 궁장은 제외하고 석축과 문루의 치수는 도안 비율,bayCount|roofType|heightMm,facade,P2
+ landmark.ddp,동대문디자인플라자,asset,금속 패널로 감싼 비정형 곡면 외피가 이어지는 동대문의 복합 문화시설,공원과 지하 광장은 제외하고 평면과 높이는 도안 비율,shape|material|heightMm,facade,P2
++water.stepping_stones,징검다리,asset,얕은 개울을 걸어서 건너도록 일정한 간격으로 놓은 디딤돌 줄,상판이 이어진 다리는 별도,material|rowCount|spacingMm,context_detail,P1
++park.viewing_deck,전망데크,asset,물 쪽으로 내밀어 강을 바라보는 바닥판과 난간,건물 옥상 전망대는 별도,material|heightMm,context_detail,P1
+--- a/tools/build_pack.py
++++ b/tools/build_pack.py
+@@ -42,7 +42,7 @@
+     'vehicle.taxi':([4500,1800,1600],['sedan','pos_x']),
+ }
+ MODULES={code:'city' if code.startswith('building.') else 'mobility' if code.startswith(('vehicle.','transit.')) else 'street' for code in DESIGN}
+-for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction','landmark'):
++for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction','landmark','water','park'):
+     extra=json.loads((ROOT/'art'/(module+'.json')).read_text())
+     assert not set(extra).intersection(DESIGN)
+     MODULES.update({code:module for code in extra})
+--- a/tools/check_pack.py
++++ b/tools/check_pack.py
+@@ -126,7 +126,7 @@
+             and meta["sourceModule"] in ("art/street.js", "art/city.js", "art/mobility.js", "art/more-city.js",
+                                           "art/more-ground.js", "art/more-mobility.js", "art/traffic.js",
+                                           "art/metro.js", "art/sidewalk.js", "art/avenue.js", "art/construction.js",
+-                                          "art/landmark.js")
++                                          "art/landmark.js", "art/water.js", "art/park.js")
+             and (ROOT / meta["sourceModule"]).is_file(), f"{code} 제작 출처")
+     dims = meta["design"]["dimensions"]
+     require(vector(dims, 3) and min(dims) > 0 and len(meta["footprint"]) >= 3
+@@ -220,7 +220,7 @@
+     recipes = {c for c in tax if tax[c]["kind"] == "recipe"}
+     concepts = {c for c in assets if tax[c]["photo_protocol"] == "concept_only"}
+     view_count = len(assets) * len(VIEWS)
+-    require(assets | recipes == set(tax) and (len(assets - concepts), len(concepts), len(recipes)) == (119, 6, 9),
++    require(assets | recipes == set(tax) and (len(assets - concepts), len(concepts), len(recipes)) == (122, 6, 9),
+             "초안의 현장 확인 대상·창작 도안·조합 수 불일치")
+     require(set(embedded) == assets, "앱 내장 그림 목록 불일치")
+     require(len(p0) == 30 and p0 - assets == {CROSSING, JUNCTION}
+--- a/tools/test_interface.py
++++ b/tools/test_interface.py
+@@ -143,7 +143,7 @@
+     assert page.is_visible('#filters') and page.is_hidden('#choiceList')
+     click('#motionFilterButton')
+     click('#choiceList [data-value="dynamic"]')
+-    assert cards.count() == 19 + approved
++    assert cards.count() == 22 + approved
+     for code in ['road.island', 'street_furniture.construction_fence']:
+         assert page.locator(f'#tiles .tile[data-code="{code}"]').count() == 1
+     assert cards.evaluate_all('els=>els.every(el=>AtlasPalette.dynamic(el.dataset.code))')
+--- a/tools/test_kits.js
++++ b/tools/test_kits.js
+@@ -8,14 +8,14 @@
+ require('../app/kits')
+ const {items,expand}=AtlasKits
+ const versions=new Set()
+-assert.deepEqual(Object.keys(items).sort(),['kit.bike','kit.bus','kit.metro','kit.shade','kit.taxi','kit.tree'])
++assert.deepEqual(Object.keys(items).sort(),['kit.bike','kit.bus','kit.metro','kit.shade','kit.stream','kit.taxi','kit.tree'])
+ assert.equal(expand(R.create('outside','__proto__',0,0)),null)
+ const views=[0,90,180,270]
+ for(const [key,item] of Object.entries(items)){
+  assert.equal(item.categoryCode,key)
+  assert.equal(item.recipeId,key)
+  assert.ok(item.aliases&&item.description&&item.nameKo)
+- assert.ok(['landscape','street_furniture','transit'].includes(item.category))
++ assert.ok(['landscape','street_furniture','transit','water'].includes(item.category))
+  assert.equal(item.version,'1')
+  assert.equal(item.sha256,createHash('sha256').update(JSON.stringify(item.layout)).digest('hex'),key+' layout needs a new digest')
+  assert.ok(!versions.has(item.sha256));versions.add(item.sha256)
+--- a/tools/test_layers.py
++++ b/tools/test_layers.py
+@@ -97,7 +97,7 @@
+         codes.update(approved)
+         basic={'road.straight','sidewalk.paving','road.intersection.four_way','building.commercial',
+                'building.villa','landscape.sapling','people.walking'}|approved
+-        dynamic_count=19+len(approved)
++        dynamic_count=22+len(approved)
+         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(basic))]:
+             if p.is_hidden('#motionFilterButton'):
+                 click('#filterToggle')
+--- a/tools/test_personas.py
++++ b/tools/test_personas.py
+@@ -50,15 +50,15 @@
+         p.goto(source if source.startswith('http') else (ROOT/source).as_uri(), timeout=40000)
+         click('#blank')
+         click('#kitFilter')
+-        assert p.locator('#tiles .tile').count() == 15
++        assert p.locator('#tiles .tile').count() == 16
+         assert 'landscape.zelkova' in search('나무')
+         click('#kitFilter')
+         assert p.input_value('#query') == ''
+-        assert p.locator('#tiles .tile').count() == 15
++        assert p.locator('#tiles .tile').count() == 16
+         assert p.locator('#tiles [data-code="street_furniture.bench"]').count() == 0
+         assert 'street_furniture.bench' in search('벤치')
+         for query in ('그룹', '세트', '묶음', '조합'):
+-            assert len(search(query)) == 15
++            assert len(search(query)) == 16
+         for query in ('점자블럭', '따릉이', '차양막', '도시철도', '보도 턱 낮춤', '버스 쉼터', '횡단보도 신호등'):
+             assert search(query), query
+         assert 'kit.tree' in search('나무 벤치')
+--- a/tools/test_picturewalk.py
++++ b/tools/test_picturewalk.py
+@@ -125,7 +125,7 @@
+         assert 'people.walking' in shelf('people')
+         card('people.walking')
+         place(*point(2200, 5400))
+-        assert len(shelf('kits')) == 15
++        assert len(shelf('kits')) == 16
+         if phone:
+             row = page.locator('#tiles').bounding_box()
+             y = row['y'] + row['height'] / 2

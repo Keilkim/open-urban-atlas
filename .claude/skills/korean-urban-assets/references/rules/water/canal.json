@@ -1,0 +1,205 @@
+{
+ "id": "canal",
+ "nameKo": "운하(뱃길)",
+ "aliases": [
+  "주운수로",
+  "아라뱃길",
+  "수로"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.canal",
+ "descriptionKo": "배가 다니게 땅을 파서 만든 곧은 물길. 경인아라뱃길이 있다.",
+ "parts": [
+  "깊은 물길",
+  "곧은 벽",
+  "물가 산책로",
+  "높은 다리",
+  "선착장"
+ ],
+ "params": [
+  {
+   "key": "bottomWidthMm",
+   "labelKo": "바닥 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 80000,
+   "step": 5000,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "아라뱃길"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6300,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "아라뱃길"
+  },
+  {
+   "key": "shipGapMm",
+   "labelKo": "배와 배, 배와 벽 사이",
+   "unit": "mm",
+   "min": 10000,
+   "max": 20000,
+   "default": 10000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "두 척이 서로 지나갈 때"
+  },
+  {
+   "key": "curveRatio",
+   "labelKo": "굽은 곳 반지름 (가장 긴 배의 몇 배)",
+   "unit": "ratio",
+   "min": 4,
+   "max": null,
+   "default": 4,
+   "step": 0.5,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "66 m 배가 다니면 264 m 이상"
+  },
+  {
+   "key": "keelClearMm",
+   "labelKo": "배 밑과 바닥 사이",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "엔진 배는 0.6~1 m, 노 젓는 배는 0.3~0.6 m 이상"
+  },
+  {
+   "key": "bridgeClearMm",
+   "labelKo": "물에서 다리 밑까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 16000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R5"
+   ],
+   "note": "아라뱃길"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "아라뱃길",
+   "params": {
+    "bottomWidthMm": 80000,
+    "depthMm": 6300,
+    "bridgeClearMm": 16000
+   },
+   "whyKo": "실제 값"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.lock",
+   "ruleKo": "물 높이가 다른 양 끝에 갑문을 둔다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "vehicle.boat.row",
+   "ruleKo": "아라뱃길에는 노나 돛만으로 가는 배가 다닐 수 없다",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "한국수자원공사 경인아라뱃길 시설 안내",
+   "article": "주운수로 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "저폭 : 80m 수심 : 6.3m",
+   "file": "web/water_ara_kwater_gate.txt",
+   "meaningKo": "아라뱃길은 바닥 폭 80 m, 물 깊이 6.3 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제117조제2항제1호",
+   "force": "must",
+   "quote": "그 선박들 간 및 선박과 안벽 간에 각각 최소 10미터 이상 20미터 이하의 범위의 거리를 두고 자유롭게 운항할 수 있도록 할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "배 두 척이 지날 때 배와 배, 배와 벽 사이를 10~20 m 띄운다."
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제117조제2항제2호",
+   "force": "must",
+   "quote": "굴곡부분의 곡선 최소반경은 최대선박 길이의 4배 이상으로 할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "굽은 곳의 반지름은 가장 긴 배의 4배 이상이다."
+  },
+  {
+   "ref": "R4",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제117조제2항제3호",
+   "force": "must",
+   "quote": "무동력선박의 경우에는 0.3미터부터 0.6미터까지의 범위 이상, 동력선박의 경우에는 0.6미터부터 1미터까지의 범위 이상의 여유가 있도록 할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "배 밑과 바닥 사이는 0.3~1 m 넘게 남긴다."
+  },
+  {
+   "ref": "R5",
+   "law": "인천항ㆍ경인항 선박통항규칙(인천지방해양수산청 고시)",
+   "article": "제17조제1항제2호",
+   "force": "recommended",
+   "quote": "다리의 선박통항 가능 높이: 약 16미터",
+   "file": "web/water_ara_port_rule.txt",
+   "meaningKo": "아라뱃길 다리 밑은 약 16 m가 비어 있다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 20 용어의 정의",
+   "force": "must",
+   "quote": "갑문(lock): 수위차가 있는 하천 또는 수로 간에 선박을 다니게 하기 위한 구조물로 상류 및 하류 두 개의 문비실과 그 중간의 갑실 및 갑문(lock gate)으로 이루어짐.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "갑문은 물 높이가 다른 두 곳을 배가 오르내리게 하는 물 엘리베이터다."
+  },
+  {
+   "ref": "R7",
+   "law": "인천항ㆍ경인항 선박통항규칙(인천지방해양수산청 고시)",
+   "article": "제17조제2항제1호",
+   "force": "must",
+   "quote": "추진기관이 없는 단정 또는 노, 삿대, 돛 등으로만 운항하는 선박",
+   "file": "web/water_ara_port_rule.txt",
+   "meaningKo": "아라뱃길에는 노나 돛만으로 가는 배가 다닐 수 없다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도시계획시설로 정해 짓는다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "거리 그림에는 드물다. 크기는 아라뱃길 값이 있다",
+ "order": 220
+}

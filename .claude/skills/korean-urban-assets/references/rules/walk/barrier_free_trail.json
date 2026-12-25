@@ -1,0 +1,264 @@
+{
+ "id": "barrier_free_trail",
+ "nameKo": "무장애 나눔길ㆍ데크길",
+ "aliases": [
+  "무장애숲길",
+  "데크로드",
+  "산책 데크"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.deck_path",
+ "descriptionKo": "휠체어도 갈 수 있게 완만하게 놓은 공원과 숲의 나무 바닥 길. 난간과 비켜 설 자리가 있다.",
+ "parts": [
+  "나무 바닥판",
+  "받침 기둥",
+  "난간",
+  "옆 턱",
+  "비켜 설 자리",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "걷는 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "note": "공원 인증은 1.2 m부터, 1.5 m면 우수, 1.8 m면 최우수다. 거꾸로 자연휴양림과 치유의 숲 길은 1.5 m를 넘기지 않아야 한다. 그래서 1.5 m가 둘 다 맞는다."
+  },
+  {
+   "key": "slopeRatio",
+   "labelKo": "길 방향 기울기",
+   "unit": "ratio",
+   "min": 18,
+   "max": null,
+   "default": 24,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": "1:n. 1/18이 아래 등급, 1/24가 최우수."
+  },
+  {
+   "key": "headroomMm",
+   "labelKo": "머리 위 빈 높이",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "passingGapMm",
+   "labelKo": "비켜 설 자리 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 50000,
+   "default": 50000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R8"
+   ],
+   "note": "폭이 1.5 m가 안 될 때 1.5 m × 1.5 m 자리를 둔다."
+  },
+  {
+   "key": "railingHeightMm",
+   "labelKo": "난간 높이",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R9"
+   ],
+   "note": "바닥이 2 m 이상 높은 다리일 때. 낮으면 옆 턱만 두기도 한다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "place",
+   "labelKo": "쓰는 곳",
+   "options": [
+    "공원",
+    "숲",
+    "물가"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "edge",
+   "labelKo": "옆 막기",
+   "options": [
+    "옆 턱만",
+    "난간"
+   ],
+   "basis": "design",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "공원 산책 데크",
+   "params": {
+    "widthMm": 1800,
+    "slopeRatio": 24,
+    "place": "공원"
+   },
+   "whyKo": "인증 최우수 폭"
+  },
+  {
+   "nameKo": "숲 데크길",
+   "params": {
+    "widthMm": 1500,
+    "slopeRatio": 24,
+    "place": "숲"
+   },
+   "whyKo": "숲길 폭 한계 1.5 m를 지킨다"
+  },
+  {
+   "nameKo": "물가 데크",
+   "params": {
+    "widthMm": 1800,
+    "slopeRatio": 24,
+    "place": "물가",
+    "edge": "난간"
+   },
+   "whyKo": "물에 빠지지 않게 난간을 둔다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.railing",
+   "ruleKo": "높은 곳은 1.2 m 난간을 쓴다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 3 5.1.2",
+   "force": "must",
+   "quote": "주요 산책로에 높이 2.5m이상, 유효폭 1.2m이상의 무장애 공간확보",
+   "file": "annex/BF인증기준_별표3_공원.txt",
+   "meaningKo": "공원 산책로는 폭 1.2 m, 높이 2.5 m 이상 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 3 5.1.2",
+   "force": "recommended",
+   "quote": "일반의 조건을 만족하며 보행로 유효폭 1.5m이상",
+   "file": "annex/BF인증기준_별표3_공원.txt",
+   "meaningKo": "폭 1.5 m면 우수 등급"
+  },
+  {
+   "ref": "R3",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 3 5.1.2",
+   "force": "recommended",
+   "quote": "우수의 조건을 만족하며 보행로 유효폭 1.8m이상",
+   "file": "annex/BF인증기준_별표3_공원.txt",
+   "meaningKo": "폭 1.8 m면 최우수 등급"
+  },
+  {
+   "ref": "R4",
+   "law": "산림문화ㆍ휴양에 관한 법률 시행령",
+   "article": "별표 1의4",
+   "force": "must",
+   "quote": "산책로ᆞ탐방로ᆞ등산로 등 숲길은 폭을 1미터 50센티미터 이하(안전ᆞ대피를 위한 장소 등 불가피한 경우에는 1미터 50센티미터를 초과할 수 있다)로 하되",
+   "file": "annex/산림문화휴양법시행령_별표1의4_자연휴양림시설.txt",
+   "meaningKo": "자연휴양림의 숲길은 폭 1.5 m를 넘기지 않는다"
+  },
+  {
+   "ref": "R5",
+   "law": "산림문화ㆍ휴양에 관한 법률 시행령",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "치유숲길은 폭을 1미터 50센티미터 이내(안전·대피를 위한 장소 등 불가피한 경우에는 1미터 50센티미터를 초과할 수 있다)로 하되",
+   "file": "annex/산림문화휴양법시행령_별표3_치유의숲시설.txt",
+   "meaningKo": "치유의 숲 길도 폭 1.5 m를 넘기지 않는다"
+  },
+  {
+   "ref": "R6",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 3 5.1.4",
+   "force": "must",
+   "quote": "좌우 1/24(4.17%/2.39°)이하, 진행방향 기울기 1/18(5.56%/3.18°) 이하",
+   "file": "annex/BF인증기준_별표3_공원.txt",
+   "meaningKo": "길 방향 1/18, 옆 1/24 이하다"
+  },
+  {
+   "ref": "R7",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 3 5.1.4",
+   "force": "recommended",
+   "quote": "좌우 1/50(2%/1.15°)이하, 진행방향 기울기 1/24(4.17%/2.39°)이하",
+   "file": "annex/BF인증기준_별표3_공원.txt",
+   "meaningKo": "길 방향 1/24면 최우수 등급"
+  },
+  {
+   "ref": "R8",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 3 5.1.2",
+   "force": "must",
+   "quote": "보행로 유효폭 1.5m미만의 보행로가 50m이상 연속될 경우 1.5m×1.5m이상의 교행구간을 50m이내마다 설치하여야 함",
+   "file": "annex/BF인증기준_별표3_공원.txt",
+   "meaningKo": "폭이 1.5 m가 안 되면 50 m마다 비켜 설 자리를 둔다"
+  },
+  {
+   "ref": "R9",
+   "law": "조경동선시설 KDS 34 50 50(국토교통부 고시 제2024-743호)",
+   "article": "4.10.3",
+   "force": "must",
+   "quote": "높이가 2 m 이상인 보도교는 노면으로부터 120 cm 이상의 높이로 난간을 설치하며 부재 간 간격을 조절하여 신체가 빠지지 않도록 설계한다.",
+   "file": "guides/kds34/KDS_34_50_50_조경동선시설.txt",
+   "meaningKo": "공원과 녹지의 보도교가 2 m 이상 높으면 난간은 120 cm 이상이다"
+  },
+  {
+   "ref": "R10",
+   "law": "조경동선시설 KDS 34 50 50(국토교통부 고시 제2024-743호)",
+   "article": "4.10.3",
+   "force": "must",
+   "quote": "3 mm의 여유간격을 두고 설치하며",
+   "file": "guides/kds34/KDS_34_50_50_조경동선시설.txt",
+   "meaningKo": "나무 바닥판 사이는 3 mm 띄운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "공원인지 자연휴양림인지에 따라 폭 한계가 반대라서 쓰는 곳만 고르면 된다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공원과 하천에 흔하지만 길 모양이 자유로워 손이 많이 간다",
+ "unknownsKo": [
+  "무장애나눔길만을 위한 사업 지침은 찾지 못했다. 공원 인증 기준과 숲길 폭 규정을 대신 썼다"
+ ],
+ "order": 107
+}

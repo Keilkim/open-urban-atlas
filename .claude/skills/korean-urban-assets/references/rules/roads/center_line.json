@@ -1,0 +1,219 @@
+{
+ "id": "center_line",
+ "nameKo": "중앙선",
+ "aliases": [
+  "노란 선",
+  "황색 실선",
+  "황색 복선"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "traffic_control.marking.center_line",
+ "proposedCode": "traffic_control.marking.center_line",
+ "descriptionKo": "마주 오는 차를 나누는 노란 선. 지금은 폭 28 cm짜리 두 줄 한 가지뿐이라 한 줄, 점선, 점선과 실선을 섞은 두 줄이 없다. 두 줄 사이도 줄 가운데끼리 17.5 cm라 도로 규칙의 50 cm보다 좁다.",
+ "parts": [
+  "노란 선"
+ ],
+ "params": [
+  {
+   "key": "singleWidthMm",
+   "labelKo": "한 줄일 때 선 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 200,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "doubleWidthMm",
+   "labelKo": "두 줄일 때 한 줄의 폭",
+   "unit": "mm",
+   "min": 100,
+   "max": 150,
+   "default": 100,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "pairGapMm",
+   "labelKo": "두 줄 사이(줄 가운데에서 줄 가운데까지)",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "표지 규칙의 그림에는 숫자가 없어 도로 규칙의 0.5 m 이상을 썼다"
+  },
+  {
+   "key": "dashMm",
+   "labelKo": "점선에서 칠한 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 3000,
+   "default": 3000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "3 m 칠하고 3 m 비운다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "style",
+   "labelKo": "선 모양",
+   "options": [
+    "실선 한 줄",
+    "점선 한 줄",
+    "실선 두 줄",
+    "점선 + 실선 두 줄"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "왕복 2차로 실선",
+   "params": {
+    "style": "실선 한 줄",
+    "singleWidthMm": 150
+   },
+   "whyKo": "넘어갈 수 없는 보통 길"
+  },
+  {
+   "nameKo": "왕복 2차로 점선",
+   "params": {
+    "style": "점선 한 줄",
+    "singleWidthMm": 150,
+    "dashMm": 3000
+   },
+   "whyKo": "조심하면서 잠깐 넘어갈 수 있는 길"
+  },
+  {
+   "nameKo": "왕복 4차로 두 줄",
+   "params": {
+    "style": "실선 두 줄",
+    "doubleWidthMm": 100,
+    "pairGapMm": 500
+   },
+   "whyKo": "분리대가 없는 큰길. 지금 조각은 두 줄 사이가 더 좁다"
+  },
+  {
+   "nameKo": "한쪽만 넘을 수 있는 두 줄",
+   "params": {
+    "style": "점선 + 실선 두 줄",
+    "doubleWidthMm": 100,
+    "pairGapMm": 500,
+    "dashMm": 3000
+   },
+   "whyKo": "점선 쪽 차만 넘어갔다가 돌아올 수 있다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "차도가 6 m 이상인 길에 긋는다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "road.median",
+   "ruleKo": "왕복 4차로 이상인데 분리대가 없으면 끊기지 않은 노란 두 줄로 긋는다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.alley",
+   "ruleKo": "차도가 6 m가 안 되는 골목에는 긋지 않는다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 501 그림",
+   "force": "must",
+   "quote": "501 중앙선표시: 한 줄 선의 폭 15~20, 두 줄 선은 한 줄의 폭 10~15, 점선은 칠한 길이와 빈 길이가 같고 l1 = l2 = 300",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "한 줄은 폭 15~20 cm, 두 줄은 한 줄이 10~15 cm. 점선은 3 m 칠하고 3 m 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 501",
+   "force": "must",
+   "quote": "차도 폭 6미터 이상인 도로에 설치하며, 편도 1차로도로의 경우에는 황색실선 또는 점선으로 표시하거나 황색복선 또는 황색실선과 점선을 복선으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "중앙선은 차도가 6 m 이상인 길에 긋는다. 왕복 2차로는 한 줄, 점선, 두 줄이 모두 된다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 501",
+   "force": "must",
+   "quote": "황색점선은 반대방향의 교통에 주의하면서 일시적으로 반대편 차로로 넘어갈 수 있으나",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "노란 점선은 조심해서 잠깐 넘어갈 수 있다는 뜻이다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 2나(1)",
+   "force": "must",
+   "quote": "중앙선표시, 주차금지표시, 정차ᆞ주차금지표시, 정차금지지대표시, 보호구역 기점ᆞ종점 표시의 테두리와 어린이보호구역 횡단보도 및 안전지대 중 양방향 교통을 분리하는 표시: 노란색",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "마주 오는 차를 나누거나 서지 말라는 선은 노란색이다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 501",
+   "force": "must",
+   "quote": "중앙분리대가 없는 편도 2차로 이상인 도로의 중앙에 실선의 황색복선을 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "분리대가 없는 왕복 4차로 이상은 끊기지 않은 노란 두 줄이다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제5항",
+   "force": "must",
+   "quote": "차로를 왕복 방향별로 분리하기 위하여 중앙선을 두 줄로 표시하는 경우 각 중앙선의 중심 사이의 간격은 0.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중앙선을 두 줄로 그으면 두 줄 사이는 0.5 m 이상"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "차도 폭이 6 m 이상인 길마다 있고 선 모양과 폭이 법 그림에 적혀 있다",
+ "unknownsKo": [
+  "도로교통법 표지 그림에는 두 줄 사이 숫자가 없다. 도로 규칙의 0.5 m로 채웠다"
+ ],
+ "order": 60
+}

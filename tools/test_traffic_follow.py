@@ -54,14 +54,16 @@ def check(browser, source):
         mouse.click(*point(-2200, 0))
         click('#pointer')
         start = save()['objects']
-        check_pose(start, [('road.straight', 0, 1500, 0, 90),
+        check_pose(start, [('road.straight', 0, 0, 0, 90),
                            ('vehicle.car', 1700, 0, 0, 270),
                            ('road.lane.bike', -2200, 0, 0, 90)])
 
         # Grab clear asphalt, away from the car, the bike lane and the handles.
+        # A street moves only once it is selected.
+        mouse.click(*point(0, -8000))
         drag((0, -8000), (10400, -8000))
         moved = save()['objects']
-        check_pose(moved, [('road.straight', 10400, 1500, 0, 90),
+        check_pose(moved, [('road.straight', 10400, 0, 0, 90),
                            ('vehicle.car', 12100, 0, 0, 270),
                            ('road.lane.bike', 8200, 0, 0, 90)])
         press('Control+z')
@@ -73,16 +75,16 @@ def check(browser, source):
         click('#turnObject')
         press('Escape')
         rotated = save()['objects']
-        check_pose(rotated, [('road.straight', 10400, 1500, 0, 180),
-                             ('vehicle.car', 11900, 3200, 0, 0),
-                             ('road.lane.bike', 11900, -700, 0, 180)])
+        check_pose(rotated, [('road.straight', 10400, 0, 0, 180),
+                             ('vehicle.car', 10400, 1700, 0, 0),
+                             ('road.lane.bike', 10400, -2200, 0, 180)])
         # A vehicle can still be repositioned by itself along its lane.
-        drag((11900, 3200, 800), (5100, 3200, 800))
+        drag((10400, 1700, 800), (5100, 1700, 800))
         doc = save()
         street, car, path = doc['objects']
         assert street == rotated[0] and path == rotated[2]
         assert car['instanceId'] == rotated[1]['instanceId']
-        assert car['position'] == [5100, 3200, 0] and car['rotation'] == 0, car
+        assert car['position'] == [5100, 1700, 0] and car['rotation'] == 0, car
 
         click('#blank')
         page.set_input_files('#sceneFile', dict(name='traffic.json', mimeType='application/json',
@@ -94,11 +96,12 @@ def check(browser, source):
         hit = page.evaluate("""([x,y])=>document.elementFromPoint(x,y)?.closest('#draw .unit')?.dataset.id""",
                             point(*path['position']))
         assert hit == path['instanceId'], hit
+        mouse.click(*point(-3700, 1500))
         drag((-3700, 1500), (-3700, 4500))
         after = save()['objects']
-        check_pose(after, [('road.straight', 10400, 4500, 0, 180),
-                                       ('vehicle.car', 5100, 6200, 0, 0),
-                                       ('road.lane.bike', 11900, 2300, 0, 180)])
+        check_pose(after, [('road.straight', 10400, 3000, 0, 180),
+                                       ('vehicle.car', 5100, 4700, 0, 0),
+                                       ('road.lane.bike', 10400, 800, 0, 180)])
         click('#pointer')
         mouse.click(*point(-3700, 4500))
         press('Delete')

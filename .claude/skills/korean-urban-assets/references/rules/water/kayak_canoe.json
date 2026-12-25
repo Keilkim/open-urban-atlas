@@ -1,0 +1,149 @@
+{
+ "id": "kayak_canoe",
+ "nameKo": "카누와 카약",
+ "aliases": [
+  "카누",
+  "카약",
+  "킹카누",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.kayak",
+ "descriptionKo": "좁고 긴 배를 패들(노)로 저어 간다. 카약은 양쪽 날, 카누는 한쪽 날 노를 쓴다.",
+ "parts": [
+  "배 몸통",
+  "앉는 구멍",
+  "패들"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5200,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "경기용 카약의 가장 긴 값: 1인 5.2 m, 2인 6.5 m, 4인 11 m"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 600,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "찾은 자료에 폭이 없다. 그림용 값"
+  },
+  {
+   "key": "seats",
+   "labelKo": "타는 사람 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 1,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "1, 2, 4인"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "카약",
+    "카누"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "1인 카약",
+   "params": {
+    "kind": "카약",
+    "lengthMm": 5200,
+    "seats": 1
+   },
+   "whyKo": "경기용"
+  },
+  {
+   "nameKo": "2인 카약",
+   "params": {
+    "kind": "카약",
+    "lengthMm": 6500,
+    "seats": 2
+   },
+   "whyKo": "경기용"
+  },
+  {
+   "nameKo": "4인 카약",
+   "params": {
+    "kind": "카약",
+    "lengthMm": 11000,
+    "seats": 4
+   },
+   "whyKo": "경기용"
+  },
+  {
+   "nameKo": "여럿이 타는 큰 카누",
+   "params": {
+    "kind": "카누",
+    "lengthMm": 9000,
+    "widthMm": 1500,
+    "seats": 12
+   },
+   "whyKo": "한강의 킹카누. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.dock_floating",
+   "ruleKo": "물에 가까운 낮은 바닥에서 탄다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "위키백과(영문) Sprint kayak",
+   "article": "History and design",
+   "force": "recommended",
+   "quote": "K1 K2 K4 Max. length in cm 520 650 1100",
+   "file": "web/water_sprintkayak_wiki.txt",
+   "meaningKo": "경기용 카약은 1인 5.2 m, 2인 6.5 m, 4인 11 m까지다."
+  },
+  {
+   "ref": "R2",
+   "law": "유·도선의 규격 및 시설·설비기준",
+   "article": "제3조",
+   "force": "must",
+   "quote": "「수상레저안전법」에 따른 수상레저기구와「낚시 관리 및 육성법」에 따른 낚시어선,「체육시설의 설치ㆍ이용에 관한 법률」에 따른 요트, 조정, 카누 등에는 적용하지 아니한다.",
+   "file": "admrules/행정안전부___본부__고시__유·도선의 규격 및 시설·설비기준__본문.md",
+   "meaningKo": "모터보트, 요트, 조정, 카누에는 유선·도선의 크기 기준이 없다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "한강공원 체험에서 자주 보인다. 단순한 모양이다",
+ "unknownsKo": [
+  "놀이용 카누와 카약의 폭과 길이"
+ ],
+ "order": 215
+}

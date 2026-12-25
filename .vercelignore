@@ -6,6 +6,7 @@
 !/api
 /api/*
 !/api/map.mjs
+!/api/trial.mjs
 !/api/_tiles.mjs
 !/api/_tiledata.mjs
 !/api/_places.mjs

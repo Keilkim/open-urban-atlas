@@ -8,7 +8,7 @@ const coords=([x,y])=>Math.round(x)+' '+Math.round(y)
 
 // A junction can cover several short segments near a bend. Merge exclusions
 // along the entire path before calculating the offsets of the open runs.
-function runs(points,cuts,crossings){
+function runs(points,cuts,crossings,missing){
  const at=[0]
  for(let i=1;i<points.length;i++)at.push(at[i-1]+distance(points[i-1],points[i]))
  const length=at.at(-1),closed=same(points[0],points.at(-1)),gaps=[]
@@ -24,6 +24,8 @@ function runs(points,cuts,crossings){
   const h=widthMm/2+(assembly?1100:160)
   gaps.push([Math.max(0,at*length-h),Math.min(length,at*length+h)])
  }
+ // A sidewalk leaves out the stretch in front of a house at the kerb.
+ for(const [a,b] of missing||[])gaps.push([a*length,b*length])
  if(!gaps.length)return {length,paths:[points]}
  const paths=[]
  let start=0,i=1

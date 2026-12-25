@@ -55,10 +55,15 @@ def run(browser, entry):
         click('#blank')
         choose_line()
         a, b, c = (-6000, -3000), (6000, -3000), (6000, 3000)
-        drag(a, b, c, b, a, release=False)
-        # Tiles appear during the gesture, including turns and the reverse pass.
+        drag(a, b, c, release=False)
+        # Tiles appear during the gesture, including turns. Going back over
+        # the path takes them away again.
         page.wait_for_function("document.querySelectorAll('#draw .unit').length === 7")
-        assert page.is_visible('#readout')
+        assert page.inner_text('#readout') == '보도 21 m · 폭 3 m'
+        mouse.move(*point(*b))
+        page.wait_for_function("document.querySelectorAll('#draw .unit').length === 5")
+        mouse.move(*point(*c))
+        page.wait_for_function("document.querySelectorAll('#draw .unit').length === 7")
         mouse.up()
         tiles = save()
         assert positions(tiles) == [[x, -3000, 0] for x in range(-6000, 6001, 3000)] + [
@@ -84,6 +89,7 @@ def run(browser, entry):
 
         # Move just the middle cell, then remove it and recover it by ID.
         click('#pointer')
+        mouse.click(*point(0, -3000, 150))
         drag((0, -3000, 150), (0, 0, 150))
         moved = deepcopy(tiles)
         moved[2]['position'] = [0, 0, 0]
@@ -107,7 +113,7 @@ def run(browser, entry):
         click('#redo')
         assert save() == moved
 
-        # Camera changes and asset rotation are independent of the brush path.
+        # The bond follows the strip. Neither the camera nor R turns its cells.
         for angle in (135, 225, 315, 45):
             click('#blank')
             click('#chooseView')
@@ -117,17 +123,17 @@ def run(browser, entry):
             drag((-9000, 0), (9000, 0))
             row = save()
             assert positions(row) == [[x, 0, 0] for x in range(-9000, 9001, 3000)], (angle, row)
-            assert all(o['rotation'] == 90 for o in row)
-            # A new stroke can pass through existing blocks without replacing them.
-            assert page.is_visible('#splitGround')
-            assert page.get_attribute('#canvas','data-tool') == 'pointer'
-            click('#nextSteps [data-next=moreWalk]')
+            assert all(o['rotation'] == 0 for o in row)
+            # The brush stays armed, and a new stroke can pass through
+            # existing blocks without replacing them.
+            assert page.get_attribute('#canvas','data-tool') == 'place'
             drag((0, -3000), (0, 3000))
             crossed = save()
             assert crossed[:7] == row
             assert positions(crossed[7:]) == [[0, -3000, 0], [0, 3000, 0]]
 
-        # Drag directly out of the palette without an intermediate click.
+        # A card dragged out of the palette is one slab where it is let go, not a
+        # strip that begins at the edge of the paper.
         click('#blank')
         card = page.locator(CARD).bounding_box()
         mouse.move(card['x'] + card['width']/2, card['y'] + card['height']/2)
@@ -135,9 +141,9 @@ def run(browser, entry):
         mouse.move(*point(-3000, 0))
         mouse.move(*point(3000, 0))
         mouse.up()
-        assert positions(save()) == [[-3000, 0, 0], [0, 0, 0], [3000, 0, 0]]
+        assert positions(save()) == [[3000, 0, 0]] and page.is_hidden('#finishPick')
 
-        # A fast drag through the villa stops on the near side of the lot.
+        # A fast drag through the villa leaves out its lot and goes on behind.
         click('#blank')
         click('#build')
         mouse.click(*point(0, 0))
@@ -145,16 +151,17 @@ def run(browser, entry):
         assert len(original) == 1 and original[0]['code'] == 'building.villa'
         choose_line()
         drag((-10500, 0), (10500, 0), release=False)
-        page.wait_for_selector('#obstacle')
-        assert '건물' in page.inner_text('#obstacle')
+        page.wait_for_selector('[data-paving-skip]')
+        assert '건물 자리 비움' in page.inner_text('#readout')
         mouse.up()
-        blocked = save()
-        assert blocked[:1] == original
-        assert positions(blocked[1:]) == [[-10500, 0, 0], [-7500, 0, 0]], blocked
+        assert page.inner_text('#hint') == '건물 자리는 비우고 보도를 깔았어요.'
+        around = save()
+        assert around[:1] == original
+        assert positions(around[1:]) == [[x, 0, 0] for x in (-11300, -8300, -5300, 5300, 8300, 11300)], around
         click('#undo')
         assert save() == original
         assert not errors, errors
-        print('PASS ·', entry, '· sidewalk painting, individual edits, undo/redo, Esc, four views, fast drag, palette drag, building stop')
+        print('PASS ·', entry, '· sidewalk painting, individual edits, undo/redo, Esc, four views, fast drag, palette drag, around a building')
     finally:
         page.close()
 

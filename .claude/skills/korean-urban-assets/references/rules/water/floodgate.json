@@ -1,0 +1,255 @@
+{
+ "id": "floodgate",
+ "nameKo": "수문",
+ "aliases": [
+  "배수갑문",
+  "큰 물문"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.floodgate",
+ "descriptionKo": "둑이 끊긴 자리에 세워 물길을 여닫는 큰 문. 기둥 위에 문을 움직이는 방과 관리 다리가 올라간다.",
+ "parts": [
+  "여닫는 문",
+  "문기둥",
+  "조작실",
+  "관리 다리",
+  "양옆 호안"
+ ],
+ "params": [
+  {
+   "key": "spanMm",
+   "labelKo": "문기둥 사이 (문 한 칸)",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 15000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "홍수량이 1초에 500㎥ 미만 15 m, 2,000 미만 20 m, 4,000 미만 30 m, 그 이상 40 m. 전체 폭이 30 m보다 작으면 12.5 m까지 줄인다(R8)"
+  },
+  {
+   "key": "gates",
+   "labelKo": "문 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "물길 폭 ÷ 문 한 칸 폭"
+  },
+  {
+   "key": "pierSharePct",
+   "labelKo": "문기둥 두께의 합 (전체 폭의 몇 %)",
+   "unit": "%",
+   "min": null,
+   "max": 10,
+   "default": 8,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "2 m 기둥이면 문 한 칸이 20 m쯤 되어야 한다"
+  },
+  {
+   "key": "gateHeightMm",
+   "labelKo": "문 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "둑 높이에 맞춘다. 그림용 값"
+  },
+  {
+   "key": "sideRevetmentMm",
+   "labelKo": "양옆 호안 길이",
+   "unit": "mm",
+   "min": 20000,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "수문 양 끝에서 잰다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "gateType",
+   "labelKo": "문 종류",
+   "options": [
+    "위로 드는 문 (슬루스)",
+    "둥근 문 (테인터)",
+    "눕히는 문 (전도식)",
+    "고무튜브"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 수문",
+   "params": {
+    "spanMm": 15000,
+    "gates": 1,
+    "gateHeightMm": 4000
+   },
+   "whyKo": "작은 물길이 큰 하천으로 들어오는 곳"
+  },
+  {
+   "nameKo": "두 칸 수문",
+   "params": {
+    "spanMm": 20000,
+    "gates": 2,
+    "gateHeightMm": 5000
+   },
+   "whyKo": "1초에 500~2,000㎥"
+  },
+  {
+   "nameKo": "큰 강 수문",
+   "params": {
+    "spanMm": 40000,
+    "gates": 5,
+    "gateHeightMm": 8000,
+    "gateType": "둥근 문 (테인터)"
+   },
+   "whyKo": "1초에 4,000㎥ 이상"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "둑과 직각으로 놓는다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "water.bridge",
+   "ruleKo": "굽은 곳과 다리 옆은 피한다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.alley",
+   "ruleKo": "관리 다리는 홍수 물 높이에 둑의 여유 높이를 더한 것보다 높다",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 표 4.2-1",
+   "force": "must",
+   "quote": "500 미만 15 이상 12.5 이상 500 이상 2,000 미만 20 이상 12.5 이상 2,000 이상 4,000 미만 30 이상 15 이상 4,000 이상 40 이상 20 이상",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "수문 기둥 사이는 홍수량에 따라 15, 20, 30, 40 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 4.4.1(2)",
+   "force": "must",
+   "quote": "문기둥에 의한 저해율(문기둥 설치 폭이 수문설치 연장에 차지하는 비율)은 수문 설치연장의 10%를 초과하지 않아야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "문기둥 폭의 합은 수문 전체 폭의 10%까지다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 4.6(2)",
+   "force": "must",
+   "quote": "연결호안의 설치 폭은 구조물 양끝을 기준으로 20 m 이상 혹은 굴착 폭 중 큰 범위 이상으로 하며",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "수문 양옆 20 m 넘게 호안을 이어 붙인다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 1.6.1(1)③",
+   "force": "recommended",
+   "quote": "구조: 슬루스 게이트(sluice gate), 로울링 게이트(rolling gate), 테인터 게이트(tainter gate), 드럼 게이트(drum gate), 전도식 수문, 고무튜브식 수문",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "수문의 문은 위로 드는 것, 굴리는 것, 둥근 것, 눕히는 것, 고무튜브 등이 있다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천점용허가 세부기준",
+   "article": "제14조제3항제1호",
+   "force": "must",
+   "quote": "수문 등의 설치방향은 제방의 법선에 대해서 직각방향을 원칙으로 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "수문과 통문은 둑과 직각으로 놓는다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제2항",
+   "force": "must",
+   "quote": "만곡부(彎曲部: 굽은 구간을 말한다), 수충부(水衝部: 물살이 강하게 부딪치는 구간을 말한다) 및 교량 등의 구조물 주변은 피해야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "수문은 굽은 곳과 다리 옆을 피한다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 4.4.3(3)",
+   "force": "must",
+   "quote": "관리교의 높이는 계획홍수위에 홍수량에 따른 제방여유고 기준 이상으로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "수문 위 관리 다리는 홍수 물 높이에 여유를 더한 높이다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 4.2.4(4)",
+   "force": "exception",
+   "quote": "수문의 설치연장이 30 m 미만인 경우에는 2경간 이내에서 경간장을 12.5 m 이상으로 설치할 수 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "전체 폭이 30 m보다 작으면 두 칸까지 12.5 m로 줄인다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제1항제1호",
+   "force": "must",
+   "quote": "수문(水門): 본류를 횡단하거나 본류로 유입되는 지류를 횡단하여 제방을 분리시키는 형태로 설치한 개폐문을 가진 구조물",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "수문은 둑을 끊고 물길을 가로질러 세운 문이다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 4.4.2(1)",
+   "force": "must",
+   "quote": "문기둥 상부에는 개폐장치, 조작반 등을 설치하기 위한 조작대를 설치하여야 하고, 원칙적으로 조작실도 설치한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "문기둥 위에는 조작대와 조작실이 올라간다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "강과 샛강이 만나는 곳에 있다. 칸 크기가 표로 정해져 있다",
+ "order": 194
+}

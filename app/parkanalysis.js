@@ -10,22 +10,22 @@ const guides=new Map()
 function add(type,minM2,reachM,maxPct,guide,minPct=null){
  guides.set(type,{type,minM2,reachM,maxPct,minPct,guide})
 }
-add('소공원',null,null,20,'조경·긴 의자·놀이·체력단련시설을 검토하세요. 편익시설은 음수장·공중전화실, 도서관은 1층·33㎡ 이하로 한정됩니다.')
-add('어린이공원',1500,250,60,'어린이 이용을 고려해 놀이·운동시설을 배치하세요. 편익시설은 화장실·음수장·공중전화실로 한정됩니다.')
-add('근린공원',null,null,40,'근린공원은 이용권역에 따라 규모와 유치거리가 달라집니다. 결정조서에서 세부 유형을 확인하세요.')
+add('소공원',null,null,20,'조경·긴 의자·놀이·체력단련시설을 검토하세요. 편익시설은 음수장·공중전화실, 도서관은 1층·33 m² 이하로 한정돼요.')
+add('어린이공원',1500,250,60,'어린이 이용을 고려해 놀이·운동시설을 배치하세요. 편익시설은 화장실·음수장·공중전화실로 한정돼요.')
+add('근린공원',null,null,40,'근린공원은 이용권역에 따라 규모와 유치거리가 달라져요. 결정조서에서 세부 유형을 확인하세요.')
 add('근린생활권 근린공원',10000,500,40,neighbourhood)
 add('도보권 근린공원',30000,1000,40,neighbourhood)
 add('도시지역권 근린공원',100000,null,40,regional)
 add('광역권 근린공원',1000000,null,40,regional)
 add('역사공원',null,null,null,'역사 자원의 보호·관람·안내에 알맞은 시설을 검토하세요.')
 add('문화공원',null,null,null,'문화 자원의 보호·이용·관람에 필요한 시설을 검토하세요.')
-add('수변공원',null,null,40,'하천·호수 등과 접하는 입지와 수질 보호를 확인하세요. 일반음식점은 제외됩니다.')
-add('묘지공원',100000,null,null,'자연녹지지역 입지와 묘지 이용자를 위한 휴식공간을 확인하세요. 시설부지 비율은 하한입니다.',20)
+add('수변공원',null,null,40,'하천·호수 등과 접하는 입지와 수질 보호를 확인하세요. 일반음식점은 제외돼요.')
+add('묘지공원',100000,null,null,'자연녹지지역 입지와 묘지 이용자를 위한 휴식공간을 확인하세요. 시설부지 비율은 하한이에요.',20)
 add('체육공원',10000,null,50,'체력단련시설을 포함해 세 종목 이상의 운동시설을 계획하세요. 동물놀이터 등은 조례도 확인하세요.')
-add('도시농업공원',10000,null,40,'도시농업 실습·체험시설을 검토하세요. 시설부지 면적 산정에서 도시텃밭은 제외합니다.')
+add('도시농업공원',10000,null,40,'도시농업 실습·체험시설을 검토하세요. 시설부지 면적 산정에서 도시텃밭은 제외해요.')
 add('방재공원',null,null,40,'재난 대피·구호 거점을 위한 입지, 대피 공간과 재난관리시설을 검토하세요.')
 add('조례로 정하는 공원',null,null,null,'해당 지자체 조례에서 주제공원의 종류와 설치기준을 확인하세요.')
-add('국가도시공원',1000000,null,null,'국토교통부장관의 지정과 부지 소유권 등 요건을 확인하세요. 시설부지 기준에는 별도 완화 규정이 있습니다.')
+add('국가도시공원',1000000,null,null,'국토교통부장관의 지정과 부지 소유권 등 요건을 확인하세요. 시설부지 기준에는 별도 완화 규정이 있어요.')
 const types=[...guides.keys()]
 const rule=type=>guides.get(type)||{type:'미확인',minM2:null,reachM:null,maxPct:null,minPct:null,
  guide:'도시·군관리계획 결정조서와 지형도면에서 법정 유형과 경계를 확인하세요.'}
@@ -120,10 +120,10 @@ function facilityArea(area,areas,warnings,found){
  }
  if(total<.01)return null
  for(const [i,s] of sites.entries())if(filled[i+1]>.01)found.push(s)
- if(overlap)warnings.push('겹친 시설부지는 한 번만 계산했습니다.')
+ if(overlap)warnings.push('겹친 시설부지는 한 번만 계산했어요.')
  if(sites.some((a,i)=>filled[i+1]>.01&&filled[i+1]<areaOf(a)-.01))
-  warnings.push('공원 경계를 걸친 시설부지는 경계 안쪽만 계산했습니다.')
- warnings.push('시설부지·놀이터·운동장 도형만 합산한 추정치입니다. 공원 내 도로·광장 등 누락된 시설과 산정 예외를 확인하세요.')
+  warnings.push('공원 경계를 걸친 시설부지는 경계 안쪽만 계산했어요.')
+ warnings.push('시설부지·놀이터·운동장 도형만 합산한 추정치예요. 공원 내 도로·광장 등 누락된 시설과 산정 예외를 확인하세요.')
  return total/1e6
 }
 
@@ -135,10 +135,10 @@ function reviewFacilities(area,objects,found,warnings){
  const fixtures=new Set()
  const names=found.filter(a=>a.kind==='facility').map(a=>(a.name||'').replaceAll(/\s/g,''))
  if(names.some(n=>/^(공영|노외|자동차)?주차장$/.test(n)))
-  warnings.push('주차장으로 표시된 시설부지가 있습니다. '+area.type+'의 일반 편익시설 목록에 주차장은 없습니다. 설치 근거를 확인하세요.')
+  warnings.push('주차장으로 표시된 시설부지가 있어요. '+area.type+'의 일반 편익시설 목록에 주차장은 없어요. 설치 근거를 확인하세요.')
  if(found.some(a=>a.kind==='pitch')||names.some(n=>['축구장','풋살장','운동장'].includes(n)))
-  warnings.push(small?'운동장이 공원 안에 포함됩니다. 소공원의 운동시설은 철봉 등 체력단련시설에 한정되므로 운동장 용도를 확인하세요.':
-   '운동장이 포함되어 있습니다. 어린이가 이용하기에 알맞은 규모인지, 놀이공간과 동선이 겹치는지 확인하세요.')
+  warnings.push(small?'운동장이 공원 안에 포함돼요. 소공원의 운동시설은 철봉 등 체력단련시설에 한정되므로 운동장 용도를 확인하세요.':
+   '운동장이 포함되어 있어요. 어린이가 이용하기에 알맞은 규모인지, 놀이공간과 동선이 겹치는지 확인하세요.')
  if(!globalThis.AtlasParkImport)return
  for(const o of objects){
   if(!['street_furniture.bench','street_furniture.shade','street_furniture.streetlight'].includes(o.code)||
@@ -147,12 +147,12 @@ function reviewFacilities(area,objects,found,warnings){
   if(AtlasParkImport.contains(area,o.position))fixtures.add(o.code)
  }
  if(fixtures.has('street_furniture.shade'))
-  warnings.push('가로 그늘막이 있습니다. 시행규칙 별표 1의 조경시설인 그늘시렁 등에 해당하는지 형태와 용도를 확인하세요.')
+  warnings.push('가로 그늘막이 있어요. 시행규칙 별표 1의 조경시설인 그늘시렁 등에 해당하는지 형태와 용도를 확인하세요.')
  if(!small&&found.some(a=>a.kind==='playground')){
   if(!fixtures.has('street_furniture.bench'))
-   warnings.push('놀이터가 있고 공원 안에 배치된 벤치가 없습니다. 놀이공간을 볼 수 있는 곳에 보호자용 벤치를 검토하세요.')
+   warnings.push('놀이터가 있고 공원 안에 배치된 벤치가 없어요. 놀이공간을 볼 수 있는 곳에 보호자용 벤치를 검토하세요.')
   if(!fixtures.has('street_furniture.streetlight'))
-   warnings.push('놀이터가 있는 공원에 가로등이 표시되지 않았습니다. 야간 출입구와 보행로의 조명을 확인하세요.')
+   warnings.push('놀이터가 있는 공원에 가로등이 표시되지 않았어요. 야간 출입구와 보행로의 조명을 확인하세요.')
  }
 }
 function check(area,scene={}){
@@ -168,23 +168,23 @@ function check(area,scene={}){
   if(facilityM2==null)warnings.push('공원시설 부지면적을 입력하거나 시설부지를 그리세요.')
  }catch(e){
   if(e!==overflow)throw e
-  warnings.push(manual?'시설부지 경계가 복잡해 종류별 검토를 생략했습니다.':'시설부지 경계가 복잡해 자동 산정을 중단했습니다. 면적을 직접 입력하세요.')
+  warnings.push(manual?'시설부지 경계가 복잡해 종류별 검토를 생략했어요.':'시설부지 경계가 복잡해 자동 산정을 중단했어요. 면적을 직접 입력하세요.')
  }
  if(review)try{
   reviewFacilities(area,scene.objects||[],found,warnings)
  }catch(e){
   if(e!==overflow)throw e
-  warnings.push('공원 경계가 복잡해 개별 시설물 검토를 중단했습니다.')
+  warnings.push('공원 경계가 복잡해 개별 시설물 검토를 중단했어요.')
  }
  const pct=facilityM2!=null&&areaM2?facilityM2*100/areaM2:null
- if(area.source==='osm')warnings.push('OSM 경계와 공원명만으로 법정 유형과 결정면적을 확정할 수 없습니다.')
- if(area.clipped)warnings.push('공원 경계가 잘려 있습니다. 전체 공원 자료로 규모와 시설 비율을 다시 확인하세요.')
+ if(area.source==='osm')warnings.push('OSM 경계와 공원명만으로 법정 유형과 결정면적을 확정할 수 없어요.')
+ if(area.clipped)warnings.push('공원 경계가 잘려 있어요. 전체 공원 자료로 규모와 시설 비율을 다시 확인하세요.')
  else{
-  if(r.minM2&&areaM2<r.minM2)warnings.push('일반 면적 기준에 미달합니다. 관련 예외와 결정조서를 확인하세요.')
+  if(r.minM2&&areaM2<r.minM2)warnings.push('일반 면적 기준에 미달해요. 관련 예외와 결정조서를 확인하세요.')
   if(pct!=null){
-   if(pct>100+1e-8)warnings.push('시설부지 입력값이 공원 전체 면적을 초과합니다.')
-   if(r.maxPct!=null&&pct>r.maxPct+1e-8)warnings.push('공원시설 부지면적 비율이 일반 상한을 초과합니다.')
-   if(r.minPct!=null&&pct<r.minPct-1e-8)warnings.push('공원시설 부지면적 비율이 일반 하한에 미달합니다.')
+   if(pct>100+1e-8)warnings.push('시설부지 입력값이 공원 전체 면적을 초과해요.')
+   if(r.maxPct!=null&&pct>r.maxPct+1e-8)warnings.push('공원시설 부지면적 비율이 일반 상한을 초과해요.')
+   if(r.minPct!=null&&pct<r.minPct-1e-8)warnings.push('공원시설 부지면적 비율이 일반 하한에 미달해요.')
   }
  }
  return {areaM2,facilityM2,pct,manual,rule:r,warnings}
@@ -306,9 +306,9 @@ function geometry(scene,plan){
    const length=opt.lengthMm||w*(opt.repeat||1)
    road({points:[point(-length/2,0),point(length/2,0)],widthMm:opt.roadWidthMm||d,roadClass:opt.roadClass})
   }else if(o.code==='sidewalk.paving'&&!opt.site){
-   const a=1500*(opt.repeat||1),b=(opt.walkWidthMm||3000)/2
+   const a=(opt.lengthMm||3000*(opt.repeat||1))/2,b=(opt.walkWidthMm||3000)/2
    line([point(-a,0),point(a,0)],{kind:'walk'})
-   for(let u=1500-a;u<a;u+=3000)line([point(u,-b),point(u,b)],{kind:'walk'})
+   for(let u=opt.lengthMm?0:1500-a;u<a;u+=opt.lengthMm||3000)line([point(u,-b),point(u,b)],{kind:'walk'})
   }else if(['crossing.zebra','crossing.assembly'].includes(o.code)){
    line([point(0,-width/2-1500),point(0,width/2+1500)],{crossing:true})
   }else if(o.code==='road.intersection.four_way'&&globalThis.AtlasGround){
@@ -320,6 +320,10 @@ function geometry(scene,plan){
     if(a.enabled)line([pos(a.center,-pad),pos(a.center,pad)],{crossing:true})
     if(i<2&&a.diagonalEnabled)line([pos(-pad,-pad),pos(pad,pad)],{crossing:true})
    }
+  }else if(globalThis.AtlasRoundabout?.is(o)){
+   const {ways:own,barriers:middle}=AtlasRoundabout.network(o)
+   for(const {points,...tags} of own)line(points,tags)
+   for(const [a,b] of middle)barriers.push(edge(a,b))
   }else if(globalThis.AtlasConstraints?.isBuilding(o)??/^building\.(house|villa|commercial|apartment|office|industrial|school|construction)$/.test(o.code)){
    const dims=globalThis.ATLAS?.items?.[o.code]?.design?.dimensions
    const a=(opt.widthMm||dims?.[0]||0)/2,b=(opt.depthMm||dims?.[1]||0)/2
@@ -549,18 +553,18 @@ function network(scene,plan,report){
   for(let j=start;j!==-1;j=after.next[j])append(nodes[j].point)
   append(seed.entry)
  }
- if(!buildings.length)notes.push('분석 범위에 건물이 없습니다.')
- if(!parks.length)notes.push('기존 또는 계획 공원 경계가 필요합니다.')
- if(!ways.length)notes.push('보행로·보도·보행 가능한 골목이 없습니다.')
- if(assigned.size<entrances.length)notes.push('공원 경계에서 2.5m를 넘는 출입구는 제외했습니다.')
- if(noGate||unmatched)notes.push('보행망과 이어지지 않은 공원 '+noGate+'곳, 연결하지 못한 출입구 '+unmatched+'곳이 있습니다.')
- if(report.estimated)notes.push('출입구가 없는 공원은 경계와 길의 교점 또는 12m 이내 최단 연결점을 출입구로 추정했습니다.')
- if(inferredRoads)notes.push('보도가 없는 폭 6m 미만 국지도로를 보행 가능한 골목으로 추정했습니다.')
- if(excluded)notes.push('보행 허용 여부가 확인되지 않은 자전거길·승마길은 제외했습니다.')
- if(report.stepFree)notes.push('계단과 경사 8% 초과 구간을 제외한 탐색입니다. 실제 무장애 통행 여부는 별도 확인이 필요합니다.')
- if(!terrain||unknown)notes.push('경사 수치가 없는 곳은 '+(terrain?'입력 지형':'평지')+'으로 추정합니다.')
- if(scene.mapBounds||parks.some(p=>p.clipped))notes.push('선택 범위 밖의 공원과 경로가 빠져 도달 가능한 건물이 적게 나올 수 있습니다.')
- notes.push('건물 외곽과 출입구에서 20m 이내의 가까운 길까지 연결을 추정했습니다. 지도에 없는 출입 제한과 통행 여건을 확인하세요.')
+ if(!buildings.length)notes.push('분석 범위에 건물이 없어요.')
+ if(!parks.length)notes.push('기존 또는 계획 공원 경계가 필요해요.')
+ if(!ways.length)notes.push('보행로·보도·보행 가능한 골목이 없어요.')
+ if(assigned.size<entrances.length)notes.push('공원 경계에서 2.5m를 넘는 출입구는 제외했어요.')
+ if(noGate||unmatched)notes.push('보행망과 이어지지 않은 공원 '+noGate+'곳, 연결하지 못한 출입구 '+unmatched+'곳이 있어요.')
+ if(report.estimated)notes.push('출입구가 없는 공원은 경계와 길의 교점 또는 12m 이내 최단 연결점을 출입구로 추정했어요.')
+ if(inferredRoads)notes.push('보도가 없는 폭 6m 미만 국지도로를 보행 가능한 골목으로 추정했어요.')
+ if(excluded)notes.push('보행 허용 여부가 확인되지 않은 자전거길·승마길은 제외했어요.')
+ if(report.stepFree)notes.push('계단과 경사 8% 초과 구간을 제외한 탐색이에요. 실제 무장애 통행 여부는 별도 확인이 필요해요.')
+ if(!terrain||unknown)notes.push('경사 수치가 없는 곳은 '+(terrain?'입력 지형':'평지')+'으로 추정해요.')
+ if(scene.mapBounds||parks.some(p=>p.clipped))notes.push('선택 범위 밖의 공원과 경로가 빠져 도달 가능한 건물이 적게 나올 수 있어요.')
+ notes.push('건물 외곽과 출입구에서 20m 이내의 가까운 길까지 연결을 추정했어요. 지도에 없는 출입 제한과 통행 여건을 확인하세요.')
  report.total=buildings.length
  report.existing=report.buildings.filter(b=>b.beforeM!=null&&b.beforeM<=report.limitM).length
  report.covered=report.buildings.filter(b=>b.covered).length
@@ -575,7 +579,7 @@ function analyze(scene,{limitM=500,stepFree=false}={}){
  try{return network(scene,scene.parkPlan||{},make())}
  catch(e){
   if(e!==overflow)throw e
-  return {...make(),incomplete:true,warnings:['보행망이 복잡해 계산을 중단했습니다. 구역을 줄여 다시 분석하세요.']}
+  return {...make(),incomplete:true,warnings:['보행망이 복잡해 계산을 중단했어요. 구역을 줄여 다시 분석하세요.']}
  }
 }
 return {types,rule,check,analyze,areaOf}

@@ -1,212 +1,290 @@
 /* Shared controls and workspace layout. Scene geometry is styled separately. */
+/* Every stylesheet takes its values from here. Solid ink marks the tool in the
+   hand, pale blue a switch that is on, solid blue the main step of a screen.
+   Everything else that can be pressed is plain text on paper. */
 :root {
- --ink:#1d232c; --muted:#606974; --edge:#dce0e6; --paper:#fff;
- --accent:#0665ce; --tint:#e2efff; --hover:#e9edf2;
- --surface:rgba(255,255,255,.89); --shadow:0 2px 5px #152a4710,0 6px 22px #152a4709;
+ --ink:#1f2328; --muted:#59626d; --edge:#d5d9de; --paper:#fff; --wash:#f3f4f5; --hover:#e8eaed;
+ --accent:#0b5cb8; --tint:#e2edfa; --danger:#b42318; --warn:#7a4a00; --warnWash:#fff4dc;
+ --r:6px; --r2:10px; --shadow:0 1px 4px #14181c2e; --lift:0 12px 36px #14181c40;
+ --small:12px; --text:13px; --title:15px; --big:18px;
  --rail:298px; --bar:66px; --inset:18px;
+ /* The plan and its panels are paper. A browser in dark mode keeps them, its
+    own fields and scroll bars light too, rather than darkening a part. */
+ color-scheme:only light;
  color:var(--ink); accent-color:var(--accent);
- font:14px/1.48 -apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
- letter-spacing:-.016em; font-optical-sizing:auto;
+ font:13px/1.5 -apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+ font-optical-sizing:auto;
 }
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#f4f6f9}
+body{margin:0;overflow:hidden;background:var(--wash)}
 [hidden]{display:none!important}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
 button,select{cursor:pointer;touch-action:manipulation}
+html{-webkit-tap-highlight-color:rgb(31 35 40/.1)}
+/* Two fingers on a bar or the palette would blow up the whole page, with no
+   visible way back. Scrolling a list still works. */
+:where(.topbar,#library,.floating,#inspector,.popup){touch-action:pan-x pan-y}
 button {
  background:none;border:0;display:inline-flex;align-items:center;justify-content:center;
- padding:8px 11px;gap:6px;font-size:13px;font-weight:560;line-height:1.45;white-space:nowrap;
- border-radius:9px;transition:background-color .13s,box-shadow .13s,scale .2s cubic-bezier(.2,.8,.25,1);
+ padding:8px 11px;gap:6px;font-size:var(--text);font-weight:500;line-height:1.45;white-space:nowrap;
+ border-radius:var(--r);transition:background-color .13s;
 }
-button:disabled{opacity:.32;cursor:default}
+button:is(:disabled,[aria-disabled=true]){opacity:.4;cursor:default}
 @media(hover:hover){button:enabled:hover{background:var(--hover)}}
-button[aria-pressed=true],button[aria-expanded=true],button.filtered{color:#005abf;background:var(--tint)}
-button:enabled:active{transition-duration:0s;scale:.96;filter:brightness(.94)}
-:where(button,input,select,summary,[tabindex]):focus-visible,#canvas:focus-visible{outline:3px solid #368afb;outline-offset:1px}
-#canvas:focus-visible{outline-offset:-3px}
-.sq{width:35px;height:35px;padding:0}
+button[aria-pressed=true],button.filtered{color:var(--accent);background:var(--tint)}
+/* The button of an open panel or menu. */
+button[aria-expanded=true],:is(#paint,#toggleProperties)[aria-pressed=true]{color:inherit;background:var(--hover)}
+button:enabled:active{filter:brightness(.94)}
+:where(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Esc hands the focus back to the drawing. Only someone who works with the
+   keyboard needs to see where it is, see interface.js. */
+#canvas:focus-visible{outline:none}
+[data-input=keys] #canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sq{width:36px;height:36px;padding:0}
 .icon{display:block;flex:none}
-h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
+h1,h2,h3{font-size:var(--big);font-weight:600;margin:0}
+summary{cursor:pointer;font-weight:600}
 .topbar,.brand,.topbar nav,#secondary,.row,.dialogHead,.floating,.find,.search{display:flex;align-items:center}
 .rule{display:block;width:1px;align-self:stretch;margin:7px 5px;background:var(--edge)}
 .mainAction,.mainAction:enabled:hover{background:var(--accent);color:white}
-.mainAction:enabled:hover{background:#0059b8}
-.topbar{height:var(--bar);background:white;border-bottom:1px solid var(--edge);position:relative;z-index:6}
-.brand{font-size:18px;font-weight:710;letter-spacing:-.038em;gap:10px;flex:0 0 var(--rail);padding-left:18px}
+.mainAction:enabled:hover{filter:brightness(.92)}
+
+/* The tool in the hand. Only one thing on the screen looks like this. */
+:is(#pointer,#pan,#compoundAdd,#parkPointer,.finderTools button,#mapRegionTools button)[aria-pressed=true],
+#aimName,#pickName{color:var(--paper);background:var(--ink)}
+@media(hover:hover){
+ :is(#pointer,#pan,#compoundAdd,#parkPointer,.finderTools button,#mapRegionTools button)[aria-pressed=true]:enabled:hover{background:var(--ink)}
+}
+/* One out of a few. */
+:is(.crossModes,#pavingMode,#pavingRise,.mapModes,#mapMethod,.parkTabs,.compoundModes,#drawingMethods,#drawingProviders){
+ display:flex;align-items:center;gap:2px;padding:2px;border-radius:var(--r);background:var(--wash)
+}
+:is(.crossModes,#pavingMode,#pavingRise,.mapModes,#mapMethod,.parkTabs,.compoundModes,#drawingMethods,#drawingProviders) button{flex:1;color:var(--muted)}
+:is(.crossModes,#pavingMode,#pavingRise,.mapModes,#mapMethod,.parkTabs,.compoundModes,#drawingMethods,#drawingProviders) button[aria-pressed=true]{
+ color:var(--ink);background:var(--paper);box-shadow:0 0 0 1px var(--edge);font-weight:600
+}
+
+.topbar{height:var(--bar);background:var(--paper);border-bottom:1px solid var(--edge);position:relative;z-index:6}
+.brand{font-size:var(--big);font-weight:600;gap:10px;flex:0 0 var(--rail);padding-left:18px}
 .brand svg{width:35px;height:35px}
-.fileTitle{display:grid;border-left:1px solid var(--edge);padding-left:20px;white-space:nowrap;font-size:15px}
-#summary{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fileTitle{display:grid;border-left:1px solid var(--edge);padding-left:20px;white-space:nowrap;font-size:var(--title)}
+.fileTitle strong{font-weight:600}
+#summary{font-size:var(--small);color:var(--muted);font-variant-numeric:tabular-nums}
 .topbar nav{margin-left:auto;gap:4px;margin-right:20px;position:relative}
-#secondary{gap:1px}
 #more,#help span{display:inline-flex}
-#secondary{right:max(0px,calc(100% - 190px));top:calc(100% + 6px);padding:6px;flex-direction:column;align-items:stretch;min-width:170px}
+#secondary{
+ right:max(0px,calc(100% - 190px));top:calc(100% + 6px);padding:6px;gap:1px;flex-direction:column;align-items:stretch;min-width:170px;
+ max-height:calc(100dvh - var(--bar) - 10px);overflow-y:auto;overscroll-behavior:contain
+}
 #secondary button{justify-content:flex-start;gap:10px;min-height:40px;padding:9px 12px}
 #more path{stroke-width:3.8}
-.topbar .mainAction{padding:9px 17px;margin-left:4px;border-radius:20px}
+.topbar .mainAction{padding:9px 16px;margin-left:4px}
 .appShell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);height:calc(100dvh - var(--bar))}
 
+/* Keep Close and the contents visible while jumping between help sections. */
+#helpMenu[open]{display:flex;flex-direction:column;max-height:94dvh;padding:16px 20px}
+#helpMenu .helpToc{position:static}
+#helpMenu .helpBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#helpMenu h3{scroll-margin-top:8px}
+#helpMenu section:first-child h3{margin-top:8px}
+@media(max-width:400px),(max-height:490px){
+ #helpMenu[open]{padding:10px 12px}
+ #helpMenu .helpToc{margin-block:0 4px;padding-block:4px}
+ #helpMenu .helpToc button{padding:5px 7px}
+}
+
 /* Palette */
-#library{display:flex;flex-direction:column;min-height:0;min-width:0;background:#f5f6f8;border-right:1px solid var(--edge)}
+#library{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--wash);border-right:1px solid var(--edge)}
 .libraryHead{padding:12px 14px;display:grid;gap:12px;flex:none}
-#categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#categories button{flex-direction:column;gap:3px;min-width:0;font-size:12px;padding:6px 1px;border-radius:12px}
-#categories button:not([aria-pressed=true],:hover){color:#475468}
-#categories button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--accent);background:#e8f2ff;color:#0755b0;font-weight:700}
+#categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#categories button{flex-direction:column;gap:3px;min-width:0;font-size:var(--small);padding:6px 1px;color:var(--muted)}
+#categories button[aria-pressed=true]{background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font-weight:600}
 #categories svg{pointer-events:none;width:26px;height:26px;stroke-width:1.6}
 #streetTools{display:contents}
 .find{gap:4px}
-#endDetails{flex:1;min-width:0;min-height:36px;gap:4px;padding:5px 9px;justify-content:space-between;color:var(--accent);background:var(--tint);font-size:13px}
+#endDetails{flex:1;min-width:0;min-height:36px;gap:4px;padding:5px 9px;justify-content:space-between;background:var(--paper);border:1px solid var(--edge)}
 #endDetails span:first-child{overflow:hidden;text-overflow:ellipsis}
 #endDetails span:last-child{display:flex;flex:none}
 #endDetails:not([hidden])~.search{display:none}
-#objectTools #addDetail{color:var(--accent);background:var(--tint)}
-#objectTools #addDetail[aria-expanded=true]{color:white;background:var(--accent)}
-#filterToggle{color:var(--muted)}
-#filterToggle.filtered{color:var(--accent);background:var(--tint)}
-#newDrawing{background:#fff;box-shadow:0 1px 4px #1929420b;min-height:36px}
-#newDrawing:hover{background:var(--tint)}
-#pickName{max-width:145px;overflow:hidden;text-overflow:ellipsis}
-#pickSettings{color:var(--accent)}
-#pickTools #finishPick{background:var(--tint)}
-#newDrawing,#clearSearch{color:var(--accent);font-size:12.5px;gap:5px;padding:7px 5px}
-.search{flex:1;min-width:0;gap:7px;padding:0 10px;border-radius:10px;background:#e8eaee;color:var(--muted)}
-.search input{background:none;border:0;min-width:0;width:100%;height:37px;font-size:13px;outline:none;color:var(--ink)}
+#newDrawing{background:var(--paper);border:1px solid var(--edge);min-height:36px}
+#newDrawing{gap:5px;padding:6px 7px}
+.search{flex:1;min-width:0;gap:7px;padding:0 10px;border-radius:var(--r);border:1px solid var(--edge);background:var(--paper);color:var(--muted)}
+.search input{background:none;border:0;min-width:0;width:100%;height:34px;outline:none;color:var(--ink)}
 .search input::placeholder{color:var(--muted)}
-.search:focus-within{box-shadow:0 0 0 2px var(--accent);background:white}
-.search kbd{font:12px/1.5 system-ui;background:#ffffff9e;border-radius:5px;padding:0 6px}
+/* An empty field has nothing to clear: the room goes to the word in it. */
+.search input:placeholder-shown::-webkit-search-cancel-button{display:none}
+.search:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.search kbd{font:var(--small)/1.5 system-ui;background:var(--wash);border-radius:var(--r);padding:0 6px}
 .search:focus-within kbd,.search:has(input:not(:placeholder-shown)) kbd{display:none}
 .filters{display:flex;flex-wrap:wrap;gap:5px}
-.filters button{flex:1;padding-inline:6px}
-.filters .choice{flex:1.4}
-.filters button{min-width:0;font-size:12px;font-weight:530;border:1px solid var(--edge);border-radius:9px;padding:4px;height:34px}
-.filters button:not(:hover,[aria-expanded=true],[aria-pressed=true],.filtered){background:white}
+.filters button{flex:1;min-width:0;font-size:var(--small);border:1px solid var(--edge);padding:4px 6px;height:34px}
+.filters button:not(:hover,[aria-expanded=true],[aria-pressed=true],.filtered){background:var(--paper)}
 .choice{justify-content:space-between;gap:5px}
 .choice span{overflow:hidden;text-overflow:ellipsis}
-.filters .choice{padding-inline:9px}
+.filters .choice{flex:1.4;padding-inline:9px}
 .choice::after,#chooseView::after{
  content:"";width:6px;height:6px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;
  transform:translateY(-2px) rotate(45deg);margin-inline:2px
 }
 :is(.choice,#chooseView)[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
-.filters button:is([aria-expanded=true],[aria-pressed=true],.filtered){border-color:#a7c9f0}
 #choiceList{
  position:fixed;z-index:10;width:max-content;overflow:auto;overscroll-behavior:contain;
- padding:5px;border:1px solid var(--edge);border-radius:14px;background:var(--paper);color:var(--ink);
- box-shadow:0 2px 5px #1929420d,0 10px 30px #19294220;scrollbar-width:thin;scroll-padding:5px
+ padding:5px;border:1px solid var(--edge);border-radius:var(--r2);background:var(--paper);color:var(--ink);
+ box-shadow:var(--lift);scrollbar-width:thin;scroll-padding:5px
 }
 #choiceList [role=option]{
  display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:35px;
- padding:6px 11px;border-radius:9px;cursor:pointer;user-select:none;touch-action:manipulation;font-size:13px;font-weight:520
+ padding:6px 11px;border-radius:var(--r);cursor:pointer;user-select:none;touch-action:manipulation
 }
-#choiceList [aria-selected=true]{color:var(--accent);font-weight:630}
+#choiceList [aria-selected=true]{color:var(--accent);font-weight:600}
 #choiceList [aria-selected=true]::after{
  content:"";width:5px;height:10px;border:solid currentColor;border-width:0 1.8px 1.8px 0;
  transform:translateY(-1px) rotate(45deg);margin-right:2px
 }
-#choiceList .highlight,#choiceList [role=option]:active{background:var(--tint)}
+#choiceList .highlight,#choiceList [role=option]:active{background:var(--hover)}
 @media(hover:hover){
  #choiceList:has([role=option]:hover) .highlight:not(:hover){background:none}
- #choiceList [role=option]:hover{background:var(--tint)}
+ #choiceList [role=option]:hover{background:var(--hover)}
 }
 @media(pointer:coarse){#choiceList [role=option]{min-height:43px}}
-#tiles{overflow:auto;overscroll-behavior:contain;padding:3px 15px 15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start;scrollbar-width:thin}
+#tiles{overflow:auto;overscroll-behavior:contain;padding:3px 15px 15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;scrollbar-width:thin}
 #tiles :is(.tile,.siteCard){
- display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
  justify-items:center;align-items:center;height:123px;overflow:hidden;position:relative;
- padding:9px 5px;gap:3px;background:#fff;border-radius:13px;box-shadow:0 1px 4px #1929420b;
- font-weight:580;font-size:12.5px;line-height:1.3;white-space:normal;word-break:keep-all;overflow-wrap:anywhere
+ padding:9px 5px;gap:3px;background:#fff;border:1px solid var(--edge);
+ font-size:var(--small);line-height:1.3;white-space:normal;word-break:keep-all;overflow-wrap:anywhere
 }
-#tiles :is(.tile,.siteCard):hover{box-shadow:inset 0 0 0 1px #a9c4e5,0 3px 8px #172d4910}
-#tiles :is(.tile,.siteCard).active{background:#edf5ff;box-shadow:inset 0 0 0 2px var(--accent);color:#034ea2}
+#tiles :is(.tile,.siteCard):hover{border-color:var(--muted)}
+#tiles :is(.tile,.siteCard).active{color:var(--ink);background:#fff;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+/* The card that Enter takes while a word is being typed. */
+#tiles .best:not(.active){border-color:var(--accent)}
+#library:has(#query:focus) #tiles .best:not(.active)::after{content:'Enter ↵';position:absolute;top:5px;right:5px;padding:0 6px;border-radius:var(--r);background:var(--accent);color:#fff;font-size:var(--small);font-weight:400}
+@media(hover:none){#library:has(#query:focus) #tiles .best:not(.active)::after{content:'↵'}}
 #tiles :is(.tile,.siteCard)>:is(svg,img){width:95%;height:100%;min-height:0;object-fit:contain}
-.tile small{position:absolute;top:6px;left:6px;padding:1px 5px;border-radius:5px;font-size:10px;color:#655327;background:#fff3d7}
-#tiles .paletteBadge{color:var(--muted);font-weight:450;font-size:11px;white-space:nowrap}
-#tiles .paletteBadge:empty{display:none}
+.tile small{position:absolute;top:5px;left:5px;padding:0 5px;border-radius:var(--r);font-size:var(--small);color:var(--muted);background:var(--wash)}
+#tiles .paletteBadge{color:var(--muted);font-weight:400;font-size:var(--small);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tiles .paletteBadge:empty,#tiles .tile:not(.active) .paletteBadge{display:none}
 #tiles .tile>span:first-of-type,#tiles .siteCard>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tiles .tile:not(.active) .paletteBadge{display:none}
-#tiles .tile .paletteBadge{max-width:100%;text-overflow:ellipsis;overflow:hidden}
-#tiles .tile:not(.active),#tiles .siteCard{grid-template-rows:minmax(0,1fr) auto}
-#emptyResults{text-align:center;color:var(--muted);font-size:13px;padding:12px}
+#results{color:var(--muted);font-size:var(--small)}
+#emptyResults{text-align:center;color:var(--muted);padding:12px}
 #emptyResults p{margin:0}
 
 /* Tool groups float over the drawing without covering it with a second header. */
 .floating,#inspector,#artIssue,.popup{
- position:absolute;background:var(--surface);border:1px solid #22365320;border-radius:15px;
- box-shadow:var(--shadow);-webkit-backdrop-filter:blur(19px) saturate(150%);backdrop-filter:blur(19px) saturate(150%)
+ position:absolute;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r2);box-shadow:var(--shadow)
 }
-.floating{padding:5px;gap:1px}
-.tools,.view{top:var(--inset)}
+.floating{padding:4px;gap:2px}
+.tools{top:var(--inset)}
 .tools,.footTools{left:var(--inset)}
-.view,.zoom{right:var(--inset)}
+.zoom{right:var(--inset)}
 .footTools,.zoom{bottom:var(--inset)}
-.floating.orbit{
- top:calc(50% - 49px);height:98px;flex-direction:column;justify-content:space-between;
- padding:3px;border-radius:24px;color:#40516a;user-select:none;-webkit-user-select:none
+/* A bar in the way of a stroke turns to glass. */
+.floating,.canvasNotes{transition:opacity .12s}
+#workspace .glass{opacity:.2;pointer-events:none}
+#snapStepButton{font-size:var(--small);width:84px;height:36px;padding:5px}
+
+/* The direction of the view and the zoom share the bar at the bottom right. */
+.zoom:has(#chooseView[aria-expanded=true],#turnNote:not([hidden])){z-index:5}
+.turnTools,.zoomTools{display:flex;align-items:center;gap:inherit}
+.turnTools{position:relative}
+/* As high as the bar: a full 44 px to take hold of. */
+#dial{
+ flex:none;width:44px;height:44px;margin:-4px 0 -4px -4px;border-radius:50%;outline-offset:-2px;
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
-.orbitLeft{left:var(--inset)}
-.orbitRight{right:var(--inset)}
-.orbit button{width:40px;height:44px;padding:0;border-radius:20px;-webkit-touch-callout:none;touch-action:none}
-.orbit button:is(:hover,:focus-visible,:active){background:var(--tint);color:var(--accent)}
-.orbit .icon{width:24px;height:24px;pointer-events:none}
-.orbitRight .icon{scale:-1 1}
-.orbit button:last-child .icon{transform:scaleY(-1)}
-#workspace:has(#startHere:not([hidden])) .orbit,
-#workspace:has(#inspector:not([hidden]).onLeft) .orbitLeft,
-#workspace:has(#inspector:not([hidden]):not(.onLeft)) .orbitRight{visibility:hidden}
-#workspace.manipulating .orbit,#canvas:active~.orbit{pointer-events:none}
-#workspace{container-type:inline-size}
-#resetView{color:var(--accent);min-height:35px}
-#degrees{font-variant-numeric:tabular-nums;min-width:3ch}
-@container (max-width:690px){
- #chooseView span:first-of-type{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- #resetView span{display:none}
+#dial.held{cursor:grabbing}
+#dial .rim{fill:var(--wash);stroke:var(--edge)}
+#dial .tick{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+#dial .tick.here{stroke:var(--accent);stroke-width:3.4}
+#dialHand path{stroke:var(--muted);stroke-width:2.5;stroke-linecap:round}
+#dialHand circle{fill:var(--ink);transition:fill .13s}
+#dialNorth{fill:var(--paper);font-size:10px;font-weight:700}
+@media(hover:hover){#dial:hover .rim{fill:var(--hover)}}
+#dial.held #dialHand :is(circle,path){fill:var(--accent);stroke:var(--accent)}
+#chooseView{gap:3px;height:36px;padding-inline:6px}
+#chooseView[aria-expanded=false]::after{transform:translateY(2px) rotate(225deg)}
+#chooseView[aria-expanded=true]::after{transform:translateY(-2px) rotate(45deg)}
+#degrees{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+#turnSnap{height:36px;padding-inline:9px}
+/* Both open beside the light, which stands above the right part of the bar. */
+#turnNote,#paletteDirections{--beside:25px;right:var(--beside)}
+#turnNote{
+ position:absolute;z-index:1;bottom:calc(100% + 13px);width:max-content;max-width:252px;margin:0;padding:8px 12px;
+ font-size:var(--text);word-break:keep-all;background:var(--paper);border:1px solid var(--accent);border-radius:var(--r2);box-shadow:var(--lift)
 }
-@container (max-width:510px){
- .view #chooseView{padding-inline:6px;gap:5px;font-size:12px}
- #chooseView .icon{display:none}
- .floating.orbit{padding-inline:0}
+#turnNote::after{
+ content:'';position:absolute;bottom:-6px;right:9px;width:10px;height:10px;background:inherit;
+ border:solid var(--accent);border-width:0 1px 1px 0;transform:rotate(45deg)
 }
-@container (max-width:435px){
- #environment{font-size:0;gap:0;width:30px}
-}
-#snapStepButton{font-size:12px;width:84px;height:34px;padding:5px}
-.view:has(#chooseView[aria-expanded=true]){z-index:5}
-#chooseView{gap:7px;height:35px}
 #paletteDirections{
- display:grid;grid-template-columns:1fr 1fr;gap:3px;top:calc(100% + 7px);right:0;
- padding:6px;background:var(--paper)
+ display:grid;grid-template-columns:1fr 1fr;gap:6px;bottom:calc(100% + 11px);
+ width:228px;overflow:auto;overscroll-behavior:contain;padding:10px
 }
-#paletteDirections [data-angle="45"]{grid-column:2;grid-row:1}
-#paletteDirections [data-angle="135"]{grid-column:1;grid-row:1}
-#paletteDirections button{padding:0 8px;min-width:76px;height:40px;gap:5px;font-size:13px;font-variant-numeric:tabular-nums}
-#paletteDirections button[aria-pressed=true]{background:var(--accent);color:white}
+/* Each direction stands where north points on the dial. */
+#paletteDirections [data-angle="315"]{grid-area:1/1}
+#paletteDirections [data-angle="45"]{grid-area:1/2}
+#paletteDirections [data-angle="225"]{grid-area:2/1}
+#paletteDirections [data-angle="135"]{grid-area:2/2}
+#paletteDirections button{padding:0 8px;height:40px;gap:5px;border:1px solid var(--edge);font-variant-numeric:tabular-nums}
+#paletteDirections button[aria-pressed=true]{border-color:currentColor;font-weight:600}
 #paletteDirections svg{pointer-events:none;flex:none}
-#zoomPct{min-width:48px;font-weight:620;font-variant-numeric:tabular-nums;text-align:center}
-#artIssue,.canvasNotes{left:50%;transform:translateX(-50%);font-size:12px;text-align:center}
+.viewNumbers,#resetView{grid-column:1/-1}
+.viewNumbers{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:6px 2px 4px}
+.viewNumbers input[type=number]{
+ width:62px;height:32px;margin-right:2px;padding:4px 7px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;
+ color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:var(--r)
+}
+.viewNumbers small{grid-column:1/-1;color:var(--muted)}
+.viewNumbers input[type=range]{grid-column:1/-1;width:100%;min-width:0;height:23px;cursor:pointer;margin:0;padding:0}
+#zoomPct{min-width:48px;font-variant-numeric:tabular-nums;text-align:center}
+#artIssue,.canvasNotes{left:50%;transform:translateX(-50%);font-size:var(--small);text-align:center}
 #artIssue{top:78px;z-index:5;width:max-content;max-width:92%;padding:5px 10px}
 #retryArt{color:var(--accent)}
-.canvasNotes{position:absolute;bottom:24px;pointer-events:none;display:flex;align-items:center;flex-direction:column;gap:5px;width:max-content;max-width:calc(100% - 490px);word-break:keep-all;text-wrap:balance}
-#hint{padding:8px 12px;background:#ffffffec;color:var(--muted);border-radius:10px}
+/* Their place in the free space at the foot is set by placeChrome() in editor.js. */
+.canvasNotes{position:absolute;bottom:72px;pointer-events:none;display:flex;align-items:center;flex-direction:column;gap:5px;width:max-content;max-width:88%;word-break:keep-all;text-wrap:balance}
+#hint{padding:6px 12px;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r2);font-size:var(--text)}
 #hint:empty{display:none}
+#hint .word{white-space:nowrap}
+
+/* Keep the same crossing choices in the placement and selection toolbars. */
+#objectTools,#pickTools{flex-direction:column}
+.actionRow,.junctionTools{display:flex;align-items:center;gap:inherit}
+.junctionTools{align-self:stretch;justify-content:center;gap:4px;border-top:1px solid var(--edge);padding:5px 1px 1px;margin-top:2px}
+.junctionTools span{font-size:var(--small);padding:4px;color:var(--muted)}
+:is(#objectTools,#pickTools) .junctionTools button{min-height:34px;padding:6px 9px}
+/* Its words name what a press does, also while the curb is already lowered. */
+.junctionTools [data-lower]{border:1px solid var(--edge);color:inherit;background:none}
+@media(max-width:560px){
+ :is(#objectTools,#pickTools) .junctionTools button{padding:6px}
+}
+/* Pulling or turning the view: the hand tool, or Space held with any other
+   tool. The hand lies on a pane above the drawing. A cursor for every line
+   below it would restyle some hundred objects at each press. */
+#workspace #canvas[data-tool=pan] :is(.mapUnit,[data-grip]){cursor:grab}
+#grasp{display:none;fill:none;pointer-events:all;cursor:grab}
+:is(#workspace.hand,#workspace.panning,#canvas.orbiting) #grasp{display:inline}
+:is(#workspace.panning,#canvas.orbiting) #grasp{cursor:grabbing}
+#workspace.hand :is(.floating,#warning,#mapCredit,#mapRoadView,#mapOverlap,#mapCheckAssets,#mapStreetView,#parkShortcut,#mapOverlayOpen,#keepExample){pointer-events:none!important}
+#canvas.orbiting :is(#highlight,#ghost,#snapGuide){visibility:hidden}
+#workspace:has(>#canvas.orbiting) #objectTools{visibility:hidden}
+
 @media(max-width:1170px){
- .canvasNotes{bottom:72px;max-width:88%}
  .topbar nav button{padding-inline:8px}
 }
 @media(max-width:1080px){
  :root{--rail:245px;--inset:12px;--bar:60px}
- .brand{padding-left:12px;font-size:17px}
-
+ .search kbd{display:none}
+ .brand{padding-left:12px}
  .libraryHead{padding:12px 10px;gap:7px}
- .filters button{font-size:11.5px}
  .filters .choice{padding-inline:6px}
  #tiles{padding:4px 10px 10px;gap:7px}
- #tiles :is(.tile,.siteCard){height:117px;font-size:11.5px}
+ #tiles :is(.tile,.siteCard){height:117px}
 }
 @media(max-width:850px){
  .fileTitle{display:none}
- .tools button,.footTools button,.zoom button{padding:6px;font-size:12px;gap:4px}
- .tools .sq,.zoom .sq,.footTools .sq{width:31px}
+ .tools button,.footTools button,.zoom button{padding:6px;font-size:var(--small);gap:4px}
+ .tools .sq,.zoom .sq,.footTools .sq{width:32px}
 }
 @media(max-width:720px){
  :root{--inset:8px;--bar:54px}
@@ -214,57 +292,43 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
  .brand{font-size:0;gap:0;flex-basis:auto;padding:0}
  .brand svg{width:30px}
  .topbar nav{gap:0;margin-right:0}
- .topbar nav button{font-size:12.5px;gap:4px;min-height:36px}
+ .topbar nav button{gap:4px}
  .topbar .rule{margin:6px 2px}
  .topbar .mainAction{margin-left:2px;padding:7px 12px}
  #secondary{right:max(0px,calc(100% - 180px))}
  .appShell{display:flex;flex-direction:column-reverse}
  #library{border-right:0;border-top:1px solid var(--edge);flex:none;padding-bottom:env(safe-area-inset-bottom)}
  .libraryHead{gap:5px;padding:5px 8px 7px}
- #categories{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
- #categories button{font-size:11px;gap:2px;padding:3px 0}
+ /* Nine tabs of 40 px need the whole width of the screen. */
+ #categories{grid-template-columns:repeat(9,minmax(0,1fr));gap:0;margin-inline:-8px}
+ #categories button{gap:1px;padding:3px 0}
  #categories svg{width:24px;height:24px}
- #pickName{max-width:90px}
- .search kbd{display:none}
- .search input{height:36px;font-size:14px}
+ .search input{height:38px;font-size:var(--title)}
  .search{padding:0 7px;gap:4px}
+ .find :is(.sq,#newDrawing,#endDetails){min-width:40px;height:40px}
  /* Leave the next picture visible even when the system hides scrollbars. */
  #tiles{--cards:3.35;display:flex;padding:2px 8px 8px;overflow-y:hidden;gap:7px;scrollbar-width:none}
  #tiles :is(.tile,.siteCard){height:104px;width:calc((100% + 7px)/var(--cards) - 7px);padding:6px 4px;gap:2px;flex:none}
- .tile small{font-size:9px;top:3px;left:3px}
+ .tile small{top:3px;left:3px}
  #emptyResults{padding:3px}
  #workspace{flex:1}
- .floating{padding:3px;gap:0;border-radius:13px}
- .floating button{font-size:12px;padding:6px;gap:3px}
+ .floating{padding:3px;gap:0}
  .floating .rule{margin:6px 2px}
- #snapStepButton{width:76px;font-size:11px;gap:3px;padding:3px}
- #chooseView{gap:4px}
- .sq{width:32px;height:34px}
- #inspector{right:9px;top:60px;max-height:calc(100% - 122px);width:204px;padding:9px}
- .canvasNotes{bottom:54px;max-width:95%;font-size:11.5px;gap:3px}
- #hint{padding:4px 9px}
- #zoomPct{min-width:37px}
+ #snapStepButton{width:66px;gap:3px;padding:3px}
+ .canvasNotes{gap:3px}
+ #hint{padding:4px 9px;font-size:var(--small)}
 }
 @media(max-width:374px){#tiles{--cards:2.55}}
 @media(min-width:480px) and (max-width:720px){#tiles{--cards:4.35}}
 @media(min-width:620px) and (max-width:720px){#tiles{--cards:5.35}}
-@media(max-width:480px){
- .tools button:is(#pointer,#pan,#paint){font-size:0;gap:0;width:34px;height:34px}
- .zoom .rule{display:none}
- .zoom button,.footTools button{padding:4px}
- .footTools #peekBtn{margin:0}
-}
 @media(max-width:360px){
  :root{--inset:5px}
- .topbar nav button{font-size:12px;padding:6px}
+ .topbar nav button{font-size:var(--small);padding:6px}
  .topbar nav #blank svg,.search .icon{display:none}
- .floating button:is(.sq,#pointer,#pan,#paint){width:28px}
- .floating button{padding:3px;font-size:11px}
- .footTools #snapStepButton{width:72px;padding-inline:2px;gap:2px}
- .zoom .sq{width:26px}
 }
 @media(max-width:720px) and (max-height:660px){
  .libraryHead{padding:4px 6px;row-gap:3px}
+ #categories{margin-inline:-6px}
  #tiles :is(.tile,.siteCard){height:78px}
  #tiles{padding-bottom:4px}
 }
@@ -273,108 +337,142 @@ h1,h2,h3{font-size:18px;letter-spacing:-.025em;margin:0}
  .appShell{display:grid}
  #library{border-right:1px solid var(--edge);border-top:0;min-height:0}
  .libraryHead{display:flex;flex-direction:column;padding:5px;gap:4px}
- #categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #categories{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-inline:-3px}
  #categories svg{width:18px;height:18px}
- #newDrawing{font-size:0;gap:0;width:35px}
+ #newDrawing{font-size:0;gap:0;width:36px;padding:2px}
  .find .search kbd{display:none}
- #newDrawing{padding:2px}
  #tiles{display:grid;overflow:auto;gap:5px;padding:3px 6px}
  #tiles :is(.tile,.siteCard){width:100%;height:94px}
- #hint{display:none}
- .tools button:is(#pointer,#pan,#paint){font-size:0;gap:0;width:30px}
+ .canvasNotes{gap:3px}
+ #hint{padding:4px 9px;font-size:var(--small)}
  .filters .choice{padding-inline:4px;gap:2px}
 }
-@media(min-width:568px) and (max-width:720px) and (max-height:340px){
- /* Leave room for the lower grip as a building turns on a short canvas. */
- #objectTools{padding:0}
- #objectTools button,#objectTools #toggleProperties{min-height:24px;padding-block:3px}
+/* A finger needs 40 px and a name under each tool. */
+@media(max-width:720px),(max-height:490px){
+ .topbar nav button{min-width:40px;min-height:40px;flex:none}
+ .floating button,.floating .sq{min-width:40px;min-height:40px;padding:4px 7px;font-size:var(--small);line-height:1.25;gap:3px}
+ .floating .sq{padding:0}
+ .tools>button{flex-direction:column;gap:1px;padding-inline:5px}
+ :is(.tools,.zoom)>.rule{display:none}
+ .footTools .sq{flex-direction:column;gap:0}
+ .footTools [data-name]::after{content:attr(data-name)}
+ #dial{margin:-3px 0 -3px -3px}
+ /* Two short lines leave room for the bar at the other side. */
+ #turnSnap{width:40px;padding:2px;white-space:normal;word-break:keep-all;line-height:1.2}
+ #zoomPct{min-width:42px;padding-inline:2px}
+ :is(#objectTools,#pickTools) .junctionTools button{min-height:40px}
+}
+/* Without room for one long bar the dial stands above the zoom: on a phone, and
+   beside the palette of a tablet that is held upright. */
+@media(max-width:752px),(max-width:935px) and (min-height:491px){
+ .floating.zoom{flex-direction:column;align-items:stretch}
+ .zoom>.rule{display:none}
+ .zoomTools{justify-content:space-between}
+ #dial{margin-bottom:0}
+ #paletteDirections{right:-4px}
+ #turnNote{right:calc(100% + 14px);bottom:6px;max-width:min(230px,calc(100vw - 222px))}
+ #turnNote::after{right:-6px;bottom:12px;border-width:1px 1px 0 0}
+}
+/* A tablet has the light open right above the bar and the other bar close beside
+   it: there it stands above the switch, over the words of the light. */
+@media(min-width:753px) and (max-width:935px) and (min-height:491px){
+ #turnNote{right:-4px;bottom:calc(100% + 13px);width:232px;max-width:none}
+ #turnNote::after{right:32px;bottom:-6px;border-width:0 1px 1px 0}
+}
+/* On a phone the light is a round button. It stays in reach beside the menu. */
+@media(max-width:720px),(max-height:490px){
+ #paletteDirections{right:47px}
+}
+/* Held sideways it has the width for the numbers beside the directions. */
+@media(max-height:490px){
+ #paletteDirections{grid-template-columns:72px 72px 1fr;width:296px}
+ .viewNumbers{grid-area:1/3/4/4;align-content:start;padding-block:0}
+ #resetView{grid-area:3/1/4/3}
+}
+@media(max-height:490px) and (max-width:640px){#zoomPct{display:none}}
+@media(max-width:379px){
+ .floating button,.floating .sq{padding-inline:4px}
+ .floating .sq{padding:0}
+ .tools>button{padding-inline:2px}
+ #zoomPct{display:none}
+}
+@media(max-width:345px){
+ .floating button,.floating .sq{min-width:33px}
+ #turnSnap{width:34px}
+ #chooseView{padding-inline:2px;gap:2px}
+ /* The whole menu fits above the bar, with numbers alone. */
+ #paletteDirections{gap:4px;padding:7px}
+ .viewNumbers{gap:4px;padding-block:0}
+ .viewNumbers input[type=range]{display:none}
+}
+/* The panel takes the place of the palette: the object, its grips and the hint
+   stay in view. --shelf follows the height of the palette, see interface.js. */
+@media(min-width:721px) and (max-width:1080px) and (min-height:491px){
+ #workspace #inspector{
+  position:fixed;inset:var(--bar) auto 0 0;width:var(--rail);max-width:none;max-height:none;
+  border-width:0 1px 0 0;border-radius:0;box-shadow:none
+ }
+}
+@media(max-width:720px),(max-height:490px){
+ #workspace #inspector{
+  position:fixed;inset:auto 0 0;width:auto;max-width:none;height:var(--shelf,230px);max-height:none;
+  border-width:1px 0 0;border-radius:0;box-shadow:none;padding:0 12px max(8px,env(safe-area-inset-bottom))
+ }
+ /* The name, what can be done with the whole thing and the way out in one row. */
+ #workspace #inspector>.row:first-child{flex-wrap:nowrap;gap:6px;padding:6px 0;min-height:52px}
+ #inspector>.row:first-child h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #inspector .panelActions{order:0;flex:none}
+ #inspector .row{min-height:40px;margin:4px 0;font-size:var(--text)}
+ #inspector :is(button,select,.lotNumber,.hex){min-height:40px;font-size:var(--text)}
+ #workspace #inspector .sq{width:40px;height:40px}
+ #inspector .sizeRow button{min-width:40px}
+ #inspector .sizeRow input{width:72px}
+ #inspector select{max-width:60%}
+ #inspector [type=checkbox]{width:20px;height:20px}
+ #inspector input[type=color]{width:48px;height:40px}
+}
+@media(max-height:490px) and (min-width:568px){
+ #workspace #inspector{inset:var(--bar) auto 0 0;width:var(--rail);height:auto;border-width:0 1px 0 0;padding:0 9px 8px}
+}
+/* Safari on a phone zooms the whole page into a field with smaller type.
+   A finger on a tablet needs the same height as on a phone. */
+@media(pointer:coarse){
+ :is(input:not([type=checkbox],[type=range],[type=color]),select,textarea){font-size:16px!important}
+ #inspector :is(button,select,.lotNumber,.hex),:is(.floating,#objectTools,#pickTools,.topbar nav) button,
+ :is(#objectTools,#pickTools) .junctionTools button{min-height:40px}
+ #saveStatus,.topbar nav button,#inspector :is(.sizeRow button,.sq,#copy,#remove,#exitInspect){min-width:40px}
+ #inspector.inkPanel .hex{width:96px}
+ .find :is(.sq,#newDrawing,#endDetails),.filters button{min-width:40px;height:40px}
+ .search{padding:0 7px;gap:4px}
+ .search input{height:38px}
+ .search input::placeholder{font-size:var(--text)}
+ .search kbd{display:none}
+ /* The same goes for what opens a part of a panel, and for the dialogs. */
+ #inspector :is(summary,.exactSize summary){padding-block:11px}
+ #inspector .row:has(>input[type=checkbox]),#inspector .fillSwitch{min-height:40px}
+ #inspector input[type=color]{width:46px;height:40px}
+ #inspector .inkRange input,.viewNumbers input[type=range]{height:36px}
+ .viewNumbers input[type=number]{height:40px}
+ #mapMenu button{min-height:40px}
+ /* 내 건물 has sizes of its own, see drawing.css. */
+ dialog:not(#drawingDialog) :is(button,select,input:not([type=checkbox],[type=radio],[type=range])){min-height:40px}
+ dialog:not(#drawingDialog) button{min-width:40px}
+ dialog:not(#drawingDialog) summary{padding-block:11px}
+ dialog:not(#drawingDialog) label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:40px;margin-block:2px}
+}
+/* A tablet has the room for bars with buttons of that size, a phone has names below them. */
+@media(pointer:coarse) and (min-width:721px) and (min-height:491px){
+ .topbar nav button,:is(.tools,.footTools,.zoom) button,#pavingMode button,#objectTools button{min-width:40px}
+}
+/* The palette of a tablet is narrow: a word that is typed needs the place of the sign. */
+@media(pointer:coarse) and (max-width:1080px){
+ .search:focus-within .icon{display:none}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
- button:enabled:active{scale:1}
 }
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
- :root{--surface:white;--edge:#acb4be;--muted:#424952}
- .floating,#inspector,#artIssue,.popup{-webkit-backdrop-filter:none;backdrop-filter:none}
- #hint{background:white}
-}
+@media(prefers-contrast:more){:root{--edge:#8b949e;--muted:#424952}}
 @media(prefers-contrast:more),(forced-colors:active){
  button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
  #choiceList .highlight{outline:2px solid currentColor;outline-offset:-2px}
-}
-
-/* Keep the same crossing choices in the placement and selection toolbars. */
-#objectTools,#pickTools{flex-direction:column}
-.actionRow,.junctionTools,.crossModes{display:flex;align-items:center;gap:inherit}
-.junctionTools{align-self:stretch;justify-content:center;gap:4px;border-top:1px solid var(--edge);padding:5px 1px 1px;margin-top:2px}
-.junctionTools span{font-size:12px;padding:4px;color:var(--muted)}
-.crossModes{padding:2px;background:#e9edf2;border-radius:10px;gap:0}
-:is(#objectTools,#pickTools) .junctionTools button{min-height:34px;padding:6px 9px;font-weight:640;letter-spacing:-.025em}
-.junctionTools [data-lower]{background:var(--tint);color:var(--accent)}
-.junctionTools button[aria-pressed=true]{color:white;background:var(--accent)}
-@media(max-width:560px){
- :is(#objectTools,#pickTools) .junctionTools button{padding:6px;font-size:12px}
-}
-
-/* Camera settings share the four preset bearings. */
-#paletteDirections{width:min(252px,calc(100vw - 26px));max-height:calc(100dvh - 146px);overflow:auto;padding:10px;gap:6px}
-#paletteDirections button{justify-content:center}
-#paletteDirections .cameraPanel{grid-column:1/-1;display:grid;gap:9px;border-top:1px solid var(--edge);padding-top:10px;margin-top:3px}
-#paletteDirections #freeOrbit{background:var(--accent);color:white;font-weight:650}
-#paletteDirections #freeOrbit:hover{filter:brightness(.93)}
-#paletteDirections #isoView{height:34px;color:var(--accent);background:var(--tint)}
-.cameraControl{display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 4px;font-size:13px}
-.cameraControl output{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:650}
-.cameraControl input[type=range]{grid-column:1/-1;width:100%;min-width:0;height:23px;cursor:pointer;accent-color:var(--accent);margin:0;padding:0}
-#orbitHelp{font-size:12px;line-height:1.5;color:#516077;margin:0 4px}
-#chooseView.inOrbit{background:var(--accent);color:white}
-#canvas[data-tool=orbit],#canvas[data-tool=orbit] *{cursor:grab}
-#canvas.orbiting,#canvas.orbiting *{cursor:grabbing}
-#canvas.orbiting :is(#highlight,#ghost,#snapGuide){visibility:hidden}
-#workspace:has(#canvas.orbiting) :is(#objectTools,#inspector){visibility:hidden}
-
-/* Dark mode covers the frame only: top bar, palette rail, menus and the
-   save and help dialogs. The drawing, its floating tools and the editing
-   panels stay light so colours on the plan read the same in every theme.
-   Variables are set on the frame elements, not :root, so the many light
-   panels that use var(--ink) on a white background keep their contrast. */
-@media (prefers-color-scheme: dark){
- body{background:#14171c}
- :is(.topbar,#library,#choiceList,#saveMenu,#helpMenu,#draftMenu){
-  color-scheme:dark;
-  --ink:#e7eaee; --muted:#a6afba; --edge:#363d47; --paper:#1c2027;
-  --accent:#5aa2f7; --tint:#1e3553; --hover:#2a3039;
-  color:var(--ink)
- }
- /* Later stylesheets set the light colours with the same selectors, so
-    each rule here starts with :root to win without !important. */
- :root :is(.topbar,#library,#saveMenu,#helpMenu,#draftMenu,#choiceList,#secondary){background:#1c2027}
- :root #secondary{border-color:var(--edge)}
- :root .mainAction,:root .mainAction:enabled:hover{color:#0d1726}
- :root :is(#newDrawing,.search,.search:focus-within),
- :root .filters button:not(:hover,[aria-expanded=true],[aria-pressed=true],.filtered){background:#262b33}
- :root .filters button:is([aria-expanded=true],[aria-pressed=true],.filtered){border-color:#3f6aa0}
- :root .search kbd{background:#ffffff1f}
- :root #categories button:not([aria-pressed=true],:hover){color:#aab4c2}
- :root #categories button[aria-pressed=true]{background:var(--tint);color:#9ccaff}
- /* Thumbnails are drawn for a light ground, so tiles stay light cards. */
- :root #tiles :is(.tile,.siteCard){--ink:#1d232c;--muted:#606974;color:var(--ink);box-shadow:none}
- :root #tiles :is(.tile,.siteCard).active{background:#e3efff;color:#034ea2}
- :root :is(#helpMenu,#saveMenu,#draftMenu) :is(p,dl,small){color:var(--muted)}
- :root #draftList #tidyDrafts{color:#ffb27a}
- :root #draftList #tidyDrafts:hover{background:#3a2616}
- :root :is(#helpMenu,#saveMenu,#draftMenu) :is(dt,b,h2,h3){color:var(--ink)}
- :root #saveMenu .saveLocation{background:#262b33}
- :root #saveMenu #saveProblem{color:#ffb27a}
- :root #quickSky{background:#262b33;border-color:var(--edge)}
- :root #quickSky button[aria-pressed=true]{background:#3a414c;color:#9ccaff;box-shadow:none}
- :root #saveStatus[data-state=saved],:root #saveStatus[data-state=pending]{color:#8fe0bf;background:#173a2e}
- :root #saveStatus[data-state=error]{background:#4a2810;color:#ffc59a}
- :root #blank.suggested{color:#9ccaff;background:var(--tint);animation-name:suggestBlankDark}
- :root #blank.suggested:is(:hover,:focus-visible){background:#284568}
- :root dialog::backdrop{background:#000a}
- @keyframes suggestBlankDark{
-  0%,100%{background-color:#1e3553;box-shadow:0 0 0 0 #5aa2f700}
-  48%{background-color:#284a73;box-shadow:0 0 0 4px #5aa2f71f}
- }
 }

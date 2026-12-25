@@ -1,0 +1,238 @@
+{
+ "id": "traffic_sign",
+ "nameKo": "교통안전표지",
+ "aliases": [
+  "도로 표지판",
+  "주의 표지",
+  "규제 표지",
+  "지시 표지"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "traffic_control.sign",
+ "proposedCode": "traffic_control.sign",
+ "descriptionKo": "운전자에게 조심할 것, 하지 말 것, 해야 할 것을 알리는 표지판. 지금은 노란 세모 한 가지이고 크기도 한 변 84 cm로 기준 90 cm보다 작다.",
+ "parts": [
+  "표지판",
+  "기둥",
+  "보조표지(선택)"
+ ],
+ "params": [
+  {
+   "key": "panelMm",
+   "labelKo": "판 크기",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 600,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "세모는 한 변 90 cm, 나머지는 60 cm가 기본. 보통 길에서는 1.3·1.6·2배로 키우고(R5), 규제·지시 표지는 0.5·0.8배로 줄일 수 있다(R6)"
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "땅에서 판 아래까지",
+   "unit": "mm",
+   "min": 1000,
+   "max": 2100,
+   "default": 2100,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "지시표지는 1.0 m 이상이면 된다(R3)"
+  },
+  {
+   "key": "count",
+   "labelKo": "한 기둥에 다는 판 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 1,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "주의(노란 세모)",
+    "규제(빨간 테 동그라미)",
+    "정지(빨간 팔각형)",
+    "지시(파란 동그라미)",
+    "지시(파란 네모)",
+    "지시(파란 오각형)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "어린이 주의",
+   "params": {
+    "kind": "주의(노란 세모)",
+    "panelMm": 900,
+    "clearHeightMm": 2100
+   },
+   "whyKo": "학교 앞"
+  },
+  {
+   "nameKo": "속도 제한",
+   "params": {
+    "kind": "규제(빨간 테 동그라미)",
+    "panelMm": 600,
+    "clearHeightMm": 2100
+   },
+   "whyKo": "큰길 옆"
+  },
+  {
+   "nameKo": "정지",
+   "params": {
+    "kind": "정지(빨간 팔각형)",
+    "panelMm": 600,
+    "clearHeightMm": 2100
+   },
+   "whyKo": "신호등 없는 교차로"
+  },
+  {
+   "nameKo": "자전거전용도로",
+   "params": {
+    "kind": "지시(파란 동그라미)",
+    "panelMm": 600,
+    "clearHeightMm": 2100
+   },
+   "whyKo": "자전거길이 시작되는 곳"
+  },
+  {
+   "nameKo": "횡단보도·어린이보호",
+   "params": {
+    "kind": "지시(파란 오각형)",
+    "panelMm": 600,
+    "clearHeightMm": 2100
+   },
+   "whyKo": "횡단보도 옆"
+  }
+ ],
+ "relations": [
+  {
+   "with": "traffic_control.signal.pole",
+   "ruleKo": "기둥을 따로 세우지 않고 신호등 기둥이나 전봇대에 붙여도 된다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "sidewalk.*",
+   "ruleKo": "사람이 걷는 자리를 피해 차도 쪽 가장자리에 세운다",
+   "refs": []
+  },
+  {
+   "with": "traffic_control.sign.overhead",
+   "ruleKo": "길 안내 표지판은 따로 있다. 차도 위로 5 m를 비우고 단다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 주의표지 그림",
+   "force": "must",
+   "quote": "주의표지 공통기준: 세모 한 변 900, 바탕 황색, 테 적색, 바깥 테 백색. 기둥의 규격: 바닥에서 표지판 아래까지 1,000 - 2,100",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "주의표지는 한 변 90 cm 노란 세모. 판 아래는 땅에서 1.0~2.1 m"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 규제표지 그림",
+   "force": "must",
+   "quote": "규제표지 공통기준: 원형 지름 600, 팔각형 폭 600, 바탕 백색, 테 및 사선 적색. 기둥의 규격: 바닥에서 표지판 아래까지 1,000 - 2,100",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "규제표지는 지름 60 cm 빨간 테 동그라미. 판 아래는 땅에서 1.0~2.1 m"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 지시표지 그림",
+   "force": "must",
+   "quote": "지시표지 공통기준: 원형 지름 600, 사각형 600 × 600, 오각형 밑변 600, 바탕 청색, 테 백색. 기둥의 규격: 바닥에서 표지판 아래까지 1,000 이상",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "지시표지는 60 cm 파란 판. 판 아래는 땅에서 1.0 m 이상"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 1가(1)",
+   "force": "must",
+   "quote": "진입금지표지 및 일시정지표지의 바탕은 적색으로, 문자 및 기호는 백색으로 한다",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "정지 표지와 진입 금지 표지는 빨간 바탕에 흰 글자다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 1다(1)",
+   "force": "recommended",
+   "quote": "일반도로 1.3배 1.6배, 2배",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "보통 길에서는 1.3배, 1.6배, 2배로 키울 수 있다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 1다(2)",
+   "force": "recommended",
+   "quote": "규제표지·지시표지 0.5배 또는 0.8배",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "규제표지와 지시표지는 0.5배나 0.8배로 줄일 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 1사(2)",
+   "force": "recommended",
+   "quote": "표지판을 신호기, 전봇대나 그 밖의 공작물에 부착할 수가 있다",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "표지판은 신호등 기둥이나 전봇대에 붙여도 된다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로표지규칙",
+   "article": "별표 3 설치방법",
+   "force": "must",
+   "quote": "편지식\n\n       500\n                   보도",
+   "file": "annex/도로표지규칙_별표3_설치방법.txt",
+   "meaningKo": "편지식 표지판 아래는 500 cm를 비운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "모든 길에 있고 모양과 색이 정해져 있다",
+ "unknownsKo": [
+  "표지판을 차도에서 얼마나 띄우는지는 이번 자료에 없다"
+ ],
+ "order": 75
+}

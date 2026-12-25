@@ -32,10 +32,20 @@ function faces(id,code,angle,stroke,parts=layers(code,angle)){
 function overlaps([x,y,w,h],[a,b,u,v]){
  return x<a+u&&a<x+w&&y<b+v&&b<y+h
 }
+const stands=stop=>window.AtlasSizes?.stand[stop.code]
 function bucket(stop,item){
  const [a,b,z]=stop.position,[u,v,h]=item.position
  const [x,y]=(window.AtlasBearing||window.Recipes).rot([u-a,v-b],-stop.rotation-(stop.options?.mapAngleDeg||0))
  const side=stop.angle<180?x:-x,open=openSide(stop.angle)
+ const floor=stands(stop)
+ if(floor!=null){
+  if(h-z>=floor&&window.AtlasGround.support(stop,item.position))return 'inside'
+  // Beside a long floor the middle point says nothing about who is in front.
+  const [w,d]=window.ATLAS.items[stop.code].design.dimensions,across=open?y:-y
+  const X=(stop.options?.widthMm||w)/2,Y=(stop.options?.depthMm||d)/2
+  const near=side>X||across>Y,far=side<-X||across<-Y
+  return near===far?undefined:near?'front':'behind'
+ }
  if(stop.code===A.guard){
   if(A.isTree(item.code)&&Math.hypot(x,y)<500)return 'inside'
   return
@@ -83,8 +93,9 @@ function order(list){
  const stops=list.filter(p=>layers(p.code,p.angle))
  if(!stops.length)return list
  const groups=new Map(),moved=new Set()
+ const floors=stops.some(stop=>stands(stop)!=null)
  for(const person of list){
-  if(!person.code.startsWith('people.')&&!A.isTree(person.code))continue
+  if(!person.code.startsWith('people.')&&!A.isTree(person.code)&&(!floors||person.ground<5||stops.includes(person)))continue
   let match,slot
   for(const stop of stops){
    if(!overlaps(stop.box,person.box))continue

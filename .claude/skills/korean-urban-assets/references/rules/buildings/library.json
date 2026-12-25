@@ -1,0 +1,222 @@
+{
+ "id": "library",
+ "nameKo": "도서관",
+ "aliases": [
+  "공공도서관",
+  "작은도서관",
+  "어린이도서관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.library",
+ "descriptionKo": "큰 창이 있는 2~4층 공공건물. 작은도서관은 방 하나 크기다.",
+ "parts": [
+  "유리 로비",
+  "열람실 층",
+  "계단식 책마당",
+  "자전거 보관대",
+  "반납함"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "도서관 넓이",
+   "unit": "m2",
+   "min": 33,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "작은도서관 33㎡, 국공립 공공도서관 330㎡, 시·도 대표도서관 3,300㎡ 이상"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 32000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "작은도서관",
+    "공공도서관",
+    "대표도서관"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은도서관",
+   "params": {
+    "kind": "작은도서관",
+    "areaM2": 100,
+    "widthMm": 12000,
+    "depthMm": 8000,
+    "floors": 1
+   },
+   "whyKo": "33㎡부터. 아파트 500세대부터 꼭 둔다"
+  },
+  {
+   "nameKo": "동네 공공도서관",
+   "params": {
+    "kind": "공공도서관",
+    "areaM2": 2000
+   },
+   "whyKo": "330㎡부터"
+  },
+  {
+   "nameKo": "시·도 대표도서관",
+   "params": {
+    "kind": "대표도서관",
+    "areaM2": 9000,
+    "widthMm": 60000,
+    "depthMm": 36000,
+    "floors": 5
+   },
+   "whyKo": "3,300㎡부터"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.pocket",
+   "ruleKo": "소공원 안에는 1층, 33㎡ 이하의 도서관만 들어간다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "building.apartment",
+   "ruleKo": "500세대 이상 단지에는 작은도서관을 둔다",
+   "refs": [
+    "R5",
+    "R7",
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도서관법 시행령",
+   "article": "별표 6 제1호가목",
+   "force": "must",
+   "quote": "국공립 공공도서관 및 국공립 어린이도서관등: 도서관 면적이 330제곱미터 이상일 것",
+   "file": "annex/도서관법시행령_별표6_시설자료기준.txt",
+   "meaningKo": "공공도서관 최소 넓이"
+  },
+  {
+   "ref": "R2",
+   "law": "도서관법 시행령",
+   "article": "별표 6 제1호나목",
+   "force": "must",
+   "quote": "작은도서관: 도서관 면적이 33제곱미터 이상일 것",
+   "file": "annex/도서관법시행령_별표6_시설자료기준.txt",
+   "meaningKo": "작은도서관 최소 넓이"
+  },
+  {
+   "ref": "R5",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제3항제3호",
+   "force": "must",
+   "quote": "500세대 이상: 경로당, 어린이놀이터, 어린이집, 주민운동시설, 작은도서관, 다함께돌봄센터",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "큰 아파트 단지에는 작은도서관을 둔다"
+  },
+  {
+   "ref": "R3",
+   "law": "도서관법 시행령",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "시설 기준: 도서관 면적이 3,300제곱미터 이상일 것",
+   "file": "annex/도서관법시행령_별표1_광역대표도서관.txt",
+   "meaningKo": "시·도 대표도서관"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호바목",
+   "force": "must",
+   "quote": "지역자치센터, 파출소, 지구대, 소방서, 우체국, 방송국, 보건소, 공공도서관, 건강보험공단 사무소 등 주민의 편의를 위하여 공공업무를 수행하는 시설로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 1천 제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "1천㎡ 미만 공공도서관은 제1종 근린생활시설, 넘으면 교육연구시설"
+  },
+  {
+   "ref": "R6",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제9조제1항제2호",
+   "force": "must",
+   "quote": "교양시설 중 도서관(높이 1층, 면적 33제곱미터 이하만 해당한다)",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "소공원에 넣을 수 있는 도서관"
+  },
+  {
+   "ref": "R7",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제4항제1호",
+   "force": "exception",
+   "quote": "사업계획승인권자가 해당 주택단지의 특성, 인근 지역의 시설 설치 현황 등을 고려하여 설치할 필요가 없다고 인정하는 시설",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "허가하는 관청이 필요 없다고 인정하면 두지 않아도 된다(2026. 6. 30. 신설)"
+  },
+  {
+   "ref": "R8",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제4항제2호가목",
+   "force": "exception",
+   "quote": "주택단지의 경계로부터 수평거리 300미터 이내에 「도서관법」 제4조제2항제1호에 따른 공공도서관(작은도서관은 제외한다. 이하 이 조에서 같다)이 설치되어 있는 경우",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "300 m 안에 공공도서관이 있으면 작은도서관을 두지 않아도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "흔하지만 모양이 자유롭고 넓이 기준만 있다",
+ "order": 269
+}

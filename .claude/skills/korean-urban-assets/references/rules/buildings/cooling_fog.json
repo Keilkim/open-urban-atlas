@@ -1,0 +1,186 @@
+{
+ "id": "cooling_fog",
+ "nameKo": "쿨링포그(안개 뿌리는 기둥)",
+ "aliases": [
+  "미스트폴",
+  "쿨링 미스트",
+  "안개분사기"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.cooling_fog",
+ "descriptionKo": "여름에 아주 고운 안개를 뿌려 둘레를 시원하게 하는 가는 기둥. 퍼걸러나 정류장 지붕에 붙이기도 한다.",
+ "parts": [
+  "가는 기둥",
+  "안개 구멍",
+  "물 호스",
+  "기계 상자"
+ ],
+ "params": [
+  {
+   "key": "poleHeightMm",
+   "labelKo": "기둥 높이",
+   "unit": "mm",
+   "min": 2100,
+   "max": 3000,
+   "default": 2500,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "노인과 어린이가 많은 곳은 2.1~2.5 m, 그 밖은 2.5~3.0 m"
+  },
+  {
+   "key": "poleGapMm",
+   "labelKo": "기둥 사이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 6000,
+   "default": 4000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "놓는 자리에 따라 3~6 m"
+  },
+  {
+   "key": "nozzleGapMm",
+   "labelKo": "지붕에 붙일 때 안개 구멍 사이",
+   "unit": "mm",
+   "min": 350,
+   "max": 450,
+   "default": 400,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "퍼걸러에 붙이는 것만"
+  },
+  {
+   "key": "poles",
+   "labelKo": "기둥 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "poleWidthMm",
+   "labelKo": "기둥 굵기",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 120,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "굵기 기준은 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "기둥",
+    "지붕에 붙임"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "광장 안개 기둥",
+   "params": {
+    "kind": "기둥",
+    "poleHeightMm": 2700,
+    "poles": 6
+   },
+   "whyKo": "어른이 많이 지나는 곳"
+  },
+  {
+   "nameKo": "놀이터 안개 기둥",
+   "params": {
+    "kind": "기둥",
+    "poleHeightMm": 2300,
+    "poleGapMm": 3000,
+    "poles": 3
+   },
+   "whyKo": "어린이가 많은 곳"
+  },
+  {
+   "nameKo": "퍼걸러 안개",
+   "params": {
+    "kind": "지붕에 붙임",
+    "nozzleGapMm": 400
+   },
+   "whyKo": "쉼터 지붕 아래"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.pergola",
+   "ruleKo": "퍼걸러 지붕에 줄지어 붙일 수 있다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "transit.bus_stop.shelter",
+   "ruleKo": "버스정류장, 광장, 공원, 길가에 놓는다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 35 수경시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.2(1)",
+   "force": "must",
+   "quote": "미스트폴의 경우 설치 높이는 취약계층(노인, 어린이 등)을 대상으로 하는 장소에는 2.1∼2.5m으로 하며, 일반인을 대상으로 하는 장소에는 2.5∼3.0m 로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "안개 기둥의 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 35 수경시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.2(2)",
+   "force": "must",
+   "quote": "설치밀도는 퍼걸러(pergola)에 부착하는 형태인 경우 350∼450㎜ 간격 횡단배열로 하며, 미스트폴 형태의 경우에는 설치장소에 따라 3∼6m 간격으로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "안개 구멍과 기둥 사이의 거리"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 35 수경시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.1",
+   "force": "recommended",
+   "quote": "공원 및 관광지, 광장 및 가로, 수목원 및 박물관, 야외전시장, 버스정류장 등에 설치하며",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "놓는 자리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "여름 광장과 정류장에 늘고 있고 높이와 간격이 설계기준에 있다",
+ "unknownsKo": [
+  "기둥 굵기와 모양"
+ ],
+ "order": 315
+}

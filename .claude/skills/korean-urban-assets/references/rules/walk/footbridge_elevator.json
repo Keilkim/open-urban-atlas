@@ -1,0 +1,342 @@
+{
+ "id": "footbridge_elevator",
+ "nameKo": "육교 승강기",
+ "aliases": [
+  "육교 엘리베이터",
+  "보도육교 승강기"
+ ],
+ "level": "above",
+ "inCatalog": "yes",
+ "catalogCode": "transit.subway_elevator",
+ "proposedCode": "crossing.footbridge.elevator",
+ "descriptionKo": "육교 옆에 세우는 승강기 탑. 지금 있는 지하철 엘리베이터는 땅 위 유리 상자까지만 있어서, 위로 솟은 탑과 위층 문, 육교로 잇는 다리가 없다.",
+ "parts": [
+  "승강기 탑",
+  "사람이 타는 칸",
+  "아래 문",
+  "위 문",
+  "육교로 잇는 바닥",
+  "지붕",
+  "부르는 단추"
+ ],
+ "params": [
+  {
+   "key": "cabWidthMm",
+   "labelKo": "칸 안쪽 폭",
+   "unit": "mm",
+   "min": 1100,
+   "max": null,
+   "default": 1600,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "육교와 지하도 승강기는 역 기준을 쓴다(1.1 m 이상). 새 건물 승강기는 1.6 m 이상이라 기본을 1.6 m로 둔다."
+  },
+  {
+   "key": "cabDepthMm",
+   "labelKo": "칸 안쪽 깊이",
+   "unit": "mm",
+   "min": 1400,
+   "max": null,
+   "default": 1500,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "육교는 1.4 m 이상, 건물 승강기는 1.35 m 이상으로 서로 다르다."
+  },
+  {
+   "key": "doorWidthMm",
+   "labelKo": "문 열리는 폭",
+   "unit": "mm",
+   "min": 800,
+   "max": null,
+   "default": 900,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "frontSpaceMm",
+   "labelKo": "문 앞 빈 자리",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "가로와 세로 모두 1.5 m. 건물 승강기는 1.4 m면 된다."
+  },
+  {
+   "key": "towerWidthMm",
+   "labelKo": "탑 바깥 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": 3600,
+   "default": 2600,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "칸 1.6 m에 벽과 기계 자리를 더한 그림용 크기."
+  },
+  {
+   "key": "riseMm",
+   "labelKo": "올라가는 높이",
+   "unit": "mm",
+   "min": 4000,
+   "max": 12000,
+   "default": 6000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "차도 위 빈 높이에 다리 두께를 더한 값. 육교 높이에 맞춘다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "sides",
+   "labelKo": "놓는 곳",
+   "options": [
+    "길 양쪽",
+    "한쪽만"
+   ],
+   "basis": "law",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "key": "capacity",
+   "labelKo": "태우는 사람",
+   "options": [
+    "15명",
+    "9명(자리가 없을 때)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  },
+  {
+   "key": "doors",
+   "labelKo": "문 위치",
+   "options": [
+    "앞뒤로 지나감",
+    "들어간 문으로 나옴",
+    "옆으로 꺾임"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "skin",
+   "labelKo": "탑 겉면",
+   "options": [
+    "유리",
+    "금속판"
+   ],
+   "basis": "law",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "가장 작은 칸",
+   "params": {
+    "cabWidthMm": 1100,
+    "cabDepthMm": 1400,
+    "doorWidthMm": 800,
+    "capacity": "9명(자리가 없을 때)"
+   },
+   "whyKo": "보도가 좁아 탑을 작게 할 때"
+  },
+  {
+   "nameKo": "15명 타는 칸",
+   "params": {
+    "cabWidthMm": 1600,
+    "cabDepthMm": 1500,
+    "doorWidthMm": 900,
+    "capacity": "15명"
+   },
+   "whyKo": "육교 승강기의 기준 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.footbridge",
+   "ruleKo": "30 m 안에 횡단보도가 없는 육교는 승강기나 경사로를 함께 둔다",
+   "refs": [
+    "R11",
+    "R12"
+   ]
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "탑을 세우고도 보도의 걷는 폭이 남아야 한다",
+   "refs": [
+    "R13"
+   ]
+  },
+  {
+   "with": "sidewalk.tactile.dot",
+   "ruleKo": "부르는 단추 30 cm 앞에 점형블록을 깐다",
+   "refs": [
+    "R14"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목2)나)",
+   "force": "must",
+   "quote": "승강기 내부의 유효바닥면적은 폭 1.1미터 이상, 깊이 1.4미터 이상으로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "안쪽은 폭 1.1 m, 깊이 1.4 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호나목2) 후단",
+   "force": "must",
+   "quote": "이 경우 경사로ᆞ승강기 및 에스컬레이터에 관한 세부기준은 제2호마목부터 사목까지의 규정을 준용한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "육교와 지하도의 승강기, 경사로는 역(여객시설) 기준을 그대로 쓴다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제9호나목(1)",
+   "force": "must",
+   "quote": "폭 1.1미터 이상, 깊이 1.35미터 이상으로 하여야 한다. 다만, 신축하는 건물의 경우에는 폭을 1.6미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물 승강기 안쪽은 1.1 m × 1.35 m 이상, 새 건물은 폭 1.6 m 이상이다"
+  },
+  {
+   "ref": "R4",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목2)다)",
+   "force": "must",
+   "quote": "승강기 내부의 유효바닥면적은 폭 1.1미터 이상, 깊이 1.4미터 이상으로 하여야 한다. 다) 출입문의 통과 유효폭은 0.8미터 이상으로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "문은 80 cm 이상 열린다"
+  },
+  {
+   "ref": "R5",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목1)라)",
+   "force": "must",
+   "quote": "승강기의 전면에는 1.5미터×1.5미터 이상의 활동공간을 확보하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "승강기 앞은 1.5 m × 1.5 m를 비운다"
+  },
+  {
+   "ref": "R6",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제9호가목(2)",
+   "force": "must",
+   "quote": "승강기의 전면에는 1.4미터×1.4미터 이상의 활동공간을 확보하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물 승강기 앞은 1.4 m × 1.4 m를 비운다"
+  },
+  {
+   "ref": "R7",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목1)나)",
+   "force": "must",
+   "quote": "도로 양측에 1개소씩 설치하되, 지상 횡단이 가능한 곳에서는 도로편측에 1개소만 설치할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "승강기는 길 양쪽에 하나씩 둔다. 길 위로 건널 수 있으면 한쪽만 둬도 된다"
+  },
+  {
+   "ref": "R8",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목2)가)",
+   "force": "must",
+   "quote": "수송능력 및 규격은 15인승 이상을 기준으로 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "15명 이상 타는 크기가 기준이다"
+  },
+  {
+   "ref": "R9",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목2)가) 단서",
+   "force": "exception",
+   "quote": "9인승까지 완화할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "자리가 없으면 9인승까지 된다"
+  },
+  {
+   "ref": "R10",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목4)사)",
+   "force": "recommended",
+   "quote": "승강기 내부의 상황을 외부에서 알 수 있도록 승강기 전면의 일부에 유리를 사용할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "안이 보이게 앞면에 유리를 쓸 수 있다"
+  },
+  {
+   "ref": "R11",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호나목1)",
+   "force": "must",
+   "quote": "주변 30미터 이내에 횡단보도가 설치되어 있지 아니한 지하도 및 육교는 교통약자의 이용에 편리한 구조로 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "30 m 안에 횡단보도가 없으면 휠체어도 건널 수 있게 만든다"
+  },
+  {
+   "ref": "R12",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호나목2)",
+   "force": "recommended",
+   "quote": "지하도 또는 육교에는 완만한 경사로로써 계단을 갈음하거나 계단과 승강기ᆞ에스컬레이터 또는 경사로를 함께 설치할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "계단 대신 경사로를 놓거나, 계단에 승강기나 경사로를 함께 둔다"
+  },
+  {
+   "ref": "R13",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 2 1.3.2",
+   "force": "must",
+   "quote": "입체횡단시설, 도시철도 및 광역전철 출입구 등으로 인하여 보행안전구역의 유효폭이 축소되어서는 아니됨",
+   "file": "annex/BF인증기준_별표2_도로.txt",
+   "meaningKo": "육교나 지하철 입구 때문에 걷는 폭이 줄면 안 된다"
+  },
+  {
+   "ref": "R14",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호바목4)바)",
+   "force": "must",
+   "quote": "승강기의 호출버튼의 0.3미터 전면에는 점형블록을 설치하거나",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "부르는 단추 앞 30 cm에 점형블록을 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "육교와 함께 자주 보이고 크기 기준이 분명하다",
+ "unknownsKo": [
+  "탑 바깥 크기와 기계실 크기는 읽은 기준에 없다"
+ ],
+ "order": 83
+}

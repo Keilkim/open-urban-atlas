@@ -1,0 +1,233 @@
+{
+ "id": "school_yard",
+ "nameKo": "학교 운동장",
+ "aliases": [
+  "체육장",
+  "옥외체육장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.school_yard",
+ "descriptionKo": "학교 건물 앞의 넓은 흙·인조잔디 마당. 학생 수로 가장 작은 넓이가 정해진다.",
+ "parts": [
+  "흙 또는 인조잔디",
+  "축구 골대",
+  "농구대",
+  "달리기 선",
+  "조회대",
+  "울타리"
+ ],
+ "params": [
+  {
+   "key": "students",
+   "labelKo": "학생 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 600,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "넓이를 계산하는 데 쓰는 그림용 값"
+  },
+  {
+   "key": "yardAreaM2",
+   "labelKo": "운동장 넓이",
+   "unit": "m2",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "note": "초등학교 600명 이하 3,000㎡, 601~1,800명은 1,800 + 2 × 학생 수, 그 위는 3,600 + 학생 수. 중·고등학교는 더 넓다(R2, R3). 실내체육관이 있으면 더 작아도 된다(R4)"
+  },
+  {
+   "key": "yardLengthMm",
+   "labelKo": "긴 변",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 75000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "넓이만 정해져 있다. 75 × 40 m = 3,000㎡"
+  },
+  {
+   "key": "yardWidthMm",
+   "labelKo": "짧은 변",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "level",
+   "labelKo": "학교",
+   "options": [
+    "초등학교",
+    "중학교",
+    "고등학교"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "key": "surface",
+   "labelKo": "바닥",
+   "options": [
+    "흙",
+    "인조잔디"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "초등학교 600명",
+   "params": {
+    "level": "초등학교",
+    "students": 600,
+    "yardAreaM2": 3000
+   },
+   "whyKo": "가장 작은 넓이"
+  },
+  {
+   "nameKo": "초등학교 1,000명",
+   "params": {
+    "level": "초등학교",
+    "students": 1000,
+    "yardAreaM2": 3800,
+    "yardLengthMm": 80000,
+    "yardWidthMm": 48000
+   },
+   "whyKo": "1,800 + 2 × 1,000 = 3,800㎡"
+  },
+  {
+   "nameKo": "중학교 600명",
+   "params": {
+    "level": "중학교",
+    "yardAreaM2": 4200,
+    "yardLengthMm": 84000,
+    "yardWidthMm": 50000
+   },
+   "whyKo": "중학교는 4,200㎡부터"
+  },
+  {
+   "nameKo": "고등학교 600명",
+   "params": {
+    "level": "고등학교",
+    "yardAreaM2": 4800,
+    "yardLengthMm": 96000,
+    "yardWidthMm": 50000
+   },
+   "whyKo": "고등학교는 4,800㎡부터"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.school",
+   "ruleKo": "학교 건물과 붙은 땅에 둔다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "building.gymnasium",
+   "ruleKo": "실내체육관이 있으면 그 바닥 넓이의 2배를 뺄 수 있다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "landscape.hedge",
+   "ruleKo": "학교 둘레에 녹지를 둔다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "고등학교 이하 각급 학교 설립ㆍ운영 규정",
+   "article": "별표 2 초등학교 줄",
+   "force": "must",
+   "quote": "600명이하   601명이상 1,800명이하 1,801명이상\n초등학교·공민학교 및 이에\n준하는 각종학교\n 3,000         1,800+2N         3,600+N",
+   "file": "annex/학교설립규정_체육장.txt",
+   "meaningKo": "초등학교 운동장 넓이(㎡). 왼쪽부터 600명 이하, 601~1,800명, 1,801명 이상. N은 학생 수"
+  },
+  {
+   "ref": "R2",
+   "law": "고등학교 이하 각급 학교 설립ㆍ운영 규정",
+   "article": "별표 2 중학교 줄",
+   "force": "must",
+   "quote": "600명이하   601명이상 1,800명이하 1,801명이상\n중학교·고등공민학교 및 이\n에 준하는 각종학교\n 4,200         3,000+2N         4,800+N",
+   "file": "annex/학교설립규정_체육장.txt",
+   "meaningKo": "중학교 운동장 넓이"
+  },
+  {
+   "ref": "R3",
+   "law": "고등학교 이하 각급 학교 설립ㆍ운영 규정",
+   "article": "별표 2 고등학교 줄",
+   "force": "must",
+   "quote": "600명이하   601명이상 1,800명이하 1,801명이상\n고등학교·고등기술학교         및\n이에 준하는 각종학교\n 4,800         3,600+2N         5,400+N",
+   "file": "annex/학교설립규정_체육장.txt",
+   "meaningKo": "고등학교 운동장 넓이"
+  },
+  {
+   "ref": "R4",
+   "law": "고등학교 이하 각급 학교 설립ㆍ운영 규정",
+   "article": "별표 2 비고",
+   "force": "exception",
+   "quote": "교내에 수영장·체육관·강당·무용실등 실내체육시설이 있는 경우 실내체육시설 바닥면적의 2배 면적을 제외할 수 있다.",
+   "file": "annex/학교설립규정_체육장.txt",
+   "meaningKo": "실내 운동 시설이 있으면 운동장을 줄일 수 있다"
+  },
+  {
+   "ref": "R5",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제89조제1항제8호",
+   "force": "must",
+   "quote": "원칙적으로 교사부지와 연접된 곳에 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "운동장은 학교 건물 땅과 붙인다"
+  },
+  {
+   "ref": "R6",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제89조제1항제7호",
+   "force": "must",
+   "quote": "학교주변에는 녹지 등 차단공간을 둘 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "학교 둘레에 나무 띠를 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "학교마다 있고 학생 수로 넓이를 정하는 표가 있다",
+ "unknownsKo": [
+  "모양(가로·세로 비율)은 정해져 있지 않다"
+ ],
+ "order": 234
+}

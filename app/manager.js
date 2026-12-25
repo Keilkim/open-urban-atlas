@@ -7,7 +7,7 @@
   const groups = {
     road:'도로', sidewalk:'보도', curb:'연석', crossing:'횡단보도', drainage:'배수',
     traffic_control:'교통 제어', street_furniture:'가로시설', transit:'대중교통',
-    utility:'설비', landscape:'조경', building:'건물', vehicle:'차량', people:'사람',
+    utility:'설비', landscape:'조경', building:'건물', landmark:'서울 명소', vehicle:'차량', people:'사람',
     signage:'간판과 안내', micro_detail:'표면 세부'
   };
   const shots = {
@@ -51,8 +51,7 @@
     upload:'M4 16v4h16v-4M12 15V3M7 8l5-5 5 5',
     cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
     layers:'M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
-    label:'M4 4h8l9 9-8 8-9-9zM8 8h.2',
-    pick:'M5 3l15 9-7 1-3 7zM14 15l5 5'
+    label:'M4 4h8l9 9-8 8-9-9zM8 8h.2'
   };
   const icon = k => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
   const smallButton = (act,label,ic,extra='') => '<button type="button" class="ouam-icon" data-m="'+act+'" title="'+escape(label)+'" aria-label="'+escape(label)+'" '+extra+'>'+icon(ic)+'</button>';
@@ -94,104 +93,99 @@
   }
 
   const css = `
-  dialog.ouam {--de:#124d46;--ink:#183b37;--mut:#586f6b;--border:#dce5df;--gold:#f6aa38;--pale:#e6f1ed;
+  dialog.ouam {--de:var(--accent);--mut:var(--muted);--border:var(--edge);
     display:none;position:fixed;inset:0;box-sizing:border-box;max-width:none;max-height:none;margin:auto;
-    width:min(1390px,96vw);height:min(900px,94dvh);padding:0;border:0;border-radius:19px;background:#fff;
-    box-shadow:0 22px 85px #102e2f52;color:var(--ink);font:14px/1.45 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    width:min(1390px,96vw);height:min(900px,94dvh);padding:0;border:1px solid var(--edge);border-radius:var(--r2);background:var(--paper);
+    box-shadow:var(--lift);color:var(--ink);
     text-align:left;word-break:keep-all;overflow:hidden;}
   dialog.ouam[open] {display:flex;flex-direction:column}
-  dialog.ouam::backdrop {background:#102c30a1;backdrop-filter:blur(3px)}
   .ouam *{box-sizing:border-box;letter-spacing:normal}
-  .ouam :is(button,input,select){appearance:auto;margin:0;min-width:0;height:37px;border:1px solid #cedbd5;border-radius:9px;
-    padding:0 11px;background:white;color:var(--ink);font:inherit;line-height:1.2;box-shadow:none}
-  .ouam button {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;cursor:pointer;white-space:nowrap;font-weight:650;transition:none}
-  .ouam button:hover:not(:disabled){background:#edf5f1;border-color:#80a69e}
-  .ouam :is(button,input,select,a):focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  .ouam :is(button,input,select){appearance:auto;margin:0;min-width:0;height:37px;border:1px solid var(--border);border-radius:var(--r);
+    padding:0 11px;background:var(--paper);color:var(--ink);font:inherit;line-height:1.2;box-shadow:none}
+  .ouam button {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;cursor:pointer;white-space:nowrap;font-weight:500;transition:none}
+  .ouam button:hover:not(:disabled){background:var(--hover)}
+  .ouam :is(button,input,select,a):focus-visible{outline:2px solid var(--de);outline-offset:1px}
   .ouam button:disabled{opacity:.47;cursor:default}
   .ouam button svg,.ouam .ouam-ico svg{display:block;flex:none;width:17px;height:17px}
-  .ouam button.ouam-primary{background:var(--de);color:#fff;border-color:var(--de)}
-  .ouam button.ouam-primary:hover:not(:disabled){background:#21675f}
-  .ouam button.ouam-added{background:var(--pale);border-color:#bad8c9;color:#195a4b}
+  .ouam button.ouam-primary{background:var(--de);color:white;border-color:var(--de)}
+  .ouam button.ouam-primary:hover:not(:disabled){background:var(--de);filter:brightness(.92)}
+  .ouam button.ouam-added{background:var(--tint);color:var(--de)}
   .ouam .ouam-icon{padding:0;width:33px;height:33px;background:transparent;border-color:transparent}
-  .ouam .ouam-head{flex:none;display:flex;align-items:center;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border);background:#fff}
-  .ouam .ouam-head b{font-size:20px;letter-spacing:-.6px}
-  .ouam .ouam-head span{font-size:13px;color:var(--mut)}
-  .ouam .ouam-head button{margin-left:auto;border-color:var(--border)}
-  .ouam .ouam-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;color:var(--gold);background:var(--de)}
-  .ouam .ouam-mark svg{width:23px;height:23px}
+  .ouam .ouam-head{flex:none;display:flex;align-items:center;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border)}
+  .ouam .ouam-head b{font-size:var(--big);}
+  .ouam .ouam-head span{font-size:var(--text);color:var(--mut)}
+  .ouam .ouam-head button{margin-left:auto;width:36px;height:36px}
   .ouam .ouam-layout{display:grid;grid-template-columns:minmax(263px,26%) minmax(325px,1fr) minmax(270px,26%);min-height:0;flex:1}
   .ouam .ouam-pane{min-width:0;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:18px 16px}
-  .ouam .ouam-catalog{border-right:1px solid var(--border);background:#fbfcfa;padding-bottom:0}
+  .ouam .ouam-catalog{border-right:1px solid var(--border);background:var(--wash);padding-bottom:0}
   .ouam .ouam-group{display:flex;align-items:center;gap:7px;min-width:0}
   .ouam .ouam-grow{flex:1;min-width:0}
   .ouam .ouam-filter{display:grid;grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);gap:6px;margin:8px 0}
   .ouam .ouam-search{position:relative}
   .ouam .ouam-search input{width:100%;padding-left:34px}
   .ouam .ouam-search .ouam-ico{position:absolute;left:10px;top:10px;color:var(--mut)}
-  .ouam .ouam-catalog select{width:100%;padding:0 4px;font-size:13px}
-  .ouam .ouam-count{font-size:12px;color:var(--mut);display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
-  .ouam .ouam-link{height:27px;background:none;border:none;padding:0 4px;color:var(--de);font-size:13px}
-  .ouam .ouam-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfd1c9 transparent}
+  .ouam .ouam-catalog select{width:100%;padding:0 4px;font-size:var(--text)}
+  .ouam .ouam-count{font-size:var(--small);color:var(--mut);display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+  .ouam .ouam-link{height:27px;background:none;border:none;padding:0 4px;font-size:var(--text)}
+  .ouam .ouam-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
   .ouam .ouam-list{flex:1;padding:2px 4px 14px 1px}
   .ouam .ouam-entry{width:100%;display:flex;justify-content:flex-start;gap:9px;border:1px solid transparent;background:transparent;
     padding:8px;height:auto;text-align:left;margin-bottom:2px}
-  .ouam .ouam-entry[aria-pressed=true]{border-color:#a4cbbd;background:#e4f1ec;box-shadow:inset 3px 0 var(--de)}
-  .ouam .ouam-entry .ouam-thumb{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;background:#f0f4f1;
-    border-radius:8px;color:#81938c}
+  .ouam .ouam-entry[aria-pressed=true]{border-color:var(--border);background:var(--paper);font-weight:600}
+  .ouam .ouam-entry .ouam-thumb{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;background:var(--paper);
+    border-radius:var(--r);color:var(--mut)}
   .ouam .ouam-thumb>img,.ouam .ouam-thumb>svg{display:block;width:39px;height:39px;object-fit:contain;pointer-events:none}
   .ouam .ouam-entry b,.ouam .ouam-entry small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ouam .ouam-entry small{font:11px/1.4 ui-monospace,monospace;color:var(--mut);margin-top:3px}
-  .ouam .ouam-stage{font-size:11px;color:#667b73;flex:none}
-  .ouam .ouam-stage[data-made=true]{color:#11665b}
+  .ouam .ouam-entry small{font-size:var(--small);font-weight:400;color:var(--mut);margin-top:3px}
+  .ouam .ouam-stage{font-size:var(--small);color:var(--mut);flex:none}
   .ouam .ouam-detail{padding:20px 24px 30px;overflow:auto}
-  .ouam .ouam-title{margin:0;font-size:23px;line-height:1.3;letter-spacing:-.6px}
-  .ouam .ouam-tag{padding:4px 8px;background:#fdf0d7;color:#754416;border-radius:5px;font-size:12px;font-weight:650}
+  .ouam .ouam-title{margin:0;font-size:var(--big);line-height:1.3;}
+  .ouam .ouam-tag{color:var(--mut);font-size:var(--small)}
   .ouam .ouam-code{font:12px/1.5 ui-monospace,monospace;color:var(--mut);overflow-wrap:anywhere;margin:4px 0 13px}
-  .ouam .ouam-art{background-color:#f4f7f4;background-image:radial-gradient(#cbd9d4 .8px,transparent .8px);background-size:17px 17px;
-    border:1px solid var(--border);border-radius:13px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  .ouam .ouam-art{background:var(--wash);
+    border:1px solid var(--border);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;flex-direction:column;
     flex:none;height:clamp(180px,29dvh,305px);padding:18px;position:relative;overflow:hidden}
   .ouam .ouam-art>img,.ouam .ouam-art>svg{display:block;object-fit:contain;width:100%;height:100%}
-  .ouam .ouam-art>img{filter:drop-shadow(0 6px 3px #24483c1c)}
   .ouam .ouam-previewbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:9px}
   .ouam .ouam-views{display:flex;align-items:center;gap:3px}
-  .ouam .ouam-views button{padding:0 10px;font-size:13px;border-color:transparent;height:30px;color:var(--mut)}
-  .ouam .ouam-switch{background:#f0f4f1;border-radius:11px;padding:3px}
+  .ouam .ouam-views button{padding:0 10px;font-size:var(--text);border-color:transparent;height:30px;color:var(--mut)}
+  .ouam .ouam-switch{background:var(--wash);border-radius:var(--r);padding:2px}
   .ouam .ouam-switch button{background:transparent}
-  .ouam .ouam-views button[aria-pressed=true],.ouam .ouam-views button[aria-pressed=true]:hover{background:var(--de);color:white}
+  .ouam .ouam-views button[aria-pressed=true],.ouam .ouam-views button[aria-pressed=true]:hover{background:var(--paper);color:var(--ink);border-color:var(--border);font-weight:600}
   .ouam .ouam-actions{margin:15px 0;display:flex;flex-wrap:wrap;gap:8px}
   .ouam .ouam-actions button{flex:1;min-height:39px}
-  .ouam .ouam-description{line-height:1.65;font-size:14px;margin:0 0 6px}
+  .ouam .ouam-description{line-height:1.65;font-size:var(--text);margin:0 0 6px}
   .ouam .ouam-info{padding-top:14px;margin-top:14px;border-top:1px solid var(--border)}
-  .ouam .ouam-info h3,.ouam .ouam-settitle{font-size:15px;font-weight:750;line-height:1.4;margin:0 0 9px}
-  .ouam .ouam-muted{font-size:13px;color:var(--mut);line-height:1.6;overflow-wrap:anywhere}
-  .ouam .ouam-attr{padding:7px 0;border-bottom:1px dashed #e3eae6}
+  .ouam .ouam-info h3,.ouam .ouam-settitle{font-size:var(--title);font-weight:600;line-height:1.4;margin:0 0 9px}
+  .ouam .ouam-muted{font-size:var(--text);color:var(--mut);line-height:1.6;overflow-wrap:anywhere}
+  .ouam .ouam-attr{padding:7px 0;border-bottom:1px solid var(--border)}
   .ouam .ouam-attr:last-child{border-bottom:0}
-  .ouam .ouam-attr strong{font:600 13px ui-monospace,monospace;color:var(--de)}
-  .ouam .ouam-attr em{font-size:12px;font-style:normal;background:#f0f4f1;padding:2px 6px;border-radius:5px;margin-left:5px}
+  .ouam .ouam-attr strong{font:600 13px ui-monospace,monospace}
+  .ouam .ouam-attr em{font-size:var(--small);font-style:normal;color:var(--mut);margin-left:5px}
   .ouam .ouam-source{padding:6px 0}
-  .ouam .ouam-source a{color:var(--de);font-weight:650;text-underline-offset:2px}
+  .ouam .ouam-source a{color:var(--de);font-weight:600;text-underline-offset:2px}
   .ouam .ouam-source small{display:block;color:var(--mut);margin-top:3px}
-  .ouam .ouam-work{background:#f4f7f4;border-left:1px solid var(--border)}
-  .ouam .ouam-work select{width:100%;font-weight:650}
-  .ouam .ouam-work .ouam-settitle{margin:0;font-size:16px}
+  .ouam .ouam-work{background:var(--wash);border-left:1px solid var(--border)}
+  .ouam .ouam-work select{width:100%;font-weight:600}
+  .ouam .ouam-work .ouam-settitle{margin:0;font-size:var(--title)}
   .ouam .ouam-workhead{margin-bottom:13px}
-  .ouam .ouam-setmeta{font-size:12px;margin:8px 0;color:var(--mut)}
-  .ouam .ouam-empty{text-align:center;padding:25px 12px;line-height:1.65;font-size:14px;color:var(--mut)}
-  .ouam .ouam-empty b{color:var(--de);display:block;font-size:15px;margin-bottom:5px}
+  .ouam .ouam-setmeta{font-size:var(--small);margin:8px 0;color:var(--mut)}
+  .ouam .ouam-empty{text-align:center;padding:25px 12px;line-height:1.65;font-size:var(--text);color:var(--mut)}
+  .ouam .ouam-empty b{color:var(--ink);display:block;font-size:var(--title);margin-bottom:5px}
   .ouam .ouam-empty .ouam-ico svg{width:31px;height:31px;margin:0 auto 9px}
   .ouam .ouam-members{flex:1;min-height:75px;padding:2px 3px 6px 0}
-  .ouam .ouam-member{padding:9px;margin:0 0 6px;background:white;border:1px solid var(--border);border-radius:10px}
+  .ouam .ouam-member{padding:9px;margin:0 0 6px;background:var(--paper);border:1px solid var(--border);border-radius:var(--r)}
   .ouam .ouam-member .ouam-name{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-    text-align:left;height:28px;padding:0 2px;border:none;color:var(--de)}
-  .ouam .ouam-member label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);margin-left:auto;cursor:pointer}
+    text-align:left;height:28px;padding:0 2px;border:none}
+  .ouam .ouam-member label{display:inline-flex;align-items:center;gap:5px;font-size:var(--small);color:var(--mut);margin-left:auto;cursor:pointer}
   .ouam .ouam-member label input{width:14px;height:14px;accent-color:var(--de);padding:0}
   .ouam .ouam-member .ouam-icon{height:26px;width:26px}
   .ouam .ouam-file{border-top:1px solid var(--border);padding-top:13px}
-  .ouam .ouam-file button{font-size:13px;min-width:0}
+  .ouam .ouam-file button{font-size:var(--text);min-width:0}
   .ouam .ouam-file>.ouam-primary{width:100%;margin-bottom:7px}
   .ouam .ouam-file .ouam-group button{flex:1;padding:0 3px}
-  .ouam .ouam-status{margin-top:9px;color:var(--mut);font-size:12px;min-height:18px;overflow-wrap:anywhere}
-  .ouam .ouam-warn{color:#99412d;font-size:12px}
+  .ouam .ouam-status{margin-top:9px;color:var(--mut);font-size:var(--small);min-height:18px;overflow-wrap:anywhere}
+  .ouam .ouam-warn{color:var(--danger);font-size:var(--small)}
   .ouam .ouam-tabs{display:none}
   .ouam [hidden]{display:none!important}
   @media(max-width:960px){
@@ -199,21 +193,21 @@
     .ouam .ouam-pane{padding:13px 10px}
     .ouam .ouam-layout{grid-template-columns:245px minmax(300px,1fr) 244px}
     .ouam .ouam-actions{gap:5px}
-    .ouam .ouam-actions button{font-size:13px;padding:0 5px}
+    .ouam .ouam-actions button{font-size:var(--text);padding:0 5px}
   }
   @media(max-width:830px){
     dialog.ouam{width:100vw;height:100dvh;max-width:100vw;border-radius:0}
     .ouam .ouam-head{padding:11px 15px}
-    .ouam .ouam-head b{font-size:17px}
+    .ouam .ouam-head b{font-size:var(--title)}
     .ouam .ouam-head span{display:none}
     .ouam .ouam-layout{display:flex}
     .ouam .ouam-pane{display:none;flex:1;border:none;padding:14px 16px}
     .ouam[data-tab=catalog] .ouam-catalog,.ouam[data-tab=detail] .ouam-detail,.ouam[data-tab=work] .ouam-work{display:flex}
-    .ouam .ouam-tabs{display:flex;background:#f1f5f1;padding:6px 12px;gap:5px}
+    .ouam .ouam-tabs{display:flex;background:var(--wash);padding:6px 12px;gap:5px}
     .ouam .ouam-tabs button{flex:1;background:transparent;border:none}
-    .ouam .ouam-tabs button[aria-pressed=true],.ouam .ouam-tabs button[aria-pressed=true]:hover{background:var(--de);color:#fff}
+    .ouam .ouam-tabs button[aria-pressed=true],.ouam .ouam-tabs button[aria-pressed=true]:hover{background:var(--paper);color:var(--ink);border:1px solid var(--border);font-weight:600}
     .ouam .ouam-detail{padding-bottom:32px}
-    .ouam .ouam-actions button{font-size:14px}
+    .ouam .ouam-actions button{font-size:var(--text)}
   }
   `;
   let memory;
@@ -259,7 +253,7 @@
     try{
       const stored=localStorage.getItem(STORE);
       if(stored && !memory)library=validateLibrary(JSON.parse(stored),types);
-    }catch(e){warning='이전 저장 내용을 불러올 수 없습니다. JSON 백업을 이용하세요.';}
+    }catch(e){warning='이전 저장 내용을 불러올 수 없어요. JSON 백업을 이용하세요.';}
     const active=()=>library.sets.find(s=>s.setId===library.activeSetId);
     const memberFor=code=>active().members.find(m=>m.categoryCode===code);
     const pinned=m=>{
@@ -273,7 +267,7 @@
     const $$=selector=>[...dialog.querySelectorAll(selector)];
     dialog.innerHTML=`
       <style>${css}</style>
-      <div class="ouam-head"><div class="ouam-mark">${icon('layers')}</div><b id="ouam-heading">에셋과 세트</b>
+      <div class="ouam-head"><b id="ouam-heading">에셋 관리</b>
         <span>분류 ${rows.length}종　·　도형 ${made.filter(r=>r.kind==='asset').length}종　·　조합 ${made.filter(r=>r.kind==='recipe').length}종</span>
         ${smallButton('close','닫기','close')}</div>
       <div class="ouam-tabs">${[['catalog','목록'],['detail','상세'],['work','작업 세트']].map(([k,title])=>`<button data-m="tab" data-tab="${k}">${title}</button>`).join('')}</div>
@@ -309,14 +303,14 @@
     const list=$('.ouam-list'), detail=$('.ouam-detail'), members=$('.ouam-members');
     const nameForm=$('#ouam-editor'), nameInput=$('#ouam-name'), upload=$('#ouam-file');
     const say=text=>{$('.ouam-status').textContent=text;};
-    function save(text='이 브라우저에 작업 세트를 저장했습니다.'){
+    function save(text='이 브라우저에 작업 세트를 저장했어요.'){
       memory=library;
       try{
         localStorage.setItem(STORE,JSON.stringify(library));
         $('#ouam-warning').textContent='';
       }catch(e){
-        $('#ouam-warning').textContent='브라우저 저장 공간을 사용할 수 없습니다. 작업을 마치기 전에 JSON을 저장하세요.';
-        text='이 창에서만 변경 내용이 유지됩니다.';
+        $('#ouam-warning').textContent='브라우저 저장 공간을 사용할 수 없어요. 작업을 마치기 전에 JSON을 저장하세요.';
+        text='이 창에서만 변경 내용이 유지돼요.';
       }
       say(text);
     }
@@ -334,8 +328,8 @@
       }
     },{root:list,rootMargin:'100px'}):null;
     function showList(keep=false){
-      const query=q.value.trim(),compact=searchTerm(query);
-      const results=rows.filter(r=>{
+      let query=q.value.trim(),compact=searchTerm(query);
+      const matching=()=>rows.filter(r=>{
         const g=items[r.code]?.category||r.code.split('.')[0];
         if(group.value && g!==group.value)return false;
         const item=currentItem(r.code);
@@ -346,21 +340,26 @@
         return window.AtlasPalette.rank(r.code,query,r.name_ko,terms)>=0 ||
           [r.name_ko,...terms].some(t=>t && searchTerm(t).includes(compact));
       });
+      let results=matching();
+      // The same second look as in the palette.
+      const word=query && !results.length && !group.value && !stage.value &&
+        window.AtlasPalette.meant(query,rows.map(r=>r.name_ko),rows.map(r=>window.AtlasLots.aliases(r.code)));
+      if(word){query=word;compact=searchTerm(word);results=matching();}
       $('#ouam-total').textContent=`분류 ${results.length} / ${rows.length}`;
       if(!keep)list.scrollTop=0;
       if(!keep && results.length && (!results.some(r=>r.code===selected)||!$('.ouam-art'))){
         selected=results[0].code; showDetails();
       }
       if(!results.length){
-        detail.innerHTML='<div class="ouam-empty"><b>표시할 항목이 없습니다.</b>검색어나 필터를 변경하세요.</div>';
+        detail.innerHTML='<div class="ouam-empty"><b>표시할 항목이 없어요.</b>검색어나 필터를 변경하세요.</div>';
       }
       list.innerHTML=results.length?results.map(r=>{
         const item=currentItem(r.code);
         return `<button data-m="select" data-code="${escape(r.code)}" class="ouam-entry" aria-pressed="${selected===r.code}">
           <span class="ouam-thumb" aria-hidden="true">${thumbnails?'':preview(r.code,45)||icon(r.kind==='recipe'?'layers':'cube')}</span>
-          <span class="ouam-grow"><b>${escape(r.name_ko)}</b><small>${escape(r.code)}</small></span>
+          <span class="ouam-grow"><b>${escape(r.name_ko)}</b><small>${escape(groups[item?.category||r.code.split('.')[0]])}</small></span>
           <span class="ouam-stage" data-made="${!!item}">${memberFor(r.code)?'✓':item?(r.kind==='recipe'?'조합':'4뷰'):r.priority}</span></button>`;
-      }).join(''):`<div class="ouam-empty"><b>일치하는 분류가 없습니다.</b><button data-m="reset">전체 보기</button></div>`;
+      }).join(''):`<div class="ouam-empty"><b>일치하는 분류가 없어요.</b><button data-m="reset">전체 보기</button></div>`;
       if(thumbnails){
         thumbnails.disconnect()
         for(const node of list.querySelectorAll('.ouam-thumb'))thumbnails.observe(node)
@@ -377,9 +376,9 @@
         box.innerHTML=html;
         if(art?.lazy)connectImages(box)
       }else{
-        const message=item?.recipeId?'여러 도형을 연결하는 조합 규칙입니다.':'아직 제작하지 않은 분류입니다.';
+        const message=item?.recipeId?'여러 도형을 연결하는 조합 규칙이에요.':'아직 제작하지 않은 분류예요.';
         box.innerHTML=`<div class="ouam-empty"><div class="ouam-ico">${icon(item?'layers':'cube')}</div><b>${message}</b>
-          ${item?'캔버스에서 조합 결과를 확인하세요.':'사진을 라벨링할 수 있습니다.<br>세트 추가와 배치는 제작 후 가능합니다.'}</div>`;
+          ${item?'캔버스에서 조합 결과를 확인하세요.':'사진을 라벨링할 수 있어요.<br>세트 추가와 배치는 제작 후 가능해요.'}</div>`;
       }
       $$('[data-m=view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.angle)===angle)));
       $$('[data-m=preview]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preview===previewMode)));
@@ -427,12 +426,12 @@
         <div class="ouam-actions">
           ${t.kind==='asset'&&t.photo_protocol!=='concept_only'?`<button data-m="labels">${icon('label')} 라벨링</button>`:''}
           <button data-m="toggle"></button>
-          ${window.AtlasShelves.automatic(selected)?'<span>분류와 기존 도면에 쓰이는 부품입니다. 경계와 높이는 길에서 편집하세요.</span>':
-            `<button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${icon('pick')} ${selected===window.AtlasAvenue.support?'어린 가로수로 배치':'캔버스에 배치'}</button>`}
+          ${window.AtlasShelves.automatic(selected)?'<span>분류와 기존 도면에 쓰이는 부품이에요. 경계와 높이는 길에서 편집하세요.</span>':
+            `<button data-m="place" class="ouam-primary" ${item?'':'disabled'}>${selected===window.AtlasAvenue.support?'어린 가로수로 배치':'캔버스에 배치'}</button>`}
         </div>
         ${item?.views?`<div class="ouam-group"><button data-m="download-view" class="ouam-link">현재 시점 원본 SVG 저장</button>
           <button data-m="download-meta" class="ouam-link">원본 정보 JSON</button></div>
-          <div class="ouam-muted">원본 파일에는 장면 스타일이 적용되지 않습니다.</div>`:''}
+          <div class="ouam-muted">원본 파일에는 장면 스타일이 적용되지 않아요.</div>`:''}
         <p class="ouam-description">${escape(t.definition)}</p><div class="ouam-muted">${escape(t.exclude_or_distinguish)}</div>
         ${item?.design?.dimensions?`<div class="ouam-muted">설계 크기　${escape(item.design.dimensions.join(' × '))} mm</div>`:''}
         ${dependencies.length?`<div class="ouam-info"><h3>연결한 부품과 조합 ${dependencies.length}종</h3>
@@ -441,8 +440,8 @@
         <div class="ouam-info"><h3>촬영 구도</h3>${escape(shots[t.photo_protocol])}</div>
         ${plan?`<div class="ouam-info"><h3>제작과 확인</h3><div>${escape(plan.make)}</div><div class="ouam-muted">${escape(plan.check)}</div>
           ${item?.productionId?`<div class="ouam-muted">초안 제작 ${escape(item.productionId)} · 계획 ${escape(plan.production_id)}</div>`:''}</div>`:''}
-        <div class="ouam-info"><h3>${plan?'조사·제작 자료원':'참고 자료 후보'}</h3>${sources||'<div class="ouam-muted">이 분류에 연결된 개별 자료원이 아직 없습니다.</div>'}
-          <div class="ouam-muted">조사용 자료와 제작 계획은 현장 증빙과 별도로 관리합니다.</div></div>`;
+        <div class="ouam-info"><h3>${plan?'조사·제작 자료원':'참고 자료 후보'}</h3>${sources||'<div class="ouam-muted">이 분류에 연결된 개별 자료원이 아직 없어요.</div>'}
+          <div class="ouam-muted">조사용 자료와 제작 계획은 현장 증빙과 별도로 관리해요.</div></div>`;
       detail.scrollTop=0;
       artwork();updateToggle();
     }
@@ -458,13 +457,13 @@
             ${smallButton('up','위로 이동','arrow',i?'':'disabled')}${smallButton('remove',t.name_ko+' 해제','close')}</div>
           <div class="ouam-group"><small>${t.kind==='asset'?'도형':'조합'} · v${escape(m.memberVersion)}</small>
           <label><input type="checkbox" data-m="required" ${m.required?'checked':''}>필수</label></div>
-          ${pinned(m)?'':'<div class="ouam-warn">현재 원본과 다릅니다. 버전을 확인하고 다시 추가하세요.</div>'}
+          ${pinned(m)?'':'<div class="ouam-warn">현재 원본과 달라요. 버전을 확인하고 다시 추가하세요.</div>'}
         </div>`;
       }).join(''):`<div class="ouam-empty"><div class="ouam-ico">${icon('layers')}</div>
-        <b>아직 구성원이 없습니다.</b>상세 화면에서 필요한 도형이나<br>조합을 세트에 추가하세요.</div>`;
+        <b>아직 구성원이 없어요.</b>상세 화면에서 필요한 도형이나<br>조합을 세트에 추가하세요.</div>`;
       const button=$('[data-m=csv]');
       button.disabled=!count||stale;
-      button.title=stale?'원본이 달라진 항목을 먼저 확인하세요.':'현재 세트의 구성표만 저장합니다.';
+      button.title=stale?'원본이 달라진 항목을 먼저 확인하세요.':'현재 세트의 구성표만 저장해요.';
       updateToggle();
     }
     function editName(mode){
@@ -487,13 +486,13 @@
       const set=active();
       if(memberFor(code)){
         set.members=set.members.filter(m=>m.categoryCode!==code);
-        commit('세트에서 해제했습니다. 원본은 유지됩니다.');
+        commit('세트에서 해제했어요. 원본은 유지돼요.');
       }else{
         const item=currentItem(code);
         if(!item)return;
         set.members.push({categoryCode:code,memberType:types.get(code).kind,memberId:item.assetId||item.recipeId,
           memberVersion:item.version,memberSha256:item.sha256,role:code,required:true,order:set.members.length+1,reviewStatus:'pending'});
-        commit(types.get(code).name_ko+' 항목을 추가했습니다.');
+        commit(types.get(code).name_ko+' 항목을 추가했어요.');
         members.scrollTop=members.scrollHeight;
       }
     }
@@ -503,7 +502,7 @@
       const lines=s.members.map(m=>[s.setId,s.setVersion,'work',m.memberType,m.memberId,m.memberVersion,m.memberSha256,
         m.categoryCode,m.required,m.order,'pending'].join(','));
       download(s.setId+'.csv','\uFEFF'+[HEAD,...lines].join('\r\n')+'\r\n','text/csv;charset=utf-8');
-      say('선택한 작업 세트의 구성표를 저장했습니다.');
+      say('선택한 작업 세트의 구성표를 저장했어요.');
     }
     nameInput.addEventListener('input',()=>nameInput.setCustomValidity(''));
     nameForm.addEventListener('submit',e=>{
@@ -511,14 +510,14 @@
       const name=nameInput.value.trim(), add=nameForm.dataset.mode==='new';
       const duplicate=library.sets.some(s=>s.name===name&&(add||s!==active()));
       if(!name||duplicate){
-        nameInput.setCustomValidity(name?'이미 사용 중인 이름입니다.':'세트 이름을 입력하세요.');
+        nameInput.setCustomValidity(name?'이미 사용 중인 이름이에요.':'세트 이름을 입력하세요.');
         nameInput.reportValidity(); return;
       }
       if(add){
         const created=newSet(name);
         library.sets.push(created);library.activeSetId=created.setId;
       }else active().name=name;
-      editName();save(add?'새 세트를 만들었습니다.':'세트 이름을 변경했습니다.');showWork();showList(true);
+      editName();save(add?'새 세트를 만들었어요.':'세트 이름을 변경했어요.');showWork();showList(true);
     });
     setPicker.addEventListener('change',()=>{
       library.activeSetId=setPicker.value;save();showWork();showList(true);members.scrollTop=0;
@@ -529,17 +528,17 @@
       try{
         if(file.size>15_000_000)throw new Error('15 MB 이하의 작업 세트 JSON을 선택하세요.');
         const next=validateLibrary(JSON.parse((await file.text()).replace(/^\uFEFF/,'')),types);
-        if(next.sets.some(s=>s.members.some(m=>!currentItem(m.categoryCode))))throw new Error('미제작 분류가 포함된 세트는 복원할 수 없습니다.');
+        if(next.sets.some(s=>s.members.some(m=>!currentItem(m.categoryCode))))throw new Error('미제작 분류가 포함된 세트는 복원할 수 없어요.');
         if(!dialog.open)return;
         if((library.sets.length>1||active().members.length||active().name!=='첫 작업 세트') &&
            !window.confirm('현재 작업 세트 전체를 백업의 '+next.sets.length+'개 세트로 교체할까요? 현재 내용이 필요하면 먼저 JSON으로 저장하세요.'))return;
-        library=next;editName();save('작업 세트 '+next.sets.length+'개를 복원했습니다.');showWork();showList(true);
-      }catch(err){say(err instanceof SyntaxError?'JSON 파일을 읽을 수 없습니다.':err.message);}
+        library=next;editName();save('작업 세트 '+next.sets.length+'개를 복원했어요.');showWork();showList(true);
+      }catch(err){say(err instanceof SyntaxError?'JSON 파일을 읽을 수 없어요.':err.message);}
     });
     dialog.addEventListener('change',e=>{
       if(e.target.matches('[data-m=required]')){
         memberFor(e.target.closest('[data-code]').dataset.code).required=e.target.checked;
-        commit('필수 여부를 변경했습니다.');
+        commit('필수 여부를 변경했어요.');
       }
     });
     function reset(){q.value='';stage.value='';group.value='';showList();}
@@ -567,7 +566,7 @@
           const item=currentItem(selected)
           if(!window.VIEWS[selected]){
             art.retry()
-            say('그림을 불러오는 중입니다. 잠시 후 다시 시도하세요.')
+            say('그림을 불러오는 중이에요. 잠시 후 다시 시도하세요.')
             break
           }
           const mime='image/svg+xml;charset=utf-8'
@@ -596,11 +595,11 @@
         case 'remove':toggle(code);break;
         case 'up':{
           const entries=active().members, i=entries.indexOf(memberFor(code));
-          if(i>0){[entries[i-1],entries[i]]=[entries[i],entries[i-1]];commit('구성 순서를 변경했습니다.');}
+          if(i>0){[entries[i-1],entries[i]]=[entries[i],entries[i-1]];commit('구성 순서를 변경했어요.');}
           break;
         }
         case 'csv': saveCsv();break;
-        case 'json':download('atlas-worksets.json',JSON.stringify(library,null,2),'application/json');say('전체 세트를 JSON으로 저장했습니다.');break;
+        case 'json':download('atlas-worksets.json',JSON.stringify(library,null,2),'application/json');say('전체 세트를 JSON으로 저장했어요.');break;
         case 'import':upload.click();break;
         case 'place':if(currentItem(selected)){dialog.close();window.pickAsset(selected);}break;
         case 'labels':dialog.close();window.openLabels(selected);break;
@@ -611,7 +610,7 @@
     document.body.appendChild(dialog);
     tab(types.has(initialCode)?'detail':'catalog');
     showList(true);showDetails();showWork();
-    say('CSV는 현재 세트, JSON은 전체 세트를 저장합니다.');
+    say('CSV는 현재 세트, JSON은 전체 세트를 저장해요.');
     $('#ouam-warning').textContent=warning;
     dialog.showModal();
     list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});

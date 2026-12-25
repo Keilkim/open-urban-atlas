@@ -1,0 +1,172 @@
+{
+ "id": "rooftop_garden",
+ "nameKo": "옥상 정원",
+ "aliases": [
+  "옥상녹화",
+  "하늘정원"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "building.rooftop.garden",
+ "descriptionKo": "옥상에 흙을 깔고 풀과 나무를 심은 자리. 산책로와 의자가 있다.",
+ "parts": [
+  "잔디",
+  "작은 나무",
+  "산책로",
+  "파고라",
+  "난간"
+ ],
+ "params": [
+  {
+   "key": "soilMm",
+   "labelKo": "흙 두께",
+   "unit": "mm",
+   "min": 150,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "풀 150, 작은 나무 300, 큰 떨기나무 450, 키 큰 나무 700 mm 이상. 가벼운 인공 흙이면 100~600 mm로 줄어든다"
+  },
+  {
+   "key": "bedMm",
+   "labelKo": "심는 자리의 한 변",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "1㎡ 이상"
+  },
+  {
+   "key": "railMm",
+   "labelKo": "난간 높이",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "areaM2",
+   "labelKo": "심은 자리 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 150,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "plant",
+   "labelKo": "심는 것",
+   "options": [
+    "풀",
+    "작은 나무",
+    "큰 떨기나무",
+    "키 큰 나무"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "풀만",
+   "params": {
+    "plant": "풀",
+    "soilMm": 150
+   },
+   "whyKo": "가벼운 옥상"
+  },
+  {
+   "nameKo": "작은 나무",
+   "params": {
+    "plant": "작은 나무",
+    "soilMm": 300
+   },
+   "whyKo": "보통"
+  },
+  {
+   "nameKo": "키 큰 나무",
+   "params": {
+    "plant": "키 큰 나무",
+    "soilMm": 700
+   },
+   "whyKo": "튼튼한 옥상"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.rooftop.railing",
+   "ruleKo": "둘레 난간은 마감면에서 1.2 m 이상",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 46 옥상녹화 (국토교통부고시 제2024-743호)",
+   "article": "1.6.1(1)",
+   "force": "must",
+   "quote": "옥상 이용면(녹화, 시설, 포장 마감면)에 접한 파라펫은 건축법에 따른 안전 높이(1.2m)를 확보하여야 한다.",
+   "file": "guides/kds34/KDS_34_70_46_옥상녹화.txt",
+   "meaningKo": "난간 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경기준",
+   "article": "제15조제1항",
+   "force": "must",
+   "quote": "초화류 및 지피식물 : 15센티미터 이상 (인공토양 사용시 10센티미터 이상) 2. 소관목 : 30센티미터 이상 (인공토양 사용시 20센티미터 이상) 3. 대관목 : 45센티미터 이상 (인공토양 사용시 30센티미터 이상) 4. 교목 : 70센티미터 이상 (인공토양 사용시 60센티미터 이상)",
+   "file": "admrules/국토교통부___본부__고시__조경기준__본문.md",
+   "meaningKo": "심는 것마다 필요한 흙 두께"
+  },
+  {
+   "ref": "R3",
+   "law": "조경기준",
+   "article": "제4조제2호",
+   "force": "must",
+   "quote": "하나의 식재면적은 한 변의 길이가 1미터 이상으로서 1제곱미터 이상이어야 한다.",
+   "file": "admrules/국토교통부___본부__고시__조경기준__본문.md",
+   "meaningKo": "심는 자리의 최소 크기"
+  },
+  {
+   "ref": "R4",
+   "law": "조경기준",
+   "article": "제18조제1호",
+   "force": "must",
+   "quote": "높이 1.2미터 이상의 난간 등의 안전구조물을 설치하여야 한다.",
+   "file": "admrules/국토교통부___본부__고시__조경기준__본문.md",
+   "meaningKo": "옥상 정원의 난간"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "공공건물 옥상에 늘고 있다",
+ "order": 319
+}

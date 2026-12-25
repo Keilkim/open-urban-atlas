@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from studio import picture
 from test_drawing import illustration
 from test_web import DIST, StaticFiles, WebServer
 
@@ -67,14 +68,11 @@ def check(browser, origin):
     # Simulate the editor shown in DevTools, then import, edit and export a local picture.
     page.click('[data-shelf=road]')
     page.locator('#tiles [data-code="road.straight"] svg [data-ground="asphalt"]').first.wait_for()
-    page.click('#environment')
     page.click('[data-sky=night]')
-    page.click('#closeLight')
     page.click('#blank')
     page.click('#newDrawing')
-    page.set_input_files('#drawingFile', illustration(page))
+    picture(page, illustration(page))
     page.click('#drawingPlace')
-    page.locator('#canvas').click(position=dict(x=480, y=320))
     page.click('#pointer')
     page.click('#save')
     with page.expect_download() as doc:
@@ -83,7 +81,7 @@ def check(browser, origin):
     assert json.loads(data)['objects'][0]['code'] == 'drawing.1'
     assert b'data:image' not in data
     page.set_input_files('#sceneFile', dict(name='local.json', mimeType='application/json', buffer=data))
-    expect(page.locator('#hint')).to_contain_text('작업본을 열었습니다')
+    expect(page.locator('#hint')).to_contain_text('작업본을 열었어요')
     page.set_input_files('#sceneFile', dict(name='large.facility.json', mimeType='application/json',
                                             buffer=b' ' * 65537))
     expect(page.locator('#hint')).to_contain_text('64 KB')
@@ -154,7 +152,7 @@ def check_map_sample(browser, origin):
     page.route(url, lambda route: route.fulfill(status=200, content_type='application/json',
                                                 body=original + b'\n'), times=1)
     page.click('#blank')
-    page.click('#startMap')
+    page.click('#quickMap')
     expect(page.locator('#mapError')).to_be_visible()
     expect(page.locator('#mapApply')).to_be_disabled()
     expect(page.locator('#mapAll')).to_be_hidden()
@@ -164,7 +162,7 @@ def check_map_sample(browser, origin):
     expect(page.locator('#mapSourceCredit')).to_be_visible()
     page.click('#mapAll')
     page.keyboard.press('Escape')
-    page.click('#startMap')
+    page.click('#quickMap')
     expect(page.locator('#mapSize')).to_have_text('415 × 400 m')
     assert urls.count(url) == 2 and not errors, errors
     page.close()

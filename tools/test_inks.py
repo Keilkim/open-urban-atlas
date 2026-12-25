@@ -199,6 +199,55 @@ def run(browser, entry):
         assert_objects(restored, selected_id)
         assert_svg(custom, common)
 
+        # A lot is drawn from kept pieces. One step back shows the colour before, not the last one.
+        click('#blank')
+        click('#tiles [data-brush="site"]')
+        area = page.locator('#canvas').bounding_box()
+        page.mouse.move(area['x'] + area['width']*.4, area['y'] + area['height']*.5)
+        page.mouse.down()
+        page.mouse.move(area['x'] + area['width']*.6, area['y'] + area['height']*.55, steps=8)
+        page.mouse.up()
+        click('#pointer')
+        page.locator('#draw .unit').first.click()
+        if page.is_hidden('#objectPaint'):
+            click('#toggleProperties')
+        click('#objectPaint')
+        drawn = lambda color: color in page.locator('#draw').evaluate('n => n.outerHTML.toLowerCase()')
+        set_ink('fill', '#a1b2c3')
+        assert drawn('#a1b2c3')
+        set_ink('fill', '#c3b2a1')
+        assert drawn('#c3b2a1') and not drawn('#a1b2c3')
+        click('#undo')
+        assert drawn('#a1b2c3') and not drawn('#c3b2a1')
+
+        # A sidewalk that is selected as one is painted, counted, taken back and reset as one.
+        strip = page.evaluate("""() => ({...ATLAS.scene, sceneId: 'SC-LOCAL', view: 45, objects: [0, 1, 2, 3].map(i => {
+            const {version, sha256} = ATLAS.items['sidewalk.paving'];
+            return {...Recipes.create('cell' + i, 'sidewalk.paving', i * 3000, 0, 0, 0, {pavingGroup: 'strip'}), version, sha256};
+        })})""")
+        load(json.dumps(strip).encode('utf-8'), 4)
+
+        def cell_inks():
+            return [item.get('ink') for item in scene()['objects']]
+
+        def paint_strip():
+            page.locator('#draw .unit').nth(1).click()
+            if page.is_hidden('#objectPaint'):
+                click('#toggleProperties')
+            click('#objectPaint')
+
+        paint_strip()
+        set_ink('fill', LOCAL['fill'])
+        assert cell_inks() == [{'fill': LOCAL['fill']}]*4
+        click('#scopeAll')
+        assert '따로 바꾼 물체 1개' in page.inner_text('#inspector .inkScopeHint')
+        click('#undo')
+        assert cell_inks() == [None]*4
+        click('#redo')
+        paint_strip()
+        click('#paletteReset')
+        assert cell_inks() == [None]*4
+
         # Import the project's older scene without requiring any per-object ink keys.
         legacy = json.loads((ROOT / 'scenes' / 'intersection.json').read_text(encoding='utf-8'))
         legacy.pop('ink', None)
@@ -214,9 +263,12 @@ def run(browser, entry):
             expected = json.loads(example_path.read_text())
             click('#blank')
             page.set_input_files('#sceneFile', example_path)
-            page.locator('#hint').filter(has_text='열었습니다').wait_for(state='attached')
+            page.locator('#hint').filter(has_text='열었어요').wait_for(state='attached')
             for key in ('style', 'objects', 'ink'):
-                assert scene()[key] == expected[key], (example, key)
+                value = scene()[key]
+                if key == 'style':  # a role added after the file was saved gets its default
+                    value = {role: value[role] for role in expected[key]}
+                assert value == expected[key], (example, key)
             for angle in (135, 225, 315, 45):
                 click('#chooseView')
                 click(f'#paletteDirections [data-angle="{angle}"]')

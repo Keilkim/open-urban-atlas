@@ -1,0 +1,252 @@
+{
+ "id": "market_arcade",
+ "nameKo": "전통시장 아케이드",
+ "aliases": [
+  "시장 지붕",
+  "비 가리개",
+  "전통시장"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "building.market_arcade",
+ "descriptionKo": "시장 골목 위에 길게 씌운 투명한 지붕. 양쪽은 작은 가게가 이어진다.",
+ "parts": [
+  "둥근 투명 지붕",
+  "기둥",
+  "가운데 환기 지붕",
+  "시장 이름 문",
+  "줄 조명",
+  "가게 차양",
+  "앞 좌판"
+ ],
+ "params": [
+  {
+   "key": "spanMm",
+   "labelKo": "지붕 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 7000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "법에 정한 폭이 없다. 사례는 군포 7 m 안팎, 함평 6.7 m"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "지붕 꼭대기 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 7800,
+   "step": 200,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "법에 정한 높이가 없다. 의왕 사례가 7.8 m"
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "아래로 비울 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 4500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "차가 다니는 길 위라면 지킬 높이. 형편이 어려운 작은 길은 4.2 m(R5)"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 60000,
+   "step": 6000,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "사례는 44 m, 116 m, 190 m"
+  },
+  {
+   "key": "postGapMm",
+   "labelKo": "기둥 사이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕 모양",
+   "options": [
+    "둥근 지붕",
+    "박공지붕",
+    "평평한 지붕",
+    "양쪽 캐노피만"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "gate",
+   "labelKo": "입구 문",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "골목 시장",
+   "params": {
+    "spanMm": 6700,
+    "lengthMm": 44000,
+    "heightMm": 6500
+   },
+   "whyKo": "함평 사례의 폭과 길이. 높이는 그림용"
+  },
+  {
+   "nameKo": "큰 시장",
+   "params": {
+    "spanMm": 7000,
+    "lengthMm": 116000,
+    "gate": "있음"
+   },
+   "whyKo": "군포 산본시장 사례"
+  },
+  {
+   "nameKo": "양쪽 캐노피만",
+   "params": {
+    "roof": "양쪽 캐노피만",
+    "spanMm": 8000,
+    "heightMm": 5000
+   },
+   "whyKo": "가운데가 트인 거리. 크기는 그림용"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "골목 위를 덮는다. 차가 다니면 4.5 m를 비운다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "building.commercial",
+   "ruleKo": "양쪽에 1~2층 가게가 붙는다",
+   "refs": []
+  },
+  {
+   "with": "building.awning",
+   "ruleKo": "가게마다 차양을 단다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "사례: 의왕도깨비시장 아케이드 (KPI뉴스)",
+   "article": "기사",
+   "force": "recommended",
+   "quote": "시설은 전체 길이 190m, 높이 7.8m 규모로, 아케이드와 캐노피가 병행 설치된다.",
+   "file": "web/market_arcade_uiwang.txt",
+   "meaningKo": "의왕도깨비시장 사례"
+  },
+  {
+   "ref": "R2",
+   "law": "사례: 군포 산본시장 아케이드 (헤럴드경제)",
+   "article": "기사",
+   "force": "recommended",
+   "quote": "길이 115.98m, 너비 7m 내외로 조성됐으며",
+   "file": "web/market_arcade_gunpo_20250924.txt",
+   "meaningKo": "군포 산본시장 사례"
+  },
+  {
+   "ref": "R3",
+   "law": "사례: 함평 전통시장 아케이드 (아시아경제)",
+   "article": "기사(영문)",
+   "force": "recommended",
+   "quote": "along a 44m section (6.7m wide)",
+   "file": "web/market_arcade_hampyeong_2020.txt",
+   "meaningKo": "함평시장 사례"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차가 다니는 길 위에 비워 둘 높이"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길에서 어쩔 수 없을 때"
+  },
+  {
+   "ref": "R6",
+   "law": "건축법 시행령",
+   "article": "제15조제3항",
+   "force": "exception",
+   "quote": "제1항에 따른 가설건축물 중 시장의 공지 또는 도로에 설치하는 차양시설에 대하여는 법 제46조 및 법 제55조를 적용하지 아니한다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "시장 지붕은 건축선과 건폐율 규칙을 받지 않는다. 그래서 길 위를 덮을 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "논문: 전통시장 아케이드의 설치 및 관리 효율화 방안 연구 (Journal of Distribution Science 10권, 2012)",
+   "article": "논문 초록",
+   "force": "recommended",
+   "quote": "다양한 시설에 대한 명확한 설치기준과 유지 및 관리에 대한 기준이 마련되어 있지 않은 실정이다",
+   "file": "web/market_arcade_paper_2012.txt",
+   "meaningKo": "설치 기준이 없다고 지적한 2012년 논문"
+  },
+  {
+   "ref": "R8",
+   "law": "전통시장 및 상점가 육성을 위한 특별법",
+   "article": "제20조제1항제2호",
+   "force": "recommended",
+   "quote": "공동시설: 상인이나 고객이 공동으로 이용하는 비 가리개",
+   "file": "statutes/전통시장및상점가육성을위한특별법__법률.md",
+   "meaningKo": "법에서 부르는 이름은 \"비 가리개\""
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "지붕은 길 위에 놓는 가설건축물이라 건폐율을 보지 않는다(R6)."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "시장마다 있지만 폭과 높이를 정한 법이 없다",
+ "unknownsKo": [
+  "지붕 폭·높이·기둥 간격의 기준",
+  "2012년 뒤에 기준이 생겼는지는 확인하지 못했다"
+ ],
+ "order": 279
+}

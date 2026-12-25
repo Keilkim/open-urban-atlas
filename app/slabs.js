@@ -8,6 +8,7 @@
     'curb.transition.left': [1, 0],
     'curb.transition.right': [0, 1]
   };
+  const siteFill = '#ece6d9';
 
   // Divide a shared edge into disjoint runs before painting. The shoulder
   // of a crossing can continue across the seam between two road modules.
@@ -54,21 +55,24 @@
 
     const repeat = Math.max(1, Math.min(12, Math.trunc(options.repeat) || 1));
     const roadWidth = options.roadWidthMm || 7200;
-    const rise = [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
+    // Private ground can stand far above the street, with walls down to it.
+    const high = paving && options.site === true && options.walkHeightMm > 200;
+    const rise = high || [0,100,150,200].includes(options.walkHeightMm) ? options.walkHeightMm : 150;
     const unit = road ? 7200 : paving ? 3000 : ramp ? (options.widthMm || 1800) : 1200;
-    const x = (bike ? 4800 : bus ? options.widthMm || 7200 : road && options.lengthMm || repeat * unit) / 2;
+    const x = (bike ? 4800 : bus ? options.widthMm || 7200 : (road || paving) && options.lengthMm || repeat * unit) / 2;
     const y = road ? roadWidth / 2 : bike ? 900 : bus ? 1600 : paving ? (options.walkWidthMm||3000)/2 : ramp ? 750 : 150;
     const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
     const original = ink.mode === 'original' && !ink.fill;
-    const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? '#ece6d9' : style.sidewalkFill : style.curbFill);
+    const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? siteFill : style.sidewalkFill : style.curbFill);
     const parts = [];
     const joins=item.joins, trims=joins?.trims||[];
     const gaps=[...(item.gaps||[]),...(joins?.edges||[])];
     const curves=item.curves||[],corner=root.AtlasSideCorners;
-    const {panels,shared=[]}=item.mask||{};
+    // `round`: a piece of a lot that ends at the outer kerb of a bend.
+    const {panels,shared=[],rims,fills=[],round}=item.mask||{},around=root.AtlasBendWalks;
     const lowered=paving&&rise?curves.filter(c=>c.lowered):[];
     let limits=panels;
-    let clipping=!!(curves.length||panels);
+    let clipping=!!(curves.length||panels||round);
     function openRuns(cuts){
       const runs=[];
       let a=-x;
@@ -86,6 +90,7 @@
     // for the top surface, paving joints and vertical sides.
     function point(u,v,z=0){return clipping?[u,v,z]:project(u,v,z)}
     function clipped(vertices,kind){
+      if(round&&!(vertices=around.clip(vertices,round)).length)return [];
       return corner.fragments(vertices,limits,curves).map(part=>{
         const surface=lowered.length?corner.drape(part,lowered,rise):part;
         if(kind==='curb-face'&&surface.every(p=>p[2]===0))return [];
@@ -225,11 +230,55 @@
       const height = v=>ramp ? rise*(y-v)/(2*y) : rise;
       const [a,b,c,d] = slab(-y,y,rise,height(y));
       const runs=openRuns(gaps);
+      // Seen from some sides a wall inside a curve stands behind its own ground.
+      const curbColor=ink.fill||style.curbFill,bent=rims?around.curbs(item.mask,x,y):[];
+      // The wall below a round kerb, as far as it faces the viewer.
+      const wall=({rim,sx,sy,z,lowered})=>{
+        if(lowered||z>=rise)return;
+        const top=p=>point(...p,rise),floor=p=>point(...p,z),joints=[],edges=[],arc=[0];
+        for(let i=1;i<rim.length;i++)arc.push(arc[i-1]+Math.hypot(rim[i][0]-rim[i-1][0],rim[i][1]-rim[i-1][1]));
+        // The outward normal to the arc faces the road.
+        const hidden=i=>sx*vx*Math.abs(rim[i][1]-rim[i-1][1])+sy*vy*Math.abs(rim[i][0]-rim[i-1][0])>=0;
+        // The straight wall that the curve leaves or reaches may face away. In the
+        // middle of a curve the next piece of the lot goes on with it.
+        const facing=([u,v],i)=>{
+          const across=Math.abs(Math.abs(u)-x)<1,along=Math.abs(Math.abs(v)-y)<1;
+          const on=e=>e.axis==='x'?across&&e.sign===Math.sign(u)&&v>=e.from-1&&v<=e.to+1:along&&e.sign===Math.sign(v)&&u>=e.from-1&&u<=e.to+1;
+          return shared.some(on)?!hidden(i):across?u*vx>0:v*vy>0;
+        };
+        const metre=arc.at(-1)/Math.max(1,Math.round(arc.at(-1)/1000));
+        let shown=rim.length>1&&facing(rim[0],1);
+        for(let i=1;i<rim.length;i++){
+          const a=rim[i-1],b=rim[i];
+          if(high&&hidden(i)===shown)edges.push([top(a),floor(a)]);
+          shown=!hidden(i);
+          if(!shown)continue;
+          face([top(a),top(b),floor(b),floor(a)],curbColor,original?.76:.89,'curved-curb-face');
+          outline([[floor(a),floor(b)]]);
+          // The joints of a high wall go on round the corner.
+          if(high)for(let n=Math.ceil(arc[i-1]/metre-1e-6);n*metre<arc[i]-1;n++){
+            const k=(n*metre-arc[i-1])/(arc[i]-arc[i-1]),at=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+            joints.push([top(at),floor(at)]);
+          }
+        }
+        if(high&&rim.length>1){
+          if(shown!==facing(rim.at(-1),rim.length-1))edges.push([top(rim.at(-1)),floor(rim.at(-1))]);
+          detail(joints,.68);
+          lines(edges,outer,outside*.85,'outerStroke');
+        }
+      };
+      if(round){clipping=false;for(const run of bent)wall(run);clipping=true}
       if(!gaps.length)face([a,b,c,d],ramp&&!rise?(ink.fill||style.sidewalkFill):fill,1,ramp&&rise?'slope':'pavement');
       else for(const [lo,hi] of runs)
         face([point(lo,-y,rise),point(hi,-y,rise),point(hi,y,rise),point(lo,y,rise)],fill,1,'pavement');
-      const joints=[], row = ramp ? 300 : options.site ? 3000 : 500, pitch = ramp ? 300 : options.site ? 3000 : 750;
-      for(let v=-y, j=0; v<y; v+=row,j++) {
+      // A lot strip of a free size is one row, however deep it is.
+      const deep = options.lengthMm ? 2*y : 3000;
+      const joints=[], row = ramp ? 300 : options.site ? deep : 500, pitch = ramp ? 300 : options.site ? 3000 : 750;
+      // A lot in pieces keeps the joints of the whole.
+      if(item.grain){
+        for(const v of item.grain.v)joints.push([point(-x,v,rise),point(x,v,rise)]);
+        for(const u of item.grain.u)joints.push([point(u,-y,rise),point(u,y,rise)]);
+      }else for(let v=-y, j=0; v<y; v+=row,j++) {
         const end=Math.min(y,v+row), z=height(v), next=height(end);
         if (j) for(const [lo,hi] of runs)joints.push([point(lo,v,z),point(hi,v,z)]);
         const step=!ramp && j%2 ? pitch/2 : pitch;
@@ -253,13 +302,20 @@
           }
         }
       }
-      if (inside && !ink.fill && inner===style.innerStroke && ink.mode!=='mono')
-        lines(joints,style.sharedSeam,inside*.57,'sharedSeam');
-      else detail(joints,.44);
+      // The next block of the lot is drawn after this one. Reach a little below
+      // it, or what lies behind them both shines through the joint.
+      if(high)for(const {axis,sign,from,to} of shared){
+        const side=axis==='y'?y:x, near=side-40, far=side+40;
+        if(sign*(axis==='y'?vy:vx)<=0)continue;
+        face([[from,near],[to,near],[to,far],[from,far]].map(([u,n])=>
+          axis==='y'?point(u,sign*n,rise):point(sign*n,u,rise)),fill,1,'pavement');
+      }
+      const seams=joints=>inside && !ink.fill && inner===style.innerStroke && ink.mode!=='mono'?
+        lines(joints,style.sharedSeam,inside*.57,'sharedSeam'):detail(joints,.44);
+      seams(joints);
       if (paving) {
         // Contact coordinates are already local to this pavement, including
         // the road elevation. Only the side facing the viewer is exposed.
-        const curbColor = ink.fill || style.curbFill;
         const exposed=lowered.length?(panels||[[-x,-y,x,y]]).flatMap(([l,t,r,b])=>
           runs.map(([a,c])=>[Math.max(l,a),t,Math.min(r,c),b]).filter(p=>p[0]<p[2])):null;
         if(lowered.length){
@@ -276,6 +332,8 @@
           }
           limits=panels;
         }
+        const sides=shared.filter(edge=>edge.axis==='y');
+        const turning=sides.some(edge=>edge.turns)&&sides.every(edge=>edge.sign===sides[0].sign);
         for(const axis of ['x','y']) for(const sign of [-1,1]) {
           const alongX=axis==='y', half=alongX?x:y;
           if(!alongX&&gaps.some(c=>sign*x>=c.from&&sign*x<=c.to))continue;
@@ -296,7 +354,9 @@
             if(b<=a)continue;
             const rim=[at(a),at(b)];
             if(baseZ===null) {
-              if(alongX&&!options.site)outline([rim]);
+              // The open end of a strip stays light. Where the strip turns, its
+              // end is the outer side of the next one.
+              if((alongX||turning)&&!options.site)outline([rim]);
               else detail([rim],.38);
               continue;
             }
@@ -315,25 +375,34 @@
             for(let i=0;i<count;i++){
               const u=a+i*(b-a)/count;
               const section=[at(u,300),at(u)];
-              if(visible)section.push(at(u,0,baseZ));
+              // Cut round, a high wall keeps its joints upright.
+              if(high&&visible)joints.push([at(u),at(u,0,baseZ)]);
+              else if(visible)section.push(at(u,0,baseZ));
               joints.push(section);
             }
             detail(joints,.68);
           }
-        }
-        if(clipping){
-          clipping=false;
-          for(const run of corner.curbs(curves,x,y,exposed)){
-            if(run.z>=rise)continue;
-            const top=p=>point(...p,run.lowered?run.z:rise),floor=p=>point(...p,run.z);
-            const {rim,back,sx,sy}=run;
-            for(let i=1;!run.lowered&&i<rim.length;i++){
-              const a=rim[i-1],b=rim[i];
-              // The outward normal to the arc faces the road.
-              if(sx*vx*Math.abs(b[1]-a[1])+sy*vy*Math.abs(b[0]-a[0])>=0)continue;
-              face([top(a),top(b),floor(b),floor(a)],curbColor,original?.76:.89,'curved-curb-face');
-              outline([[floor(a),floor(b)]]);
+          // Where a wall turns there is an edge, where it meets another a crease.
+          if(high&&visible)for(const c of contacts){
+            if(c.axis!==axis||c.sign!==sign||c.baseZ>=rise)continue;
+            for(const [i,u] of [c.from,c.to].entries()){
+              if(!c.ends[i]||!runs.some(r=>Math.abs((i?r.b:r.a)-u)<1))continue;
+              const edge=[[at(u),at(u,0,c.baseZ)]];
+              if(c.ends[i]===1)lines(edge,outer,outside*.85,'outerStroke');
+              else detail(edge);
             }
+          }
+        }
+        if(clipping||rims){
+          clipping=false;
+          for(const bend of fills){
+            face(around.area(bend).map(p=>point(...p,rise)),fill,1,'pavement');
+            seams(around.joints(bend).map(line=>line.map(p=>point(...p,rise))));
+          }
+          for(const run of corner.curbs(curves,x,y,exposed).concat(bent)){
+            if(run.z>=rise)continue;
+            if(!round)wall(run);
+            const top=p=>point(...p,run.lowered?run.z:rise),{rim,back}=run;
             face(run.top.map(top),curbColor,1,run.lowered?'lowered-curb':'curved-curb');
             if(rim.length>1)lines([rim.map(top)],outer,outside*.85,'outerStroke');
             if(back.length>1)detail([back.map(top)],.84);
@@ -372,5 +441,5 @@
     return {html:'<g stroke-linecap="round" stroke-linejoin="round">'+parts.join('')+'</g>',box};
   }
 
-  root.AtlasSlabs={draw};
+  root.AtlasSlabs={draw,siteFill};
 })(globalThis);

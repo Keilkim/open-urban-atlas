@@ -1,0 +1,153 @@
+{
+ "id": "rumble_strip",
+ "nameKo": "노면요철포장(졸음 방지 홈)",
+ "aliases": [
+  "럼블 스트립",
+  "요철띠"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.surface.rumble",
+ "descriptionKo": "차가 차로를 벗어나면 드르륵 소리가 나게 길 가장자리에 판 홈.",
+ "parts": [
+  "길게 이어진 홈"
+ ],
+ "params": [
+  {
+   "key": "depthMm",
+   "labelKo": "홈 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": 13,
+   "default": 13,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "가장 깊은 곳"
+  },
+  {
+   "key": "grooveWidthMm",
+   "labelKo": "홈 폭(차가 가는 방향)",
+   "unit": "mm",
+   "min": 180,
+   "max": 180,
+   "default": 180,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "grooveLengthMm",
+   "labelKo": "홈 길이(길을 가로지르는 방향)",
+   "unit": "mm",
+   "min": 400,
+   "max": 400,
+   "default": 400,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "pitchMm",
+   "labelKo": "홈 가운데 사이",
+   "unit": "mm",
+   "min": 300,
+   "max": 300,
+   "default": 300,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "offsetMm",
+   "labelKo": "바깥 차선에서 띄우는 거리",
+   "unit": "mm",
+   "min": 100,
+   "max": 300,
+   "default": 100,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "길어깨가 좁으면 차선 위에 판다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "고속도로 길어깨",
+   "params": {
+    "depthMm": 13,
+    "grooveWidthMm": 180,
+    "grooveLengthMm": 400,
+    "pitchMm": 300,
+    "offsetMm": 300
+   },
+   "whyKo": "깎아서 만드는 방식"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "졸기 쉬운 길의 바깥 차선 밖에 판다",
+   "refs": [
+    "R3",
+    "R2"
+   ]
+  },
+  {
+   "with": "road.rest_stop",
+   "ruleKo": "졸음쉼터가 있는 긴 길에 함께 쓴다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 노면요철포장 편",
+   "article": "3.3 가, 6쪽",
+   "force": "must",
+   "quote": "원호의 최대깊이가 13mm로 하고 폭(차로에 평행한 방향)은 180mm로 한다. 길이(차로에 직각인 방향)는 400mm로 하고 각 홈간 이격거리는 120mm로 하여 홈간 중심간격은 300mm가 되도록 한다",
+   "file": "guides/safety2026/v12.pages.txt",
+   "meaningKo": "홈은 깊이 13, 폭 180, 길이 400 mm이고 300 mm마다 판다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 노면요철포장 편",
+   "article": "3.3 가, 6쪽",
+   "force": "must",
+   "quote": "길어깨 폭의 여유가 있는 곳에서는 바깥차선에서 100～300mm 떨어진 곳에 설치하되 길어깨 폭이 충분하지 않을 경우에는 바깥차선 위에 설치할 수 있다",
+   "file": "guides/safety2026/v12.pages.txt",
+   "meaningKo": "바깥 차선에서 10~30 cm 떨어진 길어깨에 판다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 노면요철포장 편",
+   "article": "2.1, 2쪽",
+   "force": "recommended",
+   "quote": "졸음운전이 예상되거나 악천후 등으로 인한 시인성 저하가 우려되는 구간에 주로 설치한다",
+   "file": "guides/safety2026/v12.pages.txt",
+   "meaningKo": "졸기 쉬운 길에 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시 길에는 드물고 아주 작게 보인다",
+ "order": 79
+}

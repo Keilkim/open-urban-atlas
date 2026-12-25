@@ -21,7 +21,6 @@
 <header class="topbar">
   <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 15 20 5l18 10v11L20 36 2 26Z" fill="#1769CE"/><path d="m2 15 18 10 18-10L20 5Z" fill="#65AEFF"/><path d="M20 25v11L2 26V15Z" fill="#164383"/><path d="m8 12 12 6.6 12-6.6M20 25V14" fill="none" stroke="white" stroke-width="2"/><path fill="#FFC95D" d="m14 8 6-3.5L26 8v7l-6 3.5-6-3.5z"/></svg>Open Urban Atlas</div>
   <div class="fileTitle"><strong id="sceneTitle">서울 사거리</strong><span id="summary"></span></div>
-  <div id="quickSky" role="group" aria-label="환경 바로 선택"></div>
   <nav aria-label="장면과 파일">
     <button id="saveStatus" data-state="idle" aria-haspopup="dialog" title="자동 저장 위치와 최근 작업">저장 위치</button>
     <button id="more" class="sq" data-icon="more" aria-label="추가 도구" aria-expanded="false" aria-controls="secondary"></button>
@@ -36,25 +35,26 @@
       <button id="label" data-icon="label" aria-describedby="advancedTools">사진 라벨링</button>
     </div>
     <span class="rule"></span>
+    <button id="quickMap" data-icon="map" title="지도에서 만들기" aria-label="지도에서 만들기" aria-haspopup="dialog">지도<span>에서 만들기</span></button>
     <button id="blank" data-icon="new" title="자동 저장되는 빈 화면 열기">새 화면</button>
     <button id="load" data-icon="open" title="장면, 시설물 또는 지도 열기">열기</button><input type="file" hidden id="sceneFile" accept=".json,.geojson,.osm,.xml,application/json">
     <button id="save" class="mainAction" data-icon="save" aria-haspopup="dialog" aria-keyshortcuts="Control+s Meta+s" title="저장 위치와 내보내기">저장</button>
   </nav>
 </header>
 <div class="appShell">
-  <aside id="library" aria-label="에셋 팔레트">
+  <aside id="library" aria-label="놓을 물체 목록">
     <div class="libraryHead">
       <div id="categories" role="group" aria-label="어떤 걸 놓을까요?"></div>
       <div class="find">
         <button id="endDetails" aria-controls="tiles" title="원래 목록으로 돌아가기" hidden><span></span><span data-icon="close"></span></button>
-        <label class="search"><span data-icon="search"></span><input type="search" id="query" enterkeyhint="go" placeholder="전체에서 찾기" aria-label="전체에서 찾기" aria-keyshortcuts="/" autocomplete="off"><kbd>/</kbd></label>
-        <button id="filterToggle" class="sq" data-icon="settings" aria-label="필터" title="목록 좁히기" aria-expanded="false" aria-controls="filters"></button>
-        <button id="newDrawing" data-icon="drawing" aria-label="이미지로 만들기" aria-haspopup="dialog" title="이미지로 만들기">만들기</button>
+        <label class="search"><span data-icon="search"></span><input type="search" id="query" enterkeyhint="go" placeholder="그림 검색" aria-label="전체에서 찾기" aria-keyshortcuts="/" autocomplete="off"><kbd>/</kbd></label>
+        <button id="filterToggle" class="sq" data-icon="filter" aria-label="필터" title="목록 좁히기" aria-expanded="false" aria-controls="filters"></button>
+        <button id="newDrawing" data-icon="drawing" aria-label="사진으로 내 건물 만들기" aria-haspopup="dialog" title="사진으로 내 건물 만들기">내 건물<small class="trialBadge" hidden>오늘 무료 1회</small></button>
       </div>
       <div class="filters" id="filters" hidden>
         <select id="motionFilter" aria-label="조절 가능 여부"><option value="">모든 유형</option><option value="dynamic">조절형</option><option value="fixed">고정형</option></select>
         <button id="used" title="이미 놓은 물체만 보기" aria-pressed="false">사용 중</button>
-        <button id="mine" aria-pressed="false">내 도면</button>
+        <button id="mine" aria-pressed="false">내가 만든 것</button>
         <button id="communityFilter" aria-pressed="false" hidden>공용 시설물</button>
       </div>
       <span class="srOnly" role="status" id="results"></span>
@@ -63,56 +63,34 @@
       <div id="nextSteps" role="group" aria-label="이어서 만들기" hidden></div>
       <div id="tiles" role="group" aria-label="그릴 물체"></div>
     </div>
-    <div id="emptyResults" hidden><p>조건에 맞는 에셋이 없습니다.</p><button id="clearSearch">검색 조건 지우기</button></div>
-    <button id="offerFolder" hidden data-icon="open">자동 저장할 폴더 지정</button>
+    <div id="emptyResults" hidden><p>검색 결과가 없어요.</p><button id="clearSearch">검색 조건 지우기</button><button id="makeMissing" aria-haspopup="dialog">사진으로 만들기</button></div>
+    <button id="offerFolder" hidden>자동 저장할 폴더 지정</button>
   </aside>
   <main id="workspace">
+    <div id="fileNotice" role="alert" hidden></div>
     <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="도시 편집 영역. 방향키로 선택한 물체를 옮기거나 화면을 이동, +와 −로 확대·축소, 0으로 전체 보기" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 R Delete Escape Control+D Meta+D">
       <defs id="libraryArt"></defs><defs id="lightDefs"></defs>
       <defs><pattern id="grid" patternUnits="userSpaceOnUse" width="56" height="32"><path d="M0 16 28 0 56 16 28 32Z" fill="none" stroke="#d4e0da" stroke-width=".7"/></pattern></defs>
       <g id="world"><g id="draw"></g><g id="highlight" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
       <rect id="gridRect" width="100%" height="100%" fill="url(#grid)" opacity=".65" pointer-events="none"/>
+      <rect id="grasp" width="100%" height="100%"/>
     </svg>
-    <section id="startHere" hidden aria-label="새 화면 시작">
-      <h2>바닥부터 그려 볼까요?</h2>
-      <div id="startChoices">
-        <button id="startRoad" data-icon="road">차도 그리기</button>
-        <button id="startWalk" data-icon="walk">보도 깔기</button>
-        <button id="startSite" data-icon="site">대지 깔기</button>
-      </div>
-      <div><button id="startKits">사거리 등 세트 보기</button><button id="startMap" aria-haspopup="dialog">지도에서 만들기</button></div>
-      <p id="startMessage">이 브라우저에 자동 저장됩니다.</p>
-      <div id="startStorage"><button id="startFolder" data-icon="open">폴더 지정</button>
-        <button id="startLocal">이 브라우저에만 저장</button></div>
-    </section>
+    <p id="startHere" hidden>차도, 보도, 대지 중 하나를 고르고 여기에 끌어 그려 보세요.</p>
     <div class="floating tools" role="group" aria-label="편집 도구">
       <button id="pointer" data-icon="pointer" title="선택 및 이동">선택</button>
-      <button id="pan" data-icon="pan" title="화면 이동">이동</button>
-      <button id="paint" data-icon="paint" title="채움색, 이너라인, 아웃라인 조절" aria-pressed="false">스타일</button><span class="rule"></span>
-      <button id="undo" class="sq" data-icon="undo" aria-label="실행 취소" title="실행 취소 · Ctrl+Z / ⌘Z · 최대 100단계"></button>
-      <button id="redo" class="sq" data-icon="redo" aria-label="다시 실행" title="다시 실행 · Ctrl+Y / ⌘Y 또는 Ctrl+Shift+Z / ⌘⇧Z"></button>
+      <button id="pan" data-icon="pan" title="화면을 끌어서 옮기기">화면 이동</button>
+      <button id="paint" data-icon="paint" title="채움색과 선 굵기 바꾸기" aria-pressed="false">채움과 선</button><span class="rule"></span>
+      <button id="undo" class="sq" data-icon="undo" aria-label="실행 취소" title="실행 취소 (Ctrl+Z, Mac은 ⌘Z)"></button>
+      <button id="redo" class="sq" data-icon="redo" aria-label="다시 실행" title="다시 실행 (Ctrl+Y, Mac은 ⌘⇧Z)"></button>
     </div>
-    <div class="floating view">
-      <button id="environment" data-icon="sun" title="시간대, 빛과 그림자 조절" aria-label="환경 · 낮과 밤, 그림자" aria-expanded="false" aria-controls="lightPanel">환경</button>
-      <span class="rule"></span>
-      <button id="resetView" data-icon="homeView" title="기본 시점 45°로 돌아가기" aria-label="기본 시점 45°로 돌아가기" hidden><span>기본 시점</span></button>
-      <button id="chooseView" data-icon="cube" title="자유 시점과 아이소메트릭 · 오른쪽 버튼을 누르고 끌어 회전" aria-expanded="false" aria-controls="paletteDirections"><span>3D 시점</span><span id="degrees" aria-live="polite">45°</span></button>
-      <div id="paletteDirections" class="popup" hidden></div>
+    <div id="mapTools" class="floating" hidden>
+      <button id="mapMenuButton" data-icon="map" title="지도의 길과 건물 살펴보기" aria-expanded="false" aria-controls="mapMenu">지도 도구</button>
     </div>
-    <div class="floating orbit orbitLeft" role="group" aria-label="장면 왼쪽에서 시점 돌리기">
-      <button data-icon="orbit" data-orbit="1" aria-label="왼쪽 위로 장면 돌리기"></button>
-      <button data-icon="orbit" data-orbit="-1" aria-label="왼쪽 아래로 장면 돌리기"></button>
-    </div>
-    <div class="floating orbit orbitRight" role="group" aria-label="장면 오른쪽에서 시점 돌리기">
-      <button data-icon="orbit" data-orbit="-1" aria-label="오른쪽 위로 장면 돌리기"></button>
-      <button data-icon="orbit" data-orbit="1" aria-label="오른쪽 아래로 장면 돌리기"></button>
-    </div>
-    <section id="lightPanel" class="popup" aria-label="환경" hidden></section>
     <div id="inspector" hidden></div>
     <div id="objectTools" class="floating" role="toolbar" aria-label="선택한 물체 편집" hidden>
       <div class="actionRow">
-      <button id="moveHere" data-icon="move" title="이동할 지점 클릭 · Esc 취소">이동</button>
-      <button id="turnObject" data-icon="next" title="선택한 물체 회전 · R 또는 중심을 둘러 끌기">회전</button>
+      <button id="moveHere" data-icon="move" title="옮길 곳을 눌러 옮기기">옮기기</button>
+      <button id="turnObject" data-icon="next" title="90° 돌려요 (R). 이 버튼을 누른 채 끌면 끄는 대로 돌아요.">회전</button>
       <button id="addDetail" data-icon="plus" aria-controls="tiles" aria-expanded="false" hidden>추가</button>
       <button id="groundMode" hidden></button>
       <button id="mapPoints" aria-pressed="false" hidden>점 편집</button>
@@ -127,14 +105,18 @@
     </div>
     <div id="pickTools" class="floating" hidden>
       <div class="actionRow">
-      <button id="pickSettings" data-icon="settings" title="배치 설정" aria-label="배치 설정"><span id="pickName">배치 설정</span></button>
+      <span id="pickName"></span>
+      <button id="pickSettings" data-icon="settings" title="크기와 방향 정하기">속성</button>
       <div id="pavingMode" role="group" aria-label="보도 그리기" hidden>
-        <button id="paveArea" aria-pressed="true" title="끌어 놓은 범위 채우기">영역</button>
-        <button id="paveLine" aria-pressed="false" title="지나는 칸을 따라 이어 깔기">선</button>
+        <button id="paveBlock" hidden aria-pressed="false" title="차도로 둘러싸인 곳 안쪽에 한 바퀴 깔기">둘레</button>
+        <button id="paveArea" aria-pressed="false" title="끌어 놓은 사각형 채우기">영역</button>
+        <button id="paveLine" aria-pressed="true" title="끄는 대로 보도 한 줄 그리기">선</button>
       </div>
-      <button id="pavingHeight" hidden title="단차가 있는 바닥 그리기"></button>
-      <button id="flatHeight" hidden title="차도와 높이가 같은 바닥 그리기">평면</button>
-      <button id="turnPick" data-icon="next" title="배치할 물체 회전 · R">회전</button>
+      <div id="pavingRise" role="group" aria-label="보도 높이">
+        <button id="pavingHeight" hidden title="턱이 있는 바닥 그리기"></button>
+        <button id="flatHeight" hidden aria-label="턱 없음" title="차도와 높이가 같은 바닥 그리기"><span>턱 </span>없음</button>
+      </div>
+      <button id="turnPick" data-icon="next" title="놓을 방향을 바꿔요 (R).">회전</button>
       <button id="finishPick" title="배치 취소">취소</button>
       </div>
       <div class="junctionTools" role="group" aria-label="사거리 배치 설정" id="pickJunction" hidden></div>
@@ -148,35 +130,52 @@
       <button id="sectionApply" class="mainAction">적용</button>
       <button id="sectionCancel">취소</button>
     </div>
-    <button id="cancelMove" data-icon="close"><span id="cancelMoveLabel">이동 취소</span></button>
+    <div id="aimTools" class="floating"><span id="aimName"></span><button id="cancelMove">취소</button></div>
     <div class="canvasNotes">
       <div id="hint"></div>
       <div id="mapFootnote" hidden>
-        <button id="mapStreetView" hidden aria-pressed="false" title="길을 누르거나 보려는 방향으로 끌면 위치와 방향을 Google 스트리트 뷰에 보냅니다.">스트리트 뷰 ↗</button>
+        <div id="mapMenu" role="group" aria-label="지도 도구">
+        <button id="mapStreetView" hidden aria-pressed="false" title="길을 누르거나 보려는 방향으로 끌면 위치와 방향을 Google 스트리트 뷰에 보내요.">스트리트 뷰 ↗</button>
         <button id="parkShortcut" aria-haspopup="dialog" hidden>공원·지형 계획</button>
-        <button id="mapOverlap" hidden title="도로와 겹쳐 보이는 건물을 차례로 확대합니다"></button>
-        <button id="mapCheckAssets" hidden title="지도에서 배치를 확인할 에셋을 차례로 확대합니다"></button>
+        <button id="mapOverlap" hidden title="차도와 겹쳐 보이는 건물을 차례로 확대해요"></button>
+        <button id="mapCheckAssets" hidden title="자리를 확인할 물체를 차례로 확대해요"></button>
         <button id="mapRoadView" hidden aria-pressed="false">건물 흐리게</button>
+        </div>
         <span id="mapCredit" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></span>
       </div>
-      <div id="exampleNote" role="status" hidden>예제는 자동 저장되지 않아요. <strong>‘새 화면’</strong>을 눌러 시작하세요.</div>
+      <div id="exampleNote" hidden>
+        <span role="status">예제는 자동 저장되지 않아요</span>
+        <button id="keepExample" aria-haspopup="dialog" aria-controls="saveMenu">내 작업으로 저장</button>
+      </div>
     </div>
+    <section id="lightPanel" class="floating" aria-label="빛" hidden></section>
+    <button id="environment" class="floating" title="해와 달, 시간과 밝기 바꾸기" aria-expanded="false" aria-controls="lightPanel"></button>
     <div class="floating zoom">
-      <button id="decrease" data-icon="minus" class="sq" aria-label="축소"></button>
-      <button id="zoomPct" title="기본 배율">100%</button>
-      <button id="increase" data-icon="plus" class="sq" aria-label="확대"></button>
-      <span class="rule"></span><button id="fit" data-icon="fit" class="sq" aria-label="전체 보기" title="전체 보기"></button>
+      <div class="turnTools" role="group" aria-label="장면 돌리기">
+        <svg id="dial" viewBox="-22 -22 44 44" role="slider" tabindex="0" aria-label="보는 방향" aria-valuemin="0" aria-valuemax="359" aria-valuenow="45"><title>끌어서 돌리기 · 눈금을 누르면 그 방향 · 두 번 누르면 기본 시점</title></svg>
+        <button id="chooseView" title="방향과 기울기를 숫자로 정하기" aria-expanded="false" aria-controls="paletteDirections"><span id="degrees" aria-live="polite">45°</span></button>
+        <button id="turnSnap" aria-pressed="true" title="손을 떼면 가까운 네 방향에 맞추기 · 끄면 돌린 각도 그대로">회전 스냅</button>
+        <p id="turnNote" role="status" hidden></p>
+        <section id="paletteDirections" class="popup" hidden></section>
+      </div>
+      <span class="rule"></span>
+      <div class="zoomTools" role="group" aria-label="확대와 축소">
+        <button id="decrease" data-icon="minus" class="sq" aria-label="축소"></button>
+        <button id="zoomPct" title="기본 배율">100%</button>
+        <button id="increase" data-icon="plus" class="sq" aria-label="확대"></button>
+        <button id="fit" data-icon="fit" class="sq" aria-label="전체 보기" title="전체 보기"></button>
+      </div>
     </div>
     <span id="toolNotice" class="srOnly" role="status"></span>
-    <div id="artIssue" role="status" hidden>일부 그림을 불러오지 못했습니다. <button id="retryArt">다시 시도</button></div>
+    <div id="artIssue" role="status" hidden>일부 그림을 불러오지 못했어요. <button id="retryArt">다시 시도</button></div>
     <button id="warning" aria-live="polite" hidden></button>
     <div id="obstacle" role="status" hidden></div>
     <output id="gridLegend" hidden></output>
     <div class="floating footTools">
-      <button id="gridBtn" data-icon="grid" class="sq" title="격자 표시" aria-label="격자 표시"></button>
-      <button id="peekBtn" data-icon="eye" class="sq" aria-pressed="true" aria-label="가린 곳 비춰 보기" title="가린 곳 비춰 보기 · Shift+클릭으로 뒤쪽 선택"></button>
-      <button id="snap" aria-pressed="true" title="가까운 격자선과 접합점에만 맞춤 · Alt로 잠시 끄기">스냅</button>
-      <select id="snapStep" aria-label="격자 간격" title="격자 간격"><option value="100" selected>100 mm</option><option value="300">300 mm</option><option value="600">600 mm</option><option value="1200">1,200 mm</option></select>
+      <button id="gridBtn" data-icon="grid" data-name="격자" class="sq" title="격자 표시" aria-label="격자 표시"></button>
+      <button id="peekBtn" data-icon="eye" data-name="비추기" class="sq" aria-pressed="true" aria-label="가린 곳 비춰 보기" title="건물이나 나무에 가린 곳을 비춰 봐요. Shift를 누른 채 클릭하면 뒤에 있는 물체를 선택해요. 손가락으로는 고른 물체를 한 번 더 누르세요."></button>
+      <button id="snap" aria-pressed="true" title="가까운 격자선이나 물체에 맞춰요. Alt를 누르고 있으면 맞추지 않아요.">스냅</button>
+      <select id="snapStep" aria-label="격자 간격" title="격자 간격"><option value="100" selected>10 cm</option><option value="300">30 cm</option><option value="600">60 cm</option><option value="1200">1.2 m</option></select>
     </div>
   </main>
 </div>
@@ -187,19 +186,19 @@
   </div>
   <div class="mapSource">
     <strong id="mapName"></strong>
-    <button id="mapFind" hidden class="mainAction" data-icon="map">OSM 장소 검색</button>
+    <button id="mapFind" hidden class="mainAction" data-icon="search">OSM 장소 검색</button>
     <button id="mapSample" hidden>해방촌 예제</button>
     <button id="mapBrowse" data-icon="open">지도 파일 열기</button>
     <input hidden type="file" id="mapFile" accept=".osm,.xml,.geojson,.json">
     <button id="mapOther" aria-expanded="false" aria-controls="mapArea">다른 지역 찾기</button>
   </div>
   <section id="mapArea" hidden>
-    <p><a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener noreferrer">OpenStreetMap에서 지역 선택 ↗</a> 후 작은 구역을 내보내고 ‘지도 파일 열기’로 불러오세요. OSM XML, Overpass JSON, GeoJSON을 15 MB까지 읽습니다.</p>
+    <p><a href="https://www.openstreetmap.org/export" target="_blank" rel="noopener noreferrer">OpenStreetMap에서 지역 선택 ↗</a> 후 작은 구역을 내보내고 ‘지도 파일 열기’로 불러오세요. OSM XML, Overpass JSON, GeoJSON을 15 MB까지 읽어요.</p>
     <div id="mapOnline" hidden>
       <label for="mapCenter">지도 중심</label>
       <input id="mapCenter" type="text" maxlength="500" placeholder="위도, 경도 또는 OSM 지도 주소" autocomplete="off">
       <button id="mapFetch">주변 450 m 불러오기</button>
-      <p>누르면 중심 주변의 사각 범위를 Overpass API에 전송합니다.</p>
+      <p>누르면 중심 주변의 사각 범위를 Overpass API에 전송해요.</p>
     </div>
   </section>
   <p id="mapError" role="alert" hidden></p>
@@ -225,7 +224,7 @@
         </div>
         <div id="finderScale"></div>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
-        <span id="finderTileError" role="status" hidden>배경지도를 불러오지 못했습니다. 위치와 연결을 확인하세요.</span>
+        <span id="finderTileError" role="status" hidden>배경지도를 불러오지 못했어요. 위치와 연결을 확인하세요.</span>
       </div>
       <section class="finderPanel" aria-label="검색 결과와 선택 구역">
         <div id="finderResults"></div>
@@ -245,10 +244,10 @@
         </div>
         <p id="finderNotice" role="status"></p>
         <button class="mainAction" id="finderFetch" aria-describedby="finderDetailHint">선택 영역 불러오기</button>
-        <p id="finderDetailHint">도로·건물·공원·숲·산책로와 시설물을 함께 조회합니다. 한 변 최대 1.5 km입니다.</p>
+        <p id="finderDetailHint">도로·건물·공원·숲·산책로와 시설물을 함께 조회해요. 한 변은 1.5 km까지예요.</p>
         <button id="finderTilesFetch" aria-describedby="finderQuickHint">간편 지도로 불러오기</button>
-        <p id="finderQuickHint">상세 조회가 느릴 때 같은 영역을 엽니다. 일부 시설물과 길의 속성이 생략되고 경계가 단순해질 수 있습니다.</p>
-        <p class="finderPrivacy">국내 장소 목록에 없거나 다른 결과를 찾을 때만 검색어를 Photon에 보냅니다. 상세 범위는 FOSSGIS가 운영하는 Overpass(독일), 간편 지도 구역 번호는 OpenFreeMap에 전달됩니다. 배경지도는 OSM에서 받습니다. 민감한 위치는 입력하지 마세요.</p>
+        <p id="finderQuickHint">바로 열려요. 상세 지도가 응답하지 않을 때도 같은 영역을 이 지도로 열어요. 일부 시설물과 길의 속성이 생략되고 경계가 단순해질 수 있어요.</p>
+        <p class="finderPrivacy">국내 장소 목록에 없거나 다른 결과를 찾을 때만 검색어를 Photon에 보내요. 상세 범위는 VK Maps(러시아)와 Private.coffee(오스트리아)가 운영하는 Overpass, 간편 지도 구역 번호는 OpenFreeMap에 전달돼요. 배경지도는 OSM에서 받아요. 민감한 위치는 입력하지 마세요.</p>
       </section>
     </div>
   </section>
@@ -263,7 +262,7 @@
         <span id="mapSourceCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></span>
       </div>
       <div class="mapCaption">
-        <span id="mapInstruction">대각선으로 끌어 구역을 정하세요. 한 번 누르면 선택이 이동합니다.</span>
+        <span id="mapInstruction">대각선으로 끌어 구역을 정하세요. 한 번 누르면 선택이 이동해요.</span>
         <strong id="mapSize"></strong>
       </div>
     </section>
@@ -278,6 +277,7 @@
             <button id="mapOriginal" aria-pressed="true">지도 각도 유지</button>
             <button id="mapBlocks" aria-pressed="false">직각 블록</button>
           </div>
+          <p id="mapMethodGuide"></p>
           <canvas id="mapPreview" aria-label="변환 후 예상되는 도로와 건물의 배치"></canvas>
           <strong id="mapCount" role="status"></strong>
           <p id="mapOmitted"></p>
@@ -298,14 +298,14 @@
           <details id="mapAvailable"><summary>현재 에셋으로 표현 가능</summary><div id="mapMatches"></div></details>
           <h3 id="mapStreetTitle">Google 스트리트 뷰</h3>
           <p id="mapNotice"></p>
-          <button id="mapReport" data-icon="save">좌표 포함 조사표 저장 · JSON</button>
+          <button id="mapReport" data-icon="save">위치를 담은 조사표 저장 · JSON</button>
           <div id="mapLinks"></div>
         </section>
       </div>
     </section>
   </div>
   <footer>
-    <p>별도 작업으로 열립니다. 실행 취소로 이전 장면에 돌아갈 수 있어요.</p>
+    <p>별도 작업으로 열려요. 실행 취소로 이전 장면에 돌아갈 수 있어요.</p>
     <button id="mapApply" class="mainAction">새 장면 만들기</button>
   </footer>
 </dialog>
@@ -321,13 +321,13 @@
         <select id="parkBrush" aria-label="그릴 대상"></select>
         <button id="parkStart">그리기</button>
         <button id="parkFinish" hidden>완료</button>
-        <button id="parkUndo" title="실행 취소" aria-label="공원 편집 실행 취소">↶</button>
-        <button id="parkRedo" title="다시 실행" aria-label="공원 편집 다시 실행">↷</button>
+        <button id="parkUndo" class="sq" data-icon="undo" title="실행 취소" aria-label="공원 편집 실행 취소"></button>
+        <button id="parkRedo" class="sq" data-icon="redo" title="다시 실행" aria-label="공원 편집 다시 실행"></button>
       </div>
       <svg xmlns="http://www.w3.org/2000/svg" id="parkMap" tabindex="0" aria-label="북쪽이 위인 공원 평면도" aria-describedby="parkHint"></svg>
       <div class="parkNav">
-        <button id="parkZoomIn" aria-label="평면도 확대">＋</button>
-        <button id="parkZoomOut" aria-label="평면도 축소">−</button>
+        <button id="parkZoomOut" class="sq" data-icon="minus" aria-label="평면도 축소"></button>
+        <button id="parkZoomIn" class="sq" data-icon="plus" aria-label="평면도 확대"></button>
         <button id="parkFit">전체</button>
       </div>
       <div id="parkScale"></div>
@@ -349,15 +349,15 @@
           <p id="parkTerrainStatus"></p>
           <button id="terrainLoad">고도 격자 파일 열기</button>
           <input id="terrainFile" type="file" accept=".asc,.txt,.json" hidden>
-          <p>현재 구역에 맞춰 자른 북쪽 위 방향의 표고 자료를 사용하세요. 미터 단위 ESRI ASCII 또는 JSON 숫자 행렬, 최대 5 MB입니다.</p>
+          <p>현재 구역에 맞춰 자른 북쪽 위 방향의 표고 자료를 사용하세요. 미터 단위 ESRI ASCII나 JSON 숫자 행렬을 5 MB까지 열 수 있어요.</p>
           <details><summary>파일 범위와 형식</summary>
             <p id="terrainExtent"></p>
-            <p>파일의 좌표계와 원점은 사용하지 않습니다. 북서쪽부터 동쪽으로 읽고 다음 줄은 남쪽입니다. 예를 들어 [[104,104],[100,100]]은 북쪽이 4 m 높습니다. 자료가 없는 칸은 미리 채워 주세요.</p>
+            <p>파일의 좌표계와 원점은 사용하지 않아요. 북서쪽부터 동쪽으로 읽고 다음 줄은 남쪽이에요. 예를 들어 [[104,104],[100,100]]은 북쪽이 4 m 높아요. 자료가 없는 칸은 미리 채워 주세요.</p>
           </details>
           <h3>경사 가정</h3>
           <label>경사율 (%)<input id="terrainGrade" type="number" min="0" max="60" step="0.1" value="8"></label>
           <label>오르막 방위 (°)<input id="terrainBearing" type="number" min="0" max="360" value="0"></label>
-          <p>북쪽 0° · 동쪽 90° · 남쪽 180° · 서쪽 270°. 직접 입력한 경사는 실측값과 구분해 저장합니다.</p>
+          <p>북쪽 0° · 동쪽 90° · 남쪽 180° · 서쪽 270°. 직접 입력한 경사는 실측값과 구분해 저장해요.</p>
           <button id="terrainSet">경사 미리 보기</button>
           <button id="terrainClear">평지로 복원</button>
         </section>
@@ -366,7 +366,7 @@
           <label>분석 거리 (m)<input type="number" id="parkLimit" min="10" max="10000" value="500" step="10"></label>
           <label><input id="parkEasy" type="checkbox"> 계단과 8% 초과 경사 제외</label>
           <label><input id="parkCircle" type="checkbox" checked> 공원별 유치거리 표시</label>
-          <p>원은 공원별 기준 거리 또는 입력한 분석 거리를 보여 줍니다. 보행 분석은 길을 따라 출입구까지의 거리를 비교합니다.</p>
+          <p>원은 공원별 기준 거리 또는 입력한 분석 거리를 보여 줘요. 보행 분석은 길을 따라 출입구까지의 거리를 비교해요.</p>
           <button id="parkRun">기존·계획안 비교</button>
           <div id="parkResult" aria-live="polite"></div>
         </section>
@@ -386,14 +386,13 @@
   <div class="compoundBody">
     <div class="compoundStage">
       <div class="row">
-        <button id="compoundPerspective" aria-pressed="true">입체</button>
-        <button id="compoundPlan" aria-pressed="false">평면</button>
+        <div class="compoundModes"><button id="compoundPerspective" aria-pressed="true">입체</button><button id="compoundPlan" aria-pressed="false">평면</button></div>
         <button id="compoundView" data-icon="next">시점 회전</button>
       </div>
       <svg id="compoundMap" aria-label="단지 안의 동과 시설 배치"></svg>
       <div id="compoundHint" role="status"></div>
     </div>
-    <div class="compoundSide">
+    <div class="compoundSide" id="compoundSide">
       <label for="compoundMember">선택한 항목</label>
       <select id="compoundMember"></select>
       <div id="compoundFields"></div>
@@ -411,26 +410,22 @@
     <h2 id="networkTitle" data-icon="graph">연결 분석</h2>
     <button class="sq" data-icon="close" data-close aria-label="연결 분석 닫기"></button>
   </div>
-  <div class="networkMetrics">
-    <div>배치한 물체<strong id="objectCount"></strong></div>
-    <div>연결된 물체 쌍<strong id="pairCount"></strong></div>
-    <div>다른 물체와 연결 없음<strong id="isolatedCount"></strong></div>
-  </div>
+  <p class="networkSummary">물체 <b id="objectCount"></b>개가 <b id="pairCount"></b>곳에서 이어져 있고, <b id="isolatedCount"></b>개는 떨어져 있어요.</p>
   <div class="networkBody">
     <div class="networkBrowser">
       <div class="networkFilters">
-        <label class="search"><span data-icon="search"></span><input id="networkSearch" type="search" autocomplete="off" placeholder="이름 또는 ID 검색" aria-label="물체 이름 또는 ID 검색"></label>
-        <button id="onlyIsolated" aria-pressed="false">연결 없음</button>
+        <label class="search"><span data-icon="search"></span><input id="networkSearch" type="search" autocomplete="off" placeholder="이름 검색" aria-label="물체 이름 검색"></label>
+        <button id="onlyIsolated" aria-pressed="false">떨어진 것만</button>
       </div>
       <div id="networkList" aria-label="물체별 연결 수" role="group"></div>
     </div>
     <section id="networkDetail" aria-label="물체의 연결 정보"></section>
   </div>
   <footer>
-    <p>인접은 보행 가능 여부를 뜻하지 않습니다.<br><span id="networkScope">분석 파일에는 장면 전체의 물체와 부품이 포함됩니다.</span></p>
+    <p>‘인접’은 걸어서 갈 수 있다는 뜻이 아니에요.<br><span id="networkScope"></span></p>
     <div>
-      <button id="analysisJson" data-icon="save" title="편집용 장면과 별도로 분석 데이터 저장">분석 JSON</button>
-      <button id="analysisSql" data-icon="save" class="mainAction" title="PostgreSQL 또는 SQLite용 SQL 파일 저장">SQL 저장</button>
+      <button id="analysisJson" title="편집용 장면과 별도로 연결 정보만 저장">JSON 저장</button>
+      <button id="analysisSql" title="PostgreSQL 또는 SQLite용 파일로 저장">SQL 저장</button>
     </div>
   </footer>
   <div id="networkError" role="alert" hidden></div>
@@ -441,249 +436,366 @@
     <h3 id="saveWhere">자동 저장</h3>
     <p id="saveDetail" role="status"></p>
     <p id="saveProblem" role="alert" hidden></p>
-    <div><button id="chooseFolder" class="mainAction" data-icon="open">폴더 지정</button><button id="browserOnly">브라우저에만 저장</button><button id="startBlank" class="mainAction" data-icon="new" hidden>새 화면에서 시작</button></div>
+    <form id="nameDraft" method="dialog">
+      <label for="draftName">최근 작업 이름</label>
+      <input id="draftName" maxlength="80" autocomplete="off" required>
+      <button id="saveNamed" type="submit">이름 변경</button>
+    </form>
+    <div><button id="chooseFolder" class="mainAction">폴더 지정</button><button id="browserOnly">브라우저에만 저장</button><button id="startBlank" data-icon="new" hidden>빈 화면에서 시작</button></div>
   </section>
-  <button id="browseDrafts" data-icon="undo">이 브라우저의 최근 작업</button>
+  <button id="browseDrafts" data-icon="clock">이 브라우저의 최근 작업</button>
   <h3>내보내기</h3>
   <button id="jsonOut" data-icon="save">장면 JSON 다운로드 <span>다시 편집</span></button>
-  <div class="saveImages"><button id="svgOut">벡터 SVG</button><button id="pngOut">고해상도 PNG</button></div>
-  <small>장면은 서버로 전송되지 않습니다. 같은 브라우저 프로필에서는 복구본이 공유됩니다. 다른 기기에서는 JSON을 열어 이어서 편집하세요.</small>
+  <div class="saveImages">
+    <button id="svgOut" title="전체 장면을 벡터로 저장">전체 SVG</button>
+    <button id="pngOut" title="전체 장면을 고해상도 이미지로 저장">전체 PNG</button>
+    <button id="viewPng" title="현재 확대·이동한 범위만 저장해요. 격자와 도구는 제외돼요.">현재 화면 PNG</button>
+  </div>
+  <label class="exportCaption"><input type="checkbox" id="captionOut">그림 아래에 제목, 길이 기준, 날짜 넣기</label>
+  <p id="emptyExport" hidden>차도나 건물 등을 놓으면 SVG와 PNG로 저장할 수 있어요.</p>
+  <small>장면은 서버로 전송되지 않아요. 같은 브라우저 프로필에서는 복구본이 공유돼요. 다른 기기에서는 JSON을 열어 이어서 편집하세요.</small>
 </dialog>
 <dialog id="draftMenu" aria-labelledby="draftTitle">
   <div class="dialogHead"><h2 id="draftTitle">최근 작업</h2><button class="sq" data-close data-icon="close" aria-label="닫기"></button></div>
-  <p>같은 브라우저 프로필을 쓰는 사람도 열 수 있습니다. 사이트 데이터를 지우면 복구본이 사라집니다. 폴더에 저장한 파일은 유지됩니다.</p>
+  <p>같은 브라우저 프로필을 쓰는 사람도 열 수 있어요. 사이트 데이터를 지우면 복구본이 사라져요. 폴더에 저장한 파일은 유지돼요.</p>
   <p id="draftMessage" role="status"></p>
   <div id="draftList"></div>
 </dialog>
 <dialog id="helpMenu" aria-labelledby="helpTitle"><div class="dialogHead"><h2 id="helpTitle">도시 편집기 사용법</h2><button data-icon="close" class="sq" data-close aria-label="닫기"></button></div>
-  <nav class="helpToc" aria-label="도움말 목차"><button type="button" data-help="helpStart">시작하기</button><button type="button" data-help="helpStreet">거리 그리기</button><button type="button" data-help="helpEdit">물체 편집</button><button type="button" data-help="helpDrawing">내 도면과 AI</button><button type="button" data-help="helpView">시점과 환경</button><button type="button" data-help="helpSave">저장과 분석</button><button type="button" data-help="helpKeys">단축키</button><button type="button" data-help="helpTerms">용어</button></nav>
+  <nav class="helpToc" aria-label="도움말 목차"><button type="button" data-help="helpStart">시작하기</button><button type="button" data-help="helpStreet">거리 그리기</button><button type="button" data-help="helpEdit">물체 편집</button><button type="button" data-help="helpDrawing">내 건물 만들기</button><button type="button" data-help="helpView">시점과 빛</button><button type="button" data-help="helpSave">저장과 분석</button><button type="button" data-help="helpKeys">단축키</button><button type="button" data-help="helpTerms">용어</button></nav>
+  <div class="helpBody">
   <section aria-labelledby="helpStart"><h3 id="helpStart">시작하기</h3>
-  <p><b>그림으로 고르기</b>　먼저 길, 건물, 나무처럼 원하는 종류를 고르세요. 그 아래 그림을 누른 다음 장면을 누르거나 끌어 보세요. 세트는 여러 물체를 한꺼번에 놓습니다. 배치 중 톱니바퀴를 누르면 크기와 모양을 바꿀 수 있습니다.</p>
-  <p><b>배치</b>　팔레트에서 고르고 클릭하세요. 차도는 한 번에 여러 구간을 이을 수 있습니다. 실행 취소 한 번으로 방금 그린 경로 전체를 지웁니다. 고정형을 끌어 배치하면 일정 간격으로 여러 개 놓입니다. 선택이나 완료를 누르면 배치가 끝납니다.</p>
-  <p><b>검색과 조합</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택됩니다. ‘세트’에서 여러 시설을 함께 놓고 ‘조합 분리’가 있는 항목은 하나씩 편집할 수 있습니다. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
-  <p><b>크기와 방향</b>　검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 물체만 보입니다. 선택한 물체의 손잡이를 끌어 크기를 바꾸세요. 회전 버튼이나 R은 배치 중이거나 선택한 물체에 적용됩니다.</p>
+  <p><b>처음 화면</b>　서울 사거리 예제가 열려요. 고쳐서 계속 쓰려면 ‘내 작업으로 저장’을, 빈 화면에서 시작하려면 ‘새 화면’을 누르세요.</p>
+  <p><b>놓기</b>　길, 건물, 나무 같은 종류를 고르고 그 아래 그림을 누르세요. 그다음 장면을 누르거나 끌면 놓여요. ‘완료’나 Esc를 누를 때까지 같은 그림을 이어서 놓을 수 있어요. 나무나 벤치는 끌면 일정한 간격으로 여러 개 놓여요.</p>
+  <p><b>세트</b>　‘세트’에 있는 그림은 여러 물체를 한꺼번에 놓아요. 놓은 뒤 ‘세트 풀기’를 누르면 하나씩 고칠 수 있어요.</p>
+  <p><b>크기와 방향</b>　선택한 물체의 손잡이를 끌면 크기가 바뀌어요. 정확한 숫자는 ‘속성’에서 입력하세요. ‘회전’이나 R을 누르면 90°씩 돌아가요. 놓기 전에도 ‘속성’과 ‘회전’을 쓸 수 있어요.</p>
+  <p><b>검색</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택돼요. 한 글자를 틀리거나 한/영 키가 바뀐 채 적어도 찾아 줘요. 검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 그림만 보여요.</p>
   </section>
   <section aria-labelledby="helpStreet"><h3 id="helpStreet">거리 그리기</h3>
-  <p><b>거리 그리기</b>　차도, 보도, 대지 중 하나로 시작하세요. 차도를 끌면서 직각으로 꺾으면 코너가 생깁니다. 사각형을 닫으면 ‘안쪽 보도 깔기’로 둘레를 채울 수 있어요. 차도를 고른 뒤 끌기 전에 R을 누르면 방향이 고정돼 직선으로만 그립니다. 누를 때마다 90° 돌고, 속성 창의 ‘끌기 방향 따르기’를 다시 켜면 꺾어 그릴 수 있습니다. 다른 물체에서 R은 배치 중이거나 선택한 물체를 90° 돌립니다.</p>
-  <p><b>도로와 보도</b>　차도와 보도의 초록 손잡이는 길이, 파랑은 폭입니다. 보도의 주황 손잡이를 위아래로 끌면 평면부터 높은 턱까지 바뀝니다. 도로를 이동하거나 회전하면 맞닿은 보도와 그 위의 시설물도 따라갑니다.</p>
-  <p><b>폭 조절</b>　그린 차도나 보도를 선택하고 파란 손잡이를 끌거나 ‘폭’을 누르세요. 잡은 쪽만 움직입니다. 양쪽을 대칭으로 조절하려면 Alt(Option)를 누르고 끄세요. 스냅을 켜고 붙어 있는 보도를 길과 직각으로 끌면 차도 폭이 따라 바뀝니다. 보도만 옮기려면 스냅을 끄세요.</p>
-  <p><b>도로 중간 넓히기</b>　직선 차도를 선택하고 ‘폭’에서 ‘일부 구간만 폭 조절’을 누르세요. 바꿀 구간을 끌어 표시하고 − 또는 ＋로 폭을 정한 뒤 적용하세요.</p>
-  <p><b>보도블록</b>　영역은 두 모서리 사이를 채우고, 선은 꺾어 그릴 수 있어요. 여러 칸을 끌어 깔면 바로 선택됩니다. 다시 끌면 함께 움직여요. 계속 그리려면 ‘보도 더 깔기’를 누르거나 Shift를 누른 채 손을 떼세요. 한 칸씩 옮기려면 ‘묶음 풀기’를 누르세요. 좁은 틈은 스냅을 켜고 틈을 따라 끌어 메우세요.</p>
-  <p><b>도로 모서리</b>　보도를 도로 가장자리에 맞춰 끌면 안쪽 모서리가 둥글어집니다. 도로 속성에서 기능을 지정하세요. 차도 폭과 두 도로의 기능에 맞춰 코너 반경이 커집니다. 짧은 구간은 표시된 반경을 검토하세요. 단순 굽은 길과 사거리 예제는 개념도입니다. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
-  <p><b>진입 차로</b>　빈 장면에 사거리를 놓고 차도 폭에서 왕복 4·6차로를 골라 보세요. 직접 그린 삼거리와 사거리에서는 횡단보도 조합을 진입로에 맞추세요. 공간이 있으면 정지선과 차로별 방향 예시를 그립니다. 속성에서 진행 화살표만 끌 수 있습니다.</p>
-  <p><b>횡단보도</b>　보도와 맞닿은 직선 차도에 횡단보도 조합을 놓으면 높은 쪽 턱이 낮아집니다. 턱을 남기려면 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택한 뒤 ‘추가’에서 횡단보도 단품을 고르세요.</p>
-  <p><b>턱낮춤</b>　보도와 차도 사이에 연석이 자동으로 생깁니다. 턱낮춤을 고르고 높은 턱을 누르거나 경계를 따라 끌어 보세요. 사거리 모서리까지 이어서 낮출 수 있습니다. 빨간 곳에는 설치할 수 없습니다. 낮춘 구간은 양 끝 손잡이로 폭을 바꾸세요.</p>
-  <p><b>교차로 턱낮춤</b>　교차로 가운데를 누르면 ‘전체 턱낮춤’, 모서리를 누르면 ‘이 코너 턱낮춤’을 고를 수 있습니다. 보도를 나중에 깔아도 낮아집니다. 턱을 복원하면 직접 그린 낮춤은 남습니다.</p>
-  <p><b>스크램블</b>　사거리를 놓기 전이나 놓은 뒤 가운데에서 고르세요. 대각선 횡단보도가 생기고 네 코너가 낮아집니다. ‘일반’을 누르면 이전 턱낮춤으로 돌아갑니다.</p>
-  <p><b>사거리 부분 편집</b>　횡단보도나 턱낮춤을 직접 클릭해 위치와 폭을 조절하세요. 보도를 클릭하면 주황 손잡이로 높이를 바꿀 수 있습니다. Esc를 누르면 사거리 전체가 선택됩니다. 개별로 숨긴 곳은 ‘숨긴 부분 복원’에서 다시 표시하세요.</p>
-  <p><b>교통섬</b>　왕복 6차로끼리 만나는 삼거리·사거리에서 공간이 충분하면 우회전 교통섬을 그립니다. 속성에서 자동 배치를 끌 수 있습니다. 표시 조건은 개념도용이며 현장별 설치 요건은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
+  <p><b>차도</b>　‘차도’를 고르고 누른 채 끌어 그리세요. 꺾으면 길도 따라 꺾이고, 다른 차도에 닿으면 이어져요. 건물 앞에서는 멈춰요. 끌기 전에 R을 누르면 한 방향으로만 곧게 그려요. ‘속성’에서 ‘끌기 방향 따르기’를 켜면 다시 꺾어 그릴 수 있어요.</p>
+  <p><b>보도</b>　‘보도’를 고르고 끌면 폭 3 m 보도가 손을 따라 이어져요. 차도 옆에서는 턱에 붙고, 옆길을 만나면 그 자리만 비워요. 넓은 곳은 ‘영역’을 고르고 맞은편 모서리까지 끄세요. 좁은 틈은 스냅을 켜고 틈을 따라 끌면 메워져요. ‘완료’를 누르면 마지막에 그린 보도가 선택돼요. 한 번에 깐 보도는 함께 움직이고, ‘묶음 풀기’를 누르면 한 칸씩 옮길 수 있어요.</p>
+  <p><b>대지</b>　‘대지’를 고르고 맞은편 모서리까지 끌면 건물을 올릴 바닥이 깔려요. 차도와 보도 자리는 둥근 모퉁이까지 저절로 비워지고, 다른 대지와 겹치면 하나로 합쳐져요. 변에 있는 손잡이를 끌면 크기가 바뀌고, 주황 손잡이를 위로 끌면 대지가 12 m까지 올라가요. 높이가 다른 대지를 나란히 놓아 언덕 동네를 그려 보세요. 대지를 옮기거나 올리면 그 위의 건물도 함께 움직여요. 차도를 옮기거나 폭을 바꾸면 차도 자리만 새로 비워지고, 떠난 자리는 다시 대지가 돼요.</p>
+  <p><b>하천</b>　‘하천’을 고르고 누른 채 끌면 길보다 낮은 하천이 생겨요. 차도나 보도가 하천을 건너면 저절로 다리가 되고, 대지는 하천 자리만 비워져요. ‘속성’에서 폭과 산책로를 고르세요. 사람, 나무, 벤치는 아래 산책로에도 놓을 수 있어요.</p>
+  <p><b>길이와 폭</b>　차도와 보도의 초록 손잡이는 길이, 파란 손잡이는 폭이에요. 보도의 주황 손잡이를 위아래로 끌면 턱 높이가 바뀌어요. 잡은 쪽만 움직이고, Alt(Option)를 누른 채 끌면 양쪽이 같이 바뀌어요. 차도에 붙은 보도를 길과 직각으로 조금 끌면 차도 폭이 바뀌고, 더 멀리 끌면 보도만 떨어져 나와 옮겨져요.</p>
+  <p><b>차도 옮기기</b>　차도를 옮기거나 돌리면 맞닿은 보도, 그 위의 시설물과 차량이 함께 움직여요. 모퉁이나 삼거리로 이어진 차도는 끊어지지 않고 길이가 따라 바뀌어요. 차도를 지우면 그 차도에만 놓인 차량과 통행로도 지워져요. 실행 취소 한 번으로 모두 돌아와요.</p>
+  <p><b>일부 구간만 넓히기</b>　차도를 선택하고 ‘속성’에서 ‘일부 구간만 폭 조절’을 누르세요. 바꿀 구간을 끌어 표시하고 −나 ＋로 폭을 정한 뒤 ‘적용’을 누르세요.</p>
+  <p><b>모퉁이</b>　차도를 꺾거나 이으면 모퉁이가 둥글어져요. ‘속성’의 ‘도로 종류’와 차도 폭에 따라 반경이 커져요. 짧은 구간에서는 표시된 반경을 확인하세요. 굽은 길과 사거리 예제는 개념도예요. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
+  <p><b>횡단보도</b>　보도와 맞닿은 차도에 ‘횡단보도’를 놓으면 높은 쪽 턱이 낮아져요. 턱을 남기려면 ‘속성’에서 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택하고 ‘추가’에서 ‘횡단보도 줄무늬’를 고르세요. 놓은 뒤에는 아무 데나 끌어다 놓아도 가까운 차도에 붙어요.</p>
+  <p><b>육교</b>　차도를 누르면 길을 가로질러 놓여요. 지도에서 불러온 차도에는 곧은 곳에 놓여요. 보도 폭이 4.1 m 이상이면 양쪽에 승강기가 생겨요. ‘속성’에서 육교 폭과 계단 방향을 바꾸고 승강기를 뺄 수 있어요. 자리에 있던 나무나 가로등은 지워지고, 건물이 있으면 육교가 옆으로 비켜요. 사람과 벤치는 육교 위에도 놓을 수 있어요.</p>
+  <p><b>턱낮춤</b>　보도와 차도 사이에는 턱이 저절로 생겨요. ‘턱낮춤’을 고르고 높은 턱을 누르거나 턱을 따라 끌면 낮아져요. 빨간 곳에는 놓을 수 없어요. 낮춘 구간의 폭은 양 끝 손잡이로 바꾸세요. 옮길 때는 아무 데나 끌어다 놓아도 가까운 턱에 붙어요.</p>
+  <p><b>교차로</b>　교차로 가운데를 누르면 횡단 방식과 ‘전체 턱낮춤’을, 모퉁이를 누르면 ‘이 모퉁이 턱낮춤’을 고를 수 있어요. ‘스크램블’을 고르면 대각선 횡단보도가 생기고 모든 모퉁이가 낮아져요. ‘일반’을 누르면 원래대로 돌아가요.</p>
+  <p><b>사거리 일부만 고치기</b>　사거리의 횡단보도나 턱낮춤, 보도를 누르면 그 부분만 고칠 수 있어요. Esc를 누르면 사거리 전체가 선택돼요. 숨긴 곳은 ‘숨긴 부분 복원’에서 다시 표시하세요.</p>
+  <p><b>차로와 교통섬</b>　사거리를 놓고 차도 폭에서 왕복 4·6차로를 고르면 자리가 있는 진입로에 정지선과 진행 화살표를 그려요. 왕복 6차로끼리 만나면 우회전 교통섬도 생겨요. 둘 다 ‘속성’에서 끌 수 있어요. 개념도용 예시라서 현장 설치 기준은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
+  <p><b>회전교차로</b>　길이 만나는 곳에 놓으면 차도와 보도의 폭, 갈래에 맞춰져요. ‘속성’에서 크기와 갈래를 바꾸면 이어진 차도와 보도도 함께 맞춰져요. 차를 놓으면 시계 반대 방향을 봐요. 크기는 개념도용이라서 실제 설계 기준은 따로 확인하세요.</p>
   <p><b>차량 진입로</b>　차량 출입구와 차도 사이의 보도를 선택하고 ‘진입로 내기’를 누르세요. 같은 자리에서 ‘보도 복원’으로 되돌릴 수 있어요.</p>
-  <p><b>길에 추가하기</b>　차도나 보도를 선택하고 ‘추가’를 누르세요. 차선, 버스전용차로, 점자블록처럼 설치할 수 있는 항목이 나옵니다. 원하는 그림을 고른 뒤 설치할 곳을 누르세요. 검색으로도 찾을 수 있습니다.</p>
-  <p><b>차량과 자전거 통행로</b>　차도를 옮기거나 돌리면 길을 따라 놓은 차량과 통행로가 같이 움직입니다. 따로 옮기려면 해당 물체만 끌어 주세요. 차도를 지우면 그 차도에만 놓인 차량과 통행로도 지워집니다. 실행 취소 한 번으로 모두 복원할 수 있어요.</p>
+  <p><b>길에 추가하기</b>　차도나 보도를 선택하고 ‘추가’를 누르면 차선, 버스전용차로, 점자블록처럼 놓을 수 있는 그림이 나와요. 하나를 고른 뒤 놓을 곳을 누르세요.</p>
+  <p><b>지도 위에 차도 그리기</b>　‘지도 각도 유지’로 불러온 장면에서는 ‘차도’가 끈 방향 그대로 그려져요. 가까운 길과 이어지고, 가로지르는 길마다 교차로가 생겨요. 있는 길을 따라 그으면 바로 옆에 붙은 새 길이 돼요. 건물은 비켜 가거나 그 앞에서 멈춰요. 빈 자리를 한 번 누르면 짧은 차도가 놓여요. 이미 있는 길은 끝의 초록 손잡이를 다른 길까지 끌면 이어져요. 길을 통째로 옮기거나 돌려도 다른 길은 굽지 않고, 교차로만 새 자리로 옮겨 가요.</p>
+  <p><b>지도 위에 보도 깔기</b>　스냅을 켜고 ‘보도’를 고른 뒤, 길가를 누르거나 길을 따라 끄세요. ‘둘레’는 길로 둘러싸인 블록을 한 바퀴 채우고, ‘한 변’은 지나간 쪽만 채워요. 건물이 가까우면 폭을 줄이거나 비워 두고, 이미 있는 보도는 그대로 둬요.</p>
+  <p><b>지도 대지</b>　‘대지’를 고르고 블록 안을 누르면 전체를, 끌면 그만큼만 채워요. 길을 지나 끌면 길 양쪽에 깔려요. 대지끼리 겹치면 하나로 합쳐져요. 대지를 선택하면 ‘대지 표면’과 ‘둘레 표면’을 따로 고를 수 있어요. 작은 그림에서 주황색 변을 확인한 뒤 ‘이 구간 편집’에서 폭, 높이, 표면을 바꾸세요.</p>
   </section>
   <section aria-labelledby="helpEdit"><h3 id="helpEdit">물체 편집</h3>
-  <p><b>이동과 회전</b>　몸체를 끌거나 선택한 물체 옆의 이동을 누르고 목적지를 클릭하세요. 회전을 누르거나 R을 누르면 90°씩 돌아갑니다. 회전 버튼을 잡고 물체 주위를 끌어도 됩니다. Esc로 취소하세요. 차량 외의 물체는 우클릭으로 삭제합니다.</p>
-  <p><b>속성</b>　물체 옆의 속성을 열면 복제, 삭제, 세부 치수와 유형별 설정을 볼 수 있습니다. 작은 화면에서는 배치 전에 배치 설정을 눌러 형태를 고르세요.</p>
-  <p><b>채움과 선</b>　스타일에서 전체 색을 바꾸거나 물체를 클릭해 속성에서 채움과 선을 선택하세요. 이너라인은 창틀과 면 사이의 선이고, 아웃라인은 물체의 바깥 테두리입니다. 굵기 0은 해당 선을 숨깁니다.</p>
-  <p><b>정렬</b>　끝선이나 중심이 맞으면 분홍빛으로 기준 물체와 연장선이 표시됩니다. Alt를 누르면 잠시 스냅을 끕니다. 가까운 도로에 건물의 정면과 지하철 시설의 방향을 맞춥니다. R로 직접 회전하면 그 방향을 유지합니다.</p>
-  <p><b>스냅과 높이</b>　가까운 격자선이나 접합점이 없으면 커서 위치에 놓입니다. 왼쪽 아래에서 격자 간격을 정하고 Alt로 스냅을 잠시 끌 수 있습니다. 사람과 시설물의 바닥 높이는 표면을 따라 바뀝니다.</p>
-  <p><b>부품 설치</b>　신호 버튼은 신호등 지주에, 간판은 건물 외벽에, 물탱크는 평평한 옥상에 놓으세요. 가로수 보호대나 보호판을 고른 뒤 나무를 누르면 함께 움직입니다. 가공선은 전주를 두 개 이상 놓고 한쪽을 누르면 가장 가까운 전주에 연결됩니다.</p>
-  <p><b>건물</b>　건물 형태를 고르고 클릭하거나 대지의 모서리에서 맞은편까지 끌어 보세요. 초록 손잡이는 정면 폭, 파랑은 깊이, 지붕 위 주황은 층수를 조절합니다. 기존 건물과 겹치면 멈춥니다.</p>
-  <p><b>앞 바닥</b>　골목 포장·주차 마당·차량 진입부·지하주차장은 대지 안에 생깁니다. 드래그할 때는 이 공간까지 포함하세요. 보도는 별도로 놓습니다. 건물 도구에서 ‘건물 앞 거리 예제 열기’를 눌러 네 가지를 비교하세요.</p>
-  <p><b>진입부 단면 비교</b>　지하주차장이나 차량 진입부가 있는 건물을 클릭하세요. 물체 옆의 속성을 열고 진입부 단면 비교에서 차량과 보행자 각각의 이동 경로를 살피고, 보도를 유지할지 끊을지 선택할 수 있습니다.</p>
-  <p><b>가린 곳 비춰 보기</b>　건물이나 나무 위에 마우스를 올리면 커서 주변이 반투명해집니다. Shift를 누른 채 클릭하면 바로 뒤의 물체를 선택합니다. 왼쪽 아래 눈 아이콘으로 끌 수 있습니다.</p>
-  <p><b>실행 취소와 다시 실행</b>　장면과 도면에서 각각 100단계까지 Ctrl+Z로 되돌리고 Ctrl+Y 또는 Ctrl+Shift+Z로 다시 실행합니다. Mac에서는 Ctrl 대신 ⌘를 쓰세요. 되돌린 뒤 새로 편집하면 다시 실행 기록이 지워집니다.</p>
+  <p><b>옮기고 돌리기</b>　건물, 나무, 시설물은 바로 끌어 옮겨요. 차도, 보도, 대지와 지도에서 가져온 그림은 한 번 눌러 선택한 뒤 끄세요. 선택하지 않고 끌면 화면이 움직여요. 터치 화면에서는 무엇이든 먼저 선택하세요. ‘옮기기’를 누르고 옮길 곳을 눌러도 돼요. ‘회전’을 누르거나 R을 누르면 90°씩 돌아가요. ‘회전’을 잡고 물체 둘레를 따라 끌어도 돼요. Esc를 누르면 취소돼요.</p>
+  <p><b>속성</b>　물체 옆의 ‘속성’을 누르거나 물체를 우클릭하면 열려요. 크기를 숫자로 바꾸고, 복제하고, 삭제할 수 있어요. 삭제는 Delete 키로도 돼요. 복제할 때는 복사본을 놓을 곳을 누르세요.</p>
+  <p><b>채움과 선</b>　‘채움과 선’에서 장면 전체의 색을 바꿔요. 물체 하나만 바꾸려면 물체를 선택하고 ‘속성’에서 ‘채움과 선’을 누르세요. 안쪽 선은 창틀과 면 사이의 선, 바깥 선은 물체의 테두리예요. 굵기를 0으로 하면 선이 사라져요.</p>
+  <p><b>스냅과 정렬</b>　가까운 격자선이나 다른 물체의 끝에 맞춰 놓여요. 끝선이나 중심이 맞으면 분홍색 선이 보여요. 건물은 가까운 차도 쪽으로 정면을 돌려요. 왼쪽 아래에서 간격을 고르고, Alt를 누르는 동안에는 스냅이 꺼져요.</p>
+  <p><b>부품 붙이기</b>　신호 버튼은 신호등 지주에, 간판은 건물 외벽에, 물탱크는 평평한 옥상에 놓으세요. 가로수 보호대나 보호판을 고르고 나무를 누르면 함께 움직여요. 가공선은 전주를 두 개 이상 놓고 한쪽을 누르면 가장 가까운 전주에 이어져요.</p>
+  <p><b>건물</b>　건물을 고르고 누르거나, 한 모서리에서 맞은편까지 끌어 크기를 정하세요. 초록 손잡이는 정면 폭, 파란 손잡이는 깊이, 지붕 위 주황 손잡이는 층수를 바꿔요. 앞마당과 주차 공간도 건물 크기에 들어가요. 보도는 따로 놓으세요.</p>
+  <p><b>진입부 단면 비교</b>　지하주차장이나 차량 진입부가 있는 건물을 선택하고 ‘속성’에서 ‘진입부 단면 비교’를 누르세요. 보도를 이을 때와 끊을 때 차량과 보행자가 지나는 높이를 비교할 수 있어요.</p>
+  <p><b>가린 곳 비춰 보기</b>　건물이나 나무 위에 마우스를 올리면 그 둘레가 비쳐 보여요. Shift를 누른 채 클릭하면 뒤에 있는 물체를 선택해요. 손가락으로는 고른 물체를 한 번 더 누르면 그 뒤의 물체가 선택돼요. 왼쪽 아래 눈 단추로 끌 수 있어요.</p>
+  <p><b>실행 취소와 다시 실행</b>　장면과 ‘내 건물 만들기’에서 각각 100단계까지 Ctrl+Z로 취소하고 Ctrl+Y나 Ctrl+Shift+Z로 다시 실행해요. Mac에서는 Ctrl 대신 ⌘를 쓰세요. ‘새 화면’을 누른 뒤에도 실행 취소로 이전 장면을 되찾을 수 있어요.</p>
   </section>
-  <section aria-labelledby="helpDrawing"><h3 id="helpDrawing">내 도면과 AI</h3>
-  <p><b>이미지로 만들기</b>　만들기에서 정면 사진이나 그림을 열고, 막대를 밀어 폭·높이·깊이를 맞추세요. 정면도에서 불빛을 누르고 빛을 켤 자리를 찍으세요. 점을 끌어 옮기고 다시 누르면 지워집니다. 네 방향을 확인한 뒤 장면에 배치하세요. ‘AI로 도면 만들기’에서 내 OpenAI 또는 Gemini API 키를 입력하고 ‘사진 분석’을 누르면, 선택한 사진의 축소본이 이 브라우저에서 해당 제공사로 바로 전송됩니다. 이 사이트의 서버는 사진과 키를 받지 않습니다. 키는 탭을 닫으면 지워지고, ‘이 기기에 기억’을 켠 경우에만 이 브라우저에 남습니다. 장면에는 도면만 저장합니다.</p>
-  <p><b>시설물 공유</b>　도면에서 시설물 저장을 누르면 원본 이미지와 위치를 제외한 시설물 한 개가 저장됩니다. 열기로 다른 장면에서 다시 쓰거나 GitHub의 contributions 폴더에 기여하세요. 소유자가 검토하고 등록한 시설물만 공용 목록에서 선택할 수 있습니다. 저장하거나 장면에 등록한 도면은 이 기기의 ‘내 도면’에도 남아 다른 장면에서 바로 고를 수 있습니다. 자동 저장 폴더를 지정했다면 facilities 폴더에도 사본이 생깁니다. 타일을 우클릭하거나 Delete를 누르면 이 기기에서 지웁니다.</p>
+  <section aria-labelledby="helpDrawing"><h3 id="helpDrawing">내 건물 만들기</h3>
+  <p><b>사진 한 장으로</b>　‘내 건물’을 누르고 정면이 보이는 사진이나 손그림을 넣으세요. 건물 윤곽과 층, 창문을 찾아 답을 미리 채워 둬요. 맞으면 바로 ‘장면에 놓기’를 누르고, 다르면 그림 위에서 끌어 고치세요. 비스듬히 찍은 사진은 네 모서리를 맞추면 반듯하게 펴져요.</p>
+  <p><b>크기</b>　층수를 고르면 폭과 높이가 함께 맞춰져요. 그림의 가장자리를 끌어도 돼요. 정확한 치수와 ‘윤곽 다듬기’는 ‘자세히’에 있어요.</p>
+  <p><b>늘어나는 곳</b>　장면에서 폭이나 높이를 바꾸면 빗금 친 곳만 늘어나고 나머지는 그대로예요. 빗금이나 경계를 끌어 옮기고, 화살표를 끌어 미리 늘려 보세요. ‘창문이 늘어나요’를 고르면 창문 크기는 그대로고 칸과 층이 늘어요.</p>
+  <p><b>불빛</b>　창문, 문, 간판을 누르면 밤에 불이 켜져요. 누른 채 지나가면 여러 창문이 한 번에 바뀌어요. 벽을 누르면 등이 달리고, 등을 누르면 색과 밝기를 고를 수 있어요. 불은 노을과 밤에만 보여요.</p>
+  <p><b>시설물과 바닥</b>　배경이 없는 PNG는 그 모양 그대로 시설물이 돼요. 광장이나 정원은 ‘바닥’을 고르세요. 위에서 본 그림이면 길과 잔디, 물을 찾아 구획으로 나눠 둬요. 구획을 누르면 색을 바꿀 수 있어요. 놓은 바닥 위에는 사람이나 벤치를 놓을 수 있어요. 지도에서 고른 대지는 ‘사진으로 대지 꾸미기’로 안쪽만 바꿔요.</p>
+  <p><b>AI로 만들기</b>　지붕 모양이나 작은 부분까지 그리고 싶을 때 쓰세요. 체험을 제공하는 웹판에서는 브라우저마다 하루 한 번 무료고, 한도는 한국 시간 자정에 다시 채워져요. 내 OpenAI나 Gemini 키를 넣으면 요금은 내 계정에 청구돼요.</p>
+  <p><b>사진이 가는 곳</b>　‘바로 만들기’는 사진을 어디에도 보내지 않아요. ‘AI로 만들기’를 눌러야 건물만 잘라 줄인 사진을 보내요. 무료 체험은 이 사이트 서버를 거쳐 OpenAI로, 내 키를 쓰면 고른 회사로 바로 가요. 사진은 장면에도, 파일에도, 이 기기에도 저장하지 않아요.</p>
+  <p><b>이어서 하기</b>　창을 닫아도 만들던 그림이 남아 있어요. 놓아 둔 건물을 고치다가 닫았으면 ‘내 건물 고치기’를 다시 누르세요. 페이지를 새로 고치면 사진은 사라지고 그림만 이어서 고칠 수 있어요.</p>
+  <p><b>다시 쓰고 나누기</b>　‘내보내기’에서 파일을 받으면 다른 장면이나 기기에서 ‘저장해 둔 파일 열기’로 열 수 있어요. GitHub의 contributions 폴더에 보내면 검토를 거쳐 공용 시설물에 올라가요. 만든 것은 이 기기의 ‘내가 만든 것’에도 남아요. 목록에서 우클릭하거나 Delete를 누르면 지워요.</p>
   </section>
-  <section aria-labelledby="helpView"><h3 id="helpView">시점과 환경</h3>
-  <p><b>화면</b>　휠로 확대하고 이동 도구로 화면을 끄세요. 터치 화면에서는 두 손가락으로 확대하거나 이동하세요. 장면을 비워도 실행 취소가 됩니다.</p>
-  <p><b>3D 시점</b>　마우스 오른쪽 버튼을 누르고 좌우로 끌면 회전하고 위아래로 끌면 내려다보는 각도가 바뀝니다. 터치 화면에서는 오른쪽 위 각도 메뉴에서 ‘자유 시점’을 켜세요. ‘선택’이나 Esc로 편집에 돌아옵니다. 옆 화살표는 15°씩, Shift와 함께 누르면 90°씩 회전합니다. ‘기본 시점’은 45° 아이소메트릭으로 돌아갑니다.</p>
-  <p><b>환경</b>　화면 위에서 낮, 노을, 밤을 고르세요. 환경을 열어 해와 달을 좌우로 끌면 방향이 바뀝니다. 빛 높이를 올리면 그림자가 짧아집니다. 시간과 조명을 펼치면 가로등과 실내등 밝기, 조명 색도 바꿀 수 있습니다. 조명 효과를 끄려면 도면 또는 효과 끄기를 누르세요.</p>
-  <p><b>야간 조명</b>　노을과 밤에는 자동차와 이륜차에 불이 켜집니다. 자전거는 ‘사람 태우기’를 선택하면 불이 켜집니다. 차량을 우클릭하거나 선택 후 속성을 열면 야간 조명을 바꾸거나 차량을 삭제할 수 있습니다.</p>
+  <section aria-labelledby="helpView"><h3 id="helpView">시점과 빛</h3>
+  <p><b>화면</b>　휠로 확대하고, ‘화면 이동’을 누르거나 스페이스를 누른 채 끌어 옮기세요. 트랙패드에서는 두 손가락으로 밀면 화면이 움직이고 벌리면 확대돼요. 터치 화면에서는 두 손가락으로 확대하고 옮겨요. 시점은 실행 취소에 들어가지 않아요.</p>
+  <p><b>돌려 보기</b>　휠 버튼이나 오른쪽 버튼을 누른 채 좌우로 끌면 화면이 돌아가고, 위아래로 끌면 내려다보는 각도가 바뀌어요. 그리던 중에도 돌릴 수 있어요. 터치 화면에서는 두 손가락을 서로 돌리세요. 오른쪽 아래 나침반을 잡고 돌리거나 눈금을 눌러도 돼요. 두 번 누르면 처음 방향으로 돌아가요.</p>
+  <p><b>회전 스냅</b>　‘회전 스냅’이 켜져 있으면 손을 뗄 때 가까운 네 방향 중 하나에 맞춰요. 끄면 돌린 각도 그대로 멈춰요. 나침반 옆 각도를 누르면 방향과 기울기를 숫자로 정할 수 있고, ‘기본 시점’을 누르면 45°로 돌아가요.</p>
+  <p><b>해와 달</b>　오른쪽 아래 작은 하늘에서 해나 달을 끌어 보세요. 옆으로 옮기면 빛이 오는 쪽이 바뀌고, 높이 올리면 그림자가 짧아져요. 작은 화면에서는 해가 그려진 둥근 단추를 누르면 열려요.</p>
+  <p><b>시간과 밝기</b>　하늘 아래 띠를 끌면 아침부터 밤까지 하늘빛, 그림자, 가로등과 창문이 함께 바뀌어요. ‘아침’, ‘낮’, ‘노을’, ‘밤’을 누르면 그 시간의 기본 빛이 돼요. ‘밝기’로 장면을 밝거나 어둡게 하고, ‘자세히’에서 그림자, 가로등, 창문 불빛, 빛 색을 따로 바꾸세요. ‘빛 끄기’를 누르면 빛 없이 보이고, 하늘이나 띠를 누르면 다시 켜져요. 내 도면에 넣은 불빛은 가로등과 함께 켜져요.</p>
+  <p><b>차량 조명</b>　노을과 밤에는 자동차와 이륜차에 불이 켜져요. 자전거는 ‘사람 태우기’를 켜면 불이 들어와요. 차량마다 ‘속성’에서 야간 조명을 바꿀 수 있어요.</p>
   </section>
   <section aria-labelledby="helpSave"><h3 id="helpSave">저장과 분석</h3>
-  <p><b>자동 저장</b>　예제는 자동 저장되지 않습니다. ‘새 화면’을 누르면 편집할 때마다 이 브라우저에 저장됩니다. 폴더를 지정하면 별도 작업 파일도 함께 갱신됩니다. 새 화면을 만들거나 파일을 다시 열 때는 폴더를 다시 선택하세요. Ctrl 또는 ⌘와 S를 누르면 저장 메뉴에서 최근 작업을 열거나 예제를 포함한 장면을 내려받을 수 있습니다.</p>
-  <p><b>연결 분석</b>　물체를 선택한 뒤 ⋯에서 연결 분석을 열면 이웃 물체와 내부 부품을 살펴볼 수 있습니다. 목록에서 이웃을 누르면 그 물체의 연결을 따라갑니다. 분석 JSON과 SQL은 통계용입니다. 편집을 이어가려면 저장에서 장면 JSON을 받으세요.</p>
-  <p><b>자료 관리</b>　에셋 관리에서 분류와 소스를 확인하고, 사진 라벨링에서 개인 기기의 실제 사진을 구분하세요. 라벨·세트·장면은 각각 저장합니다.</p>
+  <p><b>자동 저장</b>　‘새 화면’에서 그린 장면은 첫 편집부터 이 브라우저에 저장돼요. 예제는 ‘내 작업으로 저장’을 누른 뒤부터 저장돼요. ‘최근 작업’에서 연 장면을 고치면 사본이 생겨요. 폴더를 지정하면 파일로도 저장돼요. 새 화면을 만들거나 파일을 다시 열면 폴더를 다시 골라 주세요.</p>
+  <p><b>내보내기</b>　Ctrl(⌘)+S를 누르면 저장 메뉴가 열려요. 다른 기기에서 이어서 고치려면 장면 JSON을 받으세요. 그림은 ‘전체 SVG’와 ‘전체 PNG’, 지금 보이는 범위만 담는 ‘현재 화면 PNG’로 저장할 수 있어요. 격자와 편집 도구는 빠져요. ‘그림 아래에 제목, 길이 기준, 날짜 넣기’를 켜면 그림 아래에 한 줄이 붙어요.</p>
+  <p><b>연결 분석</b>　물체를 선택하고 ⋯에서 ‘연결 분석’을 열면 이웃한 물체와 내부 부품을 볼 수 있어요. 목록에서 이웃을 누르면 그 물체로 넘어가요. 분석 JSON과 SQL은 통계용이에요. 이어서 고치려면 ‘저장’에서 장면 JSON을 받으세요.</p>
+  <p><b>자료 관리</b>　‘에셋 관리’에서 분류와 출처를 확인하고, ‘사진 라벨링’에서 내 기기에 있는 사진을 분류하세요. 라벨, 작업 세트, 장면은 따로 저장돼요.</p>
   </section>
   <section aria-labelledby="helpKeys"><h3 id="helpKeys">단축키</h3>
-  <p>방향키와 +, −, 0은 도면을 한 번 눌러 초점을 둔 뒤 사용하세요. 도구 버튼이나 목록에 초점이 있을 때는 동작하지 않습니다.</p>
-  <dl class="helpKeys"><dt><kbd>Ctrl/⌘ + Z · Ctrl/⌘ + Y</kbd></dt><dd>실행 취소 · 다시 실행 (Ctrl/⌘ + Shift + Z도 가능)</dd><dt><kbd>Ctrl/⌘ + S</kbd></dt><dd>저장 메뉴 열기</dd><dt><kbd>/</kbd></dt><dd>에셋 검색</dd><dt><kbd>R</kbd></dt><dd>선택하거나 배치 중인 물체 90° 회전 · 차도 붓에서는 방향을 고정해 직선으로만 그리기</dd><dt><kbd>방향키</kbd></dt><dd>선택한 물체를 격자 간격만큼 이동 · 선택이 없으면 화면 이동</dd><dt><kbd>Shift + 방향키</kbd></dt><dd>10배로 이동</dd><dt><kbd>+ · − · 0</kbd></dt><dd>확대 · 축소 · 전체 보기</dd><dt><kbd>Ctrl/⌘ + D</kbd></dt><dd>선택한 물체 복제</dd><dt><kbd>Delete · Backspace</kbd></dt><dd>선택한 물체 삭제</dd><dt><kbd>Esc</kbd></dt><dd>진행 중인 동작 취소 · 선택 도구로 돌아가기</dd><dt><kbd>Alt(Option)</kbd></dt><dd>누르는 동안 스냅 끄기 · 폭을 대칭으로 조절</dd><dt><kbd>Shift + 클릭</kbd></dt><dd>가린 물체 뒤쪽 선택</dd></dl>
+  <p>방향키와 +, −, 0은 글자나 숫자를 입력하는 칸에서는 쓸 수 없어요. 장면을 한 번 누르면 다시 쓸 수 있어요.</p>
+  <dl class="helpKeys"><dt><kbd>Ctrl/⌘ + Z · Ctrl/⌘ + Y</kbd></dt><dd>실행 취소 · 다시 실행 (Ctrl/⌘ + Shift + Z도 돼요)</dd><dt><kbd>Ctrl/⌘ + S</kbd></dt><dd>저장 메뉴 열기</dd><dt><kbd>/</kbd></dt><dd>그림 검색</dd><dt><kbd>R</kbd></dt><dd>선택했거나 놓을 물체를 90° 회전 · 차도를 그릴 때는 한 방향으로 고정</dd><dt><kbd>방향키</kbd></dt><dd>선택한 물체를 한 칸씩 이동 · 선택이 없으면 화면 이동</dd><dt><kbd>Shift + 방향키</kbd></dt><dd>10배로 이동</dd><dt><kbd>+ · − · 0</kbd></dt><dd>확대 · 축소 · 전체 보기</dd><dt><kbd>스페이스 + 끌기</kbd></dt><dd>화면 이동 (Shift + 휠 버튼으로 끌어도 돼요)</dd><dt><kbd>휠 버튼 · 오른쪽 버튼 + 끌기</kbd></dt><dd>화면 돌리기 · 위아래로 기울이기</dd><dt><kbd>Ctrl/⌘ + D</kbd></dt><dd>선택한 물체 복제</dd><dt><kbd>Delete · Backspace</kbd></dt><dd>선택한 물체 삭제</dd><dt><kbd>Esc</kbd></dt><dd>하던 동작 취소 · 선택 도구로 돌아가기</dd><dt><kbd>Alt(Option)</kbd></dt><dd>누르는 동안 스냅 끄기 · 손잡이는 양쪽을 같이 조절</dd><dt><kbd>Shift + 클릭</kbd></dt><dd>가려진 뒤쪽 물체 선택</dd></dl>
   </section>
   <section aria-labelledby="helpTerms"><h3 id="helpTerms">용어</h3>
-  <dl class="helpTerms"><dt>에셋</dt><dd>팔레트에서 고르는 모든 그림입니다. 길, 건물, 나무, 시설물이 모두 에셋입니다.</dd><dt>시설물</dt><dd>벤치, 정류장, 신호기처럼 거리에 놓는 물건입니다. 공용 시설물은 소유자가 검토해 등록한 것입니다.</dd><dt>내 도면</dt><dd>이미지나 AI로 직접 만든 에셋입니다. 장면 파일과 이 기기의 내 도면에 저장됩니다.</dd><dt>세트</dt><dd>횡단보도 세트처럼 여러 에셋을 한 번에 놓는 묶음입니다.</dd><dt>장면</dt><dd>지금 편집하는 화면 전체입니다. 장면 JSON으로 내려받아 다른 기기에서 이어서 편집합니다.</dd></dl>
-  <p>도형은 실측 이전의 설계 시안입니다. <span id="assetSummary"></span></p>
+  <dl class="helpTerms"><dt>차도 · 보도 · 대지</dt><dd>차가 다니는 길, 사람이 걷는 길, 건물을 올리는 바닥이에요.</dd><dt>턱낮춤</dt><dd>보도의 턱을 차도 높이까지 낮춘 곳이에요.</dd><dt>시설물</dt><dd>벤치, 정류장, 신호기처럼 거리에 놓는 물건이에요.</dd><dt>내 건물 · 내 시설물 · 내 바닥</dt><dd>사진이나 그림으로 직접 만든 것이에요. 장면 파일과 이 기기에 저장돼요.</dd><dt>세트</dt><dd>여러 물체를 한 번에 놓는 묶음이에요.</dd><dt>장면</dt><dd>지금 고치고 있는 화면 전체예요.</dd></dl>
+  <p>그림은 실측하지 않은 설계 시안이에요. <span id="assetSummary"></span></p>
   </section>
+  </div>
 </dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle">
   <div class="dialogHead">
-    <h2 id="drawingTitle" data-icon="drawing">이미지로 만들기</h2>
-    <button id="drawingReplace" hidden>이미지 변경</button>
-    <button class="sq" data-icon="close" data-close aria-label="도면 닫기"></button>
+    <h2 id="drawingTitle">내 건물 만들기</h2>
+    <ol id="drawingSteps" aria-label="만드는 순서">
+      <li><button data-step="photo"><b>1</b><span>사진</span></button></li>
+      <li><button data-step="size"><b>2</b><span>크기</span></button></li>
+      <li><button data-step="stretch"><b>3</b><span>늘어나는 곳</span></button></li>
+      <li><button data-step="light"><b>4</b><span>불빛</span></button></li>
+      <li hidden><button data-step="plan"><b>3</b><span>구획</span></button></li>
+    </ol>
+    <span class="studioHistory">
+      <button class="sq" data-icon="undo" id="drawingUndo" aria-label="그림 실행 취소" title="실행 취소 · Ctrl+Z / ⌘Z"></button>
+      <button class="sq" data-icon="redo" id="drawingRedo" aria-label="그림 다시 실행" title="다시 실행 · Ctrl+Y / ⌘Y 또는 Ctrl+Shift+Z / ⌘⇧Z"></button>
+    </span>
+    <button class="sq" data-icon="close" data-close aria-label="내 건물 만들기 닫기"></button>
   </div>
   <input hidden type="file" id="drawingFile" accept="image/jpeg,image/png,image/webp">
-  <div id="drawingStart">
-    <button id="drawingDrop">
-      <svg width="126" height="86" viewBox="0 0 126 86" fill="none" stroke="#25695c" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
-        <path d="M5 28h51v39H5z" fill="white"/><circle cx="41" cy="39" r="4" fill="#ffc969" stroke="none"/>
-        <path d="M12 59V46l12-10 12 10v13z" fill="#cde9dd"/><path d="M25 59V49h6v10M55 48h14m-5-5 5 5-5 5"/>
-        <path d="m76 35 12-10 12 24v20L76 55Z" fill="#f9fffc"/>
-        <path d="m100 49 21-12v20l-21 12Z" fill="#b2dccb"/>
-        <path d="m88 25 21-12 12 24-21 12Z" fill="#f8c977"/>
-        <path d="m85 60 0-14 8 5v14m-17 10h45m-45-3v6m45-6v6" stroke-width="1.3"/>
-      </svg>
-      <strong>정면 사진이나 그림을 여기에 놓으세요</strong>
-      <span>PNG · JPG · WebP / 최대 20 MB</span>
-      <span class="mainAction">이미지 선택</span>
-    </button>
-    <p>이 기기에서 정면 윤곽을 잡고 옆면·뒷면·윗면 사진도 추가할 수 있어요.</p>
-    <button id="drawingSample">예시 이미지로 해 보기</button>
-    <div class="facilityOpen">
-      <input type="file" id="drawingImport" accept=".json,application/json" hidden>
-      <button id="drawingBrowse" data-icon="open">시설물 파일 열기</button>
-      <span>다른 장면에서 저장한 .facility.json</span>
-    </div>
-    <details id="drawingAi">
-      <summary>AI로 도면 만들기</summary>
-      <p id="drawingService" role="status"></p>
-      <div id="drawingOnline" hidden>
-        <p>정면 한 장부터 시작하세요. 각 면이 잘 보이는 사진을 추가하면 색과 무늬를 구분하기 쉬워요.</p>
-        <div id="drawingKey">
-          <label>AI 제공사<select id="drawingAiProvider"><option value="openai">OpenAI GPT</option><option value="gemini">Google Gemini</option></select></label>
-          <label>모델<input id="drawingAiModel" maxlength="80" autocomplete="off" spellcheck="false"></label>
-          <label class="wide">내 API 키<input id="drawingAiToken" type="password" autocomplete="off" maxlength="300" spellcheck="false" aria-describedby="drawingAiNote"></label>
-          <label class="check"><input type="checkbox" id="drawingAiRemember"> 이 기기에 기억</label>
-          <button id="drawingAiForget" type="button" hidden>저장된 키 삭제</button>
-          <p id="drawingAiNote"></p>
+  <input hidden type="file" id="drawingImport" accept=".json,application/json">
+  <div class="studio">
+    <div class="studioMain">
+      <div class="studioAsk">
+        <div>
+          <h3 id="drawingAsk"></h3>
+          <p id="drawingHelp"></p>
         </div>
-        <div id="drawingPhotos"></div>
-        <button id="drawingAnalyze" class="mainAction" disabled>사진 분석</button>
-        <button id="drawingStop" hidden>취소</button>
-        <p id="drawingResult" role="status"></p>
+        <button id="drawingReplace" hidden>사진 바꾸기</button>
+        <div id="drawingFloors" class="stepper" role="group" aria-label="층수" hidden>
+          <button id="drawingFloorLess" aria-label="한 층 줄이기">−</button>
+          <output id="drawingFloorCount" aria-live="polite"></output>
+          <button id="drawingFloorMore" aria-label="한 층 늘리기">+</button>
+        </div>
+        <div id="drawingAxes" role="group" aria-label="늘어나는 쪽" hidden>
+          <button role="switch" data-axis="x" aria-checked="false">옆으로<i></i></button>
+          <button role="switch" data-axis="y" aria-checked="false">위로<i></i></button>
+        </div>
+        <div id="drawingGlow" role="group" aria-label="창문 불빛" hidden>
+          <button data-glow="all">모두 켜기</button>
+          <button data-glow="some">드문드문 켜기</button>
+          <button data-glow="none">모두 끄기</button>
+        </div>
+        <button id="drawingPatchAdd" hidden>구획 추가</button>
       </div>
-      <details id="drawingManual">
-      <summary>외부 AI의 JSON 붙여넣기</summary>
-      <p>요청문을 복사해 GPT나 Gemini에 직접 붙여 넣으세요. 공유해도 되는 사진을 정면·왼쪽·오른쪽·뒷면·윗면으로 구분하고, 아는 치수와 불빛 위치를 함께 알려 주세요.</p>
-      <button id="drawingCopyPrompt">요청문 복사</button>
-      <span id="drawingCopyNotice" role="status"></span>
-      <textarea id="drawingPrompt" hidden readonly rows="4" aria-label="직접 복사할 AI 요청문"></textarea>
-      <label for="drawingAiJson">AI가 작성한 시설물 JSON</label>
-      <textarea id="drawingAiJson" rows="5" spellcheck="false" autocomplete="off" placeholder="JSON 전체를 여기에 붙여 넣으세요."></textarea>
-      <p>도면을 연 뒤 기본 치수, 늘릴 구간과 방향, 불빛 위치를 확인하세요.</p>
-      <button id="drawingReadAi" class="mainAction">도면 검토하기</button>
-      </details>
-    </details>
-  </div>
-  <div id="drawingWork" hidden>
-    <div class="drawingBoard">
-      <div class="drawingBar">
-        <b id="drawingMode">정면도</b>
-        <button id="drawingLights" aria-pressed="false" aria-label="불빛 놓기" aria-describedby="drawingHelp"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>불빛</button>
-        <button id="drawingCrop" aria-pressed="false">영역 지정</button>
-        <button id="drawingRect">사각형</button>
-        <button id="drawingDelete" disabled>점 삭제</button>
-        <button class="sq" data-icon="undo" id="drawingUndo" aria-label="도면 실행 취소" title="도면 실행 취소 · Ctrl+Z / ⌘Z · 최대 100단계"></button>
-        <button class="sq" data-icon="redo" id="drawingRedo" aria-label="도면 다시 실행" title="도면 다시 실행 · Ctrl+Y / ⌘Y 또는 Ctrl+Shift+Z / ⌘⇧Z"></button>
-      </div>
-      <svg id="drawingStage" tabindex="0" role="group" aria-label="정면 윤곽과 치수 편집"></svg>
-      <p id="drawingHelp"></p>
-      <div id="drawingViews" aria-label="네 방향 아이소메트릭 미리보기"></div>
-    </div>
-    <div class="drawingSpecs">
-      <label>에셋 이름<input id="drawingName" maxlength="40" autocomplete="off"></label>
-      <section class="drawingScale">
-        <label>폭<input id="drawingWidthScale" type="range" step="10"><span id="drawingWidthSize"></span></label>
-        <label>높이<input id="drawingHeightScale" type="range" step="10"><span id="drawingHeightSize"></span></label>
-        <label>깊이<input id="drawingDepthScale" type="range" step="10"><span id="drawingDepthSize"></span></label>
-      </section>
-      <details id="drawingFaces">
-        <summary>다른 면 사진 추가 <span id="drawingFaceCount"></span></summary>
-        <p>정면에서 봤을 때의 왼쪽과 오른쪽입니다. 각 면을 똑바로 찍은 사진에서 색과 큰 무늬를 추출합니다. 윗면 사진은 정면이 아래쪽으로 오게 준비하세요.</p>
-        <div id="drawingFaceList"></div>
-        <p>정면 윤곽과 깊이로 형태를 만듭니다. 원본 사진은 파일에 저장하지 않습니다.</p>
-      </details>
-      <details id="drawingOptions">
-        <summary>치수와 모양 설정</summary>
-        <section>
-          <div class="row"><b>치수 (cm)</b><span>10 cm 스냅</span></div>
-          <div class="drawingSizes">
-            <label>정면 폭<input type="number" id="drawingWidth" min="10" max="12000" step="10"></label>
-            <label>높이<input type="number" id="drawingHeight" min="10" max="12000" step="10"></label>
-            <label>깊이<input type="number" id="drawingDepth" min="10" max="12000" step="10"></label>
+      <div id="drawingStage" class="stage" tabindex="-1">
+        <canvas aria-hidden="true"></canvas>
+        <svg role="group" aria-label="그림 위에서 바로 고치기"></svg>
+        <canvas class="loupe" aria-hidden="true" hidden></canvas>
+        <div id="drawingStart">
+          <div id="drawingDraft" hidden>
+            <button id="drawingResume"></button>
+            <button id="drawingForget" aria-label="만들던 그림 지우기">지우기</button>
           </div>
-        </section>
-        <section>
-          <label>늘릴 구간<select id="drawingStretch">
-            <option value="">전체를 비례 조절</option><option value="x">폭의 일부만 늘리기</option><option value="y">높이의 일부만 늘리기</option>
-          </select></label>
-          <div id="drawingBand" hidden>
-            <div class="drawingSizes">
-              <label><span id="drawingStartLabel"></span><input id="drawingLead" type="number" min="0" step="10"></label>
-              <label><span id="drawingEndLabel"></span><input id="drawingTail" type="number" min="0" step="10"></label>
+          <div id="drawingDrop">
+            <svg viewBox="0 0 176 96" width="176" height="96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+              <g class="paper"><path d="M8 17 62 8l9 66-54 9z"/><path d="m22 68 6-28 23-4 1 27z"/><path d="m32 45 6-1 1 7-6 1zm11-2 6-1 1 7-6 1zM34 57l6-1 1 7-6 1z"/></g>
+              <path d="M84 48h17m-6-6 6 6-6 6" class="go"/>
+              <g class="solid"><path d="m113 32 26 12v44l-26-13z"/><path d="m139 44 25-13v44l-25 13z"/><path d="m113 32 25-13 26 12-25 13z"/><path d="m119 43 6 3v8l-6-3zm9 4 6 3v8l-6-3zm-9 11 6 3v8l-6-3zm9 4 6 3v8l-6-3z"/></g>
+            </svg>
+            <strong>건물 사진이나 그림을 여기에 놓으세요</strong>
+            <span id="drawingDropNote"></span>
+            <button id="drawingBrowse" class="mainAction">사진 고르기</button>
+            <div class="studioSamples">
+              <button id="drawingSample"><canvas width="168" height="112" aria-hidden="true"></canvas><span>예시 건물로 해 보기</span></button>
+              <button data-example="facility"><i></i><span>시설물 예시</span></button>
+              <button data-example="space"><i></i><span>바닥 예시</span></button>
             </div>
-            <p id="drawingBandInfo"></p>
           </div>
-          <label for="drawingExtend">폭을 늘릴 방향 · 정면 기준</label>
-          <select id="drawingExtend">
-            <option value="both">양쪽 손잡이 · Alt로 대칭 조절</option>
-            <option value="left">왼쪽만 · 오른쪽 고정</option>
-            <option value="right">오른쪽만 · 왼쪽 고정</option>
-          </select>
-        </section>
-        <section>
-          <label class="row">바탕색<input id="drawingColor" type="color"></label>
-          <label class="row">정면 무늬 표시<input id="drawingDetails" type="checkbox"></label>
-          <label class="row" id="drawingOpacityRow">원본 겹쳐 보기<input id="drawingOpacity" type="range" min="0" max="100" value="48"></label>
-          <div id="drawingTraceTools">
-            <label class="row">배경 제거 강도<input id="drawingTolerance" type="range" min="5" max="150" value="32"></label>
-            <button id="drawingTrace">윤곽 다시 찾기</button>
+          <details id="drawingManual">
+            <summary>다른 방법</summary>
+            <div class="studioOther">
+              <button id="drawingOpen" data-icon="open">저장해 둔 파일 열기</button>
+              <span>전에 받아 둔 .facility.json 파일이에요.</span>
+              <button id="drawingCopyPrompt">요청문 복사</button>
+              <span id="drawingCopyNotice" role="status">ChatGPT나 Gemini에 사진과 함께 붙여 넣으세요.</span>
+              <textarea id="drawingPrompt" hidden readonly rows="3" aria-label="직접 복사할 요청문"></textarea>
+              <label for="drawingAiJson">AI의 답 (JSON)</label>
+              <textarea id="drawingAiJson" rows="3" spellcheck="false" autocomplete="off" placeholder="답 전체를 여기에 붙여 넣으세요."></textarea>
+              <button id="drawingReadAi">답으로 만들기</button>
+            </div>
+          </details>
+        </div>
+        <div id="drawingBubble" class="bubble" role="group" hidden>
+          <div class="tones" role="group" aria-label="색">
+            <span id="drawingTones"></span>
+            <input id="drawingTone" type="color" aria-label="다른 색 고르기" title="다른 색 고르기">
           </div>
-        </section>
-      </details>
-      <section class="facilityShare">
-        <button id="drawingFacility" data-icon="save">시설물 저장</button>
-        <p>이름, 기본 치수, 면별 색과 무늬, 늘릴 구간과 방향, 불빛 위치를 저장해 다른 장면에서도 쓸 수 있어요.</p>
-        <details id="drawingContribute">
-          <summary>공용 시설물로 기여하기</summary>
-          <p>공개할 이름과 무늬를 확인하세요. 숨긴 무늬도 파일에 들어갑니다. 원본 사진과 장면의 위치는 제외됩니다.</p>
-          <p>저장한 .facility.json을 <a href="https://github.com/Keilkim/open-urban-atlas/tree/main/contributions" target="_blank" rel="noopener noreferrer">GitHub 기여 폴더</a>에 추가해 풀 리퀘스트를 보내세요. 소유자가 검토해 등록한 뒤 공용 목록에 나타납니다.</p>
+          <div id="drawingLampSettings">
+            <label for="drawingPower">밝기<output id="drawingPowerText"></output><input type="range" id="drawingPower" min="0" max="200" step="1"></label>
+            <details id="drawingBeam">
+              <summary>자세히</summary>
+              <button id="drawingLampReset">처음 빛으로</button>
+              <label for="drawingAim">비추는 쪽<output id="drawingAimText"></output><input type="range" id="drawingAim" min="-90" max="90" step="1"></label>
+              <label for="drawingReach">비추는 거리<output id="drawingReachText"></output><input type="range" id="drawingReach" min="0" max="12000" step="100"></label>
+            </details>
+          </div>
+          <button id="drawingRemove">지우기</button>
+        </div>
+        <button id="drawingLook" aria-pressed="false" hidden>그림으로 보기</button>
+      </div>
+    </div>
+    <div class="studioSide">
+      <div id="drawingTurn" class="turntable" tabindex="0" role="group" aria-label="완성된 모습 · 끌거나 왼쪽 오른쪽 방향키로 돌려요">
+        <svg aria-hidden="true"></svg>
+        <button class="sq" data-turn="1" aria-label="왼쪽으로 돌리기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="sq" data-turn="-1" aria-label="오른쪽으로 돌리기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+      <div id="drawingCaption">
+        <input id="drawingName" maxlength="40" autocomplete="off" aria-label="이름" title="이름 바꾸기">
+        <span id="drawingSizes"></span>
+      </div>
+      <section data-panel="photo">
+        <div id="drawingMake">
+          <h4 id="drawingKindLabel">무엇인가요?</h4>
+          <div id="drawingKinds" role="group" aria-labelledby="drawingKindLabel">
+            <button data-kind="building"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M14 5h20v31H14z"/><path d="M18 10h4v4h-4zm8 0h4v4h-4zm-8 8h4v4h-4zm8 0h4v4h-4zm-5 9h6v9h-6z"/></svg>건물</button>
+            <button data-kind="facility"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M6 12h36v4H6zM9 16v20M39 16v20M15 28h18v3H15zM18 31v5M30 31v5"/></svg>시설물</button>
+            <button data-kind="space"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="m24 7 20 13-20 13L4 20z"/><path d="m14 13.500 20 13M34 13.500l-20 13"/></svg>바닥</button>
+          </div>
+          <div id="drawingWays">
+            <button id="drawingLocal"><strong>바로 만들기</strong><span>이 기기에서 바로 · 무료</span></button>
+            <button id="drawingAiOpen"><strong>AI로 만들기</strong><span id="drawingTrialOffer">내 키로 더 자세하게</span></button>
+          </div>
+          <details id="drawingFaces">
+            <summary>다른 면 사진 더하기 <small id="drawingFaceCount"></small></summary>
+            <p>정면에서 봤을 때의 왼쪽과 오른쪽이에요. 벽을 찾아 색과 창문, 문을 가져와요.</p>
+            <div id="drawingPhotos"></div>
+          </details>
+        </div>
+        <div id="drawingAi" hidden>
+          <div class="studioRow"><button id="drawingAiBack" class="sq" aria-label="만드는 방법 다시 고르기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h4>AI로 만들기</h4></div>
+          <p id="drawingService" role="status"></p>
+          <div id="drawingMethods" role="group" aria-label="쓰는 방법" hidden>
+            <button id="drawingTrial">하루 한 번 무료</button>
+            <button id="drawingOwn">내 키</button>
+          </div>
+          <p id="drawingTrialNote" hidden></p>
+          <div id="drawingKey" hidden>
+            <div id="drawingProviders" role="group" aria-label="AI 회사">
+              <button data-provider="openai">OpenAI GPT</button>
+              <button data-provider="gemini">Google Gemini</button>
+            </div>
+            <label for="drawingAiToken">내 키<a id="drawingKeyLink" target="_blank" rel="noopener noreferrer"></a></label>
+            <input id="drawingAiToken" type="password" autocomplete="off" maxlength="300" spellcheck="false" aria-describedby="drawingAiNote">
+            <label class="check"><input type="checkbox" id="drawingAiRemember"> 이 기기에 기억</label>
+            <p id="drawingAiNote"></p>
+            <details id="drawingAiMore">
+              <summary>자세히</summary>
+              <label>모델 이름<input id="drawingAiModel" maxlength="80" autocomplete="off" spellcheck="false"></label>
+              <button id="drawingAiForget" type="button" hidden>저장된 키 지우기</button>
+            </details>
+          </div>
+          <div class="studioEnd">
+            <div id="drawingResult" role="status" hidden></div>
+            <div class="studioRow">
+              <button id="drawingOffline">바로 만들기</button>
+              <button id="drawingAnalyze" class="mainAction" disabled>AI로 만들기</button>
+              <button id="drawingStop" hidden>취소</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-panel="size" hidden>
+        <label id="drawingDeepRow" for="drawingDeep">앞뒤 깊이<output id="drawingDeepText"></output><input type="range" id="drawingDeep" step="0.1"></label>
+        <details id="drawingExact">
+          <summary>자세히</summary>
+          <div class="studioFields">
+            <label>폭 (m)<input type="number" inputmode="decimal" step="0.1" id="drawingWidth"></label>
+            <label>높이 (m)<input type="number" inputmode="decimal" step="0.1" id="drawingHeight"></label>
+            <label>깊이 (m)<input type="number" inputmode="decimal" step="0.1" id="drawingDepth"></label>
+          </div>
+          <label class="studioLine">벽 색<input id="drawingColor" type="color"></label>
+          <label class="studioLine" id="drawingDetailsRow">창문과 무늬 보이기<input id="drawingDetails" type="checkbox"></label>
+          <button id="drawingPoints" aria-pressed="false">윤곽 다듬기</button>
+          <div class="studioRow" id="drawingPointTools" hidden>
+            <button id="drawingRect">네모로</button>
+            <button id="drawingDelete" disabled>점 지우기</button>
+          </div>
+        </details>
+      </section>
+      <section data-panel="stretch" hidden>
+        <h4 id="drawingGrowLabel">어떻게 늘어날까요?</h4>
+        <div id="drawingGrow" role="group" aria-labelledby="drawingGrowLabel">
+          <button data-grow="repeat"><canvas aria-hidden="true"></canvas><span>창문이 늘어나요</span></button>
+          <button data-grow="stretch"><canvas aria-hidden="true"></canvas><span>그대로 늘어나요</span></button>
+        </div>
+        <details id="drawingZone">
+          <summary>자세히</summary>
+          <label>옆으로 늘리는 쪽<select id="drawingExtend">
+            <option value="both">양쪽</option><option value="left">왼쪽으로만</option><option value="right">오른쪽으로만</option>
+          </select></label>
+          <div class="studioFields">
+            <label data-zone="x">왼쪽 그대로 (m)<input type="number" inputmode="decimal" min="0" step="0.1" id="drawingLead"></label>
+            <label data-zone="x">오른쪽 그대로 (m)<input type="number" inputmode="decimal" min="0" step="0.1" id="drawingTail"></label>
+            <label data-zone="y">위 그대로 (m)<input type="number" inputmode="decimal" min="0" step="0.1" id="drawingCrossLead"></label>
+            <label data-zone="y">아래 그대로 (m)<input type="number" inputmode="decimal" min="0" step="0.1" id="drawingCrossTail"></label>
+          </div>
+        </details>
+      </section>
+      <section data-panel="light" hidden>
+        <p id="drawingLit"></p>
+        <button id="drawingLampAdd">벽에 등 달기</button>
+      </section>
+      <section data-panel="plan" hidden>
+        <p id="drawingPlots"></p>
+        <label class="studioLine">바탕 색<input id="drawingFloorColor" type="color"></label>
+        <details id="drawingPatchSize" hidden>
+          <summary>자세히</summary>
+          <div class="studioFields">
+            <label>왼쪽에서 (%)<input id="drawingPatchX" type="number" inputmode="decimal" step="0.1" min="0"></label>
+            <label>위에서 (%)<input id="drawingPatchY" type="number" inputmode="decimal" step="0.1" min="0"></label>
+            <label>폭 (%)<input id="drawingPatchW" type="number" inputmode="decimal" step="0.1" min="0.1" max="100"></label>
+            <label>깊이 (%)<input id="drawingPatchH" type="number" inputmode="decimal" step="0.1" min="0.1" max="100"></label>
+          </div>
         </details>
       </section>
     </div>
   </div>
   <div role="status" id="drawingError" hidden></div>
-  <div class="drawingActions" hidden>
-    <button id="drawingGlb" data-icon="save" title="입체 모형 저장">3D 모형 GLB</button>
-    <button id="drawingPlan" title="정면과 평면 치수 저장">도면 SVG</button>
-    <button id="drawingSvg" title="네 방향을 한 파일에 저장">4방향 SVG</button>
-    <button id="drawingPlace" class="mainAction">장면에 배치</button>
+  <div class="studioFoot">
+    <button id="drawingBack">이전</button>
+    <div class="studioExport">
+      <button id="drawingExport" aria-haspopup="true" aria-expanded="false" aria-controls="drawingExports">내보내기</button>
+      <div id="drawingExports" class="popup" hidden>
+        <button id="drawingGlb">3D 모형 <small>.glb</small></button>
+        <button id="drawingPlan">도면 <small>.svg</small></button>
+        <button id="drawingSvg">네 방향 그림 <small>.svg</small></button>
+        <button id="drawingFacility"><span id="drawingFileLabel">내 건물 파일</span> <small>.facility.json</small></button>
+        <p>파일을 열면 다른 장면에서도 쓸 수 있어요. 사진은 어떤 파일에도 들어가지 않아요. 모두와 나누려면 <a href="https://github.com/Keilkim/open-urban-atlas/tree/main/contributions" target="_blank" rel="noopener noreferrer">GitHub 기여 폴더</a>에 올려 주세요.</p>
+      </div>
+    </div>
+    <button id="drawingPlace">장면에 놓기</button>
+    <button id="drawingNext" class="mainAction">다음</button>
   </div>
 </dialog>
-<script src="app/catalog.js"></script><script src="app/views.js"></script><script src="app/recipes.js"></script><script src="app/bearing.js"></script><script src="app/mapmodels.js"></script><script src="app/kits.js"></script>
+<script src="app/catalog.js"></script><script src="app/views.js"></script><script src="app/recipes.js"></script><script src="app/sizes.js"></script><script src="app/bearing.js"></script><script src="app/mapmodels.js"></script><script src="app/kits.js"></script><script src="app/levels.js"></script><script src="app/overpass.js"></script><script src="app/roundabout.js"></script><script src="app/streams.js"></script><script src="app/openings.js"></script><script src="app/streamart.js"></script><script src="app/streamplan.js"></script><script src="app/words.js"></script>
 <script src="app/avenue.js"></script><script src="app/shelterparts.js"></script><script src="app/shelter.js"></script>
 <script src="app/outlines.js"></script><script src="app/artwork.js"></script><script src="app/inks.js"></script><script src="app/inkpanel.js"></script>
 <script src="app/striping.js"></script><script src="app/contacts.js"></script><script src="app/shelves.js"></script><script src="app/palette.js"></script><script src="app/ground.js"></script><script src="app/slabs.js"></script><script src="app/junction.js"></script><script src="app/snapping.js"></script>
-<script src="app/lots.js"></script><script src="app/buildings.js"></script><script src="app/forecourt.js"></script><script src="app/access.js"></script>
-<script src="app/compound.js"></script>
-<script src="app/constraints.js"></script><script src="app/islands.js"></script><script src="app/assembly.js"></script><script src="app/peek.js"></script>
+<script src="app/lots.js"></script><script src="app/civic.js"></script><script src="app/civicplans.js"></script><script src="app/buildings.js"></script><script src="app/forecourt.js"></script><script src="app/access.js"></script>
+<script src="app/fields.js"></script><script src="app/compound.js"></script>
+<script src="app/constraints.js"></script><script src="app/plots.js"></script><script src="app/plotedges.js"></script><script src="app/terraces.js"></script><script src="app/islands.js"></script><script src="app/assembly.js"></script><script src="app/peek.js"></script>
 <script src="app/driveway.js"></script><script src="app/section.js"></script>
-<script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/approved.js"></script><script src="app/aikeys.js"></script><script src="app/library.js"></script><script src="app/drawing.js"></script>
+<script src="app/tracing.js"></script><script src="app/extrude.js"></script><script src="app/blueprint.js"></script><script src="app/facility.js"></script><script src="app/bays.js"></script><script src="app/straighten.js"></script><script src="app/facade.js"></script><script src="app/floorplots.js"></script><script src="app/approved.js"></script><script src="app/aikeys.js"></script><script src="app/library.js"></script><script src="app/photos.js"></script><script src="app/turntable.js"></script><script src="app/stage.js"></script><script src="app/drawingai.js"></script><script src="app/drawing.js"></script>
 <script src="app/label.js"></script><script src="app/manager.js"></script><script src="app/paving.js"></script><script src="app/handles.js"></script><script src="app/parts.js"></script><script src="app/cornercuts.js"></script>
 <script src="app/intersections.js"></script><script src="app/scramble.js"></script><script src="app/curbpanel.js"></script>
 <script src="app/alignment.js"></script><script src="app/frontage.js"></script><script src="app/curbbrush.js"></script>
-<script src="app/suncast.js"></script><script src="app/daylight.js"></script><script src="app/lightpanel.js"></script>
+<script src="app/suncast.js"></script><script src="app/massing.js"></script><script src="app/daylight.js"></script><script src="app/lightpanel.js"></script>
 <script src="app/mounts.js"></script><script src="app/scene.js"></script><script src="app/analysis.js"></script><script src="app/sql.js"></script><script src="app/network.js"></script>
-<script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/roadstroke.js"></script>
+<script src="app/choices.js"></script><script src="app/roadjoins.js"></script><script src="app/sidecorners.js"></script><script src="app/bendwalks.js"></script><script src="app/strokepath.js"></script><script src="app/roadstroke.js"></script>
+<script src="app/walkstroke.js"></script><script src="app/setfit.js"></script><script src="app/freespot.js"></script><script src="app/carry.js"></script><script src="app/streetruns.js"></script>
+<script src="app/standing.js"></script>
 <script src="app/modulepath.js"></script><script src="app/modulerow.js"></script><script src="app/modules.js"></script>
 <script src="app/drafts.js"></script><script src="app/folder.js"></script><script src="app/saving.js"></script>
 <script src="app/interface.js"></script><script src="app/touchview.js"></script><script src="app/orbit.js"></script>
 <script src="app/haebangchon.js"></script><script src="app/mapdata.js"></script><script src="app/maplayout.js"></script>
 <script src="app/mapshapes.js"></script><script src="app/mapclearance.js"></script><script src="app/mapjoins.js"></script><script src="app/mapmarkings.js"></script>
-<script src="app/mapwalkart.js"></script><script src="app/mapwalkjoins.js"></script><script src="app/mapcrossing.js"></script><script src="app/mapzebra.js"></script><script src="app/mapfittings.js"></script>
-<script src="app/mapcontacts.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/mappresets.js"></script><script src="app/mapassets.js"></script><script src="app/mapblocks.js"></script><script src="app/mapsites.js"></script><script src="app/maporient.js"></script><script src="app/maptools.js"></script>
+<script src="app/mapwalkart.js"></script><script src="app/mapwalkjoins.js"></script><script src="app/mapcrossing.js"></script><script src="app/mapbridge.js"></script><script src="app/mapzebra.js"></script><script src="app/mapfittings.js"></script>
+<script src="app/mapwalkfit.js"></script><script src="app/mapcontacts.js"></script><script src="app/maproom.js"></script><script src="app/mapart.js"></script><script src="app/mapedits.js"></script><script src="app/mapstroke.js"></script><script src="app/mappresets.js"></script><script src="app/mapassets.js"></script><script src="app/mapblocks.js"></script><script src="app/mapsites.js"></script><script src="app/maporient.js"></script><script src="app/maptools.js"></script>
 <script src="app/terrain.js"></script><script src="app/parkimport.js"></script><script src="app/parkanalysis.js"></script>
 <script src="app/parks.js"></script><script src="app/parkpanel.js"></script>
 <script src="app/mapregion.js"></script><script src="app/mapbrowse.js"></script>

@@ -17,8 +17,8 @@ const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
 const osmId=v=>typeof v==='string'&&/^(node|way|relation)\/\d+$/.test(v)
 const osmRef=v=>typeof v==='string'||Number.isSafeInteger(v)?String(v):null
 const mentionsOSM=v=>typeof v==='string'&&/openstreetmap|\bosm\b|overpass/i.test(v)
-function tooLarge(){throw Error('지도 데이터가 너무 많습니다. 더 작은 구역을 선택하세요.')}
-function invalid(){throw Error('지도 좌표를 확인하세요. 경도와 위도 순서의 WGS84 자료가 필요합니다.')}
+function tooLarge(){throw Error('지도 데이터가 너무 많아요. 더 작은 구역을 선택하세요.')}
+function invalid(){throw Error('위치를 읽을 수 없는 지도예요. 경도, 위도 순서로 저장한 파일이 필요해요.')}
 function tagsOf(raw){
  const tags={}
  if(record(raw))for(const [key,value] of Object.entries(raw)){
@@ -159,7 +159,7 @@ function geojson(input,add,openFreeMap){
 }
 function parse(input,bbox=input?.bbox,scale){
  if(!record(input))throw Error('OSM 또는 GeoJSON 파일을 선택하세요.')
- if(input.remark&&Array.isArray(input.elements))throw Error('OSM 조회가 끝나지 않았습니다. 더 작은 구역으로 다시 시도하세요.')
+ if(input.remark&&Array.isArray(input.elements))throw Error('OSM 조회가 끝나지 않았어요. 더 작은 구역으로 다시 시도하세요.')
  const rows=[]
  let left=Infinity,top=-Infinity,right=-Infinity,bottom=Infinity,total=0
  function add(type,id,tags,points,holes=[],land){
@@ -191,7 +191,7 @@ function parse(input,bbox=input?.bbox,scale){
  if(over)overpass(input.elements,add)
  const openFreeMap=input.openFreeMap===true||input.provider==='OpenFreeMap'
  const osm=over||geojson(input,add,openFreeMap)
- if(!rows.length)throw Error('지도에 도로, 건물 또는 시설이 없습니다. OSM은 좌표를 포함해 내보내세요.')
+ if(!rows.length)throw Error('지도에 도로, 건물, 시설이 없어요. OSM 파일이라면 위치를 포함해 내보내세요.')
  if(bbox!=null){
   if(!Array.isArray(bbox)||bbox.length!==4)invalid()
   ;[left,bottom,right,top]=bbox

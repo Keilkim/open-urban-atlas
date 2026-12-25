@@ -1,0 +1,140 @@
+{
+ "id": "edge_line",
+ "nameKo": "길가장자리구역선(골목 흰 선)",
+ "aliases": [
+  "길 가장자리 선",
+  "골목 흰 선"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.edge_line",
+ "descriptionKo": "보도가 없는 골목에서 사람이 걷는 가장자리를 나누는 흰 선.",
+ "parts": [
+  "흰 선",
+  "사람이 걷는 띠"
+ ],
+ "params": [
+  {
+   "key": "lineWidthMm",
+   "labelKo": "선 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 200,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "walkStripMm",
+   "labelKo": "선 바깥 걷는 띠의 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준을 찾지 못했다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "sides",
+   "labelKo": "긋는 쪽",
+   "options": [
+    "양쪽",
+    "한쪽"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "폭 6 m 골목 양쪽",
+   "params": {
+    "sides": "양쪽",
+    "lineWidthMm": 150,
+    "walkStripMm": 1000
+   },
+   "whyKo": "가운데 약 4 m로 차가 다닌다"
+  },
+  {
+   "nameKo": "좁은 골목 한쪽",
+   "params": {
+    "sides": "한쪽",
+    "lineWidthMm": 150,
+    "walkStripMm": 1000
+   },
+   "whyKo": "한쪽에만 걷는 자리를 남긴다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "보도가 없는 길에만 긋는다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.no_parking",
+   "ruleKo": "주정차 금지선을 칠한 곳에는 이 선을 그리지 않는다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 505 그림",
+   "force": "must",
+   "quote": "505 길가장자리구역선표시: 폭 15~20",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "길가 흰 선은 폭 15~20 cm"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법",
+   "article": "제2조제11호",
+   "force": "must",
+   "quote": "보도와 차도가 구분되지 아니한 도로에서 보행자의 안전을 확보하기 위하여 안전표지 등으로 경계를 표시한 도로의 가장자리 부분",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "보도가 없는 길에서 사람이 걷도록 선으로 나눈 길 가장자리다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 505",
+   "force": "must",
+   "quote": "차도와 보도의 구분이 없는 도로에 있어서 길가장자리구역을 설치하기 위하여 도로의 외측에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "보도가 없는 길의 양옆에 긋는다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516",
+   "force": "must",
+   "quote": "길가장자리구역에 정차·주차금지표시를 한 때에는 길가장자리구역선 표시를 생략",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "주정차 금지선을 칠한 곳에는 길가장자리구역선을 그리지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "골목마다 있고 선만 그으면 된다",
+ "unknownsKo": [
+  "사람이 걷는 띠의 폭은 이번 자료에서 숫자를 찾지 못했다"
+ ],
+ "order": 62
+}

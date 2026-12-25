@@ -1,0 +1,131 @@
+{
+ "id": "shade_shelter",
+ "nameKo": "그늘막(쉼터 지붕)",
+ "aliases": [
+  "쉘터",
+  "파라솔",
+  "무더위 쉼터"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "park.shade_shelter",
+ "descriptionKo": "기둥 하나나 여럿 위에 지붕을 얹은 쉼터. 비와 햇빛을 막는다.",
+ "parts": [
+  "기둥",
+  "지붕",
+  "의자(선택)"
+ ],
+ "params": [
+  {
+   "key": "eaveMm",
+   "labelKo": "처마 높이",
+   "unit": "mm",
+   "min": 2500,
+   "max": 3000,
+   "default": 2700,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4500,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "posts",
+   "labelKo": "기둥",
+   "options": [
+    "한 개",
+    "두 개",
+    "네 개"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기둥 하나",
+   "params": {
+    "posts": "한 개",
+    "widthMm": 3000,
+    "lengthMm": 3000
+   },
+   "whyKo": "보도 위"
+  },
+  {
+   "nameKo": "네 기둥",
+   "params": {
+    "posts": "네 개",
+    "lengthMm": 6000
+   },
+   "whyKo": "공원"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.shade",
+   "ruleKo": "목록의 서리풀원두막은 폭 4.8 m로 이미 있다. 이것은 더 작은 것이다",
+   "refs": []
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 앞 기다리는 자리에 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.3.2(4)",
+   "force": "must",
+   "quote": "처마높이는 2.5∼3.0 m를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "처마 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.3.2(1)",
+   "force": "recommended",
+   "quote": "그늘막의 단위형태는 단일기둥형⋅2기둥형⋅4기둥형 등이 있으며",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "기둥 수"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "횡단보도 앞 파라솔과 공원 쉼터가 많다",
+ "order": 288
+}

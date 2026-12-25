@@ -47,7 +47,7 @@ function start(objects,seed){
    blocked.set(key(i,j),id)
  }
  return {seed,origin,occupied,blocked,trail:[],visits:new Map(),capacity:Math.min(parts,3000-objects.length),
-  limit:parts<3000-objects.length?'장면의 부품 수가 10,000개를 넘습니다.':'한 장면에는 물체를 3,000개까지 놓을 수 있습니다.'}
+  limit:parts<3000-objects.length?'장면의 부품 수가 10,000개를 넘어요.':'한 장면에는 물체를 3,000개까지 놓을 수 있어요.'}
 }
 
 function enter(state,x,y){
@@ -61,7 +61,7 @@ function enter(state,x,y){
   return
  }
  if(!occupied.has(k)){
-  if(blocked.has(k))return {message:'점자블록이 일부 겹칩니다. 기존 블록 위에서 이어 그려 보세요.',blockerId:blocked.get(k)}
+  if(blocked.has(k))return {message:'점자블록이 일부 겹쳐요. 기존 블록 위에서 이어 그려 보세요.',blockerId:blocked.get(k)}
   if(!visits.has(k)&&visits.size>=state.capacity)return {message:state.limit}
   visits.set(k,(visits.get(k)||0)+1)
  }

@@ -1,0 +1,139 @@
+{
+ "id": "wall_fountain",
+ "nameKo": "벽천과 인공폭포",
+ "aliases": [
+  "벽천분수",
+  "인공폭포",
+  "워터스크린"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.wall_fountain",
+ "descriptionKo": "벽이나 바위를 타고 물이 떨어지는 시설. 청계천에는 벽을 타고 내리는 분수가 6곳 있다.",
+ "parts": [
+  "벽이나 바위",
+  "떨어지는 물",
+  "물받이",
+  "조명"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "떨어지는 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "물이 떨어지는 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "basinDepthMm",
+   "labelKo": "벽 앞 물받이 너비",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "떨어지는 높이와 같게 한다. 1/2이나 2/3로 줄일 수 있다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "style",
+   "labelKo": "모양",
+   "options": [
+    "돌 벽",
+    "자연 바위",
+    "얇은 물막"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "광장 벽천",
+   "params": {
+    "heightMm": 2000,
+    "widthMm": 6000,
+    "basinDepthMm": 2000,
+    "style": "돌 벽"
+   },
+   "whyKo": "건물 앞 광장"
+  },
+  {
+   "nameKo": "바위 폭포",
+   "params": {
+    "heightMm": 8000,
+    "widthMm": 15000,
+    "basinDepthMm": 8000,
+    "style": "자연 바위"
+   },
+   "whyKo": "하천 옆 절벽"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.fountain",
+   "ruleKo": "물놀이용이면 물 깊이를 30 cm 이하로 한다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.1.2(3)",
+   "force": "must",
+   "quote": "폭포 전면의 수조너비는 폭포 높이와 같도록 하되, 폭포형태와 연출방법에 따라 폭포 높이의 1/2배, 2/3배로 조절이 가능하다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "떨어지는 물 앞의 물받이는 폭포 높이만큼 넓게 한다. 1/2이나 2/3로 줄일 수 있다."
+  },
+  {
+   "ref": "R2",
+   "law": "물환경보전법 시행규칙",
+   "article": "별표 19의2",
+   "force": "must",
+   "quote": "운영기간 중 물놀이형 수경시설의 수심을 30cm 이하로 유지하고",
+   "file": "annex/물환경보전법시행규칙_별표19의2_수경시설.txt",
+   "meaningKo": "사람이 들어가 노는 분수와 물길은 물 깊이가 30 cm 이하다."
+  },
+  {
+   "ref": "R3",
+   "law": "서울시설공단 청계천 개요",
+   "article": "조형 설치물 등 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "벽천분수(6개소) : 청계폭포, 삼각동워터스크린, 옥류천, 세운폭포, 오간수문, 리듬벽천",
+   "file": "web/water_cheonggye_summary.txt",
+   "meaningKo": "청계천에는 벽을 타고 내리는 분수가 6곳 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "하천 옆 벽을 살려 준다. 물 표현에 손이 간다",
+ "order": 209
+}

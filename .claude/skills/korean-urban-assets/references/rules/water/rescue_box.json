@@ -1,0 +1,169 @@
+{
+ "id": "rescue_box",
+ "nameKo": "물놀이 구조함",
+ "aliases": [
+  "인명구조장비함",
+  "구명환 거치대",
+  "구명튜브함"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.rescue_box",
+ "descriptionKo": "물에 빠진 사람을 구할 도구를 넣어 둔 노란 함. 구명조끼, 구명튜브, 구명줄이 들어 있다.",
+ "parts": [
+  "노란 함",
+  "빨간 제목 글자",
+  "흰 안내글 판",
+  "구명튜브",
+  "받침 기둥"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "함 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 700,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 크기가 없다. 구명튜브가 들어가는 그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "전체 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1800,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 크기가 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "함 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 350,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 크기가 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "모양",
+   "options": [
+    "기둥 달린 함",
+    "난간에 거는 구명환"
+   ],
+   "basis": "design",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "구조함",
+   "params": {
+    "kind": "기둥 달린 함",
+    "widthMm": 700,
+    "heightMm": 1800
+   },
+   "whyKo": "물가 산책로 옆"
+  },
+  {
+   "nameKo": "난간 구명환",
+   "params": {
+    "kind": "난간에 거는 구명환",
+    "widthMm": 700,
+    "heightMm": 700,
+    "depthMm": 150
+   },
+   "whyKo": "청계천처럼 벽이 높은 하천"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.floodplain",
+   "ruleKo": "하천, 저수지, 다리 옆에 둔다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "기타시설 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "거치식 구명환 37개소 ･ 비상대피사다리 49개소",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 구명환 37곳, 비상대피사다리 49곳이 있다."
+  },
+  {
+   "ref": "R2",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "하천, 댐, 호수, 늪, 저수지, 계곡, 교량 인근",
+   "file": "admrules/행정안전부__소방청__훈령__수난인명구조장비함 설치 및 관리규정__본문.md",
+   "meaningKo": "하천, 저수지, 다리 옆에 구조장비함을 둔다."
+  },
+  {
+   "ref": "R3",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "제5조제1항",
+   "force": "must",
+   "quote": "수난인명구조장비함은 인명구조장비 보관함, 구명조끼, 구명튜브, 구명줄로 구성한다.",
+   "file": "admrules/행정안전부__소방청__훈령__수난인명구조장비함 설치 및 관리규정__본문.md",
+   "meaningKo": "함 안에는 구명조끼, 구명튜브, 구명줄이 들어 있다."
+  },
+  {
+   "ref": "R4",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "별표 2",
+   "force": "must",
+   "quote": "표지판명 : 바탕은 노란색, 글자는 빨간색",
+   "file": "annex/수난인명구조장비함규정_별표2_함규격.txt",
+   "meaningKo": "구조장비함은 노란 바탕에 빨간 글자다."
+  },
+  {
+   "ref": "R5",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "별표 2",
+   "force": "must",
+   "quote": "안내글 : 바탕은 백색, 글자는 검정색",
+   "file": "annex/수난인명구조장비함규정_별표2_함규격.txt",
+   "meaningKo": "안내글은 흰 바탕에 검정 글자다."
+  },
+  {
+   "ref": "R6",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "제10조",
+   "force": "must",
+   "quote": "2026년 12월 31일까지 효력을 가진다.",
+   "file": "admrules/행정안전부__소방청__훈령__수난인명구조장비함 설치 및 관리규정__본문.md",
+   "meaningKo": "이 규정의 효력은 2026-12-31까지다. 2026-12-25에 찾아보니 잇는 새 규정이나 예고는 아직 없다. 2027년에 다시 봐야 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "물가에서 자주 보이고 색과 넣는 물건이 정해져 있다",
+ "unknownsKo": [
+  "함의 크기는 규정에 없다",
+  "규정의 효력이 2026-12-31까지다. 2026-12-25까지는 잇는 새 규정을 찾지 못했으니 2027년에 다시 확인해야 한다"
+ ],
+ "order": 180
+}

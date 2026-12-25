@@ -1,8 +1,7 @@
 #mapDialog.finding :is(.mapSource,.mapBody,#mapArea,#mapError,footer){display:none}
-#mapDialog #mapFind{background:#1163c4;color:white}
 .finderTop,.finderActions,.finderTools{display:flex;align-items:center;gap:6px}
 .finderTop{padding:0 18px 12px}
-.finderTop input{flex:1;min-width:0;font-size:14px;padding:9px 13px;border-radius:10px;border:1px solid #b8c8d9}
+.finderTop input{flex:1;min-width:0;font-size:var(--text);padding:9px 13px;border-radius:var(--r);border:1px solid var(--edge)}
 #finderSearch{min-width:74px;min-height:40px}
 .finderGrid{display:grid;grid-template-columns:minmax(0,1fr) 306px;height:clamp(440px,68dvh,710px);border-top:1px solid var(--edge)}
 .finderView{position:relative;min-height:0;overflow:hidden;background-color:#edf1f4;background-image:linear-gradient(#dce3ea 1px,transparent 1px),linear-gradient(90deg,#dce3ea 1px,transparent 1px);background-size:32px 32px}
@@ -11,34 +10,38 @@
 #finderTiles img{position:absolute;left:0;top:0;max-width:none}
 #finderCanvas{cursor:crosshair;outline-offset:-3px}
 #finderCanvas[data-mode=move]{cursor:grab}
-.finderTools,.finderZoom,#finderScale,.finderView a,#finderTileError{position:absolute;box-shadow:0 2px 8px #16324f26;background:#fffffff5;border-radius:10px;padding:3px}
+.finderTools,.finderZoom,#finderScale,.finderView a,#finderTileError{position:absolute;border:1px solid var(--edge);background:var(--paper);border-radius:var(--r2);padding:3px}
+.finderTools,.finderZoom{box-shadow:var(--shadow)}
 .finderTools{top:12px;left:12px;gap:2px}
-.finderTools button{font-size:13px;padding:8px 12px}
-.finderTools button[aria-pressed=true]{background:var(--accent);color:white}
+.finderTools button{padding:8px 12px}
 .finderZoom{right:12px;top:12px;display:grid}
-.finderZoom button{font-size:19px;width:36px;height:36px}
-#finderScale,.finderView a{bottom:9px;padding:4px 7px;font-size:11px;box-shadow:none;border-radius:5px}
+.finderZoom button{font-size:var(--big);width:36px;height:36px}
+#finderScale,.finderView a{bottom:9px;padding:3px 7px;font-size:var(--small);border-radius:var(--r)}
 #finderScale{left:10px;text-align:center;pointer-events:none}
-#finderScale::after{display:block;border:solid #283848;border-width:0 2px 2px;height:4px;content:""}
+#finderScale::after{display:block;border:solid currentColor;border-width:0 2px 2px;height:4px;content:""}
 .finderView a{right:10px}
-#finderTileError{bottom:54px;left:10px;right:10px;color:#934804;font-size:12px;padding:6px 10px;pointer-events:none}
-.finderPanel{font-size:13px;padding:18px;border-left:1px solid var(--edge);overflow:auto;scrollbar-width:thin}
-.finderPanel h3{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#finderTileError{bottom:54px;left:10px;right:10px;background:var(--warnWash);color:var(--warn);font-size:var(--small);padding:6px 10px;pointer-events:none}
+.finderPanel{padding:18px;border-left:1px solid var(--edge);overflow:auto;scrollbar-width:thin}
+.finderPanel h3{font-size:var(--title);line-height:1.45;overflow-wrap:anywhere}
 .finderRule{border-top:1px solid var(--edge);margin:14px 0}
 #mapDialog .finderPanel p{margin:6px 0 10px}
-#finderSize{font-size:16px;color:#1f476c}
+#finderSize{font-size:var(--title);font-weight:600}
 .finderActions{flex-wrap:wrap}
-.finderActions button,#finderBack{font-size:12px;background:#eff5fa;color:#1b5fa3;padding:7px 9px}
+.finderActions button,#finderBack,#finderKeep{border:1px solid var(--edge);font-size:var(--small);padding:7px 9px}
+#finderKeep{margin-bottom:12px}
+#finderKeep,#finderShowSelection{min-height:38px}
+#finderShowSelection{background:var(--accent);color:white}
+#mapDialog .finderPanel:has(#finderShowSelection:not([hidden])) #finderGuide{color:var(--warn)}
 #finderResults{display:grid;gap:3px;max-height:185px;overflow-y:auto;scrollbar-width:thin}
 #finderResults:not(:empty){margin-bottom:12px;border-bottom:1px solid var(--edge);padding-bottom:10px}
-#finderResults button{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;font-size:13px}
-#finderLocal{font-size:11px;color:#4c6279;margin:0 0 12px}
-#finderAddress{display:block;padding:7px 10px;background:#eff5fa;color:#1b5fa3;font-size:12px;margin-top:5px}
-#mapDialog #finderNotice{color:#125d85;margin:10px 0}
-#mapDialog #finderNotice[data-error=true]{color:#a13e13}
-#finderFetch,#finderTilesFetch{width:100%;min-height:42px;font-size:14px;margin:2px 0 0}
-#mapDialog #finderTilesFetch{background:#e9f3ff;color:#115fad}
-#mapDialog .finderPrivacy{font-size:11px;border-top:1px solid var(--edge);padding-top:10px}
+#finderResults button{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px 10px}
+#finderLocal{font-size:var(--small);color:var(--muted);margin:0 0 12px}
+#finderAddress{display:block;padding:7px 10px;border:1px solid var(--edge);color:var(--ink);font-size:var(--small);margin-top:5px}
+#mapDialog #finderNotice{margin:10px 0}
+#mapDialog #finderNotice[data-error=true]{color:var(--danger)}
+#finderFetch,#finderTilesFetch{width:100%;min-height:42px;margin:2px 0 0}
+#finderTilesFetch{border:1px solid var(--edge)}
+#mapDialog .finderPrivacy{font-size:var(--small);border-top:1px solid var(--edge);padding-top:10px}
 @media(max-width:760px){
  .finderGrid{display:block;height:auto}
  .finderView{height:clamp(265px,44dvh,410px)}
@@ -47,8 +50,8 @@
  .finderTop input{font-size:16px;padding-inline:9px}
  #finderSearch{min-width:53px}
  .finderTools{top:7px;left:7px}
- .finderTools button{padding:8px;font-size:12px}
+ .finderTools button{min-height:40px;padding:8px;font-size:var(--small)}
  .finderZoom{top:7px;right:7px}
+ .finderZoom button{width:40px;height:40px}
  #finderResults{max-height:124px}
 }
-#finderTilesFetch.suggested{outline:2px solid var(--accent,#1769ce);outline-offset:2px}

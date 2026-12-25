@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {execFileSync}=require('node:child_process')
 execFileSync(process.execPath,[require.resolve('./build_mapmodels'),'--check'])
 globalThis.window=globalThis
-for(const name of ['catalog','views','shelterparts','mapmodels'])require('../app/'+name)
+for(const name of ['sizes','catalog','views','shelterparts','mapmodels'])require('../app/'+name)
 const {draw}=AtlasMapModels
 const codes=Object.keys(VIEWS)
 const angles=[0,22,67.32,90,90.01,112,180,225.29,270,302.88,359.99]

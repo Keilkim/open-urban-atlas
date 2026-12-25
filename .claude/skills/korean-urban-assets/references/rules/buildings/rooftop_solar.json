@@ -1,0 +1,113 @@
+{
+ "id": "rooftop_solar",
+ "nameKo": "옥상 태양광 판",
+ "aliases": [
+  "태양광 패널",
+  "솔라패널"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "building.rooftop.solar",
+ "descriptionKo": "기울인 검푸른 판을 줄지어 놓은 것.",
+ "parts": [
+  "검푸른 판",
+  "받침틀",
+  "줄 사이 통로",
+  "변환기 상자"
+ ],
+ "params": [
+  {
+   "key": "tiltDeg",
+   "labelKo": "기울기",
+   "unit": "deg",
+   "min": null,
+   "max": null,
+   "default": 20,
+   "step": 5,
+   "basis": "design",
+   "refs": [],
+   "note": "기울기 기준은 찾지 못했다. 그림용 값"
+  },
+  {
+   "key": "panelMm",
+   "labelKo": "판 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1700,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "rows",
+   "labelKo": "줄 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "rackHeightMm",
+   "labelKo": "전체 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1200,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "옥상에 놓는 판의 높이 기준은 찾지 못했다. 땅에 따로 세우는 발전설비는 5 m를 넘으면 신고한다(R1). 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 옥상",
+   "params": {
+    "rows": 2
+   },
+   "whyKo": "빌라"
+  },
+  {
+   "nameKo": "큰 옥상",
+   "params": {
+    "rows": 6,
+    "rackHeightMm": 2500
+   },
+   "whyKo": "학교·공장 옥상"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.rooftop.railing",
+   "ruleKo": "난간에서 떨어뜨려 놓는다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "제118조제1항제11호",
+   "force": "must",
+   "quote": "높이 5미터를 넘는 「재생에너지 개발ㆍ이용ㆍ보급 촉진법」 제2조제2호가목에 따른 태양에너지를 이용하는 발전설비와 그 밖에 이와 비슷한 것",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "건물과 떨어져 따로 세우는 태양광 설비는 이보다 높으면 신고한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "요즘 옥상마다 있지만 판 크기는 제조사마다 다르다",
+ "unknownsKo": [
+  "판 크기와 기울기 기준"
+ ],
+ "order": 298
+}

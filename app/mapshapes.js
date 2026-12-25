@@ -4,6 +4,30 @@
 'use strict'
 const maxShapes=1200,maxPoints=12000,maxWallPoints=128,maxRoadPoints=256
 const styles=new Set(['house','villa','retail','office','officetel','apartment'])
+// Omit the default paving material so existing scenes round-trip unchanged.
+const surfaces={grass:['잔디','#b6d5a1'],earth:['흙길','#dcc3a1'],gravel:['자갈','#c8c5ba']}
+function readSurface(input,target){
+ if(!Object.hasOwn(input,'surface'))return
+ const {surface}=input
+ if(typeof surface!=='string'||!Object.hasOwn(surfaces,surface))throw Error('대지와 보도의 표면 종류를 확인하세요.')
+ target.surface=surface
+}
+// A mapped lot owns a snapshot of its top pattern. It must survive deletion
+// of the original library entry and never depends on a local photo.
+function readPlan(input,target){
+ if(!Object.hasOwn(input,'spacePlan'))return
+ const plan=input.spacePlan
+ const color=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)
+ const invalid=()=>{throw Error('대지에 적용할 공간의 색과 구획을 확인하세요.')}
+ if(!plan||typeof plan.nameKo!=='string'||!plan.nameKo.trim()||plan.nameKo.length>40||
+  /[\u0000-\u001f]/.test(plan.nameKo)||!color(plan.color)||!Array.isArray(plan.details)||plan.details.length>24)invalid()
+ const details=plan.details.map(d=>{
+  if(!d||!color(d.color)||![d.x,d.y,d.w,d.h].every(Number.isFinite)||
+   d.x<0||d.y<0||d.w<=0||d.h<=0||d.x+d.w>1.000001||d.y+d.h>1.000001)invalid()
+  return {x:d.x,y:d.y,w:d.w,h:d.h,color:d.color}
+ })
+ target.spacePlan={nameKo:plan.nameKo,color:plan.color,details}
+}
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 const integer=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
 const degrees=n=>Number.isFinite(n)&&n>=0&&n<360
@@ -37,10 +61,10 @@ function simple(points,max=maxWallPoints){
  return true
 }
 function limit(){
- throw Error('지도 도형이 너무 많습니다. 가져올 구역을 줄여 주세요.')
+ throw Error('지도 도형이 너무 많아요. 가져올 구역을 줄여 주세요.')
 }
 function invalid(){
- throw Error('지도 도형의 좌표, 도로 폭 또는 건물 설정을 확인하세요.')
+ throw Error('지도에서 가져온 길이나 건물의 모양이 올바르지 않아요.')
 }
 // Shared by file import and vertex editing. Copy only drawing parameters,
 // never the original map tags, arbitrary SVG, identifiers or GPS positions.
@@ -103,9 +127,11 @@ function read(shapes){
    if(!degrees(shape.axisDeg)||![0,100,150,200].includes(shape.walkHeightMm))invalid()
    row.axisDeg=shape.axisDeg
    row.walkHeightMm=shape.walkHeightMm
+   readSurface(shape,row)
+   readPlan(shape,row)
    const rings=[points,...holes.map(ring)]
    for(const [i,h] of rings.entries()){
-    if(!simple(h,512))throw Error('대지 경계가 교차하거나 면적이 2 m²보다 작습니다.')
+    if(!simple(h,512))throw Error('대지 경계가 꼬이거나 2 m²보다 작아요.')
     if(!i)continue
     if(!contains(points,h[0]))invalid()
     for(let j=0;j<i;j++){
@@ -121,7 +147,7 @@ function read(shapes){
    }
   }else{
    if(!integer(floors,1,24)||!styles.has(style))invalid()
-   if(!simple(points))throw Error('건물 윤곽이 교차하거나 면적이 2 m²보다 작습니다.')
+   if(!simple(points))throw Error('건물 윤곽이 꼬이거나 2 m²보다 작아요.')
    row.floors=floors
    row.style=style
    if(Object.hasOwn(shape,'axisDeg')){
@@ -355,5 +381,5 @@ function convert(data,rect,options={}){
  shapes.push(...buildings)
  return {shapes,stats,skippedBuildings,angle:0}
 }
-root.AtlasMapShapes={convert,read,maxShapes,maxPoints,overlaps,surface,contains}
+root.AtlasMapShapes={convert,read,maxShapes,maxPoints,overlaps,surface,contains,surfaces,readSurface,readPlan,clipRing}
 })(globalThis)

@@ -1,0 +1,282 @@
+{
+ "id": "bus",
+ "nameKo": "시내버스",
+ "aliases": [
+  "일반버스",
+  "버스"
+ ],
+ "level": "vehicle",
+ "inCatalog": "partial",
+ "catalogCode": "vehicle.bus",
+ "proposedCode": "vehicle.bus",
+ "descriptionKo": "카탈로그 버스는 길이 9.6 m 하나뿐이다. 실제 시내버스(현대 뉴 슈퍼 에어로시티)는 약 11 m로 더 길다. 짧은 버스가 없고 색도 바꿀 수 없다.",
+ "parts": [
+  "차체",
+  "앞문",
+  "가운데 문",
+  "창",
+  "번호판과 노선 표시",
+  "바퀴",
+  "거울"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 13000,
+   "default": 10995,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "법이 정한 가장 긴 길이는 13,000. 기본값은 실제 시내버스"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 2490,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "거울은 폭에 넣지 않는다"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 3310,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": ""
+  },
+  {
+   "key": "turnRadiusMm",
+   "labelKo": "돌 때 바깥쪽이 그리는 반지름",
+   "unit": "mm",
+   "min": null,
+   "max": 12500,
+   "default": 12000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R8",
+    "R3"
+   ],
+   "note": "버스는 반지름 12.5 m 원을 넘지 않고 돌아야 한다. 기본값 12,000은 도로를 설계할 때 쓰는 대형차 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "종류",
+   "options": [
+    "시내버스",
+    "좌석ㆍ광역버스",
+    "고속ㆍ시외버스"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "파랑",
+    "초록",
+    "빨강",
+    "노랑",
+    "흰색"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "흔한 시내버스",
+   "params": {
+    "lengthMm": 10995,
+    "widthMm": 2490,
+    "heightMm": 3310
+   },
+   "whyKo": "뉴 슈퍼 에어로시티 크기"
+  },
+  {
+   "nameKo": "짧은 버스",
+   "params": {
+    "lengthMm": 9045,
+    "widthMm": 2490,
+    "heightMm": 3400
+   },
+   "whyKo": "좁은 길. 일렉시티 타운 크기"
+  },
+  {
+   "nameKo": "도로를 설계할 때 쓰는 대형차",
+   "params": {
+    "lengthMm": 13000,
+    "widthMm": 2500,
+    "heightMm": 4000
+   },
+   "whyKo": "가장 큰 버스가 돌 수 있는지 볼 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.bus_stop.assembly",
+   "ruleKo": "버스 한 대에 정류장 15 m를 잡는다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "road.lane.bus",
+   "ruleKo": "버스 차로를 달린다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "road.intersection.four_way",
+   "ruleKo": "중간 크기 길(보조간선도로, 집산도로)의 사거리는 이 차나 세미트레일러가 돌 수 있게 그린다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "길이 : 13미터(연결자동차의 경우에는 16.7미터를 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 길이는 13 m, 끌고 가는 차까지 이으면 16.7 m까지다"
+  },
+  {
+   "ref": "R2",
+   "law": "현대자동차: 뉴 슈퍼 에어로시티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장 (mm) 10,995",
+   "file": "web/vehicle_hyundai_new_super_aerocity_2027_spec.txt",
+   "meaningKo": "일반 시내버스도 길이 10.995 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "대형자동차 2.5 4.0 13.0 6.5 2.5 4.0 12.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도로를 그릴 때 쓰는 대형차는 13 × 2.5 × 4 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R5",
+   "law": "현대자동차: 일렉시티",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "전장 (mm) | 10,995 | 전폭 (mm) | 2,490 | 전고 (mm) | 3,400",
+   "file": "web/vehicle_hyundai_eleccity.txt",
+   "meaningKo": "전기 저상버스는 10.995 × 2.49 × 3.4 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R7",
+   "law": "현대자동차: 뉴 슈퍼 에어로시티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전고 (mm) 3,310",
+   "file": "web/vehicle_hyundai_new_super_aerocity_2027_spec.txt",
+   "meaningKo": "일반 시내버스는 높이 3.31 m다"
+  },
+  {
+   "ref": "R8",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제9조제2항",
+   "force": "must",
+   "quote": "승합자동차의 경우에는 해당 자동차가 반지름 5.3미터와 12.5미터의 동심원 사이를 회전하였을 때 그 차체가 각 동심원에 모두 접촉되어서는 안 된다.",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "버스는 반지름 5.3 m와 12.5 m 원 사이를 벗어나지 않고 돌 수 있어야 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 5.",
+   "force": "must",
+   "quote": "버스 1대마다 15m를 더한 길이로 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "버스가 오래 설 것 같으면 버스 한 대마다 15 m를 더한다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제1항",
+   "force": "must",
+   "quote": "보조간선도로 및 집산도로│세미트레일러 또는 대형자동차",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중간 크기 길은 세미트레일러나 큰 버스가 다니게 그린다"
+  },
+  {
+   "ref": "R11",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "길이가 9미터 이상인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "대형 버스는 9 m 이상이다"
+  },
+  {
+   "ref": "R12",
+   "law": "현대자동차: 일렉시티 타운",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "전장 | 9,045 | 전폭 | 2,490 | 전고 | 3,400",
+   "file": "web/vehicle_hyundai_eleccity_town.txt",
+   "meaningKo": "짧은 전기버스는 9.045 × 2.49 × 3.4 m다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "있는 모형의 길이만 늘리고 색을 바꾸면 된다",
+ "unknownsKo": [
+  "시외ㆍ고속버스의 실제 크기는 이번에 저장한 자료에 없다",
+  "노선별 색은 도시가 정한다"
+ ],
+ "order": 147
+}

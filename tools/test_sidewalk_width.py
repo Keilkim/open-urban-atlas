@@ -91,6 +91,8 @@ def check(browser, source):
         load(fixture)
         initial = save()
         verify(initial,7200,0,-5100,5100)
+        # The ground only moves once it is selected.
+        mouse.click(*point(-7200,8100))
         drag((-7200,8100),(-7200,9800))
         wide = save()
         verify(wide,8900,850,-5100,6800)
@@ -100,9 +102,11 @@ def check(browser, source):
         assert save()['objects']==wide['objects']
         load(wide)
         assert save()['objects']==wide['objects']
+        mouse.click(*point(-7200,9800))
         drag((-7200,9800),(-7200,9100),alt=True)
         narrow = save()
         verify(narrow,7500,850,-4400,6100)
+        mouse.click(*point(6200,-4400))
         drag((6200,-4400),(6200,-3900))
         opposite = save()
         verify(opposite,7000,1100,-3900,6100)

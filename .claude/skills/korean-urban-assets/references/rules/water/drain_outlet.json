@@ -1,0 +1,311 @@
+{
+ "id": "drain_outlet",
+ "nameKo": "둑 물구멍(통문·통관)",
+ "aliases": [
+  "배수통문",
+  "배수문",
+  "배수관 출구"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "water.outlet",
+ "descriptionKo": "마을 빗물을 하천으로 내보내려고 둑을 뚫은 구멍. 네모난 것은 통문, 둥근 것은 통관이라 한다. 끝에 홍수 때 닫는 문이 달린다.",
+ "parts": [
+  "둑을 지나는 관",
+  "여닫는 문",
+  "날개벽",
+  "구멍 위 흙막이벽",
+  "문을 움직이는 작은 방"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "네모 구멍 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "되도록 1.5 m 이상"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "네모 구멍 높이",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "되도록 1.5 m 이상"
+  },
+  {
+   "key": "diameterMm",
+   "labelKo": "둥근 구멍 지름",
+   "unit": "mm",
+   "min": 800,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "되도록 1.0 m 이상"
+  },
+  {
+   "key": "cells",
+   "labelKo": "나란한 칸 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 1,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "폭 4 m까지는 한 칸, 더 넓으면 같은 크기로 나눈다"
+  },
+  {
+   "key": "headwallMm",
+   "labelKo": "구멍 위 흙막이벽 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 1500,
+   "default": 500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "0.5 m가 보통이다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "구멍 모양",
+   "options": [
+    "네모 (통문)",
+    "둥근 모양 (통관)",
+    "말굽 모양"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5",
+    "R6"
+   ]
+  },
+  {
+   "key": "gate",
+   "labelKo": "여닫는 문",
+   "options": [
+    "있음",
+    "없음"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "key": "house",
+   "labelKo": "문을 움직이는 방",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "law",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 통관",
+   "params": {
+    "shape": "둥근 모양 (통관)",
+    "diameterMm": 800
+   },
+   "whyKo": "가장 작은 지름"
+  },
+  {
+   "nameKo": "보통 통관",
+   "params": {
+    "shape": "둥근 모양 (통관)",
+    "diameterMm": 1000
+   },
+   "whyKo": "되도록 이 크기 이상"
+  },
+  {
+   "nameKo": "작은 통문",
+   "params": {
+    "shape": "네모 (통문)",
+    "widthMm": 1000,
+    "heightMm": 1000
+   },
+   "whyKo": "가장 작은 네모 구멍"
+  },
+  {
+   "nameKo": "두 칸 통문",
+   "params": {
+    "shape": "네모 (통문)",
+    "widthMm": 2500,
+    "heightMm": 2000,
+    "cells": 2,
+    "house": "있음"
+   },
+   "whyKo": "둑 위에 조작실이 있다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "둑과 직각으로 뚫는다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "water.floodplain",
+   "ruleKo": "물이 나오는 곳에 날개벽을 달고, 둔치를 지나 물길까지 이어지는 도랑을 만든다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "water.bridge",
+   "ruleKo": "굽은 곳과 다리 옆은 피한다",
+   "refs": [
+    "R11"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 30 4.2.4(2)",
+   "force": "must",
+   "quote": "최소단면은 유지관리를 고려하여 통문 1.0 m × 1.0 m 이상(가능하면 1.5 m × 1.5 m 이상), 통관의 직경은 0.8 m 이상(가능하면 1.0 m 이상)으로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "네모는 1×1 m, 둥근 것은 지름 0.8 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 30 4.2.4(4)",
+   "force": "recommended",
+   "quote": "통문의 단면은 폭이 4 m 이하인 경우에는 가능한 단단면으로 하고, 2련 이상으로 설치할 경우에는 등분배하는 것을 원칙으로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "폭 4 m까지는 한 칸, 더 넓으면 같은 크기로 나눈다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 30 4.3.3(2)",
+   "force": "must",
+   "quote": "흙막이벽의 높이는 암거 단부의 상부에서 0.5 m 정도로 하며, 어떠한 경우에도 1.5 m를 넘지 않아야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "구멍 위 흙막이벽은 0.5 m쯤, 많아도 1.5 m다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 30 1.6.1(1)②",
+   "force": "recommended",
+   "quote": "형상: 원형통문, 사각형통문, 마제형통문",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "구멍 모양은 원, 네모, 말굽 세 가지다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제1항제3호",
+   "force": "must",
+   "quote": "통문(通門): 사각형 단면으로 제방을 관통하여 설치하고 그 끝단 또는 중간에 개폐문을 설치한 구조물",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "통문은 둑을 뚫은 네모난 물구멍이다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제1항제2호",
+   "force": "must",
+   "quote": "통관(通管): 원형 단면으로 제방을 관통하여 설치하고 그 끝단에 개폐문을 설치한 구조물",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "통관은 둑을 뚫은 둥근 물구멍이다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 30 용어의 정의",
+   "force": "recommended",
+   "quote": "암거(暗渠): 통문과 통관의 형태를 갖고 있으나 제내지가 높아 개폐문짝을 설치하지 않는 구조물",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "땅이 높으면 문 없이 구멍만 낸다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항",
+   "force": "recommended",
+   "quote": "필요한 경우에는 개폐문의 조작과 보호를 위한 조작실을 설치할 수 있다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "문을 움직이는 작은 방(조작실)을 둘 수 있다."
+  },
+  {
+   "ref": "R9",
+   "law": "하천점용허가 세부기준",
+   "article": "제14조제3항제1호",
+   "force": "must",
+   "quote": "수문 등의 설치방향은 제방의 법선에 대해서 직각방향을 원칙으로 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "수문과 통문은 둑과 직각으로 놓는다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천점용허가 세부기준",
+   "article": "제16조제4항",
+   "force": "must",
+   "quote": "배수통문의 유출부에는 날개벽을 설치하여야 하며, 고수부지를 거쳐 저수로까지의 구간은 도수로를 설치하여야 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "물이 나오는 구멍에는 날개벽을 달고 둔치를 지나는 물길을 만든다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제2항",
+   "force": "must",
+   "quote": "만곡부(彎曲部: 굽은 구간을 말한다), 수충부(水衝部: 물살이 강하게 부딪치는 구간을 말한다) 및 교량 등의 구조물 주변은 피해야 한다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "수문은 굽은 곳과 다리 옆을 피한다."
+  },
+  {
+   "ref": "R12",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "구조물 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "수문 : 54지점 249홀",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 물구멍 문이 54곳에 249개 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "도시 하천의 벽과 둑에 많고 가장 작은 크기가 정해져 있다",
+ "order": 176
+}

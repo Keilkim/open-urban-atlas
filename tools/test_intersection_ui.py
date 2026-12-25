@@ -71,6 +71,9 @@ def exercise(browser, source, touch):
         panel('#pickJunction')
         press('#pickJunction [data-cross-mode=scramble]')
         hit(*point(0, 0))
+        assert count('corner-slope') == 4 and count('diagonal')
+        # The card stays in the hand. 완료 opens the junction that was placed last.
+        press('#finishPick')
         panel('#junctionTools')
         assert p.is_hidden('#pickTools') and count('corner-slope') == 4 and count('diagonal')
         press(standard)
@@ -110,6 +113,19 @@ def exercise(browser, source, touch):
         press(standard)
         assert not count('scramble') and not count('corner-slope')
         assert 'intersections' not in download()['objects'][0]['options']
+        # Pressed on a building, a junction goes beside it, and the sentence says so.
+        press('#blank')
+        for code, spot in (('building.house', (0, 0)), ('road.intersection.three_way', (0, 0))):
+            p.fill('#query', p.evaluate('c=>ATLAS.items[c].nameKo||c', code))
+            press(f'#tiles [data-code="{code}"]')
+            hit(*point(*spot))
+        assert p.inner_text('#hint').startswith('건물과 겹치지 않게 옆에 놓았어요.'), p.inner_text('#hint')
+        house, tee = (next(o for o in download()['objects'] if o['code'] == code)['position'] for code in
+                      ('building.house', 'road.intersection.three_way'))
+        assert max(abs(a-b) for a, b in zip(house, tee)) > 2500, (house, tee)
+        press('#undo')
+        assert [o['code'] for o in download()['objects']] == ['building.house']
+        press('#finishPick')
         if not touch:
             # A drag creates a bend. The same controls are usable before a sidewalk exists.
             press('#blank')
@@ -121,6 +137,8 @@ def exercise(browser, source, touch):
             for xy in [(4000, -5200), (4000, 9200)]:
                 p.mouse.move(*point(*xy), steps=7)
             p.mouse.up()
+            assert p.is_hidden('#junctionTools') and p.is_visible('#pickTools')
+            press('#finishPick')
             panel('#junctionTools')
             assert count('road-bend') and p.is_hidden(scramble)
             press(all_corners)

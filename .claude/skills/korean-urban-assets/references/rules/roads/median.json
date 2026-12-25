@@ -1,0 +1,380 @@
+{
+ "id": "median",
+ "nameKo": "중앙분리대",
+ "aliases": [
+  "중앙 화단",
+  "분리대"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.median",
+ "descriptionKo": "오가는 차가 부딪히지 않게 길 가운데에 두는 띠. 나무를 심거나, 턱만 올리거나, 가드레일을 세운다.",
+ "parts": [
+  "연석",
+  "화단 또는 포장",
+  "가드레일(선택)",
+  "양옆 여유 폭"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "전체 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5",
+    "R6",
+    "R19"
+   ],
+   "note": "도시 큰길 1.0 m 이상, 차만 다니는 도로와 시속 100 km 도로 2.0 m 이상. 나무나 가로등을 놓거나 보행섬으로 쓰려면 3 m가 필요하다(R19)"
+  },
+  {
+   "key": "sideGapMm",
+   "labelKo": "양옆 여유(측대)",
+   "unit": "mm",
+   "min": 250,
+   "max": null,
+   "default": 250,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R7"
+   ],
+   "note": "시속 80 km부터 0.5 m. 전체 폭 안에 들어간다"
+  },
+  {
+   "key": "barrierWidthMm",
+   "labelKo": "가드레일·콘크리트 벽 자체 폭",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 600,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "curbHeightMm",
+   "labelKo": "연석 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 250,
+   "default": 150,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18"
+   ],
+   "note": "화단이 있는 분리대에는 바퀴가 넘을 수 있게 눕힌 연석을 쓰고 15 cm 이하다(R15, R16). 앞면이 1:1보다 가파르면 10 cm 이하다(R17). 시속 60 km 이하 길에는 곧은 연석도 쓸 수 있고(R14) 25 cm 이하다(R18)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "만드는 방법",
+   "options": [
+    "화단(나무·풀)",
+    "연석만",
+    "가드레일",
+    "콘크리트 벽"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "연석만 1 m",
+   "params": {
+    "kind": "연석만",
+    "widthMm": 1000,
+    "sideGapMm": 250
+   },
+   "whyKo": "도시 4차로 길"
+  },
+  {
+   "nameKo": "화단 1.5 m",
+   "params": {
+    "kind": "화단(나무·풀)",
+    "widthMm": 1500,
+    "sideGapMm": 250
+   },
+   "whyKo": "풀이나 키 작은 나무를 심는다"
+  },
+  {
+   "nameKo": "가드레일 2 m",
+   "params": {
+    "kind": "가드레일",
+    "widthMm": 2000,
+    "sideGapMm": 500,
+    "barrierWidthMm": 600
+   },
+   "whyKo": "자동차전용도로"
+  },
+  {
+   "nameKo": "좌회전차로가 들어가는 4 m",
+   "params": {
+    "kind": "화단(나무·풀)",
+    "widthMm": 4000,
+    "sideGapMm": 250
+   },
+   "whyKo": "교차로에서는 이 폭을 좌회전차로로 쓴다"
+  },
+  {
+   "nameKo": "넓은 녹지 12 m",
+   "params": {
+    "kind": "화단(나무·풀)",
+    "widthMm": 12000,
+    "sideGapMm": 500
+   },
+   "whyKo": "가로수를 두 줄 심는 넓은 분리대"
+  },
+  {
+   "nameKo": "나무와 가로등을 놓는 3 m",
+   "params": {
+    "kind": "화단(나무·풀)",
+    "widthMm": 3000,
+    "sideGapMm": 250
+   },
+   "whyKo": "시속 60 km 이하 도시 길에서 나무나 가로등을 놓을 때의 폭"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "왕복 4차로 이상인 길에 필요하면 둔다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "road.intersection.turn_lane",
+   "ruleKo": "좌회전차로로 쓰려면 폭 4 m(최소 3.25 m). 시속 60 km 이하 도시 길은 3.5 m, 보행섬까지 두면 5 m다",
+   "refs": [
+    "R10",
+    "R19"
+   ]
+  },
+  {
+   "with": "road.guardrail",
+   "ruleKo": "가드레일은 분리대 한가운데에 세운다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "road.median_fence",
+   "ruleKo": "무단횡단이 많은 곳에는 낮은 울타리를 더한다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "street_furniture.streetlight",
+   "ruleKo": "분리대 가운데에 팔이 둘인 Y자 가로등을 세울 수 있다. 시속 60 km 이하 도시 길이면 분리대 폭이 3 m는 되어야 한다",
+   "refs": [
+    "R13",
+    "R19"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "그림 4-31",
+   "force": "recommended",
+   "quote": "1.00 이상           0.25        그 밖의 도로",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "녹지형 분리대는 1 m 이상, 양옆 여유 0.25 m"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "그림 4-31",
+   "force": "recommended",
+   "quote": "1.00(0.5)    0.25(0.25)      보조간선도로",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "연석형 분리대는 1 m, 구조물 위에서는 0.5 m까지"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "그림 4-31",
+   "force": "recommended",
+   "quote": "방호울타리                         0.60           0.70        도시고속국도",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "가드레일이나 콘크리트 벽 자체는 폭 0.6 m"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제2항 표",
+   "force": "must",
+   "quote": "100 미만                │1.5     │1.0     │1.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 100 km가 안 되는 도시 도로의 중앙분리대는 1.0 m 이상"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제2항 표",
+   "force": "must",
+   "quote": "100 이상                │3.0     │2.0     │2.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 100 km 이상 도시 도로의 중앙분리대는 2.0 m 이상"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제2항 단서",
+   "force": "must",
+   "quote": "다만, 자동차전용도로의 경우는 2미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차만 다니는 도로는 2 m 이상"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제3항",
+   "force": "must",
+   "quote": "이 경우 측대의 폭은 설계속도가 시속 80킬로미터 이상인 경우는 0.5미터 이상으로 하고, 시속 80킬로미터 미만인 경우는 0.25미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "분리대 양옆 여유(측대)는 0.25 m, 빠른 길은 0.5 m 이상"
+  },
+  {
+   "ref": "R8",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-4-2 중앙분리대의 폭",
+   "force": "recommended",
+   "quote": "12m 이상이 바람직하고, 최소 10m는 확보해야 한다",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "아주 넓은 중앙분리대는 12 m쯤, 적어도 10 m"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제1항",
+   "force": "must",
+   "quote": "4차로 이상인 도로에는 도로기능과 교통 상황에 따라 안전하고 원활한 교통을 확보하기 위하여 필요한 경우 중앙분리대를 설치하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "4차로 이상 도로에 필요하면 중앙분리대를 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-4-2 중앙분리대의 폭",
+   "force": "recommended",
+   "quote": "평면교차로에서 중앙분리대를 좌회전차로로 활용할 경우에는 중앙분리대의 폭은 4.0m\n정도 확보하는 것이 바람직하나 부득이한 경우 최소 3.25m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "분리대 안에 좌회전차로를 넣으려면 폭 4 m(최소 3.25 m)"
+  },
+  {
+   "ref": "R11",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.5.1",
+   "force": "recommended",
+   "quote": "분리대에 방호울타리를 설치할 때는 원칙적으로 분리대의 중앙에 설치한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "분리대용은 분리대 한가운데에 세운다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 무단횡단 금지시설 편",
+   "article": "3. 설치 2) 설치 간격, 5쪽",
+   "force": "recommended",
+   "quote": "중앙분리대 최소폭 기준(도시지역 일반도로의 경우 1.0m)을 만족하는 중앙분리대 내에 설치하는 것을 원칙으로 한다.",
+   "file": "guides/safety2026/v13.pages.txt",
+   "meaningKo": "폭 1 m 이상 중앙분리대 안에 세우는 것이 원칙이다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 조명시설 편",
+   "article": "4.5.2, 23쪽",
+   "force": "recommended",
+   "quote": "중앙분리대가 설치되어 있는 경우 Y형 등주를 이용하여, 중앙배열로 적용할 수 있다",
+   "file": "guides/safety2026/v02.pages.txt",
+   "meaningKo": "분리대가 있으면 팔이 두 개인 Y자 기둥을 가운데 세울 수 있다"
+  },
+  {
+   "ref": "R14",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-4-4 중앙분리대 형식과 구조",
+   "force": "recommended",
+   "quote": "중앙분리대의 분리대로 연석을 사용할 경우 자동차의 전복을 방지하기 위하여 넘어갈 수 있는 형식이 바람직하다. 그러나 설계속도 60km/h 이하의 도로에서는 넘어갈 수 없는 형식도 사용할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "분리대 연석은 바퀴가 넘을 수 있게 눕힌 것이 좋다. 시속 60 km 이하 길에는 곧은 것도 쓴다"
+  },
+  {
+   "ref": "R15",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-6 연석 (3) 수직형과 경사형의 사용 위치",
+   "force": "recommended",
+   "quote": "연석과 녹지분리대로 구성되는 중앙분리대에 설치할 경우는 경사형으로 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "화단이 있는 중앙분리대에는 앞면을 눕힌 연석을 쓴다"
+  },
+  {
+   "ref": "R16",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-6 연석 (2) 경사형 연석",
+   "force": "recommended",
+   "quote": "전면의 경사가 1:1~1:1.2이면 포장 면으로부터의 높이는 15cm 이하이어야 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "앞면을 눕힌 연석은 높이 15 cm 이하다"
+  },
+  {
+   "ref": "R17",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-6 연석 (2) 경사형 연석",
+   "force": "recommended",
+   "quote": "연석의 전면의 경사가 1 : 1 보다 큰 경사의 경우 포장 면으로부터의 높이는 10cm 이하이어야 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "앞면이 1:1보다 가파르면 높이 10 cm 이하다"
+  },
+  {
+   "ref": "R18",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-6 연석 (1) 수직형 연석",
+   "force": "recommended",
+   "quote": "수직형을 사용할 경우에도 연석의 앞면은 적절한 기울기를 가져야 하며, 연석의 높이는 지역 여건을 고려하여 25cm 이하가 되도록 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "곧은 연석은 높이 25 cm 이하다"
+  },
+  {
+   "ref": "R19",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "표 3-4, 49쪽",
+   "force": "recommended",
+   "quote": "보행섬 3.0 식수 및 조명시설 설치 3.0 좌회전차로로 활용 3.5 좌회전차로와 대피섬의 조합 5.0",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "시속 60 km 이하 도시 길에서 분리대에 나무나 가로등을 놓거나 보행섬으로 쓰려면 폭 3 m, 좌회전차로로 쓰려면 3.5 m, 좌회전차로와 보행섬을 함께 두면 5 m가 필요하다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "왕복 4차로 이상 큰길에 흔하고 폭 기준이 짧고 분명하다",
+ "unknownsKo": [
+  "콘크리트 벽만의 높이 숫자는 없다. 차를 막는 울타리는 모두 0.6~1 m가 원칙이다(가드레일 항목을 본다)"
+ ],
+ "order": 36
+}

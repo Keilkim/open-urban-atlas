@@ -1,0 +1,216 @@
+{
+ "id": "parking_building",
+ "nameKo": "주차 건물",
+ "aliases": [
+  "주차전용건축물",
+  "주차타워(자주식)",
+  "공영주차빌딩"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "parking.building",
+ "descriptionKo": "벽이 트인 여러 층 주차장. 층마다 난간과 경사로가 보인다.",
+ "parts": [
+  "주차 층",
+  "경사로",
+  "난간",
+  "기둥",
+  "1층 상가(선택)"
+ ],
+ "params": [
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 2,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "높이 제한 조항은 2025. 12. 2. 삭제되었다(R4). 그림용 값"
+  },
+  {
+   "key": "floorHeightMm",
+   "labelKo": "한 층 높이",
+   "unit": "mm",
+   "min": 2300,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "차가 다니는 곳은 2.3 m 이상 비워야 한다. 칸 위는 2.1 m 이상. 바닥 두께를 더해 3 m로 그린다"
+  },
+  {
+   "key": "rampWidthMm",
+   "labelKo": "경사로 폭",
+   "unit": "mm",
+   "min": 3300,
+   "max": null,
+   "default": 6000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "곧은 1차로 3.3 m, 2차로 6 m 이상"
+  },
+  {
+   "key": "rampSlopePct",
+   "labelKo": "경사로 기울기",
+   "unit": "%",
+   "min": null,
+   "max": 17,
+   "default": 14,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "굽은 길은 14 %까지"
+  },
+  {
+   "key": "buildingLengthMm",
+   "labelKo": "건물 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "buildingWidthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 17000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "5 + 6 + 5 m(칸·통로·칸)에 벽을 더한 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "skin",
+   "labelKo": "바깥",
+   "options": [
+    "가로 난간",
+    "세로 루버",
+    "막힌 벽"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "shop",
+   "labelKo": "1층 상가",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 공영 주차 건물",
+   "params": {
+    "floors": 3,
+    "buildingLengthMm": 30000
+   },
+   "whyKo": "구청이 짓는 작은 건물"
+  },
+  {
+   "nameKo": "상가 지역 주차 건물",
+   "params": {
+    "floors": 6,
+    "shop": "있음"
+   },
+   "whyKo": "1층에 가게"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호가목",
+   "force": "must",
+   "quote": "높이는 주차바닥면으로부터 2.3미터 이상으로 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "통로 위로 비울 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호다목",
+   "force": "must",
+   "quote": "경사로의 차로 너비는 직선형인 경우에는 3.3미터 이상(2차로의 경우에는 6미터 이상)으로 하고",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "경사로 폭"
+  },
+  {
+   "ref": "R3",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호라목",
+   "force": "must",
+   "quote": "경사로의 종단경사도는 직선 부분에서는 17퍼센트를 초과하여서는 아니 되며, 곡선 부분에서는 14퍼센트를 초과하여서는 아니 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "경사로 기울기"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법",
+   "article": "제12조의2",
+   "force": "exception",
+   "quote": "1. 건폐율: 100분의 90 이하\n  2. 용적률: 1천500퍼센트 이하\n  3. 대지면적의 최소한도: 45제곱미터 이상\n  4. 삭제 <2025.12.2>",
+   "file": "statutes/주차장법__법률.md",
+   "meaningKo": "주차 건물은 땅의 90 %까지 덮고, 층 넓이 합은 땅의 15배까지, 땅은 45㎡ 이상이면 된다. 높이 제한이던 제4호는 삭제되었다"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행령",
+   "article": "제1조의2제1항",
+   "force": "must",
+   "quote": "건축물의 연면적 중 주차장으로 사용되는 부분의 비율이 95퍼센트 이상인 것을 말한다.",
+   "file": "statutes/주차장법__시행령.md",
+   "meaningKo": "건물의 95 % 이상이 주차장이어야 한다"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행령",
+   "article": "제1조의2제1항",
+   "force": "exception",
+   "quote": "주차장으로 사용되는 부분의 비율이 70퍼센트(법 제4조제1항에 따른 주차환경개선지구 내에 위치한 건축물의 경우에는 60퍼센트) 이상인 것을 말한다.",
+   "file": "statutes/주차장법__시행령.md",
+   "meaningKo": "가게·사무실·집을 넣은 건물은 70 % 이상이면 된다"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제7호",
+   "force": "must",
+   "quote": "노외주차장에서 주차에 사용되는 부분의 높이는 주차바닥면으로부터 2.1미터 이상으로 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "칸 위로 비울 높이"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "다른 건물과 달리 건폐율 90 %·용적률 1,500 %까지로 따로 정해 두어 용도지역 숫자를 덜 받는다(R4)."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "상가 지역에 흔하지만 층·경사로가 있어 만들 것이 많다",
+ "order": 262
+}

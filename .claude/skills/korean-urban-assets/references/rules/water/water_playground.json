@@ -1,0 +1,184 @@
+{
+ "id": "water_playground",
+ "nameKo": "물 위 놀이터",
+ "aliases": [
+  "수상 워터파크",
+  "블롭점프",
+  "빠지"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.playground",
+ "descriptionKo": "강이나 호수에 띄운 공기 놀이기구와 뛰어내리는 대.",
+ "parts": [
+  "공기 미끄럼틀",
+  "뜬 징검판",
+  "뛰어내리는 대",
+  "구조선"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "놀이기구 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 8000,
+   "default": 4000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "물 위로 잰 높이"
+  },
+  {
+   "key": "waterDepthMm",
+   "labelKo": "둘레 물 깊이",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R7"
+   ],
+   "note": "공기 놀이기구 둘레는 1 m, 뛰어내리는 대 둘레는 2 m 이상이다(R7)"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "걸어 다니는 뜬 길과 떨어진 거리",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "jumpHeightMm",
+   "labelKo": "뛰어내리는 대 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 5000,
+   "default": 3000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "물 위로 잰 높이"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 물 놀이터",
+   "params": {
+    "heightMm": 3000,
+    "jumpHeightMm": 2000
+   },
+   "whyKo": "강가 물놀이장. 그림용 크기"
+  },
+  {
+   "nameKo": "가장 높은 놀이터",
+   "params": {
+    "heightMm": 8000,
+    "jumpHeightMm": 5000
+   },
+   "whyKo": "법에서 허용하는 가장 높은 값"
+  }
+ ],
+ "relations": [
+  {
+   "with": "vehicle.boat.rescue",
+   "ruleKo": "구조선을 함께 둔다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "water.dock_floating",
+   "ruleKo": "타는 곳, 매표소, 화장실, 대기실을 둔다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호라목2)나)(1)",
+   "force": "must",
+   "quote": "워터파크의 높이는 수면으로부터 8미터 이내일 것",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "물 위 놀이터는 8 m보다 높을 수 없다."
+  },
+  {
+   "ref": "R2",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호라목2)나)(2)",
+   "force": "must",
+   "quote": "워터파크 주변의 수심은 1미터 이상일 것",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "둘레 물 깊이는 1 m 이상이다."
+  },
+  {
+   "ref": "R3",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호라목2)나)(3)",
+   "force": "must",
+   "quote": "워터파크와 도보이동을 위한 설비 사이의 거리는 1미터 이상일 것",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "걸어 다니는 뜬 길과 1 m 이상 떨어진다."
+  },
+  {
+   "ref": "R4",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호라목2)가)(1)",
+   "force": "must",
+   "quote": "점프대의 높이는 수면으로부터 5미터 이내일 것",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "점프대는 5 m까지다."
+  },
+  {
+   "ref": "R5",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호바목",
+   "force": "must",
+   "quote": "탑승정원이 3명 이상이고 속도가 20노트 이상이어야 하며",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "수상레저 가게의 구조선은 3명 이상 탄다."
+  },
+  {
+   "ref": "R6",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호나목",
+   "force": "must",
+   "quote": "수상레저기구의 계류장ㆍ탑승장ㆍ매표소ㆍ화장실 및 수상레저활동을 하는 사람을 위한 대기시설을 갖출 것",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "수상레저 가게에는 배 매는 곳, 타는 곳, 매표소, 화장실, 대기실이 있어야 한다."
+  },
+  {
+   "ref": "R7",
+   "law": "수상레저안전법 시행규칙",
+   "article": "별표 8 제1호라목2)가)(2)",
+   "force": "must",
+   "quote": "에어매트(점프대 아래에 설치하는 공기주입형 고정식 튜브를 말한다. 이하 같다) 주변의 수심은 2미터 이상이어야 하고",
+   "file": "annex/수상레저안전법시행규칙_수상레저사업등록기준.txt",
+   "meaningKo": "뛰어내리는 대 아래 공기 매트 둘레는 물 깊이가 2 m 이상이어야 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "여름 강가에만 있다",
+ "order": 230
+}

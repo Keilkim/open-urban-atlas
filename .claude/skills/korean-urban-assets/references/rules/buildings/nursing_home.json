@@ -1,0 +1,97 @@
+{
+ "id": "nursing_home",
+ "nameKo": "요양원",
+ "aliases": [
+  "노인요양시설",
+  "실버타운"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.nursing_home",
+ "descriptionKo": "낮고 넓은 건물. 발코니와 정원이 있다.",
+ "parts": [
+  "몸통",
+  "발코니",
+  "정원",
+  "경사로",
+  "구급차 자리"
+ ],
+ "params": [
+  {
+   "key": "beds",
+   "labelKo": "입소 인원",
+   "unit": "count",
+   "min": 10,
+   "max": null,
+   "default": 50,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "areaPerPersonM2",
+   "labelKo": "한 명당 넓이",
+   "unit": "m2",
+   "min": 23.6,
+   "max": null,
+   "default": 25,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 요양원",
+   "params": {
+    "beds": 10,
+    "floors": 2
+   },
+   "whyKo": "10명 이상"
+  },
+  {
+   "nameKo": "큰 요양원",
+   "params": {
+    "beds": 80,
+    "floors": 5
+   },
+   "whyKo": "도시 외곽"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "노인복지법 시행규칙",
+   "article": "별표 4 제1호가목(1)",
+   "force": "must",
+   "quote": "노인요양시설: 입소정원 10명 이상(입소정원 1명당 연면적 23.6㎡ 이상의 공간을 확보해야 한다)",
+   "file": "annex/노인복지법시행규칙_별표4_노인의료복지시설.txt",
+   "meaningKo": "요양원의 규모"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "흔하지만 겉모습이 보통 건물과 같다",
+ "order": 306
+}

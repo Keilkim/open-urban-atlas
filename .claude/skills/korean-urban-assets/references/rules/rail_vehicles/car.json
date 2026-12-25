@@ -1,0 +1,284 @@
+{
+ "id": "car",
+ "nameKo": "승용차",
+ "aliases": [
+  "자가용",
+  "경차",
+  "승합차",
+  "경찰차"
+ ],
+ "level": "vehicle",
+ "inCatalog": "partial",
+ "catalogCode": "vehicle.car",
+ "proposedCode": "vehicle.car",
+ "descriptionKo": "카탈로그 승용차는 4.3 × 1.8 × 1.48 m 하나뿐이다. 경차, 큰 차, 승합차, 경찰 순찰차가 없다.",
+ "parts": [
+  "차체",
+  "창",
+  "바퀴",
+  "앞등과 뒷등",
+  "번호판"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4700,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "4,700은 도로를 설계할 때 쓰는 승용차. 어떤 차든 13,000을 넘지 못한다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1700,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R4"
+   ],
+   "note": "어떤 차든 2,500을 넘지 못한다"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R5"
+   ],
+   "note": "도로를 설계할 때 쓰는 높이다. 카탈로그 승용차는 1,480이다. 어떤 차든 4,000을 넘지 못한다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "경차",
+    "세단",
+    "SUV",
+    "승합차",
+    "경찰 순찰차"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "흰색",
+    "검정",
+    "회색",
+    "파랑",
+    "빨강"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "경차",
+   "params": {
+    "lengthMm": 3600,
+    "widthMm": 1600,
+    "heightMm": 1500
+   },
+   "whyKo": "3.6 × 1.6 × 2.0 m 안이라야 경차다",
+   "choices": {
+    "kind": "경차"
+   }
+  },
+  {
+   "nameKo": "설계용 승용차",
+   "params": {
+    "lengthMm": 4700,
+    "widthMm": 1700,
+    "heightMm": 2000
+   },
+   "whyKo": "주차 칸과 골목을 확인할 때"
+  },
+  {
+   "nameKo": "승합차",
+   "params": {
+    "lengthMm": 5255,
+    "widthMm": 1995,
+    "heightMm": 1990
+   },
+   "whyKo": "스타리아 크기. 학원, 배달, 가족용",
+   "choices": {
+    "kind": "승합차"
+   }
+  },
+  {
+   "nameKo": "설계용 소형차",
+   "params": {
+    "lengthMm": 6000,
+    "widthMm": 2000,
+    "heightMm": 2800
+   },
+   "whyKo": "작은 트럭과 승합차가 다닐 길을 확인할 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "동네 길(국지도로)은 큰 버스나 승용차가 다니게 그린다. 차 크기는 이 표를 쓴다",
+   "refs": [
+    "R6",
+    "R1",
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "승용자동차 1.7 2.0 4.7 2.7 0.8 1.2 6.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도로를 그릴 때 쓰는 승용차는 4.7 × 1.7 × 2.0 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "1,600시시 미만이고, 길이 4.7미터·너비 1.7미터·높이 2.0미터 이하인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "소형차는 4.7 × 1.7 × 2.0 m 안이다"
+  },
+  {
+   "ref": "R3",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "길이 : 13미터(연결자동차의 경우에는 16.7미터를 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 길이는 13 m, 끌고 가는 차까지 이으면 16.7 m까지다"
+  },
+  {
+   "ref": "R4",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R5",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제1항",
+   "force": "must",
+   "quote": "국지도로 │대형자동차 또는 승용자동차",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "동네 길은 큰 버스나 승용차가 다니게 그린다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "소형자동차 2.0 2.8 6.0 3.7 1.0 1.3 7.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도로를 그릴 때 쓰는 소형차는 6.0 × 2.0 × 2.8 m다"
+  },
+  {
+   "ref": "R8",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "길이 3.6미터·너비 1.6미터·높이 2.0미터 이하인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "경차는 3.6 × 1.6 × 2.0 m 안이다"
+  },
+  {
+   "ref": "R9",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "길이·너비·높이 중 어느 하나라도 소형을 초과하는 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "하나라도 넘으면 중형이다"
+  },
+  {
+   "ref": "R10",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장 (mm) 5,255",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "스타리아(승합차)는 길이 5.255 m다"
+  },
+  {
+   "ref": "R11",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전폭 (mm) 1,995",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "폭은 1.995 m다"
+  },
+  {
+   "ref": "R12",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "투어러 : 1,990",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "승합차 높이는 1.99 m다"
+  },
+  {
+   "ref": "R13",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제58조제1항제1호나목",
+   "force": "must",
+   "quote": "경찰용 자동차중 범죄수사ㆍ교통단속 그밖의 긴급한 경찰임무 수행에 사용되는 자동차 적색 또는 청색",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "경찰차 경광등은 빨강이나 파랑이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "모든 거리 그림에 나온다. 지금 모형의 크기와 지붕 모양만 바꾸면 된다",
+ "unknownsKo": [
+  "요즘 세단과 SUV의 실제 크기는 저장하지 않았다"
+ ],
+ "order": 162
+}

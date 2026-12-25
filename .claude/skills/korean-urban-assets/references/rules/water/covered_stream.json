@@ -1,0 +1,128 @@
+{
+ "id": "covered_stream",
+ "nameKo": "덮인 하천(복개하천)",
+ "aliases": [
+  "복개천",
+  "복개도로",
+  "복개주차장"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "water.covered",
+ "descriptionKo": "하천을 콘크리트로 덮고 그 위를 길이나 주차장으로 쓰는 곳. 지금은 새로 덮는 것이 금지다. 옛날에 덮인 곳을 그리거나 뚜껑을 걷어 내는 그림에 쓴다.",
+ "parts": [
+  "덮개 판",
+  "땅속 물길",
+  "위쪽 길",
+  "걷어 낸 구간의 끝 벽"
+ ],
+ "params": [
+  {
+   "key": "coverWidthMm",
+   "labelKo": "덮개 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "아래 하천의 폭을 따른다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "state",
+   "labelKo": "상태",
+   "options": [
+    "아직 덮여 있음",
+    "일부 걷어 냄",
+    "모두 걷어 냄"
+   ],
+   "basis": "design",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "덮인 채 남은 길",
+   "params": {
+    "coverWidthMm": 15000,
+    "state": "아직 덮여 있음"
+   },
+   "whyKo": "위는 도로나 주차장"
+  },
+  {
+   "nameKo": "걷어 내는 중",
+   "params": {
+    "coverWidthMm": 15000,
+    "state": "일부 걷어 냄"
+   },
+   "whyKo": "청계천 복원처럼 물길이 다시 보인다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "하천을 새로 덮어 길을 만들 수 없다. 계획에 있는 도로 다리만 된다",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "with": "water.channel",
+   "ruleKo": "덮인 소하천은 뚜껑을 걷어 낼 계획을 세운다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "소하천설계기준",
+   "article": "제3장 2.9.2(3)",
+   "force": "must",
+   "quote": "소하천에 설치된 복개시설물은 하천생태기능의 근원적인 파괴를 초래하고, 하천의 환경 및 친수기능을 상실시키므로 철거계획을 수립한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "이미 덮여 있는 소하천은 뚜껑을 걷어낼 계획을 세운다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천법",
+   "article": "제46조제5호",
+   "force": "must",
+   "quote": "하천을 복개하는 행위. 다만, 하천기본계획에서 정하는 경우로서 도로의 교량을 설치하는 경우는 제외한다.",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "하천을 덮는 일은 금지다. 계획에 있는 도로 다리만 예외다."
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제116조제1호다목",
+   "force": "must",
+   "quote": "해당 시설은 원칙적으로 복개하지 않을 것.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시계획에서도 하천은 덮지 않는 것이 원칙이다."
+  },
+  {
+   "ref": "R4",
+   "law": "시설물의 안전 및 유지관리에 관한 특별법 시행령",
+   "article": "별표 1 비고",
+   "force": "must",
+   "quote": "\"복개구조물\"이란 하천 등을 복개하여 도로의 용도로 사용하는 모든 구조물을 말한다.",
+   "file": "annex/시설물안전법시행령_별표1_1종2종.txt",
+   "meaningKo": "하천을 덮고 그 위를 길로 쓰는 구조물을 복개구조물이라 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "오래된 도시에 많다. 새로 만들지 못한다는 규칙을 알려 주는 데 뜻이 있다",
+ "order": 189
+}

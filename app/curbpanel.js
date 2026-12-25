@@ -30,18 +30,18 @@ function show(box,state){
    const choices=node?['standard','scramble']:G.allowed(R.junction,'crossingMode')
    html='<div class="crossModes" role="group" aria-label="횡단 방식">'+choices.map(key=>
     '<button data-cross-mode="'+key+'" aria-pressed="'+(mode===key)+'" title="'+
-    (key==='scramble'?'직선과 대각선 횡단보도 · 모든 코너 턱낮춤':key==='diagonal'?'대각선 횡단보도만':'기본 횡단 방식')+'">'+names[key]+'</button>').join('')+'</div>'
+    (key==='scramble'?'대각선으로도 건너고 모든 모퉁이의 턱을 낮춰요':key==='diagonal'?'대각선으로만 건너요':'차도를 하나씩 곧게 건너요')+'">'+names[key]+'</button>').join('')+'</div>'
   }
   const button=(single,disabled)=>{
    const on=single?active.includes(local):indices.every(i=>active.includes(i))
-   const title=single||indices.length===1?'이 코너':'전체'
-   const note=on?'기존 보도와 직접 그린 턱낮춤으로 복원':single?'이 코너를 따라 연속해서 낮추기':'이 교차로의 모든 코너를 연속해서 낮추기'
+   const title=single||indices.length===1?'이 모퉁이':'전체'
+   const note=on?'기존 보도와 직접 그린 턱낮춤으로 복원':single?'이 모퉁이를 따라 이어서 낮추기':'이 교차로의 모든 모퉁이를 이어서 낮추기'
    return '<button data-lower="'+(single?'corner':'all')+'" aria-pressed="'+on+'" title="'+note+'"'+
-    (disabled&&!on?' disabled':'')+'>'+title+(on?' 턱 복원':disabled?' 평면':' 턱낮춤')+'</button>'
+    (disabled&&!on?' disabled':'')+'>'+title+(on?' 턱 복원':disabled?' 턱 없음':' 턱낮춤')+'</button>'
   }
   if(local!=null&&indices.length>1)html+=button(true,flatHere)
   if(indices.length)html+=button(false,flat)
-  else html+='<span>코너 공간 부족</span>'
+  else html+='<span>모퉁이 자리 부족</span>'
  }
  box.hidden=!html
  if(box._content!==html){box.innerHTML=html;box._content=html}

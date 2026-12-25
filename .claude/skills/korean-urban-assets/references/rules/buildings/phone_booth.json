@@ -1,0 +1,147 @@
+{
+ "id": "phone_booth",
+ "nameKo": "공중전화 부스",
+ "aliases": [
+  "공중전화",
+  "전화부스"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.phone_booth",
+ "descriptionKo": "유리 상자 안에 전화기가 있는 부스. 요즘은 배터리 교환대나 도서함으로 바꾼 것도 있다.",
+ "parts": [
+  "유리 상자",
+  "전화기",
+  "선반",
+  "지붕 글자"
+ ],
+ "params": [
+  {
+   "key": "dialHeightMm",
+   "labelKo": "누름 버튼 높이",
+   "unit": "mm",
+   "min": 900,
+   "max": 1400,
+   "default": 1200,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "shelfClearMm",
+   "labelKo": "선반 아래 빈 높이",
+   "unit": "mm",
+   "min": 650,
+   "max": null,
+   "default": 700,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "무릎과 휠체어 발판이 들어가는 자리"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "부스 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 900,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "부스 크기 기준은 없다. 그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "부스 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2300,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "booth",
+   "labelKo": "모양",
+   "options": [
+    "유리 부스",
+    "기둥형"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "유리 부스",
+   "params": {
+    "booth": "유리 부스"
+   },
+   "whyKo": "옛 거리"
+  },
+  {
+   "nameKo": "기둥형",
+   "params": {
+    "booth": "기둥형",
+    "widthMm": 600,
+    "heightMm": 1600
+   },
+   "whyKo": "휠체어도 쓰기 쉽다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "보도와 높이 차이가 없어야 한다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제28호다목",
+   "force": "must",
+   "quote": "높이는 바닥면으로부터 0.9미터 이상 1.4미터 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "버튼과 카드 넣는 곳 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제28호나목",
+   "force": "must",
+   "quote": "바닥면으\n   로부터 높이 0.65미터 이상, 깊이 0.25미터 이상의 공간을 확보하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "선반 아래 빈 자리"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제28호나목",
+   "force": "must",
+   "quote": "전화부스를 설치하는 경우에는 보도 또는 통로와 높이차이를 두어서는\n   아니된다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "턱이 없어야 한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "지금은 많이 줄었지만 길에 남아 있다",
+ "order": 309
+}

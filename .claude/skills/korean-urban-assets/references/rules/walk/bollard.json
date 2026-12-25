@@ -1,0 +1,213 @@
+{
+ "id": "bollard",
+ "nameKo": "볼라드",
+ "aliases": [
+  "자동차 진입억제용 말뚝"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "street_furniture.bollard",
+ "proposedCode": "street_furniture.bollard",
+ "descriptionKo": "차가 보도로 못 올라오게 세우는 짧은 기둥. 지금 것은 높이는 맞지만 기둥 지름이 20.4 cm로 한계 20 cm를 조금 넘고, 간격 1.5 m로 줄지어 놓는 기능과 30 cm 앞 점형블록이 없다.",
+ "parts": [
+  "기둥",
+  "밝은 반사 띠",
+  "바닥 고정판",
+  "앞 점형블록"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 800,
+   "max": 1000,
+   "default": 900,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "diameterMm",
+   "labelKo": "지름",
+   "unit": "mm",
+   "min": 100,
+   "max": 200,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "지금 부품은 204 mm라 4 mm 줄여야 한다."
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "사이 거리",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "법은 1.5 m쯤, 인증은 1.5 m 이상이다."
+  },
+  {
+   "key": "tactileGapMm",
+   "labelKo": "앞 점형블록까지",
+   "unit": "mm",
+   "min": 300,
+   "max": 300,
+   "default": 300,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "style",
+   "labelKo": "모양",
+   "options": [
+    "둥근 기둥",
+    "돌 모양",
+    "접히는 기둥"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "가는 기둥",
+   "params": {
+    "diameterMm": 100,
+    "heightMm": 1000
+   },
+   "whyKo": "좁은 보도"
+  },
+  {
+   "nameKo": "굵은 기둥",
+   "params": {
+    "diameterMm": 200,
+    "heightMm": 800
+   },
+   "whyKo": "차가 자주 오르는 모퉁이"
+  }
+ ],
+ "relations": [
+  {
+   "with": "curb.ramp",
+   "ruleKo": "턱을 낮춘 횡단보도 앞에 1.5 m쯤 띄워 줄지어 둔다",
+   "refs": [
+    "R5",
+    "R2"
+   ]
+  },
+  {
+   "with": "road.pedestrian",
+   "ruleKo": "보행자전용도로 들머리를 막는다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "sidewalk.tactile.dot",
+   "ruleKo": "30 cm 앞에 점형블록을 깐다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제7호다목",
+   "force": "must",
+   "quote": "자동차 진입억제용 말뚝의 높이는 보행자의 안전을 고려하여 80 ～ 100센티미터로 하고, 그 지름은 10 ～ 20센티미터로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "높이 80~100 cm, 지름 10~20 cm다"
+  },
+  {
+   "ref": "R2",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제7호라목",
+   "force": "must",
+   "quote": "자동차 진입억제용 말뚝의 간격은 1.5미터 안팎으로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "볼라드는 1.5 m쯤 띄운다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 2 1.5.1",
+   "force": "must",
+   "quote": "그 말뚝의 간격은 1.5m이상으로 하여야 함",
+   "file": "annex/BF인증기준_별표2_도로.txt",
+   "meaningKo": "볼라드 사이는 1.5 m 이상이라 휠체어가 지난다"
+  },
+  {
+   "ref": "R4",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제7호바목",
+   "force": "must",
+   "quote": "자동차 진입억제용 말뚝의 0.3미터 전면(前面)에는 시각장애인이 충돌 우려가 있는 구조물이 있음을 미리 알 수 있도록 점형블록을 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "볼라드 30 cm 앞에 점형블록을 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "6-4 설명",
+   "force": "recommended",
+   "quote": "횡단보도 부근의 턱낮추기 구간에 자동차의 진입 및 우회전 자동차가 보도로 진입하는 것을 예방하기 위해 말뚝(bollard)를 설치할 수 있다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "턱을 낮춘 횡단보도 앞에 볼라드를 둔다"
+  },
+  {
+   "ref": "R6",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제19조제11호",
+   "force": "must",
+   "quote": "차량의 진입 및 주정차를 억제하기 위하여 차단시설을 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "들머리에 차를 막는 시설을 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제7호나목",
+   "force": "must",
+   "quote": "밝은 색의 반사도료 등을 사용하여 쉽게 식별할 수 있도록 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "밝은 색 반사 띠를 두른다"
+  },
+  {
+   "ref": "R8",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 2 1.5.1",
+   "force": "recommended",
+   "quote": "차량 진입억제용 말뚝은 가급적 설치하지 않는 것을 원칙으로 하고",
+   "file": "annex/BF인증기준_별표2_도로.txt",
+   "meaningKo": "인증에서는 볼라드를 되도록 두지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "이미 있고 지름만 조금 고치면 된다",
+ "order": 119
+}

@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const file of ['catalog','contacts','striping','ground','constraints','assembly','roadjoins'])require('../app/'+file)
+for(const file of ['catalog','contacts','striping','ground','constraints','plots','assembly','roadjoins'])require('../app/'+file)
 const C=AtlasConstraints,road='road.straight',walk='sidewalk.paving'
 const blocked=(plan,id)=>{
  assert.equal(plan?.blockerId,id)

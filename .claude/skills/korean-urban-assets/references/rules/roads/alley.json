@@ -1,0 +1,226 @@
+{
+ "id": "alley",
+ "nameKo": "골목길·막다른 골목",
+ "aliases": [
+  "이면도로",
+  "막다른 도로",
+  "생활도로"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "road.alley",
+ "proposedCode": "road.alley",
+ "descriptionKo": "보도 없이 차와 사람이 함께 쓰는 좁은 길. 지금 있는 골목은 폭 3.6 m 하나라 보통 길 기준 4 m보다 좁고, 막다른 골목 규칙이 없다.",
+ "parts": [
+  "바닥 포장",
+  "가운데 물길",
+  "담과 대문 앞"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4",
+    "R2",
+    "R1",
+    "R9"
+   ],
+   "note": "지나가는 골목 4 m. 막다른 골목은 길이 10 m 미만 2 / 10~35 m 3 / 35 m부터 6 m(읍·면 4 m). 지형 때문에 차가 다닐 길을 내기 어렵다고 정해진 곳은 3 m부터(R9)"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "막다른 골목 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 100000,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값. 길이에 따라 폭이 달라진다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "지나가는 골목",
+    "막다른 골목"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "지나가는 골목 4 m",
+   "params": {
+    "kind": "지나가는 골목",
+    "widthMm": 4000
+   },
+   "whyKo": "차 한 대와 사람"
+  },
+  {
+   "nameKo": "지나가는 골목 6 m",
+   "params": {
+    "kind": "지나가는 골목",
+    "widthMm": 6000
+   },
+   "whyKo": "차 두 대가 비켜 간다"
+  },
+  {
+   "nameKo": "짧은 막다른 골목 2 m",
+   "params": {
+    "kind": "막다른 골목",
+    "widthMm": 2000,
+    "lengthMm": 9000
+   },
+   "whyKo": "10 m가 안 되는 골목"
+  },
+  {
+   "nameKo": "막다른 골목 3 m",
+   "params": {
+    "kind": "막다른 골목",
+    "widthMm": 3000,
+    "lengthMm": 25000
+   },
+   "whyKo": "10~35 m"
+  },
+  {
+   "nameKo": "긴 막다른 골목 6 m",
+   "params": {
+    "kind": "막다른 골목",
+    "widthMm": 6000,
+    "lengthMm": 40000
+   },
+   "whyKo": "35 m부터"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.*",
+   "ruleKo": "4 m가 안 되는 옛 골목에 새 건물을 그리면 길 가운데에서 2 m 물러나 세운다",
+   "refs": [
+    "R5",
+    "R1"
+   ]
+  },
+  {
+   "with": "road.calming.speed_hump",
+   "ruleKo": "폭 6 m가 안 되는 골목에는 길이 2.0 m, 높이 7.5 cm짜리 낮은 방지턱을 쓴다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.lane.parking",
+   "ruleKo": "6 m가 안 되는 골목에는 길가 주차를 그리지 않는다. 구·시 조례가 허락한 곳은 된다",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법",
+   "article": "제2조제1항제11호",
+   "force": "must",
+   "quote": "보행과 자동차 통행이 가능한 너비 4미터 이상의 도로",
+   "file": "statutes/건축법__법률.md",
+   "meaningKo": "건물을 지을 때 도로로 치는 길은 폭 4 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "제3조의3 표",
+   "force": "must",
+   "quote": "35미터 이상 │6미터(도시지역이 아닌 읍ㆍ면지역은 4미터)",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "길이 35 m 이상 막다른 길은 폭 6 m 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "제3조의3 표",
+   "force": "must",
+   "quote": "10미터 미만 │2미터",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "길이 10 m가 안 되는 막다른 길은 폭 2 m 이상"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "제3조의3 표",
+   "force": "must",
+   "quote": "10미터 이상 35미터 미만 │3미터",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "길이 10~35 m 막다른 길은 폭 3 m 이상"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법",
+   "article": "제46조제1항",
+   "force": "must",
+   "quote": "소요 너비에 못 미치는 너비의 도로인 경우에는 그 중심선으로부터 그 소요 너비의 2분의 1의 수평거리만큼 물러난 선을 건축선으로 하되",
+   "file": "statutes/건축법__법률.md",
+   "meaningKo": "4 m가 안 되는 골목에 새 건물을 지으면 길 가운데에서 2 m 물러난다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 과속방지턱 편",
+   "article": "4.1 형상 및 제원, 9쪽",
+   "force": "recommended",
+   "quote": "설치 길이 2.0m, 설치 높이 7.5cm를 적용할 수 있다.",
+   "file": "guides/safety2026/v05.pages.txt",
+   "meaningKo": "6 m가 안 되는 좁은 길은 길이 2.0 m, 높이 7.5 cm"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "너비 6미터 미만의 도로에 설치해서는 안 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "6 m가 안 되는 길에는 노상주차를 못 둔다"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제3호 단서",
+   "force": "exception",
+   "quote": "해당 지방자치단체의 조례로 따로 정하는 경우에는 그렇지 않다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "구·시 조례가 허락하면 6 m가 안 되는 길에도 둘 수 있다"
+  },
+  {
+   "ref": "R9",
+   "law": "건축법 시행령",
+   "article": "제3조의3제1호",
+   "force": "exception",
+   "quote": "특별자치시장ㆍ특별자치도지사 또는 시장ㆍ군수ㆍ구청장이 지형적 조건으로 인하여 차량 통행을 위한 도로의 설치가 곤란하다고 인정하여 그 위치를 지정ㆍ공고하는 구간의 너비 3미터 이상(길이가 10미터 미만인 막다른 도로인 경우에는 너비 2미터 이상)인 도로",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "지형 때문에 차가 다닐 길을 내기 어렵다고 시나 구가 정한 곳은 폭 3 m 이상이면 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "동네 길 폭만 알면 된다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "주택가의 바탕이고 막다른 골목 폭이 길이에 따라 법에 있다",
+ "order": 55
+}

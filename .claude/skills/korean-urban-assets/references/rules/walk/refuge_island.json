@@ -1,0 +1,322 @@
+{
+ "id": "refuge_island",
+ "nameKo": "보행섬",
+ "aliases": [
+  "보행교통섬",
+  "횡단보도 대피섬",
+  "보행섬식 횡단보도"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "crossing.refuge",
+ "proposedCode": "crossing.refuge",
+ "descriptionKo": "넓은 길 한가운데에서 쉬었다 건너는 섬. 지금 것은 폭 1.8 m, 넓이 7.6 m²쯤인 섬 양쪽에 짧은 경사로를 붙인 모양 하나뿐이다. 꺾어 건너는 모양과 넓은 섬이 없다.",
+ "parts": [
+  "섬 바닥",
+  "섬 연석",
+  "건너는 틈",
+  "볼라드",
+  "점형블록",
+  "빗금 표시"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "섬 폭(건너는 방향)",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R15"
+   ],
+   "note": "보행 관련 두 법은 1.5 m 이상, 인증 최우수는 2.5 m다. 교차로 설계 지침의 표는 도시에서 1.0 m도 적었지만 더 큰 1.5 m를 지킨다. 어르신이 많은 곳은 2 m 이상이 좋다."
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "섬 길이(차가 가는 방향)",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 6000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "표에 적힌 최소 5 m. 횡단보도 폭 4 m가 들어간다. 횡단보도가 더 넓으면 그 폭보다 1 m 길게 한다(R4)."
+  },
+  {
+   "key": "areaM2",
+   "labelKo": "섬 넓이",
+   "unit": "m2",
+   "min": 9,
+   "max": null,
+   "default": 15,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "자리가 없으면 도시 5 m², 시골 7 m²까지 된다."
+  },
+  {
+   "key": "cornerRadiusMm",
+   "labelKo": "섬 끝을 둥글린 반지름",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "표에 적힌 최소 0.5 m."
+  }
+ ],
+ "choices": [
+  {
+   "key": "layout",
+   "labelKo": "건너는 모양",
+   "options": [
+    "곧게",
+    "꺾어서(엇갈림)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "key": "guard",
+   "labelKo": "앞뒤 보호",
+   "options": [
+    "빗금 표시만",
+    "빗금 표시와 볼라드"
+   ],
+   "basis": "law",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "좁은 섬",
+   "params": {
+    "widthMm": 1500,
+    "lengthMm": 6000,
+    "areaM2": 9,
+    "layout": "곧게"
+   },
+   "whyKo": "법이 정한 가장 좁은 폭"
+  },
+  {
+   "nameKo": "넓은 섬",
+   "params": {
+    "widthMm": 2500,
+    "lengthMm": 6000,
+    "areaM2": 15,
+    "layout": "곧게"
+   },
+   "whyKo": "인증 최우수 폭"
+  },
+  {
+   "nameKo": "꺾어 건너는 섬",
+   "params": {
+    "widthMm": 3000,
+    "lengthMm": 12000,
+    "areaM2": 36,
+    "layout": "꺾어서(엇갈림)"
+   },
+   "whyKo": "한 번에 다 못 건너는 큰길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "한쪽이 4차로 이상이면 둘 수 있고, 인증에서는 왕복 6차로부터 둔다",
+   "refs": [
+    "R9",
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 가운데에 둔다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "sidewalk.tactile.dot",
+   "ruleKo": "섬 양쪽 끝에 점형블록을 깐다",
+   "refs": [
+    "R13"
+   ]
+  },
+  {
+   "with": "road.intersection.roundabout.double",
+   "ruleKo": "두 번에 나눠 건널 때는 앞뒤 횡단보도를 엇갈려 놓는다. 들어오는 쪽은 양보선에서 6 m, 나가는 쪽은 도는 길에서 10 m 넘게 띄운다",
+   "refs": [
+    "R14"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제2호나목3)",
+   "force": "must",
+   "quote": "보행섬의 최소 폭은 1.5미터로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "보행섬은 폭 1.5 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 1 제2호나목",
+   "force": "must",
+   "quote": "보행교통섬의 최소폭은 1.5미터로 하여야 한다.",
+   "file": "annex/보행안전법시행규칙_별표1_시설구조.txt",
+   "meaningKo": "보행섬은 폭 1.5 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 2 2.2.4",
+   "force": "recommended",
+   "quote": "보행섬 유효 폭 2.5m이상, 보행섬의 시작과 끝지점 부분의 도로에 보행안전지대 노면표시",
+   "file": "annex/BF인증기준_별표2_도로.txt",
+   "meaningKo": "보행섬 2.5 m면 더 좋은 등급"
+  },
+  {
+   "ref": "R4",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "표 2-15, 99쪽",
+   "force": "must",
+   "quote": "Wc(Wp+1.0)  1.0  1.5 대피심 겸용  Rc  0.5  0.5 Lc  5.0  5.0",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "대피섬을 겸한 분리대는 길이 5 m 이상(횡단보도 폭 4 m + 1 m), 끝 반지름 0.5 m 이상, 폭은 도시 1.0 m, 시골 1.5 m부터다"
+  },
+  {
+   "ref": "R5",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 라. 크기와 명칭, 97쪽",
+   "force": "must",
+   "quote": "일반적인 교통섬의 최소 크기는 보행자의 대피장소에 필요하다고 인정되는 9㎡ 이상이 되어야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "사람이 서는 교통섬은 9 m² 이상이다"
+  },
+  {
+   "ref": "R6",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제2편 2.3.6 라. 크기와 명칭, 97쪽",
+   "force": "exception",
+   "quote": "도시지역은 5㎡ 이상, 지방지역은 7㎡ 이상의 면적이 확보되어야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "자리가 없으면 도시 5 m², 시골 7 m²까지 된다"
+  },
+  {
+   "ref": "R7",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제2호나목2)",
+   "force": "recommended",
+   "quote": "보행섬은 도로의 규모에 따라 직선형태 또는 굴절형태의 횡단보도 중앙에 선택적으로 설치할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "곧은 모양과 꺾인 모양이 있다"
+  },
+  {
+   "ref": "R8",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 2 제2호나목4)",
+   "force": "must",
+   "quote": "보행섬의 전후에는 안전지대 노면표시 및 자동차 진입억제용 말뚝 등의 공작물을 설치하여",
+   "file": "annex/교통약자법시행규칙_별표2_보행안전시설물.txt",
+   "meaningKo": "섬 앞뒤에 빗금 표시와 볼라드를 둔다"
+  },
+  {
+   "ref": "R9",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호바목1)",
+   "force": "recommended",
+   "quote": "차도가 편도 4차로 이상인 경우에는 횡단보도 중간에 일시대기를 위한 안전지대를 설치할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "한쪽이 4차로 이상이면 가운데 쉬는 섬을 둘 수 있다"
+  },
+  {
+   "ref": "R10",
+   "law": "장애물 없는 생활환경(BF) 인증심사기준(보건복지부 고시 제2022-72호)",
+   "article": "별표 2 2.2.1",
+   "force": "must",
+   "quote": "왕복 6차로 이상의 도로의 횡단은 보행섬식 횡단보도를 적용함",
+   "file": "annex/BF인증기준_별표2_도로.txt",
+   "meaningKo": "왕복 6차로 이상이면 가운데 섬이 있는 횡단보도로 한다"
+  },
+  {
+   "ref": "R11",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제15조제2항제2호",
+   "force": "must",
+   "quote": "도로의 폭에 따라 교통섬ㆍ안전지대 등을 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "넓은 길의 횡단보도에는 가운데 쉬는 섬을 둔다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532",
+   "force": "recommended",
+   "quote": "중간에 보행섬을 두고 설치 가능",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "가운데 보행섬을 둘 수 있다"
+  },
+  {
+   "ref": "R13",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호가목7)나)",
+   "force": "must",
+   "quote": "횡단 도중의 일시대기용 안전지대와 횡단보도의 경계부분 중 안전지대 쪽에는 점형블록을 설치하고",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "보행섬 양쪽 끝에도 점형블록을 둔다"
+  },
+  {
+   "ref": "R14",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제3편 3.4.4 보행자 및 자전거를 위한 시설, 213쪽",
+   "force": "must",
+   "quote": "진출부 횡단보도는 가상의 회전차로 외곽선으로부터 10m 이상 이격시켜 설치하고, 진입부 횡단보도는 양보선으로 부터 6m 이상 이격시켜 설치한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "2차로형 회전교차로에서 두 번에 나눠 건널 때 나가는 쪽 횡단보도는 도는 길에서 10 m, 들어오는 쪽은 양보선에서 6 m 넘게 띄운다"
+  },
+  {
+   "ref": "R15",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "7.4 가. 1., 157쪽",
+   "force": "recommended",
+   "quote": "보조기구를 사용하는 고령보행자가 대기할 수 있도록 2 m 이상으로 설치하는 것이 바람직하다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "어르신이 많이 건너는 곳은 폭 2 m 이상이 좋다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "넓은 길에 흔하고 폭과 길이, 넓이 숫자가 있다",
+ "unknownsKo": [
+  "꺾어 건너는 모양에서 어긋난 거리는 회전교차로에만 숫자가 있고(R14) 보통 길에는 없다"
+ ],
+ "order": 114
+}

@@ -1,0 +1,179 @@
+{
+ "id": "direction_arrow",
+ "nameKo": "진행방향 화살표",
+ "aliases": [
+  "노면 화살표",
+  "좌회전 화살표"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "traffic_control.marking.arrow",
+ "proposedCode": "traffic_control.marking.arrow",
+ "descriptionKo": "차로 바닥에 그려 갈 방향을 알리는 흰 화살표. 법 그림은 길이 5.0 m인데 지금 조각은 2.7 m로 짧다.",
+ "parts": [
+  "줄기",
+  "화살촉"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "전체 길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": 5000,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "법 그림의 크기. 위에서 보면 길쭉하다"
+  },
+  {
+   "key": "headLengthMm",
+   "labelKo": "화살촉 길이",
+   "unit": "mm",
+   "min": 2200,
+   "max": 2200,
+   "default": 2200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "headWidthMm",
+   "labelKo": "화살촉 폭",
+   "unit": "mm",
+   "min": 600,
+   "max": 600,
+   "default": 600,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "stemWidthMm",
+   "labelKo": "줄기 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 150,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "direction",
+   "labelKo": "방향",
+   "options": [
+    "직진",
+    "좌회전",
+    "우회전",
+    "직진 + 좌회전",
+    "직진 + 우회전",
+    "유턴",
+    "좌회전 + 유턴"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "직진",
+   "params": {
+    "direction": "직진",
+    "lengthMm": 5000
+   },
+   "whyKo": "가운데 차로"
+  },
+  {
+   "nameKo": "좌회전",
+   "params": {
+    "direction": "좌회전",
+    "lengthMm": 5000
+   },
+   "whyKo": "맨 왼쪽 차로"
+  },
+  {
+   "nameKo": "직진과 우회전",
+   "params": {
+    "direction": "직진 + 우회전",
+    "lengthMm": 5000
+   },
+   "whyKo": "맨 오른쪽 차로"
+  },
+  {
+   "nameKo": "유턴",
+   "params": {
+    "direction": "유턴",
+    "lengthMm": 5000
+   },
+   "whyKo": "유턴할 수 있는 왼쪽 차로"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.turn_lane",
+   "ruleKo": "좌회전차로에는 좌회전 화살표를 그린다",
+   "refs": []
+  },
+  {
+   "with": "road.lane.*",
+   "ruleKo": "차로마다 한가운데에 하나씩 그린다",
+   "refs": []
+  },
+  {
+   "with": "traffic_control.marking.lane_line",
+   "ruleKo": "폭 3 m 차로에 폭 0.6 m 화살촉이라 양옆이 넉넉히 남는다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 537ㆍ538 그림",
+   "force": "must",
+   "quote": "537ㆍ538 진행방향표시: 화살표 전체 길이 500, 화살촉의 길이 220, 화살촉의 폭 60, 줄기의 폭 15",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "화살표는 길이 5 m, 촉 2.2 m, 줄기 15 cm"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 539 그림",
+   "force": "must",
+   "quote": "539 진행방향표시(유턴): 화살표 전체 길이 500, 유턴 화살표의 폭 100",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "유턴 화살표도 길이 5 m, 폭 1 m"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "차로가 나뉘는 교차로마다 있고 크기가 하나로 정해져 있다",
+ "unknownsKo": [
+  "교차로에서 몇 m 앞에 몇 개를 그리는지는 법 그림에 없다"
+ ],
+ "order": 64
+}

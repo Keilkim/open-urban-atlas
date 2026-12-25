@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-SLIDE-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.slide",
+  "nameKo": "미끄럼틀",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-SLIDE-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      5200,
+      1400,
+      3500
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 3500,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -2600,
+      -700
+    ],
+    [
+      2600,
+      -700
+    ],
+    [
+      2600,
+      700
+    ],
+    [
+      -2600,
+      700
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -2523,
+        -4405,
+        4978,
+        5717
+      ],
+      "sha256": "e1f4f7a8df616ec8c266ef1b853ab18d40f862a81fd8ed1dc580c6c39a927fa7"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -2453,
+        -4405,
+        4978,
+        5717
+      ],
+      "sha256": "b8d4cf14ff7e2248a368571a9c9252dec8ebe65870432dbcc5bb7dcd52015900"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -2453,
+        -3205,
+        4978,
+        4697
+      ],
+      "sha256": "f8e1fe8b1cb1714e23e483b18c1a47651d443ca9247b2fcabd59f4b2ecf72cdd"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -2523,
+        -3205,
+        4978,
+        4697
+      ],
+      "sha256": "032c90990dab058bdbecde567f5ca517faa37393491385c0ef0a6683ee65da86"
+    }
+  },
+  "semanticRoles": [
+    "glassFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill"
+  ]
+}

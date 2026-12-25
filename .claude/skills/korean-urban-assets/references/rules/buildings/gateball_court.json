@@ -1,0 +1,158 @@
+{
+ "id": "gateball_court",
+ "nameKo": "게이트볼장",
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.gateball_court",
+ "descriptionKo": "나무망치로 공을 치는 어르신 운동장. 평평한 흙바닥에 작은 문 세 개가 있고 지붕을 씌운 곳도 있다.",
+ "parts": [
+  "흙 또는 인조잔디 바닥",
+  "경기 선",
+  "작은 문 3개",
+  "골 폴",
+  "지붕(선택)"
+ ],
+ "params": [
+  {
+   "key": "courtLengthMm",
+   "labelKo": "긴 변",
+   "unit": "mm",
+   "min": 20000,
+   "max": 25000,
+   "default": 20000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "20 m 또는 25 m"
+  },
+  {
+   "key": "courtWidthMm",
+   "labelKo": "짧은 변",
+   "unit": "mm",
+   "min": 15000,
+   "max": 20000,
+   "default": 15000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "15 m 또는 20 m"
+  },
+  {
+   "key": "outerLineMm",
+   "labelKo": "규제선까지 거리",
+   "unit": "mm",
+   "min": 1000,
+   "max": 1000,
+   "default": 1000,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "경기선 밖 1 m에 선을 하나 더 긋는다"
+  },
+  {
+   "key": "roofHeightMm",
+   "labelKo": "지붕 처마 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "지붕을 씌울 때만 쓴다. 기준이 없어 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "size",
+   "labelKo": "크기",
+   "options": [
+    "20 × 15 m",
+    "25 × 20 m"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 코트",
+   "params": {
+    "size": "20 × 15 m",
+    "courtLengthMm": 20000,
+    "courtWidthMm": 15000
+   },
+   "whyKo": "동네형"
+  },
+  {
+   "nameKo": "큰 코트",
+   "params": {
+    "size": "25 × 20 m",
+    "courtLengthMm": 25000,
+    "courtWidthMm": 20000
+   },
+   "whyKo": "대회형"
+  },
+  {
+   "nameKo": "지붕 있는 코트",
+   "params": {
+    "roof": "있음"
+   },
+   "whyKo": "비 오는 날에도 쓴다"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.9.1(1)",
+   "force": "recommended",
+   "quote": "경기장 규격은 세로 20 m, 가로 25 m 또는 세로 15 m, 가로 20 m로 하며, 경기라인 밖으로 1 m의 규제라인을 긋는다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "두 가지 크기"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.9.1(3)",
+   "force": "recommended",
+   "quote": "게이트는 코트 안의 세 곳에 설치하되 높이는 지면에서 20 cm로 한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "작은 문의 높이"
+  },
+  {
+   "ref": "RO",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제101조제1항제1호",
+   "force": "exception",
+   "quote": "체육시설은 국제적으로 통용되는 규격으로 설치하되, 그 규모는 시ㆍ군의 여건에 따라 적정하게 정할 것. 다만, 시장ㆍ군수 또는 구청장이 설치하는 생활체육시설에 대하여는 그러하지 아니하다.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "큰 경기장은 국제 규격을 따르지만 동네 생활체육시설은 꼭 그러지 않아도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "코트 크기는 용도지역과 무관하다. 1종전용주거·전용공업·일반공업·보전녹지지역 등에는 큰 체육시설을 새로 정하지 못하지만 구청장·시장이 만드는 생활체육시설은 1종전용주거지역에도 된다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "읍·면과 공원에 많다. 크기는 두 가지뿐이다",
+ "order": 255
+}
