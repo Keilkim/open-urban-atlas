@@ -115,7 +115,9 @@ def check(browser, width, height):
         reach = min(4000, page.evaluate('innerWidth')*9)
         drag(point(-reach, 0), point(0, 0), point(reach, 0))
         page.tap('#finishPick')
-        assert page.is_hidden('#pickTools') and page.is_visible('#objectTools')
+        state = page.evaluate("""()=>({drawn:[...document.querySelectorAll('#draw>[data-id]')].map(n=>n.dataset.id),
+          pick:!pickTools.hidden,object:!objectTools.hidden,button:finishPick.textContent,hint:hint.textContent})""")
+        assert page.is_hidden('#pickTools') and page.is_visible('#objectTools'), (where, state)
         large('selected')
 
         for kind in ('road', 'walk', 'home', 'bench'):

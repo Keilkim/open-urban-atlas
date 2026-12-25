@@ -12,6 +12,10 @@ const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 // recipe generator also changes the hashes of otherwise unchanged kits.
 // A successful load rewrites these references using the current catalogue.
 const priorDraft={
+ 'landmark.lotte_world_tower':'6fa9e36f35bfb9c62ac83d3673ef02adfe42f6c2bae35240accc95599be23e36',
+ 'landmark.n_seoul_tower':'2078c4fcaf6f6aa98809091891e2c9cb1baa993c8ad162383aa237dc20ff3e34',
+ 'landmark.jongno_tower':'c3b55323488b1410442a7a4b109bae3087fdb9cf118107ff99a0683064557c04',
+ 'landmark.national_assembly':'3a939dfa87a624c87dbe3d2be5fccf1582c9b4c971e151d45914dc51daf1e5df',
  'traffic_control.signal.pole':'5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3',
  'traffic_control.signal.head':'765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0',
  'traffic_control.signal.countdown':'dbf3ba08838804e3656bb19b33c16a3bf2061d346e46f357175f23b8d884e011',

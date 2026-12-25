@@ -42,31 +42,32 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: npm ci
-      - run: npm run build
-      - run: python3 -B tools/portable.py
       - run: pip install -r requirements-dev.txt
       # The tests drive the stable Chrome that GitHub's Ubuntu image ships with.
       - run: google-chrome --version
-      - run: python3 -B tools/test_web.py
-      - run: python3 -B tools/test_web_security.py
-      - run: python3 -B tools/test_first_steps.py
-      - run: python3 -B tools/test_interface.py
-      - run: python3 -B tools/test_autosave.py
-      - run: python3 -B tools/test_mapbrowse.py
-      - run: python3 -B tools/test_map_fittings.py
-      - run: python3 -B tools/test_map_sites.py
-      - run: python3 -B tools/test_map_perimeter.py
-      - run: python3 -B tools/test_walkwidth.py
-      - run: python3 -B tools/test_sizes.py
-      - run: python3 -B tools/test_words.py
-      - run: python3 -B tools/test_terrace.py
-      - run: python3 -B tools/test_phone.py
-      - run: python3 -B tools/test_studio.py
-      - run: python3 -B tools/test_ai_browser.py
-      - run: python3 -B tools/test_trial_badge.py
-      - run: python3 -B tools/test_drawing_kinds.py
-      - run: python3 -B tools/test_deformation.py
-      - run: python3 -B tools/test_assetlight.py
-      - run: python3 -B tools/test_faces.py
-      - run: python3 -B tools/test_facility.py
-      - run: python3 -B tools/test_portable_security.py
+      # All of them run, so that one failure does not hide the next.
+      - run: >-
+          python3 -B tools/run_browser_tests.py --jobs=2
+          test_web.py
+          test_web_security.py
+          test_first_steps.py
+          test_interface.py
+          test_autosave.py
+          test_mapbrowse.py
+          test_map_fittings.py
+          test_map_sites.py
+          test_map_perimeter.py
+          test_walkwidth.py
+          test_sizes.py
+          test_words.py
+          test_terrace.py
+          test_phone.py
+          test_studio.py
+          test_ai_browser.py
+          test_trial_badge.py
+          test_drawing_kinds.py
+          test_deformation.py
+          test_assetlight.py
+          test_faces.py
+          test_facility.py
+          test_portable_security.py

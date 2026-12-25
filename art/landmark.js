@@ -12,7 +12,9 @@ const plaster='#efe9da',gateway='#2c3a42',copper='#8fb8ab',titanium='#c9d3d9'
 function kit(p){
   const X=(x,y)=>(x*p.dy-y*p.dx)*.8660254
   const Y=(x,y,z)=>(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift
-  const near=(x,y)=>x*p.dx+y*p.dy
+  // Rounded, so that walls at one depth keep their order whatever the last digit of
+  // a cosine is. That digit differs between processors.
+  const near=(x,y)=>Math.round((x*p.dx+y*p.dy)*100)/100
   const length=Math.hypot(p.dx,p.dy)
   // Positive when a face, listed counterclockwise from outside, looks at us.
   function visible(v){
