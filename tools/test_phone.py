@@ -33,6 +33,19 @@ TEXT = """()=>[...document.querySelectorAll('body *')].flatMap(n=>{
   return [{words:words.slice(0,30),size}]
 })"""
 
+def patient(page):
+    """The browser turns a touch into a click a moment later, on Linux after the
+    call has returned. So a tap ends here when its click has arrived."""
+    page.add_init_script("window.clicks=0;addEventListener('click',()=>clicks++,true)")
+    tap = page.tap
+
+    def wait(selector):
+        count = page.evaluate('clicks')
+        tap(selector)
+        page.wait_for_function('n=>clicks>n', arg=count)
+    page.tap = wait
+
+
 # Parts of BARS that were looked at on some screen.
 seen = set()
 
@@ -43,6 +56,7 @@ def check(browser, width, height):
     page.set_default_timeout(6000)
     errors = []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
+    patient(page)
     cdp = page.context.new_cdp_session(page)
     where, tablet = (width, height), width > 720 and height > 490
 
@@ -115,9 +129,7 @@ def check(browser, width, height):
         reach = min(4000, page.evaluate('innerWidth')*9)
         drag(point(-reach, 0), point(0, 0), point(reach, 0))
         page.tap('#finishPick')
-        state = page.evaluate("""()=>({drawn:[...document.querySelectorAll('#draw>[data-id]')].map(n=>n.dataset.id),
-          pick:!pickTools.hidden,object:!objectTools.hidden,button:finishPick.textContent,hint:hint.textContent})""")
-        assert page.is_hidden('#pickTools') and page.is_visible('#objectTools'), (where, state)
+        assert page.is_hidden('#pickTools') and page.is_visible('#objectTools'), (where, page.inner_text('#hint'))
         large('selected')
 
         for kind in ('road', 'walk', 'home', 'bench'):
@@ -222,6 +234,7 @@ def fingertip(browser, width, height):
     page.set_default_timeout(6000)
     errors = []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
+    patient(page)
     cdp = page.context.new_cdp_session(page)
     where = (width, height)
 

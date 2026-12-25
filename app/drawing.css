@@ -336,7 +336,7 @@
  .studioSamples :is(canvas,i){height:62px}
  .studioSamples svg{width:84px;height:56px}
  .studioFoot{gap:5px;padding:7px 10px max(7px,env(safe-area-inset-bottom))}
- .studioFoot button{padding-inline:11px}
+ .studioFoot button{min-width:44px;padding-inline:11px}
  #drawingError{margin:0 10px 8px}
 }
 /* The narrowest phones name the step one is at. */
