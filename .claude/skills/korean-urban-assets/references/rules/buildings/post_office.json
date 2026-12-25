@@ -1,0 +1,104 @@
+{
+ "id": "post_office",
+ "nameKo": "우체국",
+ "aliases": [
+  "우편취급국",
+  "우편집중국"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.post_office",
+ "descriptionKo": "1~4층 건물. 앞에 빨간 우체통과 택배 차 자리가 있다.",
+ "parts": [
+  "몸통",
+  "빨간 간판",
+  "우체통",
+  "택배 차 자리",
+  "무인 우편함"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 16000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준을 찾지 못했다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 우체국",
+   "params": {
+    "floors": 2
+   },
+   "whyKo": "1천㎡ 미만"
+  },
+  {
+   "nameKo": "큰 우체국",
+   "params": {
+    "widthMm": 30000,
+    "depthMm": 20000,
+    "floors": 4
+   },
+   "whyKo": "구마다 하나"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.postbox",
+   "ruleKo": "건물 앞에 우체통을 세운다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호바목",
+   "force": "must",
+   "quote": "지역자치센터, 파출소, 지구대, 소방서, 우체국, 방송국, 보건소, 공공도서관, 건강보험공단 사무소 등 주민의 편의를 위하여 공공업무를 수행하는 시설로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 1천 제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "1천㎡ 미만이면 제1종 근린생활시설, 넘으면 업무시설(공공업무시설)로 본다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "동네마다 있지만 크기 기준이 없다",
+ "unknownsKo": [
+  "건물 크기",
+  "간판 색"
+ ],
+ "order": 271
+}

@@ -1,0 +1,248 @@
+{
+ "id": "riverside_walk",
+ "nameKo": "하천 산책로",
+ "aliases": [
+  "천변 산책로",
+  "둘레길"
+ ],
+ "level": "ground",
+ "inCatalog": "yes",
+ "proposedCode": "water.riverside_walk",
+ "descriptionKo": "하천을 따라 걷는 길. 둑 위, 둔치, 물가 가운데 한 곳에 놓는다.",
+ "parts": [
+  "걷는 길",
+  "가장자리 돌",
+  "벤치",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "길 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 숫자가 없고 하천 크기에 맞춘다(R9). 길가 보도 기준인 2 m를 가장 좁은 값으로 삼으면 무난하다(R10)"
+  },
+  {
+   "key": "benchOffsetMm",
+   "labelKo": "벤치와 길 사이",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 600,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "폭 2.5 m 이하인 길 옆에 벤치를 둘 때"
+  }
+ ],
+ "choices": [
+  {
+   "key": "place",
+   "labelKo": "놓는 자리",
+   "options": [
+    "둑 위",
+    "둔치",
+    "물가"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "surface",
+   "labelKo": "바닥",
+   "options": [
+    "다진 흙",
+    "돌과 블록",
+    "나무 데크",
+    "물이 스미는 포장"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 하천의 좁은 쪽 길",
+   "params": {
+    "widthMm": 1000,
+    "surface": "다진 흙"
+   },
+   "whyKo": "폭 10 m 미만으로 파낸 하천은 한쪽 관리용 길을 1 m로 줄일 수 있다"
+  },
+  {
+   "nameKo": "작은 하천의 넓은 쪽 길",
+   "params": {
+    "widthMm": 3000,
+    "surface": "물이 스미는 포장"
+   },
+   "whyKo": "파낸 하천의 반대쪽 관리용 길은 차가 다니게 3 m로 한다"
+  },
+  {
+   "nameKo": "도시 하천 산책로",
+   "params": {
+    "widthMm": 2500,
+    "place": "물가",
+    "surface": "돌과 블록"
+   },
+   "whyKo": "그림용 값"
+  },
+  {
+   "nameKo": "한강공원 산책로",
+   "params": {
+    "widthMm": 4000,
+    "place": "둔치",
+    "surface": "물이 스미는 포장"
+   },
+   "whyKo": "그림용 값"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "작은 하천에서는 관리용 길을 산책로로 함께 쓴다. 폭 10 m 미만으로 파낸 하천은 이 길을 한쪽 3 m, 다른 쪽 1 m까지 줄일 수 있고 폭 5 m 미만이면 양쪽 1 m면 된다",
+   "refs": [
+    "R5",
+    "R6",
+    "R2"
+   ]
+  },
+  {
+   "with": "road.lane.bike",
+   "ruleKo": "사람이 많은 도심에서는 자전거길과 나누고 한적한 곳에서는 함께 쓴다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "water.flood_alarm",
+   "ruleKo": "물이 갑자기 불어나는 구간에는 경보기와 출입 차단문을 둔다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.6(3)",
+   "force": "recommended",
+   "quote": "폭 2.5 m 이하의 산책로 변에는 포켓 공간을 만들어 배치하거나 경계석으로부터 최소 60 cm 이상 떨어뜨려 배치한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "좁은 산책로 옆 의자는 길에서 60 cm 이상 뗀다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.4(4)",
+   "force": "recommended",
+   "quote": "둑마루를 자전거 도로, 인라인스케이트, 마라톤코스, 산책로 등으로 조성하는 경우에는 관리용 도로의 기능을 훼손하지 않는 범위 내에서 이용목적에 적합한 포장을 할 수 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 위를 산책로나 자전거길로 써도 된다. 관리 차가 다닐 수 있어야 한다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.6(3)",
+   "force": "must",
+   "quote": "포장은 유지관리측면을 우선적으로 고려하고, 자연재료를 사용하는 것을 원칙으로 하되, 부득이한 경우 투수성이 높고 생태적 단절을 최소화 할 수 있는 친환경적인 재료로 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "흙·돌·나무가 원칙이고, 안 되면 물이 스미는 포장을 쓴다."
+  },
+  {
+   "ref": "R4",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "산책로 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "경화흙 : 21,347㎡ ･ 돌·블럭 : 17,885㎡",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천 산책로는 다진 흙과 돌·블록이 가장 넓다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.6(8)② 예외 규정",
+   "force": "exception",
+   "quote": "좌우안의 어느 한쪽에 3 m 이상(계획홍수량 100 ㎥/s 미만이면 2.5 m)의 폭을 확보하고 다른 한쪽에서는 1.0 m 이상으로 할 수 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑이 거의 없이 땅을 파낸 폭 10 m 미만 하천은 관리용 길을 한쪽 3 m(물이 적으면 2.5 m), 다른 쪽 1 m로 줄일 수 있다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.6(8)② 예외 규정",
+   "force": "exception",
+   "quote": "하천폭이 5 m 미만의 하천에서는 양안모두 1.0 m 이상으로 할 수 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "폭 5 m 미만인 하천은 양쪽 관리용 길을 모두 1 m로 줄일 수 있다."
+  },
+  {
+   "ref": "R7",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.5(2)",
+   "force": "must",
+   "quote": "이용자 수요가 많은 도심구간은 산책로와 분리 설치하고, 농경지, 산지구간과 같이 이용자 수요가 적은 구간에는 산책로와 겸할 수 있도록 하며 차량이 진입하지 못하도록 자전거도로 시⋅종점부에 차량 진⋅출입 차단시설을 계획한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "사람이 많은 도심에서는 자전거길과 산책로를 나누고, 한적한 곳에서는 함께 쓴다. 양 끝은 차를 막는다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.6(1)",
+   "force": "must",
+   "quote": "홍수시 수위 및 유속이 급격히 변하는 구역에는 홍수경보시설 및 진입차단 시설을 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물이 갑자기 불어나는 곳에는 경보기와 출입 차단문을 둔다."
+  },
+  {
+   "ref": "R9",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.4(3)",
+   "force": "recommended",
+   "quote": "하천 및 친수공간의 규모를 고려하여 산책로 폭을 다양하게 계획하며",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "산책로 폭은 정해진 숫자가 없고 하천 크기에 맞춘다."
+  },
+  {
+   "ref": "R10",
+   "law": "보도 설치 및 관리 지침",
+   "article": "보도의 유효폭",
+   "force": "recommended",
+   "quote": "보도의 유효폭은 최소 2.0m 이상을 확보하여야 한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "길가 보도는 걷는 폭 2 m 이상이다. 산책로 폭을 정할 때 참고한다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.6(4)",
+   "force": "must",
+   "quote": "장애인과 노약자를 위해 경사나 단차를 최소화하여 설치하도록 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "턱과 경사를 되도록 없앤다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "하천 그림에서 사람이 다니는 자리다. 바닥만 바꿔도 여러 모습이 나온다",
+ "unknownsKo": [
+  "하천 산책로 폭을 정한 규정은 찾지 못했다"
+ ],
+ "order": 171
+}

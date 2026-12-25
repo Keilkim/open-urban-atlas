@@ -1,0 +1,128 @@
+{
+ "id": "picnic_table",
+ "nameKo": "야외탁자·평상",
+ "aliases": [
+  "피크닉테이블",
+  "평상"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.picnic_table",
+ "descriptionKo": "탁자에 긴 의자가 붙은 것. 평상은 넓은 나무 마루다.",
+ "parts": [
+  "탁자",
+  "붙은 의자",
+  "다리"
+ ],
+ "params": [
+  {
+   "key": "seatHeightMm",
+   "labelKo": "앉는 높이",
+   "unit": "mm",
+   "min": 340,
+   "max": 410,
+   "default": 400,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "평상 마루도 같은 높이"
+  },
+  {
+   "key": "tableWidthMm",
+   "labelKo": "탁자 폭",
+   "unit": "mm",
+   "min": 640,
+   "max": 800,
+   "default": 750,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "탁자+의자",
+    "평상"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "4인 탁자",
+   "params": {
+    "kind": "탁자+의자",
+    "lengthMm": 1500
+   },
+   "whyKo": "보통"
+  },
+  {
+   "nameKo": "평상",
+   "params": {
+    "kind": "평상",
+    "lengthMm": 2000
+   },
+   "whyKo": "정자 앞"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.2(3)",
+   "force": "must",
+   "quote": "앉음판의 높이는 34∼41 cm를 기준으로 하며, 앉음판의 폭은 26∼30 cm를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "의자보다 조금 낮다"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.7.2(3)",
+   "force": "must",
+   "quote": "마루의 높이는 34∼41 cm를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "평상 높이"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.2(5)",
+   "force": "must",
+   "quote": "야외탁자의 너비는 64∼80 cm를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "탁자 폭"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공원과 강변에 흔하다",
+ "order": 291
+}

@@ -80,6 +80,19 @@ def check(browser,url):
     grip(p,'floors',0,-25)
     assert save(p)['objects'][2]['options']['floors']>2
     p.click('#toggleProperties')
+    # The sizes read like everywhere else, and a pulled one keeps its millimetres until a number is typed.
+    pulled=save(p)['objects'][2]['options']
+    for field in ('widthMm','depthMm'):
+        assert p.input_value('#map-'+field)==f'{int(pulled[field]/100+.5)/10:g}',(field,pulled[field],p.input_value('#map-'+field))
+    # The keyboard stays in the field, so the next number replaces this one and Tab goes on from here.
+    p.click('#map-widthMm',click_count=3)
+    p.keyboard.type('17')
+    p.keyboard.press('Enter')
+    assert p.evaluate('document.activeElement.id')=='map-widthMm'
+    p.keyboard.type('18.5')
+    p.keyboard.press('Enter')
+    # The corners lie on whole millimetres, so the width is right to one or two of them.
+    assert abs(save(p)['objects'][2]['options']['widthMm']-18500)<=2
     number(p,'#map-widthMm',18.5)
     number(p,'#map-depthMm',14)
     number(p,'#map-floors',4)

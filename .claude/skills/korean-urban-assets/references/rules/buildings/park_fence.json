@@ -1,0 +1,145 @@
+{
+ "id": "park_fence",
+ "nameKo": "울타리(높이별)",
+ "aliases": [
+  "펜스",
+  "담장"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "street_furniture.fence",
+ "proposedCode": "street_furniture.fence",
+ "descriptionKo": "목록의 보호펜스는 3,600 × 180 × 1,100 mm 한 가지다. 쓰임에 따라 세 가지 높이가 필요하다.",
+ "parts": [
+  "기둥",
+  "살",
+  "문"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 2100,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "경계만 표시 0.5 m 이하 / 덜 들어가게 0.8~1.2 m / 못 들어가게 1.5~2.1 m"
+  },
+  {
+   "key": "panelMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 200,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "use",
+   "labelKo": "쓰임",
+   "options": [
+    "경계 표시",
+    "덜 들어가게",
+    "못 들어가게"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "낮은 경계",
+   "params": {
+    "use": "경계 표시",
+    "heightMm": 500
+   },
+   "whyKo": "잔디밭 둘레"
+  },
+  {
+   "nameKo": "공원 울타리",
+   "params": {
+    "use": "덜 들어가게",
+    "heightMm": 1000
+   },
+   "whyKo": "공원 둘레"
+  },
+  {
+   "nameKo": "높은 울타리",
+   "params": {
+    "use": "못 들어가게",
+    "heightMm": 1800
+   },
+   "whyKo": "시설 둘레"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.house",
+   "ruleKo": "2 m를 넘는 담은 따로 신고한다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.3.2(2)",
+   "force": "recommended",
+   "quote": "단순한 경계표시 기능이 필요한 곳은 0.5 m 이하의 높이로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "아주 낮게"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.3.2(3)",
+   "force": "recommended",
+   "quote": "소극적 출입 통제를 위해서는 0.8∼1.2 m의 높이로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "넘기 어렵지 않다"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 10 조경구조물 (국토교통부고시 제2024-743호)",
+   "article": "4.3.2(4)",
+   "force": "recommended",
+   "quote": "적극적 침입방지를 위해서는 1.5∼2.1 m의 높이로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_10_조경구조물.txt",
+   "meaningKo": "막는 높이"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법 시행령",
+   "article": "제118조제1항제5호",
+   "force": "must",
+   "quote": "높이 2미터를 넘는 옹벽 또는 담장",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "이보다 높으면 신고"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "지금은 1,100 mm 하나뿐이라 낮은 것과 높은 것이 없다",
+ "order": 294
+}

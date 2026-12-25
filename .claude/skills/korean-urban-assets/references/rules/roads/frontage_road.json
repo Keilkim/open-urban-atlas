@@ -1,0 +1,117 @@
+{
+ "id": "frontage_road",
+ "nameKo": "측도(큰길 옆 나란한 길)",
+ "aliases": [
+  "서비스 도로",
+  "이면 연결로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.frontage",
+ "descriptionKo": "빠른 큰길 옆에 나란히 붙어 상가와 집으로 드나들게 하는 좁은 길. 가운데 녹지로 큰길과 나눈다.",
+ "parts": [
+  "1차로 옆길",
+  "사이 녹지 띠",
+  "보도"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "옆길 차로 폭",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 4000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "한 차로로 차가 서 있어도 지나가게 넓다"
+  },
+  {
+   "key": "greenWidthMm",
+   "labelKo": "사이 녹지 폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한 방향 옆길",
+   "params": {
+    "laneWidthMm": 4000,
+    "greenWidthMm": 1500
+   },
+   "whyKo": "광로 바깥쪽"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.preset.width_class",
+   "ruleKo": "광로처럼 아주 넓은 길의 보도 안쪽에 둔다",
+   "refs": []
+  },
+  {
+   "with": "road.intersection.grade_separated",
+   "ruleKo": "고가나 지하차도의 양옆에 둘 때는 적어도 한 차로에 차 세울 띠를 더한 폭으로 한다",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-12-3 측도 구조",
+   "force": "recommended",
+   "quote": "측도의 차로폭은 원칙적으로 4.0m 이상을 표준으로 하되",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "옆길(측도)은 폭 4 m 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-11-2 녹지대의 설치",
+   "force": "recommended",
+   "quote": "녹지대의 폭은 1.5m를 기준으로 하고, 부득이한 경우 최소 1.0m까지 줄일 수 있으며,",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "녹지 띠는 폭 1.5 m가 기본이다"
+  },
+  {
+   "ref": "R3",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 2.2 나. 측도, 243쪽",
+   "force": "recommended",
+   "quote": "자동차의 정차를 고려하여 적어도 1차로에 정차대를 포함한 폭 이하는 피해야 한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고가나 지하차도 옆의 길은 적어도 한 차로에 차 세울 띠를 더한 폭으로 한다"
+  },
+  {
+   "ref": "R4",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "제4편 2.1.1 형식, 239쪽",
+   "force": "recommended",
+   "quote": "측도란 연결부의 일종으로 일반도로의 입체교차로의 양측에 설치되는 것을 말한다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "고가나 지하차도의 양옆에서 땅 위 교차로로 이어지는 길도 측도다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 도시 일부에만 있다",
+ "order": 41
+}

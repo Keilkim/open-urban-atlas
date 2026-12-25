@@ -1,0 +1,418 @@
+{
+ "id": "straight_road",
+ "nameKo": "직선 차도(속도별 차로 폭)",
+ "aliases": [
+  "차도",
+  "왕복 2차로",
+  "왕복 4차로"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "road.straight",
+ "proposedCode": "road.straight",
+ "descriptionKo": "곧은 차도. 빠른 길일수록 차로가 넓다. 지금 있는 조각은 2차로 7.2 m(차로 하나 3.6 m) 한 가지인데, 3.6 m는 시속 100 km 도로 기준 3.5 m보다도 넓다. 시속 80 km까지의 도시 길은 3.0~3.25 m가 맞다.",
+ "parts": [
+  "차로",
+  "중앙선",
+  "길 가장자리 여유(길어깨)",
+  "연석"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 하나의 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R22"
+   ],
+   "note": "시속 60 km까지 3.0 / 70~80 km 3.25 / 100 km부터 3.5 m 이상. 시속 50 km 길도 버스가 다니는 맨 바깥 차로는 3.25 m가 좋다(R22). 느린 도시 길이 좁으면 2.75 m까지(R11)"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수(왕복 합계)",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "centreGapMm",
+   "labelKo": "중앙선 두 줄 사이",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R12"
+   ],
+   "note": "중앙선을 두 줄로 그을 때, 줄 가운데에서 줄 가운데까지"
+  },
+  {
+   "key": "shoulderWidthMm",
+   "labelKo": "길어깨 폭",
+   "unit": "mm",
+   "min": 750,
+   "max": null,
+   "default": 750,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R21"
+   ],
+   "note": "보도가 있으면 없어도 된다. 시속 60 km 1.0 / 80 km 1.5 / 100 km 2.0 m 이상. 오르막차로나 속도를 바꾸는 차로와 닿는 곳은 0.5 m까지(R21)"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "조각 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 7200,
+   "step": 600,
+   "basis": "design",
+   "refs": [],
+   "note": "편집기 칸 크기에 맞춘 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "designSpeed",
+   "labelKo": "길의 빠르기",
+   "options": [
+    "시속 40 km(동네 길)",
+    "시속 50 km(집산도로)",
+    "시속 60 km(보조간선도로)",
+    "시속 80 km(주간선도로)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ]
+  },
+  {
+   "key": "edge",
+   "labelKo": "길 가장자리",
+   "options": [
+    "보도와 연석",
+    "길어깨만"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 길 2차로",
+   "params": {
+    "designSpeed": "시속 40 km(동네 길)",
+    "laneWidthMm": 3000,
+    "lanes": 2,
+    "edge": "보도와 연석"
+   },
+   "whyKo": "차도 6 m"
+  },
+  {
+   "nameKo": "집산도로 3차로",
+   "params": {
+    "designSpeed": "시속 50 km(집산도로)",
+    "laneWidthMm": 3000,
+    "lanes": 3,
+    "edge": "보도와 연석"
+   },
+   "whyKo": "왕복 2차로 가운데에 좌회전차로"
+  },
+  {
+   "nameKo": "보조간선 4차로",
+   "params": {
+    "designSpeed": "시속 60 km(보조간선도로)",
+    "laneWidthMm": 3000,
+    "lanes": 4,
+    "centreGapMm": 500,
+    "edge": "보도와 연석"
+   },
+   "whyKo": "차도 12.5 m"
+  },
+  {
+   "nameKo": "주간선 6차로",
+   "params": {
+    "designSpeed": "시속 80 km(주간선도로)",
+    "laneWidthMm": 3250,
+    "lanes": 6,
+    "centreGapMm": 500,
+    "edge": "보도와 연석"
+   },
+   "whyKo": "차도 20 m"
+  },
+  {
+   "nameKo": "보도 없는 큰길 4차로",
+   "params": {
+    "designSpeed": "시속 80 km(주간선도로)",
+    "laneWidthMm": 3250,
+    "lanes": 4,
+    "edge": "길어깨만",
+    "shoulderWidthMm": 1500
+   },
+   "whyKo": "도시 바깥쪽의 빠른 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.footbridge",
+   "ruleKo": "길 위로 지나는 다리와 표지는 차도에서 4.5 m 이상 띄운다",
+   "refs": [
+    "R17"
+   ]
+  },
+  {
+   "with": "curb.straight.high",
+   "ruleKo": "차도 옆 연석은 높이 25 cm 이하",
+   "refs": [
+    "R18"
+   ]
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "옆 보도는 걸을 수 있는 폭 2 m 이상. 2026년 6월부터 위험한 구간에는 울타리·말뚝 같은 안전시설을 꼭 둔다",
+   "refs": [
+    "R19",
+    "R20"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제8조제1항 표",
+   "force": "must",
+   "quote": "국지도로                │50  │40    │40  │40",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시의 국지도로는 시속 40 km를 기준으로 설계한다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제8조제1항 표",
+   "force": "must",
+   "quote": "집산도로                │60  │50    │40  │50",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시의 집산도로는 시속 50 km를 기준으로 설계한다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제8조제1항 표",
+   "force": "must",
+   "quote": "보조간선도로            │70  │60    │50  │60",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시의 보조간선도로는 시속 60 km를 기준으로 설계한다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제8조제1항 표",
+   "force": "must",
+   "quote": "그 밖의 도로│80  │70    │60  │80",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시의 주간선도로는 시속 80 km를 기준으로 설계한다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제1항 단서",
+   "force": "must",
+   "quote": "다만, 보도 또는 주정차대가 설치되어 있는 경우에는 설치하지 않을 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "보도가 있으면 길어깨는 없어도 된다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 미만 │3.00 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 60 km가 안 되면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 이상 │3.25 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 60 km면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R8",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "70 이상 │3.25 │3.25 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 70 km면 차로 폭 3.25 m"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "80 이상 │3.50 │3.25 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 80 km면 차로 폭 3.25 m"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "100 이상 │3.50 │3.50 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 100 km 이상이면 차로 폭 3.5 m"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제4항",
+   "force": "exception",
+   "quote": "불가피한 경우에는 회전차로의 폭과 설계속도가 시속 40킬로미터 이하인 도시지역 차로의 폭은 2.75미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없으면 회전차로와 느린 도시 길은 2.75 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제5항",
+   "force": "must",
+   "quote": "차로를 왕복 방향별로 분리하기 위하여 중앙선을 두 줄로 표시하는 경우 각 중앙선의 중심 사이의 간격은 0.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중앙선을 두 줄로 그으면 두 줄 사이는 0.5 m 이상"
+  },
+  {
+   "ref": "R13",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제2항 표",
+   "force": "must",
+   "quote": "60 미만         │1.00    │0.75    │0.75",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 60 km가 안 되는 도시 도로의 오른쪽 길어깨는 0.75 m 이상"
+  },
+  {
+   "ref": "R14",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제2항 표",
+   "force": "must",
+   "quote": "60 이상 80 미만 │1.50    │1.00    │0.75",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 60 km 도시 도로의 오른쪽 길어깨는 1.0 m 이상"
+  },
+  {
+   "ref": "R15",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제2항 표",
+   "force": "must",
+   "quote": "80 이상 100 미만│2.00    │1.50    │1.00",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 80 km 도시 도로의 오른쪽 길어깨는 1.5 m 이상"
+  },
+  {
+   "ref": "R16",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제2항 표",
+   "force": "must",
+   "quote": "100 이상        │3.00    │2.00    │2.00",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 100 km 이상 도시 도로의 오른쪽 길어깨는 2.0 m 이상"
+  },
+  {
+   "ref": "R17",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R18",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제2항제1호",
+   "force": "must",
+   "quote": "차도에 접하여 연석을 설치하는 경우 그 높이는 25센티미터 이하로 할 것",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 옆 연석은 25 cm를 넘지 않는다"
+  },
+  {
+   "ref": "R19",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항",
+   "force": "must",
+   "quote": "보도의 유효폭은 보행자의 통행량과 주변 토지 이용 상황을 고려하여 결정하되, 최소 2미터 이상으로 하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "걸을 수 있는 폭은 2 m 이상"
+  },
+  {
+   "ref": "R20",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제5항",
+   "force": "must",
+   "quote": "차량으로부터 보행자를 보호하기 위하여 다음 각 호의 어느 하나에 해당하는 보도 구간에는 보행자 안전시설을 설치해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "2026년 6월부터 위험한 보도 구간에는 보행자 안전시설을 꼭 둔다"
+  },
+  {
+   "ref": "R21",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제2항 단서",
+   "force": "exception",
+   "quote": "다만, 오르막차로 또는 변속차로 등의 차로와 길어깨가 접속되는 구간에서는 0.5미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "오르막차로나 속도를 바꾸는 차로와 닿는 곳은 0.5 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R22",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "3.3 다 2, 50쪽",
+   "force": "recommended",
+   "quote": "차로의 표준 폭을 3.0m로 적용하더라도 제일 바깥쪽 차로는 대형 자동차 및 버스의 원활한 주행을 위해 3.25m를 확보하는 것이 바람직하다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "시속 50 km 도시 길에서도 버스가 다니는 맨 바깥 차로는 3.25 m가 좋다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "어느 그림에나 깔리는 조각이고 폭 기준이 분명하다",
+ "unknownsKo": [
+  "차로 수를 정하는 법 기준은 교통량 계산이라 넣지 않았다"
+ ],
+ "order": 1
+}

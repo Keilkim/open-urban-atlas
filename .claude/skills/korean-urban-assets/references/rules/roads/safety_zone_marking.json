@@ -1,0 +1,201 @@
+{
+ "id": "safety_zone_marking",
+ "nameKo": "안전지대 표시(빗금)",
+ "aliases": [
+  "빗금 표시",
+  "도류대"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "traffic_control.marking.safety_zone",
+ "proposedCode": "traffic_control.marking.safety_zone",
+ "descriptionKo": "차가 들어오지 못하게 빗금으로 채운 바닥. 지금은 3.8 × 1.8 m 한 가지뿐이라 길 가운데에서 길게 벌어지는 모양이 없다.",
+ "parts": [
+  "테두리 선",
+  "빗금"
+ ],
+ "params": [
+  {
+   "key": "lineWidthMm",
+   "labelKo": "테두리와 빗금 줄의 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 200,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "빗금 사이",
+   "unit": "mm",
+   "min": 450,
+   "max": 1000,
+   "default": 600,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "taperMm",
+   "labelKo": "서서히 넓어지는 길이",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "길 가운데에 둘 때. 가장 넓은 폭의 15배보다 길게 잡는다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "가장 넓은 곳의 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값. 폭 1 m면 벌어지는 길이가 15 m다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "흰색(양옆 차가 같은 쪽으로 감)",
+    "노란색(양옆 차가 마주 옴)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "길 가운데 노란 빗금",
+   "params": {
+    "color": "노란색(양옆 차가 마주 옴)",
+    "lineWidthMm": 150,
+    "gapMm": 600,
+    "taperMm": 15000,
+    "widthMm": 1000
+   },
+   "whyKo": "좌회전차로가 시작되기 전"
+  },
+  {
+   "nameKo": "갈림길 흰 빗금",
+   "params": {
+    "color": "흰색(양옆 차가 같은 쪽으로 감)",
+    "lineWidthMm": 200,
+    "gapMm": 1000,
+    "taperMm": 30000,
+    "widthMm": 2000
+   },
+   "whyKo": "램프가 갈라지는 뾰족한 자리"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.ramp",
+   "ruleKo": "길이 갈라지고 합쳐지는 뾰족한 자리에 그린다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.island",
+   "ruleKo": "섬이나 기둥 같은 장애물 앞에 그려 차를 비켜 가게 한다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.lane.parking",
+   "ruleKo": "안전지대에서 10 m 안에는 차를 세우지 못한다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 531",
+   "force": "must",
+   "quote": "동일방향으로 진행하는 도로에 있어서는 흰색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "양옆 차가 같은 쪽으로 가면 흰색이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 531",
+   "force": "must",
+   "quote": "안전지대를 중심으로 양방교통을 이룰 때에는 노란색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "양옆 차가 서로 마주 오면 노란색이다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 531 그림",
+   "force": "must",
+   "quote": "531 안전지대표시: 좁은 띠의 폭 15~20, 넓은 띠의 폭 45~100",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "줄은 15~20 cm, 줄 사이는 45~100 cm로 읽었다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 531 그림",
+   "force": "must",
+   "quote": "531 안전지대표시: 길 가운데 안전지대가 가장 넓은 곳까지 벌어지는 길이 l > 15d = 1,500 이상",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "길 가운데 안전지대는 15 m 이상에 걸쳐 서서히 넓어진다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 531",
+   "force": "must",
+   "quote": "도로가 분리·합류되는 지점, 장애물이 있는 곳 등 차마의 진입을 금지할 필요가 있는 장소에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "길이 갈라지고 합쳐지는 곳, 장애물이 있는 곳에 그린다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법",
+   "article": "제32조제3호",
+   "force": "must",
+   "quote": "안전지대가 설치된 도로에서는 그 안전지대의 사방으로부터 각각 10미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "안전지대에서 10 m 안에는 차를 못 세운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "갈림길과 섬 앞에 흔하다",
+ "unknownsKo": [
+  "법 그림에는 어느 띠가 칠한 줄인지 글로 적혀 있지 않다. 중앙선과 이어지는 모양을 보고 좁은 쪽을 칠한 줄로 읽었다"
+ ],
+ "order": 66
+}

@@ -1,0 +1,122 @@
+{
+ "id": "estuary_barrage",
+ "nameKo": "하구둑",
+ "aliases": [
+  "하굿둑",
+  "강어귀 둑"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.estuary_barrage",
+ "descriptionKo": "강이 바다와 만나는 곳을 막아 짠물이 올라오지 못하게 하는 긴 둑. 물을 빼는 문과 배가 지나는 갑문이 함께 있고 위로 길이 지난다.",
+ "parts": [
+  "긴 둑",
+  "물 빼는 문",
+  "갑문",
+  "물고기 길",
+  "윗길"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "전체 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1000000,
+   "step": 50000,
+   "basis": "design",
+   "refs": [],
+   "note": "강어귀 폭에 맞춘다"
+  },
+  {
+   "key": "gateSpanMm",
+   "labelKo": "문기둥 사이",
+   "unit": "mm",
+   "min": 40000,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "홍수량이 1초에 4,000㎥ 이상일 때의 수문 값을 썼다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "road",
+   "labelKo": "윗길",
+   "options": [
+    "있음",
+    "없음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "큰 강 하구둑",
+   "params": {
+    "lengthMm": 1500000,
+    "road": "있음"
+   },
+   "whyKo": "그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.lock",
+   "ruleKo": "배가 다니는 강이면 갑문을 함께 둔다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "water.fishway",
+   "ruleKo": "물고기 길을 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 25 표 4.2-1",
+   "force": "must",
+   "quote": "500 미만 15 이상 12.5 이상 500 이상 2,000 미만 20 이상 12.5 이상 2,000 이상 4,000 미만 30 이상 15 이상 4,000 이상 40 이상 20 이상",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "수문 기둥 사이는 홍수량에 따라 15, 20, 30, 40 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 45 1.6.1",
+   "force": "recommended",
+   "quote": "하구시설에는 하구둑, 배수문, 갑문, 하구제방, 하구호안, 도류제 및 부대시설 등이 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "강어귀 시설에는 하구둑, 물 빼는 문, 배가 지나는 갑문, 둑과 호안이 있다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제15조제1항",
+   "force": "must",
+   "quote": "하구시설(용수 확보, 해수 유입 방지, 홍수피해 감소 및 간석지 개발 등을 위하여 바다와 만나는 하천의 하구부에 설치하는 시설을 말한다. 이하 같다)",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "바닷물이 강으로 올라오지 못하게 하구를 막는 시설이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "바닷가 큰 강에만 있다",
+ "unknownsKo": [
+  "하구둑 전체 크기 기준은 없다"
+ ],
+ "order": 218
+}

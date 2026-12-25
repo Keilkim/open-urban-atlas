@@ -1,0 +1,271 @@
+{
+ "id": "swimming_pool",
+ "nameKo": "실내수영장",
+ "aliases": [
+  "수영장",
+  "풀장"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.swimming_pool",
+ "descriptionKo": "물이 담긴 풀과 둘레 통로가 있는 건물. 시·군 공공 수영장의 길이·폭·레인 수가 별표에 있다.",
+ "parts": [
+  "풀",
+  "레인 줄",
+  "둘레 통로",
+  "관람석",
+  "유리벽 건물"
+ ],
+ "params": [
+  {
+   "key": "poolLengthMm",
+   "labelKo": "풀 길이",
+   "unit": "mm",
+   "min": 25000,
+   "max": 50000,
+   "default": 25000,
+   "step": 25000,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "25 m 또는 50 m 두 가지"
+  },
+  {
+   "key": "poolWidthMm",
+   "labelKo": "풀 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 21000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R9"
+   ],
+   "note": "시·군 공공 수영장 표에는 21~25 m로 적혀 있다. 지역 사정에 맞게 조정할 수 있다(R9)"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "레인 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 8,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R9",
+    "RO"
+   ],
+   "note": "시·군 공공 수영장 표에는 8~10레인이다. 조정할 수 있고(R9) 동네 작은 수영장은 이 표를 꼭 따르지 않는다(RO)"
+  },
+  {
+   "key": "waterDepthMm",
+   "labelKo": "물 깊이",
+   "unit": "mm",
+   "min": 900,
+   "max": 2700,
+   "default": 1350,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "어린이 풀은 더 얕게 할 수 있다"
+  },
+  {
+   "key": "deckWidthMm",
+   "labelKo": "풀 둘레 통로 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "난간 손잡이를 달면 1.2 m보다 좁아도 된다"
+  },
+  {
+   "key": "totalHeightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 건물 높이는 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "place",
+   "labelKo": "형태",
+   "options": [
+    "실내",
+    "야외"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "length",
+   "labelKo": "풀 종류",
+   "options": [
+    "25 m 풀",
+    "50 m 풀"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "25 m 8레인",
+   "params": {
+    "length": "25 m 풀",
+    "poolLengthMm": 25000,
+    "poolWidthMm": 21000,
+    "lanes": 8
+   },
+   "whyKo": "시·군 표에서 가장 작은 크기"
+  },
+  {
+   "nameKo": "50 m 10레인",
+   "params": {
+    "length": "50 m 풀",
+    "poolLengthMm": 50000,
+    "poolWidthMm": 25000,
+    "lanes": 10
+   },
+   "whyKo": "대회를 여는 큰 풀"
+  },
+  {
+   "nameKo": "야외 풀",
+   "params": {
+    "place": "야외",
+    "waterDepthMm": 1200
+   },
+   "whyKo": "야외는 물 깊이 2.0 m를 넘기지 않고 레인 폭은 2 m 이상(R6, R7)"
+  }
+ ],
+ "relations": [
+  {
+   "with": "parking.lot",
+   "ruleKo": "야외수영장은 정원 15명마다 주차 1대",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 수영장",
+   "force": "recommended",
+   "quote": "길이 50m 또는 25m 50m 또는 25m 50m",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "중도시형은 50 m, 나머지는 50 m나 25 m"
+  },
+  {
+   "ref": "R2",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 수영장",
+   "force": "recommended",
+   "quote": "폭 21 ～ 25m 21 ～ 25m 21 ～ 25m",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "풀 폭 21~25 m"
+  },
+  {
+   "ref": "R3",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 수영장",
+   "force": "recommended",
+   "quote": "레인 수 8 ～ 10레인 8 ～ 10레인 8 ～ 10레인",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "레인 8~10개"
+  },
+  {
+   "ref": "R4",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 4 수영장업",
+   "force": "must",
+   "quote": "물의 깊이는 0.9미터 이상 2.7미터 이하로 하고",
+   "file": "annex/체육시설법시행규칙_체육시설업.txt",
+   "meaningKo": "영업하는 수영장의 물 깊이"
+  },
+  {
+   "ref": "R5",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 4 수영장업",
+   "force": "must",
+   "quote": "수영조 주변 통로의 폭은 1.2미터 이상",
+   "file": "annex/체육시설법시행규칙_체육시설업.txt",
+   "meaningKo": "풀 둘레를 걷는 길의 폭"
+  },
+  {
+   "ref": "R6",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.13(1)",
+   "force": "recommended",
+   "quote": "레인폭은 최소 2 m 이상으로 한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "야외수영장 레인 폭"
+  },
+  {
+   "ref": "R7",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.13(2)",
+   "force": "recommended",
+   "quote": "수심은 최대 2.0 m를 넘기지 않는다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "야외수영장 물 깊이"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제6호",
+   "force": "must",
+   "quote": "옥외수영장: 정원 15명당 1대(정원/15명)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "야외수영장 주차 대수"
+  },
+  {
+   "ref": "RO",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제101조제1항제1호",
+   "force": "exception",
+   "quote": "체육시설은 국제적으로 통용되는 규격으로 설치하되, 그 규모는 시ㆍ군의 여건에 따라 적정하게 정할 것. 다만, 시장ㆍ군수 또는 구청장이 설치하는 생활체육시설에 대하여는 그러하지 아니하다.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "큰 경기장은 국제 규격을 따르지만 동네 생활체육시설은 꼭 그러지 않아도 된다"
+  },
+  {
+   "ref": "R9",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 비고",
+   "force": "exception",
+   "quote": "위 설치기준은 해당 시·군의 인구·지형·교통 등 지역 여건을 고려하여 조정할 수 있음.",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "표의 숫자는 지역 사정에 맞게 바꿀 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "물 칸과 물 재질이 새로 필요하지만 풀 크기는 별표에 있다",
+ "unknownsKo": [
+  "건물의 폭·길이·높이는 기준이 없다"
+ ],
+ "order": 252
+}

@@ -1,0 +1,314 @@
+{
+ "id": "tram_stop",
+ "nameKo": "노면전차(트램) 정거장",
+ "aliases": [
+  "트램 정류장",
+  "트램역"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "transit.tram_stop",
+ "descriptionKo": "길 가운데나 보도 옆에 있는 낮고 긴 승강장. 대합실 없이 지붕, 의자, 표지, 찻길 쪽 난간만 있다.",
+ "parts": [
+  "승강장",
+  "지붕",
+  "찻길 쪽 난간",
+  "색이 다른 가장자리",
+  "의자",
+  "안내판",
+  "경사로"
+ ],
+ "params": [
+  {
+   "key": "platformLengthMm",
+   "labelKo": "승강장 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "가장 긴 트램보다 길어야 한다. 40,000은 정부 비용 기준의 표준 정거장"
+  },
+  {
+   "key": "platformWidthMm",
+   "labelKo": "승강장 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": 6000,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "트램 규칙에 숫자가 없다. 버스 중앙 정류장 권장값 3 m를 빌렸다"
+  },
+  {
+   "key": "platformHeightMm",
+   "labelKo": "찻길에서 승강장까지 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 350,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "트램 바닥과 15 mm 안으로 맞춘다. 대전 트램 바닥 높이가 350"
+  },
+  {
+   "key": "railingHeightMm",
+   "labelKo": "찻길 쪽 난간 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 810,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R7",
+    "R8"
+   ],
+   "note": "난간은 꼭 두지만 높이는 정해지지 않았다. 810은 위례선 값"
+  },
+  {
+   "key": "wireHeightMm",
+   "labelKo": "전차선 높이",
+   "unit": "mm",
+   "min": 5000,
+   "max": 5400,
+   "default": 5200,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R9",
+    "R14"
+   ],
+   "note": "배터리 트램이면 전차선을 그리지 않는다. 예외: 필요하면 시ㆍ도가 달리 정한다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "place",
+   "labelKo": "위치",
+   "options": [
+    "길 가운데 섬식(하나를 같이 씀)",
+    "길 가운데 상대식(양쪽에 하나씩)",
+    "보도에 붙임"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "power",
+   "labelKo": "전기",
+   "options": [
+    "배터리ㆍ수소(전차선 없음)",
+    "전차선"
+   ],
+   "basis": "law",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "배터리 트램 정거장",
+   "params": {
+    "platformLengthMm": 40000
+   },
+   "whyKo": "위례선처럼 하늘에 전선이 없다",
+   "choices": {
+    "power": "배터리ㆍ수소(전차선 없음)"
+   }
+  },
+  {
+   "nameKo": "섬식 정거장",
+   "params": {
+    "platformWidthMm": 4000
+   },
+   "whyKo": "양쪽 선로가 승강장 하나를 같이 쓴다",
+   "choices": {
+    "place": "길 가운데 섬식(하나를 같이 씀)"
+   }
+  },
+  {
+   "nameKo": "전차선이 있는 정거장",
+   "params": {
+    "wireHeightMm": 5200
+   },
+   "whyKo": "전선 기둥을 승강장 끝에 세운다",
+   "choices": {
+    "power": "전차선"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "선로를 건너는 횡단시설을 꼭 둔다. 정거장 끝에 붙이는 것은 그림 제안이다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "rail.tram_track",
+   "ruleKo": "승강장은 선로를 따라 곧게 놓는다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "찻길과 맞닿은 쪽에는 난간을 세운다",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제35조제1항",
+   "force": "must",
+   "quote": "승강장의 길이는 가장 길게 편성된 노면전차를 수용할 수 있는 길이 이상이어야 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "승강장은 가장 긴 트램보다 길어야 한다"
+  },
+  {
+   "ref": "R2",
+   "law": "도시철도망 구축계획 및 노선별 도시철도 기본계획 수립지침",
+   "article": "별표",
+   "force": "recommended",
+   "quote": "정거장 지상(40m) 개소 1.13",
+   "file": "annex/도시철도계획지침_별표_트램표준단가.txt",
+   "meaningKo": "표준 트램 정거장은 길이 40 m로 비용을 잡는다"
+  },
+  {
+   "ref": "R3",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제35조제2항",
+   "force": "must",
+   "quote": "승강장의 너비는 일상적인 승객의 규모와 안전을 고려하여야 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "너비는 숫자가 없고 승객 수로 정한다"
+  },
+  {
+   "ref": "R4",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제18조제3항",
+   "force": "recommended",
+   "quote": "승객이 대기하는데 사용되는 승강장의 최소폭은 3.0m 이상으로 권장한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "중앙 정류장 승강장은 폭 3 m 이상을 권한다"
+  },
+  {
+   "ref": "R5",
+   "law": "SBS 프리미엄: 대전 2호선 수소트램",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "바닥 높이를 지면에서 35cm로 낮춘 저상 구조라",
+   "file": "web/rail_daejeon_tram_sbs.txt",
+   "meaningKo": "대전 트램 바닥은 땅에서 35 cm다"
+  },
+  {
+   "ref": "R6",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제36조",
+   "force": "must",
+   "quote": "교통약자가 이용하는 노면전차의 출입문 바닥과 승강장 간의 차이가 15밀리미터 이내가 되도록 하여야 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "트램 바닥과 승강장 높이 차이는 15 mm 안이다"
+  },
+  {
+   "ref": "R7",
+   "law": "서울시 내 손안에 서울: 위례선 안전난간",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "위례선 안전난간 조감도(높이 81cm)",
+   "file": "web/rail_wirye_view_2005040.txt",
+   "meaningKo": "위례선 난간은 높이 81 cm다"
+  },
+  {
+   "ref": "R8",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제37조제2항",
+   "force": "must",
+   "quote": "승강장의 선로 측 가장자리 부분에는 승강장의 다른 부분과 다른 색깔과 표면 마감재를 사용하여 경계를 명확히 하여야 하고, 자동차 등이 운행하는 차로와 승강장의 경계부에는 추락방지시설 등 별도의 안전시설을 설치하여야 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "선로 쪽은 색을 달리하고, 찻길 쪽은 난간을 세운다"
+  },
+  {
+   "ref": "R9",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제25조제1항",
+   "force": "must",
+   "quote": "가공전차선의 높이는 궤도 윗면으로부터 5,000밀리미터 이상에서 5,400밀리미터 이하가 되도록 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "전차선을 쓰면 레일 위 5.0~5.4 m에 단다"
+  },
+  {
+   "ref": "R10",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제23조제1항",
+   "force": "must",
+   "quote": "배터리 등 차내 전력공급 방식 또는 제3레일",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "트램은 전차선, 배터리, 바닥 전기 레일 가운데 하나를 쓴다"
+  },
+  {
+   "ref": "R11",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제22조제1항",
+   "force": "must",
+   "quote": "노면전차 선로에는 교통약자의 안전과 이동편의를 고려하여 보행자 횡단시설을 설치하여야 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "선로를 건너는 횡단시설을 만든다"
+  },
+  {
+   "ref": "R12",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제34조제3항",
+   "force": "must",
+   "quote": "제1항에 따른 정거장에는 대합실, 화장실 등의 시설을 설치하지 아니할 수 있다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "트램 정거장은 대합실이 없어도 된다"
+  },
+  {
+   "ref": "R13",
+   "law": "서울시 보도자료: 위례선 트램 개통 연기",
+   "article": "보도자료",
+   "force": "recommended",
+   "quote": "당초 목표였던 올해 12월 개통은 불가피하게 연기된다. 시는 시민 안전을 최우선으로 관련 절차를 철저히 이행하고, 내년 상반기 중 확정 개통 일정을 발표할 계획이다.",
+   "file": "web/rail_wirye_delay_seoul_468981.txt",
+   "meaningKo": "위례선 트램은 2026년 12월에도 아직 문을 열지 않았다. 여는 날은 2027년 상반기에 정한다"
+  },
+  {
+   "ref": "R14",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제25조제1항 단서",
+   "force": "exception",
+   "quote": "시ㆍ도지사는 필요한 경우 가공전차선의 높이를 달리 정할 수 있다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "필요하면 시ㆍ도가 전차선 높이를 달리 정한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "아직 드물다. 위례선 트램은 다 지었지만 2026년 12월 개통이 미뤄졌다. 선로와 함께 만들어야 한다",
+ "unknownsKo": [
+  "승강장 폭과 난간 높이는 법에 숫자가 없다"
+ ],
+ "order": 130
+}

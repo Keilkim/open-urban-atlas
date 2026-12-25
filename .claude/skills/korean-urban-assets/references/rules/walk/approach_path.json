@@ -1,0 +1,306 @@
+{
+ "id": "approach_path",
+ "nameKo": "건물 접근로",
+ "aliases": [
+  "주접근로",
+  "건물로 들어가는 길",
+  "마당 안 보행로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.approach",
+ "descriptionKo": "보도에서 건물 문 앞까지 이어지는 마당 안의 길. 휠체어가 지날 수 있게 폭과 기울기가 정해져 있다.",
+ "parts": [
+  "바닥 포장",
+  "차가 다니는 쪽 연석이나 울타리",
+  "비켜 설 자리",
+  "평평한 쉼터",
+  "빗물받이 덮개"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "걷는 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "바깥 보도(2 m)보다 좁아도 된다."
+  },
+  {
+   "key": "slopeRatio",
+   "labelKo": "길 방향 기울기",
+   "unit": "ratio",
+   "min": 18,
+   "max": null,
+   "default": 24,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "1:n. 지형이 어려우면 1/12까지 된다."
+  },
+  {
+   "key": "stepMm",
+   "labelKo": "바닥 턱",
+   "unit": "mm",
+   "min": null,
+   "max": 20,
+   "default": 0,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "curbHeightMm",
+   "labelKo": "연석 높이",
+   "unit": "mm",
+   "min": 60,
+   "max": 150,
+   "default": 100,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "\"할 수 있다\"고 적힌 권장 숫자다. 바깥 보도의 연석은 25 cm까지 된다."
+  },
+  {
+   "key": "passingGapMm",
+   "labelKo": "비켜 설 자리 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 50000,
+   "default": 50000,
+   "step": 5000,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "가로세로 1.5 m 자리다. 권장 숫자다."
+  },
+  {
+   "key": "restGapMm",
+   "labelKo": "평평한 쉼터 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 30000,
+   "default": 30000,
+   "step": 5000,
+   "basis": "law",
+   "refs": [
+    "R7"
+   ],
+   "note": "비탈이 이어질 때 둔다. 가로세로 1.5 m이고 권장 숫자다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "separator",
+   "labelKo": "차가 다니는 길과 나누는 방법",
+   "options": [
+    "연석",
+    "울타리",
+    "바닥 재질을 다르게"
+   ],
+   "basis": "law",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "가장 좁은 접근로",
+   "params": {
+    "widthMm": 1200,
+    "slopeRatio": 18
+   },
+   "whyKo": "법이 정한 가장 좁은 폭"
+  },
+  {
+   "nameKo": "비켜 갈 수 있는 접근로",
+   "params": {
+    "widthMm": 1500,
+    "slopeRatio": 24
+   },
+   "whyKo": "비켜 설 자리(1.5 m)와 폭이 같아 따로 넓히지 않는다"
+  },
+  {
+   "nameKo": "큰 건물 앞 접근로",
+   "params": {
+    "widthMm": 3000,
+    "slopeRatio": 50,
+    "separator": "바닥 재질을 다르게"
+   },
+   "whyKo": "여러 사람이 함께 걷는다. 폭은 그림용 값"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.section",
+   "ruleKo": "바깥 보도와 2 cm보다 큰 턱 없이 잇는다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "sidewalk.ramp",
+   "ruleKo": "문 앞에 계단이 있으면 옆에 경사로를 함께 놓는다",
+   "refs": []
+  },
+  {
+   "with": "landscape.tree",
+   "ruleKo": "나뭇가지는 2.1 m 아래로 내려오지 않는다. 바깥 보도의 2.5 m와 다르다",
+   "refs": [
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "with": "drainage",
+   "ruleKo": "빗물받이 덮개 틈은 2 cm 이하다. 바깥 보도의 1 cm와 다르다",
+   "refs": [
+    "R12",
+    "R13"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호가목(1)",
+   "force": "must",
+   "quote": "접근로의 유효폭은 1.2미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물로 들어가는 길은 1.2 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호나목(1)",
+   "force": "must",
+   "quote": "접근로의 기울기는 18분의 1이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물로 들어가는 길은 1/18 이하다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호나목(1) 단서",
+   "force": "exception",
+   "quote": "다만, 지형상 곤란한 경우에는 12분의 1까지 완화할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "지형이 어려우면 1/12까지 된다"
+  },
+  {
+   "ref": "R4",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호나목(2)",
+   "force": "must",
+   "quote": "주접근로에 단차가 있을 경우 그 높이 차이는 2센티미터 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "바닥 턱은 2 cm 이하다"
+  },
+  {
+   "ref": "R5",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호다목(2)",
+   "force": "recommended",
+   "quote": "연석의 높이는 6센티미터 이상 15센티미터 이하로 할 수 있으며",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물 마당 안 연석은 6~15 cm로 한다"
+  },
+  {
+   "ref": "R6",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호가목(2)",
+   "force": "recommended",
+   "quote": "50미터마다 1.5미터×1.5미터 이상의 교행구역을 설치할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "50 m마다 비켜 설 자리를 둘 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호가목(3)",
+   "force": "recommended",
+   "quote": "30미터마다 1.5미터×1.5미터 이상의 수평면으로 된 참을 설치할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "비탈이 이어지면 30 m마다 평평한 쉼터를 둘 수 있다"
+  },
+  {
+   "ref": "R8",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호다목(1)",
+   "force": "must",
+   "quote": "연석·울타리 기타 차도와 분리할 수 있는 공작물을 설치하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "차가 다니는 길과는 연석이나 울타리로 나눈다"
+  },
+  {
+   "ref": "R9",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호다목(1) 단서",
+   "force": "exception",
+   "quote": "시각장애인이 감지할 수 있도록 바닥재의 질감을 달리하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "연석을 두기 어려우면 바닥 재질을 다르게 한다"
+  },
+  {
+   "ref": "R10",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호마목(2)",
+   "force": "must",
+   "quote": "가로수는 지면에서 2.1미터까지 가지치기를 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물 마당 안 나무는 2.1 m 아래로 가지가 내려오지 않는다"
+  },
+  {
+   "ref": "R11",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호가목4)라)",
+   "force": "must",
+   "quote": "가로수는 바닥면에서 2.5미터 높이까지 가지치기를 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "가로수는 2.5 m 아래로 가지가 내려오지 않는다"
+  },
+  {
+   "ref": "R12",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제1호라목(3)",
+   "force": "must",
+   "quote": "덮개에 격자구멍 또는 틈새가 있는 경우에는 그 간격이 2센티미터 이하가 되도록 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물 마당 안 빗물받이 틈은 2 cm 이하다"
+  },
+  {
+   "ref": "R13",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호가목2)다)",
+   "force": "must",
+   "quote": "그 간격이 1센티미터 이하가 되도록 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "빗물받이 뚜껑 틈은 1 cm 이하다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "건물마다 있지만 포장 띠 하나라 보도 조각으로도 그릴 수 있다",
+ "order": 108
+}

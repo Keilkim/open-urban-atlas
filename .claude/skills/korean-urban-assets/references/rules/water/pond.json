@@ -1,0 +1,151 @@
+{
+ "id": "pond",
+ "nameKo": "공원 연못",
+ "aliases": [
+  "연못",
+  "호수",
+  "못"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.pond",
+ "descriptionKo": "공원의 낮은 자리에 물을 채운 못. 지금은 가져온 공원 지도에 평평한 물 그림만 있고, 가장자리와 깊이가 있는 연못은 없다.",
+ "parts": [
+  "물 표면",
+  "가장자리 돌",
+  "바닥",
+  "연꽃"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 800,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "물고기가 있으면 겨울에 바닥까지 얼지 않게 깊게 한다(R3)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "edge",
+   "labelKo": "가장자리",
+   "options": [
+    "자연석",
+    "화강석 판",
+    "자갈",
+    "풀 비탈"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "굽은 모양",
+    "네모난 모양"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "네모 연못",
+   "params": {
+    "shape": "네모난 모양",
+    "edge": "화강석 판",
+    "widthMm": 10000,
+    "lengthMm": 10000
+   },
+   "whyKo": "전통 정원과 광장"
+  },
+  {
+   "nameKo": "굽은 연못",
+   "params": {
+    "shape": "굽은 모양",
+    "edge": "자연석"
+   },
+   "whyKo": "동네 공원"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.grass",
+   "ruleKo": "둘레보다 낮은 자리에 둔다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.3.2(10)",
+   "force": "recommended",
+   "quote": "점토⋅벤토나이트⋅콘크리트⋅블록⋅화강석판석⋅자연석⋅자갈⋅타일과 같은 소재로 못의 특성에 어울리는 마감방법을 선택하되",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "연못 바닥과 가장자리 재료를 고른다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.3.1(1)",
+   "force": "recommended",
+   "quote": "설계대상 공간의 배수시설을 겸하도록 주로 지형이 낮은 곳에 배치한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "연못은 낮은 자리에 둔다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.3.2(8)",
+   "force": "recommended",
+   "quote": "물고기를 키울 경우에는 겨울철의 동면에 쓰일 물고기집을 고려하거나, 수위를 동결심도 이상으로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "물고기가 있으면 겨울에 바닥까지 얼지 않게 깊게 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공원 그림에 꼭 나온다. 크기는 자유롭다",
+ "unknownsKo": [
+  "크기와 깊이의 숫자 기준은 없다"
+ ],
+ "order": 211
+}

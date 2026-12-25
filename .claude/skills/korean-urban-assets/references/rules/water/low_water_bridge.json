@@ -1,0 +1,190 @@
+{
+ "id": "low_water_bridge",
+ "nameKo": "낮은 다리(세월교·잠수교)",
+ "aliases": [
+  "세월교",
+  "잠수교",
+  "낮은 콘크리트 다리"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "water.low_bridge",
+ "descriptionKo": "평소에는 건너고 홍수 때는 물에 잠기는 낮은 다리. 작은 개천의 것은 세월교, 큰 강의 것은 잠수교라고 부른다. 난간이 없거나 접힌다.",
+ "parts": [
+  "상판",
+  "낮은 기둥이나 물구멍",
+  "접히는 난간",
+  "출입 차단문"
+ ],
+ "params": [
+  {
+   "key": "heightAboveWaterMm",
+   "labelKo": "평소 물에서 상판까지 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 서울 잠수교는 2.7 m다(R3)"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "상판 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "railHeightMm",
+   "labelKo": "난간 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1200,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "잠수교의 접이식 난간 값이다. 세월교 난간의 숫자 기준은 없다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "개천의 세월교",
+    "큰 강의 잠수교"
+   ],
+   "basis": "reference",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "key": "rail",
+   "labelKo": "난간",
+   "options": [
+    "없음",
+    "접이식"
+   ],
+   "basis": "design",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "개천 세월교",
+   "params": {
+    "kind": "개천의 세월교",
+    "heightAboveWaterMm": 500,
+    "widthMm": 3000,
+    "rail": "없음"
+   },
+   "whyKo": "차 한 대나 사람이 건넌다"
+  },
+  {
+   "nameKo": "한강 잠수교",
+   "params": {
+    "kind": "큰 강의 잠수교",
+    "heightAboveWaterMm": 2700,
+    "widthMm": 18000,
+    "rail": "접이식"
+   },
+   "whyKo": "높이는 실제 값, 폭은 그림용"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.flood_alarm",
+   "ruleKo": "물이 갑자기 불어나는 곳이면 양 끝에 경보기와 차단문을 둔다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "vehicle.boat.cruise",
+   "ruleKo": "배가 지나려면 위로 1.2 m를 남겨야 한다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "서울시 내 손안에 서울: 잠수교 자전거도로",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "폭 2m의 자전거도로와 높이 1.2m의 접이식 자전거도로 난간",
+   "file": "web/water_jamsu_145725.txt",
+   "meaningKo": "잠수교 자전거길은 폭 2 m, 접히는 난간은 1.2 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "구조물 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "교량 : 25개소 세월교 : 7개소",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 보통 다리 25곳과 세월교 7곳이 있다."
+  },
+  {
+   "ref": "R3",
+   "law": "서울시 내 손안에 서울: 잠수교와 천호대교",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "보통의 한강다리는 수면 위 16~20m 위에 만들어졌지만, 잠수교는 수면 위 2.7m에 놓여있다.",
+   "file": "web/water_jamsu_180220.txt",
+   "meaningKo": "잠수교는 물 위 2.7 m, 다른 한강 다리는 16~20 m에 있다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.6(1)",
+   "force": "must",
+   "quote": "홍수시 수위 및 유속이 급격히 변하는 구역에는 홍수경보시설 및 진입차단 시설을 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물이 갑자기 불어나는 곳에는 경보기와 출입 차단문을 둔다."
+  },
+  {
+   "ref": "R5",
+   "law": "서울시 미래한강본부 한강 운항기준",
+   "article": "잠수교 통항 시 준수사항",
+   "force": "must",
+   "quote": "여유고 1.2m 이상 을 확보하고, 선박 폭 20m 미만 인 선박만 통항하는 것을 원칙으로 합니다.",
+   "file": "web/water_hangang_navrule.txt",
+   "meaningKo": "잠수교 밑을 지날 때 배 꼭대기와 다리 사이는 1.2 m 이상, 배 폭은 20 m 미만이다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천기본계획 수립 지침",
+   "article": "별지 3.1.5.5",
+   "force": "must",
+   "quote": "하천을 횡단하는 도로교, 철도교 등의 교량(잠수교 등은 제외)은 하천설계기준",
+   "file": "annex/하천기본계획수립지침_별지.txt",
+   "meaningKo": "하천기본계획에서 다리를 살필 때 잠수교는 보통 다리 기준에서 뺀다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "도시 하천에 많지만 크기 기준이 없다",
+ "unknownsKo": [
+  "세월교와 잠수교의 높이·폭·난간을 정한 기준은 찾지 못했다. 보통 다리의 설계기준에서도 빠져 있다"
+ ],
+ "order": 188
+}

@@ -30,7 +30,7 @@
     "people.walking": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
+  "generatorSha256": "5dcc64f05f0a17f6dc0bffb85768ce07cebdaa8b0e2c4af25249c82d8984a6ee",
   "parts": [
     {
       "instanceId": "recipe8/adult",

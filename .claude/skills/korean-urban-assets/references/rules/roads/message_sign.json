@@ -1,0 +1,287 @@
+{
+ "id": "message_sign",
+ "nameKo": "도로전광표지(전광판)",
+ "aliases": [
+  "전광판",
+  "교통정보 전광판"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.sign.vms",
+ "descriptionKo": "막히는 길이나 사고를 글자로 알려 주는 큰 전광판.",
+ "parts": [
+  "기둥과 가로보",
+  "전광판",
+  "제어함"
+ ],
+ "params": [
+  {
+   "key": "panelWidthMm",
+   "labelKo": "판의 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [
+    "R7"
+   ],
+   "note": "정해진 크기는 없고 글자 크기와 글자 수로 계산한다. 지침의 보기는 60 cm 글자 여덟 자에 가로 5.9 m다(R7). 그림은 6 m로 그린다"
+  },
+  {
+   "key": "panelHeightMm",
+   "labelKo": "판의 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "design",
+   "refs": [
+    "R8",
+    "R9"
+   ],
+   "note": "지침의 보기는 글자 두 줄에 세로 1.4 m다(R8). 테두리를 더해 2 m로 그린다. 글자 높이는 시속 80 km 길에서 54 cm 이상이다(R9)"
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "길에서 판 아래까지",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 6000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5",
+    "R6"
+   ],
+   "note": "차도 위에 다는 판은 길에서 판 아래까지 6 m 이상이다. 보통 길 안내 표지판(5 m)보다 높다(R5). 터널 안에는 차에 걸리지 않는 작은 판을 단다(R6)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "종류",
+   "options": [
+    "글자",
+    "그림",
+    "차로 화살표"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "ledColor",
+   "labelKo": "글자 색",
+   "options": [
+    "빨강",
+    "주황",
+    "노랑",
+    "초록"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "key": "mount",
+   "labelKo": "세우는 방법",
+   "options": [
+    "한쪽 팔(내민식)",
+    "길을 가로지르는 문(문형식)",
+    "육교나 다른 표지에 붙임(부착식)",
+    "기둥 하나(단주식)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R11",
+    "R12",
+    "R13"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "글자 전광판",
+   "params": {
+    "type": "글자",
+    "ledColor": "주황",
+    "panelWidthMm": 6000,
+    "panelHeightMm": 2000,
+    "clearHeightMm": 6000,
+    "mount": "길을 가로지르는 문(문형식)"
+   },
+   "whyKo": "한쪽 3차로 큰길 위"
+  },
+  {
+   "nameKo": "차로 신호",
+   "params": {
+    "type": "차로 화살표",
+    "ledColor": "초록",
+    "panelWidthMm": 1000,
+    "panelHeightMm": 1000,
+    "clearHeightMm": 6000,
+    "mount": "길을 가로지르는 문(문형식)"
+   },
+   "whyKo": "터널 앞 차로마다 하나"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "모든 차로에서 보이고 통행을 막지 않게 문형이나 긴 팔로 세운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "traffic_control.sign.overhead",
+   "ruleKo": "길 안내 표지판과 같은 모양의 기둥을 쓰되 판은 1 m 더 높이 단다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.tunnel.portal",
+   "ruleKo": "차로 신호는 터널 앞 50~150 m(고속도로는 100~250 m)에 단다. 도시에서는 더 가까워도 된다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "도로전광표시 6.2.2",
+   "force": "must",
+   "quote": "표출하는 정보의 형태에 따라 문자식과 도형식 그리고 차로 제어식으로 구분한다",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "글자, 그림, 차로 화살표를 보여 주는 세 가지가 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "도로전광표시 6.3.2",
+   "force": "must",
+   "quote": "발광형 소자(LED)의 색상은 적색, 주황색, 황색, 녹색으로 분류하며",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "글자 색은 빨강, 주황, 노랑, 초록이다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "도로전광표시 6.3.3",
+   "force": "must",
+   "quote": "도로전광표지의 설치 형식은 차로 수와 도로 기능에 따라 정하되, 통행에 방해를 주지 않으면서 모든 운전자가 볼 수 있도록",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "차로 수에 따라 기둥 모양을 고른다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.3 나 1), 40쪽",
+   "force": "must",
+   "quote": "표시면의 높이는 노면으로부터 6m 이상 확보하여야 한다.",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "글자판은 길에서 6 m 이상 띄운다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.3 가 2), 37쪽",
+   "force": "must",
+   "quote": "일반적인 도로 표지의 횡하 여유고가 5m인 점을 감안하여 최소한 6m는 확보해야 한다.",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "보통 길 안내 표지판이 5 m라서 전광판은 그보다 높은 6 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.2 나 4), 18쪽",
+   "force": "exception",
+   "quote": "터널 내부에 설치되는 도로전광표지는 도로 시설 한계를 감안하여 통행에 장애를 주지 않는 규모로 하되, 터널 길이를 감안하여 적정 간격을 두고 연속 설치할 수 있다.",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "터널 안에는 차가 지나는 데 걸리지 않는 작은 판을 단다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.2 마 표시면 규격 설계 예, 30쪽",
+   "force": "recommended",
+   "quote": "= 480 + 105 + 22.5 - 15 = 592.5(cm)",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "60 cm 글자 여덟 자를 한 줄에 놓으면 글자판의 가로가 5.9 m다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.2 마 표시면 규격 설계 예, 30쪽",
+   "force": "recommended",
+   "quote": "표시면 세로 : 60cm(문자 높이) × 2(단) + 22.5cm(줄간 간격) = 142.5cm",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "60 cm 글자 두 줄이면 글자판의 세로가 1.4 m다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.2 라, 27쪽",
+   "force": "recommended",
+   "quote": "설계속도 80km/h인 일반국도에 설치할 때, 총 정보량은 8단위이고, 문자 두께를 0.125H로 설계하였다면, 최소 판독 거리에서 판독 가능한 최소 문자 높이는 표 5에서 54cm가 된다.",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "시속 80 km 길에서 여덟 덩이의 글을 읽히려면 글자 높이가 54 cm는 되어야 한다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.2 나 4), 18쪽",
+   "force": "recommended",
+   "quote": "고속도로는 터널 전방 100～250m 지점에, 지방부 일반도로는 터널 전방 50～150m 지점에 각각 설치하며, 도시부 일반가로의 경우 현장 여건을 감안하여 이보다 가깝게 설치할 수 있다.",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "차로 신호는 터널 앞 50~150 m, 고속도로는 100~250 m에 단다. 도시에서는 더 가까워도 된다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "표 10, 37쪽",
+   "force": "recommended",
+   "quote": "편도 2차로 미만 문형식/내민식 내민식 편도 3, 4차로 문형식※ 문형식/내민식",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "보통 길은 차로가 적으면 내민식, 한쪽 3~4차로면 문형식이나 내민식이다. 고속도로 3~4차로는 문형식이다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.3 가 2), 37쪽",
+   "force": "recommended",
+   "quote": "문형식은 차도를 가로지르는 문형 시설에 도로전광표지를 부착하여 차도 상부에 위치하도록 설치하는 방법이다. 또, 부착식은 도로 안내표지나 육교 등 다른 목적으로 설치된 기존 시설에 도로전광표지를 추가로 설치하는 방법으로",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "문형식은 길을 가로지르는 틀에, 부착식은 육교나 다른 표지에 붙인다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로전광표시 편",
+   "article": "3.3 가 2), 37쪽",
+   "force": "recommended",
+   "quote": "단주식은 구조적으로 기존의 내민식이나 문형식을 설치하기 어려운 경우에 설치하며",
+   "file": "guides/safety2026/v09.pages.txt",
+   "meaningKo": "기둥 하나로 세우는 방법은 다른 방법이 어려울 때만 쓴다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰길에만 있고 글자까지 그려야 한다",
+ "unknownsKo": [
+  "판 크기는 정해진 값이 없다. 알릴 글의 길이와 차의 빠르기로 계산한다"
+ ],
+ "order": 80
+}

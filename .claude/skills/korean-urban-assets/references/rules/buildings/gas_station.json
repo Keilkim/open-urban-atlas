@@ -1,0 +1,265 @@
+{
+ "id": "gas_station",
+ "nameKo": "주유소",
+ "aliases": [
+  "셀프주유소",
+  "주유취급소"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.gas_station",
+ "descriptionKo": "큰 지붕(캐노피) 아래 주유기가 있고 뒤에 사무실과 세차기가 있다. 길 쪽은 트여 있고 나머지 세 면은 담이다.",
+ "parts": [
+  "캐노피",
+  "주유기",
+  "사무실·매점",
+  "자동 세차기",
+  "담",
+  "높은 간판",
+  "바닥 표시"
+ ],
+ "params": [
+  {
+   "key": "forecourtWidthMm",
+   "labelKo": "마당 폭(길 쪽)",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 24000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "주유하는 마당의 가장 작은 폭"
+  },
+  {
+   "key": "forecourtDepthMm",
+   "labelKo": "마당 깊이",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "pumpToRoadMm",
+   "labelKo": "주유기와 길 사이",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 5000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "주유기 가운데 선에서 도로경계선까지"
+  },
+  {
+   "key": "pumpToWallMm",
+   "labelKo": "주유기와 담·건물 사이",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "창이나 문이 없는 벽까지는 1 m"
+  },
+  {
+   "key": "wallHeightMm",
+   "labelKo": "뒤·옆 담 높이",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "canopyHeightMm",
+   "labelKo": "캐노피 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "높이 기준을 찾지 못했다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "service",
+   "labelKo": "방식",
+   "options": [
+    "셀프",
+    "직원"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "wash",
+   "labelKo": "세차기",
+   "options": [
+    "없음",
+    "자동 세차기"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 주유소",
+   "params": {
+    "forecourtWidthMm": 15000,
+    "forecourtDepthMm": 6000,
+    "pumpToRoadMm": 4000
+   },
+   "whyKo": "법에서 가장 작은 마당"
+  },
+  {
+   "nameKo": "보통 주유소",
+   "params": {
+    "forecourtWidthMm": 24000,
+    "forecourtDepthMm": 12000
+   },
+   "whyKo": "큰길가"
+  },
+  {
+   "nameKo": "세차장이 있는 주유소",
+   "params": {
+    "wash": "자동 세차기",
+    "forecourtWidthMm": 30000
+   },
+   "whyKo": "옆에 세차기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "아파트·놀이터·유치원·경로당은 위험물 시설에서 50 m 이상, 주유소라면 25 m 이상 떨어진다(유치원·어린이집은 50 m 그대로)",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  },
+  {
+   "with": "sidewalk.driveway",
+   "ruleKo": "길 쪽은 트고 다른 쪽에 담을 세운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "signage.store",
+   "ruleKo": "노란 바탕에 검은 글자로 \"주유중엔진정지\" 판을 단다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "위험물안전관리법 시행규칙",
+   "article": "별표 13 Ⅰ",
+   "force": "must",
+   "quote": "너비 15m 이상, 길이 6m 이상의 콘크리트 등으로 포장한 공지",
+   "file": "annex/위험물안전관리법시행규칙_별표13_주유취급소.txt",
+   "meaningKo": "차가 서서 기름을 넣는 마당"
+  },
+  {
+   "ref": "R2",
+   "law": "위험물안전관리법 시행규칙",
+   "article": "별표 13 Ⅳ",
+   "force": "must",
+   "quote": "도로경계선까지 4m 이상, 부지경계선․담 및 건축물의 벽까지 2m(개구부가 없는 벽까지는 1m) 이상의 거리를 유지하고",
+   "file": "annex/위험물안전관리법시행규칙_별표13_주유취급소.txt",
+   "meaningKo": "주유기를 놓는 자리"
+  },
+  {
+   "ref": "R3",
+   "law": "위험물안전관리법 시행규칙",
+   "article": "별표 13 Ⅶ",
+   "force": "must",
+   "quote": "자동차 등이 출입하는 쪽외의 부분에 높이 2m 이상의 내화구조 또는 불연재료의 담 또는 벽을 설치하되",
+   "file": "annex/위험물안전관리법시행규칙_별표13_주유취급소.txt",
+   "meaningKo": "차가 드나들지 않는 쪽의 담"
+  },
+  {
+   "ref": "R4",
+   "law": "위험물안전관리법 시행규칙",
+   "article": "별표 13 Ⅱ",
+   "force": "must",
+   "quote": "황색바탕에 흑색문자로 \"주유중엔진정지\"",
+   "file": "annex/위험물안전관리법시행규칙_별표13_주유취급소.txt",
+   "meaningKo": "안내판 색"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법 시행령",
+   "article": "별표 1 제19호가목",
+   "force": "must",
+   "quote": "주유소(기계식 세차설비를 포함한다) 및 석유 판매소",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 위험물 저장 및 처리 시설"
+  },
+  {
+   "ref": "R6",
+   "law": "위험물안전관리법 시행규칙",
+   "article": "별표 13 Ⅴ",
+   "force": "must",
+   "quote": "마목의 용도에 제공하는 부분의 면적의 합은 1,000㎡를 초과할 수 없다",
+   "file": "annex/위험물안전관리법시행규칙_별표13_주유취급소.txt",
+   "meaningKo": "사무소·정비장·점포 넓이의 합은 1,000㎡까지"
+  },
+  {
+   "ref": "R7",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제9조의2제1항",
+   "force": "must",
+   "quote": "다음 각 호의 시설의 외곽경계선(담ㆍ벽의 외측면을 말하며, 담ㆍ벽이 없는 경우에는 부지경계선을 말한다. 이하 같다)으로부터 수평거리 50미터 이상 떨어진 곳에 배치해야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "아파트 등은 위험물 시설에서 50 m"
+  },
+  {
+   "ref": "R8",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제9조의2제2항",
+   "force": "exception",
+   "quote": "수평거리 25미터 이상 떨어진 곳에 공동주택등(제1호의 경우에는 유치원ㆍ어린이집ㆍ다함께돌봄센터를 제외한다)을 배치할 수 있다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "주유소라면 25 m까지 가까워도 된다 (2026. 6. 30. 신설)"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기와 거리는 용도지역과 무관하다. 지을 수 있는 땅은 용도지역과 조례가 정한다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "큰길마다 있고 거리 규칙이 별표에 자세히 있다",
+ "unknownsKo": [
+  "캐노피 높이",
+  "간판 높이"
+ ],
+ "order": 240
+}

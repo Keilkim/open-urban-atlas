@@ -1,0 +1,164 @@
+{
+ "id": "yield_marking",
+ "nameKo": "양보선·양보 표시",
+ "aliases": [
+  "양보 표시",
+  "역삼각형 표시"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.yield",
+ "descriptionKo": "들어가는 차가 양보하라는 흰 점선과 거꾸로 선 세모.",
+ "parts": [
+  "흰 점선",
+  "거꾸로 선 세모",
+  "양보 표지판"
+ ],
+ "params": [
+  {
+   "key": "lineWidthMm",
+   "labelKo": "양보선 폭",
+   "unit": "mm",
+   "min": 300,
+   "max": 300,
+   "default": 300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "dashMm",
+   "labelKo": "양보선에서 칠한 길이",
+   "unit": "mm",
+   "min": 500,
+   "max": 500,
+   "default": 500,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "빈 길이도 0.5 m"
+  },
+  {
+   "key": "triangleWidthMm",
+   "labelKo": "세모 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": 2000,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "triangleLengthMm",
+   "labelKo": "세모 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 6000,
+   "default": 3000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "회전교차로 양보선",
+   "params": {
+    "lineWidthMm": 300,
+    "dashMm": 500
+   },
+   "whyKo": "들어오는 길마다 하나"
+  },
+  {
+   "nameKo": "합쳐지는 길 세모",
+   "params": {
+    "triangleWidthMm": 2000,
+    "triangleLengthMm": 6000
+   },
+   "whyKo": "램프가 큰길로 들어가는 자리"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.roundabout.*",
+   "ruleKo": "들어오는 길마다 긋고 오른쪽에 양보 표지판을 함께 세운다",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  },
+  {
+   "with": "road.ramp",
+   "ruleKo": "합쳐지는 자리에서 양보하는 쪽에 세모를 그린다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 526의2 그림",
+   "force": "must",
+   "quote": "526의2 회전교차로 양보선표시: 선의 폭 d = 30, 점선 l1 = l2 = 50",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "회전교차로 양보선은 폭 30 cm, 50 cm 칠하고 50 cm 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 522 그림",
+   "force": "must",
+   "quote": "522 양보표시: 역삼각형의 폭 100~200, 길이 300~600, 테의 폭 20~30",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "거꾸로 선 세모. 폭 1~2 m, 길이 3~6 m"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 526의2",
+   "force": "must",
+   "quote": "회전교차로에 진입할 경우 양보해야할 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "회전교차로로 들어가는 자리에 그린다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 526의2",
+   "force": "must",
+   "quote": "양보표지(일련번호 228)를 회전교차로에 진입하는 지점 우측에 함께 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "양보 표지판도 오른쪽에 함께 세운다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 522",
+   "force": "must",
+   "quote": "교차로나 합류도로 등에서 차가 양보하여야 하는 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "합쳐지는 길에서 양보하는 쪽에 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "회전교차로마다 꼭 들어가는데 지금은 없다",
+ "order": 74
+}

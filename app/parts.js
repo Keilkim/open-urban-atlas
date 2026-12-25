@@ -44,7 +44,7 @@ function geometry(item,selection){
   shape=rect(a.widthMm,g.h*2)
   if(active){
    width('widthMm',a.widthMm,600,2400,4200,'횡단 폭')
-   hint='몸체를 끌어 이동 · 손잡이로 한쪽 폭 조절 · Alt 양쪽 대칭'
+   hint='끌면 옮겨지고, 초록 손잡이로 횡단 폭을 바꿔요.'
   }
   sections.push(button('enabled',active?'숨기기':'표시'))
  }else if(kind==='ramp'){
@@ -56,12 +56,12 @@ function geometry(item,selection){
   active=standalone||a['active'+bank]
   if(active)width(standalone?'widthMm':key,w,300,600,standalone?12000:4200,'낮춤 폭')
   if(standalone){
-   hint='끌거나 폭을 조절하면 턱낮춤이 횡단보도에서 분리됩니다.'
+   hint='끌거나 폭을 조절하면 턱낮춤이 횡단보도에서 분리돼요.'
    sections.push(button('detach','턱 분리'))
   }else{
    sections.push(button('slope',active?'턱 유지':'낮추기'))
    if(a['manual'+bank]&&a.enabled)sections.push(button('follow','다시 연결'))
-   hint=active?'몸체를 끌어 이쪽 턱만 이동 · 초록 손잡이는 낮춤 폭':'낮추기를 누르면 이쪽 턱을 다시 낮춥니다.'
+   hint=active?'끌면 이쪽 턱만 옮겨지고, 초록 손잡이로 낮춤 폭을 바꿔요.':'낮추기를 누르면 이쪽 턱을 다시 낮춰요.'
   }
  }else if(kind==='paving'){
   x=y=(g.h+g.end)/2
@@ -70,12 +70,12 @@ function geometry(item,selection){
   axes.push({key:'walkHeightMm',length,axis:2,label:'보도 높이',values:G.allowed(item.code,'walkHeightMm'),extra:true})
   const edge=[...Array.from({length:25},(_,j)=>G.contour(g.r*(1-j/12),0,g))]
   shape=[[g.end,g.h],...edge,[g.h,g.end],[g.end,g.end]].map(([u,v])=>[u-x,v-y,length])
-  sections.push(button('height',length?length+' mm':'평면'))
-  hint='주황 손잡이를 위아래로 끌어 이쪽 보도만 높이 조절'
+  sections.push(button('height',length?'턱 '+length/10+' cm':'턱 없음'))
+  hint='주황 손잡이를 위아래로 끌면 이쪽 보도만 높이가 바뀌어요.'
   const count=item.options.cuts?.filter(c=>c.i===i).length
   if(count){
    sections.push(button('clearCuts','수동 낮춤 삭제'))
-   hint='이 보도에 직접 그린 턱낮춤 '+count+'곳을 지울 수 있습니다. 횡단보도 자동 낮춤은 유지됩니다.'
+   hint='이 보도에 직접 그린 턱낮춤 '+count+'곳을 지울 수 있어요. 횡단보도 자동 낮춤은 유지돼요.'
   }
  }else{
   const ramp=kind==='diagonalRamp',d=root.AtlasStriping.entry(g.h,g.r,g.corner)
@@ -85,7 +85,7 @@ function geometry(item,selection){
   active=a[key]
   shape=rect(ramp?1700:2*d*Math.SQRT2,a.dw).map(([u,v])=>[(u-v)*Math.SQRT1_2,(u+v)*Math.SQRT1_2])
   sections.push(button(key,ramp?(active?'턱 유지':'낮추기'):(active?'숨기기':'표시')))
-  hint='선택한 대각 방향만 바꿉니다.'
+  hint='선택한 대각 방향만 바꿔요.'
  }
  const target={...item,rotation:turn,position:world([x,y,z])}
  const points=shape.map(([u,v,h=0])=>world([u+x,v+y,h+z]))
@@ -109,7 +109,7 @@ function drag(item,selection,info,sign,dx,dy,view,scale,project,step,symmetric=f
     const center=a[key]+(symmetric?0:sign*(value-info.length)/2)
     if(!symmetric)patch[key]=center
     const result=G.editArm(next,index,patch)
-    if(result[key]!==center)return {next:item,label:'모서리 여유 공간이 부족합니다.'}
+    if(result[key]!==center)return {next:item,label:'모퉁이에 여유 자리가 부족해요.'}
    }else G.editArm(next,index,patch)
   }
   return {next,label:H.label(next,{...info,length:value})+(grip.centered?' · 양쪽 대칭':'')}

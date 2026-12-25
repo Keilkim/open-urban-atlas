@@ -1,0 +1,197 @@
+{
+ "id": "diagonal_crossing",
+ "nameKo": "대각선 횡단보도",
+ "aliases": [
+  "스크램블 횡단보도",
+  "모든 방향 횡단보도"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "road.intersection.four_way",
+ "proposedCode": "crossing.diagonal",
+ "descriptionKo": "네거리에서 X자로도 건너는 횡단보도. 지금은 사거리 편집에서 대각선 띠를 그려 주지만 폭이 1.8~2.4 m라 규칙의 4 m에 못 미치고, 따로 고를 수 있는 항목이 아니다.",
+ "parts": [
+  "네 변의 횡단보도",
+  "대각선 띠 두 개",
+  "화살표",
+  "보행 신호등"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건너는 폭",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "네 변과 대각선 모두 4 m 이상."
+  },
+  {
+   "key": "barMm",
+   "labelKo": "막대 두께",
+   "unit": "mm",
+   "min": 450,
+   "max": 500,
+   "default": 450,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "법령 그림에만 있는 숫자다."
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "막대 사이",
+   "unit": "mm",
+   "min": 900,
+   "max": 1000,
+   "default": 900,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "대각선형 그림의 숫자다. 보통 횡단보도(막대의 1.5배)보다 넓다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "X자",
+    "한쪽 대각선만"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "흰색",
+    "노란색(어린이 보호구역)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "도심 네거리",
+   "params": {
+    "widthMm": 4000,
+    "shape": "X자"
+   },
+   "whyKo": "사방으로 사람이 많은 곳"
+  },
+  {
+   "nameKo": "학교 앞 네거리",
+   "params": {
+    "widthMm": 4000,
+    "color": "노란색(어린이 보호구역)"
+   },
+   "whyKo": "어린이 보호구역은 노란색"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.four_way",
+   "ruleKo": "네거리 전체에 그린다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "traffic_control.signal.assembly",
+   "ruleKo": "모든 보행 신호가 한꺼번에 켜지는 네거리에 쓴다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532의2",
+   "force": "must",
+   "quote": "횡단보도의 폭은 4미터 이상으로 설치하고, 노면을 대각선 방향으로 가로질러 표시",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "대각선 횡단보도는 폭 4 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532의2 그림",
+   "force": "must",
+   "quote": "횡단보도 전체 폭 400 이상",
+   "file": "web/B_fig_sign532_crossing.txt",
+   "meaningKo": "그림에도 폭 4 m 이상으로 적혀 있다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532 그림",
+   "force": "must",
+   "quote": "l1(막대 두께) = 45~50",
+   "file": "web/B_fig_sign532_crossing.txt",
+   "meaningKo": "흰 막대 하나는 두께 45~50 cm다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532의2 그림",
+   "force": "must",
+   "quote": "막대 사이 간격 자리에 90~100 이라고 적혀 있음",
+   "file": "web/B_fig_sign532_crossing.txt",
+   "meaningKo": "대각선형 그림은 막대 사이를 90~100 cm로 적었다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532의2",
+   "force": "recommended",
+   "quote": "도로의 형태에 따라 횡단보도의 방향을 변경하여 설치할 수 있다.",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "교차로 모양에 맞춰 방향을 바꿔도 된다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532의2",
+   "force": "must",
+   "quote": "도로의 형태에 따라 횡단보도의 방향을 변경하여 설치할 수 있다. ᆞ어린이 보호구역에는 노란색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "어린이 보호구역의 횡단보도는 노란색이다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 532의2",
+   "force": "recommended",
+   "quote": "보도 통행량이 많거나 어린이 보호구역 등 보행자 안전과 편리를 확보할 수 있는 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "사람이 많은 네거리나 학교 앞에 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "폭 4 m가 법에 적혀 있고 지금 그림은 그보다 좁다",
+ "unknownsKo": [
+  "대각선 띠의 길이와 네 변 횡단보도와의 거리 숫자는 없다"
+ ],
+ "order": 111
+}

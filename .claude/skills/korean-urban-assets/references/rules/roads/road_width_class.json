@@ -1,0 +1,592 @@
+{
+ "id": "road_width_class",
+ "nameKo": "도로 폭 등급(광로·대로·중로·소로)",
+ "aliases": [
+  "광로",
+  "대로",
+  "중로",
+  "소로",
+  "도로 규모",
+  "도로 폭원"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.preset.width_class",
+ "descriptionKo": "도시계획 지도에 나오는 도로 크기 이름. 보도까지 넣은 전체 폭으로 나누고 등급마다 1·2·3류가 있다. 하나를 고르면 차로 수, 가운데 폭, 보도 폭이 한꺼번에 정해진다.",
+ "parts": [
+  "차도",
+  "중앙선 또는 중앙분리대",
+  "보도",
+  "연석"
+ ],
+ "params": [
+  {
+   "key": "totalWidthMm",
+   "labelKo": "전체 폭(보도 포함)",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 20000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R13"
+   ],
+   "note": "등급의 시작 폭: 소로 2류 8, 소로 1류 10, 중로 12·15·20, 대로 25·30·35, 광로 40·50·70 m"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수(왕복 합계)",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 없는 그림용 값"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 하나의 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R14",
+    "R15",
+    "R16",
+    "R17"
+   ],
+   "note": "시속 60 km까지 3.0, 70~80 km 3.25 m 이상. 느린 도시 길이 좁으면 2.75 m까지(R17)"
+  },
+  {
+   "key": "medianWidthMm",
+   "labelKo": "가운데 폭",
+   "unit": "mm",
+   "min": 0,
+   "max": null,
+   "default": 500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R18",
+    "R19"
+   ],
+   "note": "2차로 길은 0(중앙선 한 줄). 중앙선 두 줄이면 0.5 m, 분리대를 두면 1.0 m 이상"
+  },
+  {
+   "key": "sidewalkWidthMm",
+   "labelKo": "보도 하나의 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 3750,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R20",
+    "R21"
+   ],
+   "note": "걸을 수 있는 폭 기준. 가로수 자리가 있으면 더 넓힌다. 어쩔 수 없는 작은 길은 1.5 m까지(R21)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "class",
+   "labelKo": "폭 등급",
+   "options": [
+    "소로 3류",
+    "소로 2류",
+    "소로 1류",
+    "중로 3류",
+    "중로 2류",
+    "중로 1류",
+    "대로 3류",
+    "대로 2류",
+    "대로 1류",
+    "광로 3류",
+    "광로 2류",
+    "광로 1류"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12"
+   ]
+  },
+  {
+   "key": "sidewalkSides",
+   "labelKo": "보도가 있는 쪽",
+   "options": [
+    "양쪽",
+    "한쪽",
+    "없음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "소로 3류 (6 m)",
+   "params": {
+    "class": "소로 3류",
+    "totalWidthMm": 6000,
+    "lanes": 2,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 0,
+    "sidewalkWidthMm": 2000,
+    "sidewalkSides": "없음"
+   },
+   "whyKo": "차와 사람이 함께 쓰는 동네 길. 중앙선 없이 그린다"
+  },
+  {
+   "nameKo": "소로 2류 (8 m)",
+   "params": {
+    "class": "소로 2류",
+    "totalWidthMm": 8000,
+    "lanes": 2,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 0,
+    "sidewalkWidthMm": 2000,
+    "sidewalkSides": "한쪽"
+   },
+   "whyKo": "왕복 2차로 6 m + 한쪽 보도 2 m"
+  },
+  {
+   "nameKo": "소로 1류 (10 m)",
+   "params": {
+    "class": "소로 1류",
+    "totalWidthMm": 10000,
+    "lanes": 2,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 0,
+    "sidewalkWidthMm": 2000,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 2차로 6 m + 양쪽 보도 2 m"
+  },
+  {
+   "nameKo": "중로 3류 (12 m)",
+   "params": {
+    "class": "중로 3류",
+    "totalWidthMm": 12000,
+    "lanes": 2,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 0,
+    "sidewalkWidthMm": 3000,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 2차로 6 m + 양쪽 보도 3 m"
+  },
+  {
+   "nameKo": "중로 2류 (15 m)",
+   "params": {
+    "class": "중로 2류",
+    "totalWidthMm": 15000,
+    "lanes": 3,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 0,
+    "sidewalkWidthMm": 3000,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 2차로와 가운데 좌회전차로 9 m + 양쪽 보도 3 m"
+  },
+  {
+   "nameKo": "중로 1류 (20 m)",
+   "params": {
+    "class": "중로 1류",
+    "totalWidthMm": 20000,
+    "lanes": 4,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 500,
+    "sidewalkWidthMm": 3750,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 4차로 12 m + 중앙선 0.5 m + 양쪽 보도 3.75 m"
+  },
+  {
+   "nameKo": "대로 3류 (25 m)",
+   "params": {
+    "class": "대로 3류",
+    "totalWidthMm": 25000,
+    "lanes": 5,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 500,
+    "sidewalkWidthMm": 4750,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 4차로와 좌회전차로 15 m + 중앙선 0.5 m + 양쪽 보도 4.75 m"
+  },
+  {
+   "nameKo": "대로 2류 (30 m)",
+   "params": {
+    "class": "대로 2류",
+    "totalWidthMm": 30000,
+    "lanes": 6,
+    "laneWidthMm": 3250,
+    "medianWidthMm": 1000,
+    "sidewalkWidthMm": 4750,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 6차로 19.5 m + 분리대 1 m + 양쪽 보도 4.75 m"
+  },
+  {
+   "nameKo": "대로 1류 (35 m)",
+   "params": {
+    "class": "대로 1류",
+    "totalWidthMm": 35000,
+    "lanes": 8,
+    "laneWidthMm": 3000,
+    "medianWidthMm": 1000,
+    "sidewalkWidthMm": 5000,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 8차로 24 m + 분리대 1 m + 양쪽 보도 5 m"
+  },
+  {
+   "nameKo": "광로 3류 (40 m)",
+   "params": {
+    "class": "광로 3류",
+    "totalWidthMm": 40000,
+    "lanes": 8,
+    "laneWidthMm": 3250,
+    "medianWidthMm": 2000,
+    "sidewalkWidthMm": 6000,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 8차로 26 m + 분리대 2 m + 양쪽 보도 6 m"
+  },
+  {
+   "nameKo": "광로 2류 (50 m)",
+   "params": {
+    "class": "광로 2류",
+    "totalWidthMm": 50000,
+    "lanes": 10,
+    "laneWidthMm": 3250,
+    "medianWidthMm": 2500,
+    "sidewalkWidthMm": 7500,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 10차로 32.5 m + 분리대 2.5 m + 양쪽 보도 7.5 m"
+  },
+  {
+   "nameKo": "광로 1류 (70 m)",
+   "params": {
+    "class": "광로 1류",
+    "totalWidthMm": 70000,
+    "lanes": 10,
+    "laneWidthMm": 3250,
+    "medianWidthMm": 17500,
+    "sidewalkWidthMm": 10000,
+    "sidewalkSides": "양쪽"
+   },
+   "whyKo": "왕복 10차로 32.5 m + 넓은 가운데 녹지 17.5 m + 양쪽 보도 10 m"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "차도 + 가운데 폭 + 보도의 합이 전체 폭과 같아야 한다",
+   "refs": []
+  },
+  {
+   "with": "road.intersection.four_way",
+   "ruleKo": "가장 큰길은 1 km, 그다음 큰길은 500 m, 동네로 들어가는 길은 250 m쯤마다 놓는다. 동네 길은 긴 쪽 90~150 m, 짧은 쪽 25~60 m로 땅을 나눈다",
+   "refs": [
+    "R22",
+    "R23",
+    "R24",
+    "R25"
+   ]
+  },
+  {
+   "with": "road.*",
+   "ruleKo": "땅에서 도로가 차지하는 비율은 주거지역 15~30, 상업지역 25~35, 공업지역 8~20 %다. 동네 전체를 그릴 때만 참고한다",
+   "refs": [
+    "R26",
+    "R27",
+    "R28"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 소로 3류",
+   "force": "must",
+   "quote": "3류 : 폭 8미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "소로 3류의 폭"
+  },
+  {
+   "ref": "R2",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 소로 2류",
+   "force": "must",
+   "quote": "2류 : 폭 8미터 이상 10미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "소로 2류의 폭"
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 소로 1류",
+   "force": "must",
+   "quote": "1류 : 폭 10미터 이상 12미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "소로 1류의 폭"
+  },
+  {
+   "ref": "R4",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 중로 3류",
+   "force": "must",
+   "quote": "3류 : 폭 12미터 이상 15미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중로 3류의 폭"
+  },
+  {
+   "ref": "R5",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 중로 2류",
+   "force": "must",
+   "quote": "2류 : 폭 15미터 이상 20미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중로 2류의 폭"
+  },
+  {
+   "ref": "R6",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 중로 1류",
+   "force": "must",
+   "quote": "1류 : 폭 20미터 이상 25미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중로 1류의 폭"
+  },
+  {
+   "ref": "R7",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 대로 3류",
+   "force": "must",
+   "quote": "3류 : 폭 25미터 이상 30미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "대로 3류의 폭"
+  },
+  {
+   "ref": "R8",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 대로 2류",
+   "force": "must",
+   "quote": "2류 : 폭 30미터 이상 35미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "대로 2류의 폭"
+  },
+  {
+   "ref": "R9",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 대로 1류",
+   "force": "must",
+   "quote": "1류 : 폭 35미터 이상 40미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "대로 1류의 폭"
+  },
+  {
+   "ref": "R10",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 광로 3류",
+   "force": "must",
+   "quote": "3류 : 폭 40미터 이상 50미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광로 3류의 폭"
+  },
+  {
+   "ref": "R11",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 광로 2류",
+   "force": "must",
+   "quote": "2류 : 폭 50미터 이상 70미터 미만인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광로 2류의 폭"
+  },
+  {
+   "ref": "R12",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제2호 광로 1류",
+   "force": "must",
+   "quote": "1류 : 폭 70미터 이상인 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광로 1류의 폭"
+  },
+  {
+   "ref": "R13",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제9조제1호가목",
+   "force": "must",
+   "quote": "일반도로 : 폭 4미터 이상의 도로로서 통상의 교통소통을 위하여 설치되는 도로",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "보통 도로는 폭 4 m 이상이다"
+  },
+  {
+   "ref": "R14",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 미만 │3.00 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 60 km가 안 되면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R15",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 이상 │3.25 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 60 km면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R16",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "80 이상 │3.50 │3.25 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 80 km면 차로 폭 3.25 m"
+  },
+  {
+   "ref": "R17",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제4항",
+   "force": "exception",
+   "quote": "불가피한 경우에는 회전차로의 폭과 설계속도가 시속 40킬로미터 이하인 도시지역 차로의 폭은 2.75미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없으면 회전차로와 느린 도시 길은 2.75 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R18",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제5항",
+   "force": "must",
+   "quote": "차로를 왕복 방향별로 분리하기 위하여 중앙선을 두 줄로 표시하는 경우 각 중앙선의 중심 사이의 간격은 0.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중앙선을 두 줄로 그으면 두 줄 사이는 0.5 m 이상"
+  },
+  {
+   "ref": "R19",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제2항 표",
+   "force": "must",
+   "quote": "100 미만                │1.5     │1.0     │1.0",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 100 km가 안 되는 도시 도로의 중앙분리대는 1.0 m 이상"
+  },
+  {
+   "ref": "R20",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항",
+   "force": "must",
+   "quote": "보도의 유효폭은 보행자의 통행량과 주변 토지 이용 상황을 고려하여 결정하되, 최소 2미터 이상으로 하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "걸을 수 있는 폭은 2 m 이상"
+  },
+  {
+   "ref": "R21",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항 단서",
+   "force": "exception",
+   "quote": "다만, 지방지역의 도로와 도시지역의 국지도로는 지형상 불가능하거나 기존 도로의 증설ㆍ개설 시 불가피하다고 인정되는 경우에는 1.5미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없는 작은 길은 1.5 m까지"
+  },
+  {
+   "ref": "R22",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제10조제3호",
+   "force": "recommended",
+   "quote": "주간선도로와 주간선도로의 배치간격 : 1천미터 내외",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "가장 큰길은 1 km쯤마다 놓는다"
+  },
+  {
+   "ref": "R23",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제10조제3호",
+   "force": "recommended",
+   "quote": "주간선도로와 보조간선도로의 배치간격 : 500미터 내외",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "그다음 큰길은 500 m쯤마다 놓는다"
+  },
+  {
+   "ref": "R24",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제10조제3호",
+   "force": "recommended",
+   "quote": "보조간선도로와 집산도로의 배치간격 : 250미터 내외",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "동네로 들어가는 길은 250 m쯤마다 놓는다"
+  },
+  {
+   "ref": "R25",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제10조제3호라목",
+   "force": "recommended",
+   "quote": "가구의 짧은변 사이의 배치간격은 90미터 내지 150미터 내외, 가구의 긴변 사이의 배치간격은 25미터 내지 60미터 내외",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "동네 길은 긴 쪽 90~150 m, 짧은 쪽 25~60 m마다 놓는다"
+  },
+  {
+   "ref": "R26",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제11조제1항제1호",
+   "force": "must",
+   "quote": "주거지역 : 15퍼센트 이상 30퍼센트 미만.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "주거지역은 땅의 15~30 %가 도로다"
+  },
+  {
+   "ref": "R27",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제11조제1항제2호",
+   "force": "must",
+   "quote": "상업지역 : 25퍼센트 이상 35퍼센트 미만.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "상업지역은 25~35 %"
+  },
+  {
+   "ref": "R28",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제11조제1항제3호",
+   "force": "must",
+   "quote": "공업지역 : 8퍼센트 이상 20퍼센트 미만.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "공업지역은 8~20 %"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "지도에 적힌 \"중로 1류\" 같은 이름을 그대로 고르면 된다. 이름을 몰라도 폭만 알면 그린다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "모든 길의 뼈대이고 폭이 법에 숫자로 적혀 있다",
+ "unknownsKo": [
+  "폭 등급마다 차로가 몇 개인지는 법에 없다. 아래 차로 수와 보도 폭은 합이 맞게 나눈 그림용 예시다",
+  "빗물이 흐르는 도랑(측구) 폭은 따로 넣지 않았다"
+ ],
+ "order": 0
+}

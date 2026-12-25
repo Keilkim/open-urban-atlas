@@ -5,6 +5,7 @@ import json
 import sys
 
 from playwright.sync_api import expect, sync_playwright
+from studio import details, model, ready, save, step, views
 from test_drawing import check_glb
 
 
@@ -31,74 +32,80 @@ def check(browser, source):
     p.on('request', lambda r: errors.append(r.url) if r.url.startswith(('https:', 'http:')) else None)
     click = p.click
 
-    def download(button):
-        with p.expect_download() as dl:
-            click('#' + button)
-        return dl.value.path().read_bytes()
-
     def scene():
         click('#save')
-        return json.loads(download('jsonOut'))
+        with p.expect_download() as dl:
+            click('#jsonOut')
+        return json.loads(dl.value.path().read_bytes())
+
+    def shown():
+        return ''.join(views(p))
 
     try:
         p.goto((ROOT / source).as_uri())
         click('#blank')
         click('#newDrawing')
         click('#drawingSample')
-        click('#drawingRect')
-        click('#drawingFaces summary')
+        ready(p)
+        details(p, 'Faces')
         colors = dict(left='#973034', right='#364c99', back='#942d88', top='#547626')
-        initial = p.inner_html('#drawingViews')
+        initial = shown()
         for key, color in colors.items():
             p.set_input_files(f'[data-face-file="{key}"]', sample(p, color))
             expect(p.locator(f'[data-clear-face="{key}"]')).to_be_visible()
-            assert color in p.inner_html('#drawingViews')
-        painted = p.inner_html('#drawingViews')
+            assert color in shown()
+        painted = shown()
         assert painted != initial
         click('[data-clear-face="left"]')
-        assert colors['left'] not in p.inner_html('#drawingViews')
+        assert colors['left'] not in shown()
         click('#drawingUndo')
-        assert painted == p.inner_html('#drawingViews')
+        assert painted == shown()
         click('#drawingRedo')
-        assert painted != p.inner_html('#drawingViews')
+        assert painted != shown()
         click('#drawingUndo')
-        click('#drawingOptions summary')
-        p.select_option('#drawingStretch', 'x')
+        step(p, 'stretch')
+        details(p, 'Zone')
         p.select_option('#drawingExtend', 'left')
         click('#drawingUndo')
-        assert p.input_value('#drawingExtend') == 'both'
+        expect(p.locator('#drawingExtend')).to_have_value('both')
         click('#drawingRedo')
-        raw = download('drawingFacility')
+        expect(p.locator('#drawingExtend')).to_have_value('left')
+        raw = save(p, 'Facility')[1]
         assert b'base64' not in raw and b'private-photo' not in raw
         drawing = json.loads(raw)['drawing']
         assert drawing['extend'] == 'left'
         for key, color in colors.items():
             face = drawing['faces'][key]
-            assert face['color'] == color and len(face['details']) == 24
-        svg = download('drawingSvg')
+            # Five rows of six are more than a side has room for. From the top the roof
+            # keeps the first 24, on a wall neighbours grow together: no row goes without.
+            assert face['color'] == color and 0 < len(face['details']) <= 24, face
+            rows = {round(d['y'], 2) for d in face['details']}
+            assert key == 'top' or len(rows) == 5, [key, rows]
+            assert min(d['x'] for d in face['details']) < .06 and max(d['x']+d['w'] for d in face['details']) > .8, [key, face]
+        svg = save(p, 'Svg')[1]
         assert b'<image' not in svg and all(c.encode() in svg for c in colors.values())
-        check_glb(download('drawingGlb'), sample(p, colors['top'])['buffer'], (1536, 1024))
+        check_glb(save(p, 'Glb')[1], sample(p, colors['top'])['buffer'], (1536, 1024), lit=True)
         p.keyboard.press('Escape')
+        # What was begun is still there. One step before the first one something
+        # else can be started while it waits.
         click('#newDrawing')
-        click('#drawingAi > summary')
-        # With a key the provider path comes first; pasting JSON stays one click away.
-        if not p.locator('#drawingManual').evaluate('el => el.open'):
-            click('#drawingManual > summary')
-        expect(p.locator('#drawingAiJson')).to_be_visible()
+        assert model(p) == drawing
+        step(p, 'photo')
+        click('#drawingBack')
+        expect(p.locator('#drawingResume')).to_be_visible()
+        details(p, 'Manual')
         p.fill('#drawingAiJson', '{"format":"bad"}')
         click('#drawingReadAi')
-        assert p.is_visible('#drawingError') and p.is_hidden('#drawingWork')
+        assert p.is_visible('#drawingError') and p.is_visible('#drawingStart') and p.is_disabled('#drawingPlace')
         p.fill('#drawingAiJson', '```json\n' + raw.decode() + '\n```')
         click('#drawingReadAi')
-        assert p.input_value('#drawingExtend') == 'left' and p.inner_html('#drawingViews') == painted
+        ready(p)
+        expect(p.locator('#drawingExtend')).to_have_value('left')
+        assert shown() == painted and model(p) == drawing
         click('#drawingPlace')
-        p.mouse.click(860, 486)
-        click('#pointer')
         before = scene()
         item, = before['objects']
-        assert before['drawings'][item['code']] == drawing
-        face = p.locator('#draw .unit').bounding_box()
-        p.mouse.click(face['x'] + face['width']/2, face['y'] + face['height']/2)
+        assert before['drawings'][item['code']] == drawing and item['rotation'] == 0
         if not p.is_visible('#editDrawing'):
             click('#toggleProperties')
         click('#rotate')

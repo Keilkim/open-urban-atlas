@@ -1,0 +1,164 @@
+{
+ "id": "roundabout_teardrop",
+ "nameKo": "입체형·물방울 회전교차로",
+ "aliases": [
+  "물방울형",
+  "단구형 입체",
+  "쌍구형 입체"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.intersection.roundabout.teardrop",
+ "descriptionKo": "고속도로 램프가 큰길과 만나는 자리의 회전교차로. 고가 밑에 하나 두거나, 양쪽에 물방울 모양으로 두 개 둔다.",
+ "parts": [
+  "고가 또는 지하차도",
+  "중앙섬",
+  "도는 길",
+  "램프"
+ ],
+ "params": [
+  {
+   "key": "outerDiameterMm",
+   "labelKo": "바깥 지름",
+   "unit": "mm",
+   "min": 27000,
+   "max": 65000,
+   "default": 50000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "1차로형~2차로형 범위를 빌린 그림용 값"
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "고가 밑 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "작은 길 위에서 어쩔 수 없으면 4.2 m까지(R4)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "모양",
+   "options": [
+    "고가 밑 원 하나",
+    "양쪽 원 두 개",
+    "물방울 두 개"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "고가 밑 원 하나",
+   "params": {
+    "kind": "고가 밑 원 하나",
+    "outerDiameterMm": 60000,
+    "clearHeightMm": 5000
+   },
+   "whyKo": "기둥 자리가 필요해 크다"
+  },
+  {
+   "nameKo": "물방울 두 개",
+   "params": {
+    "kind": "물방울 두 개",
+    "outerDiameterMm": 40000,
+    "clearHeightMm": 5000
+   },
+   "whyKo": "돌아 나갈 일이 없는 쪽을 뾰족하게 막아 자리를 줄인다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.ramp",
+   "ruleKo": "램프가 큰길과 만나는 자리에 둔다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "road.flyover",
+   "ruleKo": "고가 밑은 4.5 m 이상 비운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.arrow",
+   "ruleKo": "도는 길 바닥 화살표는 반시계방향(위에서 보아 시곗바늘과 반대)으로 그린다. 우리나라 차는 모두 이 방향으로 돈다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "1.4.2 특수유형, 146쪽",
+   "force": "recommended",
+   "quote": "입체형 회전교차로는 간선도로와 접속되는 고속도로 연결로 입체시설에 설치할 수",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "입체형은 고속도로 램프가 큰길과 만나는 곳에 둔다"
+  },
+  {
+   "ref": "R2",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "1.4.2 특수유형, 146쪽",
+   "force": "recommended",
+   "quote": "최소화할 수 있는 물방울(Teardrop 혹은 T-Drop) 회전교차로 <그림 1-14>를 설치하면 효과적이다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "물방울 모양으로 만들면 램프 자리가 줄어든다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길은 어쩔 수 없으면 4.2 m까지"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법",
+   "article": "제25조의2제1항",
+   "force": "must",
+   "quote": "모든 차의 운전자는 회전교차로에서는 반시계방향으로 통행하여야 한다.",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "우리나라에서는 모든 차가 회전교차로를 반시계방향으로 돈다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "교차로 땅 크기만 맞으면 된다. 용도지역은 몰라도 된다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "나들목에만 있다",
+ "unknownsKo": [
+  "크기는 2025년 새 지침에도 표가 없고 그림만 있다(146~147쪽)"
+ ],
+ "order": 24
+}

@@ -1,0 +1,218 @@
+{
+ "id": "stepping_stones",
+ "nameKo": "징검다리",
+ "aliases": [
+  "징검돌",
+  "돌다리"
+ ],
+ "level": "water",
+ "inCatalog": "yes",
+ "proposedCode": "water.stepping_stones",
+ "descriptionKo": "얕은 물에 돌을 띄엄띄엄 놓아 건너는 길. 청계천에만 25곳이 있다.",
+ "parts": [
+  "징검돌",
+  "물가에 걸친 첫 돌과 끝 돌"
+ ],
+ "params": [
+  {
+   "key": "stoneSideMm",
+   "labelKo": "돌 한 변 길이",
+   "unit": "mm",
+   "min": 300,
+   "max": 600,
+   "default": 500,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "권장 범위 30~60 cm"
+  },
+  {
+   "key": "pitchMm",
+   "labelKo": "돌 가운데에서 다음 돌 가운데까지",
+   "unit": "mm",
+   "min": 400,
+   "max": 700,
+   "default": 600,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "어린이와 어른의 걸음을 보고 정한다"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "돌 사이 틈",
+   "unit": "mm",
+   "min": 80,
+   "max": 100,
+   "default": 100,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "한 변 + 틈 = 가운데 사이 거리가 되게 맞춘다"
+  },
+  {
+   "key": "topAboveWaterMm",
+   "labelKo": "물 위로 나온 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 150,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "15 cm 정도"
+  },
+  {
+   "key": "rows",
+   "labelKo": "줄 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 1,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "넓은 하천에서는 두 줄로 놓아 서로 비켜 간다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "stone",
+   "labelKo": "돌 모양",
+   "options": [
+    "자연석",
+    "네모난 돌",
+    "통나무 모양"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 개울용",
+   "params": {
+    "stoneSideMm": 300,
+    "pitchMm": 400,
+    "gapMm": 100
+   },
+   "whyKo": "가장 작은 돌"
+  },
+  {
+   "nameKo": "보통 징검다리",
+   "params": {
+    "stoneSideMm": 500,
+    "pitchMm": 600,
+    "gapMm": 100
+   },
+   "whyKo": "어른 걸음에 맞춘다"
+  },
+  {
+   "nameKo": "큰 돌 두 줄",
+   "params": {
+    "stoneSideMm": 600,
+    "pitchMm": 700,
+    "gapMm": 100,
+    "rows": 2
+   },
+   "whyKo": "사람이 많이 건너는 도시 하천"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "첫 돌과 끝 돌은 반 이상 물가에 걸친다. 돌의 긴 쪽은 걷는 방향과 직각이다",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  },
+  {
+   "with": "water.riffle",
+   "ruleKo": "개울에서는 징검다리가 여울 구실도 하게 놓는다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 45(조경석 및 인조암)",
+   "article": "4.3(3)",
+   "force": "recommended",
+   "quote": "징검돌의 상단은 수면보다 15 cm 정도 높게 배치하고 한 면의 길이가 30∼60 cm 정도로 되게 한다.",
+   "file": "guides/kds34/KDS_34_50_45_조경석_및_인조암.txt",
+   "meaningKo": "징검돌 윗면은 물보다 15 cm 높고 한 변은 30~60 cm다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 45(조경석 및 인조암)",
+   "article": "4.3(4)",
+   "force": "recommended",
+   "quote": "일반적으로 40∼70 cm로 하며 돌과 돌 사이의 간격이 8∼10 cm 정도가 되도록 설계한다.",
+   "file": "guides/kds34/KDS_34_50_45_조경석_및_인조암.txt",
+   "meaningKo": "돌은 40~70 cm마다 놓고 사이 틈은 8~10 cm다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 45(조경석 및 인조암)",
+   "article": "4.3(3)",
+   "force": "recommended",
+   "quote": "디딤 시작과 마침 돌은 절반 이상 물가에 걸치게 설계한다.",
+   "file": "guides/kds34/KDS_34_50_45_조경석_및_인조암.txt",
+   "meaningKo": "첫 돌과 마지막 돌은 반 이상 물가에 걸친다."
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 45(조경석 및 인조암)",
+   "article": "4.3(7)",
+   "force": "must",
+   "quote": "디딤돌 및 징검돌의 장축은 진행방향에 직각이 되도록 설계한다.",
+   "file": "guides/kds34/KDS_34_50_45_조경석_및_인조암.txt",
+   "meaningKo": "돌의 긴 쪽이 걷는 방향과 직각이 되게 놓는다."
+  },
+  {
+   "ref": "R5",
+   "law": "조경설계기준 KDS 34 50 45(조경석 및 인조암)",
+   "article": "4.3(11)",
+   "force": "must",
+   "quote": "개울, 계류, 소하천 및 이와 유사한 수로를 횡단하는 디딤돌은 급류 발생이 가능한 여울 기능을 겸하도록 한다.",
+   "file": "guides/kds34/KDS_34_50_45_조경석_및_인조암.txt",
+   "meaningKo": "개울의 징검다리는 여울 구실도 하게 한다."
+  },
+  {
+   "ref": "R6",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "수변데크 등 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "징검다리 : 25개소",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 징검다리가 25곳 있다."
+  },
+  {
+   "ref": "R7",
+   "law": "소하천설계기준",
+   "article": "제9장 4.4.7(1)",
+   "force": "recommended",
+   "quote": "친수계단을 조성하거나 하천 좌･우안을 연결하는 징검다리 또는 여울을 설치하여 물놀이시설로 활용 가능하도록 설계한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "물에 가까이 가는 계단, 징검다리, 여울을 둔다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "그리기 쉽고 하천다운 느낌이 바로 난다. 크기가 조경설계기준에 있다",
+ "order": 173
+}

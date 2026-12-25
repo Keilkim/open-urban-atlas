@@ -9,7 +9,9 @@
     "build": "node tools/build-web.mjs",
     "preview:map": "node tools/build-web.mjs && node tools/preview-map.mjs",
     "test": "node tools/run-tests.mjs",
-    "lint": "eslint ."
+    "test:browser": "python3 -B tools/run_browser_tests.py",
+    "lint": "eslint .",
+    "private": "node tools/private.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "3.0.0",

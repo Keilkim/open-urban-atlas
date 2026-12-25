@@ -1,0 +1,119 @@
+{
+ "id": "wooden_ferry",
+ "nameKo": "나룻배",
+ "aliases": [
+  "돛단 나룻배",
+  "황포돛배",
+  "옛 배",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.wooden_ferry",
+ "descriptionKo": "나루에서 사람과 짐, 소를 건네주던 바닥이 평평한 나무배.",
+ "parts": [
+  "평평한 나무 바닥",
+  "옆 판",
+  "긴 노(삿대)",
+  "돛"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12300,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "조선 시대 작은 강배 41척. 1척을 30 cm로 셈했다(조선 자의 길이는 확인하지 못했다)"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2400,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "작은 강배 8척. 1척을 30 cm로 셈했다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "sail",
+   "labelKo": "돛",
+   "options": [
+    "없음",
+    "황토색 돛"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 나룻배",
+   "params": {
+    "lengthMm": 12300,
+    "widthMm": 2400,
+    "sail": "없음"
+   },
+   "whyKo": "41척 × 8척"
+  },
+  {
+   "nameKo": "가운데 배",
+   "params": {
+    "lengthMm": 13800,
+    "widthMm": 2700,
+    "sail": "황토색 돛"
+   },
+   "whyKo": "46척 × 9척"
+  },
+  {
+   "nameKo": "큰 배",
+   "params": {
+    "lengthMm": 15000,
+    "widthMm": 3090,
+    "sail": "황토색 돛"
+   },
+   "whyKo": "50척 × 10척 3촌"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.naru",
+   "ruleKo": "나루터 물가에 댄다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "한국민족문화대백과사전 나루",
+   "article": "조선 시대 제도 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "길이 50척 너비 10척 3촌 이상인 경우에는 대선으로 하고, 길이 46척 너비 9척 이상인 경우를 중선으로 하며, 길이 41척 너비 8척 이상되는 배는 소선으로 하였다",
+   "file": "web/water_naru_E0011329.txt",
+   "meaningKo": "조선 시대 강 배는 길이 50척 이상이 큰 배, 46척 이상이 가운데 배, 41척 이상이 작은 배였다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "역사 그림과 관광지에 쓴다",
+ "unknownsKo": [
+  "조선 시대 1척의 정확한 길이"
+ ],
+ "order": 227
+}

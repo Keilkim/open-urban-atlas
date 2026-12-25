@@ -37,7 +37,7 @@ def check(browser, source):
 
     def blank(tool):
         click('#blank')
-        click('#start' + tool)
+        click({'Road': '#tiles [data-code="road.straight"]', 'Walk': '#tiles [data-code="sidewalk.paving"]'}[tool])
         for _ in range(3):
             click('#decrease')
 
@@ -49,15 +49,28 @@ def check(browser, source):
         page.goto((ROOT / source).as_uri(), timeout=35000)
         for tool, count in [('Walk', 4), ('Road', 1)]:
             blank(tool)
-            for interruption in ('#undo', '#increase', '#gridBtn', 'outside', 'undo', 'cancel',
-                                 'lost', 'blur', 'resize'):
+            # The bars float above the paper, and a fast hand runs off the window
+            # over the title bar or the palette. The stroke goes on and ends where it is let go.
+            for under in ('#undo', '#increase', '#gridBtn', '#save', 'outside', '#library'):
                 start()
-                if interruption.startswith('#'):
-                    r = page.locator(interruption).bounding_box()
+                if under == 'outside':
+                    m.move(1440, 700, steps=3)
+                elif under == '#library':
+                    m.move(150, 400, steps=3)
+                else:
+                    r = page.locator(under).bounding_box()
                     m.move(r['x'] + r['width']/2, r['y'] + r['height']/2, steps=3)
-                elif interruption == 'outside':
-                    m.move(1440, 979, steps=3)
-                elif interruption == 'undo':
+                m.up()
+                inactive()
+                assert save(), (tool, under)
+                key('Control+z')
+                assert save() == [], (tool, under)
+                click('#zoomPct')
+                for _ in range(3):
+                    click('#decrease')
+            for interruption in ('undo', 'cancel', 'lost', 'blur', 'resize'):
+                start()
+                if interruption == 'undo':
                     key('Control+z')
                 elif interruption == 'cancel':
                     key('Control+s')
@@ -80,7 +93,7 @@ def check(browser, source):
                     click('#zoomPct')
                     for _ in range(3):
                         click('#decrease')
-            # Don't reselect the tool. It should still work after all nine mistakes.
+            # Don't reselect the tool. It should still work after all these mistakes.
             start()
             key('Control+s')
             assert page.is_hidden('#saveMenu')
@@ -122,26 +135,32 @@ def check(browser, source):
         key('Control+y')
         assert save() == turned
 
+        # Neither the toolbar nor the window's edge nor the list stops the hand.
         # A line retains every sampled point. Crossing the toolbar and
-        # returning to the same endpoint used to leave 17 surplus cells.
-        blank('Walk')
-        click('#paveLine')
-        start()
-        for x, y in [(567, 107), (1440, 979), (96, 460)]:
-            m.move(x, y)
-            page.wait_for_selector('#readout.blocked')
-            assert '취소' in page.inner_text('#readout')
-            m.move(*point(4700, 0))
-            page.wait_for_selector('#readout:not(.blocked)')
-        m.up()
-        line = save()
-        assert len(line) == 4 and len({o['position'][1] for o in line}) == 1, line
-        key('Control+z')
-        assert save() == []
-        key('Control+y')
-        assert save() == line
+        # returning to the same endpoint used to leave 17 surplus cells. At an
+        # edge the paper goes along after a moment, so only a brush that asks
+        # for nothing but the last place is the same after those detours.
+        for mode, cells, places in (('#paveLine', 4, [(567, 107)]), ('#paveArea', 3, [(567, 107), (1440, 979), (96, 460)])):
+            blank('Walk')
+            click(mode)
+            start()
+            for x, y in places:
+                m.move(x, y)
+                page.wait_for_selector('#readout:not(.blocked)')
+                assert '취소' not in page.inner_text('#readout')
+                if mode == '#paveArea':
+                    m.move(700, 500)
+                m.move(*point(4700, 0))
+                page.wait_for_selector('#readout:not(.blocked)')
+            m.up()
+            line = save()
+            assert sum(o['options']['repeat'] for o in line) == cells and len({o['position'][1] for o in line}) == 1, (mode, line)
+            key('Control+z')
+            assert save() == []
+            key('Control+y')
+            assert save() == line
         assert not errors, errors
-        print('PASS', source, '18 interrupted strokes, retry, deferred save, copy/move cancel, detours and redo')
+        print('PASS', source, '22 strokes under bars or interrupted, retry, deferred save, copy/move cancel, detours and redo')
     finally:
         page.close()
 

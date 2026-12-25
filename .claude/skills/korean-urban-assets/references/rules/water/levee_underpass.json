@@ -1,0 +1,173 @@
+{
+ "id": "levee_underpass",
+ "nameKo": "나들목(둑 밑 굴)",
+ "aliases": [
+  "토끼굴",
+  "육갑문",
+  "한강 나들목",
+  "둑 통로"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "water.levee_underpass",
+ "descriptionKo": "둑이나 강변도로 밑을 지나 하천으로 가는 굴. 평소에는 사람과 자전거가 다니고 홍수 때는 두꺼운 문(육갑문)을 닫아 둑 구실을 한다.",
+ "parts": [
+  "굴",
+  "홍수 때 닫는 문",
+  "벽 조명",
+  "계단과 경사로",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "굴 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "세빛섬 나들목. 1978년 잠수교 지하보도는 3 m였다(R2)"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "굴 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "세빛섬 나들목. 자전거가 다니면 2.5 m 이상이어야 한다(R4)"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "굴 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 35000,
+   "step": 1000,
+   "basis": "reference",
+   "refs": [
+    "R2",
+    "R1"
+   ],
+   "note": "35 m와 85 m 사례가 있다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "gate",
+   "labelKo": "홍수 문",
+   "options": [
+    "열림",
+    "닫힘"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "좁은 나들목",
+   "params": {
+    "widthMm": 3000,
+    "heightMm": 2500,
+    "lengthMm": 35000,
+    "gate": "열림"
+   },
+   "whyKo": "옛 지하보도 크기"
+  },
+  {
+   "nameKo": "넓은 나들목",
+   "params": {
+    "widthMm": 8000,
+    "heightMm": 3000,
+    "lengthMm": 85000,
+    "gate": "열림"
+   },
+   "whyKo": "세빛섬 나들목"
+  },
+  {
+   "nameKo": "홍수 때 닫힌 나들목",
+   "params": {
+    "widthMm": 3000,
+    "heightMm": 2500,
+    "gate": "닫힘"
+   },
+   "whyKo": "문을 닫아 둑처럼 막는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "둑을 가로질러 뚫는다",
+   "refs": []
+  },
+  {
+   "with": "road.lane.bike",
+   "ruleKo": "자전거길이 지나면 높이 2.5 m를 비운다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "서울시 내 손안에 서울: 암사초록길과 세빛섬 나들목",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "세빛섬나들목은 폭 8m, 높이 3m, 연장 85m로 규모가 크고 밝고 안전하게 조성됐다.",
+   "file": "web/water_nadeulmok_2014042.txt",
+   "meaningKo": "세빛섬 나들목은 폭 8 m, 높이 3 m, 길이 85 m다."
+  },
+  {
+   "ref": "R2",
+   "law": "서울시 내 손안에 서울: 잠수교와 천호대교",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "1978년 6월 28일 폭 3m 길이 35m의 지하보도가 만들어 지면서",
+   "file": "web/water_jamsu_180220.txt",
+   "meaningKo": "1978년에 만든 잠수교 지하보도는 폭 3 m, 길이 35 m다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 30 용어의 정의",
+   "force": "must",
+   "quote": "육갑문(陸閘門): 제방을 관통하여 평상시에는 통행로로 이용하고 홍수 시에는 문짝을 닫아 제방 역할을 하는 구조물",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "평소에는 사람이 지나는 굴이고 홍수 때 문을 닫는다."
+  },
+  {
+   "ref": "R4",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "폭은 1.5미터 이상으로 하고, 높이는 2.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길 위로 2.5 m까지는 아무것도 걸리지 않아야 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "한강공원으로 들어가는 길로 자주 쓴다. 크기는 실제 사례에서 가져왔다",
+ "unknownsKo": [
+  "굴의 폭과 높이를 정한 하천 기준은 없다"
+ ],
+ "order": 190
+}

@@ -18,7 +18,7 @@ function identify(shapes,objects){
  if(shapes.some(s=>s.crossings?.length))AtlasMapFittings.check(shapes)
  const taken=new Set(objects.map(o=>o.instanceId))
  for(const shape of shapes)if(shape.assetId){
-  if(taken.has(shape.assetId))throw Error('지도 에셋 ID가 중복되었습니다.')
+  if(taken.has(shape.assetId))throw Error('지도 에셋 ID가 중복됐어요.')
   taken.add(shape.assetId)
  }
  let serial=0
@@ -39,6 +39,8 @@ function placement(shape){
  const mapPreset={angleDeg:angle,sourceAngleDeg:shape.sourceAngleDeg??angle,points:shape.points.map(local)}
  if(shape.holes)mapPreset.holes=shape.holes.map(h=>h.map(local))
  if(shape.seed)mapPreset.seed=local(shape.seed)
+ if(shape.kind==='site'&&shape.surface)mapPreset.surface=shape.surface
+ if(shape.kind==='site'&&shape.spacePlan)mapPreset.spacePlan=shape.spacePlan
  const options=shape.kind==='road'?{lengthMm,roadWidthMm:widthMm,mapPreset}:
   shape.kind==='site'?{site:true,widthMm,depthMm,walkHeightMm:shape.walkHeightMm,mapPreset}:
   {widthMm,depthMm,floors:shape.floors,buildingType:family[shape.style],mapPreset}
@@ -79,6 +81,8 @@ function unpack(item){
    shape.holes=preset.holes.map(h=>h.map(world))
   }
   if(Object.hasOwn(preset,'seed'))shape.seed=world(preset.seed)
+  AtlasMapShapes.readSurface(preset,shape)
+  AtlasMapShapes.readPlan(preset,shape)
  }else{
   const style=Object.keys(family).find(k=>family[k]===o.buildingType)
   if(!style)invalid()

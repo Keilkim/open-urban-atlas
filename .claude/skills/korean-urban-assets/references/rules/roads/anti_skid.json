@@ -1,0 +1,199 @@
+{
+ "id": "anti_skid",
+ "nameKo": "미끄럼방지포장(붉은 바닥)",
+ "aliases": [
+  "붉은 포장",
+  "미끄럼방지 포장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.surface.anti_skid",
+ "descriptionKo": "바퀴가 덜 미끄러지게 거친 재료를 덧바른 바닥. 학교 앞과 내리막에서 붉은색으로 보인다.",
+ "parts": [
+  "덧바른 바닥"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "횡단보도 앞에 까는 길이",
+   "unit": "mm",
+   "min": 20000,
+   "max": null,
+   "default": 45000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ],
+   "note": "평지에서 시속 40 km 20 m, 60 km 45 m, 80 km 85 m 이상. 내리막이면 더 길다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "차로 폭에 맞춘다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "pattern",
+   "labelKo": "까는 방법",
+   "options": [
+    "전체",
+    "1 m 깔고 3 m 띄움",
+    "3 m 깔고 6 m 띄움"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "아스팔트 색",
+    "붉은색"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "학교 앞 붉은 길",
+   "params": {
+    "pattern": "전체",
+    "color": "붉은색",
+    "lengthMm": 20000,
+    "widthMm": 3000
+   },
+   "whyKo": "시속 40 km 이하"
+  },
+  {
+   "nameKo": "큰길 횡단보도 앞",
+   "params": {
+    "pattern": "전체",
+    "color": "아스팔트 색",
+    "lengthMm": 45000,
+    "widthMm": 3000
+   },
+   "whyKo": "시속 60 km"
+  },
+  {
+   "nameKo": "띄엄띄엄 경고",
+   "params": {
+    "pattern": "1 m 깔고 3 m 띄움",
+    "color": "붉은색",
+    "lengthMm": 20000,
+    "widthMm": 3000
+   },
+   "whyKo": "굽은 길 앞에서 주의를 준다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 바로 앞에서 끝나게 깐다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.preset.school_zone",
+   "ruleKo": "빨간 바닥 위에서는 속도 숫자와 테를 모두 흰색으로 칠한다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "띄엄띄엄 까는 것은 도시 길에서 1 m와 3 m, 빠른 길에서 3 m와 6 m",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "미끄럼방지포장 1.1.6",
+   "force": "must",
+   "quote": "미끄럼방지포장의 적용 형상은 전면처리를 원칙으로 한다. 이격식은 경각심을 주기 위한 목적으로 사용하되, 적용 구간을 최소로 한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "바닥 전체를 까는 것이 원칙이고 띄엄띄엄 까는 것은 짧게만 쓴다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 미끄럼방지포장 편",
+   "article": "4.1, 18쪽",
+   "force": "must",
+   "quote": "1-3 방식이란 1m 시공, 3m 띄우기가 반복되는 것을 말하고 3-6 방식이란 3m 시공, 6m 띄우기가 반복되는 것을 말한다",
+   "file": "guides/safety2026/v04.pages.txt",
+   "meaningKo": "1 m 깔고 3 m 띄우거나, 3 m 깔고 6 m 띄운다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "미끄럼방지포장 1.1.6",
+   "force": "must",
+   "quote": "미끄럼방지포장의 색상은 도로의 포장색상을 사용하는 것을 원칙으로 한다",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "색은 아스팔트 색 그대로가 원칙이다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "미끄럼방지포장 1.1.6",
+   "force": "must",
+   "quote": "별도의 색상을 선택할 경우에는 적색을 사용하되 도로 환경을 해치지 않아야 한다",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "색을 넣는다면 붉은색만 쓴다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 미끄럼방지포장 편",
+   "article": "표 5, 26쪽",
+   "force": "must",
+   "quote": "내리막 경사(%) | 0 | 2 | 4 | 6 | 8 | 속도(km/시) | 40 | 20 | 20 | 20 | 20 | 25 | 60 | 45 | 50 | 55 | 55 | 60 | 80 | 85 | 90 | 100 | 105 | 115",
+   "file": "guides/safety2026/v04.pages.txt",
+   "meaningKo": "횡단보도 앞 최소 길이. 평지에서 시속 40 km 20 m, 60 km 45 m, 80 km 85 m"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 518",
+   "force": "must",
+   "quote": "도로 노면에 미끄럼방지 포장(빨간색)을 한 경우에는 바탕색은 미끄럼방지 포장색, 테두리와 글자의 색상은 흰색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "빨간 포장 위에서는 테두리와 숫자가 모두 흰색이다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 미끄럼방지포장 편",
+   "article": "4.1, 19쪽",
+   "force": "must",
+   "quote": "이격식의 적용 형상은 지방부 일반도로와 도시부 도로 등에 1-3 방식, 주행속도가 높은 자동차 전용도로 등에는 3-6 방식으로 한다",
+   "file": "guides/safety2026/v04.pages.txt",
+   "meaningKo": "도시 길은 1 m와 3 m, 빠른 길은 3 m와 6 m"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "색 판 하나로 학교 앞 분위기가 산다",
+ "order": 78
+}

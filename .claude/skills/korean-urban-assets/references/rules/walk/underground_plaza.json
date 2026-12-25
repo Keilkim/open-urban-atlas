@@ -1,0 +1,177 @@
+{
+ "id": "underground_plaza",
+ "nameKo": "지하광장",
+ "aliases": [
+  "지하 쉼터 광장",
+  "선큰광장"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "underground.plaza",
+ "descriptionKo": "땅속 길 옆에 붙은 넓은 쉼터. 천장이 길보다 높고 에스컬레이터로 땅 위와 이어진다.",
+ "parts": [
+  "바닥",
+  "높은 천장",
+  "긴 의자",
+  "에스컬레이터",
+  "계단",
+  "천창"
+ ],
+ "params": [
+  {
+   "key": "areaPct",
+   "labelKo": "지하상가 넓이에 견준 크기",
+   "unit": "%",
+   "min": 10,
+   "max": null,
+   "default": 15,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "ceilingExtraMm",
+   "labelKo": "길 천장보다 높은 만큼",
+   "unit": "mm",
+   "min": 300,
+   "max": null,
+   "default": 600,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "광장 한 변",
+   "unit": "mm",
+   "min": 6000,
+   "max": 40000,
+   "default": 15000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "법에는 넓이 비율만 있다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "sky",
+   "labelKo": "지붕",
+   "options": [
+    "막힌 천장",
+    "천창",
+    "하늘이 열린 선큰(땅을 파서 낮춘 마당)"
+   ],
+   "basis": "design",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 광장",
+   "params": {
+    "areaPct": 10,
+    "widthMm": 10000
+   },
+   "whyKo": "법이 정한 가장 작은 비율"
+  },
+  {
+   "nameKo": "하늘이 열린 광장",
+   "params": {
+    "widthMm": 20000,
+    "sky": "하늘이 열린 선큰(땅을 파서 낮춘 마당)"
+   },
+   "whyKo": "역 앞에서 햇빛을 들일 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "underground.walkway",
+   "ruleKo": "길에 붙여 하나 이상 둔다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "sidewalk.escalator",
+   "ruleKo": "광장으로 바로 가는 출입구에는 오르내리는 에스컬레이터를 둔다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제6조제1항",
+   "force": "must",
+   "quote": "지하광장의 면적은 지하도상가 면적의 100분의 10 이상이어야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광장은 지하상가 넓이의 10 % 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제6조제2항",
+   "force": "must",
+   "quote": "지하광장의 천장 높이는 지하보행로의 천장 높이보다 30센티미터 이상 높아야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광장 천장은 길보다 30 cm 이상 높다"
+  },
+  {
+   "ref": "R3",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "채광ㆍ환기 및 연기의 배출 등에 필요한 천창을 지하도상가 면적의 100분의 2 이상 설치하여야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "햇빛과 바람이 드는 천창을 지하상가 넓이의 2 % 이상 낸다"
+  },
+  {
+   "ref": "R4",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제6조제3항",
+   "force": "must",
+   "quote": "지하광장은 지하보행로에 접하여 1개 이상을 설치하여야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "지하보행로에 붙여 하나 이상 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제8조제2항",
+   "force": "must",
+   "quote": "지하광장으로 직접 통하는 지하도출입시설에는 하나 이상의 상하행 에스컬레이터를 설치하여야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광장으로 바로 가는 출입구에는 오르내리는 에스컬레이터를 둔다"
+  },
+  {
+   "ref": "R6",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제51조제7호",
+   "force": "must",
+   "quote": "지하광장에는 이용자의 휴식을 위한 시설과 광장의 규모에 적정한 출입구를 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "지하광장에는 쉴 자리와 크기에 맞는 출입구를 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "크고 드물다",
+ "unknownsKo": [
+  "선큰(하늘이 열린 광장)의 크기와 난간 기준은 읽은 자료에 없다"
+ ],
+ "order": 90
+}

@@ -1,0 +1,341 @@
+{
+ "id": "apartment_drive",
+ "nameKo": "아파트 단지 입구와 단지 안 길",
+ "aliases": [
+  "단지 정문",
+  "문주",
+  "진입도로",
+  "아파트 단지 도로와 진입도로",
+  "단지내도로",
+  "단지 진입도로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.apartment_drive",
+ "descriptionKo": "큰길에서 아파트 단지로 들어가는 길. 문 모양 기둥과 단지 이름 간판이 있고, 안쪽 길에는 보도와 과속방지턱이 있다.",
+ "parts": [
+  "입구 길",
+  "문주",
+  "단지 이름 간판",
+  "종합안내판",
+  "단지 안 차도",
+  "보도",
+  "과속방지턱",
+  "횡단보도"
+ ],
+ "params": [
+  {
+   "key": "entranceWidthMm",
+   "labelKo": "입구 길 폭",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "300세대 미만 6, 500세대 미만 8, 1천 세대 미만 12, 2천 세대 미만 15, 그 이상 20 m"
+  },
+  {
+   "key": "innerWidthMm",
+   "labelKo": "단지 안 길 폭(보도 포함)",
+   "unit": "mm",
+   "min": 7000,
+   "max": null,
+   "default": 7500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3",
+    "R3a"
+   ],
+   "note": "100세대가 안 쓰는 짧은 막다른 길(35 m 미만)은 4 m까지 줄이고 보도를 뺄 수 있다"
+  },
+  {
+   "key": "sidewalkWidthMm",
+   "labelKo": "보도 폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "sidewalkHeightMm",
+   "labelKo": "보도 높이",
+   "unit": "mm",
+   "min": 100,
+   "max": null,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "높이 대신 화단이나 짧은 기둥으로 나눠도 된다"
+  },
+  {
+   "key": "humpHeightMm",
+   "labelKo": "과속방지턱 높이",
+   "unit": "mm",
+   "min": 75,
+   "max": 100,
+   "default": 100,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "너비는 1 m 이상"
+  },
+  {
+   "key": "gateHeightMm",
+   "labelKo": "문주 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "문주 크기를 정한 기준은 찾지 못했다. 그림용 값"
+  },
+  {
+   "key": "dropoffLengthMm",
+   "labelKo": "어린이 승하차 자리 길이",
+   "unit": "mm",
+   "min": 7500,
+   "max": null,
+   "default": 7500,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R11"
+   ],
+   "note": "폭은 3.0 m 이상"
+  }
+ ],
+ "choices": [
+  {
+   "key": "households",
+   "labelKo": "세대 수",
+   "options": [
+    "300세대 미만",
+    "300~500세대",
+    "500~1천 세대",
+    "1천~2천 세대",
+    "2천 세대 이상"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "gate",
+   "labelKo": "문주",
+   "options": [
+    "없음",
+    "기둥 두 개",
+    "지붕 있는 큰 문"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 단지",
+   "params": {
+    "households": "300세대 미만",
+    "entranceWidthMm": 6000,
+    "gate": "기둥 두 개"
+   },
+   "whyKo": "6 m부터"
+  },
+  {
+   "nameKo": "보통 단지",
+   "params": {
+    "households": "500~1천 세대",
+    "entranceWidthMm": 12000,
+    "gate": "지붕 있는 큰 문"
+   },
+   "whyKo": "12 m부터"
+  },
+  {
+   "nameKo": "아주 큰 단지",
+   "params": {
+    "households": "2천 세대 이상",
+    "entranceWidthMm": 20000,
+    "gate": "지붕 있는 큰 문"
+   },
+   "whyKo": "20 m부터"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "동이 둘 이상이면 벽에 동 번호를 쓴다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "signage.wayfinding",
+   "ruleKo": "300세대부터 입구에 단지 이름 간판, 주요 출입구에 종합안내판을 둔다",
+   "refs": [
+    "R6",
+    "R8"
+   ]
+  },
+  {
+   "with": "parking.ramp_entrance",
+   "ruleKo": "지하주차장 출입구 앞 길에는 과속방지턱을 둔다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "입구 길, 단지 안 교차로, 가게와 놀이터 둘레 찻길에는 횡단보도를 그린다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "vehicle.school_bus",
+   "ruleKo": "500세대부터 어린이 통학버스가 서는 자리를 한 곳 이상 둔다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제25조제1항",
+   "force": "must",
+   "quote": "│300세대 미만              │6 이상                                  │\n│                          │                                        │\n│300세대 이상 500세대 미만 │8 이상                                  │\n│                          │                                        │\n│500세대 이상 1천세대 미만 │12 이상                                 │\n│                          │                                        │\n│1천세대 이상 2천세대 미만 │15 이상                                 │\n│                          │                                        │\n│2천세대 이상              │20 이상                                 │",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "세대 수에 따른 입구 길 폭(단위 m)"
+  },
+  {
+   "ref": "R2",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제26조제1항",
+   "force": "must",
+   "quote": "공동주택을 건설하는 주택단지에는 폭 1.5미터 이상의 보도를 포함한 폭 7미터 이상의 도로(보행자전용도로, 자전거도로는 제외한다)를 설치하여야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "단지 안 길과 보도 폭"
+  },
+  {
+   "ref": "R3",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제26조제2항제1호",
+   "force": "exception",
+   "quote": "해당 도로를 이용하는 공동주택의 세대수가 100세대 미만이고 해당 도로가 막다른 도로로서 그 길이가 35미터 미만인 경우",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "4 m까지 줄일 수 있는 짧은 길"
+  },
+  {
+   "ref": "R3a",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제26조제2항",
+   "force": "exception",
+   "quote": "도로의 폭을 4미터 이상으로 할 수 있다. 이 경우 해당 도로에는 보도를 설치하지 아니할 수 있다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "짧은 길은 4 m, 보도 없이"
+  },
+  {
+   "ref": "R4",
+   "law": "주택건설기준 등에 관한 규칙",
+   "article": "제6조제3항제2호나목",
+   "force": "must",
+   "quote": "보도는 보행자의 안전을 위하여 차도면보다 10센티미터 이상 높게 하거나 도로에 화단, 짧은 기둥, 그 밖에 이와 유사한 시설을 설치하여 차도와 구분되도록 설치할 것",
+   "file": "statutes/주택건설기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "보도 높이"
+  },
+  {
+   "ref": "R5",
+   "law": "주택건설기준 등에 관한 규칙",
+   "article": "제6조제4항제2호",
+   "force": "must",
+   "quote": "지하주차장의 출입구, 경사형ㆍ유선형 차도 등 차량의 속도를 제한할 필요가 있는 곳에는 높이 7.5센티미터 이상 10센티미터 이하, 너비 1미터 이상인 과속방지턱을 설치하고",
+   "file": "statutes/주택건설기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "과속방지턱 크기와 자리"
+  },
+  {
+   "ref": "R6",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제31조제1항제2호",
+   "force": "must",
+   "quote": "단지의 진입도로변에 단지의 명칭을 표시한 단지입구표지판을 설치할 것",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "단지 이름 간판"
+  },
+  {
+   "ref": "R7",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제31조제2항",
+   "force": "must",
+   "quote": "주택단지에 2동 이상의 공동주택이 있는 경우에는 각동 외벽의 보기쉬운 곳에 동번호를 표시하여야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "벽에 쓰는 동 번호"
+  },
+  {
+   "ref": "R8",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제31조제1항제3호",
+   "force": "must",
+   "quote": "단지의 주요출입구마다 단지안의 건축물ㆍ도로 기타 주요시설의 배치를 표시한 단지종합안내판을 설치할 것",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "종합안내판"
+  },
+  {
+   "ref": "R9",
+   "law": "주택건설기준 등에 관한 규칙",
+   "article": "제6조제4항제1호",
+   "force": "must",
+   "quote": "진입도로, 주택단지 안의 교차로, 근린생활시설 및 어린이놀이터 주변의 도로 등 보행자의 안전 확보가 필요한 차도에는 횡단보도를 설치할 것",
+   "file": "statutes/주택건설기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "횡단보도 자리"
+  },
+  {
+   "ref": "R10",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제26조제4항",
+   "force": "must",
+   "quote": "500세대 이상의 공동주택을 건설하는 주택단지 안의 도로에는 어린이 통학버스의 정차가 가능하도록 국토교통부령으로 정하는 기준에 적합한 어린이 안전보호구역을 1개소 이상 설치하여야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "통학버스가 서는 자리"
+  },
+  {
+   "ref": "R11",
+   "law": "단지내도로 교통안전시설의 설치ㆍ관리기준",
+   "article": "어린이 승하차 구역",
+   "force": "recommended",
+   "quote": "7.5m×3.0m 이상으로 설치하고",
+   "file": "admrules/국토교통부___본부__고시__단지내도로 교통안전시설의 설치·관리기준__본문.md",
+   "meaningKo": "어린이가 차를 타고 내리는 자리는 7.5 × 3.0 m 이상"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "폭은 세대 수로 정한다. 용도지역을 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "아파트 동은 목록에 있지만 입구 길과 단지 안 길이 없다. 폭이 세대 수로 정해져 있다",
+ "unknownsKo": [
+  "문주의 크기 기준"
+ ],
+ "order": 261
+}

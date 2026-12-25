@@ -1,0 +1,253 @@
+{
+ "id": "light_rail_car",
+ "nameKo": "경전철 차량",
+ "aliases": [
+  "경량전철",
+  "무인 전철"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.light_rail_car",
+ "descriptionKo": "두세 칸짜리 작은 전철. 쇠바퀴와 고무바퀴 두 가지가 흔하다. 운전사 없이 다니는 노선이 많다.",
+ "parts": [
+  "차체",
+  "옆문",
+  "큰 앞 유리",
+  "바퀴(쇠나 고무)"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 13500,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "우이신설선. 고무바퀴 차는 9,140"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2650,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "우이신설선. 고무바퀴 차는 2,400"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3500,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R4"
+   ],
+   "note": "부산 4호선 값"
+  },
+  {
+   "key": "carCount",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R10",
+    "R5"
+   ],
+   "note": "우이신설선 2칸, 신림선 3칸"
+  },
+  {
+   "key": "gaugeMm",
+   "labelKo": "레일(바퀴) 사이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1435,
+   "step": 0,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "고무바퀴는 1,700"
+  }
+ ],
+ "choices": [
+  {
+   "key": "wheel",
+   "labelKo": "바퀴",
+   "options": [
+    "쇠바퀴",
+    "고무바퀴",
+    "모노레일"
+   ],
+   "basis": "law",
+   "refs": [
+    "R6",
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "쇠바퀴 두 칸",
+   "params": {
+    "lengthMm": 13500,
+    "widthMm": 2650,
+    "carCount": 2,
+    "gaugeMm": 1435
+   },
+   "whyKo": "우이신설선",
+   "choices": {
+    "wheel": "쇠바퀴"
+   }
+  },
+  {
+   "nameKo": "고무바퀴 세 칸",
+   "params": {
+    "lengthMm": 9140,
+    "widthMm": 2400,
+    "carCount": 3,
+    "gaugeMm": 1700
+   },
+   "whyKo": "신림선. 부산 4호선도 같은 크기의 칸이다",
+   "choices": {
+    "wheel": "고무바퀴"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.light_rail_station",
+   "ruleKo": "승강장은 열차보다 5 m 길게 한다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "rail.viaduct",
+   "ruleKo": "좁고 가벼운 고가를 달린다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "서울시 내 손안에 서울: 신림선",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "길이 13.5m, 차폭 2.65m",
+   "file": "web/rail_sillim_1271786.txt",
+   "meaningKo": "우이신설선 한 칸은 13.5 × 2.65 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "부산교통공사 전동차 호선별 주요제원 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "길이(㎜),17500 / 17900,17500,17500,9140",
+   "file": "web/rail_busan_train_specs_2026.txt",
+   "meaningKo": "부산 1~3호선은 17.5 m, 4호선은 9.14 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "부산교통공사 전동차 호선별 주요제원 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "폭(㎜),2750,2750,2750,2400",
+   "file": "web/rail_busan_train_specs_2026.txt",
+   "meaningKo": "부산 1~3호선은 폭 2.75 m, 4호선은 2.4 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "부산교통공사 전동차 호선별 주요제원 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "높이(㎜),3670,3640,3600,3500",
+   "file": "web/rail_busan_train_specs_2026.txt",
+   "meaningKo": "높이는 3.5~3.67 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "서울시 내 손안에 서울: 신림선 편성",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "신림선경전철은 폭 2.4m, 길이 28.9m의 3량 1편성이며",
+   "file": "web/rail_sillim_913217.txt",
+   "meaningKo": "신림선은 세 칸에 28.9 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "도시철도건설규칙",
+   "article": "제74조제1항",
+   "force": "must",
+   "quote": "경량전철 중 철제차륜을 사용하는 경우 궤간의 치수는 1천435밀리미터를 표준으로 하고, 고무차륜을 사용하는 경우 궤간의 치수는 1천700밀리미터",
+   "file": "statutes/도시철도건설규칙__국토교통부령.md",
+   "meaningKo": "경전철은 쇠바퀴 1,435 mm, 고무바퀴 1,700 mm다"
+  },
+  {
+   "ref": "R7",
+   "law": "철도건설규칙",
+   "article": "별표 1 제4호",
+   "force": "must",
+   "quote": "모노레일형식 궤도를 고무타이어 또는 철제차륜으로 주행하는",
+   "file": "annex/철도건설규칙_별표1_전기동차.txt",
+   "meaningKo": "모노레일은 굵은 레일 하나를 고무바퀴나 쇠바퀴로 달린다"
+  },
+  {
+   "ref": "R8",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.2.1(5)1)",
+   "force": "must",
+   "quote": "승강장의 유효길이는 열차의 길이에 지상구간은 5m, 지하구간은 1m를 추가한 길이로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "땅 위 승강장은 열차보다 5 m 길게 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "서울시 내 손안에 서울: 신림선",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "길이 9.14m, 폭 2.4m",
+   "file": "web/rail_sillim_1271786.txt",
+   "meaningKo": "신림선 한 칸은 9.14 × 2.4 m다"
+  },
+  {
+   "ref": "R10",
+   "law": "서울시 내 손안에 서울 (우이신설경전철 소개)",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "우이신설경전철은 2량으로 운행된다.",
+   "file": "web/rail_ui_817457.txt",
+   "meaningKo": "우이신설선은 두 칸으로 다닌다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "작고 단순해서 전동차보다 만들기 쉽다",
+ "unknownsKo": [
+  "우이신설선 차량의 높이는 찾지 못했다"
+ ],
+ "order": 159
+}

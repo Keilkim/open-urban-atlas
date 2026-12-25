@@ -1,36 +1,41 @@
-#compoundDialog{width:min(1080px,97vw);max-width:98vw;max-height:96dvh;padding:0;border:1px solid var(--edge);border-radius:16px;color:var(--ink);box-shadow:var(--shadow)}
+#compoundDialog{width:min(1080px,97vw);max-width:98vw;max-height:96dvh;padding:0;border:1px solid var(--edge);border-radius:var(--r2);color:var(--ink);background:var(--paper);box-shadow:var(--lift)}
 #compoundDialog .dialogHead{padding:11px 16px;gap:5px;border-bottom:1px solid var(--edge)}
-#compoundTitle{margin-right:auto;font-size:17px}
+#compoundTitle{margin-right:auto}
 .compoundBody{display:grid;grid-template-columns:minmax(0,1fr) 246px;height:min(680px,calc(96dvh - 66px))}
-.compoundStage{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#f6f8fa}
-.compoundStage .row{justify-content:center;gap:4px;padding:10px 4px}
+.compoundStage{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--wash)}
+.compoundStage .row{justify-content:center;gap:8px;padding:10px 4px}
+#compoundDialog .compoundModes{background:var(--hover)}
+#compoundView{background:var(--paper);border:1px solid var(--edge)}
 #compoundMap{width:100%;height:100%;touch-action:none;user-select:none}
 #compoundMap [data-member]{cursor:grab}
 #compoundMap [data-member]:hover{opacity:.84}
 #compoundMap.adding,#compoundMap.adding [data-member]{cursor:crosshair}
-.compoundSelected{stroke:var(--accent);stroke-width:2;stroke-dasharray:7 3;vector-effect:non-scaling-stroke;fill:#0665ce15;pointer-events:none}
-#compoundMap.blocked .compoundSelected{stroke:#b63818;fill:#cc44221c}
-#compoundHint{padding:12px;text-align:center;font-size:13px;color:var(--muted);word-break:keep-all}
-#compoundHint.issue{color:#a62b1a;background:#fff2e8}
-.compoundSide{overflow:auto;padding:16px;border-left:1px solid var(--edge);font-size:13px}
-.compoundSide>label{display:block;font-weight:650;margin-bottom:7px}
+.compoundSelected{stroke:var(--accent);stroke-width:2;stroke-dasharray:7 3;vector-effect:non-scaling-stroke;fill:#0b5cb815;pointer-events:none}
+#compoundMap.blocked .compoundSelected{stroke:var(--danger);fill:#b423181c}
+#compoundHint{padding:12px;text-align:center;color:var(--muted);word-break:keep-all}
+#compoundHint.issue{color:var(--warn);background:var(--warnWash)}
+.compoundSide{overflow:auto;padding:16px;border-left:1px solid var(--edge)}
+.compoundSide>label{display:block;font-weight:600;margin-bottom:7px}
 .compoundSide .row{justify-content:space-between;gap:6px;margin-bottom:8px}
-.compoundSide :is(input,select){min-width:0;width:100%;padding:6px;background:#fff;border-radius:7px;border:1px solid var(--edge);height:35px}
+.compoundSide :is(input,select){min-width:0;width:100%;padding:6px;background:var(--paper);border-radius:var(--r);border:1px solid var(--edge);height:34px}
 .compoundSide input{width:92px;text-align:right}
-.compoundSide input[type=color]{padding:2px;cursor:pointer}
-.compoundSide small{display:block;margin-bottom:10px;color:var(--muted)}
+.compoundSide input[type=color]{padding:3px;cursor:pointer}
+.compoundSide small{display:block;margin-bottom:10px;font-size:var(--small);color:var(--muted)}
+.compoundSide button{border:1px solid var(--edge)}
 #compoundFields{margin:14px 0;padding-bottom:12px;border-bottom:1px solid var(--edge)}
 #compoundFields select{max-width:125px}
-#compoundReset,#compoundInherit{width:100%;color:var(--muted);background:#f4f6f8}
-#compoundRotate,#compoundAdd,#editCompound{color:var(--accent);background:var(--tint)}
-#compoundAdd[aria-pressed=true]{color:white;background:var(--accent)}
-#compoundRemove{background:#ffede7;color:#a43821}
+#compoundReset,#compoundInherit{width:100%}
+#compoundRemove{color:var(--danger)}
 @media(max-width:690px) and (orientation:portrait){
  .compoundBody{grid-template-columns:1fr;grid-template-rows:minmax(200px,55%) minmax(0,1fr)}
  .compoundSide{padding:12px;border-left:0;border-top:1px solid var(--edge)}
  #compoundDialog .dialogHead{padding:8px;gap:0}
- #compoundTitle{font-size:15px}
- #compoundHint{font-size:12px;padding:8px}
+ #compoundTitle{font-size:var(--title)}
+ #compoundHint{font-size:var(--small);padding:8px}
+}
+@media(max-width:720px),(max-height:490px){
+ #compoundDialog :is(button,select,input){min-height:40px}
+ #compoundDialog .sq{width:40px}
 }
 @media(max-height:540px){
  .compoundBody{grid-template-columns:minmax(0,1fr) min(230px,40vw);grid-template-rows:1fr}

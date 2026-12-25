@@ -1,0 +1,236 @@
+{
+ "id": "public_passage",
+ "nameKo": "공공보행통로",
+ "aliases": [
+  "대지 안 통로",
+  "보행자 통로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.public_passage",
+ "descriptionKo": "큰 땅이나 아파트 단지 안을 가로질러 누구나 지나게 열어 둔 길. 위치와 폭은 그 동네의 지구단위계획(동네별로 자세히 정한 계획)이 정한다.",
+ "parts": [
+  "바닥 포장",
+  "나무 띠",
+  "조명",
+  "안내판",
+  "건물 아래 뚫린 부분"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "전국 공통 숫자가 없다. 서울 신설동역 6 m, 당산1구역 10 m의 실제 계획을 본보기로 삼았다."
+  },
+  {
+   "key": "underBuildingHeightMm",
+   "labelKo": "건물 아래를 지날 때 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "마곡과 노원 두 계획이 모두 6 m 이상으로 정했다."
+  },
+  {
+   "key": "greenStripMm",
+   "labelKo": "옆 나무 띠 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": "마곡 계획의 숫자. 전국 지침은 나무를 심는 것을 생각하라고만 한다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "form",
+   "labelKo": "모양",
+   "options": [
+    "하늘이 열린 길",
+    "건물 아래로 뚫린 길"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보통 통로",
+   "params": {
+    "widthMm": 6000,
+    "form": "하늘이 열린 길"
+   },
+   "whyKo": "신설동역 계획의 폭"
+  },
+  {
+   "nameKo": "넓은 통로",
+   "params": {
+    "widthMm": 10000,
+    "form": "하늘이 열린 길"
+   },
+   "whyKo": "당산1구역 계획의 폭"
+  },
+  {
+   "nameKo": "건물 아래 통로",
+   "params": {
+    "widthMm": 6000,
+    "underBuildingHeightMm": 6000,
+    "form": "건물 아래로 뚫린 길"
+   },
+   "whyKo": "1층과 2층을 터서 만든다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "단지가 커서 돌아가야 할 때 땅 안을 가로지르게 낸다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "양 끝을 바깥 보도와 턱 없이 잇는다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "마곡 도시개발구역 지구단위계획 시행지침(SH공사)",
+   "article": "제28조제1항",
+   "force": "must",
+   "quote": "공공보행통로로 지정된 위치에는 결정도에서 제시한 폭원 이상으로 설치한다.",
+   "file": "web/magok_district_plan_201210.txt",
+   "meaningKo": "폭은 그 구역 계획 그림에 적힌 값을 따른다"
+  },
+  {
+   "ref": "R2",
+   "law": "서울특별시고시 제2026-112호(신설동역세권)",
+   "article": "결정조서",
+   "force": "must",
+   "quote": "보행접근성 개선을 위해 공공보행통로 2개소 확보 (폭원 6m)",
+   "file": "web/seoul_notice_2026-112.txt",
+   "meaningKo": "신설동역에서는 폭 6 m로 정했다"
+  },
+  {
+   "ref": "R3",
+   "law": "서울특별시고시 제2025-192호(당산1구역)",
+   "article": "결정조서",
+   "force": "must",
+   "quote": "대지 내 동서간 공공보행통로 1개소(폭10m)",
+   "file": "web/seoul_notice_2025-192.txt",
+   "meaningKo": "당산에서는 폭 10 m로 정했다"
+  },
+  {
+   "ref": "R4",
+   "law": "마곡 도시개발구역 지구단위계획 시행지침(SH공사)",
+   "article": "제28조제5항",
+   "force": "must",
+   "quote": "높이는 6미터 이상의 공간을 확보하여야 한다.",
+   "file": "web/magok_district_plan_201210.txt",
+   "meaningKo": "마곡에서는 건물 아래를 지날 때 높이 6 m를 비우게 했다"
+  },
+  {
+   "ref": "R5",
+   "law": "노원구역 지구단위계획 민간시행지침(서울특별시고시 제2012-181호)",
+   "article": "제25조제5항",
+   "force": "must",
+   "quote": "공공보행통로는 부득이한 경우 피로티 구조의 설치를 허용하며 이 경우 높이를 6m이상 확보하여야 한다.",
+   "file": "web/nowon_district_plan_2012-181.txt",
+   "meaningKo": "노원에서도 건물 아래 통로는 6 m 이상으로 했다"
+  },
+  {
+   "ref": "R6",
+   "law": "마곡 도시개발구역 지구단위계획 시행지침(SH공사)",
+   "article": "제28조제4항",
+   "force": "must",
+   "quote": "폭 3미터이상의 녹지를 조성하여",
+   "file": "web/magok_district_plan_201210.txt",
+   "meaningKo": "마곡에서는 옆에 폭 3 m 이상의 나무 띠를 두게 했다"
+  },
+  {
+   "ref": "R7",
+   "law": "지구단위계획수립지침(국토교통부 훈령 제1765호)",
+   "article": "3-6-10(8)①",
+   "force": "recommended",
+   "quote": "공공보행통로로 주변에 수목식재 등을 검토하여야 한다.",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "길 둘레에 나무를 심는 것을 생각한다"
+  },
+  {
+   "ref": "R8",
+   "law": "지구단위계획수립지침(국토교통부 훈령 제1765호)",
+   "article": "3-13-3",
+   "force": "recommended",
+   "quote": "공공통로의 경우에는 피로티나 공중회랑형 등도 인정하여 적극적으로 활용하도록 하며",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "건물 아래나 공중 복도 모양의 공공통로도 된다"
+  },
+  {
+   "ref": "R9",
+   "law": "지구단위계획수립지침(국토교통부 훈령 제1765호)",
+   "article": "3-6-10(6)",
+   "force": "recommended",
+   "quote": "불가피한 경우 대지안에 공공보행통로를 지정하는 방안을 검토한다.",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "땅이 커서 돌아가야 하면 땅 안에 누구나 지나는 길을 정한다"
+  },
+  {
+   "ref": "R10",
+   "law": "노원구역 지구단위계획 민간시행지침(서울특별시고시 제2012-181호)",
+   "article": "제25조제2항",
+   "force": "must",
+   "quote": "대지내 통로는 단차가 없이 연속적으로 조성하여야 하며",
+   "file": "web/nowon_district_plan_2012-181.txt",
+   "meaningKo": "턱 없이 이어지게 한다"
+  },
+  {
+   "ref": "R11",
+   "law": "마곡 도시개발구역 지구단위계획 시행지침(SH공사)",
+   "article": "제28조제3항",
+   "force": "must",
+   "quote": "공공보행통로에는 보행지장물을 설치해서는 아니 되며",
+   "file": "web/magok_district_plan_201210.txt",
+   "meaningKo": "길 안에 걸리는 것을 두지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "지구단위계획이 있으면 거기 적힌 폭을 넣고, 없으면 6 m로 그려도 된다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "재개발 단지와 큰 건물에 흔하지만 폭이 동네마다 다르다",
+ "unknownsKo": [
+  "전국 공통 폭 숫자가 없다. 네 곳의 서울 사례만 확인했다"
+ ],
+ "order": 105
+}

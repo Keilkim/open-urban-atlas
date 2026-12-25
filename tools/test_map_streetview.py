@@ -47,12 +47,15 @@ def run(browser, url, touch=False):
     # Haebangchon has its own source scale. Use a known survey camera
     # position to test the non-centred crop with the editor's road geometry.
     click('#blank')
-    click('#startMap')
+    click('#quickMap')
     expect(p.locator('#mapSize')).to_have_text('145 × 130 m')
     click('#mapSurvey')
     report = json.loads(download(p, '#mapReport'))
     market = next(q for q in report['locations'] if q['label'] == '시장')
     click('#mapApply')
+    if touch:
+        # On a phone the buttons of a map wait in a menu.
+        click('#mapMenuButton')
     expect(button).to_be_visible()
     click('#mapStreetView')
     assert not p.evaluate('requests.length')

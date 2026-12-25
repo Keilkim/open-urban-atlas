@@ -1,0 +1,124 @@
+{
+ "id": "youth_center",
+ "nameKo": "청소년수련관·문화의집",
+ "aliases": [
+  "청소년문화의집",
+  "유스센터"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.youth_center",
+ "descriptionKo": "체육관이 붙은 3~4층 건물. 벽에 그림이 많다.",
+ "parts": [
+  "몸통",
+  "체육관",
+  "공연장",
+  "바깥 농구대"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "전체 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R4"
+   ],
+   "note": "청소년수련관만 1,500㎡ 이상이어야 한다. 청소년문화의집은 넓이 기준이 없다(R4)"
+  },
+  {
+   "key": "gymAreaM2",
+   "labelKo": "실내 체육 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "청소년수련관은 150㎡ 이상. 청소년문화의집에는 이 기준이 없다"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "수련관",
+   "params": {
+    "areaM2": 3000
+   },
+   "whyKo": "1,500㎡부터"
+  },
+  {
+   "nameKo": "청소년문화의집",
+   "params": {
+    "areaM2": 600,
+    "gymAreaM2": 100,
+    "floors": 3
+   },
+   "whyKo": "동네의 작은 시설. 크기는 그림용 값"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "청소년활동 진흥법 시행규칙",
+   "article": "별표 3 제2호가목1)",
+   "force": "must",
+   "quote": "연건축면적이 1,500제곱미터 이상이어야 한다.",
+   "file": "annex/청소년활동진흥법시행규칙_별표3_수련시설기준.txt",
+   "meaningKo": "수련관 최소 넓이"
+  },
+  {
+   "ref": "R2",
+   "law": "청소년활동 진흥법 시행규칙",
+   "article": "별표 3 제2호가목3)",
+   "force": "must",
+   "quote": "연면적 150제곱미터 이상의 실내체육시설을 설치하여야 한다.",
+   "file": "annex/청소년활동진흥법시행규칙_별표3_수련시설기준.txt",
+   "meaningKo": "실내 체육 시설"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "별표 1 제12호가목",
+   "force": "must",
+   "quote": "생활권 수련시설(「청소년활동진흥법」에 따른 청소년수련관, 청소년문화의집, 청소년특화시설",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 수련시설"
+  },
+  {
+   "ref": "R4",
+   "law": "청소년활동 진흥법 시행규칙",
+   "article": "별표 3 제2호나목1)",
+   "force": "must",
+   "quote": "공통기준 나목의 1) 및 5)부터 7)까지에 해당하는 시설 중 두 종류 이상을 갖추어야 한다.",
+   "file": "annex/청소년활동진흥법시행규칙_별표3_수련시설기준.txt",
+   "meaningKo": "청소년문화의집은 넓이 기준이 없다. 활동 시설 두 종류 이상이면 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시마다 한두 곳이고 겉모습은 문화회관과 비슷하다",
+ "order": 307
+}

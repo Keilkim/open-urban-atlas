@@ -8,17 +8,34 @@
     office:    [14100,11200,7,4500,3650],
     officetel: [16000,10500,10,4000,3050],
     apartment: [20600,9900,12,2950,2950],
-    complex:   [54000,36000,12,2950,2950]
+    complex:   [54000,36000,12,2950,2950],
+    // Public buildings, drawn by civic.js
+    community_center:[30000,20000,3,4200,3900],
+    library:         [32000,20000,3,4500,4200],
+    gymnasium:       [52000,36000,1,12400,3600],
+    fire_station:    [26000,19000,2,5500,3600],
+    police_box:      [14000,10000,2,3800,3600],
+    senior_center:   [12000,9000,1,2800,2800],
+    public_toilet:   [8000,6000,1,3600,2800],
+    health_center:   [32000,18000,3,4200,3800],
+    post_office:     [16000,13000,2,4300,3800],
+    daycare:         [16000,19000,2,3300,3200],
+    kindergarten:    [18000,20500,2,3500,3400],
+    museum:          [45000,28000,2,5000,8000],
+    culture_hall:    [50000,36000,3,5000,4500],
+    city_hall:       [60000,24000,10,4800,3900]
   }
+  const Civic=root.AtlasCivic
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   const n=Math.round,iso=Math.sqrt(3)/2
   function spec(options={}){
     const type=options.buildingType
     if(typeof type!=='string'||!Object.hasOwn(types,type))return null
-    const [width,depth,count,base,step]=types[type],site=type==='complex'
+    const [width,depth,count,low,step]=types[type],site=type==='complex'
     const w=clamp(n(options.widthMm)||width,site?36000:6000,site?108000:60000)
-    const d=clamp(n(options.depthMm)||depth,site?22000:5000,site?80000:38000)
+    const d=clamp(n(options.depthMm)||depth,site?22000:5000,site?80000:type==='gymnasium'?42000:38000)
     const floors=clamp(n(options.floors)||count,site?4:1,24)
+    const base=Civic?.plans[type]?.high?.(w,d)||low
     const top=base+(floors-1)*step
     return {type,w,d,floors,base,step,top}
   }
@@ -93,6 +110,8 @@
   }
   // Both drawing and host-aware placement use the same terrace equipment.
   function roofFeatures({x,y,w,d},type){
+    // Those of a public building are part of its own solids, see civic.js.
+    if(Civic?.has(type))return []
     const site=type==='complex'
     const tower=type==='apartment'||site,plant=type==='office'||type==='officetel'
     const cw=Math.min(tower?3980:4520,w*.32),cd=Math.min(3650,d*.34)
@@ -702,6 +721,11 @@
         else if(member.portal)portal(member)
         else building(member)
       }
+    }else if(Civic?.has(type)){
+      output.push('<g data-part="block">')
+      Civic.draw(g,{bx,by,rise:.5*groundScale/lift,project,path,poly,facade,tint,original,
+        mono:!!ink.fill||ink.mode==='mono',colours:{wall,roof,pane,glass,steel,trim,white,slab:paint('sidewalkFill')}})
+      output.push('</g>')
     }else building({x:0,y:0,w,d,number:1})
     const pad=Math.ceil(Math.max(I,O)/2)+3
     const wrap=body=>'<g data-building="'+type+'" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'
@@ -712,5 +736,9 @@
       box:[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2]
     }
   }
-  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures,courtyard}
+  // The walls and the roof that fittings hang on, and what already stands there.
+  const host=options=>Civic?.has(options.buildingType)?[Civic.body(spec(options))]:
+    blocks(options).map(b=>({...b,top:height(options,b)}))
+  const equipment=(options,block)=>Civic?.has(options.buildingType)?Civic.roof(spec(options)):roofFeatures(block,options.buildingType)
+  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures,courtyard,host,equipment}
 })(globalThis)

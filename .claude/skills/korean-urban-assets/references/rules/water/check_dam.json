@@ -1,0 +1,126 @@
+{
+ "id": "check_dam",
+ "nameKo": "사방댐",
+ "aliases": [
+  "계곡 흙막이 댐",
+  "돌 거르는 댐"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.check_dam",
+ "descriptionKo": "산골 물길을 가로막아 흙과 돌이 쏟아지지 않게 하는 작은 벽. 틈이 있는 것과 막힌 것이 있다.",
+ "parts": [
+  "벽",
+  "가운데 물 넘는 홈",
+  "양쪽 어깨",
+  "물받이 바닥"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "벽 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준을 찾지 못했다. 그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "골짜기를 막는 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "골짜기 폭에 맞춘다"
+  },
+  {
+   "key": "faceSlopeN",
+   "labelKo": "아래쪽 면 기울기",
+   "unit": "ratio",
+   "min": 0.2,
+   "max": 0.3,
+   "default": 0.2,
+   "step": 0.1,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "1:n. 돌·콘크리트 벽의 값으로 거의 서 있다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "종류",
+   "options": [
+    "틈이 있는 것 (투과형)",
+    "일부만 틈이 있는 것",
+    "막힌 것 (불투과형)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "막힌 사방댐",
+   "params": {
+    "type": "막힌 것 (불투과형)"
+   },
+   "whyKo": "가운데 홈으로 물이 넘친다"
+  },
+  {
+   "nameKo": "틈 있는 사방댐",
+   "params": {
+    "type": "틈이 있는 것 (투과형)"
+   },
+   "whyKo": "쇠기둥 사이로 물만 지나간다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "산에서 내려오는 물길에 놓는다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 40 4.2.6(2)",
+   "force": "recommended",
+   "quote": "댐 하루면 비탈경사는 돌, 콘크리트댐에서는 1 : 0.2~0.3, 흙댐에서는 1 : 1.5~2.0 이상으로 완만하게 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "돌·콘크리트 사방댐의 아래쪽 면은 1:0.2~0.3으로 거의 서 있다."
+  },
+  {
+   "ref": "R2",
+   "law": "소하천설계기준",
+   "article": "제8장 제3절 4(2)",
+   "force": "recommended",
+   "quote": "사방댐의 형식은 재료형태에 따라 투과형, 일부투과형, 불투과형으로",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "물이 새는 틈이 있는 것과 없는 것으로 나눈다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "산골에만 있다",
+ "unknownsKo": [
+  "높이 기준"
+ ],
+ "order": 224
+}

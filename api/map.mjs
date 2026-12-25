@@ -5,13 +5,17 @@
 // https://operations.osmfoundation.org/policies/nominatim/
 // https://github.com/komoot/photon
 // https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage
-// https://dev.overpass-api.de/overpass-doc/en/preface/commons.html
+// The main Overpass server is for the OSM community and refuses apps. The ones of
+// VK Maps (Russia) and of Private.coffee (Austria, https://overpass.private.coffee/)
+// allow them. Either is busy at times, seldom both, so the second one helps out.
 import {createHash} from 'node:crypto'
 import {lookup} from './_places.mjs'
 import '../app/mapquery.js'
 
 const Query=globalThis.AtlasMapQuery
 
+const overpass=['https://maps.vk.com/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter']
+const helpAfter=8000,askAgain=2000
 const userAgent='OpenUrbanAtlas/1.0 (+https://open-urban-atlas.vercel.app)'
 const maxBytes=4_000_000
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store',
@@ -21,10 +25,10 @@ class Failure extends Error{
  constructor(status,message,extra){super(message);this.status=status;this.extra=extra}
 }
 function fail(status,message,extra){throw new Failure(status,message,extra)}
-const smaller=()=>fail(413,'지도 데이터가 너무 많습니다. 더 작은 범위를 선택하세요.')
-const invalid=()=>fail(502,'지도 서비스의 응답을 읽을 수 없습니다. 잠시 후 다시 시도하세요.')
-const retry=seconds=>fail(429,'지도 요청이 많습니다. 잠시 후 다시 시도하세요.',{'Retry-After':String(seconds)})
-const timeout=()=>fail(504,'지도 조회 시간이 초과됐습니다. 범위를 줄이거나 잠시 후 다시 시도하세요.')
+const smaller=()=>fail(413,'지도 데이터가 너무 많아요. 더 작은 범위를 선택하세요.')
+const invalid=()=>fail(502,'지도 서비스의 응답을 읽을 수 없어요. 잠시 후 다시 시도하세요.')
+const retry=seconds=>fail(429,'지도 요청이 많아요. 잠시 후 다시 시도하세요.',{'Retry-After':String(seconds)})
+const timeout=()=>fail(504,'지도 조회 시간이 초과됐어요. 범위를 줄이거나 잠시 후 다시 시도하세요.')
 const record=x=>x&&typeof x==='object'&&!Array.isArray(x)
 async function bytes(message,limit,tooLarge,signal,budget){
  if(!message.body)throw Error()
@@ -74,14 +78,15 @@ function provider(action){
  if(action==='tiles')return {type:'tiles',url:new URL('https://tiles.openfreemap.org/planet')}
  const nominatim=process.env.MAP_NOMINATIM_URL?.trim()
  const type=action==='area'?'overpass':nominatim?'nominatim':'photon'
- const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||'https://overpass-api.de/api/interpreter':
+ const address=action==='area'?process.env.MAP_OVERPASS_URL?.trim()||overpass[0]:
   nominatim||process.env.MAP_PHOTON_URL?.trim()||'https://photon.komoot.io/api/'
  let url
  try{url=new URL(address)}catch{}
  if(!url||url.protocol!=='https:'||url.username||url.password||url.hash||
     url.hostname.replace(/\.$/,'')==='nominatim.openstreetmap.org')
   fail(503,'지도 서비스 연결 설정을 확인하세요.')
- return {type,url}
+ // An own server is the only one that is asked.
+ return {type,url,spare:url.href===overpass[0]?overpass.slice(1).map(u=>new URL(u)):[]}
 }
 const label=s=>typeof s==='string'?s.replace(/[\x00-\x1f\x7f-\x9f]/g,' ').trim().slice(0,180):''
 const coordinates=(lat,lon)=>Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180
@@ -177,7 +182,7 @@ function area(data,bbox){
   if((points+=item.count)>maxPoints)smaller()
   elements.push(item.entry)
  }
- if(!elements.length&&large)fail(413,'이 구역에는 지나치게 큰 수면이나 경계만 있습니다. 다른 구역을 고르거나 지도 파일로 작업하세요.')
+ if(!elements.length&&large)fail(413,'이 구역에는 지나치게 큰 수면이나 경계만 있어요. 다른 구역을 고르거나 지도 파일로 작업하세요.')
  if(!elements.length&&skipped)invalid()
  const result={elements,bbox}
  if(skipped)result.skipped=skipped
@@ -195,7 +200,7 @@ async function fetchData(url,options){
   }
   if(res.status===504||res.status===408)timeout()
   if(res.status===413)smaller()
-  fail(502,'지도 서비스에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
+  fail(502,'지도 서비스에 연결할 수 없어요. 잠시 후 다시 시도하세요.')
  }
  return res
 }
@@ -204,7 +209,30 @@ function serialize(data){
  if(Buffer.byteLength(text)>maxBytes)smaller()
  return text
 }
-async function upstream({type,url},input,signal){
+// The answer that comes first. The next address is asked when the one before fails or
+// takes long. An area that is too large is so everywhere.
+function race(urls,ask,signal){
+ const control=new AbortController(),both=AbortSignal.any([signal,control.signal])
+ return new Promise((resolve,reject)=>{
+  let next=0,open=0,timer,reason
+  const end=(done,value)=>{clearTimeout(timer);control.abort();done(value)}
+  const start=()=>{
+   clearTimeout(timer)
+   const url=urls[next++]
+   open++
+   if(next<urls.length)timer=setTimeout(start,helpAfter)
+   ask(url,both).then(value=>end(resolve,value),e=>{
+    reason??=e
+    open--
+    if(e.status===413||signal.aborted)end(reject,e)
+    else if(next<urls.length)start()
+    else if(!open)end(reject,reason)
+   })
+  }
+  start()
+ })
+}
+async function upstream({type,url,spare=[]},input,signal){
  const options={headers:{'User-Agent':userAgent,'Accept':'application/json','Accept-Language':'ko'},
   signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}
  if(type==='tiles'){
@@ -220,11 +248,20 @@ async function upstream({type,url},input,signal){
    {q:input,limit:'6',format:'jsonv2',countrycodes:'kr','accept-language':'ko'}
   for(const [k,v] of Object.entries(params))url.searchParams.set(k,v)
  }
- const res=await fetchData(url,options)
  // Overpass includes redundant node references, bounding boxes and whitespace.
  // Bound its decoded body independently from the compact browser response.
- const data=await json(res,map?12_000_000:128_000,map?smaller:invalid,signal)
- return serialize(map?area(data,input):results(data,type))
+ const began=Date.now(),ask=()=>race([url,...spare],async(url,signal)=>{
+  const res=await fetchData(url,{...options,signal})
+  const data=await json(res,map?12_000_000:128_000,map?smaller:invalid,signal)
+  return serialize(map?area(data,input):results(data,type))
+ },signal)
+ // A busy server says so within a second and is often free a moment later.
+ return ask().catch(async e=>{
+  if(!spare.length||e.status!==504||signal.aborted||Date.now()-began>helpAfter)throw e
+  await new Promise(r=>setTimeout(r,askAgain))
+  signal.throwIfAborted()
+  return ask()
+ })
 }
 
 // This public data cache and request budget are per warm function instance.
@@ -324,13 +361,13 @@ export default {
   const deadline=AbortSignal.timeout(27000)
   let signal=AbortSignal.any([request.signal,deadline]),action
   try{
-   if(request.method!=='POST')fail(405,'POST 요청만 지원합니다.',{Allow:'POST'})
+   if(request.method!=='POST')fail(405,'POST 요청만 지원해요.',{Allow:'POST'})
    if(h.get('origin')!==new URL(request.url).origin||h.get('x-atlas-request')!=='map'||
     h.has('sec-fetch-site')&&h.get('sec-fetch-site')!=='same-origin')fail(403,'편집기에서 다시 시도하세요.')
    if(!/^application\/json(?:\s*;|$)/i.test(h.get('content-type')||''))fail(415,'JSON 형식으로 요청하세요.')
    let body
-   try{body=await json(request,2048,()=>fail(413,'검색 요청이 너무 큽니다.'),signal)}
-   catch(e){if(e instanceof Failure)throw e;fail(400,'지도 요청을 읽을 수 없습니다.')}
+   try{body=await json(request,2048,()=>fail(413,'검색 요청이 너무 커요.'),signal)}
+   catch(e){if(e instanceof Failure)throw e;fail(400,'지도 요청을 읽을 수 없어요.')}
    action=body?.action
    const input=validate(body)
    // Use the Korean index before sending a name off site. Users can also ask
@@ -344,8 +381,8 @@ export default {
    signal.throwIfAborted()
    return response(await load(kind,input,signal))
   }catch(e){
-   const err=signal.aborted?new Failure(504,'지도 요청이 취소되었거나 시간이 초과됐습니다.'):
-    e instanceof Failure?e:new Failure(502,'지도 서비스에서 데이터를 받지 못했습니다. 잠시 후 다시 시도하세요.')
+   const err=signal.aborted?new Failure(504,'지도 요청이 취소되었거나 시간이 초과됐어요.'):
+    e instanceof Failure?e:new Failure(502,'지도 서비스에서 데이터를 받지 못했어요. 잠시 후 다시 시도하세요.')
    log(action,err,e)
    return response(JSON.stringify({error:err.message}),err.status,err.extra)
   }

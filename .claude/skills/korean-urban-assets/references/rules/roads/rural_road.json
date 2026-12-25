@@ -1,0 +1,120 @@
+{
+ "id": "rural_road",
+ "nameKo": "농어촌도로(면도·리도·농도)",
+ "aliases": [
+  "농로",
+  "시골길",
+  "마을길"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.rural",
+ "descriptionKo": "읍·면의 시골길. 마을을 잇는 길과 논밭으로 가는 길로 나뉜다.",
+ "parts": [
+  "포장 바닥",
+  "흙 길가",
+  "도랑"
+ ],
+ "params": [
+  {
+   "key": "roadWidthMm",
+   "labelKo": "차가 다니는 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "농도 3 / 리도 5(어쩔 수 없으면 4) / 면도 한 차로 3 m씩 6 m"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "면도(읍·면 사이, 2차로)",
+    "리도(마을 사이, 1차로)",
+    "농도(논밭 길, 1차로)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "면도 6 m",
+   "params": {
+    "kind": "면도(읍·면 사이, 2차로)",
+    "roadWidthMm": 6000
+   },
+   "whyKo": "가운데 선이 있다"
+  },
+  {
+   "nameKo": "리도 5 m",
+   "params": {
+    "kind": "리도(마을 사이, 1차로)",
+    "roadWidthMm": 5000
+   },
+   "whyKo": "차 두 대가 겨우 비켜 간다"
+  },
+  {
+   "nameKo": "농도 3 m",
+   "params": {
+    "kind": "농도(논밭 길, 1차로)",
+    "roadWidthMm": 3000
+   },
+   "whyKo": "경운기가 다닌다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.*",
+   "ruleKo": "길 옆에 보도 없이 도랑, 논, 밭이 바로 붙는다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "농어촌도로의 구조ㆍ시설기준에 관한 규칙",
+   "article": "제5조제3항 표",
+   "force": "must",
+   "quote": "│리도│5.0         │\n\n│    │            │\n\n│농도│3.0         │",
+   "file": "statutes/농어촌도로의구조ㆍ시설기준에관한규칙__행정안전부령.md",
+   "meaningKo": "마을을 잇는 리도는 5 m, 논밭으로 가는 농도는 3 m 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "농어촌도로의 구조ㆍ시설기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "2차선 이상인 도로의 차선폭은 노면표시의 중심선에서 중심선까지로 하며, 그 폭은 3미터 이상으로 한다.",
+   "file": "statutes/농어촌도로의구조ㆍ시설기준에관한규칙__행정안전부령.md",
+   "meaningKo": "두 차로 이상이면 한 차로는 3 m 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "농어촌도로의 구조ㆍ시설기준에 관한 규칙",
+   "article": "제5조제3항 단서",
+   "force": "exception",
+   "quote": "지형상황등을 참작하여 부득이하다고 인정하는 경우에는 리도의 차선폭을 4미터 이상으로 할 수 있다.",
+   "file": "statutes/농어촌도로의구조ㆍ시설기준에관한규칙__행정안전부령.md",
+   "meaningKo": "어쩔 수 없으면 리도는 4 m까지"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시 밖 풍경이라 뒤로 미룬다",
+ "order": 56
+}

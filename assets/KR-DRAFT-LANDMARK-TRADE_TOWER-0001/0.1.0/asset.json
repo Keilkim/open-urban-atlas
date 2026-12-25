@@ -1,0 +1,121 @@
+{
+  "assetId": "KR-DRAFT-LANDMARK-TRADE_TOWER-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landmark.trade_tower",
+  "nameKo": "무역센터 트레이드타워",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDMARK-TRADE_TOWER-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      64000,
+      50000,
+      228000
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 54,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "mixed",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 228000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -32000,
+      -25000
+    ],
+    [
+      32000,
+      -25000
+    ],
+    [
+      32000,
+      25000
+    ],
+    [
+      -32000,
+      25000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/landmark.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -49444,
+        -250580,
+        98889,
+        279162
+      ],
+      "sha256": "5cc46ca87dd905e7490e13bfa8eca3d75e91c981dd194f461b5c248a3d9aacd7"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -49444,
+        -241080,
+        98889,
+        269662
+      ],
+      "sha256": "49ae91c12d2df4e093ae59efb71149172a122c78f544e10924dc0c70bc0e51d3"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -49444,
+        -250580,
+        98889,
+        279162
+      ],
+      "sha256": "09bc2d2bad6bdcd08bb25b1c10ede95c5ee415cd03aedeed8832777e49afb5e3"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -49444,
+        -241080,
+        98889,
+        269662
+      ],
+      "sha256": "5b3a20f12d4675aca118d22f798da9b08a430990c4c82a0ed43337d01239d88b"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "glassFill",
+    "metalFill",
+    "outerStroke",
+    "roofFill",
+    "windowFill"
+  ]
+}

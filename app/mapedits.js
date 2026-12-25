@@ -52,9 +52,53 @@ function frame(shape){
  return {...f,widthMm:round(f.widthMm),depthMm:round(f.depthMm),lengthMm:round(f.lengthMm)}
 }
 
+// Crossings and the gaps of a sidewalk are fractions of the whole street, so
+// they need the same place on its new length.
+function carry(row,road,place){
+ const at=v=>Math.max(0,Math.min(1,place(v)))
+ if(road.crossings)row.crossings=road.crossings.map(c=>({...c,at:at(c.at)}))
+ if(road.walks)row.walks=Object.fromEntries(Object.entries(road.walks).map(([side,{gaps,...walk}])=>{
+  const list=(gaps||[]).map(g=>g.map(at)).filter(([a,b])=>b-a>1e-6)
+  return [side,list.length?{...walk,gaps:list}:walk]
+ }))
+ return row
+}
+// Give streets the vertices they share with a new one. Work from the far end
+// of each street, so that one insertion never shifts the place of the next.
+function connect(shapes,{joints=[],grown=[]}){
+ const next=new Map(),edges=new Map()
+ for(const {road,edge,point} of joints){
+  if(!edges.has(road))edges.set(road,[])
+  edges.get(road).push({edge,point})
+ }
+ for(const [i,list] of edges){
+  const {points}=shapes[i],copy=points.slice()
+  const far=({edge,point:[x,y]})=>Math.hypot(x-points[edge][0],y-points[edge][1])
+  for(const {edge,point} of list.sort((a,b)=>b.edge-a.edge||far(b)-far(a)))copy.splice(edge+1,0,point)
+  next.set(i,{...shapes[i],points:copy})
+ }
+ // An open end is carried on to the new centre line.
+ for(const {road:i,start,point} of grown){
+  const road=next.get(i)||shapes[i],before=frame(road).lengthMm
+  const [x,y]=start?road.points[0]:road.points.at(-1),extra=Math.hypot(point[0]-x,point[1]-y)
+  const row={...road,points:start?[point,...road.points]:[...road.points,point]}
+  next.set(i,carry(row,road,at=>(at*before+(start?extra:0))/(before+extra)))
+ }
+ return next
+}
+
 function modify(shapes,index,action){
+ if(Array.isArray(shapes)&&action?.type==='add'){
+  // Streets drawn by hand. Existing ones only gain points on their own line.
+  if(!action.roads?.length)throw Error('추가할 차도를 그려 주세요.')
+  if(shapes.length+action.roads.length>globalThis.AtlasMapShapes.maxShapes)throw Error('지도 도형이 너무 많아 차도를 더 그릴 수 없어요.')
+  const next=shapes.slice(),changed=connect(shapes,action),ids=[...changed.keys()]
+  const valid=globalThis.AtlasMapShapes.read([...changed.values(),...action.roads])
+  valid.forEach((shape,i)=>{next[i<ids.length?ids[i]:shapes.length+i-ids.length]=shape})
+  return next
+ }
  if(!Array.isArray(shapes)||!validIndex(index,shapes.length)||!shapes[index])
-  throw Error('편집할 도로나 건물을 선택하세요.')
+  throw Error('편집할 차도나 건물을 선택하세요.')
  const shape=shapes[index],road=shape.kind==='road',site=shape.kind==='site',points=shape.points
  const next=shapes.slice(),changed=[]
  function update(i,value){
@@ -63,12 +107,12 @@ function modify(shapes,index,action){
  }
  function fields(allowed){
   const keys=Object.keys(action).filter(k=>k!=='type')
-  if(!keys.length||!keys.every(k=>allowed.includes(k)))throw Error('도로나 건물에 맞는 속성을 선택하세요.')
+  if(!keys.length||!keys.every(k=>allowed.includes(k)))throw Error('차도나 건물에 맞는 속성을 선택하세요.')
   return keys
  }
  function room(extra){
   if(shapes.reduce((sum,item)=>sum+item.points.length,0)+extra>globalThis.AtlasMapShapes.maxPoints)
-   throw Error('지도에 꼭짓점이 너무 많습니다. 다른 점을 지운 뒤 다시 시도하세요.')
+   throw Error('지도에 점이 너무 많아요. 다른 점을 지운 뒤 다시 해 보세요.')
  }
  function replace(points){
   update(index,{...shape,points})
@@ -99,6 +143,24 @@ function modify(shapes,index,action){
    if(copy)update(i,{...other,points:copy})
   }
  }
+ // A whole street on its new line, as AtlasMapStroke.dock planned it. Others only
+ // come along with an end of theirs, or get a point where it crosses them.
+ function place(i,row){
+  const {line,ahead,others,joints=[],grown=[]}=action
+  const put=(i,row,points,ahead)=>{
+   const [before,after]=[row,{...row,points}].map(r=>measure(r).lengthMm)
+   update(i,carry({...row,points},row,at=>(at*before+ahead)/after))
+  }
+  room(line.length+joints.length+grown.length+others.reduce((sum,o)=>sum+o.points.length-shapes[o.road].points.length,0)-(i===index?points.length:0))
+  put(i,row,line,ahead)
+  for(const {road,points,ahead} of others)put(road,shapes[road],points,ahead)
+  for(const [i,row] of connect(next,{joints,grown}))update(i,row)
+  // Whatever lies as before is the same street.
+  for(const i of changed.slice())if(shapes[i]&&String(next[i].points)===String(shapes[i].points)){
+   next[i]=shapes[i]
+   changed.splice(changed.indexOf(i),1)
+  }
+ }
  switch(action?.type){
   case 'delete':
    next.splice(index,1)
@@ -110,18 +172,40 @@ function modify(shapes,index,action){
    if(!Number.isFinite(dx)||!Number.isFinite(dy))throw Error('이동할 거리를 확인하세요.')
    const move=([x,y])=>[round(x+dx),round(y+dy)]
    if(action.type==='duplicate'){
-    if(shapes.length>=globalThis.AtlasMapShapes.maxShapes)throw Error('지도 도형이 너무 많아 복제할 수 없습니다.')
+    if(shapes.length>=globalThis.AtlasMapShapes.maxShapes)throw Error('지도 도형이 너무 많아 복제할 수 없어요.')
     room(points.length)
     const copy={...shape,points:points.map(move)}
     if(shape.holes)copy.holes=shape.holes.map(h=>h.map(move))
     delete copy.seed
     delete copy.assetId
-    update(next.length,copy)
-   }else transform(move,action.type==='vertex'?vertexIndex():undefined)
+    if(road&&action.line)place(next.length,copy)
+    else update(next.length,copy)
+   }else if(road&&action.line)place(index,shape)
+   else transform(move,action.type==='vertex'?vertexIndex():undefined)
+   // The street it was put on gets the same point.
+   if(road&&action.type==='vertex'&&action.joints?.length){
+    room(action.joints.length)
+    for(const [i,row] of connect(next,action))update(i,row)
+   }
+   break
+  }
+  // One end is pulled. Points beyond `keep` go, other streets stay.
+  case 'end':{
+   const {side,keep,point,joints=[]}=action,n=points.length
+   if(!road||Math.abs(side)!==1||!Number.isInteger(keep)||keep<1||keep>n||!point?.every(Number.isSafeInteger))throw Error('조절할 길 끝을 선택하세요.')
+   room(joints.length+1)
+   const line=(side<0?points.slice().reverse():points).slice(0,keep).concat([point])
+   if(side<0)line.reverse()
+   const row={...shape,points:line}
+   // What stands along it keeps its distance from the end that stays.
+   const ratio=measure(shape).lengthMm/measure(row).lengthMm
+   update(index,carry(row,shape,at=>side<0?1-(1-at)*ratio:at*ratio))
+   for(const [i,item] of connect(next,{joints}))update(i,item)
    break
   }
   case 'rotate':{
    if(!Number.isFinite(action.degrees))throw Error('회전 각도를 확인하세요.')
+   if(road&&action.line){place(index,shape);break}
    const degrees=action.degrees%360
    if(!degrees)break
    const [c,s]=axis(degrees),{x,y,angle}=measure(shape)
@@ -130,6 +214,7 @@ function modify(shapes,index,action){
    break
   }
   case 'resize':{
+   if(road&&action.line){place(index,shape);break}
    const keys=fields(road?['widthMm','lengthMm']:site?['widthMm','depthMm']:['widthMm','depthMm','floors'])
    if(keys.some(k=>!Number.isSafeInteger(action[k])||action[k]<=0))throw Error('치수와 층수는 양의 정수로 입력하세요.')
    const f=measure(shape),{x,y}=f
@@ -166,19 +251,19 @@ function modify(shapes,index,action){
   }
   case 'remove':{
    const vertex=vertexIndex()
-   if(points.length<=(road?2:3))throw Error(road?'도로에는 점이 2개 이상 필요합니다.':'건물에는 꼭짓점이 3개 이상 필요합니다.')
+   if(points.length<=(road?2:3))throw Error(road?'차도에는 점이 2개 이상 있어야 해요.':'윤곽에는 점이 3개 이상 있어야 해요.')
    replace(points.filter((_,i)=>i!==vertex))
    break
   }
   case 'set':{
-   const keys=fields(road?['widthMm','roadClass','centerLine','edgeLines','ink','walks','crossings']:site?['walkHeightMm','ink']:['floors','style','ink'])
+   const keys=fields(road?['widthMm','roadClass','centerLine','edgeLines','ink','walks','crossings']:site?['walkHeightMm','surface','spacePlan','ink']:['floors','style','ink'])
    const item={...shape}
    for(const k of keys)item[k]=action[k]
-   for(const k of ['ink','walks','crossings'])if(item[k]===null)delete item[k]
+   for(const k of ['ink','walks','crossings','surface','spacePlan'])if(item[k]===null)delete item[k]
    update(index,item)
    break
   }
-  default:throw Error('지원하지 않는 지도 편집 작업입니다.')
+  default:throw Error('지원하지 않는 지도 편집 작업이에요.')
  }
  // A manual change to the outline takes ownership of a filled block.
  if(site&&next[index]!==shape&&action.type!=='set')delete next[index].seed

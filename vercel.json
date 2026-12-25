@@ -4,6 +4,7 @@
   "buildCommand": "node tools/build-web.mjs",
   "outputDirectory": "dist",
   "functions": {
+    "api/trial.mjs": { "maxDuration": 60, "supportsCancellation": true },
     "api/map.mjs": { "maxDuration": 40, "supportsCancellation": true, "includeFiles": "api/_places.json" }
   },
   "headers": [

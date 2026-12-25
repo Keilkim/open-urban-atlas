@@ -6,9 +6,9 @@ globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 require('../app/catalog')
 require('../app/kits')
-const {items,expand}=AtlasKits
+const {items,expand,isYard}=AtlasKits
 const versions=new Set()
-assert.deepEqual(Object.keys(items).sort(),['kit.bike','kit.bus','kit.metro','kit.shade','kit.taxi','kit.tree'])
+assert.deepEqual(Object.keys(items).sort(),['kit.basketball','kit.bike','kit.bus','kit.futsal','kit.metro','kit.playground','kit.shade','kit.taxi','kit.tree'])
 assert.equal(expand(R.create('outside','__proto__',0,0)),null)
 const views=[0,90,180,270]
 for(const [key,item] of Object.entries(items)){
@@ -96,7 +96,7 @@ const G=AtlasGround
 const versioned=o=>({...o,version:ATLAS.items[o.code].version,sha256:ATLAS.items[o.code].sha256})
 const road=R.create('street','road.straight',0,5100,0,0,{repeat:4,roadWidthMm:7200})
 const walk=R.create('walk','sidewalk.paving',0,0,0,0,{repeat:8,walkHeightMm:150})
-const kits=Object.keys(items).map((key,i)=>versioned(R.create('set'+i,key,i*25000,0,90,200,{directionLocked:true,liftMm:200})))
+const kits=Object.keys(items).map((key,i)=>versioned(R.create('set'+i,key,i*25000,0,90,200,{...isYard(key)?{}:{directionLocked:true},liftMm:200})))
 AtlasKits.install(ATLAS)
 for(const kit of kits){
  const code=kit.code,meta=ATLAS.items[code]
@@ -104,6 +104,7 @@ for(const kit of kits){
  assert.deepEqual(meta.dependencies,Object.fromEntries(meta.layout.map(([,k])=>[k,ATLAS.items[k].sha256])))
  assert.equal(G.mounted(code),true)
  assert.deepEqual(G.expand(kit),expand(kit))
+ if(isYard(code))continue
  const root=R.create('fixture',code,0,0)
  assert.equal(AtlasFrontage.orient({...root,options:{directionLocked:true}},[road]),null)
  for(const angle of views){
@@ -116,7 +117,7 @@ for(const kit of kits){
 const scene={...ATLAS.scene,objects:kits}
 const loaded=AtlasScene.decode(scene)
 assert.deepEqual(loaded.objects,kits)
-assert.throws(()=>AtlasScene.decode({...scene,objects:[{...kits[0],sha256:'0'.repeat(64)}]}),/해시/)
+assert.throws(()=>AtlasScene.decode({...scene,objects:[{...kits[0],sha256:'0'.repeat(64)}]}),/다른 버전/)
 const parking=kits.find(o=>o.code==='kit.bike')
 const crowded=Array.from({length:2001},(_,i)=>({...parking,instanceId:'b'+i}))
 assert.throws(()=>AtlasScene.decode({...scene,objects:crowded}),/부품/)
@@ -140,6 +141,44 @@ for(const angle of views){
  assert.deepEqual(group.map(o=>o.position[2]),[150,150,150,150,0])
 }
 
+// Two sets do not interlock, two canopies do not hang in each other, and nothing
+// is put down inside a lift or on subway stairs. What an old drawing already has
+// may be moved, as long as it does not get worse.
+{
+ const C=AtlasConstraints,lift='transit.subway_elevator',stairs='transit.subway_stairs',shade='street_furniture.shade',bench='street_furniture.bench'
+ const at=(code,x,y,z=0,turn=0,id='b')=>({...R.create(id,code,x,y,turn),position:[x,y,z]})
+ for(const code of [...Object.keys(items),shade])for(const angle of views){
+  const [w,d]=ATLAS.items[code].design.dimensions,first=at(code,0,0,0,angle,'a'),place=(x,y)=>at(code,...R.rot([x,y],angle).slice(0,2),0,angle)
+  for(const [x,y] of [[0,0],[0,d-20],[w-20,0],[w/2,d/2]])assert.equal(C.check([first],null,place(x,y))?.blockerId,'a',code+' inside another one at '+[x,y])
+  for(const [x,y] of [[0,d],[w,0],[-w,d]])assert.equal(C.check([first],null,place(x,y)),null,code+' flush beside another one')
+  const old=place(0,d-900)
+  assert.equal(C.check([first,old],old,place(0,d-600)),null,code+' may be pulled out of an old overlap')
+  assert.equal(C.check([first,old],old,{...old,options:{...old.options,directionLocked:true}}),null)
+  assert.ok(C.check([first,old],old,place(0,d-1200)),code+' may not be pushed further in')
+ }
+ // A court or a playground keeps its ground like a building. People walk on it.
+ for(const code of Object.keys(items).filter(isYard)){
+  const [w,d]=ATLAS.items[code].design.dimensions,court=(y,o={})=>({...at(code,0,y,0,0,'a'),...o}),edge=1500+d/2
+  assert.equal(AtlasFrontage.orient(court(0),[road]),null,code+' has no front')
+  assert.equal(C.check([walk],null,court(edge)),null,code+' beside a sidewalk')
+  assert.equal(C.check([walk],null,court(edge-100))?.blockerId,'walk',code+' on a sidewalk')
+  assert.equal(C.check([road],null,court(5100))?.blockerId,'street',code+' on a street')
+  assert.equal(C.check([court(0)],null,at('building.villa',w/2,0,0,0,'house'))?.blockerId,'a','a house on '+code)
+  assert.match(C.check([court(0)],null,at('landscape.tree',0,0)).message,new RegExp(items[code].nameKo),'a tree on '+code)
+  for(const who of ['people.walking','people.running'])assert.equal(C.check([court(0)],null,at(who,0,0)),null,who+' on '+code)
+  const wider=C.planWidth([road,walk,court(-edge)],road,{...road,options:{...road.options,roadWidthMm:9600}})
+  assert.deepEqual(wider.changes.find(o=>o.instanceId==='a').position,[0,-edge-1200,0],code+' steps back with the sidewalk')
+ }
+ // A bench still goes into the room that a set leaves open, and under a canopy.
+ assert.equal(C.check([at('kit.shade',0,0,0,0,'a')],null,at(bench,-900,1500)),null)
+ assert.equal(C.check([at(shade,0,0,0,0,'a')],null,at(bench,0,0)),null)
+ for(const [code,y,z] of [[bench,2000,150],[lift,1100,219],['kit.bus',1000,225],['landscape.tree',0,300]])
+  assert.equal(C.check([at(lift,0,0,0,0,'a')],null,at(code,0,y,z))?.blockerId,'a',code+' on the ramp of a lift')
+ assert.equal(C.check([at(stairs,0,0,0,0,'a')],null,at(bench,0,-1000,-1500))?.blockerId,'a','a bench on the steps')
+ assert.equal(C.check([at(stairs,0,0,0,0,'a')],null,at('people.walking',0,-1000,-1500)),null,'people use them')
+ assert.equal(G.foundation([at(lift,0,0,0,0,'a')],at(lift,0,1100)).z,0,'a lift stands on the ground, not on the ramp of another one')
+}
+
 const fs=require('node:fs'),path=require('node:path')
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ua-group-'))
 try{
@@ -149,4 +188,4 @@ try{
  assert.deepEqual(JSON.parse(run('--json')),[{key:'kits',graph}])
  assert.match(run(),/kit\.metro/)
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}
-console.log('PASS · 6 kits, components, layout hashes, turns, road edits, metro heights, scene, graph and CLI')
+console.log('PASS · 9 kits, courts and playground, components, layout hashes, turns, road edits, metro heights, scene, graph and CLI')

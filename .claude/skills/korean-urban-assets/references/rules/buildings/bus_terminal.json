@@ -1,0 +1,282 @@
+{
+ "id": "bus_terminal",
+ "nameKo": "버스터미널",
+ "aliases": [
+  "시외버스터미널",
+  "여객자동차터미널",
+  "버스터미널 승차장",
+  "고속버스터미널"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.bus_terminal",
+ "descriptionKo": "버스가 비스듬히 대는 승강장과 대합실이 있는 건물.",
+ "parts": [
+  "대합실",
+  "승강장",
+  "긴 지붕",
+  "버스 유도 길",
+  "버스 주차장",
+  "매표소"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "버스 길 폭",
+   "unit": "mm",
+   "min": 6500,
+   "max": null,
+   "default": 6500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "한 방향이면 3.5 m 이상"
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "버스 대는 자리 길이",
+   "unit": "mm",
+   "min": 13000,
+   "max": null,
+   "default": 13000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bayWidthMm",
+   "labelKo": "버스 대는 자리 폭",
+   "unit": "mm",
+   "min": 3500,
+   "max": null,
+   "default": 3500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "지붕 아래 비울 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 5000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "platformWidthMm",
+   "labelKo": "걷는 길 폭",
+   "unit": "mm",
+   "min": 800,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bays",
+   "labelKo": "승차 자리 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 6,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값. 넓이는 하루 이용 인원으로 정한다(R5)"
+  },
+  {
+   "key": "slopePercent",
+   "labelKo": "버스 길 기울기",
+   "unit": "%",
+   "min": null,
+   "max": 10,
+   "default": 0,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R10"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "layout",
+   "labelKo": "버스 대는 방법",
+   "options": [
+    "비스듬히",
+    "나란히"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "berth",
+   "labelKo": "버스 세우는 각도",
+   "options": [
+    "직각",
+    "비스듬히"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "읍내 작은 터미널",
+   "params": {
+    "bays": 3
+   },
+   "whyKo": "하루 500명 이하: 대합실 60㎡"
+  },
+  {
+   "nameKo": "시 터미널",
+   "params": {
+    "bays": 12
+   },
+   "whyKo": "하루 5,000명쯤: 대합실 432㎡"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "육교 밑이나 폭 6.5 m가 안 되는 길에는 출입구를 못 낸다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "vehicle.bus",
+   "ruleKo": "버스 길이보다 긴 13 m 자리가 필요하다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제5조제2호",
+   "force": "must",
+   "quote": "유도차로의 노폭은 6.5미터 이상으로 할 것. 다만, 유도차로가 일방통행인 경우에는 3.5미터 이상으로 할 수 있다.",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "터미널 안 버스 길"
+  },
+  {
+   "ref": "R2",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제6조제1호",
+   "force": "must",
+   "quote": "길이 13미터 이상, 너비 3.5미터 이상으로 하고",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "버스 한 대 자리"
+  },
+  {
+   "ref": "R3",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제5조제3호",
+   "force": "must",
+   "quote": "4.5미터 이상으로 할 것",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "위로 비울 높이"
+  },
+  {
+   "ref": "R4",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제8조제1호",
+   "force": "must",
+   "quote": "통로의 너비는 80센티미터 이상으로 하여",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "사람이 걷는 길"
+  },
+  {
+   "ref": "R5",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "별표 (2024. 12. 17. 개정)",
+   "force": "must",
+   "quote": "500 이하        1     4   60    91 46       12  200",
+   "file": "annex/여객자동차터미널규칙_별표_최소설치기준.txt",
+   "meaningKo": "하루 500명 이하: 대합실 60㎡, 승차장 91㎡, 하차장 46㎡, 버스 주차장 200㎡"
+  },
+  {
+   "ref": "R9",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "별표 (2024. 12. 17. 개정)",
+   "force": "must",
+   "quote": "4,501 ～ 6,500 4 13       432   349 136 55       829",
+   "file": "annex/여객자동차터미널규칙_별표_최소설치기준.txt",
+   "meaningKo": "하루 4,501~6,500명: 대합실 432㎡, 승차장 349㎡, 하차장 136㎡, 버스 주차장 829㎡"
+  },
+  {
+   "ref": "R6",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "승강장, 대기실 및 여객통로는 지붕을 덮고 비나 바람을 막을 수 있도록 해야 한다.",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "승강장에는 지붕이 있어야 한다"
+  },
+  {
+   "ref": "R7",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제3조제1호다목",
+   "force": "must",
+   "quote": "육교 밑의 도로, 노폭이 6.5미터 미만인 도로 또는 종단 경사가 10퍼센트를 넘는 도로",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "이런 길에는 출입구를 못 낸다"
+  },
+  {
+   "ref": "R8",
+   "law": "건축법 시행령",
+   "article": "별표 1 제8호가목",
+   "force": "must",
+   "quote": "여객자동차터미널\n나. 철도시설",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 운수시설"
+  },
+  {
+   "ref": "RZ",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제32조제1호마목",
+   "force": "must",
+   "quote": "준주거지역ㆍ중심상업지역ㆍ일반상업지역ㆍ유통상업지역ㆍ준공업지역ㆍ자연녹지지역 및 계획관리지역에 한정하여 설치할 것.",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘 수 있는 용도지역"
+  },
+  {
+   "ref": "R10",
+   "law": "여객자동차터미널 구조 및 설비기준에 관한 규칙",
+   "article": "제5조제5호",
+   "force": "must",
+   "quote": "유도차로 및 조차장소의 경사부분의 기울기는 10퍼센트 이내일 것",
+   "file": "statutes/여객자동차터미널구조및설비기준에관한규칙__국토교통부령.md",
+   "meaningKo": "버스 길의 기울기는 10 % 안이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기는 이용 인원으로 정한다. 둘 수 있는 용도지역은 따로 정해져 있다(RZ)."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "도시에 한두 곳이지만 길·승강장 숫자가 분명하다",
+ "order": 265
+}

@@ -1,0 +1,214 @@
+{
+ "id": "levee_small",
+ "nameKo": "소하천 둑",
+ "aliases": [
+  "소하천 제방",
+  "개천 둑"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.levee_small",
+ "descriptionKo": "마을 옆 작은 하천의 낮은 둑. 큰 하천 둑보다 좁고 비탈이 조금 더 급하다. 새 소하천은 둑을 쌓지 않고 땅을 파낸 모양을 먼저 쓴다.",
+ "parts": [
+  "둑마루(윗면)",
+  "비탈",
+  "물길 옆 길"
+ ],
+ "params": [
+  {
+   "key": "crestWidthMm",
+   "labelKo": "둑마루 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "홍수량이 1초에 100㎥ 미만이면 2.5 m, 200 미만 3.0 m, 500까지 4.0 m가 가장 좁은 값이다"
+  },
+  {
+   "key": "freeboardMm",
+   "labelKo": "여유 높이 (큰 홍수의 물 높이 위로 더 쌓는 높이)",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 600,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "홍수량 200㎥ 이상은 0.8 m. 둑 높이가 1 m보다 낮은 아주 작은 하천은 0.3 m까지 줄인다(R6)"
+  },
+  {
+   "key": "slopeN",
+   "labelKo": "비탈 기울기",
+   "unit": "ratio",
+   "min": 2,
+   "max": null,
+   "default": 2,
+   "step": 0.5,
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R8"
+   ],
+   "note": "1:n. 높이 1에 가로 2 이상. 땅 모양 때문에 어쩔 수 없으면 더 급하게 할 수 있다(R8)"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "둑 높이 (땅에서 둑마루까지)",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 숫자가 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "section",
+   "labelKo": "모양",
+   "options": [
+    "땅을 파낸 모양",
+    "둑을 쌓은 모양"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "좁은 소하천 둑",
+   "params": {
+    "crestWidthMm": 2500,
+    "freeboardMm": 600,
+    "heightMm": 1000
+   },
+   "whyKo": "1초에 100㎥보다 적게 흐른다"
+  },
+  {
+   "nameKo": "보통 소하천 둑",
+   "params": {
+    "crestWidthMm": 3000,
+    "freeboardMm": 600,
+    "heightMm": 1500
+   },
+   "whyKo": "1초에 100~200㎥"
+  },
+  {
+   "nameKo": "큰 소하천 둑",
+   "params": {
+    "crestWidthMm": 4000,
+    "freeboardMm": 800,
+    "heightMm": 2000
+   },
+   "whyKo": "1초에 200~500㎥"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "새 소하천은 둑 없이 땅을 파낸 모양으로 그린다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "water.flood_wall",
+   "ruleKo": "자리가 모자라면 둑마루 위에 1 m 이하의 벽을 세운다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 표 4.2-2",
+   "force": "must",
+   "quote": "계획홍수량(㎥/sec) 둑마루 폭(m) 100 미만 2.5 이상 100 ∼ 200 3.0 이상 200 ∼ 500 4.0 이상",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 둑마루는 2.5, 3.0, 4.0 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 표 4.2-1",
+   "force": "must",
+   "quote": "계획홍수량(㎥/sec) 여유고(m) 200 미만 0.6 이상 200 ∼ 500 0.8 이상",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 둑의 여유 높이는 0.6 m, 물이 많으면 0.8 m다."
+  },
+  {
+   "ref": "R3",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.3(2)",
+   "force": "must",
+   "quote": "제방의 비탈경사는 1:2.0 보다 완만하게 설치함을 원칙으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 둑은 1:2보다 완만하게 한다."
+  },
+  {
+   "ref": "R4",
+   "law": "소하천설계기준",
+   "article": "제7장 제1절 2.7(3)",
+   "force": "must",
+   "quote": "부득이한 경우를 제외하고는 신설 소하천은 굴입하도 방식으로 계획한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "새 소하천은 둑을 쌓지 않고 땅을 파낸 모양으로 만든다."
+  },
+  {
+   "ref": "R5",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.5(3)",
+   "force": "must",
+   "quote": "홍수방어벽은 토사제방의 둑마루 표면에서 여유고를 포함한 상단까지의 높이가 1m 이하가 되도록 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "둑 위 물막이벽은 1 m 이하로 한다."
+  },
+  {
+   "ref": "R6",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.1(3)",
+   "force": "exception",
+   "quote": "다만, 계획홍수량이 50㎥/s 이하이고 제방고가 1.0m 이하인 소하천에서는 제방의 여유고를 0.3m 이상으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "아주 작은 소하천은 0.3 m까지 줄인다."
+  },
+  {
+   "ref": "R7",
+   "law": "소하천정비법 시행령",
+   "article": "제2조",
+   "force": "must",
+   "quote": "평균 하천 폭이 2미터 이상이고 시점(始點)에서 종점(終點)까지의 전체길이가 500미터 이상인 것이어야 한다.",
+   "file": "statutes/소하천정비법__시행령.md",
+   "meaningKo": "소하천은 평균 폭 2 m, 길이 500 m부터다."
+  },
+  {
+   "ref": "R8",
+   "law": "소하천설계기준",
+   "article": "제7장 제2절 4.2.3(3)",
+   "force": "exception",
+   "quote": "부득이 하게 비탈경사를 1:2.0 보다 급하게 결정해야 하는 경우에는 제방 또는 지반의 토질조건, 홍수지속시간 등을 고려하여",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "땅 모양 때문에 어쩔 수 없으면 안전을 따져 본 뒤 1:2보다 급하게 할 수 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "동네에서 가장 흔한 하천이고 숫자가 표로 정해져 있다",
+ "order": 168
+}

@@ -1,0 +1,154 @@
+{
+ "id": "construction_walkway",
+ "nameKo": "공사장 옆 임시 보행로",
+ "aliases": [
+  "보행안전통로",
+  "안전도우미 통로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.construction_walkway",
+ "descriptionKo": "공사 때문에 보도를 막았을 때 옆에 내는 임시 길. 바닥판, 울타리, 때로는 지붕이 있다.",
+ "parts": [
+  "임시 바닥판",
+  "울타리",
+  "지붕",
+  "안내판",
+  "조명"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "걷는 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "어쩔 수 없으면 1.2 m까지 된다."
+  },
+  {
+   "key": "headroomMm",
+   "labelKo": "머리 위 빈 높이",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "임시 길만의 숫자는 없어 보도 기준을 썼다."
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": 2000,
+   "max": 60000,
+   "default": 10000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 없는 그림용 값이다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "없음",
+    "낙하물 막는 지붕"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "차도 쪽 임시 길",
+   "params": {
+    "widthMm": 2000,
+    "roof": "없음"
+   },
+   "whyKo": "차도 한 줄을 막아 낸다"
+  },
+  {
+   "nameKo": "지붕 있는 통로",
+   "params": {
+    "widthMm": 2000,
+    "roof": "낙하물 막는 지붕"
+   },
+   "whyKo": "건물 바로 옆을 지날 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.construction_fence",
+   "ruleKo": "공사장 울타리 바깥에 붙인다",
+   "refs": []
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "바닥은 미끄럽지 않고 평평해야 한다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 2 제2호",
+   "force": "must",
+   "quote": "최소 2.0미터 이상의 보행안전통로의 유효폭을 확보하여야 한다.",
+   "file": "annex/보행안전법시행규칙_별표2_보행안전통로.txt",
+   "meaningKo": "공사장 옆 임시 보행로는 폭 2 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 2 제2호 단서",
+   "force": "exception",
+   "quote": "지형상 불가능하거나 기존 도로의 증축ᆞ개축 시 불가피하다고 인정되는 경우에는 1.2미터이상으로 완화할 수 있다.",
+   "file": "annex/보행안전법시행규칙_별표2_보행안전통로.txt",
+   "meaningKo": "어쩔 수 없으면 1.2 m까지 된다"
+  },
+  {
+   "ref": "R3",
+   "law": "보도 설치 및 관리 지침(국토교통부 예규 제321호)",
+   "article": "2-6",
+   "force": "must",
+   "quote": "보도 및 자전거도로의 시설한계 높이는 2.5m 이상으로 하며",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "보도 위로 2.5 m를 비운다"
+  },
+  {
+   "ref": "R4",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 2 제3호",
+   "force": "must",
+   "quote": "미끄럽지 않고 평평하게 설치되어야 하며",
+   "file": "annex/보행안전법시행규칙_별표2_보행안전통로.txt",
+   "meaningKo": "바닥은 미끄럽지 않고 평평하다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공사장 부품은 있는데 사람이 지나는 길이 없다",
+ "unknownsKo": [
+  "지붕 높이와 기둥 간격 숫자가 없다"
+ ],
+ "order": 104
+}

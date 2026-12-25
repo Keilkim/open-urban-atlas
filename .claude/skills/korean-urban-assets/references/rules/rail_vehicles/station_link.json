@@ -1,0 +1,186 @@
+{
+ "id": "station_link",
+ "nameKo": "역 연결 통로",
+ "aliases": [
+  "환승 통로",
+  "지하철 연결 통로"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "transit.station_link",
+ "descriptionKo": "역과 역, 역과 버스 타는 곳을 잇는 통로. 땅속 길이거나 2층 다리다.",
+ "parts": [
+  "바닥",
+  "벽",
+  "천장",
+  "무빙워크",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "clearWidthMm",
+   "labelKo": "통로 유효폭(걸리는 것 없이 걷는 폭)",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 4000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "천장 높이",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "rampWidthMm",
+   "labelKo": "경사로 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "예외: 고쳐 짓는 역은 1,500까지"
+  }
+ ],
+ "choices": [
+  {
+   "key": "place",
+   "labelKo": "위치",
+   "options": [
+    "땅속 통로",
+    "2층 다리 통로"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "open",
+   "labelKo": "쓰는 사람",
+   "options": [
+    "누구나 지나는 통로",
+    "승객만 쓰는 통로"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본 통로",
+   "params": {
+    "clearWidthMm": 4000
+   },
+   "whyKo": "두 줄로 오가는 폭"
+  },
+  {
+   "nameKo": "좁은 통로",
+   "params": {
+    "clearWidthMm": 3000
+   },
+   "whyKo": "규칙이 정한 가장 좁은 폭"
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.elevated_station",
+   "ruleKo": "2층 다리면 길 양쪽 보도를 잇는 육교처럼 쓴다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "다리 통로는 찻길 위로 4.5 m 이상 띄운다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.4.1(1)7)",
+   "force": "must",
+   "quote": "통로의 최소유효폭은 3m 이상으로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "갈아타는 통로는 폭 3 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.4.1(1)8)",
+   "force": "must",
+   "quote": "개방감을 위하여 통로 높이(천장 높이)는 3m 이상으로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "통로 천장은 3 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호마목1)가)",
+   "force": "must",
+   "quote": "경사로의 유효폭은 2미터 이상으로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "새 역의 경사로는 폭 2 m 이상이다"
+  },
+  {
+   "ref": "R4",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호마목1)가)",
+   "force": "exception",
+   "quote": "2미터 이상의 유효폭을 확보하기 곤란한 때에는 1.5미터까지 완화할 수 있다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "고쳐 짓는 역은 1.5 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R5",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.4.2(1)2)",
+   "force": "recommended",
+   "quote": "가급적 전용통로보다는 겸용통로를 설치한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "되도록 누구나 지나는 통로로 만든다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "찻길 위로 4.5 m는 비워 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 환승역에만 있다. 육교나 지하보도 자산을 늘려 쓰면 된다",
+ "unknownsKo": [
+  "지하보도와 겹치는 시설이라 보행 분야 표와 맞춰야 한다"
+ ],
+ "order": 129
+}

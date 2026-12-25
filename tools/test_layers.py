@@ -26,7 +26,10 @@ def check(browser, source):
         if opts and p.is_visible('#pickSettings'):
             click('#pickSettings')
         for key,value in (opts or {}).items():
-            if key=='repeat':
+            if key=='roadLength':
+                p.fill('#roadLength',str(value))
+                p.press('#roadLength','Enter')
+            elif key=='repeat':
                 for _ in range(value-1):
                     click('#widen')
             else:
@@ -64,7 +67,8 @@ def check(browser, source):
         assert p.get_attribute('#paletteDirections','aria-label')=='장면 시점'
         # The arrow shaft runs from (4,12) to (21,12) in SVG space.
         # Check the displayed vector in screen coordinates, where Y grows down.
-        for angle,direction in [(135,[-1,-1]),(225,[-1,1]),(315,[1,1]),(45,[1,-1])]:
+        # It points north, like the N of the dial, once that direction is chosen.
+        for angle,direction in [(135,[1,1]),(225,[-1,1]),(315,[-1,-1]),(45,[1,-1])]:
             selector=f'#paletteDirections [data-angle="{angle}"]'
             click('#chooseView')
             vector=p.locator(selector+' svg path').evaluate("""path=>{
@@ -78,6 +82,10 @@ def check(browser, source):
             assert p.get_attribute(selector,'aria-pressed')=='true'
             assert p.locator('#paletteDirections [aria-pressed="true"]').count()==1
             assert p.inner_text('#degrees')==str(angle)+'°'
+            assert p.evaluate("""()=>{
+              const box=n=>n.getBoundingClientRect(),dial=box(document.querySelector('#dial .rim')),n=box(document.querySelector('#dialHand circle'))
+              return [n.x+n.width/2-dial.x-dial.width/2,n.y+n.height/2-dial.y-dial.height/2].map(Math.sign)
+            }""")==direction
         codes=set(p.evaluate('ATLAS.taxonomy.map(row=>row.code)'))
         trees={'landscape.'+name for name in ('tree','zelkova','ginkgo','plane','cherry','sapling','green_strip')}
         approved = set(p.evaluate("Object.keys(AtlasApproved).map((_,i)=>'community.'+i)"))
@@ -89,12 +97,13 @@ def check(browser, source):
         }
         detail.update(c for c in codes if c.startswith(('curb.','traffic_control.marking.','micro_detail.'))
                       and c!='curb.ramp')
+        detail.update(c for c in codes if c.endswith('_floor'))
         assert detail <= codes
         codes-=detail | set(p.evaluate("ATLAS.taxonomy.filter(o=>AtlasMounts.label(o.code)).map(o=>o.code)"))
         codes.update(approved)
         basic={'road.straight','sidewalk.paving','road.intersection.four_way','building.commercial',
                'building.villa','landscape.sapling','people.walking'}|approved
-        dynamic_count=19+len(approved)
+        dynamic_count=23+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(basic))]:
             if p.is_hidden('#motionFilterButton'):
                 click('#filterToggle')
@@ -111,13 +120,13 @@ def check(browser, source):
         click('#blank')
         place('sidewalk.paving',0,-5100,{'walkHeight':150,'repeat':3})
         place('sidewalk.paving',0,5100,{'walkHeight':0,'repeat':3})
-        place('road.straight',0,0,{'edgeLines':'left','repeat':2})
+        place('road.straight',0,0,{'edgeLines':'left','roadLength':14.4})
         assert count('curb-top')==1
         assert count('edge-left')>0 and count('edge-right')==0
         place('crossing.assembly',0,1200)
         assert count('slope')==1
         select(0,0)
-        assert '150 → 0' in p.inner_text('.landingStatus') and '0 mm 유지' in p.inner_text('.landingStatus')
+        assert '턱 15 cm를 차도 높이로 낮춤' in p.inner_text('.landingStatus') and '턱 없음' in p.inner_text('.landingStatus')
         click('#toggleProperties')
         p.select_option('#lowering',value='off')
         assert count('slope')==0

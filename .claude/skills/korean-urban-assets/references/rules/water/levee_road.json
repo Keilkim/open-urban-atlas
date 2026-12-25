@@ -1,0 +1,164 @@
+{
+ "id": "levee_road",
+ "nameKo": "둑길 차도",
+ "aliases": [
+  "제방도로",
+  "천변도로",
+  "제방겸용도로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.levee_road",
+ "descriptionKo": "둑 윗면을 지나는 찻길. 벚나무가 늘어선 천변길이 이 모양이다.",
+ "parts": [
+  "차도",
+  "보도",
+  "하천으로 가는 횡단보도",
+  "낮은 난간"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "차도 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "둑마루 폭 안에 들어가야 한다. 둑마루는 홍수량에 따라 4~7 m 이상이다(R6)"
+  },
+  {
+   "key": "clearLaneMm",
+   "labelKo": "나무 옆에 남기는 차 다닐 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "파낸 하천의 길가에 나무를 심을 때"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "외길 둑길",
+   "params": {
+    "widthMm": 4000,
+    "clearLaneMm": 2500
+   },
+   "whyKo": "작은 하천 둑"
+  },
+  {
+   "nameKo": "두 차로 천변도로",
+   "params": {
+    "widthMm": 6500,
+    "clearLaneMm": 3000
+   },
+   "whyKo": "둑마루가 넓은 큰 하천"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "하천으로 건너가는 횡단보도를 둔다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "water.levee",
+   "ruleKo": "물 쪽 비탈의 턱에는 차도를 놓지 않는다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "water.bridge",
+   "ruleKo": "둑보다 물 쪽에서 다리 밑을 지나는 차도는 만들지 않는다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천점용허가 세부기준",
+   "article": "제39조제2항제4호",
+   "force": "must",
+   "quote": "제방 상단이 도로인 경우에는 2.5m 이상의 차량통행대를 확보하여 차량의 통행에 지장이 되지 않도록 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "파낸 하천의 길가에 나무를 심으면 차 다닐 폭 2.5 m를 남긴다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 50 05 4.1.6(8)①",
+   "force": "must",
+   "quote": "계획홍수량이 100 ㎥/s 미만이고 하천폭이 10 m 미만의 소규모 하천의 경우에는 자동차가 소통할 수 있는 최소 폭인 2.5 m 이상의 관리용 도로가 필요하다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "폭 10 m 미만인 작은 하천에도 차 한 대가 지나는 2.5 m 길을 둔다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천점용허가 세부기준",
+   "article": "제22조제2항제4호",
+   "force": "must",
+   "quote": "하천으로의 접근이 가능한 횡단보도 등을 설치할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "둑길 차도에는 하천으로 건너가는 횡단보도를 둔다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천점용허가 세부기준",
+   "article": "제22조제1항제1호",
+   "force": "must",
+   "quote": "제방의 앞비탈면 소단에는 설치하지 않도록 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "차도는 물 쪽 비탈의 턱에 놓지 않는다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천점용허가 세부기준",
+   "article": "제22조제2항제3호",
+   "force": "must",
+   "quote": "제방으로부터 하천 측의 교량 밑으로 지나는 도로를 설치하지 않도록 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "둑보다 물 쪽에서 다리 밑을 지나는 차도는 만들지 않는다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "200 미만 4 200 이상 5,000 미만 5 5,000 이상 10,000 미만 6 10,000 이상 7",
+   "file": "annex/하천의구조시설기준규칙_별표3_둑마루폭.txt",
+   "meaningKo": "둑마루 폭은 홍수량에 따라 4, 5, 6, 7 m 이상이다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제6항",
+   "force": "recommended",
+   "quote": "제방의 윗부분 또는 비탈면에 관리용 도로를 설치할 수 있다.",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "둑 위나 비탈에 관리용 길을 낼 수 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "차도 조각을 둑 위에 얹으면 된다",
+ "unknownsKo": [
+  "둑길 차도의 폭을 따로 정한 숫자는 없다"
+ ],
+ "order": 202
+}

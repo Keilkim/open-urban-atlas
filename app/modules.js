@@ -18,10 +18,10 @@ function label(c,count=1){
  return (Path.supports(c)?'60 × 60 cm':cm(n)+' 단위')+' · '+count+'칸'+(count>1&&!Path.supports(c)?' · '+length(n*count):'')
 }
 function guide(c){
- if(Path.supports(c))return c.endsWith('.line')?'드래그를 따라 돌기가 나란히 놓이고 꺾이는 칸은 점형으로 바뀝니다.':'드래그하면 빈 칸에만 점형 블록이 놓입니다.'
- if(c===Row.bike)return '차도나 보도를 따라 끌어 이어 놓으세요. 자전거와 화살표는 '+length(step(c)*Row.markEvery)+'마다 표시합니다.'
- if(c==='drainage.trench')return '차도나 보도 방향에 맞춰집니다. 길게 끌면 같은 간격으로 이어집니다.'
- return '첫 칸에서 끌어 길이를 정하세요. 반대로 끌면 줄어듭니다.'
+ if(Path.supports(c))return c.endsWith('.line')?'끄는 대로 돌기가 나란히 놓이고 꺾이는 칸은 점형으로 바뀌어요.':'끌면 빈 칸에만 점형 블록이 놓여요.'
+ if(c===Row.bike)return '차도나 보도를 따라 끌어 이어 놓으세요. 자전거와 화살표는 '+length(step(c)*Row.markEvery)+'마다 표시해요.'
+ if(c==='drainage.trench')return '차도나 보도 방향에 맞춰져요. 길게 끌면 같은 간격으로 이어져요.'
+ return '첫 칸에서 끌어 길이를 정하세요. 반대로 끌면 줄어들어요.'
 }
 // Moving or copying a cell must not stack it over an occupied one.
 // A brush can cross occupied cells instead, handled in its stroke planner.
@@ -34,8 +34,22 @@ function conflict(item,objects){
   if(other.code!==code&&!(Path.supports(code)&&Path.supports(other.code))&&
    !(code.startsWith('curb.straight.')&&other.code.startsWith('curb.straight.')))continue
   if(root.AtlasConstraints.overlapArea(item,other,a)>.001)
-   return {blockerId:other.instanceId,message:'이미 채운 칸과 겹칩니다. 빈 칸이나 줄 끝으로 옮기세요.'}
+   return {blockerId:other.instanceId,message:'이미 채운 칸과 겹쳐요. 빈 칸이나 줄 끝으로 옮기세요.'}
  }
+}
+// Loose things stand at a distance from each other. What is left out here is
+// single, like a shelter or a sign, and never comes in a row.
+const apart={'street_furniture.bollard':1500,'street_furniture.streetlight':15000,'utility.pole':25000,
+ 'street_furniture.bench':5000,'street_furniture.bin':10000,'street_furniture.planter':3000}
+const flush=/^(road|sidewalk|crossing|curb)\.|^drainage\.(gutter|grate)|\.(grass|bike_rack)$/
+// Centre to centre for things of this size, 0 for a single one.
+function spacing(code,size){
+ const {isTree,accessory}=root.AtlasAvenue
+ if(flush.test(code)||!root.ATLAS.items[code])return size
+ if(code.startsWith('vehicle.'))return size+700
+ if(code.startsWith('people.'))return size+900
+ const mm=apart[code]||(isTree(code)||accessory(code)?6000:0)
+ return mm&&Math.max(mm,size)
 }
 const siteFence='street_furniture.construction_fence',siteGate='street_furniture.construction_gate'
 function join(candidate,targets,reach){
@@ -74,7 +88,7 @@ function join(candidate,targets,reach){
     return tile?Math.max(box[i]+board/2,Math.min(box[i+2]-board/2,at)):at
    }
    const q=[cell(0),cell(1),p[2]]
-   const label=tile?'보도 한 칸에 5 × '+Math.floor((o.options.walkWidthMm??3000)/board)+'칸':'기존 점자블록에 맞춤'
+   const label=tile?'보도 한 칸에 '+Math.floor((o.options.lengthMm??3000)/board)+' × '+Math.floor((o.options.walkWidthMm??3000)/board)+'칸':'기존 점자블록에 맞춤'
    offer(o,q,candidate.rotation,label,tile?board:0)
    continue
   }
@@ -105,7 +119,8 @@ function join(candidate,targets,reach){
    if(Math.abs(Math.abs(raw)-end)>reach)continue
    offer(o,at(dir*end),rotation,'공사장 입구와 울타리 연결')
   }else if(Math.abs(raw)<edge&&!(options.repeat>1)){
-   offer(o,at(-edge+(Math.floor((raw+edge)/n)+.5)*n),rotation,'기존 칸에서 이어 놓기')
+   // The piece under the hand comes before the end of another row nearby.
+   offer(o,at(-edge+(Math.floor((raw+edge)/n)+.5)*n),rotation,'기존 칸에서 이어 놓기',Math.abs(delta)<=root.ATLAS.items[o.code].design.dimensions[1]/2?-n:0)
   }else{
    const end=edge+n*(options.repeat||1)/2
    if(Math.abs(Math.abs(raw)-end)>Math.max(n/2,Math.min(reach,n*.7)))continue
@@ -134,5 +149,5 @@ function outline(item,project,view,scale){
   (guide?'<path d="'+guide+'" opacity=".4" stroke-dasharray="'+3/scale+' '+3/scale+'"/>':'')+
   '<path d="'+cell(0,0)+'" fill="#19ad91" fill-opacity=".08"/></g>'
 }
-root.AtlasModules={supports,step,badge,label,guide,join,outline,conflict}
+root.AtlasModules={supports,step,badge,label,guide,join,outline,conflict,spacing}
 })(globalThis)

@@ -1,0 +1,169 @@
+{
+ "id": "church",
+ "nameKo": "교회·성당·절",
+ "aliases": [
+  "교회",
+  "성당",
+  "사찰",
+  "종교시설"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.religious",
+ "descriptionKo": "교회는 뾰족한 첨탑과 십자가, 절은 기와지붕과 마당이 있다.",
+ "parts": [
+  "예배당",
+  "첨탑",
+  "십자가",
+  "계단 입구",
+  "기와지붕(절)"
+ ],
+ "params": [
+  {
+   "key": "hallAreaM2",
+   "labelKo": "모이는 방 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 800,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "500㎡가 안 되면 제2종 근린생활시설, 넘으면 종교시설"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 32000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "몸통 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 14000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "spireMm",
+   "labelKo": "첨탑 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "건물과 떨어져 따로 세우는 첨탑은 4 m를 넘으면 신고한다(R3). 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "교회",
+    "성당",
+    "절"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "상가 교회",
+   "params": {
+    "kind": "교회",
+    "hallAreaM2": 300,
+    "widthMm": 12000,
+    "depthMm": 14000,
+    "heightMm": 10000,
+    "spireMm": 4000
+   },
+   "whyKo": "상가 건물 위층과 작은 첨탑"
+  },
+  {
+   "nameKo": "동네 교회",
+   "params": {
+    "kind": "교회"
+   },
+   "whyKo": "첨탑이 높은 건물"
+  },
+  {
+   "nameKo": "절",
+   "params": {
+    "kind": "절",
+    "hallAreaM2": 200,
+    "widthMm": 16000,
+    "depthMm": 11000,
+    "heightMm": 9000,
+    "spireMm": 0
+   },
+   "whyKo": "기와지붕 한 채"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제4호나목",
+   "force": "must",
+   "quote": "종교집회장[교회, 성당, 사찰, 기도원, 수도원, 수녀원, 제실(祭室), 사당, 그 밖에 이와 비슷한 것을 말한다. 이하 같다]으로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 500제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "작은 종교 시설"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 1 제6호가목",
+   "force": "must",
+   "quote": "종교집회장으로서 제2종 근린생활시설에 해당하지 아니하는 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "큰 종교 시설"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "제118조제1항제3호",
+   "force": "must",
+   "quote": "높이 4미터를 넘는 장식탑, 기념탑, 첨탑, 광고탑, 광고판, 그 밖에 이와 비슷한 것",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "건물과 떨어져 따로 세우는 탑은 4 m를 넘으면 신고한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "동네마다 있고 첨탑이 거리 모습을 만든다",
+ "order": 281
+}

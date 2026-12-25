@@ -40,7 +40,7 @@
     4200
   ],
   "dependencies": {
-    "crossing.assembly": "3c87b62b231a8c6b16e9df27c0a9138983fd92438ff3ad46af62d4d1b4eb4743",
+    "crossing.assembly": "22e36c61e87cf633250c3e86ae7a9d5c0854d715d4e07e448ac60b58d1b02b97",
     "crossing.zebra": "a6859505b5bf2459d6504b81e8f76861d5cbe5fe8cfdc1dba60016236d7c7d34",
     "curb.ramp": "ad71c5b06c4d9fc9166435231a38a8f6fb424a4d5c457117aa134d82bacaf0ad",
     "curb.straight.high": "24aa4cb0ac92ba26b36e0a8befeec42f76bfaff5c64d126b28be0381150bcbe1",
@@ -57,7 +57,7 @@
     "traffic_control.signal.pole": "96f3790bc1115c962cb90e2600bea5e2d25530215282bb56a26e3cde973f2a1b"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
+  "generatorSha256": "5dcc64f05f0a17f6dc0bffb85768ce07cebdaa8b0e2c4af25249c82d8984a6ee",
   "parts": [
     {
       "instanceId": "recipe1/center",

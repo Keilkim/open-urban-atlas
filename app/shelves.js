@@ -3,21 +3,22 @@
 window.AtlasShelves=(()=>{
 'use strict'
 const shelves=[
- ['all','기본','all'],['road','길','road'],['building','건물','building'],['nature','나무','tree'],
+ ['all','기본','all'],['road','길','road'],['building','건물','building'],['landmark','명소','landmark'],['nature','나무','tree'],
  ['transit','교통','bus'],['people','사람','people'],['stuff','시설','bench'],['kits','세트','layers']
 ]
 const first={
  all:['road.straight','sidewalk.paving','road.intersection.four_way','building.commercial','building.villa','landscape.sapling','people.walking'],
- road:['road.straight','sidewalk.paving','crossing.assembly','curb.ramp','road.intersection.four_way'],
- building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school'],
+ road:['road.straight','sidewalk.paving','water.stream','crossing.assembly','crossing.footbridge','curb.ramp','road.intersection.four_way'],
+ building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school','building.public'],
+ landmark:['landmark.lotte_world_tower','landmark.n_seoul_tower','landmark.building_63','landmark.gwanghwamun','landmark.sungnyemun','landmark.ddp','landmark.national_assembly','landmark.trade_tower','landmark.jongno_tower'],
  nature:['landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
  transit:['vehicle.bus','vehicle.car','vehicle.taxi','vehicle.bicycle','transit.bus_stop.assembly','transit.subway_entrance','transit.subway_elevator','transit.subway_vent'],
  people:['people.walking','people.standing','people.accompanied_child','people.wheelchair'],
  stuff:['street_furniture.streetlight','street_furniture.bench','street_furniture.shade','street_furniture.bin','street_furniture.fence','street_furniture.bollard'],
- kits:['road.intersection.four_way','crossing.assembly','kit.bus','kit.tree','kit.metro','kit.shade','kit.bike','kit.taxi']
+ kits:['road.intersection.four_way','crossing.assembly','kit.bus','kit.tree','kit.metro','kit.shade','kit.bike','kit.taxi','kit.playground','kit.basketball','kit.futsal']
 }
-const families={road:'road',sidewalk:'road',curb:'road',crossing:'road',traffic_control:'road',
- building:'building',landscape:'nature',transit:'transit',vehicle:'transit',people:'people'}
+const families={road:'road',water:'road',sidewalk:'road',curb:'road',crossing:'road',traffic_control:'road',
+ building:'building',landmark:'landmark',landscape:'nature',transit:'transit',vehicle:'transit',people:'people'}
 // These parts still belong to the catalogue and to scenes created in older
 // versions. Only the street geometry creates new ones.
 const automatic=code=>!!code&&(code.startsWith('curb.')&&code!=='curb.ramp'||
@@ -31,7 +32,8 @@ const details=[
  'micro_detail.paving_crack','micro_detail.patch','micro_detail.stain','micro_detail.fastener'
 ]
 function available(code,query=''){
- if(automatic(code)||code==='landscape.tree_support'||code==='road.curve')return false
+ // The floor of a court belongs to its set.
+ if(automatic(code)||code.endsWith('_floor')||code==='landscape.tree_support'||code==='road.curve')return false
  return !!query.trim()||!details.includes(code)&&!window.AtlasMounts.label(code)
 }
 function basic(code){return first.all.includes(code)||/^(drawing|community|library)\./.test(code)}
@@ -56,9 +58,11 @@ function additions(host){
  if(host.code==='road.lane.bike')tools.push('vehicle.bicycle')
  return tools
 }
+// A set is put together from other drawings. A bridge is one thing.
+const isKit=code=>Object.keys(ATLAS.items[code]?.dependencies||{}).length>0
 function matches(shelf,code,group){
  if(shelf==='all')return true
- if(shelf==='kits')return !!ATLAS.items[code]?.recipeId
+ if(shelf==='kits')return isKit(code)
  if(code==='street_furniture.planter')return shelf==='nature'
  if(code.startsWith('street_furniture.construction_')&&shelf==='building')return true
  if(code==='traffic_control.signal.assembly'&&shelf==='transit')return true
@@ -84,37 +88,39 @@ function sync(node,shelf){
 // Shortcuts follow the current selection. A user can start in any order.
 const actions={
  road:['road','차도 그리기','road','road.straight'],
- walk:['layers','보도 깔기','road','sidewalk.paving'],
- moreWalk:['layers','보도 더 깔기','road','sidewalk.paving'],
- lower:['layers','턱낮춤','road','curb.ramp'],
- drive:['road','진입로 내기'],
- restoreWalk:['layers','보도 복원'],
- block:['layers','안쪽 보도 깔기'],
+ walk:['walk','보도 깔기','road','sidewalk.paving'],
+ moreWalk:['walk','보도 더 깔기','road','sidewalk.paving'],
+ lower:['ramp','턱낮춤','road','curb.ramp'],
+ drive:['drive','진입로 내기'],
+ restoreWalk:['walk','보도 복원'],
+ block:['walk','안쪽 보도 깔기'],
  shop:['building','상가 놓기','building','building.commercial'],
  tree:['tree','가로수 심기','nature','landscape.sapling'],
- light:['sun','가로등 놓기','stuff','street_furniture.streetlight'],
+ light:['lamp','가로등 놓기','stuff','street_furniture.streetlight'],
  people:['people','사람 놓기','people','people.walking'],
- crossing:['road','횡단보도 놓기','road','crossing.assembly']
+ crossing:['zebra','횡단보도 놓기','road','crossing.assembly']
 }
-function following(objects,anchor,block){
+// `mapped` means that the streets of a map are there as well.
+function following(objects,anchor,block,mapped=false){
  const {code,options}=anchor
  if(code==='curb.ramp')return ['walk']
  const street=code==='road.straight'
  const walk=code==='sidewalk.paving'&&!options.site
  const building=AtlasConstraints.isBuilding(anchor)
- const junction=code==='road.intersection.four_way'
+ const junction=code==='road.intersection.four_way'||globalThis.AtlasRoundabout?.is(anchor)
  const tree=code.startsWith('landscape.')
- if(!street&&!walk&&!options.site&&!building&&!junction&&!tree&&code!=='crossing.assembly')return []
- const hasRoad=objects.some(o=>o.code==='road.straight'||o.code==='road.intersection.four_way')
- const hasWalk=objects.some(o=>o.code==='sidewalk.paving'&&!o.options.site||o.code==='road.intersection.four_way')
+ const crossing=code==='crossing.assembly'||code==='crossing.footbridge'
+ if(!street&&!walk&&!options.site&&!building&&!junction&&!tree&&!crossing)return []
+ const hasRoad=mapped||objects.some(o=>o.code==='road.straight'||o.code==='road.intersection.four_way'||globalThis.AtlasRoundabout?.is(o))
+ const hasWalk=mapped||objects.some(o=>o.code==='sidewalk.paving'&&!o.options.site||o.code==='road.intersection.four_way'||globalThis.AtlasRoundabout?.is(o))
  const built=objects.some(AtlasConstraints.isBuilding)
  if(street)return [block?'block':'walk','crossing']
- if(code==='crossing.assembly'&&!objects.some(o=>o.code==='road.straight'))return ['road']
+ if(crossing&&!mapped&&!objects.some(o=>o.code==='road.straight'))return ['road']
  if(options.site&&!built)return ['shop',hasRoad?'walk':'road']
  if(building&&!hasRoad)return hasWalk?['road','tree']:['road','walk']
  if(building&&!hasWalk)return ['walk']
  if(walk&&!hasRoad)return ['road',built?'tree':'shop']
- if(code==='crossing.assembly'&&!hasWalk)return ['walk']
+ if(crossing&&!hasWalk)return ['walk']
  if(tree)return ['light','people']
  return [built?'tree':'shop',built?'light':'tree']
 }
@@ -124,7 +130,7 @@ function siteCard(active){
   '<svg viewBox="0 0 100 62" aria-hidden="true"><path d="m4 29 46-25 46 25-46 25Z" fill="#fafafa" stroke="#42484d" stroke-dasharray="4 3"/>'+
   '<path d="m4 29 46 25 46-25v5L50 59 4 34Z" fill="#e0e1e2" stroke="#42484d"/>'+
   '<path d="m27 17 46 25m-23-12L27 42m23-12 23-13" stroke="#a4aab1"/><path d="M4 29h.1M50 4h.1M96 29h.1M50 54h.1" stroke="#303941" stroke-width="5" stroke-linecap="round"/></svg>'+
-  '<span>대지 바닥</span></button>'
+  '<span>대지</span></button>'
 }
-return {matches,order,init,sync,siteCard,automatic,available,basic,additions,actions,following}
+return {matches,isKit,order,init,sync,siteCard,automatic,available,basic,additions,actions,following}
 })()

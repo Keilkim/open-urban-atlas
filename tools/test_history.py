@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 
 from playwright.sync_api import sync_playwright
+from studio import details, picture, step
+from test_drawing import illustration
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +26,7 @@ def check_grid_recovery(browser, source):
     def load(data, name='street.json'):
         p.set_input_files('#sceneFile', dict(name=name, mimeType='application/json',
                                              buffer=json.dumps(data).encode()))
-        p.locator('#hint').filter(has_text='작업본을 열었습니다').wait_for(state='attached')
+        p.locator('#hint').filter(has_text='작업본을 열었어요').wait_for(state='attached')
 
     def grid(step):
         click('#snapStepButton')
@@ -34,7 +36,7 @@ def check_grid_recovery(browser, source):
     try:
         p.goto((ROOT / source).as_uri(), timeout=30000)
         click('#blank')
-        click('#startRoad')
+        click('#tiles [data-code="road.straight"]')
         p.mouse.move(555, 404)
         p.mouse.down()
         p.mouse.move(997, 664, steps=11)
@@ -103,7 +105,7 @@ def check(browser, source):
         return p.locator('#draw .unit').count()
 
     def depth():
-        return int(p.input_value('#drawingDepth'))
+        return round(float(p.input_value('#drawingDepth'))*1000)
 
     def steps(key, n):
         # Dispatch the long runs in one browser task. Real keyboard presses
@@ -173,38 +175,44 @@ def check(browser, source):
 
         click('#newDrawing')
         press('Meta+y')
-        click('#drawingSample')
+        picture(p, illustration(p))
+        step(p, 'size')
         assert p.is_disabled('#drawingUndo') and p.is_disabled('#drawingRedo')
         p.evaluate("""()=>{
             const field=document.getElementById('drawingDepth')
             for(let n=1;n<=102;n++){
-                field.value=60+n*10
+                field.value=.6+n/10
                 field.dispatchEvent(new Event('change',{bubbles:true}))
             }
         }""")
-        assert depth() == 1080
+        assert depth() == 10800
         p.focus('#drawingName')
         press('Control+z')
-        assert depth() == 1080
+        assert depth() == 10800
         p.focus('#drawingStage')
         steps('z',100)
-        assert depth() == 80 and p.is_disabled('#drawingUndo')
+        assert depth() == 800 and p.is_disabled('#drawingUndo')
         steps('y',99)
         press('Meta+y')
-        assert depth() == 1080 and p.is_disabled('#drawingRedo')
+        assert depth() == 10800 and p.is_disabled('#drawingRedo')
         press('Meta+z')
-        assert depth() == 1070
+        assert depth() == 10700
         press('Control+Shift+z')
-        assert depth() == 1080
+        assert depth() == 10800
+        # The gable becomes a rectangle. Doing that twice is one step.
+        details(p, 'Exact')
+        click('#drawingPoints')
+        corners = p.locator('#drawingStage [data-grab=point]')
+        assert corners.count() == 5
         click('#drawingRect')
         click('#drawingRect')
+        assert corners.count() == 4
         click('#drawingUndo')
-        assert p.locator('#drawingStage [data-point]').count() > 4
+        assert corners.count() == 5
         click('#drawingRedo')
-        assert p.locator('#drawingStage [data-point]').count() == 4
+        assert corners.count() == 4
         click('#drawingUndo')
-        click('#drawingOptions summary')
-        p.fill('#drawingDepth','250')
+        p.fill('#drawingDepth','2.5')
         p.locator('#drawingDepth').blur()
         assert p.is_disabled('#drawingRedo')
         press('Escape')

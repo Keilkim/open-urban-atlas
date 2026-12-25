@@ -4,124 +4,125 @@
 /* Click through the gaps between spokes and frame tubes to select the bike. */
 #draw .unit>use[href^="#shape-vehicle-bicycle-"]{pointer-events:bounding-box}
 
-#inspector{right:20px;top:79px;padding:15px;width:233px;max-height:calc(100% - 157px);overflow:auto}
-#inspector h2{font-size:15px}#inspector small{color:#526a63;overflow-wrap:anywhere}
-#inspector .row{margin:8px 0;font-size:12px}#inspector .row:first-child{margin-top:0}
-#inspector button{background:#eff4f1;font-size:12px;padding:7px 9px}#inspector button:hover{background:#deede6}#inspector .delete{color:#a63826;background:#fff0eb}
-#inspector .wide{width:100%;margin-top:6px}#inspector input[type=color]{width:44px;height:28px;border:0;background:none}
-#inspector .vehicleOptions{margin:8px 0;padding:3px 10px;border-radius:8px;background:#eff5fc}
-#inspector:has(.vehicleOptions)>.row{justify-content:space-between;gap:6px}
-#inspector:has(.vehicleOptions) :is(#copy,#remove){flex:1}
-.vehicleOptions label{display:flex;align-items:center;justify-content:space-between;min-height:34px;font-size:13px;font-weight:600;cursor:pointer}
-.vehicleOptions input{width:17px;height:17px;margin:0;cursor:pointer}
-#inspector #autoBikeLights{width:100%;margin:0 0 6px;background:white;color:var(--accent)}
-#saveMenu,#helpMenu{border:1px solid var(--edge);width:min(400px,95vw);border-radius:18px;padding:24px;color:var(--ink);box-shadow:0 18px 52px #123c322b}
-dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHead{justify-content:space-between}#saveMenu>button{width:100%;border:1px solid var(--edge);padding:12px;margin-top:7px}
-#saveMenu p,#helpMenu p{font-size:13px;line-height:1.75;color:#445b56}#saveMenu small{display:block;margin-top:16px;color:var(--muted)}
+/* While a heavy drawing turns, its solids stand on a sheet above the paper. */
+#masses{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
-#warning{position:absolute;left:50%;top:76px;transform:translateX(-50%);pointer-events:none;max-width:65%;font-size:12px;background:#fff3d7;color:#804714;border:1px solid #f0cc90;padding:7px 11px;border-radius:8px}
-@media(max-width:720px){#warning{top:60px;left:8px;transform:none;max-width:48%;font-size:10px}}
+/* The property panel: a label on the left, its control on the right. */
+#inspector{right:var(--inset);top:var(--top,79px);padding:0 15px 13px;width:248px;max-height:var(--room,calc(100% - 157px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#inspector h2{font-size:var(--title)}
+#inspector small{display:block;padding:2px 0;color:var(--muted);font-size:var(--small);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#inspector .row,#networkDetail .row{justify-content:space-between;gap:8px}
+#inspector .row{margin:8px 0;font-size:var(--small)}
+#inspector [type=checkbox]{flex:none;width:16px;height:16px;margin:0;cursor:pointer}
+#inspector button{font-size:var(--small);padding:6px 9px;border:1px solid var(--edge)}
+#inspector button:not(:hover,[aria-pressed=true]){background:var(--paper)}
+#inspector .sq{border:0}
+#inspector .delete{color:var(--danger)}
+#inspector .wide{width:100%;margin-top:6px}
+#inspector input[type=color]{flex:none;width:40px;height:30px;cursor:pointer;padding:3px;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r)}
+#inspector input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#inspector input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
+#inspector :is(select,.lotNumber,.hex){
+ font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);
+ border:1px solid var(--edge);border-radius:var(--r);height:32px;padding:4px 7px
+}
+#inspector select{min-width:112px;max-width:132px}
+#inspector select:disabled{opacity:.45}
+#inspector .lotNumber{width:94px;text-align:right}
+/* The name and what can be done with the whole thing stay put while the rows scroll. */
+#inspector>.row:first-child{position:sticky;top:0;z-index:1;flex-wrap:wrap;gap:6px 8px;margin:0;padding:12px 0 8px;background:var(--paper)}
+#inspector>.row:first-child h2{flex:1;min-width:0;overflow-wrap:anywhere}
+#inspector>.row:first-child .sq{width:28px;height:28px;margin-right:-6px}
+#inspector .panelActions{order:1;display:flex;flex:1 0 100%;gap:6px}
+#inspector .panelActions button{flex:1}
+#inspector .sizeRow{gap:5px;white-space:nowrap}
+#inspector .sizeRow>:first-child{margin-right:auto}
+#inspector .sizeRow input{width:58px;padding:4px 3px;text-align:center}
+#inspector .sizeRow b{min-width:58px;text-align:center}
+#inspector .exactSize{border-top:1px solid var(--edge);margin-top:9px;padding:7px 0 2px;font-size:var(--small)}
+#inspector .exactSize summary{padding:3px 0}
+#inspector .exactSize summary span{color:var(--muted);font-weight:400;margin-left:8px}
+#inspector .exactSize[open] summary span{display:none}
+#inspector .vehicleOptions{margin:8px 0}
+.vehicleOptions label{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:var(--small);cursor:pointer}
+#inspector #autoBikeLights{width:100%;margin:0 0 6px}
+#inspector .lotForm{padding:1px 0 0;border-top:1px solid var(--edge)}
+#inspector .lotGuide{color:var(--muted);padding:8px 0;font-size:var(--small);line-height:1.6;word-break:keep-all}
+#supportInfo{font-size:var(--small);margin:8px 0;color:var(--muted)}
+#inspector .row[hidden],#inspector #copy[hidden]{display:none}
+#inspector.onLeft{right:auto;left:var(--inset);top:79px;max-height:calc(100% - 157px)}
+
+#saveMenu,#helpMenu{border:1px solid var(--edge);width:min(400px,95vw);border-radius:var(--r2);padding:24px;color:var(--ink);background:var(--paper);box-shadow:var(--lift)}
+dialog::backdrop{background:#14181c66}
+#saveMenu .dialogHead,#helpMenu .dialogHead{justify-content:space-between}
+#saveMenu>button{width:100%;border:1px solid var(--edge);padding:12px;margin-top:7px}
+#saveMenu p,#helpMenu p{font-size:var(--text);line-height:1.7;color:var(--muted)}
+#saveMenu small{display:block;margin-top:16px;font-size:var(--small);color:var(--muted)}
+
+/* What the drawing has to say: a caution or the reason for a refusal. */
+#warning,#obstacle{
+ position:absolute;padding:7px 12px;border:1px solid currentColor;border-radius:var(--r2);background:var(--warnWash);color:var(--warn);
+ box-shadow:var(--shadow);font-size:var(--text);font-weight:500;line-height:1.45;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere
+}
+#warning{left:50%;top:76px;transform:translateX(-50%);max-width:65%}
+#obstacle{top:82px;left:20px;max-width:min(395px,calc(100% - 290px));pointer-events:none}
+/* Beside the hand, where the press was refused. */
+#workspace #obstacle.atHand{right:auto;width:max-content;z-index:5}
+#workspace:has(>#obstacle:not([hidden])) :is(#warning,#hint){display:none}
+/* --under is the lower edge of the tool in the hand, see interface.js. */
+#workspace:has(>#pickTools:not([hidden])) :is(#warning,#obstacle){top:var(--under,128px)}
 #tiles .tile:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"])> :is(img,svg){background:#637582;border-radius:7px;padding:4px}
 .ouam .ouam-entry:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"]) .ouam-thumb{background:#637582!important}
+#tiles .tile>svg{pointer-events:none;overflow:visible}
+#tiles .tile:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"])>svg{background:#e4e6e6}
+#tiles [data-code="sidewalk.paving"]{user-select:none;cursor:crosshair}
 
 /* The canvas is the live preview. Keep all three paint controls together. */
 #workspace[data-mode=diagram],#workspace[data-mode=mono]{background:#fff}
-#inspector.inkPanel{width:276px;color:#193b36;padding:15px 17px;scrollbar-width:thin;overscroll-behavior:contain}
-#inspector.inkPanel .row{margin-bottom:10px}
-#inspector.inkPanel .sq{width:28px;height:28px;background:transparent}
-.inkScope,.inkPresets{display:flex;gap:6px;margin:7px 0 10px}
-#inspector.inkPanel :is(.inkScope,.inkPresets) button{flex:1;border:1px solid #dbe3df;background:#fff;padding:6px 2px;font-size:12px;gap:3px}
+#workspace[data-mode=original] #canvas{background:transparent}
+#inspector.inkPanel{width:276px}
+.inkScope,.inkPresets{display:flex;gap:6px;margin:4px 0 10px}
+#inspector.inkPanel :is(.inkScope,.inkPresets) button{flex:1;padding:6px 2px;gap:3px}
 #inspector.inkPanel .inkPresets button{flex-direction:column}
-#inspector.inkPanel :is(.inkScope,.inkPresets) button[aria-pressed=true]{color:#0b5144;background:#edf8f3;border-color:#297961;box-shadow:inset 0 0 0 .4px #297961}
-#inspector.inkPanel :is(.inkScope,.inkPresets) button:hover{background:#eff5f2}
-.inkScopeHint{display:block;font-size:11.5px;line-height:1.5;margin:4px 0 10px}
+#inspector.inkPanel :is(.inkScope,.inkPresets) button[aria-pressed=true]{border-color:currentColor;font-weight:600}
+.inkScopeHint{display:block;line-height:1.5;margin:4px 0 10px}
 .inkPanel section,.inkPanel details{border-top:1px solid var(--edge);padding:12px 0 10px}
 .inkRow,.inkRange{display:flex;align-items:center;gap:7px}
-.inkRow label,.inkPanel summary{font-weight:650;font-size:13px;cursor:pointer}
+.inkRow label,.inkPanel summary{font-weight:600;cursor:pointer}
 .inkRow label{margin-right:auto}
-#inspector.inkPanel input[type=color]{flex:none;width:37px;height:29px;cursor:pointer;padding:2px;background:#fff;border-radius:7px;border:1px solid #cfdad6}
-.inkPanel input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-.inkPanel input[type=color]::-webkit-color-swatch{border:1px solid #0001;border-radius:4px}
-.inkPanel .hex{font:12px/1.4 ui-monospace,Menlo,monospace;background:white;border:1px solid var(--edge);border-radius:6px;width:78px;height:29px;text-align:center}
-.inkPanel .hex[aria-invalid=true]{border-color:#b64d40}
-#inkError{font-size:12px;color:#993021}
-.inkRange,.fillSwitch{margin-top:8px;color:#526961;font-size:12px;cursor:pointer}
+#inspector.inkPanel .hex{font-weight:400;font-family:ui-monospace,Menlo,monospace;width:78px;height:30px;text-align:center}
+#inspector.inkPanel .hex[aria-invalid=true]{border-color:var(--danger)}
+#inkError{font-size:var(--small);color:var(--danger)}
+.inkRange,.fillSwitch{margin-top:8px;font-size:var(--small);cursor:pointer}
 .fillSwitch{display:flex;align-items:center;gap:6px}
-.inkPanel input{accent-color:#156250;margin:0}
+.inkPanel input{margin:0}
 .inkRange input{cursor:pointer;flex:1;min-width:0}
-.inkRange output{font-size:12px;font-weight:600;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.inkRange output{font-weight:600;min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
 #roleList .inkRow{margin-top:8px}
 #roleList .inkRow:has(input:disabled){opacity:.45}
-#roleList .inkRow label{font-size:12px;font-weight:500}
-@media(max-width:720px){
- #inspector.inkPanel{width:min(244px,calc(100% - 18px));padding:10px 12px}
- .inkPanel section,.inkPanel details{padding:8px 0}
- #inspector.inkPanel .inkPresets svg{height:26px}
- .inkPanel summary{font-size:12px}
-}
-
-#inspector select,#lift{font-size:12px;font-weight:600;border:1px solid var(--edge);border-radius:7px;background:white;padding:6px;color:var(--ink)}
-#inspector select{min-width:112px;max-width:132px;height:33px}
-#inspector select:disabled{opacity:.45}
-#lift{width:78px;margin-left:auto}
-#supportInfo{font-size:12px;margin:10px 0;padding:7px 9px;color:#115e53;background:#eaf6ef;border-radius:7px}
-#tiles .tile>svg{pointer-events:none;overflow:visible}
-#tiles .tile:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"])>svg{background:#e4e6e6}
-#workspace[data-mode=original] #canvas{background:transparent}
-
-@media(max-width:720px){
- #inspector select{min-width:95px;max-width:113px}
-
- #workspace:has(#inspector:not([hidden])) #hint{display:none}
-}
+#roleList .inkRow label{font-size:var(--small);font-weight:400}
 
 #highlight .extent{cursor:ew-resize;touch-action:none}
-#highlight .extent:hover circle:nth-of-type(2){fill:#139b80;stroke-width:2.4}
-#inspector .landingStatus{display:block;border-radius:6px;background:#f0f5f4;padding:6px 8px;line-height:1.7}
-#inspector select{max-width:119px}
-
+#highlight .extent:hover circle:nth-of-type(2){filter:brightness(1.3);stroke-width:2.4}
 /* Building editing and the live plan constraint. */
 #ghost{opacity:.52}
-#obstacle{position:absolute;top:82px;left:20px;max-width:min(395px,calc(100% - 290px));padding:9px 13px;background:#fff3e9;color:#8a3615;box-shadow:0 2px 10px #603e2e12;border:1px solid #eac0a8;border-radius:9px;pointer-events:none;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
-#workspace:has(#obstacle:not([hidden])) #warning{display:none}
-#inspector .lotNumber{font:inherit;font-weight:600;font-variant-numeric:tabular-nums;width:94px;border:1px solid var(--edge);border-radius:7px;padding:6px 8px;text-align:right;background:white;color:var(--ink)}
-#inspector .lotForm{padding:1px 0 0;border-top:1px solid var(--edge)}
-#inspector .lotForm small{font-size:11px;display:block;line-height:1.5}
-#inspector .lotGuide{background:#f0f6f3;border-radius:8px;color:#285950;padding:9px 10px;font-size:11px;line-height:1.65;word-break:keep-all}
-#workspace:has(.lotForm) #supportInfo{background:none;padding:0 2px;color:#637670}
 #canvas .extent{cursor:grab;touch-action:none}
 #canvas .extent:active{cursor:grabbing}
-#peekBtn{margin-right:3px}
 
-@media(max-width:720px){
- #obstacle{left:8px;top:56px;max-width:calc(100% - 177px);font-size:11px;padding:6px 8px}
- #inspector:has(.lotForm){width:min(210px,51vw);padding:9px}
- #inspector .lotForm select{min-width:0;width:min(103px,28vw)}
- #inspector .lotForm .row{gap:3px;margin:5px 0}
- #inspector .lotNumber{width:min(87px,23vw)}
- #inspector .lotGuide{padding:6px}
-
- #workspace:has(.lotForm) #hint{display:none}
-}
-
-#inspector #reviewAccess{background:#14574d;color:#fff;margin-bottom:8px}
-#inspector #reviewAccess:hover{background:#227069}
-#curbAccess{accent-color:var(--accent)}
-.accessCompare{border:1px solid #d4dfdb;border-radius:18px;background:white;width:min(815px,95vw);padding:21px 24px;box-shadow:0 18px 48px #15353328;color:var(--ink);max-height:94dvh}
+.accessCompare{border:1px solid var(--edge);border-radius:var(--r2);background:var(--paper);width:min(815px,95vw);padding:21px 24px;box-shadow:var(--lift);color:var(--ink);max-height:94dvh}
 .accessCompare .dialogHead,.sectionName,.sectionReading,.stationEnds,.sectionButtons{display:flex;align-items:center;justify-content:space-between}
-.accessCompare .dialogHead button{font-size:22px}
-.accessCompare p,.stationEnds{font-size:12px;color:#506662;margin:3px 0 14px}
+.accessCompare p,.stationEnds{font-size:var(--small);color:var(--muted);margin:3px 0 14px}
 .sectionPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.sectionPair button,.sectionMissing{padding:16px;display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;white-space:normal;gap:5px;text-align:left;color:#526a63;border:1px solid var(--edge);border-radius:13px;font-size:12px;font-weight:500}
-.sectionPair button:hover{background:#f8fbfa}
-.sectionPair button[aria-pressed=true]{background:#f6fbf9;color:#31514a;border-color:#177763;box-shadow:inset 0 0 0 1px #177763}
-.sectionName strong{font-size:16px;color:#133a33}
-.sectionName small{background:#daede6;padding:3px 7px;color:#1c6858;border-radius:5px;font-size:11px;font-weight:600}
-.sectionChart{width:100%;display:block;margin-top:9px;fill:#35564f;font-size:11px;font-weight:600}
-.sectionReading{border-top:1px solid #dce6e0;padding-top:9px;gap:10px;font-size:12px}
-.sectionReading b{display:block;font-variant-numeric:tabular-nums;color:#15433b;font-size:15px}
-.station{display:block;color:#214d45;font-size:13px;font-weight:650;margin:21px 0 0}
-.station input{display:block;width:100%;margin:8px 0 5px;accent-color:#16725f;cursor:pointer}
+.sectionPair button,.sectionMissing{padding:16px;display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;white-space:normal;gap:5px;text-align:left;border:1px solid var(--edge);border-radius:var(--r2);font-size:var(--small);font-weight:400}
+.sectionPair button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sectionName strong{font-size:var(--title);font-weight:600}
+.sectionName small{color:var(--muted);font-size:var(--small)}
+/* The chart shrinks with the window, its letters stay 12 px on the screen. */
+.sectionChart{width:100%;display:block;margin-top:9px;fill:var(--ink);font-size:clamp(12px,27.4px - 1.8vw,16.5px);font-weight:600}
+.sectionReading{border-top:1px solid var(--edge);padding-top:9px;gap:10px}
+.sectionReading b{display:block;font-variant-numeric:tabular-nums;font-size:var(--title);font-weight:600}
+.station{display:block;font-weight:600;margin:21px 0 0}
+.station input{display:block;width:100%;margin:8px 0 5px;cursor:pointer}
 .station output{float:right;font-variant-numeric:tabular-nums}
 .sectionButtons{justify-content:flex-end;gap:10px;margin-top:14px}
 @media(max-width:650px){
@@ -129,100 +130,76 @@ dialog::backdrop{background:#16332f55}#saveMenu .dialogHead,#helpMenu .dialogHea
  .sectionPair{grid-template-columns:1fr;gap:8px}
  .sectionPair button,.sectionMissing{padding:10px}
  .sectionChart{height:170px;margin:0}
- .sectionButtons{position:sticky;bottom:-12px;background:white;border-top:1px solid var(--edge);padding:8px 0}
+ .sectionButtons{position:sticky;bottom:-12px;background:var(--paper);border-top:1px solid var(--edge);padding:8px 0}
 }
 
 /* Selection stays in screen pixels while its geometry follows the world. */
 #objectTools[hidden],#objectTools [hidden],#readout[hidden]{display:none}
-#objectTools{z-index:2;padding:4px;gap:2px;border-color:#bed6cd;box-shadow:0 3px 15px #152e2826;user-select:none;touch-action:none}
-#objectTools button{padding:6px 9px;gap:5px;min-height:32px;font-size:12px}
-#objectTools #toggleProperties{padding:6px 7px;color:#526e64}
-#inspector .walkSize{display:flex;align-items:center;gap:5px;white-space:nowrap}
-#inspector .walkSize label{margin-right:auto}
-#inspector #walkWidth{width:58px;padding:6px 3px;text-align:center}
-#objectTools #groundMode{color:#125c4d;background:#e7f4ee}
-#objectTools #groundMode:hover{background:#d0eadf}
+#objectTools{z-index:2;user-select:none;touch-action:none}
+#objectTools button,#pickTools button{padding:6px 9px;gap:5px;min-height:32px;font-size:var(--small)}
 #turnObject{cursor:grab;touch-action:none}
 #workspace.manipulating :is(#inspector,#objectTools),#workspace.aiming :is(#inspector,#objectTools,#highlight){visibility:hidden;pointer-events:none}
 #workspace.aiming #canvas,#workspace.aiming .unit{cursor:crosshair}
 #workspace.manipulating #canvas{cursor:grabbing}
-#readout{position:absolute;pointer-events:none;background:#163c34;color:white;box-shadow:0 2px 6px #193e3629;padding:6px 10px;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;z-index:3}
-#readout.blocked{background:#953416}
-#inspector .exactSize{border-top:1px solid #e3ece6;margin-top:9px;padding:7px 0 2px;font-size:12px}
-#inspector .exactSize summary{cursor:pointer;font-weight:600;color:#36584f;padding:3px 0}
+#readout{position:absolute;pointer-events:none;background:var(--ink);color:white;padding:5px 10px;border-radius:var(--r);white-space:nowrap;font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;z-index:3}
+#readout.blocked{background:var(--danger)}
 #highlight [data-axis="2"].extent{cursor:ns-resize}
 #canvas[data-tool=pointer] .unit{cursor:grab}
 #canvas[data-tool=pointer] .unit:active{cursor:grabbing}
-@media(max-width:720px){
- #objectTools button{font-size:11px;padding:5px 7px}
- #objectTools .icon{width:15px;height:15px}
-}
-#inspector.onLeft{right:auto;left:20px}
-#cancelMove{display:none;position:absolute;top:78px;left:20px;color:white;background:#14574d}#workspace.aiming #cancelMove{display:inline-flex}
-#pickTools[hidden]{display:none}
-#pickTools{top:78px;left:20px;padding:3px}
-#pickTools button{font-size:12px;padding:6px 8px;gap:4px}
+#workspace:not(.manipulating,.aiming):has(#objectTools:not([hidden])) #hint.behind{visibility:hidden}
+#pickTools[hidden],#workspace:not(.aiming) #aimTools{display:none}
+#aimTools,#pickTools{top:78px;left:20px}
+/* The tool in the hand, in words. */
+#aimName,#pickName{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 10px;border-radius:var(--r);font-size:var(--small);font-weight:600;line-height:20px}
 #workspace.manipulating #pickTools{visibility:hidden}
-@media(max-width:720px){
- #pickTools{top:56px;left:8px}
- #pickTools button{font-size:11px;padding:6px 4px}
- #pickTools .icon{width:13px;height:13px}
- #cancelMove{top:56px;left:8px}
- #objectTools{padding:3px;gap:0}
- #objectTools #toggleProperties{padding:5px}
-}
 @media(max-width:840px){#inspector:not([hidden]){z-index:4}}
 
 #objectTools.partial>.actionRow>button{display:none}
 #partTools{display:flex;align-items:center;gap:2px}
-#partTools span{font-size:12px;font-weight:700;padding:4px 8px;white-space:nowrap}
-#splitGround,#restorePart{color:#116957;background:#e8f6ef}
-#restorePart{font-size:12px;font-weight:600;border:0;border-radius:7px;max-width:108px;height:32px;padding:4px}
+#partTools span{font-size:var(--small);font-weight:600;padding:4px 8px;white-space:nowrap}
+#restorePart{font-size:var(--small);background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);max-width:108px;height:32px;padding:4px}
 #canvas[data-tool=pointer] [data-part]{cursor:pointer}
-#canvas[data-tool=pointer] [data-part=walk]{cursor:grab}
-#canvas[data-tool=pointer] [data-part=paving]{cursor:ns-resize}
-#tiles [data-code="sidewalk.paving"]{user-select:none;cursor:crosshair}
-@media(max-width:720px){
- #objectTools button,#partTools span{padding:5px;font-size:11px}
- #restorePart{font-size:11px;max-width:95px;padding:2px}
- #objectTools:not(.partial) #toggleProperties{font-size:0;gap:0}
-}
-#pavingHeight[hidden]{display:none}
-#pavingHeight{background:#e7f4ee;color:#15584e}
+#canvas[data-tool=pointer] :is([data-part=walk],[data-part=paving]){cursor:grab}
 #pickTools:has(#pavingHeight:not([hidden])) #turnPick{display:none}
-#pavingMode{display:flex;gap:2px;background:#f0f3f8;border-radius:9px;padding:2px}
-#pavingMode button{min-height:30px;min-width:32px;border-radius:7px}
-#pavingMode button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 3px #1232}
-@media(max-width:720px){
- #pickTools:has(#pavingMode:not([hidden])) .actionRow{gap:2px}
- #pickTools:has(#pavingMode:not([hidden])) button{min-width:36px;min-height:36px;font-size:12px}
- #pickTools #pavingMode:not([hidden]) button{min-width:42px;padding-inline:6px}
- #workspace:has(#highlight [data-paving=group]) #objectTools button{min-height:36px;min-width:36px}
- #workspace:has(#pickTools:not([hidden]) #pavingMode:not([hidden])) #obstacle{top:108px}
+#pavingMode button{min-width:32px}
+#pavingRise{margin-left:4px}
+#pickTools #pavingRise button{flex:auto}
+#pavingRise:has([hidden]),#pavingMode[hidden],#turnObject[hidden],#turnPick[hidden],#pickTools #turnPick[hidden]{display:none}
+@media(max-width:720px),(max-height:490px){
+ #aimTools,#pickTools{top:62px;left:var(--inset)}
+ #objectTools,#pickTools{max-width:calc(100% - 2*var(--inset))}
+ #objectTools .actionRow,#pickTools .actionRow{flex-wrap:wrap}
+ #objectTools .icon,#pickTools .icon{display:none}
+ :is(#objectTools,#pickTools) button{min-width:40px;min-height:40px}
+ #aimName,#pickName{max-width:150px;line-height:28px}
+ /* A drag shows the same number. The bar has to stay one line high. */
+ /* It stands beside 턱 15 cm, and the bar has to stay one line high. */
+ #flatHeight span{display:none}
+ #restorePart{height:40px}
+ #obstacle,#warning{left:var(--inset);right:var(--inset);top:62px;transform:none;max-width:none;width:fit-content;font-size:var(--small);padding:6px 9px}
+ #workspace:has(>#pickTools:not([hidden])) :is(#warning,#obstacle){top:var(--under,116px)}
 }
-@media(max-width:720px) and (max-height:650px){
- /* The selection toolbar can occupy the last free line on short screens. */
- #workspace:has(#highlight [data-paving=group]) #hint{display:none}
+/* One line on a phone: a slope has a grip for its height, and what a brush did can
+   be brushed away. */
+@media(max-width:480px){
 }
-#workspace:has(#pickTools:not([hidden])) #obstacle{top:128px}
-@media(max-width:720px){
- #pickTools:has(#pavingHeight:not([hidden])) #pickSettings{font-size:0;gap:0;padding-inline:7px}
- #workspace:has(#pickTools:not([hidden])) #obstacle{top:98px;max-width:calc(100% - 16px)}
+/* One line also on a narrow phone. The height of a walk is in its settings as well. */
+@media(max-width:379px){
+ :is(#objectTools,#pickTools) button,#pickName{padding-inline:5px}
+ #pickTools :is(#pavingMode,#pavingRise){padding:1px;gap:1px}
+}
+@media(max-width:345px){
+ #pickTools #pavingRise{display:none}
 }
 
-#pickTools :is(#pavingHeight,#flatHeight){color:#47615c;background:white}
-#pickTools :is(#pavingHeight,#flatHeight)[aria-pressed=true]{background:#d8eee6;color:#105b4e}
-#flatHeight[hidden],#turnObject[hidden],#turnPick[hidden],#pickTools #turnPick[hidden]{display:none}
-
-#inspector .row[hidden],#inspector #copy[hidden]{display:none}
 #helpMenu{width:min(560px,95vw)}
 #helpMenu .helpToc{position:sticky;top:-24px;z-index:1;display:flex;flex-wrap:wrap;gap:4px;margin:4px -6px 8px;padding:8px 6px;background:var(--paper);border-bottom:1px solid var(--edge)}
-#helpMenu .helpToc button{font-size:12.5px;padding:5px 9px;border-radius:14px;border:1px solid var(--edge)}
-#helpMenu h3{font-size:15px;margin:20px 0 4px;scroll-margin-top:56px}
-#helpMenu dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13px;line-height:1.5;margin:8px 0;color:#445b56}
-#helpMenu dt{font-weight:650;color:var(--ink)}
+#helpMenu .helpToc button{font-size:var(--small);padding:5px 9px;border:1px solid var(--edge)}
+#helpMenu h3{font-size:var(--title);margin:20px 0 4px;scroll-margin-top:56px}
+#helpMenu dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;line-height:1.5;margin:8px 0;color:var(--muted)}
+#helpMenu dt{font-weight:600;color:var(--ink)}
 #helpMenu dd{margin:0}
-#helpMenu kbd{font:inherit;font-size:12px;white-space:nowrap}
-.menuGroup{font-size:11px;color:var(--muted);padding:10px 12px 2px;border-top:1px solid var(--edge);margin-top:4px}
+#helpMenu kbd{font:inherit;font-size:var(--small);white-space:nowrap}
+.menuGroup{font-size:var(--small);color:var(--muted);padding:10px 12px 2px;border-top:1px solid var(--edge);margin-top:4px}
 /* Phones keep the menu short: only the divider shows, the label stays for screen readers. */
 @media(max-width:720px){.menuGroup{font-size:0;line-height:0;padding:0;margin:3px 0}}

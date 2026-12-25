@@ -338,7 +338,7 @@ function convert(data,rect,options={}){
  function place(code,x,y,rotation,options){
   if(objects.length>=maxObjects)limit()
   // A rotated 20 km square can exceed the scene reader's ±10 km axes.
-  if(Math.max(Math.abs(x),Math.abs(y))>1e7)throw Error('장면 범위를 벗어납니다. 지도 선택 영역을 줄여 주세요.')
+  if(Math.max(Math.abs(x),Math.abs(y))>1e7)throw Error('장면 범위를 벗어나요. 지도 선택 영역을 줄여 주세요.')
   const {version,sha256}=root.ATLAS.items[code]
   objects.push({...root.Recipes.create('map-'+(objects.length+1),code,x,y,rotation,0,options),version,sha256})
  }

@@ -1,0 +1,298 @@
+{
+ "id": "street_escalator",
+ "nameKo": "옥외 에스컬레이터",
+ "aliases": [
+  "보도 에스컬레이터",
+  "무빙워크"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sidewalk.escalator",
+ "descriptionKo": "보도에서 역이나 육교, 언덕 위로 올라가는 움직이는 계단. 지붕을 씌우거나 젖어도 미끄럽지 않은 디딤판을 쓴다.",
+ "parts": [
+  "디딤판",
+  "옆 난간과 움직이는 손잡이",
+  "타고 내리는 바닥",
+  "지붕",
+  "아래 기계 자리"
+ ],
+ "params": [
+  {
+   "key": "stepWidthMm",
+   "labelKo": "디딤판 폭",
+   "unit": "mm",
+   "min": 800,
+   "max": 1100,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "교통약자법은 80 cm 이상, 승강기 안전기준은 58~110 cm다. 80~110 cm면 둘 다 지킨다."
+  },
+  {
+   "key": "angleDeg",
+   "labelKo": "기울기",
+   "unit": "deg",
+   "min": null,
+   "max": 30,
+   "default": 30,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "6 m 이하를 천천히 오르면 35도까지 된다."
+  },
+  {
+   "key": "balustradeMm",
+   "labelKo": "난간 높이",
+   "unit": "mm",
+   "min": 900,
+   "max": 1100,
+   "default": 1000,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ],
+   "note": ""
+  },
+  {
+   "key": "headroomMm",
+   "labelKo": "머리 위 빈 높이",
+   "unit": "mm",
+   "min": 2300,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ],
+   "note": ""
+  },
+  {
+   "key": "landingDepthMm",
+   "labelKo": "타고 내리는 자리 깊이",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ],
+   "note": "앞이 아주 넓게 트였으면 2 m까지 줄일 수 있다."
+  },
+  {
+   "key": "riseMm",
+   "labelKo": "올라가는 높이",
+   "unit": "mm",
+   "min": 2000,
+   "max": 15000,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 없다. 역이나 언덕 높이에 맞춘다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "종류",
+   "options": [
+    "에스컬레이터",
+    "무빙워크(12도 이하)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "key": "cover",
+   "labelKo": "비 막기",
+   "options": [
+    "지붕",
+    "지붕 없이 미끄럼 방지 디딤판"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "key": "rows",
+   "labelKo": "줄",
+   "options": [
+    "오르는 것만",
+    "오르내리는 한 쌍"
+   ],
+   "basis": "design",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "2층 역 앞",
+   "params": {
+    "riseMm": 7000,
+    "stepWidthMm": 1000,
+    "rows": "오르내리는 한 쌍",
+    "cover": "지붕"
+   },
+   "whyKo": "땅 위로 지나는 역의 입구"
+  },
+  {
+   "nameKo": "언덕길 한 줄",
+   "params": {
+    "riseMm": 10000,
+    "stepWidthMm": 800,
+    "rows": "오르는 것만"
+   },
+   "whyKo": "좁은 언덕길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "보도 폭과 사람 흐름을 보고 놓는다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "sidewalk.stairs",
+   "ruleKo": "계단 옆에 나란히 붙인다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호사목2)가)",
+   "force": "must",
+   "quote": "에스컬레이터의 유효폭은 0.8미터 이상으로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "디딤판 폭은 80 cm 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 5.3.2.1",
+   "force": "must",
+   "quote": "은 0.58 m 이상 1.1 m 이하이어야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "디딤판 폭은 58~110 cm다"
+  },
+  {
+   "ref": "R3",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 5.2.2.1",
+   "force": "must",
+   "quote": "에스컬레이터의 경사도 α는 30°를 초과하지 않아야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "에스컬레이터는 30도 이하다"
+  },
+  {
+   "ref": "R4",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 5.2.2.1 단서",
+   "force": "exception",
+   "quote": "6 m 이하이고, 공칭속도가 0.5 ㎧ 이하인 경우에는 경사도를 35 °까지 증가시",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "6 m 이하를 천천히 오르면 35도까지 된다"
+  },
+  {
+   "ref": "R5",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 5.5.2.1",
+   "force": "must",
+   "quote": "은 0.9 m 이상 1.1 m 이하이어야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "난간은 디딤판에서 90~110 cm 높이다"
+  },
+  {
+   "ref": "R6",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 부속서 Ⅰ.2.1",
+   "force": "must",
+   "quote": "틈새 높이는 2.3 m 이상이어야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "머리 위로 2.3 m를 비운다"
+  },
+  {
+   "ref": "R7",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 부속서 Ⅰ.2.5",
+   "force": "must",
+   "quote": "측정하여 2.5 m 이상이어야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "타고 내리는 앞쪽은 2.5 m 이상 비운다"
+  },
+  {
+   "ref": "R8",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 5.2.2.2",
+   "force": "must",
+   "quote": "무빙워크의 경사도는 12 °이하이어야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "무빙워크(계단 없는 움직이는 바닥)는 12도 이하다"
+  },
+  {
+   "ref": "R9",
+   "law": "승강기안전부품 안전기준 및 승강기 안전기준(행정안전부 고시 제2022-18호)",
+   "article": "별표 24 7.2.1",
+   "force": "must",
+   "quote": "수평 투영면적 바로 위에 보호 덮개가 설치되거나 눈‧비 등에 젖었을 때 미끄러지지 않게 안전한 디딤판이 설치되어야 한다.",
+   "file": "annex/승강기안전기준_별표_에스컬레이터.txt",
+   "meaningKo": "밖에 놓으면 지붕을 씌우거나 젖어도 안 미끄러운 디딤판을 쓴다"
+  },
+  {
+   "ref": "R10",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제8조제2항",
+   "force": "must",
+   "quote": "지하광장으로 직접 통하는 지하도출입시설에는 하나 이상의 상하행 에스컬레이터를 설치하여야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광장으로 바로 가는 출입구에는 오르내리는 에스컬레이터를 둔다"
+  },
+  {
+   "ref": "R11",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호사목1)가)",
+   "force": "must",
+   "quote": "주변 보도 여건 및 승객 동선을 고려하여 배치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "보도 폭과 사람 흐름을 보고 놓는다"
+  },
+  {
+   "ref": "R12",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호사목3)나)",
+   "force": "must",
+   "quote": "에스컬레이터의 양끝부분에는 수평이동손잡이를 1.2미터 이상 설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "양 끝에서 손잡이가 평평하게 1.2 m 더 나온다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "2층 역과 언덕에 필요하지만 움직이는 부품이 많아 모델이 복잡하다",
+ "unknownsKo": [
+  "기계가 들어가는 아래 구덩이 깊이는 읽은 자료에서 찾지 않았다"
+ ],
+ "order": 99
+}

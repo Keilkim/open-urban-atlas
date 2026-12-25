@@ -1,0 +1,198 @@
+{
+ "id": "underground_mall",
+ "nameKo": "지하도상가",
+ "aliases": [
+  "지하상가"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "underground.mall",
+ "descriptionKo": "땅속 길을 따라 가게가 늘어선 곳. 가게 앞면과 모퉁이, 입구 앞을 비우는 거리가 정해져 있다.",
+ "parts": [
+  "가게 칸",
+  "지하보행로",
+  "천창",
+  "간판",
+  "출입구",
+  "지하광장"
+ ],
+ "params": [
+  {
+   "key": "shopFrontMm",
+   "labelKo": "가게 앞면 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 4000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "cornerCutMm",
+   "labelKo": "모퉁이 잘라 내는 길이",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "모서리에서 양쪽으로 2 m씩 물러난 점을 비스듬히 잇는다."
+  },
+  {
+   "key": "entranceClearMm",
+   "labelKo": "입구 앞 가게 없는 거리",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "skylightPct",
+   "labelKo": "천창 넓이",
+   "unit": "%",
+   "min": 2,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "지하상가 넓이에 견준 값. 천창이 어려우면 다른 채광창으로 바꿀 수 있다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "door",
+   "labelKo": "가게 문",
+   "options": [
+    "옆으로 미는 문",
+    "안쪽으로 여는 문"
+   ],
+   "basis": "law",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 가게 줄",
+   "params": {
+    "shopFrontMm": 3000
+   },
+   "whyKo": "법이 정한 가장 짧은 앞면"
+  },
+  {
+   "nameKo": "넓은 가게 줄",
+   "params": {
+    "shopFrontMm": 6000
+   },
+   "whyKo": "두 칸을 합친 가게"
+  }
+ ],
+ "relations": [
+  {
+   "with": "underground.walkway",
+   "ruleKo": "가게 넓이를 다 더해도 길과 광장 넓이를 넘지 않는다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "underground.plaza",
+   "ruleKo": "광장은 지하상가 넓이의 10 % 이상이다",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제7조제1항제3호",
+   "force": "must",
+   "quote": "지하도상가에 설치하는 점포의 한쪽 면은 지하보행로에 3미터 이상 접할 것",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "가게 앞면은 길에 3 m 이상 닿는다"
+  },
+  {
+   "ref": "R2",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제7조제1항제4호",
+   "force": "must",
+   "quote": "점포 모서리의 교차점으로부터 모서리를 따라 각각 2미터를 후퇴한 2점을 연결한 선 밖에는 설치하지 아니할 것",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "모퉁이 가게는 모서리를 2 m씩 비스듬히 잘라 낸다"
+  },
+  {
+   "ref": "R3",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제7조제1항제2호",
+   "force": "must",
+   "quote": "입구부터 3미터 이내에는 지하도상가의 점포를 설치하지 아니할 것",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "계단을 내려와 들어서는 입구에서 3 m 안에는 가게를 두지 않는다"
+  },
+  {
+   "ref": "R4",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "채광ㆍ환기 및 연기의 배출 등에 필요한 천창을 지하도상가 면적의 100분의 2 이상 설치하여야 한다. 다만, 천창의 설치가 곤란한 경우에는 다른 방법에 의한 채광창 등을 설치할 수 있다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "햇빛과 바람이 드는 천창을 지하상가 넓이의 2 % 이상 낸다. 어려우면 다른 채광창으로 바꿀 수 있다"
+  },
+  {
+   "ref": "R5",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제7조제1항제5호",
+   "force": "must",
+   "quote": "점포의 출입문은 미닫이 또는 안여닫이 구조로 할 것",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "가게 문은 옆으로 밀거나 안쪽으로 연다"
+  },
+  {
+   "ref": "R6",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제7조제1항제1호",
+   "force": "must",
+   "quote": "지하도상가에 설치하는 점포의 총면적이 지하보행로의 면적과 지하광장의 면적을 합한 면적 이하일 것",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "가게 넓이를 다 더해도 길과 광장을 더한 넓이를 넘지 않는다"
+  },
+  {
+   "ref": "R7",
+   "law": "지하공공보도시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제6조제1항",
+   "force": "must",
+   "quote": "지하광장의 면적은 지하도상가 면적의 100분의 10 이상이어야 한다.",
+   "file": "statutes/지하공공보도시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "광장은 지하상가 넓이의 10 % 이상이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "크고 땅속이라 거리 그림에서는 드물다",
+ "unknownsKo": [
+  "가게 칸 깊이는 읽은 기준에 없다"
+ ],
+ "order": 89
+}

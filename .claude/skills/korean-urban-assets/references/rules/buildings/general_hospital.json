@@ -1,0 +1,194 @@
+{
+ "id": "general_hospital",
+ "nameKo": "종합병원",
+ "aliases": [
+  "병원",
+  "대학병원"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.hospital",
+ "descriptionKo": "여러 층 병동과 응급실 입구, 헬기 착륙장이 있는 큰 건물.",
+ "parts": [
+  "병동",
+  "저층 진료부",
+  "응급실 입구 지붕",
+  "주차장",
+  "장례식장(선택)",
+  "옥상 헬리포트"
+ ],
+ "params": [
+  {
+   "key": "beds",
+   "labelKo": "병상 수",
+   "unit": "count",
+   "min": 100,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "100개부터 종합병원"
+  },
+  {
+   "key": "floors",
+   "labelKo": "병동 층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 10,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "병동 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 70000,
+   "step": 2000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "병동 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 22000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "funeralSharePct",
+   "labelKo": "장례식장 비율",
+   "unit": "%",
+   "min": null,
+   "max": 20,
+   "default": 5,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "원문은 \"5분의 1\"이고 20 %와 같다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "helipad",
+   "labelKo": "옥상 헬기 자리",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "er",
+   "labelKo": "응급실",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 종합병원",
+   "params": {
+    "beds": 150,
+    "floors": 7
+   },
+   "whyKo": "구마다"
+  },
+  {
+   "nameKo": "큰 병원",
+   "params": {
+    "beds": 800,
+    "floors": 16,
+    "widthMm": 120000,
+    "helipad": "있음"
+   },
+   "whyKo": "도시에 한두 곳"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.rooftop.helipad",
+   "ruleKo": "병원 옥상 헬기 자리는 헬리포트 크기 규칙을 쓴다",
+   "refs": []
+  },
+  {
+   "with": "vehicle.ambulance",
+   "ruleKo": "구급차가 바로 닿는 입구를 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "의료법",
+   "article": "제3조의3제1항제1호",
+   "force": "must",
+   "quote": "100개 이상의 병상을 갖출 것",
+   "file": "statutes/의료법__법률.md",
+   "meaningKo": "종합병원의 조건. (내려받은 본문은 2027-01-21 시행본이고 이 항은 2011년 개정 뒤 그대로다)"
+  },
+  {
+   "ref": "R2",
+   "law": "의료법 시행규칙",
+   "article": "별표 4 제1호나목",
+   "force": "must",
+   "quote": "환자 1명에 대하여 6.3제곱미터 이상으로 하여야 한다.",
+   "file": "annex/의료법시행규칙_별표4_시설규격.txt",
+   "meaningKo": "여러 명이 쓰는 병실의 한 명 넓이"
+  },
+  {
+   "ref": "R3",
+   "law": "의료법 시행규칙",
+   "article": "별표 4 제20호가목",
+   "force": "must",
+   "quote": "장례식장의 바닥면적은 해당 의료기관의 연면적의 5분의 1을 초과하지 못한다.",
+   "file": "annex/의료법시행규칙_별표4_시설규격.txt",
+   "meaningKo": "장례식장 크기"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "별표 1 제9호가목",
+   "force": "must",
+   "quote": "병원(종합병원, 병원, 치과병원, 한방병원, 정신병원 및 요양병원을 말한다)",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 의료시설"
+  },
+  {
+   "ref": "RZ",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제152조제2호",
+   "force": "must",
+   "quote": "제2종일반주거지역ㆍ제3종일반주거지역ㆍ준주거지역ㆍ중심상업지역ㆍ일반상업지역ㆍ근린상업지역ㆍ전용공업지역ㆍ일반공업지역ㆍ준공업지역ㆍ자연녹지지역 및 계획관리지역에 한하여 설치할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "종합의료시설을 둘 수 있는 용도지역"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "모양은 용도지역과 무관하다. 둘 수 있는 땅은 정해져 있다(RZ)."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰길에 흔하지만 크고 복잡하다",
+ "order": 274
+}

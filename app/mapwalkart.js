@@ -7,9 +7,9 @@ const sideOf=sign=>sign<0?'left':'right'
 const path=points=>'M'+points.join('L')
 const band=(a,b)=>path(a)+'L'+b.slice().reverse().join('L')+'Z'
 const at=([x,y,u,v,width=Infinity],d)=>[x+Math.min(d,width)*u,y+Math.min(d,width)*v]
-function bank(road,sign,cuts,width,steps,strip){
+function bank(road,sign,cuts,{walkWidthMm:width,gaps},steps,strip){
  const half=road.widthMm/2
- for(const points of AtlasMapMarkings.runs(road.points,cuts).paths){
+ for(const points of AtlasMapMarkings.runs(road.points,cuts,null,gaps).paths){
   let {list,closed}=AtlasMapMarkings.segments(points)
   // On the inside the two edges meet at a miter. The available pavement
   // can narrow to a triangle if two miters meet on a very short leg.
@@ -67,7 +67,7 @@ function bank(road,sign,cuts,width,steps,strip){
 // A rounded return is not a good direction reference for changing width.
 function straights(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes)){
  const sign=side==='left'?-1:1,out=[]
- bank(shapes[index],sign,joins.edges.get(index)?.[sign],walk.walkWidthMm,1,([a,b],width,phase,curve)=>{
+ bank(shapes[index],sign,joins.edges.get(index)?.[sign],walk,1,([a,b],width,phase,curve)=>{
   if(!curve)out.push({a,b,width})
   return phase
  })
@@ -106,13 +106,23 @@ function corner({arc,center:[x,y],r},end,walk,other,steps,strip){
  const middle=Math.floor(arc.length/2)
  const part=end?arc.slice(other?middle:0).reverse():arc.slice(0,other?middle+1:arc.length)
  const stride=Math.max(1,Math.floor(20/steps))
- const full=walk.walkWidthMm>r||other?.walkWidthMm>r
+ const full=walk.walkWidthMm>=r||other?.walkWidthMm>=r
  // The halves share the same width and level at their meeting point.
  // Ease in from both tangents, including the transition to a flush walk.
  const sections=part.map(([a,b],i)=>{
   const t=.5*i/(part.length-1),k=t*t*(3-2*t)
   const mix=key=>other?walk[key]+k*(other[key]-walk[key]):walk[key]
-  return [a,b,(x-a)/r,(y-b)/r,full?r:mix('walkWidthMm'),mix('walkHeightMm')]
+  let width=full?r:mix('walkWidthMm')
+  if(!full&&other&&other.walkWidthMm!==walk.walkWidthMm){
+   // Near the return radius, interpolation alone lets the inner edge
+   // curl back past the wider bank. Bound its radius by a rounded box
+   // (fourth-power superellipse) with both remaining tangent lengths.
+   const u=r-walk.walkWidthMm,v=r-other.walkWidthMm
+   const sin2=Math.sin(t*Math.PI/2)**2
+   const limit=1/Math.sqrt(Math.hypot((1-sin2)/(u*u),sin2/(v*v)))
+   width=Math.max(width,r-limit)
+  }
+  return [a,b,(x-a)/r,(y-b)/r,width,mix('walkHeightMm')]
  }).filter((_,i)=>i%stride===0||i===part.length-1)
  strip(sections,Math.max(...sections.map(s=>s[4])),0,true)
  if(full)extension(arc,end,walk,other,r,x,y,strip)
@@ -120,11 +130,31 @@ function corner({arc,center:[x,y],r},end,walk,other,steps,strip){
 
 function strips(shapes,index,side,walk,joins,steps,strip){
  const sign=side==='left'?-1:1
- bank(shapes[index],sign,joins.edges.get(index)?.[sign],walk.walkWidthMm,steps,strip)
- for(const {arc,end} of returns(joins).get(index+side)||[]){
-  const other=shapes[arc.ids[1-end]].walks?.[sideOf(arc.sides[1-end])]
-  corner(arc,end,walk,other,steps,strip)
+ bank(shapes[index],sign,joins.edges.get(index)?.[sign],walk,steps,strip)
+ for(const {arc,end} of returns(joins).get(index+side)||[])
+  if(reaches(shapes[index],walk,arc,end,joins))corner(arc,end,walk,neighbour(shapes,arc,1-end,joins),steps,strip)
+}
+// Where a walk starts after a junction, in mm along its street, and which way
+// it goes from there.
+function approach({points},{ids,ends,sides},end,joins){
+ const sign=sides[end],dir=end?-sign:sign,trim=joins.edges.get(ids[end])?.[sign]?.get(ends[end])
+ let at=0,length=0
+ for(let i=1;i<points.length;i++){
+  length+=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1])
+  if(i===ends[end])at=length
  }
+ return {at,x:at+dir*(trim?.[dir>0?'after':'before']||0),dir,length}
+}
+// A walk that leaves out the last stretch before a junction stays away from
+// the corner as well.
+function reaches(road,walk,arc,end,joins){
+ if(!walk?.gaps)return !!walk
+ const {x,dir,length}=approach(road,arc,end,joins),t=(x+dir)/length
+ return !walk.gaps.some(([a,b])=>a<t&&t<b)
+}
+function neighbour(shapes,arc,end,joins){
+ const road=shapes[arc.ids[end]],walk=road.walks?.[sideOf(arc.sides[end])]
+ return reaches(road,walk,arc,end,joins)?walk:undefined
 }
 // A return between unlike kerbs shares the renderer's height samples.
 // Interpolate between the radial sections bracketing the anchor.
@@ -148,14 +178,28 @@ function detail(shapes){
  for(const road of shapes)if(road.walks)segments+=Object.keys(road.walks).length*road.points.length
  return Math.min(20,12000/segments)
 }
+function outline(samples,width){
+ const points=samples.map(s=>at(s,0)).concat(samples.map(s=>at(s,width)).reverse())
+ return points.filter(([x,y],i)=>{
+  const [u,v]=points.at(i-1)
+  return Math.hypot(x-u,y-v)>1e-6
+ })
+}
+// The corners that a walk goes round, each with its paving at a given width.
+function corners(shapes,index,side,joins=AtlasMapJoins.cached(shapes)){
+ return (returns(joins).get(index+side)||[]).map(({arc,end})=>({
+  ...approach(shapes[index],arc,end,joins),other:arc.ids[1-end]+sideOf(arc.sides[1-end]),
+  rings(walk,other=neighbour(shapes,arc,1-end,joins)){
+   const list=[]
+   corner(arc,end,walk,other,20,(samples,width)=>{list.push(outline(samples,width));return 0})
+   return list
+  }
+ }))
+}
 function footprints(shapes,index,side,walk,joins=AtlasMapJoins.cached(shapes),collect,steps=20){
  const rings=[]
  strips(shapes,index,side,walk,joins,steps,(samples,width)=>{
-  const points=samples.map(s=>at(s,0)).concat(samples.map(s=>at(s,width)).reverse())
-  const ring=points.filter(([x,y],i)=>{
-   const [u,v]=points.at(i-1)
-   return Math.hypot(x-u,y-v)>1e-6
-  })
+  const ring=outline(samples,width)
   if(ring.length>=3){
    const heightAt=collect&&samples[0][5]!==samples.at(-1)[5]?p=>slope(samples,p):null
    rings.push(collect?collect(ring,heightAt):ring)
@@ -241,7 +285,7 @@ function render(shapes,index,side,walk,view,joins,budget,p){
     if(stone&&visible[i-1])pts.push(project(at(s,end),0))
     return path(pts)
    }
-   for(let v=0;v<w;v+=500){
+   if(!walk.surface)for(let v=0;v<w;v+=500){
     if(v>curb)joints+=path(row(v))
     i=1
     let u=(v%1000?375:750)-phase
@@ -269,7 +313,9 @@ function render(shapes,index,side,walk,view,joins,budget,p){
  const seam=joints&&colors.sharedSeam&&p.I&&!pen.fill&&pen.mode!=='mono'&&!walk.ink?.innerStroke?
   '<path d="'+joints+'" fill="none" stroke="'+colors.sharedSeam+'" stroke-width="'+
    +(p.I*.57).toFixed(2)+'" data-stroke="sharedSeam"/>':draw(joints,'none',.44)
- return group+'>'+fill(top,colors.sidewalkFill,'pavement')+seam+
+ const attr=walk.surface?' data-map-surface="'+walk.surface+'"':''
+ const material=walk.surface&&pen.mode!=='mono'&&AtlasMapShapes.surfaces[walk.surface][1]
+ return group+attr+'>'+fill(top,pen.fill||material||colors.sidewalkFill,'pavement')+seam+
   fill(faces[0],face,'curb-face')+fill(faces[1],face,'curved-curb-face')+
   fill(curbs[0],stone,'curb-top')+fill(curbs[1],stone,'curved-curb')+
   draw(outer+base,'none',1,true)+draw(rim,'none',.85,true)+draw(back,'none',.84)+draw(blocks,'none',.68)+
@@ -307,5 +353,5 @@ function preview(shapes,index,side,walk,view,terrain){
  const joins=AtlasMapJoins.cached(shapes)
  return render(shapes,index,side,walk,view,joins,{steps:6,terrain})
 }
-return {draw,preview,footprints,straights,detail}
+return {draw,preview,footprints,corners,straights,detail}
 })()

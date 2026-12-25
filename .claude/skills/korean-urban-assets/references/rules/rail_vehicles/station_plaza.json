@@ -1,0 +1,248 @@
+{
+ "id": "station_plaza",
+ "nameKo": "역 앞 갈아타는 광장",
+ "aliases": [
+  "역 광장",
+  "역 앞 연계교통",
+  "역전광장(역 앞 교통광장)",
+  "역 앞 광장",
+  "교통광장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "transit.station_plaza",
+ "descriptionKo": "역 건물 앞에서 버스, 택시, 승용차, 자전거로 갈아타는 넓은 자리. 역에서 가까운 순서로 버스, 택시, 승용차를 놓는다.",
+ "parts": [
+  "버스 타는 곳",
+  "택시 타는 곳",
+  "잠깐 서는 자리",
+  "자전거 보관소",
+  "지붕 있는 보도",
+  "나무와 의자"
+ ],
+ "params": [
+  {
+   "key": "busWithinMm",
+   "labelKo": "역에서 버스 타는 곳까지",
+   "unit": "mm",
+   "min": null,
+   "max": 50000,
+   "default": 30000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R8"
+   ],
+   "note": "예외: 둘레 사정에 따라 조정할 수 있다"
+  },
+  {
+   "key": "walkMaxMm",
+   "labelKo": "갈아타러 걷는 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 300000,
+   "default": 150000,
+   "step": 10000,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "원칙이다. 계단은 더 긴 거리로 바꾸어 잰다"
+  },
+  {
+   "key": "bikeWithinMm",
+   "labelKo": "출입구에서 자전거 보관소까지",
+   "unit": "mm",
+   "min": null,
+   "max": 120000,
+   "default": 50000,
+   "step": 10000,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "도시철도역 기준"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "가로",
+   "unit": "mm",
+   "min": 20000,
+   "max": 150000,
+   "default": 60000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 값이 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "세로",
+   "unit": "mm",
+   "min": 15000,
+   "max": 100000,
+   "default": 40000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "walkSharePct",
+   "labelKo": "걷는 마당의 비율",
+   "unit": "%",
+   "min": 30,
+   "max": 90,
+   "default": 60,
+   "step": 10,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "size",
+   "labelKo": "역 크기",
+   "options": [
+    "큰 역(버스ㆍ시외버스ㆍ택시ㆍ승용차 모두)",
+    "보통 역(버스ㆍ택시ㆍ승용차)",
+    "작은 역(버스ㆍ택시)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보통 역 광장",
+   "params": {
+    "busWithinMm": 30000
+   },
+   "whyKo": "버스가 가장 가깝고 택시, 승용차 순서로 멀어진다"
+  },
+  {
+   "nameKo": "작은 역 앞",
+   "params": {
+    "busWithinMm": 50000
+   },
+   "whyKo": "길가 정류장 하나와 택시 자리 몇 개"
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.bus_stop.assembly",
+   "ruleKo": "버스가 역에서 가장 가깝다",
+   "refs": [
+    "R4",
+    "R1"
+   ]
+  },
+  {
+   "with": "transit.taxi_stand",
+   "ruleKo": "택시 타는 곳은 출입구 가까이 두되 버스가 먼저다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "street_furniture.bike_rack",
+   "ruleKo": "자전거 보관소는 모든 광역철도역(도시와 도시를 잇는 전철역)에 둔다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "street_furniture.public_bike_station",
+   "ruleKo": "공공자전거가 있는 도시는 대여소도 둔다",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "철도 설계기준 KDS 47 70 20 (건축계획)",
+   "article": "2.1.6",
+   "force": "must",
+   "quote": "역과 버스의 원활한 연계를 위하여 역에서 환승거리 50 m 내에 적정 규모의 버스승강장 시설을 계획하여야 한다.",
+   "file": "annex/KDS_47_70_20_건축계획.txt",
+   "meaningKo": "역에서 50 m 안에 버스 타는 곳을 둔다"
+  },
+  {
+   "ref": "R2",
+   "law": "철도 설계기준 KDS 47 80 20 (고속ㆍ일반 철도역)",
+   "article": "2.3.1",
+   "force": "must",
+   "quote": "평면환산거리는 300미터를 초과하지 않는 것을 원칙으로 한다.",
+   "file": "annex/KDS_47_80_20_고속_일반_철도역.txt",
+   "meaningKo": "갈아타러 걷는 거리는 300 m를 넘지 않는다"
+  },
+  {
+   "ref": "R3",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "4.2.2",
+   "force": "must",
+   "quote": "출입구로부터 도보거리 2분 이내(120m) 또는 정거장 출입구 내부에 설치한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "출입구에서 120 m 안에 둔다"
+  },
+  {
+   "ref": "R4",
+   "law": "철도 설계기준 KDS 47 80 20 (고속ㆍ일반 철도역)",
+   "article": "2.3.1",
+   "force": "must",
+   "quote": "접근교통시설별 배치는 역사로부터 버스, 택시, 승용차 순으로 한다.",
+   "file": "annex/KDS_47_80_20_고속_일반_철도역.txt",
+   "meaningKo": "역에서 가까운 순서는 버스, 택시, 승용차다"
+  },
+  {
+   "ref": "R5",
+   "law": "철도 설계기준 KDS 47 80 30 (광역철도역)",
+   "article": "1.6.2.5",
+   "force": "must",
+   "quote": "택시정류장은 광역철도역의 출입구와 최대한 가까운 위치에 설치하되, 버스정류장과 상충이 있는 경우 버스정류장의 설치를 우선하도록 한다.",
+   "file": "annex/KDS_47_80_30_광역철도역.txt",
+   "meaningKo": "택시 타는 곳도 가깝게 두되 버스가 먼저다"
+  },
+  {
+   "ref": "R6",
+   "law": "철도 설계기준 KDS 47 80 30 (광역철도역)",
+   "article": "1.6.2.1",
+   "force": "must",
+   "quote": "자전거 보관소, 버스 정류장, 택시 정류장은 모든 역에 필수시설로 설치하며",
+   "file": "annex/KDS_47_80_30_광역철도역.txt",
+   "meaningKo": "자전거 보관소, 버스, 택시 정류장은 모든 광역철도역에 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "철도 설계기준 KDS 47 80 30 (광역철도역)",
+   "article": "1.6.2.3",
+   "force": "must",
+   "quote": "공공자전거를 운영하는 도시에 광역철도역이 설치되는 경우에는 해당 지자체와 협의하여 공공자전거 대여소를 계획하여야 한다.",
+   "file": "annex/KDS_47_80_30_광역철도역.txt",
+   "meaningKo": "공공자전거가 있는 도시는 역에 대여소를 둔다"
+  },
+  {
+   "ref": "R8",
+   "law": "철도 설계기준 KDS 47 70 20 (건축계획)",
+   "article": "2.1.6",
+   "force": "exception",
+   "quote": "다만, 주변여건 및 도시교통계획 등을 고려하여 조정할 수 있다.",
+   "file": "annex/KDS_47_70_20_건축계획.txt",
+   "meaningKo": "둘레 사정에 따라 거리를 조정할 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "따로 만들 모형은 적고, 있는 자산을 놓는 규칙이 중요하다",
+ "unknownsKo": [
+  "광장 넓이는 역마다 계산한다. 고정된 숫자가 없다"
+ ],
+ "order": 138
+}

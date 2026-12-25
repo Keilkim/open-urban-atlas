@@ -79,7 +79,7 @@ function reach(g,i,side){
 function readFull(raw){
  if(!Array.isArray(raw)||raw.length>4||new Set(raw).size!==raw.length||
     !Array.from(raw).every(i=>Number.isInteger(i)&&i>=0&&i<=3))
-  throw Error('사거리 턱낮춤 모서리를 확인하세요.')
+  throw Error('사거리 턱낮춤 모퉁이를 확인하세요.')
  return [...raw].sort((a,b)=>a-b)
 }
 function full(item,indices,on=true){

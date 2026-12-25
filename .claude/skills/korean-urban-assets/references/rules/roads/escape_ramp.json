@@ -1,0 +1,140 @@
+{
+ "id": "escape_ramp",
+ "nameKo": "긴급제동시설(브레이크 고장 난 차가 들어가는 자갈길)",
+ "aliases": [
+  "긴급피난차로",
+  "비상 정지로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.escape_ramp",
+ "descriptionKo": "긴 내리막에서 브레이크가 고장 난 차가 들어가 멈추는 오르막 자갈길.",
+ "parts": [
+  "오르막 자갈 구간",
+  "끝 둔덕",
+  "옆 관리길",
+  "안내 표지"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "자갈 구간 길이",
+   "unit": "mm",
+   "min": 120000,
+   "max": null,
+   "default": 120000,
+   "step": 10000,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 7800,
+   "max": 12000,
+   "default": 9000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "보통 9~12 m"
+  },
+  {
+   "key": "slopePct",
+   "labelKo": "오르막 기울기",
+   "unit": "%",
+   "min": 5,
+   "max": null,
+   "default": 10,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "앞쪽 5 %, 뒤쪽 10 % 이상"
+  },
+  {
+   "key": "gravelDepthMm",
+   "labelKo": "자갈 깊이",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "고갯길 옆",
+   "params": {
+    "lengthMm": 120000,
+    "widthMm": 9000,
+    "slopePct": 10,
+    "gravelDepthMm": 1000
+   },
+   "whyKo": "기본"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "긴 내리막 끝의 오른쪽에 붙인다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 긴급제동시설 편",
+   "article": "2.2 형식, 4쪽",
+   "force": "recommended",
+   "quote": "연장은 통상 120m 이상이 되며",
+   "file": "guides/safety2026/v11.pages.txt",
+   "meaningKo": "자갈 구간 길이는 보통 120 m 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 긴급제동시설 편",
+   "article": "4.3 연결로, 6쪽",
+   "force": "recommended",
+   "quote": "최소 7.8m 이상, 9～12m으로 한다.",
+   "file": "guides/safety2026/v11.pages.txt",
+   "meaningKo": "폭은 7.8 m 이상, 보통 9~12 m"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 긴급제동시설 편",
+   "article": "4.3 연결로, 6쪽",
+   "force": "recommended",
+   "quote": "복합경사는 설치장소에 따라 전반 5%, 후반 10% 이상으로 설계한다.",
+   "file": "guides/safety2026/v11.pages.txt",
+   "meaningKo": "앞은 5 %, 뒤는 10 % 이상 오르막"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 8.4.4",
+   "force": "recommended",
+   "quote": "골재부설층의 깊이는 필요한 구동저항성의 확보를 위해 최소 1미터 이상을 바람직한 깊이로 제시한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "자갈 깊이는 1 m 이상"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "긴 고갯길에만 있다",
+ "order": 47
+}

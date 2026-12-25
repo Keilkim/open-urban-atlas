@@ -1,0 +1,154 @@
+{
+ "id": "yellow_box",
+ "nameKo": "정차금지지대(노란 빗금 칸)",
+ "aliases": [
+  "꼬리물기 금지 칸",
+  "옐로 박스"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.yellow_box",
+ "descriptionKo": "교차로 한가운데에 그려 차가 멈춰 서지 못하게 하는 노란 칸. 안전지대와 달리 가장자리만 빗금이고 가운데는 빈다.",
+ "parts": [
+  "노란 테두리",
+  "가장자리 빗금"
+ ],
+ "params": [
+  {
+   "key": "lineWidthMm",
+   "labelKo": "빗금 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 300,
+   "default": 150,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "strokeMm",
+   "labelKo": "빗금 길이",
+   "unit": "mm",
+   "min": 500,
+   "max": 2000,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "빗금 사이",
+   "unit": "mm",
+   "min": 450,
+   "max": 1500,
+   "default": 900,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "boxWidthMm",
+   "labelKo": "칸의 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "차로 수에 맞춘다. 그림용 값"
+  },
+  {
+   "key": "boxLengthMm",
+   "labelKo": "칸의 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 9000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 교차로",
+   "params": {
+    "lineWidthMm": 150,
+    "strokeMm": 1000,
+    "gapMm": 900,
+    "boxWidthMm": 6000,
+    "boxLengthMm": 6000
+   },
+   "whyKo": "2차로 두 길이 만나는 곳"
+  },
+  {
+   "nameKo": "큰 교차로",
+   "params": {
+    "lineWidthMm": 300,
+    "strokeMm": 2000,
+    "gapMm": 1500,
+    "boxWidthMm": 12000,
+    "boxLengthMm": 15000
+   },
+   "whyKo": "차로가 많은 큰길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.*",
+   "ruleKo": "교차로 한가운데에 노란색으로 그린다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.safety_zone",
+   "ruleKo": "안전지대는 속까지 빗금을 채우고 이 칸은 가장자리만 그린다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 524 그림",
+   "force": "must",
+   "quote": "524 정차금지지대표시: 빗금 선의 폭 15~30, 빗금의 길이 50~200, 빗금 사이 45~150",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "빗금 폭 15~30 cm, 길이 0.5~2 m, 사이 0.45~1.5 m"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 524",
+   "force": "must",
+   "quote": "광장이나 교차로 중앙지점 등 차가 정차하는 것을 금지하도록 지정된 장소에 노란색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "교차로 한가운데처럼 차가 서면 안 되는 곳에 노란색으로 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "막히는 교차로에 있고 네모 하나면 된다",
+ "unknownsKo": [
+  "칸 전체 크기는 정해져 있지 않다"
+ ],
+ "order": 67
+}

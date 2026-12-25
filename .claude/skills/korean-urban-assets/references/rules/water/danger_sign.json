@@ -1,0 +1,155 @@
+{
+ "id": "danger_sign",
+ "nameKo": "물가 위험 안내판",
+ "aliases": [
+  "수심 주의 표지",
+  "대피 안내판",
+  "물놀이 금지 표지"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "signage.river_danger",
+ "descriptionKo": "깊은 물, 빠른 물살, 갑자기 불어나는 물을 알리는 노란 안내판.",
+ "parts": [
+  "노란 제목 판",
+  "흰 안내글 판",
+  "기둥"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "판 가로",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 600,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 크기가 없다. 그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "판 세로",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 900,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 크기가 없다. 그림용 값"
+  },
+  {
+   "key": "postHeightMm",
+   "labelKo": "전체 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2200,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 크기가 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "message",
+   "labelKo": "알리는 내용",
+   "options": [
+    "수심이 깊음",
+    "물이 갑자기 불어남",
+    "물놀이 금지"
+   ],
+   "basis": "design",
+   "refs": [
+    "R1",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "수심 주의",
+   "params": {
+    "message": "수심이 깊음"
+   },
+   "whyKo": "깊고 빠른 물가"
+  },
+  {
+   "nameKo": "대피 안내",
+   "params": {
+    "message": "물이 갑자기 불어남"
+   },
+   "whyKo": "도시 하천 산책로 입구"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.stepping_stones",
+   "ruleKo": "물이 깊고 빠른 곳 옆에 세운다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.9(2) 유어활동 및 시설",
+   "force": "must",
+   "quote": "수심이 깊고 빠른 구간은 위험정보 안내판을 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "낚시하는 물가에서 물이 깊고 빠른 곳에는 위험 안내판을 세워야 한다."
+  },
+  {
+   "ref": "R2",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "표지판명 : 바탕은 노란색, 글자는 검정색",
+   "file": "annex/수난인명구조장비함규정_별표3_위험표지판.txt",
+   "meaningKo": "위험표지판 제목은 노란 바탕에 검정 글자다."
+  },
+  {
+   "ref": "R3",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "경고글 : 바탕은 백색, 글자는 검정색",
+   "file": "annex/수난인명구조장비함규정_별표3_위험표지판.txt",
+   "meaningKo": "경고글은 흰 바탕에 검정 글자다."
+  },
+  {
+   "ref": "R4",
+   "law": "서울시설공단 청계천 시설물현황",
+   "article": "휴게 및 안내시설 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "대피(주의)안내판 : 342개소",
+   "file": "web/water_cheonggye_facility.txt",
+   "meaningKo": "청계천에는 대피 안내판이 342개 있다."
+  },
+  {
+   "ref": "R5",
+   "law": "수난인명구조장비함 설치 및 관리규정",
+   "article": "제10조",
+   "force": "must",
+   "quote": "2026년 12월 31일까지 효력을 가진다.",
+   "file": "admrules/행정안전부__소방청__훈령__수난인명구조장비함 설치 및 관리규정__본문.md",
+   "meaningKo": "이 규정의 효력은 2026-12-31까지다. 2026-12-25에 찾아보니 잇는 새 규정이나 예고는 아직 없다. 2027년에 다시 봐야 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "색이 정해져 있고 기존 안내판을 바꿔 만들 수 있다",
+ "unknownsKo": [
+  "판 크기 기준은 없다",
+  "규정의 효력이 2026-12-31까지다. 2026-12-25까지는 잇는 새 규정을 찾지 못했으니 2027년에 다시 확인해야 한다"
+ ],
+ "order": 207
+}

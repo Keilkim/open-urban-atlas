@@ -1,152 +1,375 @@
-#drawingDialog button:not(.mainAction):enabled:hover {background:#dfefe8}
-#drawingDialog {border:0;border-radius:17px;padding:0;width:min(540px,96vw);max-width:none;max-height:95dvh;color:var(--ink);box-shadow:0 24px 84px #0c342b3d;overscroll-behavior:contain;font-size:13px}
-#drawingDialog.editing {width:min(1030px,97vw)}
-#drawingDialog [hidden] {display:none}
-#drawingDialog .dialogHead {padding:13px 20px;border-bottom:1px solid var(--edge);gap:9px}
-#drawingDialog h2 {display:flex;gap:10px;align-items:center;margin-right:auto;font-size:17px}
-#drawingDialog h2 svg {color:#157361;width:21px;height:21px}
-#drawingDialog button:disabled {opacity:.45}
-#drawingDialog p {font-size:12px;line-height:1.6;color:#526e67;word-break:keep-all;margin:8px 0 0}
-#drawingStart {padding:22px;text-align:center}
-#drawingDrop {flex-direction:column;padding:28px 8px;background:#f5faf8;border:1.5px dashed #92b9ab;border-radius:13px;width:100%;color:var(--muted);font-weight:400;white-space:normal;word-break:keep-all}
-#drawingDrop strong {color:var(--accent);font-size:16px;margin-top:5px}
-#drawingDrop .mainAction {font-weight:650;border-radius:8px;padding:9px 20px;margin-top:10px}
-#drawingDialog.dragging {outline:4px solid #48b397}
-#drawingStart p {margin:16px auto 5px}
-#drawingSample {color:#116b5b;text-decoration:underline;text-underline-offset:3px}
-#drawingWork {display:grid;grid-template-columns:minmax(0,1fr) 298px}
-.drawingBoard {padding:16px 21px 18px;background:#f5f8f7;border-right:1px solid var(--edge);display:flex;flex-direction:column;min-width:0}
-.drawingBar,.drawingActions {display:flex;align-items:center;gap:4px}
-.drawingBar {margin-bottom:8px;flex-wrap:wrap}
-.drawingBar b {margin-right:auto;font-size:14px;white-space:nowrap}
-.drawingBar button,#drawingReplace,#drawingTrace,.drawingActions button:not(.mainAction) {font-size:12px;padding:7px 10px;border:1px solid var(--edge);background:white}
-.drawingBar button[aria-pressed=true] {background:#d8eee6;border-color:#b1d7c9}
-#drawingStage {display:block;flex:auto;width:100%;height:clamp(270px,40dvh,442px);background:white;border-radius:10px;box-shadow:0 0 0 1px #d5e3dd;user-select:none;touch-action:none}
-#drawingStage text {font:600 12px -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;pointer-events:none}
-#drawingStage [data-point] {cursor:grab}
-#drawingStage [data-point]:hover>circle:last-child {fill:#ffbf4e}
-#drawingStage [data-edge],#drawingStage.cropping {cursor:crosshair}
-#drawingStage:focus-visible {outline:2px solid #76b8a6}
-#drawingViews {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}
-#drawingViews figure {margin:0;padding:9px 4px 4px;background:white;border-radius:9px;box-shadow:0 0 0 1px #dce7e2}
-#drawingViews svg {display:block;width:100%;height:clamp(73px,11dvh,127px)}
-#drawingViews figcaption {text-align:center;font-size:11.5px;font-weight:600;color:#497068;margin-top:5px}
-.drawingSpecs {padding:20px;align-self:start;accent-color:#166c5c}
-.drawingSpecs label,.drawingSpecs b {font-weight:650;font-size:13px;display:block}
-.drawingSpecs label.row {display:flex;min-height:30px;font-size:12px;font-weight:550}
-.drawingSpecs .row span {font-size:11px;border-radius:5px;padding:2px 7px;color:#126354;background:#e3f3ed;font-weight:600}
-.drawingSpecs section {margin-top:15px;padding-top:14px;border-top:1px solid var(--edge)}
-.drawingSpecs :is(input[type=text],input[type=number],#drawingName,select) {border:1px solid #cddcd6;background:white;border-radius:7px;padding:7px 8px;margin-top:6px;display:block;width:100%;min-width:0;font-size:13px;color:var(--ink)}
-.drawingSpecs input[type=range] {width:50%;margin:0}
-.drawingSpecs input[type=color] {border:1px solid var(--edge);border-radius:7px;width:44px;height:27px;background:white;padding:1px}
-.drawingSpecs input[type=checkbox] {width:16px;height:16px;margin:0}
-.drawingSizes {display:flex;gap:7px;margin-top:9px}
-.drawingSizes label {min-width:0;flex:1;font-size:12px;color:#506861}
-.drawingSpecs input[type=number] {font-size:14px;font-variant-numeric:tabular-nums;padding:7px}
-#drawingDialog #drawingBandInfo {background:#fff3d9;padding:6px 8px;color:#7a4a06;border-radius:6px}
-#drawingTrace {width:100%;margin-top:7px}
-#drawingError {margin:8px 18px;background:#fff2db;color:#92400f;padding:7px 12px;border-radius:7px;word-break:keep-all}
-.drawingActions {padding:13px 20px;border-top:1px solid var(--edge);gap:7px;position:sticky;bottom:0;background:white;z-index:1}
-#drawingPlace {margin-left:auto;padding:10px 20px}
-#inspector:has(#editDrawing) h2 {overflow-wrap:anywhere;min-width:0}
-#inspector #editDrawing {background:#dff2eb;color:#095d4e}
-#inspector .drawingNumber {max-width:90px}
-@media(max-width:820px){
- #drawingWork {grid-template-columns:minmax(0,1fr) 254px}
- .drawingBoard,.drawingSpecs {padding:12px}
- #drawingViews {gap:5px}
+/* An own building from a picture. A quiet frame: the picture gets the room, one
+   question stands above it and the finished building beside it. */
+#drawingDialog{
+ --out:cubic-bezier(.23,1,.32,1);
+ border:1px solid var(--edge);border-radius:var(--r2);padding:0;width:min(1240px,96vw);max-width:none;
+ height:min(820px,94dvh);max-height:none;color:var(--ink);background:var(--paper);box-shadow:var(--lift);overflow:hidden;overscroll-behavior:contain
 }
+#drawingDialog[open]{display:flex;flex-direction:column}
+#drawingDialog button{transition:background-color .13s,transform .12s var(--out)}
+#drawingDialog button:enabled:active{transform:scale(.97);filter:none}
+#drawingDialog :is(p,strong,span,h3){word-break:keep-all}
+#drawingDialog summary{display:flex;align-items:center;gap:8px;list-style:none;border-radius:var(--r)}
+#drawingDialog summary::-webkit-details-marker{display:none}
+#drawingDialog summary::before{content:'';width:6px;height:6px;margin:0 1px 0 2px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg);transition:transform .15s var(--out)}
+#drawingDialog [open]>summary::before{transform:rotate(135deg)}
+/* An action in this dialog is outlined, only the next step is filled. */
+#drawingDialog :is(.studioFoot button:not(#drawingExports *),#drawingReplace,#drawingPatchAdd,.studioSamples button,.studioOther button,#drawingAi .studioRow button:not(.sq),#drawingPoints,#drawingPointTools button,#drawingLampAdd,#drawingResume,#drawingAiForget):not(.mainAction,:hover,[aria-pressed=true],[aria-expanded=true]){background:var(--paper)}
+#drawingDialog :is(.studioFoot button:not(#drawingExports *),#drawingReplace,#drawingPatchAdd,.studioSamples button,.studioOther button,#drawingAi .studioRow button:not(.sq),#drawingPoints,#drawingPointTools button,#drawingLampAdd,#drawingResume,#drawingAiForget):not(.mainAction){border:1px solid var(--edge)}
+
+/* --- head: where am I, where can I go -------------------------------------- */
+#drawingDialog .dialogHead{flex:none;gap:14px;padding:9px 12px 9px 20px;border-bottom:1px solid var(--edge)}
+#drawingDialog h2{flex:1 1 0;font-size:var(--title);white-space:nowrap}
+#drawingSteps{display:flex;align-items:center;list-style:none;margin:0;padding:0}
+#drawingSteps li{display:flex;align-items:center}
+#drawingSteps li+li::before{content:'';width:18px;height:1px;background:var(--edge);margin:0 2px}
+#drawingSteps button{gap:8px;padding:6px 10px 6px 7px;color:var(--muted)}
+#drawingSteps button:disabled{opacity:.62}
+#drawingSteps b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--muted);font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums}
+#drawingSteps [data-done]{color:var(--ink)}
+#drawingSteps [data-done] b{background:var(--tint);color:var(--accent);box-shadow:none}
+#drawingSteps [aria-current]{color:var(--ink);font-weight:600}
+#drawingSteps [aria-current] b{background:var(--ink);color:var(--paper);box-shadow:none}
+.studioHistory{display:flex}
+#drawingDialog .dialogHead .sq{flex:none}
+#drawingDialog .dialogHead>.sq{margin-left:-6px}
+#drawingDialog .dialogHead::after{content:'';order:1}
+#drawingDialog .dialogHead>.studioHistory{flex:1 1 0;justify-content:flex-end}
+
+#drawingDialog :is(.studioFoot,#drawingSteps,.studioHistory)[inert]{opacity:.45}
+
+/* --- body: the picture and, beside it, what it becomes --------------------- */
+.studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+#drawingDialog.editing .studio{grid-template-columns:minmax(0,1fr) 356px}
+.studioMain{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 16px}
+.studioAsk{flex:none;display:flex;align-items:center;gap:10px 14px;min-height:58px;padding-bottom:10px}
+.studioAsk>div:first-child{flex:1;min-width:0}
+#drawingAsk{font-size:var(--big);letter-spacing:-.012em;line-height:1.35;text-wrap:balance}
+#drawingHelp{margin:2px 0 0;font-size:var(--text);line-height:1.5;color:var(--muted)}
+#drawingHelp:empty{display:none}
+.stage{position:relative;flex:1;min-height:0;border-radius:var(--r2);background:#e9ebee;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 0 0 1px #14181c12}
+.stage>canvas:first-child,.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.editing .stage>svg{touch-action:none}
+.studioSide{border-left:1px solid var(--edge);min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px 16px 18px;display:flex;flex-direction:column}
+.studioSide>*{flex:none}
+.studioFoot{flex:none;display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid var(--edge)}
+.studioFoot>button{min-height:38px;padding-inline:16px}
+.studioFoot #drawingPlace{margin-left:auto}
+#drawingError{flex:none;margin:0 18px 10px;padding:8px 12px;border-radius:var(--r);background:var(--warnWash);color:var(--warn);word-break:keep-all;overflow-wrap:anywhere}
+
+/* --- controls beside the question ------------------------------------------ */
+.stepper{display:flex;align-items:center;border:1px solid var(--edge);border-radius:var(--r2);padding:3px;background:var(--paper)}
+.stepper button{width:40px;height:38px;padding:0;font-size:var(--big);font-weight:400;line-height:1}
+.stepper output{min-width:68px;text-align:center;font-size:var(--big);font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#drawingGlow{display:flex;gap:6px}
+#drawingGlow button{border:1px solid var(--edge)}
+#drawingGlow button:not(:hover){background:var(--paper)}
+/* Two switches, one for each way a building can grow. */
+#drawingAxes{display:flex;gap:6px}
+#drawingAxes button{gap:9px;border:1px solid var(--edge);padding:7px 10px 7px 12px}
+#drawingAxes i{position:relative;width:32px;height:19px;border-radius:10px;background:#a9b0b8;transition:background-color .16s}
+#drawingAxes i::after{content:'';position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #14181c55;transition:transform .18s var(--out)}
+#drawingAxes [aria-checked=true] i{background:var(--accent)}
+#drawingAxes [aria-checked=true] i::after{transform:translateX(13px)}
+
+/* --- before there is a picture --------------------------------------------- */
+#drawingStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;overscroll-behavior:contain;padding:20px;background:var(--wash);border:1.5px dashed #aab1b9;border-radius:inherit;transition:background-color .15s,border-color .15s}
+#drawingDialog.dragging #drawingStart{background:var(--tint);border-color:var(--accent)}
+#drawingDialog.dragging.editing .stage{box-shadow:inset 0 0 0 3px var(--accent)}
+#drawingDrop{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;margin:auto}
+#drawingDrop>svg{color:var(--muted);margin-bottom:10px}
+#drawingDrop .paper>path:first-child,#drawingDrop .solid path:first-child{fill:#fff}
+#drawingDrop .solid{color:var(--accent)}
+#drawingDrop .solid path:first-child{fill:var(--tint)}
+#drawingDrop strong{font-size:var(--big);font-weight:600;letter-spacing:-.01em}
+#drawingDrop>span{color:var(--muted)}
+#drawingBrowse{min-height:44px;padding-inline:28px;margin-top:12px;font-size:var(--title)}
+.studioSamples{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.studioSamples button{flex-direction:column;gap:6px;padding:7px 7px 6px;width:154px;font-size:var(--small)}
+.studioSamples :is(canvas,i){display:grid;place-items:center;width:100%;height:84px;border-radius:4px;background:var(--wash);object-fit:cover}
+.studioSamples svg{width:120px;height:76px}
+#drawingDraft{display:flex;gap:4px;max-width:100%}
+#drawingResume{min-width:0;white-space:normal;text-align:left;font-weight:600}
+#drawingForget{color:var(--muted)}
+#drawingManual{width:min(440px,100%);text-align:left}
+#drawingManual summary{width:max-content;margin:0 auto;padding:6px 10px;color:var(--muted);font-weight:500}
+.studioOther{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 0 4px;color:var(--muted);font-size:var(--small)}
+.studioOther button{min-height:36px}
+.studioOther :is(textarea,label,#drawingReadAi){grid-column:1/-1}
+.studioOther label{color:var(--ink);font-weight:600;font-size:var(--text);margin-top:6px}
+.studioOther textarea{width:100%;resize:vertical;padding:9px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper);color:var(--ink);font:var(--small)/1.5 ui-monospace,Menlo,monospace}
+.studioOther #drawingReadAi{justify-self:start}
+#drawingDialog.reading .stage::after{content:'사진을 읽고 있어요…';position:absolute;inset:0;display:grid;place-items:center;background:#ffffffd9;font-size:var(--title);font-weight:600}
+
+/* --- on the picture -------------------------------------------------------- */
+.stage text{font:500 12px -apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;fill:var(--muted);pointer-events:none}
+.stage [data-grab]{outline:none}
+.stage .hit{fill:#0000}
+.stage [data-grab=corner]{cursor:grab}
+.stage[data-dragging=corner] *,.stage[data-dragging=lamp] *,.stage[data-dragging=point] *{cursor:grabbing}
+.stage .veil{fill:#14181c;fill-opacity:.5;pointer-events:none}
+.stage .quad,.stage .outline{fill:none;stroke:var(--accent);stroke-width:2;pointer-events:none}
+.stage .quad{stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 0 1.5px #0b1b33)}
+.stage .dot{fill:#fff;stroke:var(--accent);stroke-width:3;filter:drop-shadow(0 1px 2px #14181c59)}
+.stage .dot.chosen{fill:var(--accent);stroke:#fff}
+.stage .bar{fill:#fff;stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 1px 2px #14181c4d)}
+.stage .grabLine{fill:none;stroke:#0000;stroke-width:18;cursor:move}
+.stage .grabLine.add{stroke-width:14;cursor:copy}
+.stage :is(.ew,[data-way=ew],[data-axis=x][data-grab=pull]){cursor:ew-resize}
+.stage :is(.ns,[data-way=ns],[data-axis=y][data-grab=pull]){cursor:ns-resize}
+.stage [data-way=both]{cursor:nesw-resize}
+.stage :is([data-way=nw],[data-way=se]){cursor:nwse-resize}
+.stage :is([data-way=ne],[data-way=sw]){cursor:nesw-resize}
+.stage [data-grab]:focus-visible .hit{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:none}
+.stage .frame{fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:4 4;pointer-events:none}
+.stage .tick{fill:none;stroke:#aab1b9;stroke-width:1.2}
+.stage .measure{font-size:var(--text);font-weight:600;fill:var(--ink);font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){
+ .stage [data-grab]:hover :is(.dot,.bar,.grip){stroke-width:3.5}
+ .stage [data-grab]:hover .pull{fill:#0a4f9f}
+}
+/* What grows is striped and bright, what stays steps back behind a lock. */
+.stage .hatch{fill:none;stroke:var(--accent);stroke-width:4;stroke-opacity:.5}
+.stage .zone{fill:transparent;stroke:var(--accent);stroke-width:2.5}
+.stage .hatched,.stage .island{pointer-events:none}
+.stage .island circle{fill:#fff;fill-opacity:.94}
+.stage .stay{fill:#eef0f2;fill-opacity:.62;pointer-events:none}
+.stage .ruler .base{fill:none;stroke:#8b939c;stroke-width:1.5}
+.stage .ruler .grow{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.stage .ruler .lock,.stage .island .lock{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}
+.stage .ruler .way{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stage .ruler .grows text{fill:var(--accent);font-weight:600}
+.stage .ruler:not(.active){opacity:.62}
+.stage .ruler .other{fill:#0000;cursor:pointer}
+.stage .edge{fill:none;stroke:var(--accent);stroke-width:2;pointer-events:none}
+.stage .grip{fill:#fff;stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 1px 2px #14181c4d)}
+.stage .pull{fill:var(--accent);stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 2px 5px #14181c59)}
+.stage .arrow{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.stage .nudge{fill:var(--accent);font-weight:600}
+.stage .balloon rect{fill:var(--ink)}
+.stage .balloon text{fill:#fff;font-size:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+/* Windows answer to the hand before they are pressed. */
+.stage .wall{fill:#0000;cursor:copy}
+.stage .pane{fill:#0000;stroke:#ffe2a0;stroke-opacity:0;stroke-width:2;cursor:pointer;transition:stroke-opacity .12s}
+.stage .pane.hint{stroke-opacity:.5;stroke-dasharray:4 4;stroke-width:1.5}
+.stage .pane:focus-visible{stroke-opacity:1;stroke:#fff;stroke-width:2.5}
+@media(hover:hover) and (pointer:fine){.stage .pane:hover{stroke-opacity:1;fill:#ffd98a26}}
+.stage .lasso{fill:#ffd98a2e;stroke:#ffd98a;stroke-width:1.5;stroke-dasharray:5 4;pointer-events:none}
+.stage [data-grab=lamp]{cursor:grab}
+.stage .bulb{stroke:#fff;stroke-width:1.5}
+.stage .chosen{fill:none;stroke:#fff;stroke-width:2}
+.night .stage{background:#0b1530;cursor:crosshair}
+.night .stage [data-grab]:focus-visible .hit{stroke:#fff}
+.stage .rim{fill:none;stroke:#fff;stroke-width:1.5;pointer-events:none}
+.stage .rim.under{stroke:#0f172a66;stroke-width:3}
+.stage .plot{fill:#0000;cursor:move}
+.stage .plot:focus-visible{stroke:var(--ink);stroke-width:2.5}
+.stage .plot.chosen{fill:none;stroke:var(--accent);stroke-width:2.5;pointer-events:all}
+[data-step=plan] .stage{cursor:crosshair}
+[data-step=plan] .stage .lasso{fill:#0b5cb826;stroke:var(--accent)}
+.loupe{position:absolute;left:0;top:0;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #14181c40,var(--lift);pointer-events:none;box-sizing:content-box;margin:-3px}
+#drawingLook{position:absolute;left:10px;top:10px;min-height:32px;padding:5px 11px;font-size:var(--small);background:#ffffffe0;box-shadow:var(--shadow)}
+.night #drawingLook{background:#26355ce6;color:#e8eefc}
+/* Nothing lies in the way of a hand that is at work. */
+.stage[data-dragging] #drawingLook{opacity:0;pointer-events:none}
+
+/* The bubble grows out of the lamp or the plot it belongs to. */
+.bubble{position:absolute;z-index:2;width:max-content;min-width:218px;max-width:calc(100% - 12px);max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;padding:11px 12px 9px;border-radius:var(--r2);background:var(--paper);box-shadow:var(--lift),0 0 0 1px #14181c1f;color:var(--ink);cursor:default;transition:transform .15s var(--out),opacity .12s}
+@starting-style{.bubble{transform:scale(.95);opacity:0}}
+.tones{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tones span{display:flex;gap:3px}
+.tones button{width:32px;height:32px;padding:0}
+.tones button::after{content:'';width:21px;height:21px;border-radius:50%;background:var(--tone);box-shadow:inset 0 0 0 1px #14181c40}
+.tones button[aria-pressed=true]{background:none}
+.tones button[aria-pressed=true]::after{outline:2px solid var(--accent);outline-offset:2px}
+.bubble input[type=color]{flex:none;width:34px;height:28px}
+.bubble label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:var(--small);margin-top:7px}
+.bubble output{color:var(--muted);font-variant-numeric:tabular-nums}
+.bubble [type=range]{grid-column:1/-1;width:100%;height:24px;margin:0;cursor:pointer}
+.bubble summary{font-size:var(--small);color:var(--muted);font-weight:500;padding:5px 0;width:max-content}
+#drawingBeam{position:relative}
+#drawingLampReset{position:absolute;right:-6px;top:0;font-size:var(--small);padding:4px 8px;color:var(--muted)}
+#drawingRemove{width:100%;color:var(--danger);font-size:var(--small);margin-top:4px;min-height:32px;border-top:1px solid var(--edge);border-radius:0}
+
+/* --- the finished building ------------------------------------------------- */
+.turntable{position:relative;height:clamp(180px,40dvh,330px);border-radius:var(--r2);background:var(--wash);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;transition:background-color .2s}
+.turntable:active{cursor:grabbing}
+.turntable.night{background:#101a30}
+.turntable>svg{display:block;width:100%;height:100%;pointer-events:none}
+.turntable .sq{position:absolute;bottom:6px;left:6px;width:32px;height:32px;color:var(--muted)}
+.turntable .sq+.sq{left:auto;right:6px}
+.turntable.night .sq{color:#b9c7e4}
+@media(hover:hover){.turntable.night .sq:hover{background:#26355c}}
+/* The first step asks the most beside the picture. */
+[data-step=photo] .turntable{height:clamp(170px,31dvh,262px)}
+.withAi .turntable{height:clamp(110px,18dvh,150px)}
+#drawingCaption{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;padding:7px 0 0}
+#drawingName{flex:1 1 120px;min-width:0;margin-left:-6px;padding:4px 6px;border:1px solid #0000;border-radius:var(--r);background:none;font-size:var(--title);font-weight:600;letter-spacing:-.005em}
+@media(hover:hover){#drawingName:hover{border-color:var(--edge)}}
+#drawingSizes{color:var(--muted);font-size:var(--small);font-variant-numeric:tabular-nums}
+
+/* --- the few choices of a step --------------------------------------------- */
+.studioSide h4{margin:0;font-size:var(--text);font-weight:600}
+.studioSide section{padding-top:14px;margin-top:10px;border-top:1px solid var(--edge)}
+.studioSide p{margin:0;font-size:var(--small);line-height:1.6;color:var(--muted)}
+.studioSide summary{padding:7px 0;color:var(--muted);font-weight:500;width:max-content}
+.studioSide details{margin-top:8px}
+#drawingKinds,#drawingGrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#drawingGrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#drawingKinds,#drawingGrow,#drawingWays) button{flex-direction:column;border:1px solid var(--edge);padding:9px 6px;white-space:normal}
+:is(#drawingKinds,#drawingGrow) button[aria-pressed=true]{color:var(--ink);background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+#drawingKinds svg{width:48px;height:40px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;color:var(--muted)}
+#drawingKinds [aria-pressed=true] svg{color:var(--accent)}
+#drawingGrow canvas{width:100%;height:84px;background:var(--wash);border-radius:var(--r)}
+#drawingGrow [aria-pressed=true] canvas{background:var(--paper)}
+.siteOnly>:is(h4,#drawingKinds){display:none}
+#drawingWays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+#drawingWays button{gap:1px;padding:12px 6px}
+#drawingWays strong{font-size:var(--title);font-weight:600}
+#drawingWays span{font-size:var(--small);font-weight:400;color:var(--muted)}
+#drawingFaces p{margin-bottom:8px}
+#drawingPhotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.faceSlot{position:relative}
+.faceSlot>button:nth-child(2){width:100%;flex-direction:column;gap:4px;padding:6px 2px;border:1px dashed #aab1b9;font-size:var(--small)}
+.faceSlot b{font-weight:500}
+.faceSlot .swatch{display:grid;place-items:center;width:44px;height:40px;border-radius:4px;overflow:hidden;color:var(--muted)}
+.faceSlot .swatch svg{width:28px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.faceSlot .swatch svg .face{fill:var(--accent);stroke:none;opacity:.75}
+.faceSlot .swatch[data-face^='{'] svg{width:100%;height:100%;stroke:none}
+.faceSlot .clear{position:absolute;right:-7px;top:-9px;width:28px;height:28px;padding:0;background:none;isolation:isolate;color:var(--paper);font-size:var(--title);line-height:1}
+.faceSlot .clear::before{content:'';position:absolute;z-index:-1;inset:5px;border-radius:50%;background:var(--ink)}
+.studioRow{display:flex;align-items:center;gap:6px}
+.studioRow button:not(.sq){flex:1;min-height:38px}
+#drawingAi .studioRow:first-child{margin:-6px 0 6px -9px}
+/* What is going on and the way out of it are always in sight. */
+.studioEnd{position:sticky;bottom:-18px;z-index:1;margin:4px 0 -8px;padding:8px 0;background:var(--paper)}
+:is(#drawingMethods,#drawingProviders){margin:10px 0}
+#drawingKey>label[for]{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;margin-top:4px}
+#drawingKey a{font-weight:500;font-size:var(--small);color:var(--accent)}
+#drawingAiToken,#drawingAiModel{display:block;width:100%;height:38px;margin-top:5px;padding:7px 9px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper)}
+#drawingKey .check{display:flex;align-items:center;gap:7px;min-height:34px}
+#drawingKey .check input{width:16px;height:16px;margin:0}
+#drawingAiMore label{font-size:var(--small)}
+#drawingAiForget{margin-top:8px;color:var(--danger)}
+#drawingResult{margin-bottom:8px;padding:9px 11px;border-radius:var(--r);background:var(--wash);word-break:keep-all}
+#drawingResult.failed{background:var(--warnWash);color:var(--warn)}
+#drawingResult.working{font-variant-numeric:tabular-nums}
+#drawingResult.working::before{content:'';display:inline-block;width:11px;height:11px;margin-right:9px;vertical-align:-1px;border-radius:50%;border:2px solid var(--accent);border-right-color:#0000;animation:studioTurn .7s linear infinite}
+@keyframes studioTurn{to{rotate:1turn}}
+#drawingDeepRow{display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:600}
+#drawingDeepRow output{font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted)}
+#drawingDeepRow input{grid-column:1/-1;width:100%;margin:6px 0 0;height:26px;cursor:pointer}
+.studioFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;margin:4px 0 10px}
+:is(#drawingZone,#drawingPatchSize) .studioFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studioFields label{font-size:var(--small);color:var(--muted);min-width:0}
+.studioFields input,#drawingExtend{display:block;width:100%;height:36px;margin-top:4px;padding:6px 8px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+#drawingZone>label{display:block;font-size:var(--small);color:var(--muted);margin-bottom:10px}
+.studioLine{display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.studioLine input[type=checkbox]{width:18px;height:18px;margin:0}
+.studioSide input[type=color],.bubble input[type=color]{width:44px;height:30px;padding:3px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper);cursor:pointer}
+#drawingPoints{width:100%;margin:6px 0}
+#drawingLampAdd{width:100%;margin-top:10px;min-height:38px}
+#drawingLit,#drawingPlots{font-size:var(--text);color:var(--ink)}
+
+/* --- files ----------------------------------------------------------------- */
+.studioExport{position:relative}
+.studioExport>button{min-height:38px}
+#drawingExports{left:0;bottom:calc(100% + 6px);z-index:3;width:262px;padding:6px;box-shadow:var(--lift);transform-origin:0 100%;transition:transform .15s var(--out),opacity .12s}
+@starting-style{#drawingExports{transform:scale(.96);opacity:0}}
+#drawingExports button{width:100%;justify-content:flex-start;min-height:38px;border:0}
+#drawingExports small{color:var(--muted);font-size:var(--small);font-weight:400;margin-left:auto}
+#drawingExports p{margin:4px 0 0;padding:8px 11px 5px;border-top:1px solid var(--edge);font-size:var(--small);line-height:1.6;color:var(--muted)}
+#drawingExports a{color:var(--accent)}
+#inspector .drawingNumber{max-width:90px}
+
+/* --- smaller windows ------------------------------------------------------- */
+@media(max-width:1080px){
+ #drawingDialog{height:94dvh}
+ #drawingDialog.editing .studio{grid-template-columns:minmax(0,1fr) 288px}
+ #drawingDialog h2{flex:none;position:absolute;clip-path:inset(50%)}
+ #drawingSteps{flex:1}
+ #drawingDialog .dialogHead{padding-left:12px}
+ #drawingDialog .dialogHead>.studioHistory{flex:none}
+}
+/* A phone: the picture on top, the building and the choices side by side below. */
 @media(max-width:720px){
- #drawingDialog .dialogHead {padding:8px 11px}
- #drawingWork {display:block}
- .drawingBoard {border:0;border-bottom:1px solid var(--edge)}
- .drawingBar {gap:3px}
- #drawingDialog .drawingBar button {padding:5px;font-size:11px}
- #drawingStage {height:clamp(240px,36dvh,350px)}
- #drawingDialog p {font-size:11.5px}
- #drawingViews svg {height:64px}
- .drawingActions {padding:10px 8px;gap:4px}
- #drawingDialog .drawingActions button {font-size:11px;padding:8px 7px}
- #drawingGlb .icon {display:none}
- .drawingSpecs section {margin-top:11px;padding-top:11px}
+ #drawingDialog{width:100vw;height:100dvh;border:0;border-radius:0}
+ #drawingDialog .dialogHead{padding:4px 4px 4px 6px;gap:0}
+ /* A number alone is narrow. The steps share the whole row, so a finger hits each. */
+ #drawingSteps li{flex:1 1 auto}
+ #drawingSteps li+li::before{display:none}
+ #drawingSteps button{flex:1;gap:4px;padding:4px 3px;font-size:var(--small)}
+ #drawingDialog .dialogHead>.sq{margin-left:0}
+ #drawingSteps b{width:20px;height:20px}
+ #drawingDialog.editing .studio{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .studioMain{padding:8px 10px 0}
+ .studioAsk{flex-wrap:wrap;gap:6px 8px;min-height:44px;padding-bottom:8px}
+ :is([data-step=stretch],[data-step=light]) .studioAsk>div:first-child{flex-basis:100%}
+ :is(#drawingAxes,#drawingGlow){flex:1}
+ :is(#drawingAxes,#drawingGlow) button{flex:1;padding-inline:6px}
+ #drawingAxes button{justify-content:space-between;padding-inline:14px}
+ #drawingHelp{font-size:var(--small);margin-top:0}
+ .editing .stage{flex:none;height:46dvh}
+ /* Nobody works on the picture while typing a key. */
+ .withAi.editing .stage{height:24dvh}
+ .studioSide{border:0;padding:8px 10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.24fr);gap:0 10px;align-items:start;align-content:start}
+ #drawingCaption{grid-column:1/-1;order:-1;padding:0 0 4px;flex-wrap:nowrap}
+ #drawingSizes{white-space:nowrap}
+ .studioSide section{margin:0;padding:0;border:0}
+ /* It stays in sight while the choices beside it scroll. */
+ #drawingDialog .turntable{height:204px;position:sticky;top:0}
+ #drawingDialog:is([data-step=stretch],[data-step=light]) .turntable{height:172px}
+ .turntable .sq{left:0;bottom:0}
+ .turntable .sq+.sq{right:0}
+ #drawingKinds{gap:4px;margin-top:5px}
+ #drawingKinds button{padding:5px 2px;gap:2px;font-size:var(--small)}
+ #drawingKinds svg{width:38px;height:32px}
+ #drawingWays{grid-template-columns:minmax(0,1fr);margin-top:6px;gap:5px}
+ #drawingWays button{padding:4px 6px}
+ #drawingGrow canvas{height:64px}
+ #drawingGrow button{padding:6px 4px;font-size:var(--small)}
+ #drawingDialog.withAi .turntable{display:none}
+ .withAi [data-panel=photo]{grid-column:1/-1}
+ #drawingPhotos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #drawingDrop strong{font-size:var(--title)}
+ .studioSamples button{width:104px;padding:5px 5px 4px}
+ .studioSamples :is(canvas,i){height:62px}
+ .studioSamples svg{width:84px;height:56px}
+ .studioFoot{gap:5px;padding:7px 10px max(7px,env(safe-area-inset-bottom))}
+ .studioFoot button{padding-inline:11px}
+ #drawingError{margin:0 10px 8px}
 }
-@media(max-width:375px){
- #drawingDialog .drawingActions {display:grid;grid-template-columns:repeat(3,1fr)}
- #drawingPlace {grid-column:1/-1;width:100%}
+/* The narrowest phones name the step one is at. */
+@media(max-width:376px){
+ #drawingSteps button:not([aria-current]) span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .studioFoot button{padding-inline:9px}
+ #drawingDialog .studioSide input[type=number]{padding-inline:6px 2px}
 }
-.facilityOpen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;border-top:1px solid var(--edge);margin-top:14px;padding-top:14px;gap:8px;color:var(--muted);font-size:12px}
-.facilityShare #drawingFacility,#drawingBrowse{color:var(--accent);background:var(--tint)}
-.facilityShare #drawingFacility{width:100%}
-.facilityShare details{font-size:12px;margin-top:9px}
-.facilityShare summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
-#drawingDialog .facilityShare p{color:var(--muted);overflow-wrap:anywhere}
-#drawingDialog #drawingLights{color:#895006;background:#fff7e6;border-color:#ffe1aa}
-#drawingDialog #drawingLights[aria-pressed=true]{color:#512a06;background:#ffd36a;border-color:#f8bc3d}
-#drawingDialog.lighting .drawingBoard{background:#111e35;color:#f4f7ff}
-#drawingDialog.lighting #drawingStage{background:#1b3050;box-shadow:0 0 0 1px #476286;cursor:crosshair}
-#drawingDialog.lighting #drawingHelp,#drawingDialog.lighting figcaption{color:#d3e3fb}
-#drawingDialog.lighting #drawingStage [data-bulb]{cursor:grab}
-#drawingDialog.lighting #drawingStage [data-bulb]:active{cursor:grabbing}
-#drawingDialog.lighting #drawingViews figure{background:#182740;box-shadow:0 0 0 1px #395477}
-#drawingDialog.lighting .drawingBar .sq{background:#263d59;border-color:#46617f}
-#drawingDialog.lighting .drawingBar .sq:enabled:hover{background:#425e7a}
-@media(max-width:410px){
- #drawingDialog:not(.lighting) .drawingBar b{display:none}
- #drawingDialog .drawingBar #drawingUndo{margin-left:auto}
- #drawingDialog .drawingBar .sq{width:29px}
+/* A phone on its side. */
+@media(max-height:490px){
+ #drawingDialog{width:100vw;height:100dvh;border:0;border-radius:0}
+ #drawingDialog .dialogHead{padding-block:2px}
+ .studioMain{padding:6px 10px}
+ .studioAsk{min-height:44px;padding-bottom:5px}
+ #drawingHelp{display:none}
+ #drawingDialog.editing .studio{grid-template-columns:minmax(0,1fr) 262px;grid-template-rows:none}
+ .studioFoot{padding-block:4px}
+ #drawingDialog .turntable{height:150px}
 }
-@media(max-width:410px) and (max-height:640px){
- #drawingDialog.lighting #drawingStage{height:192px}
- #drawingDialog.lighting #drawingViews svg{height:48px}
+@media(pointer:coarse){
+ #drawingDialog button:not(.clear){min-height:44px}
+ #drawingDialog .sq{width:44px;height:44px}
+ .stepper button{width:48px}
+ .faceSlot .clear{width:44px;height:44px;right:-10px;top:-12px}
+ .faceSlot .clear::before{inset:11px}
+ #drawingDialog summary{min-height:44px}
+ #drawingDialog #drawingLook{min-height:32px}
+ #drawingLook::after{content:'';position:absolute;inset:-6px}
+ #drawingName{min-height:40px}
+ .bubble [type=range],#drawingDeepRow input{height:40px}
+ .tones,.tones span{gap:0}
+ .tones button{width:44px}
+ .bubble{min-width:246px;padding-inline:8px}
+ .bubble input[type=color]{width:44px;height:44px;padding:9px 5px}
+ .studioSide input[type=color]{width:52px;height:44px}
 }
-
-.drawingSpecs .drawingScale label{display:grid;grid-template-columns:2.3em 1fr 5.6em;gap:5px;align-items:center;min-height:42px}
-.drawingSpecs .drawingScale input{width:100%;min-width:0;height:34px;cursor:pointer;accent-color:var(--accent)}
-.drawingScale span{font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
-#drawingOptions summary{color:var(--accent);cursor:pointer;padding:10px 0 0;font-size:13px;font-weight:600}
-#drawingOptions .row{justify-content:space-between;gap:6px}
-#drawingDialog.lighting #drawingOptions{display:none}
-
-/* Feedback stays over the board so a warning doesn't move the next tap. */
-#drawingDialog.lighting #drawingError{position:absolute;z-index:2;top:106px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;margin:0;pointer-events:none;box-shadow:var(--shadow);font-size:12px}
-@media(max-width:720px){
- .drawingSpecs{display:flex;flex-direction:column}
- .drawingSpecs .drawingScale{order:-1;border:0;padding:0;margin:0 0 8px}
- .drawingSpecs .drawingScale label{min-height:38px}
-}
-
-/* Optional reference faces use the same four previews as the front editor. */
-#drawingAi{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge);text-align:left}
-#drawingAi summary,#drawingFaces summary{font-weight:600;color:var(--accent);cursor:pointer;padding:5px 0}
-#drawingStart #drawingAi p{margin:7px 0}
-#drawingAi label{display:block;margin-top:12px;font-weight:600}
-#drawingAi textarea{display:block;font:12px/1.5 ui-monospace,monospace;border:1px solid #cddcd6;border-radius:8px;width:100%;max-width:100%;margin-top:6px;resize:vertical;padding:9px}
-#drawingCopyPrompt,.faceRow [data-face]{background:var(--tint);color:var(--accent)}
-#drawingCopyNotice{color:var(--muted);font-size:12px;margin-left:6px}
-#drawingReadAi{width:100%;margin-top:5px}
-#drawingFaces{margin-top:9px}
-#drawingFaceCount{float:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-#drawingFaceList{display:grid;gap:6px;margin-top:8px}
-.faceRow{display:flex;align-items:center;gap:7px}
-.faceRow b{flex:auto}
-.faceRow svg{width:32px;height:24px;border:1px solid var(--edge);border-radius:4px;background:#f3f5f7}
-.faceRow button{padding:6px 8px;font-size:12px}
-.faceRow [data-clear-face]{color:#a33120;background:#fff2ee}
-.drawingSpecs label[for=drawingExtend]{margin-top:12px;font-weight:550}
-#drawingDialog.lighting #drawingFaces{display:none}
-@media(min-width:721px){
- .drawingSpecs{max-height:calc(95dvh - 138px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-}
-#drawingAi #drawingPhotos {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0}
-#drawingPhotos button {width:100%;flex-direction:column;padding:7px 1px;gap:4px;font-size:12px;border:1px dashed #92b9ab;color:var(--accent);background:#f5faf8}
-#drawingPhotos img,#drawingPhotos i {height:39px;width:100%;object-fit:contain;font:22px/39px sans-serif}
-#drawingKey {display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;margin:12px 0}
-#drawingKey label {display:grid;gap:4px;font-size:12px;color:var(--muted)}
-#drawingKey label.wide,#drawingKey p {grid-column:1/-1}
-#drawingKey label.check {display:flex;align-items:center;gap:6px;color:var(--ink)}
-#drawingKey input:not([type=checkbox]),#drawingKey select {border:1px solid var(--edge);border-radius:6px;padding:7px;min-width:0;font:inherit;color:var(--ink);background:var(--paper,white)}
-#drawingKey p {margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
-#drawingManual {padding-top:6px}
-#drawingAi #drawingResult {color:#855108}
-#drawingDialog:has(#drawingAi[open]) #drawingDrop {padding:10px}
-#drawingStart:has(#drawingAi[open]) #drawingDrop svg {display:none}

@@ -75,7 +75,7 @@ def check(browser, mobile=False):
 
     page.goto((ROOT / 'index.html').as_uri())
     click('#blank')
-    click('#startMap')
+    click('#quickMap')
     upload(page, '#mapFile', 'neighbourhood.geojson', survey())
     expect(locate('#mapName')).to_have_text('neighbourhood.geojson')
     expect(locate('#mapParks')).to_be_checked()
@@ -90,6 +90,8 @@ def check(browser, mobile=False):
     assert auto and all(o['position'][0] < 0 < o['position'][1] for o in auto)
     assert initial['parkPlan']['paths'][0]['widthMm'] == 2200
 
+    if mobile:
+        click('#mapMenuButton')
     click('#parkShortcut')
     expect(locate('#parksDialog')).to_be_visible()
     assert locate('#parksDialog').evaluate('d=>d.scrollWidth<=d.clientWidth')
@@ -104,10 +106,14 @@ def check(browser, mobile=False):
     expect(locate('#parkDetail')).to_contain_text('일반 상한을 초과')
     set_field('#parkFacility', 50)
     expect(locate('#parkDetail')).not_to_contain_text('일반 상한을 초과')
-    expect(locate('#parkDetail')).to_contain_text('50 ㎡')
+    expect(locate('#parkDetail')).to_contain_text('50 m²')
+    set_field('#parkSpacing', 99)
+    expect(locate('#parkStatus')).to_have_text('나무 간격은 50 m까지예요.')
+    set_field('#parkSpacing', '')
+    expect(locate('#parkSpacing')).to_have_value('50')
     set_field('#parkSpacing', 9)
     click('#parkGrow')
-    expect(locate('#parkStatus')).to_contain_text('추가 에셋')
+    expect(locate('#parkStatus')).to_contain_text('추가한 물체')
 
     draw('park', [(18, 6), (39, 6), (39, 27), (18, 27)])
     expect(locate('#parkProposed')).to_be_checked()
@@ -116,6 +122,13 @@ def check(browser, mobile=False):
     expect(locate('#parkDetail')).to_contain_text('면적 기준에 미달')
     draw('path', [(23, -24), (23, 6)])
     page.select_option('#parkSurface', 'gravel')
+    # A number out of range goes to the nearest one and the line below says so.
+    set_field('#parkWidth', 99)
+    expect(locate('#parkWidth')).to_have_value('30')
+    expect(locate('#parkStatus')).to_have_text('폭은 30 m까지예요.')
+    # What is no number brings the old one back.
+    set_field('#parkWidth', '')
+    expect(locate('#parkWidth')).to_have_value('30')
     set_field('#parkWidth', 2.4)
     draw('entrance', [(23, 6)])
     expect(locate('#parkStatus')).to_contain_text('출입구 1개')
@@ -125,6 +138,12 @@ def check(browser, mobile=False):
     expect(locate('#parkStatus')).to_contain_text('출입구 1개')
 
     click('[data-park-tab="access"]')
+    set_field('#parkLimit', 1)
+    expect(locate('#parkLimit')).to_have_value('10')
+    expect(locate('#parkStatus')).to_have_text('분석 거리는 10 m부터예요.')
+    set_field('#parkLimit', '')
+    set_field('#parkLimit', 20)
+    expect(locate('#parkStatus')).not_to_contain_text('부터예요')
     set_field('#parkLimit', 40)
     click('#parkRun')
     expect(locate('#parkResult')).to_contain_text('0동 → 1동')
@@ -169,6 +188,8 @@ def check(browser, mobile=False):
     click('#blank')
     upload(page, '#sceneFile', 'saved.json', result)
     expect(locate('[data-park-area="park"]')).to_have_count(2)
+    if mobile:
+        click('#mapMenuButton')
     click('#parkShortcut')
     expect(locate('#parkFacility')).to_have_value('50')
     click('#parksDialog footer [data-close]')

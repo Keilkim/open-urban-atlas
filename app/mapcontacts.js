@@ -24,18 +24,22 @@ function prepare(shapes,joins=AtlasMapJoins.cached(shapes)){
   }
  }
  const C=AtlasConstraints
- function check(o){
+ // `gone` are the houses that drawn buildings stand in the place of.
+ function check(o,gone){
   if(o.options?.mount||Math.abs(o.position[2])>200)return
   const vehicle=o.code.startsWith('vehicle.')
   const paving=o.code==='sidewalk.paving'&&!o.options?.site
   const house=C.isBuilding(o)
   if(!vehicle&&!paving&&!house&&!C.roadside(o))return
+  // What the app itself lets stand there is no conflict.
+  const passes=globalThis.AtlasMapRoom?.passes(o)||[]
   const boxes=house?C.buildingBodies(o):[C.base(o)]
   for(const box of boxes){
    if(box[2]<=box[0]||box[3]<=box[1])continue
    const polygon=C.footprint(o,box)
    const id=o.instanceId
-   if(inBuilding(polygon))return {id,issue:'지도 건물과 겹침'}
+   if(!passes.includes('house')&&inBuilding(polygon,gone?.size?s=>!gone.has(s):null))return {id,issue:'지도 건물과 겹침'}
+   if(passes.includes('street'))continue
    const road=deck.contact(polygon,1e-6)
    if(road==null){
     const z=inWalk&&paving&&o.position[2]+(o.options.walkHeightMm??AtlasGround.defaults.walkHeightMm)
@@ -49,9 +53,9 @@ function prepare(shapes,joins=AtlasMapJoins.cached(shapes)){
   }
  }
  function assets(objects){
-  const hits=[]
+  const hits=[],gone=globalThis.AtlasMapRoom?.replaced(shapes,objects)
   for(const o of objects){
-   const hit=check(o)
+   const hit=check(o,gone)
    if(hit)hits.push(hit)
   }
   return hits

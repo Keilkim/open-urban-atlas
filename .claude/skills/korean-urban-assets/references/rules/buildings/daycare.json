@@ -1,0 +1,225 @@
+{
+ "id": "daycare",
+ "nameKo": "어린이집",
+ "aliases": [
+  "국공립어린이집",
+  "보육시설"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.daycare",
+ "descriptionKo": "낮은 울타리 안에 작은 놀이터가 있는 1~2층 건물.",
+ "parts": [
+  "낮은 건물",
+  "바깥 놀이터",
+  "낮은 울타리",
+  "유모차 자리"
+ ],
+ "params": [
+  {
+   "key": "children",
+   "labelKo": "정원",
+   "unit": "count",
+   "min": null,
+   "max": 300,
+   "default": 50,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "가장 많아도 300명"
+  },
+  {
+   "key": "areaPerChildM2",
+   "labelKo": "한 명당 건물 넓이",
+   "unit": "m2",
+   "min": 4.29,
+   "max": null,
+   "default": 5,
+   "step": 0.5,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "50명이면 215㎡ 이상"
+  },
+  {
+   "key": "yardPerChildM2",
+   "labelKo": "한 명당 바깥 놀이터",
+   "unit": "m2",
+   "min": 3.5,
+   "max": null,
+   "default": 3.5,
+   "step": 0.5,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R7"
+   ],
+   "note": "정원 50명 이상일 때. 50명이면 175㎡. 바깥에 둘 수 없으면 실내에 두거나 가까운 놀이터를 쓴다(R7)"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [
+    "R9",
+    "R10"
+   ],
+   "note": "보육실은 1층이 기본이다(R9). 건물 전체를 어린이집으로 쓰는 등 조건을 갖추면 5층까지다(R10). 그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 16000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "아파트 안 어린이집",
+   "params": {
+    "children": 50,
+    "floors": 1
+   },
+   "whyKo": "300세대부터 꼭 둔다"
+  },
+  {
+   "nameKo": "큰 국공립 어린이집",
+   "params": {
+    "children": 100,
+    "floors": 3,
+    "widthMm": 20000
+   },
+   "whyKo": "동네 공공 어린이집"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.gas_station",
+   "ruleKo": "위험물 시설에서 50 m 이상",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "building.apartment",
+   "ruleKo": "300세대 이상 단지에는 어린이집을 둔다",
+   "refs": [
+    "R5",
+    "R8"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제3호가목4)",
+   "force": "must",
+   "quote": "영유아 1명당 4.29제곱미터 이상으로 한다.",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "놀이터를 뺀 건물 넓이"
+  },
+  {
+   "ref": "R2",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제3호가목4)바)①",
+   "force": "must",
+   "quote": "영유아 1명당 3.5제곱미터 이상의 규모로 옥외놀이터를 설치하는 것을 원칙으로 한다.",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "바깥 놀이터 넓이"
+  },
+  {
+   "ref": "R3",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "정원은 총 300명을 초과할 수 없다.",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "가장 큰 규모"
+  },
+  {
+   "ref": "R4",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제1호나목",
+   "force": "must",
+   "quote": "어린이집은 「주택건설기준 등에 관한 규정」 제9조의2제1항 각 호의 시설로부터 50m",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "위험한 시설과의 거리"
+  },
+  {
+   "ref": "R5",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제3항제2호",
+   "force": "must",
+   "quote": "300세대 이상: 경로당, 어린이놀이터, 어린이집",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "아파트 단지에 꼭 둘 시설"
+  },
+  {
+   "ref": "R6",
+   "law": "건축법 시행령",
+   "article": "별표 1 제11호가목",
+   "force": "must",
+   "quote": "아동 관련 시설(어린이집, 아동복지시설",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 노유자시설"
+  },
+  {
+   "ref": "R7",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제3호가목4)바)②",
+   "force": "exception",
+   "quote": "지역적 특수성에 따라 옥외놀이터를 설치하는 것이 불가능한 경우에는 옥내놀이터를 설치하거나",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "바깥에 놀이터를 둘 수 없는 곳은 실내 놀이터를 두거나 가까운 놀이터를 쓴다"
+  },
+  {
+   "ref": "R8",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제4항제1호",
+   "force": "exception",
+   "quote": "사업계획승인권자가 해당 주택단지의 특성, 인근 지역의 시설 설치 현황 등을 고려하여 설치할 필요가 없다고 인정하는 시설",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "허가하는 관청이 필요 없다고 인정하면 두지 않아도 된다(2026. 6. 30. 신설)"
+  },
+  {
+   "ref": "R9",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제3호가목4)가)②",
+   "force": "must",
+   "quote": "해당 층 4면의 100분의 80 이상이 지상에 노출되어 있고, 해당 층 주 출입구의 하단이 지표면부터 1미터 이내인 층(이하 “1층”이라 한다)에 설치하여야 한다.",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "아이들 방은 1층에 둔다. 1층은 문턱이 땅에서 1 m 안쪽인 층이다"
+  },
+  {
+   "ref": "R10",
+   "law": "영유아보육법 시행규칙",
+   "article": "별표 1 제3호가목4)가)②(ⅱ)",
+   "force": "exception",
+   "quote": "1층[(ⅰ)의 경우를 포함한다] 이상 5층 이하에 보육실을 설치하는 경우",
+   "file": "annex/영유아보육법시행규칙_별표1_어린이집설치기준.txt",
+   "meaningKo": "건물 전체를 어린이집으로 쓰면 5층까지 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "아파트 단지와 주택가마다 있지만 모양이 자유롭다",
+ "order": 268
+}

@@ -52,16 +52,25 @@ def check(browser, file):
             click('#chooseView')
             click(f'#paletteDirections [data-angle="{angle}"]')
             click('#tiles [data-brush="sidewalk.paving"]')
+            if angle == 45:
+                # A strip along the hand is the default. The mode stays as chosen.
+                assert page.get_attribute('#paveLine', 'aria-pressed') == 'true'
+                click('#paveArea')
             assert page.get_attribute('#paveArea', 'aria-pressed') == 'true'
-            mouse.move(*pt(-6000,-3000))
+            # The rectangle grows from the pressed corner. What it shows is
+            # what a release would lay.
+            mouse.move(*pt(-7500,-4500))
             mouse.down()
-            mouse.move(*pt(9000,6000), steps=9)
+            mouse.move(*pt(10500,7500), steps=9)
             page.wait_for_selector('[data-paving-range="24"]')
-            assert not page.locator('#draw .unit').count()
-            mouse.move(*pt(3000,3000), steps=7)
+            assert page.locator('#draw .unit').count() == 24
+            assert page.text_content('#readout').startswith('보도 18 × 12 m')
+            mouse.move(*pt(4500,4500), steps=7)
             page.wait_for_selector('[data-paving-range="12"]')
+            assert page.locator('#draw .unit').count() == 12
             mouse.up()
             assert not page.locator('[data-paving-range]').count()
+            assert page.get_attribute('#tiles [data-brush="sidewalk.paving"]', 'aria-pressed') == 'true'
             original = save()
             tiles = original['objects']
             assert len(tiles) == 12
@@ -113,6 +122,8 @@ def check(browser, file):
                                                 'buffer':json.dumps(narrow).encode()})
             page.wait_for_selector('#draw .unit')
             assert save()['objects'] == narrow['objects']
+            # The ground moves once it is selected, before that a drag pans.
+            mouse.click(*pt(-3000,0,150))
             mouse.move(*pt(-3000,0,150))
             mouse.down()
             mouse.move(*pt(0,3000,150), steps=11)
@@ -125,6 +136,7 @@ def check(browser, file):
         # A thin north/south run has its green handles on the two ends.
         click('#blank')
         click('#tiles [data-brush="sidewalk.paving"]')
+        click('#paveLine')
         mouse.move(*pt(0,-3000))
         mouse.down()
         mouse.move(*pt(0,3000), steps=6)

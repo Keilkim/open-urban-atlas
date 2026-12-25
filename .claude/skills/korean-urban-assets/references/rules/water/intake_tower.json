@@ -1,0 +1,114 @@
+{
+ "id": "intake_tower",
+ "nameKo": "취수탑",
+ "aliases": [
+  "취수장",
+  "물 퍼 올리는 탑"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.intake_tower",
+ "descriptionKo": "수돗물로 쓸 강물을 퍼 올리는 탑. 물속에 서 있고 다리로 이어진다.",
+ "parts": [
+  "탑",
+  "물 들어가는 창",
+  "위쪽 방",
+  "건너가는 다리",
+  "물 높이 자"
+ ],
+ "params": [
+  {
+   "key": "diameterMm",
+   "labelKo": "탑 지름",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "물 위 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "bridgeWidthMm",
+   "labelKo": "건너가는 다리 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "둥근 탑",
+    "네모난 탑"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "둥근 취수탑",
+   "params": {
+    "shape": "둥근 탑"
+   },
+   "whyKo": "큰 강과 저수지"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "건너가는 다리는 홍수 물 높이보다 둑의 여유 높이만큼 높다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 40 15 4.2.4(2)",
+   "force": "must",
+   "quote": "취수탑 접근교량의 하단고는 계획홍수위 및 여유고가 확보되어야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "취수탑으로 가는 다리도 홍수 물 높이보다 높다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천점용허가 세부기준",
+   "article": "제17조제1항",
+   "force": "must",
+   "quote": "하천수를 펌프로 취수하기 위해 하도에 설치하는 탑형태의 공작물(이하 \"취수탑\"이라 한다)",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "취수탑은 강물을 퍼 올리는 탑이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 강에만 드물게 있다",
+ "order": 222
+}

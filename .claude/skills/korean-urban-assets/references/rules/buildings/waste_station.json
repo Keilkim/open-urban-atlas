@@ -1,0 +1,133 @@
+{
+ "id": "waste_station",
+ "nameKo": "아파트 분리수거장",
+ "aliases": [
+  "재활용 분리수거장",
+  "클린하우스",
+  "폐기물보관시설"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.waste_station",
+ "descriptionKo": "지붕이나 칸막이가 있는 재활용 쓰레기 두는 자리.",
+ "parts": [
+  "가림벽",
+  "재활용 통",
+  "음식물 통",
+  "지붕(선택)",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "가림벽 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1800,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "아파트 동 앞",
+   "params": {
+    "roof": "있음"
+   },
+   "whyKo": "차가 닿는 곳"
+  },
+  {
+   "nameKo": "주택가 클린하우스",
+   "params": {
+    "widthMm": 4000
+   },
+   "whyKo": "골목 어귀"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "수거차가 바로 닿는 자리에 둔다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "landscape.hedge",
+   "ruleKo": "큰길 쪽은 피하고 나무로 가린다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제38조",
+   "force": "must",
+   "quote": "주택단지에는 생활폐기물보관시설 또는 용기를 설치하여야 하며, 그 설치장소는 차량의 출입이 가능하고 주민의 이용에 편리한 곳이어야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "아파트 단지마다 꼭 두고 차가 닿게 한다"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 55 조경관리시설 (국토교통부고시 제2024-743호)",
+   "article": "4.8.1(2)",
+   "force": "recommended",
+   "quote": "주 도로변을 피하여 보행과 차량 통행에 지장을 주지 않도록 설치하며, 녹지에는 차폐용 수목을 배식하여",
+   "file": "guides/kds34/KDS_34_50_55_조경관리시설.txt",
+   "meaningKo": "큰길을 피하고 나무로 가린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "단지마다 있고 차가 닿아야 하는 자리 규칙이 있다",
+ "unknownsKo": [
+  "크기 기준",
+  "골목 클린하우스 기준(시·군 조례)"
+ ],
+ "order": 278
+}

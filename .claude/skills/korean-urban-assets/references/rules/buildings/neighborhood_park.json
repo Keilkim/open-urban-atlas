@@ -1,0 +1,146 @@
+{
+ "id": "neighborhood_park",
+ "nameKo": "근린공원",
+ "aliases": [
+  "동네 큰 공원",
+  "구민공원"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.neighborhood",
+ "descriptionKo": "운동장·산책로·잔디가 있는 큰 동네 공원.",
+ "parts": [
+  "산책로",
+  "잔디 광장",
+  "운동장",
+  "놀이터",
+  "연못",
+  "화장실",
+  "주차장"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "공원 넓이",
+   "unit": "m2",
+   "min": 10000,
+   "max": null,
+   "default": 10000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R5"
+   ],
+   "note": "걸어서 가는 큰 공원은 3만, 도시 전체 공원은 10만㎡ 이상. 이미 집이 꽉 찬 동네에서는 더 작게 만들 수 있다(R5)"
+  },
+  {
+   "key": "facilitySharePct",
+   "labelKo": "시설 자리 비율",
+   "unit": "%",
+   "min": null,
+   "max": 40,
+   "default": 30,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "buildingFloors",
+   "labelKo": "건물 층수",
+   "unit": "count",
+   "min": null,
+   "max": 4,
+   "default": 1,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "공원으로 정하기 전에 지은 건물을 쓸 때는 예외다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 근린공원",
+   "params": {
+    "areaM2": 10000
+   },
+   "whyKo": "100 × 100 m"
+  },
+  {
+   "nameKo": "도보권 근린공원",
+   "params": {
+    "areaM2": 30000
+   },
+   "whyKo": "170 × 170 m쯤"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.house",
+   "ruleKo": "집에서 500 m 안(큰 것은 1,000 m)",
+   "refs": [
+    "R1",
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "별표 3",
+   "force": "must",
+   "quote": "(1) 근린생활권근린공원                          500미터\n                          제한 없음                      1만제곱미터 이상",
+   "file": "annex/도시공원법시행규칙_규모기준.txt",
+   "meaningKo": "1만㎡ 이상, 집에서 500 m 안"
+  },
+  {
+   "ref": "R2",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "별표 4",
+   "force": "must",
+   "quote": "다. 근린공원          (1) 3만제곱미터 미만                  100분의 40이하",
+   "file": "annex/도시공원법시행규칙_별표4_시설부지면적.txt",
+   "meaningKo": "시설 자리는 40 %까지"
+  },
+  {
+   "ref": "R3",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제11조제8항",
+   "force": "must",
+   "quote": "공원시설로서 설치하는 건축물의 높이는 4층을 초과하여서는 아니된다.",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "공원 안 건물은 4층까지"
+  },
+  {
+   "ref": "R4",
+   "law": "도시공원·녹지의 유형별 세부기준 등에 관한 지침",
+   "article": "4-1-3(2)(나)",
+   "force": "must",
+   "quote": "근린생활권 근린공원의 설치기준에는 제한이 없으나 유치거리는 500m 이하, 설치 규모는 1만㎡ 이상으로 한다.",
+   "file": "admrules/국토교통부___본부__훈령__도시공원·녹지의 유형별 세부기준 등에 관한 지침__본문.md",
+   "meaningKo": "넓이와 거리"
+  },
+  {
+   "ref": "R5",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제6조제2항",
+   "force": "exception",
+   "quote": "이미 시가지가 조성되어 새로이 별표 3의 규모에 적합한 도시공원을 설치하는 것이 어려운 지역에는 그 면적을 별표 3의 기준 이하로 설치할 수 있다.",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "이미 집이 꽉 찬 동네에서는 정해진 넓이보다 작게 만들 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "흔하지만 넓어서 여러 에셋을 모아 만든다",
+ "order": 282
+}

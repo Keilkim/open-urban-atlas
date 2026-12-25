@@ -49,7 +49,10 @@ def check(browser, source):
         click('#build')
         assert p.input_value('#buildingType')=='piloti'
         drag(pt(-4800,-4500),pt(4800,4500))
-        assert p.locator('#highlight [data-end]').count()==4, p.inner_text('#obstacle')
+        # The brush stays in the hand. 완료 opens the building drawn last.
+        assert len(scene())==1 and p.locator('#highlight [data-end]').count()==0, p.inner_text('#obstacle')
+        click('#finishPick')
+        assert p.locator('#highlight [data-end]').count()==4, p.inner_text('#hint')
         data=scene()
         assert len(data)==1
         b=data[0]
@@ -81,8 +84,17 @@ def check(browser, source):
             assert ('data-building="'+kind+'"').encode() in download('svg')
         click('#blank')
         click('#build')
+        # A tiny rectangle gives the smallest building, from the pressed corner on.
         drag(pt(-1200,-900),pt(1200,900))
-        assert p.is_visible('#obstacle') and len(scene())==0
+        small=scene()
+        low=p.evaluate("[AtlasLots.types.piloti.limits.widthMm[0],AtlasLots.types.piloti.limits.depthMm[0]]")
+        assert len(small)==1 and not p.is_visible('#obstacle'),p.inner_text('#obstacle')
+        o=small[0]['options']
+        assert [o['widthMm'],o['depthMm']]==low,small
+        assert abs(small[0]['position'][0]-o['widthMm']/2+1200)<=100,small
+        assert abs(small[0]['position'][1]-o['depthMm']/2+900)<=100,small
+        click('#undo')
+        assert len(scene())==0
         click('#pickSettings')
         click('#frontExample')
         assert slopes()==2
@@ -95,11 +107,11 @@ def check(browser, source):
         p.mouse.click(*pt(13200,-9000,0))
         assert p.input_value('#frontage')=='garage'
         click('#reviewAccess')
-        assert p.inner_text('[data-profile=over] [data-reading]')=='+150 mm'
-        assert p.inner_text('[data-profile=cut] [data-reading]')=='0 mm'
+        assert p.inner_text('[data-profile=over] [data-reading]')=='+15 cm'
+        assert p.inner_text('[data-profile=cut] [data-reading]')=='0 cm'
         p.locator('#station').evaluate('e=>{e.value=7950;e.dispatchEvent(new Event("input"))}')
-        assert p.inner_text('[data-profile=over] [data-reading]')=='+75 mm'
-        assert p.inner_text('[data-profile=cut] [data-reading]')=='0 mm'
+        assert p.inner_text('[data-profile=over] [data-reading]')=='+7.5 cm'
+        assert p.inner_text('[data-profile=cut] [data-reading]')=='0 cm'
         click('[data-profile=over]')
         p.keyboard.press('Escape')
         assert scene()==data
@@ -131,9 +143,9 @@ def check(browser, source):
             p.wait_for_timeout(100)
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert p.evaluate("""()=>{
-              const a=document.querySelector('.tools').getBoundingClientRect()
-              const b=document.querySelector('.view').getBoundingClientRect()
-              return a.right<=b.left
+              // Neither the light in its corner nor the bar with the zoom gets under the tools.
+              const box=s=>document.querySelector(s).getBoundingClientRect(),a=box('.tools')
+              return a.right<=box('#canvas').right&&['.zoom','#lightPanel','#environment'].map(box).every(b=>!b.width||a.bottom<=b.top)
             }"""),w
         assert not errors, errors
         print('PASS ·',source,'· lot drag, both axes, floors, 6 types, driveway, four views, JSON, SVG, responsive toolbar')

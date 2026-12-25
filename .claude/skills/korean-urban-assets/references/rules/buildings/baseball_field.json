@@ -1,0 +1,168 @@
+{
+ "id": "baseball_field",
+ "nameKo": "야구장",
+ "aliases": [
+  "리틀야구장",
+  "소프트볼장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.baseball_field",
+ "descriptionKo": "마름모 모양 내야와 부채꼴 외야, 뒤 그물이 있는 운동장.",
+ "parts": [
+  "내야 흙",
+  "외야 잔디",
+  "베이스",
+  "투수 언덕",
+  "뒤 그물",
+  "더그아웃"
+ ],
+ "params": [
+  {
+   "key": "fieldSideMm",
+   "labelKo": "땅의 한 변",
+   "unit": "mm",
+   "min": 75000,
+   "max": null,
+   "default": 105000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "야구 105, 소년야구 83, 소프트볼 75 m가 가장 작은 값"
+  },
+  {
+   "key": "diamondSideMm",
+   "labelKo": "베이스 사이 거리",
+   "unit": "mm",
+   "min": 18288,
+   "max": 27432,
+   "default": 27432,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "야구 27.432, 소년야구 25.000, 소프트볼 18.288 m"
+  },
+  {
+   "key": "backstopMm",
+   "labelKo": "홈에서 뒤 그물까지",
+   "unit": "mm",
+   "min": 18288,
+   "max": null,
+   "default": 18288,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "야구장",
+    "소년야구장",
+    "소프트볼장"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "야구장",
+   "params": {
+    "kind": "야구장",
+    "fieldSideMm": 105000,
+    "diamondSideMm": 27432
+   },
+   "whyKo": "최소 규격"
+  },
+  {
+   "nameKo": "소년야구장",
+   "params": {
+    "kind": "소년야구장",
+    "fieldSideMm": 83000,
+    "diamondSideMm": 25000
+   },
+   "whyKo": "어린이용"
+  },
+  {
+   "nameKo": "소프트볼장",
+   "params": {
+    "kind": "소프트볼장",
+    "fieldSideMm": 75000,
+    "diamondSideMm": 18288
+   },
+   "whyKo": "작은 땅"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.1(6) 표 4.6-1",
+   "force": "recommended",
+   "quote": "27.432m\n105m × 105m\n11,030㎡",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "야구장: 베이스 거리, 땅 크기, 넓이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.1(6) 표 4.6-1",
+   "force": "recommended",
+   "quote": "25.000m\n83m × 83m\n6,889㎡",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "소년야구장"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.1(6) 표 4.6-1",
+   "force": "recommended",
+   "quote": "18.288m\n75m × 75m\n5,630㎡",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "소프트볼장"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.6.1(5)",
+   "force": "recommended",
+   "quote": "본루로부터 백스톱까지는 경기에 방해되지 않도록 최소 18.288 m 이상의 거리를 확보한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "홈 뒤로 비울 거리"
+  },
+  {
+   "ref": "R5",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제101조제1항제3호",
+   "force": "must",
+   "quote": "야구장, 야구연습장 및 골프연습장 등 공이 체육시설 밖으로 나가는 것을 막기 위하여 그물 등의 시설을 설치하는 체육시설은",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "그물은 튀지 않는 색으로 칠한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "코트 크기는 용도지역과 무관하다. 1종전용주거·전용공업·일반공업·보전녹지지역 등에는 큰 체육시설을 새로 정하지 못하지만 구청장·시장이 만드는 생활체육시설은 1종전용주거지역에도 된다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "아주 넓어 강변에만 드물게 있다",
+ "order": 300
+}

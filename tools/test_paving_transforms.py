@@ -22,14 +22,17 @@ def check(browser):
           return [p.x,p.y]
         }""", [x, y, z])
 
-    def drag(start, *path, blocked=False):
+    def drag(start, *path):
         mouse.move(*point(*start))
         mouse.down()
         for target in path:
             mouse.move(*point(*target), steps=8)
-        if blocked:
-            page.wait_for_selector('#obstacle')
         mouse.up()
+
+    def area(start, end):
+        # The rectangle reaches from the pressed corner to the hand.
+        click('#paveArea')
+        drag(start, end)
 
     def pick(code):
         if code == CROSSING:
@@ -47,7 +50,8 @@ def check(browser):
 
     def staggered():
         click('#blank')
-        click('#startWalk')
+        click('#tiles [data-code="sidewalk.paving"]')
+        click('#paveLine')
         drag((-3000, 0), (0, 0))
         pick(WALK)
         drag((-3000, 3000), (6000, 3000))
@@ -67,17 +71,25 @@ def check(browser):
     try:
         page.goto((ROOT / 'index.html').as_uri(), timeout=30000)
 
-        # A legal intermediate preview cannot become the drop destination.
+        # A rectangle that is pushed onto the street stays right beside it and
+        # goes along with the hand.
         click('#blank')
         pick(ROAD)
         drag((-12000, 0), (12000, 0))
         roadway = objects()
         pick(WALK)
-        drag((-6000, 5100), (6000, 8100))
+        area((-7500, 3600), (7500, 9600))
         paved = objects()
         group(paved[1:], 10)
         click('#pointer')
-        drag((0, 5100, 150), (3000, 8100, 150), (3000, 0, 150), blocked=True)
+        mouse.click(*point(0, 5100, 150))
+        drag((0, 5100, 150), (3000, 8100, 150), (3000, 0, 150))
+        beside = objects()
+        assert beside[0] == roadway[0] and len(beside) == len(paved)
+        for old, new in zip(paved[1:], beside[1:]):
+            x, y, z = old['position']
+            assert new == {**old, 'position': [x+3000, y, z]}, new
+        click('#undo')
         assert objects() == paved
         click('#undo')
         assert objects() == roadway
@@ -95,7 +107,7 @@ def check(browser):
         # and the new stroke must have independent identities and undo steps.
         click('#blank')
         pick(WALK)
-        drag((-6000, 0), (6000, 3000))
+        area((-7500, -1500), (7500, 4500))
         original = objects()
         source_id = group(original, 10)
         click('#pointer')
@@ -120,10 +132,11 @@ def check(browser):
         pick(ROAD)
         drag((-6000, 0), (6000, 0))
         pick(WALK)
-        drag((-6000, 5100), (18000, 8100))
+        area((-7500, 3600), (19500, 9600))
         before = objects()
         group(before[1:], 18)
         click('#pointer')
+        mouse.click(*point(0, 0))
         drag((0, 0), (0, -3000))
         after = objects()
         assert len(before) == len(after)
@@ -159,7 +172,14 @@ def check(browser):
         assert longer[:-1] == wide and longer[-1]['position'] == [9000, 4500, 0]
         grip('repeat', -3000, 0)
         assert objects() == wide
-        drag((0, 4500, 150), (0, 500, 150), blocked=True)
+        # Pushed a little onto the next strip it stays, pushed on it goes past it.
+        drag((0, 4500, 150), (0, 3400, 150))
+        assert objects() == wide
+        drag((0, 4500, 150), (0, 500, 150))
+        past = objects()
+        assert [o['position'][1] for o in past[2:6]] == [-3000]*4, past[2:6]
+        assert past[:2] == wide[:2] and past[6:] == wide[6:]
+        click('#undo')
         assert objects() == wide
         click('#undo')
         assert objects() == longer
@@ -188,11 +208,11 @@ def check(browser):
         grip('walkWidthMm', 0, 1500)
         assert page.is_visible('#obstacle') and objects() == blocked
 
-        # Both site strips follow the far edge. A failed copy can be
-        # retried directly on open ground and must remain one undo step.
+        # Both site strips follow the far edge. A copy dropped on a walk goes
+        # to the nearest free ground, on open ground it lands under the hand.
         staggered()
         click('#tiles [data-brush="site"]')
-        drag((3000, 6000), (6000, 9000))
+        drag((1500, 4500), (7500, 10500))
         click('#pointer')
         mouse.click(*point(-3000, 0, 150))
         grip('walkWidthMm', 0, 1500)
@@ -202,15 +222,22 @@ def check(browser):
         if not page.is_visible('#copy'):
             click('#toggleProperties')
         click('#copy')
-        mouse.click(*point(3000, 7500))
-        assert '대지' in page.inner_text('#obstacle') and objects() == estate
+        mouse.click(*point(0, 1500))
+        aside = objects()
+        assert aside[:-4] == estate and group(aside[-4:], 4) != group(estate[2:6], 4)
+        assert {o['position'][1] for o in aside[-4:]} == {-3000}, aside[-4:]
+        click('#undo')
+        assert objects() == estate
+        click('#pointer')
+        mouse.click(*point(0, 4500, 150))
+        click('#copy')
         mouse.click(*point(0, -7500))
         copied = objects()
         assert copied[:-4] == estate and group(copied[-4:], 4) != group(estate[2:6], 4)
         click('#undo')
         assert objects() == estate
         assert not errors, errors
-        print('PASS · blocked group drop, duplicate crossing, copy, delete, connected road, undo and redo')
+        print('PASS · group pushed onto a street, duplicate crossing, copy, delete, connected road, undo and redo')
     finally:
         page.close()
 

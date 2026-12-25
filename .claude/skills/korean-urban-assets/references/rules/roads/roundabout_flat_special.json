@@ -1,0 +1,133 @@
+{
+ "id": "roundabout_flat_special",
+ "nameKo": "직결형·쌍구형 회전교차로",
+ "aliases": [
+  "쌍구형",
+  "직결형"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.intersection.roundabout.special",
+ "descriptionKo": "모양을 바꾼 회전교차로. 직결형은 가운데 섬을 갈라 곧장 가는 길을 내고, 쌍구형은 작은 원 두 개를 잇는다.",
+ "parts": [
+  "중앙섬",
+  "가로지르는 길 또는 두 원 사이 길",
+  "도는 길",
+  "분리교통섬"
+ ],
+ "params": [
+  {
+   "key": "outerDiameterMm",
+   "labelKo": "원 하나의 바깥 지름",
+   "unit": "mm",
+   "min": 15000,
+   "max": 55000,
+   "default": 30000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "소형~1차로형 범위를 빌린 그림용 값"
+  },
+  {
+   "key": "gapMm",
+   "labelKo": "두 원 사이 거리(쌍구형)",
+   "unit": "mm",
+   "min": 0,
+   "max": 40000,
+   "default": 15000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "모양",
+   "options": [
+    "직결형",
+    "쌍구형"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "직결형",
+   "params": {
+    "kind": "직결형",
+    "outerDiameterMm": 50000
+   },
+   "whyKo": "곧장 가는 차가 아주 많은 곳"
+  },
+  {
+   "nameKo": "쌍구형",
+   "params": {
+    "kind": "쌍구형",
+    "outerDiameterMm": 28000,
+    "gapMm": 15000
+   },
+   "whyKo": "두 교차로가 가깝거나 길이 비뚤게 만나는 곳"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.irregular",
+   "ruleKo": "비뚤게 만나는 교차로나 가까운 교차로 두 개를 정리할 때 쓴다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.arrow",
+   "ruleKo": "도는 길 바닥 화살표는 반시계방향(위에서 보아 시곗바늘과 반대)으로 그린다. 우리나라 차는 모두 이 방향으로 돈다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "1.4.2 특수유형, 146쪽",
+   "force": "recommended",
+   "quote": "직진 교통량이 특히 많은 교차로에 설치할 경우 효율적인 교차로 운영을 할 수 있다.",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "직결형은 곧장 가는 차가 많은 곳에 둔다"
+  },
+  {
+   "ref": "R2",
+   "law": "교차로 설계 지침(국토교통부)",
+   "article": "1.4.2 특수유형, 146쪽",
+   "force": "recommended",
+   "quote": "쌍구형 회전교차로는 비대칭 교차로, 네갈래 이상의 교차로, 두 개의 교차로가 매우 가까운",
+   "file": "guides/junction/junction_202506.pages.txt",
+   "meaningKo": "쌍구형은 두 교차로가 아주 가깝거나 모양이 비뚤어진 곳에 둔다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법",
+   "article": "제25조의2제1항",
+   "force": "must",
+   "quote": "모든 차의 운전자는 회전교차로에서는 반시계방향으로 통행하여야 한다.",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "우리나라에서는 모든 차가 회전교차로를 반시계방향으로 돈다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "교차로 땅 크기만 맞으면 된다. 용도지역은 몰라도 된다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "드물고 모양이 자리마다 다르다",
+ "unknownsKo": [
+  "두 유형의 크기는 2025년 새 지침에도 표가 없고 그림만 있다(146~147쪽). 1차로형 크기를 빌려 그린다"
+ ],
+ "order": 23
+}

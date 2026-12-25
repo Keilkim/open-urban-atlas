@@ -1,0 +1,143 @@
+{
+ "id": "tram_signal",
+ "nameKo": "노면전차 신호기",
+ "aliases": [
+  "트램 신호등"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.signal.tram",
+ "descriptionKo": "트램만 보는 신호등. 빨강ㆍ초록 대신 흰 막대의 방향으로 뜻을 알린다. 가로는 정지, 세로는 진행, 노란 T자는 곧 출발이다.",
+ "parts": [
+  "등 상자",
+  "흰 막대 등",
+  "노란 T자 등",
+  "기둥"
+ ],
+ "params": [
+  {
+   "key": "mountHeightMm",
+   "labelKo": "등을 다는 높이",
+   "unit": "mm",
+   "min": 2000,
+   "max": 5000,
+   "default": 3000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "light",
+   "labelKo": "켜진 등",
+   "options": [
+    "가로 흰 막대(정지)",
+    "세로 흰 막대(진행)",
+    "오른쪽으로 기운 흰 막대",
+    "왼쪽으로 기운 흰 막대",
+    "초점 모양 흰 등(정지 예고)",
+    "노란 T자(출발 예고)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "정거장 앞 신호기",
+   "params": {
+    "mountHeightMm": 3000
+   },
+   "whyKo": "트램이 가는 쪽 오른편에 세운다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "rail.tram_track",
+   "ruleKo": "가는 쪽 오른편에 세운다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "traffic_control.signal.head",
+   "ruleKo": "자동차 신호등과 헷갈리지 않게 따로 단다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "별표 1 제1호",
+   "force": "must",
+   "quote": "수평의 흰색 막대형 조명등 정지",
+   "file": "annex/노면전차규칙_별표1_신호기_raw.txt",
+   "meaningKo": "가로 흰 막대는 멈춤이다"
+  },
+  {
+   "ref": "R2",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "별표 1 제1호",
+   "force": "must",
+   "quote": "수직의 흰색 막대형 조명등 진행",
+   "file": "annex/노면전차규칙_별표1_신호기_raw.txt",
+   "meaningKo": "세로 흰 막대는 진행이다"
+  },
+  {
+   "ref": "R3",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "별표 1 제1호",
+   "force": "must",
+   "quote": "노란색 T자형 조명등 출발 예고",
+   "file": "annex/노면전차규칙_별표1_신호기_raw.txt",
+   "meaningKo": "노란 T자는 곧 출발이다"
+  },
+  {
+   "ref": "R4",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제18조제3항",
+   "force": "must",
+   "quote": "노면전차 신호기는 노면전차 운행방향의 오른쪽에 위치하도록 설치하되, 지장물 등으로 인하여 불가피한 경우에는 위치를 다르게 할 수 있다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "트램 신호기는 가는 쪽 오른편에 세운다"
+  },
+  {
+   "ref": "R5",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "제18조제4항",
+   "force": "must",
+   "quote": "노면전차 신호기는 보행자, 자동차 등의 신호기와 명확히 구분되도록 하여야 한다.",
+   "file": "statutes/노면전차건설및운전등에관한규칙__국토교통부령.md",
+   "meaningKo": "자동차 신호등과 헷갈리지 않게 만든다"
+  },
+  {
+   "ref": "R6",
+   "law": "노면전차 건설 및 운전 등에 관한 규칙",
+   "article": "별표 1 제1호",
+   "force": "must",
+   "quote": "초점형 흰색 막대형 조명등 정지 예고",
+   "file": "annex/노면전차규칙_별표1_신호기_raw.txt",
+   "meaningKo": "가운데가 두드러진 흰 등은 곧 멈춤이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "트램 선로를 만든 뒤에 필요하다",
+ "unknownsKo": [
+  "등의 크기와 다는 높이는 정해지지 않았다"
+ ],
+ "order": 132
+}

@@ -1,0 +1,159 @@
+{
+ "id": "floating_building",
+ "nameKo": "물에 뜨는 건물",
+ "aliases": [
+  "세빛섬",
+  "수상 건물",
+  "수상 카페",
+  "부유식 건축물"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.floating_building",
+ "descriptionKo": "강에 매어 둔 뜬 바닥 위의 건물. 스스로 움직이는 힘은 없다. 식당, 전시장, 공연장으로 쓴다.",
+ "parts": [
+  "뜬 바닥",
+  "건물",
+  "붙잡는 기둥이나 쇠줄",
+  "건널다리",
+  "둘레 난간",
+  "조명"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "뜬 바닥 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "뜬 바닥 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 25000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "물이 보이는 것을 막지 않게 낮게 한다(R3)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "use",
+   "labelKo": "쓰임",
+   "options": [
+    "식당과 카페",
+    "전시장과 공연장",
+    "수상레저 가게"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "수상 카페",
+   "params": {
+    "lengthMm": 30000,
+    "widthMm": 12000,
+    "floors": 1,
+    "use": "식당과 카페"
+   },
+   "whyKo": "그림용 크기"
+  },
+  {
+   "nameKo": "큰 뜬 섬",
+   "params": {
+    "lengthMm": 80000,
+    "widthMm": 60000,
+    "floors": 3,
+    "use": "전시장과 공연장"
+   },
+   "whyKo": "세빛섬 같은 모습. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "parking.lot",
+   "ruleKo": "주차장, 광장, 화장실은 둑 안쪽 땅에 둔다",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "street_furniture.streetlight",
+   "ruleKo": "둘레에 조명과 난간을 둔다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천점용허가 세부기준",
+   "article": "제12조의2제2항제5호",
+   "force": "must",
+   "quote": "공작물이 광장, 주차공간, 화장실 등의 부대시설을 필요로 하는 경우 인근 제내지 등에 추가로 공간을 확보할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "주차장과 화장실은 둑 안쪽 땅에 둔다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천점용허가 세부기준",
+   "article": "제12조의2제2항제3호",
+   "force": "must",
+   "quote": "치수상 지장이 없는 곳에 적당한 조명시설과 난간 등의 안전시설을 설치할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "뜬 시설에는 조명과 난간을 둔다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천점용허가 세부기준",
+   "article": "제12조의2제2항제6호",
+   "force": "must",
+   "quote": "수면으로의 조망을 저해하지 않고 주변 경관과 조화되도록 공작물의 크기, 높이, 형상, 색상 등을 결정할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "물이 보이는 것을 막지 않는 크기와 높이로 한다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천점용허가 세부기준",
+   "article": "제12조의2제1항",
+   "force": "must",
+   "quote": "이동을 위한 자체 동력설비 없이 일정한 위치에 계류되어 수면 위에 떠 있거나 평상시 둔치에 정착하고 있다가 홍수시에 부력에 의해 일시적으로 부상하는 시설",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "늘 떠 있거나 홍수 때만 떠오르는 시설을 부유식 공작물이라 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "한강의 눈에 띄는 건물이다. 크기는 자유롭다",
+ "unknownsKo": [
+  "뜬 건물의 크기와 높이 숫자 기준은 하천 기준에 없다"
+ ],
+ "order": 208
+}

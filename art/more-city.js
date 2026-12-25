@@ -162,6 +162,31 @@ function school(p) {
   flatRoof(p,22900,9200,13200);
   lift(p,-2160,-1560,13437,4320,2950,963);
 }
+// The still picture of a public building. The ones that people place are drawn
+// by app/civic.js.
+function hall(p) {
+  p.box(-15000,-10000,0,30000,16800,12000,wall,72);
+  const y=-1600;
+  const windows=(g,shift,span,count)=>{
+    for(let i=0;i<3;i++){
+      g.R(shift-span/2,i*4000+3700,span,300,steel,30);
+      for(let j=0;j<count;j++)pane(g,shift+span*((j+.14)/count-.5),i*4000+1000,span*.72/count,1900,3,40);
+    }
+  };
+  const F=face(p,'y',y+p.sy*8400),S=face(p,'x',p.sx*15000);
+  windows(F,0,30000,7);
+  windows(S,y,16800,4);
+  if(p.sy>0){
+    p.box(-4600,6800,0,9200,2900,300,'sidewalkFill',36);
+    F.R(-4300,300,8600,5200,glass,60);
+    entry(F,0,2600,2900,60);
+    for(const x of [-4900,4500])p.box(x,6800,0,400,2500,6400,steel,45);
+    p.box(-4900,6800,6400,9800,2500,1500,steel,60);
+    face(p,'y',9300).T(0,7150,'주민센터',900,'#374f58',8);
+  }
+  p.box(-14600,-9600,12000,29200,16000,0,roof,36);
+  lift(p,-9000,-6400,12000,4600,3600,2300);
+}
 function industrial(p) {
   p.box(-7370,-4950,0,14740,9900,5790,'#adc7c6',56);
   const f=front(p,9900),s=side(p,14740);
@@ -422,7 +447,7 @@ function vent(p) {
 }
 module.exports={
   'building.apartment':apartment, 'building.house':house, 'building.office':office,
-  'building.school':school, 'building.industrial':industrial, 'building.storefront':storefront,
+  'building.school':school, 'building.public':hall, 'building.industrial':industrial, 'building.storefront':storefront,
   'building.rooftop.tank':tank, 'building.rooftop.antenna':antenna,
   'building.rooftop.stairs':stairs, 'building.rooftop.railing':railing,
   'building.air_conditioner':airCon, 'building.awning':awning,

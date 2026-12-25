@@ -6,6 +6,7 @@ without asking for access to the user's disk.
 """
 import json
 from pathlib import Path
+import re
 import sys
 from urllib.parse import unquote, urlsplit
 
@@ -28,16 +29,18 @@ def url_for(context, source, folder):
     if source.startswith(('https://', 'http://')):
         return source
     path = (Path(unquote(urlsplit(source).path)) if source.startswith('file:') else ROOT / source).resolve()
-    if not folder:
+    if not folder and path.parent != ROOT / 'dist':
         return path.as_uri()
-    # Chrome allows IndexedDB but denies OPFS on file://. Serve the same
-    # build on a synthetic secure origin, entirely inside the test context.
+    # Chrome denies OPFS and cross-file script integrity checks on file://.
+    # Use a synthetic secure origin for folder saves and the web build.
     origin = 'https://atlas.invalid/'
 
     def local(route):
         requested = unquote(urlsplit(route.request.url).path.lstrip('/'))
         target = (path.parent / requested).resolve()
-        if target == path or (target.parent in (path.parent / 'app', path.parent / 'static')
+        if requested == 'api/trial':
+            route.fulfill(json={'state': 'disabled'})
+        elif target == path or (target.parent in (path.parent / 'app', path.parent / 'static')
                               and target.suffix in ('.js', '.css', '.json') and target.is_file()):
             route.fulfill(path=target)
         else:
@@ -88,16 +91,95 @@ def recover(open_tab):
     assert page.get_attribute('#gridBtn', 'aria-pressed') == 'true'
     # A fresh tab can also explicitly resume from the list.
     page = open_tab()
+    expect(page.locator('#saveStatus')).to_have_text('저장 · 최근 작업')
     page.click('#saveStatus')
-    if page.is_visible('#chooseFolder'):
-        assert page.is_disabled('#chooseFolder')
+    expect(page.locator('#saveMenu')).to_be_visible()
+    expect(page.locator('#draftMenu')).to_be_hidden()
     page.click('#browseDrafts')
+    expect(page.locator('#draftMenu')).to_be_visible()
+    expect(page.locator('#saveMenu')).to_be_hidden()
     page.locator('#draftList [data-resume]').first.click()
     expect(page.locator('#draftMenu')).not_to_be_visible()
     restored = export(page)
     assert restored['grid']['visible']
     assert [o['code'] for o in restored['objects']] == ['landscape.sapling', 'street_furniture.bench']
     assert {o['instanceId'] for o in restored['objects']} == set(ids)
+
+
+def keep_example(open_tab):
+    page = open_tab()
+    click = page.click
+    # Opening or dismissing the offer must not create a draft.
+    click('#keepExample')
+    expect(page.locator('#draftName')).to_have_value('서울 사거리 작업본')
+    expect(page.locator('#saveNamed')).to_have_text('내 작업으로 저장')
+    page.keyboard.press('Escape')
+    click('#gridBtn')
+    initial = export(page)
+    def warns():
+        return page.evaluate("!window.dispatchEvent(new Event('beforeunload', {cancelable:true}))")
+    assert not warns()
+    place(page, '벤치', 545, 255)
+    assert warns()
+    click('#undo')
+    assert not warns()
+    click('#redo')
+    assert warns()
+    edited = export(page)
+    assert not warns()
+    assert len(edited['objects']) == len(initial['objects']) + 1
+    assert not page.evaluate('AtlasDrafts.list()')
+    page.keyboard.press('Control+s')
+    page.fill('#draftName', '   ')
+    assert page.is_disabled('#saveNamed')
+    title = '사거리 <벤치> 1안'
+    page.fill('#draftName', '  ' + title + '  ')
+    click('#saveNamed')
+    state(page)
+    expect(page.locator('#sceneTitle')).to_have_text(title)
+    assert page.is_hidden('#exampleNote') and page.is_hidden('#saveMenu')
+    assert title not in page.evaluate('JSON.stringify(history.state)')
+    assert export(page) == edited
+    # Saving did not reset the drawing, change the view or consume an undo step.
+    click('#undo')
+    state(page)
+    assert export(page) == initial
+    click('#redo')
+    state(page)
+    assert export(page) == edited
+    original, = page.evaluate('AtlasDrafts.list()')
+    assert original['title'] == title
+    page.reload()
+    state(page)
+    assert export(page)['objects'] == edited['objects']
+
+    # A name belongs only to this browser's draft, never to exported JSON.
+    # Reloading before the first edit of a recent copy must not unlock the source.
+    other = open_tab()
+    expect(other.locator('#saveStatus')).to_have_text('저장 · 최근 작업')
+    state(other, 'example')
+    other.click('#saveStatus')
+    expect(other.locator('#saveMenu')).to_be_visible()
+    other.click('#browseDrafts')
+    expect(other.locator('#draftList strong')).to_have_text(title)
+    other.click('[data-resume]')
+    state(other)
+    other.reload()
+    state(other)
+    other.click('#save')
+    expect(other.locator('#draftName')).to_have_value(title)
+    assert other.is_disabled('#saveNamed')
+    other.fill('#draftName', '사거리 2안')
+    other.press('#draftName', 'Enter')
+    state(other)
+    assert export(other)['objects'] == edited['objects']
+    copy, first = other.evaluate('AtlasDrafts.list()')
+    assert first == original and copy['title'] == '사거리 2안'
+    assert copy['id'] != first['id']
+    other.click('#gridBtn')
+    state(other)
+    renamed, first = other.evaluate('AtlasDrafts.list()')
+    assert first == original and renamed['id'] == copy['id'] and renamed['title'] == copy['title']
 
 
 def files(page):
@@ -133,9 +215,7 @@ def examples(open_tab):
         expect(page.locator('#blank.suggested')).to_have_text('새 화면')
         assert page.is_hidden('#offerFolder')
         click('#gridBtn')
-        click('#environment')
         click('[data-sky=night]')
-        click('#closeLight')
         click('#save')
         assert page.is_hidden('#chooseFolder') and page.is_hidden('#browserOnly')
         assert '자동 저장되지' in page.inner_text('#saveWhere')
@@ -153,16 +233,19 @@ def examples(open_tab):
             click('#pickSettings')
         click(selector)
         demo(title)
-    click('#saveStatus')
+    # The note says it already, so an example has no second save state.
+    assert page.is_hidden('#saveStatus')
+    click('#save')
     click('#startBlank')
-    assert page.is_hidden('#exampleNote') and page.is_visible('#startFolder')
+    assert page.is_hidden('#exampleNote') and page.is_visible('#saveStatus')
     fresh = export(page)
     assert not fresh['objects'] and fresh['ink']['mode']=='diagram'
     assert fresh['environment']==page.evaluate('AtlasDaylight.presets.day')
     click('#undo')
     state(page, 'example')
     click('#redo')
-    click('#startFolder')
+    click('#saveStatus')
+    click('#chooseFolder')
     state(page)
     original = files(page)
     assert len(original) == 1
@@ -184,7 +267,7 @@ def examples(open_tab):
 def folders(open_tab):
     a = open_tab()
     a.click('#blank')
-    expect(a.locator('#startFolder')).to_be_visible()
+    expect(a.locator('#saveStatus')).to_have_text('자동 저장')
     assert a.evaluate('window.picks') == 0
     a.evaluate('window.cancelPicker = true')
     a.keyboard.press('Control+s')
@@ -194,7 +277,8 @@ def folders(open_tab):
         a.keyboard.press('Escape')
     assert not files(a)
     a.evaluate('window.cancelPicker = false')
-    a.click('#startFolder')
+    a.keyboard.press('Control+s')
+    a.click('#chooseFolder')
     state(a)
     first, = files(a)
     assert json.loads(files(a)[first])['objects'] == []
@@ -247,6 +331,13 @@ def folders(open_tab):
         await stream.write(text)
         await stream.close()
     }""", [first, marker])
+    # Renaming alone updates local metadata, with no write to the linked folder.
+    a.click('#save')
+    a.fill('#draftName', '나무 배치')
+    a.click('#saveNamed')
+    state(a)
+    assert files(a)[first] == marker
+    assert a.evaluate('AtlasDrafts.list()')[0]['title'] == '나무 배치'
     place(a, '벤치', 920, 500)
     state(a, 'error')
     assert files(a)[first] == marker
@@ -280,7 +371,8 @@ def interrupted(open_tab):
 def forget(open_tab):
     page = open_tab()
     page.click('#blank')
-    page.click('#startFolder')
+    page.click('#saveStatus')
+    page.click('#chooseFolder')
     state(page)
     place(page, '벤치', 780, 440)
     state(page)
@@ -331,6 +423,9 @@ def check(browser, source, task):
 
     def audit_request(request):
         target = urlsplit(request.url)
+        if (request.url == 'https://atlas.invalid/api/trial' and request.method == 'POST' and
+                request.post_data_json == {'action': 'status'} and request.headers.get('x-atlas-request') == 'trial'):
+            return
         if request.method != 'GET' or (target.scheme in ('http', 'https') and
                                        target.netloc != urlsplit(url).netloc):
             errors.append((request.method, target.netloc))
@@ -341,7 +436,8 @@ def check(browser, source, task):
         page = context.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(url, timeout=40000)
-        expect(page.locator('#saveStatus')).to_be_visible()
+        # Hidden for an untouched example, but the page is ready once it is set.
+        expect(page.locator('#saveStatus')).to_have_attribute('data-state', re.compile('.'))
         return page
 
     try:
@@ -349,6 +445,7 @@ def check(browser, source, task):
         assert not errors, errors
         print('PASS', source, '·', {
             examples: 'three example scenes, manual download, new project, undo, redo and local import',
+            keep_example: 'keep an edited example, undo, redo, reload and name a separate recent copy',
             recover: 'automatic draft, back/forward, reload, fresh tab, ID and grid recovery',
             interrupted: 'interrupted save, reload, storage quota and JSON fallback',
             forget: 'remove browser copy, stop folder, recreate local draft',
@@ -363,6 +460,6 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(channel='chrome')
         for entry in sys.argv[1:] or ['index.html', 'Open-Urban-Atlas.html']:
-            for task in (examples, recover, stale, folders, interrupted, forget):
+            for task in (examples, keep_example, recover, stale, folders, interrupted, forget):
                 check(chrome, entry, task)
         chrome.close()

@@ -1,0 +1,154 @@
+{
+ "id": "park_golf_course",
+ "nameKo": "파크골프장",
+ "aliases": [
+  "파크 골프 코스"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.park_golf",
+ "descriptionKo": "짧은 잔디 코스에서 채 하나로 치는 골프. 강변 둔치에 많다. 홀 길이와 울타리를 정한 법은 없다.",
+ "parts": [
+  "잔디 코스",
+  "출발 자리",
+  "깃발과 홀",
+  "낮은 그물 울타리",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "holeLengthMm",
+   "labelKo": "한 홀 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 50000,
+   "step": 5000,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "짧은 홀(파3) 40~60 m, 긴 홀(파4) 60~100 m로 보도된 값"
+  },
+  {
+   "key": "holes",
+   "labelKo": "홀 수",
+   "unit": "count",
+   "min": 9,
+   "max": null,
+   "default": 9,
+   "step": 9,
+   "basis": "design",
+   "refs": [],
+   "note": "9홀 묶음으로 그리는 그림용 값"
+  },
+  {
+   "key": "fairwayWidthMm",
+   "labelKo": "코스 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "기준이 없다. 그림용 값"
+  },
+  {
+   "key": "netHeightMm",
+   "labelKo": "그물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그물 높이와 홀 사이 거리를 정한 기준이 없다(R2)"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "짧은 홀",
+   "params": {
+    "holeLengthMm": 50000
+   },
+   "whyKo": "파3"
+  },
+  {
+   "nameKo": "긴 홀",
+   "params": {
+    "holeLengthMm": 80000
+   },
+   "whyKo": "파4"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.waterfront",
+   "ruleKo": "강변에 둘 때는 하천 점용 허가가 필요하고 물에 잠길 수 있다",
+   "refs": [
+    "R3",
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "보도: 파크골프 코스 길이 (머니투데이방송)",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "기존 파크골프 코스는 Par3 40~60m, Par4 60~100m의 장거리 설계로",
+   "file": "web/mtn_parkball_20260824.txt",
+   "meaningKo": "기사에 나온 홀 길이"
+  },
+  {
+   "ref": "R2",
+   "law": "보도: 파크골프장 안전 기준 (데일리안)",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "현행 체육시설 관련 법령과 파크골프장 공인규정에도 방호망 높이와 홀 간 이격거리 등에 대한 구체적인 수치 기준이 마련돼 있지 않다는 것이 평가원의 분석이다.",
+   "file": "web/dailian_parkgolf.txt",
+   "meaningKo": "아직 숫자 기준이 없다"
+  },
+  {
+   "ref": "R3",
+   "law": "보도: 서울 파크골프장 입지 (세계일보)",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "현재 운영 중인 시설 가운데 하천변이 17곳으로 절반을 차지하고",
+   "file": "web/segye_parkgolf_20260822.txt",
+   "meaningKo": "서울 파크골프장의 절반이 하천변이다"
+  },
+  {
+   "ref": "R4",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 2",
+   "force": "must",
+   "quote": "테니스장, 배드민턴장, 운동장, 골프연습장, 게이트볼장, 롤러스케이트장, 체력단련장, 파크골프장, 풋살장 등의 실외체육시설 중 지역 주민의 선호도와 입지 여건 등을 고려하여 설치",
+   "file": "annex/체육시설법시행규칙_생활체육시설.txt",
+   "meaningKo": "법에는 종류 이름만 있고 크기는 없다"
+  },
+  {
+   "ref": "R5",
+   "law": "보도: 서울 파크골프장 입지 (세계일보)",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "하천변 시설은 침수와 복구 비용이라는 변수도 안고 있다.",
+   "file": "web/segye_parkgolf_20260822.txt",
+   "meaningKo": "강변 파크골프장은 물에 잠길 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "강변 둔치에 빠르게 늘고 있지만 공식 숫자가 없다",
+ "unknownsKo": [
+  "코스 폭, 그물 높이, 홀 사이 거리",
+  "정부 표준모델은 2026년 말 완료 예정으로 보도되었다"
+ ],
+ "order": 258
+}

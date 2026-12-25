@@ -5,11 +5,11 @@
 const road='road.straight',walk='sidewalk.paving'
 const R=root.Recipes
 const rot=root.AtlasBearing?.rot||R.rot,angle=root.AtlasBearing?.angle||(o=>o.rotation)
-const halfSpan=o=>o.code===road?(o.options.lengthMm??7200*(o.options.repeat||1))/2:1500*(o.options.repeat||1)
+const halfSpan=o=>(o.options.lengthMm??(o.code===road?7200:3000)*(o.options.repeat||1))/2
 const front=o=>o.depthMm/2+(o.frontDepthMm||0)
 const local=(b,p)=>rot([p[0]-b.position[0],p[1]-b.position[1]],-angle(b))
 const world=(b,x,y,z)=>rot([x,y,0],angle(b)).map((n,i)=>i===2?z:n+b.position[i])
-const walkDepth=(b,p)=>sameAxis(b,p)?p.options.walkWidthMm||3000:3000
+const walkDepth=(b,p)=>sameAxis(b,p)?p.options.walkWidthMm||3000:p.options.lengthMm||3000
 const sameAxis=(a,b)=>(a.rotation-b.rotation)%180===0
 function contact(b,objects,tolerance=10,auto=false){
  const o=b.options,d=front(o)
@@ -41,12 +41,12 @@ function snap(b,objects,reach){
 }
 function connection(b,objects,occupied){
  const o=b.options,pad=contact(b,objects)
- if(!pad)return {status:'보도 연결 없음'}
+ if(!pad)return {status:'앞에 이어진 보도가 없어요.'}
  const {p,height}=pad
  const base={id:p.instanceId,height}
- if(p.code===road)return {...base,status:'골목 접면 · 별도 연석 없음'}
+ if(p.code===road)return {...base,status:'골목에 바로 닿아서 턱이 없어요.'}
  base.walkWidthMm=walkDepth(b,p)
- if(!root.AtlasLots.vehicle(o))return {...base,status:'보도와 맞닿음'}
+ if(!root.AtlasLots.vehicle(o))return {...base,status:'보도와 맞닿아 있어요.'}
  const cut=o.passage==='cut'
  const edge=front(o)+base.walkWidthMm,gate=o.gateWidthMm||3000
  const street=objects.find(t=>{
@@ -54,20 +54,21 @@ function connection(b,objects,occupied){
   const [x,y]=local(b,t.position)
   return Math.abs(x)<=halfSpan(t)&&Math.abs(y-edge-(t.options.roadWidthMm||7200)/2)<=10
  })
- if(!street)return {...base,status:'연결된 직선 차도 없음'}
+ if(!street)return {...base,status:'앞에 이어진 차도가 없어요.'}
  base.roadId=street.instanceId
  base.roadZ=street.position[2]
- if(!cut&&o.curbAccess===false)return {...base,status:'기존 턱 유지'}
+ if(!cut&&o.curbAccess===false)return {...base,status:'턱을 그대로 뒀어요.'}
  const level=height-street.position[2]
- if(level<0)return {...base,status:'차도가 보도보다 높아 연결 보류'}
- if(!cut&&level===0)return {...base,status:'평면 유지'}
+ if(level<0)return {...base,status:'차도가 보도보다 높아서 이을 수 없어요.'}
+ if(!cut&&level===0)return {...base,status:'차도와 높이가 같아요.'}
+ if(!cut&&base.walkWidthMm<1800)return {...base,status:'보도가 좁아서 턱을 그대로 뒀어요.'}
  for(const t of occupied){
   if(!sameAxis(b,t))continue
   const [x,y]=local(b,t.position),cross=t.code===R.crossing
   const dist=cross?y-(t.options.roadWidthMm||7200)/2:y+(t.rotation===b.rotation?1050:-1050)
   if(Math.abs(dist-edge)>10)continue
   if(Math.abs(x)<gate/2+(t.options.widthMm||(cross?3000:1800))/2+2400)
-   return {...base,status:'기존 횡단·낮춤과 겹쳐 턱 유지'}
+   return {...base,status:'횡단보도나 턱낮춤과 겹쳐서 턱을 그대로 뒀어요.'}
  }
  const position=world(b,0,edge-1050,street.position[2])
  const ramp=R.create(b.instanceId+'/entry','curb.ramp',position[0],position[1],b.rotation,position[2],{widthMm:gate})
@@ -93,14 +94,14 @@ function connection(b,objects,occupied){
    }
    let covered=-gate/2
    for(const [a,z] of spans.sort((a,b)=>a[0]-b[0]))if(a<=covered+10)covered=Math.max(covered,z)
-   if(covered<gate/2-10)return {...base,status:'진입 폭 전체에 보도와 차도가 필요합니다.'}
+   if(covered<gate/2-10)return {...base,status:'진입 폭 전체에 보도와 차도가 필요해요.'}
   }
   ramp.through=true
   ramp.options.walkWidthMm=base.walkWidthMm
   ramp.ramp={height:level,id:p.instanceId}
-  return {...base,ramp,rows,status:'보도 단절 · 차도 '+base.roadZ+' mm로 연결'}
+  return {...base,ramp,rows,status:'보도를 끊고 차도 높이로 이었어요.'}
  }
- return {...base,ramp,status:'보도 턱 '+level+' → 0 mm'}
+ return {...base,ramp,status:'보도 턱 '+level/10+' cm를 차도 높이로 낮췄어요.'}
 }
 function resolve(items){
  const sites=items.filter(b=>b.options.buildingType),entries=new Map()

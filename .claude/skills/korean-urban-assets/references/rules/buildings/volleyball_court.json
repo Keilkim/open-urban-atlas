@@ -1,0 +1,160 @@
+{
+ "id": "volleyball_court",
+ "nameKo": "배구장",
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.volleyball_court",
+ "descriptionKo": "높은 그물을 사이에 둔 18 × 9 m 코트.",
+ "parts": [
+  "바닥",
+  "선",
+  "높은 그물",
+  "기둥 2개"
+ ],
+ "params": [
+  {
+   "key": "courtLengthMm",
+   "labelKo": "코트 길이",
+   "unit": "mm",
+   "min": 16000,
+   "max": 18000,
+   "default": 18000,
+   "step": 2000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "6인제는 중학생부터 어른까지 18 m, 초등학교 16 m 두 값만 있다. 더 큰 9인제 코트는 넣지 않았다"
+  },
+  {
+   "key": "courtWidthMm",
+   "labelKo": "코트 폭",
+   "unit": "mm",
+   "min": 8000,
+   "max": 9000,
+   "default": 9000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "길이 18 m면 9 m, 초등학교 16 m면 8 m"
+  },
+  {
+   "key": "marginMm",
+   "labelKo": "선 밖 여유",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "RM"
+   ],
+   "note": ""
+  },
+  {
+   "key": "netHeightMm",
+   "labelKo": "그물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2430,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "note": "6인제 어른 남자 2.43, 여자 2.24, 초등학교 2.0 m"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "어른 코트",
+   "params": {
+    "courtLengthMm": 18000,
+    "courtWidthMm": 9000,
+    "netHeightMm": 2430
+   },
+   "whyKo": "18 × 9 m. 그물은 6인제 남자 높이"
+  },
+  {
+   "nameKo": "초등학교 코트",
+   "params": {
+    "courtLengthMm": 16000,
+    "courtWidthMm": 8000,
+    "netHeightMm": 2000
+   },
+   "whyKo": "16 × 8 m. 그물 2.0 m"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.1(4)",
+   "force": "recommended",
+   "quote": "경기장은 길이 18 m, 너비 9 m의 직사각형이며, 코트면 상부 7 m까지는 어떠한 장애물도 있어서는 안 된다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "코트 크기와 위로 비울 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.1(3) 표 4.4-1",
+   "force": "recommended",
+   "quote": "경기장의 규격과 네트의 높이는 표 4.4-1과 같다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "그물 높이는 표에 있다"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.1(3) 표 4.4-1",
+   "force": "exception",
+   "quote": "국교(남⋅여)\n16\n8\n1.90\n16\n8\n2.7\n2.00",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "초등학교: 16 × 8 m, 그물 2.0 m"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.1(3) 표 4.4-1",
+   "force": "recommended",
+   "quote": "대학일반(남)\n21\n10.5\n2.38\n18\n9\n3.0\n2.43",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "어른 남자: 6인제 그물 2.43 m"
+  },
+  {
+   "ref": "R5",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.1(3) 표 4.4-1",
+   "force": "recommended",
+   "quote": "대학일반(여)\n18\n9\n2.10\n18\n9\n3.0\n2.24",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "어른 여자: 6인제 그물 2.24 m"
+  },
+  {
+   "ref": "RM",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "2.2.1(3)③",
+   "force": "recommended",
+   "quote": "경기장의 경계선 외곽에는 각 경기의 특성을 고려하여 폭 5 m 이상의 여유공간을 확보한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "선 밖으로 5 m 이상 비워 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "코트 크기는 용도지역과 무관하다. 1종전용주거·전용공업·일반공업·보전녹지지역 등에는 큰 체육시설을 새로 정하지 못하지만 구청장·시장이 만드는 생활체육시설은 1종전용주거지역에도 된다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "학교 운동장에 주로 있고 단독으로는 드물다",
+ "order": 299
+}

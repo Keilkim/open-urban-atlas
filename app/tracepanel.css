@@ -1,51 +1,49 @@
 /* Personal, offline diagnostic build. Keep the status out of the drawing. */
-#traceBadge{margin-left:auto;min-height:34px;padding-inline:10px;background:#f3f5f9;color:#29364b;gap:6px;font-size:12px;font-weight:620}
-#traceBadge::before{content:"";width:8px;height:8px;border-radius:50%;background:#de4b42}
-#traceBadge[data-state=paused]::before{background:#8c96a5}
-#traceBadge[data-state=error]{color:#914100;background:#fff0d6}
+#traceBadge{margin-left:auto;min-height:34px;padding-inline:10px;gap:6px;font-size:var(--small)}
+#traceBadge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--danger)}
+#traceBadge[data-state=paused]::before{background:var(--muted)}
+#traceBadge[data-state=error]{color:var(--warn);background:var(--warnWash)}
 #traceBadge+nav{margin-left:10px}
 @media(min-width:900px){
- #traceBadge:not([data-location=""])::after{content:attr(data-location);color:var(--muted);font-weight:500;padding-left:6px;border-left:1px solid var(--edge)}
+ #traceBadge:not([data-location=""])::after{content:attr(data-location);color:var(--muted);padding-left:6px;border-left:1px solid var(--edge)}
 }
-#traceDialog{width:min(850px,96vw);max-height:92dvh;padding:20px;border:1px solid var(--edge);border-radius:20px;background:white;color:var(--ink);box-shadow:var(--shadow);overflow:auto}
-#traceDialog::backdrop{background:#16243355}
+#traceDialog{width:min(850px,96vw);max-height:92dvh;padding:20px;border:1px solid var(--edge);border-radius:var(--r2);background:var(--paper);color:var(--ink);box-shadow:var(--lift);overflow:auto}
 #traceDialog h2{margin-right:auto}
 #traceDialog .traceBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#traceDialog .traceInfo,#traceStorage,#traceFrameLabel,#traceResult,#traceRecovery{font-size:12px;color:var(--muted);line-height:1.55;word-break:keep-all}
-#traceSession{width:auto;max-width:100%;min-width:0;min-height:34px;padding:4px 7px;border-radius:9px;background:#f6f8fb;border:1px solid var(--edge);font-size:13px}
+#traceDialog .traceInfo,#traceStorage,#traceFrameLabel,#traceResult,#traceRecovery{font-size:var(--small);color:var(--muted);line-height:1.55;word-break:keep-all}
+#traceSession{width:auto;max-width:100%;min-width:0;min-height:34px;padding:4px 7px;border-radius:var(--r);background:var(--paper);border:1px solid var(--edge)}
 #traceDialog .traceLocal{margin-bottom:10px}
-#traceRecovery.traceIssue{color:#914100}
+#traceRecovery.traceIssue{color:var(--warn)}
 #traceDialog .traceInfo{margin:6px 0 16px}
 .traceLayout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:16px}
 .traceLayout section{min-width:0}
-#traceViewport{display:grid;place-items:center;background:#edf1f6;border-radius:13px;overflow:hidden;border:1px solid #e6ebf1}
+#traceViewport{display:grid;place-items:center;background:var(--wash);border-radius:var(--r);overflow:hidden;border:1px solid var(--edge)}
 #traceStage{position:relative;width:100%;max-height:270px}
 #traceImage,#tracePath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #tracePath polyline{fill:none;stroke:#ed4f30;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #tracePath circle{fill:#e44527;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
 #traceDialog .tracePlayer{margin:8px 0 4px;flex-wrap:nowrap;gap:10px}
-#tracePlay,#tracePause,#traceFolder,#traceClose{background:var(--tint);color:var(--accent)}
-#traceTime{font-size:12px;color:#526170;font-variant-numeric:tabular-nums}
+#traceDialog button:not(#traceList button){border:1px solid var(--edge)}
+#traceTime{font-size:var(--small);color:var(--muted);font-variant-numeric:tabular-nums}
 #traceIndex{flex:1;min-width:40px;padding:0;cursor:pointer}
-#traceAction{display:block;font-size:14px;margin:10px 0 3px}
+#traceAction{display:block;font-size:var(--title);margin:10px 0 3px}
 #traceResult{white-space:pre-line;margin:0;min-height:36px}
 #traceList{margin-top:8px;max-height:365px;overflow:auto;position:relative}
-#traceList button{display:block;white-space:normal;width:100%;text-align:left;padding:8px 10px;font-size:13px}
-#traceList [aria-current=true]{background:#ebf4ff;box-shadow:inset 3px 0 var(--accent)}
-#traceList small{display:block;color:var(--muted);margin-top:3px;line-height:1.45;font-size:12px;font-weight:450}
-#traceList .traceIssue{color:#9c4314}
+#traceList button{display:block;white-space:normal;width:100%;text-align:left;padding:8px 10px}
+#traceList [aria-current=true]{background:var(--tint)}
+#traceList small{display:block;color:var(--muted);margin-top:3px;line-height:1.45;font-size:var(--small);font-weight:400}
+#traceList .traceIssue{color:var(--warn)}
 #traceDialog footer{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
-#traceDialog label{margin-right:auto;display:flex;align-items:center;gap:4px;font-size:13px}
-#traceDialog button:enabled:hover{box-shadow:inset 0 0 0 1px currentColor}
-#traceClear{color:#af3030}
+#traceDialog label{margin-right:auto;display:flex;align-items:center;gap:4px}
+#traceClear{color:var(--danger)}
 #traceStorage{margin:9px 0 0}
 @media(max-width:1060px){.topbar:has(#traceBadge) .fileTitle{display:none}}
 @media(max-width:720px){
- #traceBadge{padding-inline:5px;font-size:11px;gap:4px}
+ #traceBadge{padding-inline:5px;gap:4px}
  #traceBadge+nav{margin-left:auto}
- #traceDialog{padding:12px;border-radius:16px}
+ #traceDialog{padding:12px}
  #traceDialog .traceInfo{margin-bottom:9px}
- #traceDialog button{font-size:12px;padding:7px}
+ #traceDialog button{font-size:var(--small);padding:7px}
  #traceSession{order:1;width:100%}
  .traceLayout{display:flex;flex-direction:column;gap:8px}
  #traceList{max-height:146px}
@@ -57,7 +55,7 @@
  #traceBadge::before{flex-shrink:0;width:7px;height:7px}
  #traceBadge+nav button{padding-inline:5px}
 }
-#traceLead{font-size:12px;color:var(--accent);background:var(--tint);padding:4px 8px;margin-top:6px}
+#traceLead{font-size:var(--small);color:var(--muted);padding:4px 0;margin-top:6px}
 @media(max-width:520px){
  #traceStage{max-height:200px}
  #traceImage{object-fit:contain}
@@ -65,10 +63,4 @@
  #traceDialog .traceBar{gap:3px}
  #traceDialog .tracePlayer{gap:8px}
 }
-/* Dark top bar, see interface.css. */
-@media (prefers-color-scheme: dark){
- :root #traceBadge{background:#262b33;color:var(--ink)}
- :root #traceBadge[data-state=error]{background:#4a2810;color:#ffc59a}
-}
 /* Make room for the badge beside the sky switch. */
-@media(max-width:1310px){.topbar:has(#traceBadge) #quickSky .icon{display:none}}

@@ -1,0 +1,183 @@
+{
+ "id": "eco_corridor",
+ "nameKo": "생태통로(동물이 건너는 다리)",
+ "aliases": [
+  "에코브리지",
+  "동물 이동통로"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.eco_corridor",
+ "descriptionKo": "도로로 끊긴 숲을 이어 동물이 건너가게 한 흙 덮인 다리나 터널.",
+ "parts": [
+  "흙과 나무를 덮은 상판",
+  "양옆 가림벽",
+  "동물 유도 울타리"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 5000,
+   "max": 50000,
+   "default": 15000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다(R3). 그림용 값"
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "육교형 아래로 비우는 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R7"
+   ],
+   "note": "작은 길 위에서 어쩔 수 없으면 4.2 m까지(R7)"
+  },
+  {
+   "key": "screenHeightMm",
+   "labelKo": "양옆 가림벽 높이",
+   "unit": "mm",
+   "min": 1000,
+   "max": 3000,
+   "default": 2000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "벽을 두라고만 되어 있다(R4)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "길 위로(육교형)",
+    "길 밑으로(터널형)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "숲을 잇는 넓은 다리",
+   "params": {
+    "kind": "길 위로(육교형)",
+    "widthMm": 15000,
+    "clearHeightMm": 5000,
+    "screenHeightMm": 2000
+   },
+   "whyKo": "왕복 4차로 위"
+  },
+  {
+   "nameKo": "작은 동물 터널",
+   "params": {
+    "kind": "길 밑으로(터널형)",
+    "widthMm": 5000
+   },
+   "whyKo": "흙 바닥을 깐 네모 통로"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "산을 가르는 새 도로에 필요하면 둔다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "landscape.*",
+   "ruleKo": "바닥은 흙과 낙엽으로 덮고 그 동네 나무를 심는다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-3-2 생태통로",
+   "force": "recommended",
+   "quote": "터널형과 육교형으로 나눌 수 있다",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "길 위로 가는 육교형과 밑으로 가는 터널형이 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R3",
+   "law": "자연환경보전법 시행규칙",
+   "article": "별표 2 제4호",
+   "force": "must",
+   "quote": "생태통로의 길이가 길수록 폭을 넓게 설치한다.",
+   "file": "annex/자연환경보전법시행규칙_별표2_생태통로.txt",
+   "meaningKo": "길면 폭도 넓게 만든다"
+  },
+  {
+   "ref": "R4",
+   "law": "자연환경보전법 시행규칙",
+   "article": "별표 2 제8호",
+   "force": "must",
+   "quote": "양쪽에 차단벽을 설치하되",
+   "file": "annex/자연환경보전법시행규칙_별표2_생태통로.txt",
+   "meaningKo": "양옆에 빛과 소리를 막는 벽을 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "자연환경보전법 시행규칙",
+   "article": "별표 2 제3호",
+   "force": "must",
+   "quote": "바닥은 자연상태와 유사하게 유지하도록 흙이나 자",
+   "file": "annex/자연환경보전법시행규칙_별표2_생태통로.txt",
+   "meaningKo": "바닥은 흙과 낙엽으로 덮는다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제43조제1항",
+   "force": "must",
+   "quote": "도로건설로 인한 주변 환경피해를 최소화하기 위하여 필요한 경우에는 생태통로(生態通路) 및 비점오염 저감시설(非點汚染 低減施設) 등의 환경영향 저감시설을 설치해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "필요하면 동물이 건너는 생태통로를 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길은 어쩔 수 없으면 4.2 m까지"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시에는 드물고 크다",
+ "unknownsKo": [
+  "폭은 \"길수록 넓게\"라고만 되어 있고 숫자가 없다"
+ ],
+ "order": 46
+}

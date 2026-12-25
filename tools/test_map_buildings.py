@@ -63,7 +63,7 @@ def run(browser, url):
         options = native()[0]['options']
         assert options['mapAngleDeg'] == 22.63
         assert options['compound']['blocks'][0]['floors'] == 16
-        click('[data-quick-sky=night]')
+        click('[data-sky=night]')
         for view in (135, 225, 315, 45):
             click('#chooseView')
             click(f'#paletteDirections [data-angle="{view}"]')

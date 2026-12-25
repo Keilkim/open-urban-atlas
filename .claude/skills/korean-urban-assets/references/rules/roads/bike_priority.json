@@ -1,0 +1,258 @@
+{
+ "id": "bike_priority",
+ "nameKo": "자전거우선도로",
+ "aliases": [
+  "자전거 우선도로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.lane.bike.priority",
+ "descriptionKo": "차와 자전거가 같은 차로를 함께 쓰는 길. 나누는 선 없이 바닥의 자전거 그림으로 알린다.",
+ "parts": [
+  "차로",
+  "바닥 자전거 그림",
+  "바닥 글자"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R5"
+   ],
+   "note": "차와 함께 쓰는 보통 차로. 느린 도시 길이 좁으면 2.75 m까지(R5)"
+  },
+  {
+   "key": "markWidthMm",
+   "labelKo": "바닥 자전거 그림 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": 1000,
+   "default": 1000,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R8"
+   ],
+   "note": "위에 꺾쇠를 얹는다. 높이는 자전거와 꺾쇠가 각각 0.65 m이고 모두 1.36 m다(R8)"
+  },
+  {
+   "key": "markGapMm",
+   "labelKo": "바닥 그림 간격",
+   "unit": "mm",
+   "min": 10000,
+   "max": 50000,
+   "default": 50000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": "50 m마다가 원칙이다. 굽은 곳은 25 m, 자전거길의 종류가 바뀌거나 주차가 되는 곳은 10 m까지 좁힌다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "markPlace",
+   "labelKo": "그림을 그리는 자리",
+   "options": [
+    "길 가장자리 쪽(선에서 0.5 m)",
+    "차로 한가운데",
+    "길 가운데에 방향마다 하나씩(폭 4 m 미만)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R9",
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "key": "words",
+   "labelKo": "바닥 글자",
+   "options": [
+    "자전거 우선도로라고 함께 씀",
+    "그림만"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R12"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "동네 길",
+   "params": {
+    "laneWidthMm": 3000,
+    "markGapMm": 50000,
+    "markPlace": "길 가장자리 쪽(선에서 0.5 m)"
+   },
+   "whyKo": "차가 적은 2차로"
+  },
+  {
+   "nameKo": "좁은 골목",
+   "params": {
+    "laneWidthMm": 3500,
+    "markGapMm": 50000,
+    "markPlace": "길 가운데에 방향마다 하나씩(폭 4 m 미만)",
+    "words": "그림만"
+   },
+   "whyKo": "차 두 대가 비켜 가기 어려운 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "차가 하루 2천 대가 안 되는 길에 만든다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "traffic_control.sign",
+   "ruleKo": "표지는 500 m 안쪽마다 세운다",
+   "refs": [
+    "R13"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 미만 │3.00 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 60 km가 안 되면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 535의2 그림",
+   "force": "must",
+   "quote": "535의2 자전거우선도로표시: 자전거 그림의 폭 100, 높이 65, 위쪽 꺾쇠 그림의 높이 65",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "자전거 그림 위에 꺾쇠를 얹는다. 폭 1.0 m"
+  },
+  {
+   "ref": "R3",
+   "law": "자전거 이용 활성화에 관한 법률",
+   "article": "제3조제4호",
+   "force": "must",
+   "quote": "자전거등과 다른 차가 상호 안전하게 통행할 수 있도록 도로에 노면표시로 설치한 자전거도로",
+   "file": "statutes/자전거이용활성화에관한법률__법률.md",
+   "meaningKo": "자전거우선도로는 차와 함께 쓰는 길에 그림으로만 표시한다"
+  },
+  {
+   "ref": "R4",
+   "law": "자전거 이용 활성화에 관한 법률 시행령",
+   "article": "제2조의2",
+   "force": "must",
+   "quote": "일일 통행량이 2천대 미만인 도로를 말한다.",
+   "file": "statutes/자전거이용활성화에관한법률__시행령.md",
+   "meaningKo": "차가 하루 2천 대가 안 되는 길에 만든다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제4항",
+   "force": "exception",
+   "quote": "불가피한 경우에는 회전차로의 폭과 설계속도가 시속 40킬로미터 이하인 도시지역 차로의 폭은 2.75미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없으면 회전차로와 느린 도시 길은 2.75 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R6",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "7-2 4) (4), 106쪽",
+   "force": "must",
+   "quote": "자전거 우선도로에서 노면표시는 가능한 50m 간격으로 설치하는 것을 원칙으로 하되, 안전상 특히 주의가 필요한 구간(곡선구간 및 자전거도로 설치유형 전이 구간, 주정차 허용구간)에 대해서는 최소 10m 간격까지 좁혀 설치할 수 있으며",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "바닥 그림은 50 m마다가 원칙이고, 조심할 곳에서는 10 m까지 좁힌다"
+  },
+  {
+   "ref": "R7",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "표 7-9, 106쪽",
+   "force": "recommended",
+   "quote": "50m (곡선부 25m 설치유형 전이구간 및 주정차 허용구간 10m)",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "보통 50 m, 굽은 곳 25 m, 길의 종류가 바뀌거나 주차가 되는 곳 10 m"
+  },
+  {
+   "ref": "R8",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "표 7-10, 108쪽",
+   "force": "recommended",
+   "quote": "노면표시의 표준 크기는 폭 100cm×높이 136cm",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "바닥 그림은 폭 1 m, 높이 1.36 m다"
+  },
+  {
+   "ref": "R9",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "7-2 4) (6), 108쪽",
+   "force": "must",
+   "quote": "자전거 우선도로에서 노면표시의 설치는 길가장자리구역선(혹은 포장면 끝부분)에서 차도측으로 50cm 이격하여 설치하는 것을 원칙으로 한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "그림은 길 가장자리 선에서 0.5 m 띄워 그리는 것이 원칙이다"
+  },
+  {
+   "ref": "R10",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "7-2 4) (6), 108쪽",
+   "force": "exception",
+   "quote": "관계기관과 협의가 이뤄졌을 때에는 노면표시를 차로의 중앙부에 맞춰 설치할 수 있으며, 도로폭이 4m 미만인 도로의 경우 길가장자리구역선(혹은 포장면 끝부분)으로부터 50cm 이하로 이격하여 노면표시를 설치할 수 있다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "의논을 거치면 차로 한가운데에 그릴 수 있다. 폭 4 m가 안 되는 길은 0.5 m보다 가까이 그려도 된다"
+  },
+  {
+   "ref": "R11",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "3-7 3) (다), 40쪽",
+   "force": "must",
+   "quote": "폭원이 매우 좁은 도로(4m 미만)를 자전거 우선도로로 지정하고자 할 때에는, 도로의 중앙에 노면표시를 방향별로 배치한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "폭 4 m가 안 되는 길에서는 길 가운데에 방향마다 하나씩 그린다"
+  },
+  {
+   "ref": "R12",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "표 7-10, 108쪽",
+   "force": "recommended",
+   "quote": "노면표시와 ‘자전거 우선도로’ 문자를 함께 설치하여 운전자 주의 환기 가능",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "그림과 함께 바닥에 자전거 우선도로라고 쓸 수 있다"
+  },
+  {
+   "ref": "R13",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "7-2 4) (4), 106쪽",
+   "force": "must",
+   "quote": "안전표지는 노면표시 설치 위치를 고려하여 500m 이내의 간격으로 설치한다.",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "표지는 500 m 안쪽마다 세운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "그림만 얹으면 되지만 눈에 덜 띈다",
+ "unknownsKo": [
+  "지침의 그림 3-13은 차로 한가운데에 그리는 그림을 폭 2 m로 적었다. 법의 그림과 지침의 표 7-10은 1 m라서 1 m를 썼다"
+ ],
+ "order": 32
+}

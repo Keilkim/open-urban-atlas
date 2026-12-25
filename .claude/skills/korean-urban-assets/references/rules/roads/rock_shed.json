@@ -1,0 +1,125 @@
+{
+ "id": "rock_shed",
+ "nameKo": "피암터널(낙석 지붕)",
+ "aliases": [
+  "낙석 터널"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.rock_shed",
+ "descriptionKo": "높은 비탈 밑 도로를 덮은 지붕. 산 쪽은 막혀 있고 바깥쪽은 기둥만 있어 터널처럼 보인다.",
+ "parts": [
+  "비스듬한 지붕",
+  "산 쪽 벽",
+  "바깥쪽 기둥"
+ ],
+ "params": [
+  {
+   "key": "clearHeightMm",
+   "labelKo": "안쪽 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R4"
+   ],
+   "note": "작은 길은 어쩔 수 없으면 4.2 m까지(R4)"
+  },
+  {
+   "key": "columnGapMm",
+   "labelKo": "바깥쪽 기둥 간격",
+   "unit": "mm",
+   "min": 3000,
+   "max": 8000,
+   "default": 5000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수",
+   "unit": "count",
+   "min": 1,
+   "max": 4,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "산길 2차로",
+   "params": {
+    "clearHeightMm": 5000,
+    "columnGapMm": 5000,
+    "lanes": 2
+   },
+   "whyKo": "바다나 골짜기 쪽이 트인다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "terrain.*",
+   "ruleKo": "높이 30 m 이상인 비탈 아래에 둔다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 낙석방지시설 편",
+   "article": "2.2 종류, 9쪽",
+   "force": "recommended",
+   "quote": "강재나 철근 콘크리트 등을 이용한 터널형태의 구조물로",
+   "file": "guides/safety2026/v08.pages.txt",
+   "meaningKo": "피암터널은 비탈 밑 도로를 덮는 터널 모양 지붕이다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 5.4",
+   "force": "recommended",
+   "quote": "높이가 높은 비탈면(30미터 이상)",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "높이 30 m 이상인 비탈 아래에 둔다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길은 어쩔 수 없으면 4.2 m까지"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "바닷가와 산길 일부에만 있다",
+ "unknownsKo": [
+  "지붕 기울기와 기둥 간격은 자료에 없다"
+ ],
+ "order": 45
+}

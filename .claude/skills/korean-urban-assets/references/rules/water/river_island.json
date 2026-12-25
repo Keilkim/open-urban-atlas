@@ -1,0 +1,151 @@
+{
+ "id": "river_island",
+ "nameKo": "하중도(강 가운데 섬)",
+ "aliases": [
+  "강 섬",
+  "모래섬",
+  "밤섬"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.island",
+ "descriptionKo": "강 가운데 생긴 길쭉한 섬. 풀과 버드나무가 자라고 새가 모인다.",
+ "parts": [
+  "모래톱",
+  "풀숲",
+  "버드나무",
+  "양쪽 물길"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 60000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "splitDeg",
+   "labelKo": "물이 갈라지는 각도",
+   "unit": "deg",
+   "min": null,
+   "max": 30,
+   "default": 25,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "좁은 쪽 물길이 메워지지 않게 한다"
+  },
+  {
+   "key": "sideDepthMm",
+   "labelKo": "좁은 쪽 물길 깊이",
+   "unit": "mm",
+   "min": 700,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "이보다 얕으면 갈대가 물길을 덮는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "cover",
+   "labelKo": "덮인 모습",
+   "options": [
+    "모래와 자갈",
+    "풀숲",
+    "버드나무 숲"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 모래섬",
+   "params": {
+    "lengthMm": 30000,
+    "widthMm": 8000,
+    "cover": "모래와 자갈"
+   },
+   "whyKo": "그림용 크기"
+  },
+  {
+   "nameKo": "버드나무 섬",
+   "params": {
+    "lengthMm": 150000,
+    "widthMm": 50000,
+    "cover": "버드나무 숲"
+   },
+   "whyKo": "한강 밤섬 같은 모습. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.floodplain",
+   "ruleKo": "섬의 높이는 둘레 둔치와 비슷하게 한다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.6(6)",
+   "force": "must",
+   "quote": "분류점에서의 편향 각은 좁은 수로 매몰을 예방할 수 있도록 30° 이하로 설계한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "섬 양옆으로 물이 갈라지는 각도는 30도 이하로 한다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.6(5)",
+   "force": "must",
+   "quote": "갈대를 심을 경우 생존 가능한 수심 한계가 약 70 cm이므로 좁은 수로의 깊이를 이보다 깊게 설계한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "좁은 쪽 물길은 0.7 m보다 깊어야 갈대가 막지 않는다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.6(3)",
+   "force": "must",
+   "quote": "하중도의 높이는 주변 둔치의 평균높이를 기준으로 설계한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "물 가운데 섬의 높이는 둔치와 비슷하게 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 강에만 있다",
+ "order": 225
+}

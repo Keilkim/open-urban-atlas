@@ -42,7 +42,7 @@ DESIGN={
     'vehicle.taxi':([4500,1800,1600],['sedan','pos_x']),
 }
 MODULES={code:'city' if code.startswith('building.') else 'mobility' if code.startswith(('vehicle.','transit.')) else 'street' for code in DESIGN}
-for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction'):
+for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction','landmark'):
     extra=json.loads((ROOT/'art'/(module+'.json')).read_text())
     assert not set(extra).intersection(DESIGN)
     MODULES.update({code:module for code in extra})

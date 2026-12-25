@@ -74,5 +74,5 @@ function prepare(shapes,hit){
   return false
  }
 }
-return {prepare}
+return {prepare,spans,xAt}
 })()

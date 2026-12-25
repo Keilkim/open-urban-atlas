@@ -1,0 +1,171 @@
+{
+ "id": "golf_range",
+ "nameKo": "골프연습장(그물)",
+ "aliases": [
+  "실외 골프연습장"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "sports.golf_range",
+ "descriptionKo": "2~3층 타석 건물 앞에 높은 철탑과 그물을 두른 연습장.",
+ "parts": [
+  "타석 건물",
+  "철탑",
+  "초록 그물",
+  "인조잔디 마당"
+ ],
+ "params": [
+  {
+   "key": "bayPitchMm",
+   "labelKo": "타석 간격",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "walkBehindMm",
+   "labelKo": "타석과 뒤 통로 거리",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bays",
+   "labelKo": "한 층 타석 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 15,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "netHeightMm",
+   "labelKo": "철탑 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "정해진 높이는 없다. 6 m를 넘으면 신고 대상이다(R2)"
+  },
+  {
+   "key": "rangeLengthMm",
+   "labelKo": "그물 안 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 50000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "기준이 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "floors",
+   "labelKo": "타석 층수",
+   "options": [
+    "1층",
+    "2층",
+    "3층"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 연습장",
+   "params": {
+    "bays": 10,
+    "netHeightMm": 15000,
+    "rangeLengthMm": 30000
+   },
+   "whyKo": "동네형"
+  },
+  {
+   "nameKo": "큰 연습장",
+   "params": {
+    "floors": "3층",
+    "bays": 25,
+    "netHeightMm": 30000,
+    "rangeLengthMm": 100000
+   },
+   "whyKo": "큰길가"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 4 골프연습장업",
+   "force": "must",
+   "quote": "타석 간의 간격은 2.5미터 이상, 타석과 타석 뒤 보행통로와의 거리는 1.5미터 이상이어야 하며",
+   "file": "annex/체육시설법시행규칙_체육시설업.txt",
+   "meaningKo": "타석 간격과 뒤 통로"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "제118조제1항제7호",
+   "force": "must",
+   "quote": "높이 6미터를 넘는 골프연습장 등의 운동시설을 위한 철탑",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "높은 철탑은 구청에 신고해야 한다"
+  },
+  {
+   "ref": "R3",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제101조제1항제3호",
+   "force": "must",
+   "quote": "그물 등의 시설에 채도가 낮은 색을 칠하는 등 주위 경관과 조화를 이루도록 할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "그물은 튀지 않는 색으로"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제6호",
+   "force": "must",
+   "quote": "골프연습장: 1타석당 1대(타석의 수×1)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "타석마다 주차 1대"
+  },
+  {
+   "ref": "RZ",
+   "law": "국토의 계획 및 이용에 관한 법률 시행령",
+   "article": "별표 4 제2호아목",
+   "force": "must",
+   "quote": "제13호의 운동시설(옥외 철탑이 설치된 골프\n 연습장을 제외한다)",
+   "file": "annex/국토계획법시행령_별표4_1종일반주거.txt",
+   "meaningKo": "제1종일반주거지역에는 철탑 연습장을 못 짓는다. 다른 운동시설은 시·군 조례가 허락하면 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기 규칙은 용도지역과 무관하다. 다만 철탑을 세운 연습장은 제1종일반주거지역에 지을 수 없다(RZ)."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "도시에서 높은 그물로 눈에 띈다",
+ "order": 259
+}

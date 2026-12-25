@@ -1,0 +1,184 @@
+{
+ "id": "zigzag_line",
+ "nameKo": "지그재그 서행선",
+ "aliases": [
+  "지그재그 차선",
+  "서행 표시"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.zigzag",
+ "descriptionKo": "횡단보도 앞에서 천천히 가라고 차선이나 길가 선을 지그재그로 꺾어 그린 것.",
+ "parts": [
+  "꺾인 선"
+ ],
+ "params": [
+  {
+   "key": "segmentMm",
+   "labelKo": "한 번 꺾이는 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 3000,
+   "default": 3000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "offsetMm",
+   "labelKo": "옆으로 나가는 폭",
+   "unit": "mm",
+   "min": 500,
+   "max": 500,
+   "default": 500,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "lineWidthMm",
+   "labelKo": "선 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 150,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "이어 그리는 길이",
+   "unit": "mm",
+   "min": null,
+   "max": 50000,
+   "default": 30000,
+   "step": 3000,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "한쪽이 2차로 이상일 때 횡단보도 앞뒤로 각각 50 m까지. 길이는 3 m의 배수로 잡으면 딱 맞는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "흰색(차선이나 길가 선)",
+    "노란색(주정차 금지선)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "학교 앞 노란 선",
+   "params": {
+    "color": "노란색(주정차 금지선)",
+    "lengthMm": 30000
+   },
+   "whyKo": "길 양옆 주정차 금지선을 꺾는다"
+  },
+  {
+   "nameKo": "차선까지 흰 선",
+   "params": {
+    "color": "흰색(차선이나 길가 선)",
+    "lengthMm": 48000
+   },
+   "whyKo": "차로가 둘 이상인 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 바로 앞에서 끝나게 그린다",
+   "refs": [
+    "R5",
+    "R4"
+   ]
+  },
+  {
+   "with": "road.preset.school_zone",
+   "ruleKo": "어린이보호구역 횡단보도 앞에 쓴다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.no_parking",
+   "ruleKo": "원래 있던 선을 대신한다. 색도 그 선을 따른다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 520",
+   "force": "must",
+   "quote": "표시의 색상은 진로변경제한선, 길가장자리구역선, 정차·주차금지선의 예에 따른다.",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "원래 있던 선의 색을 따른다. 차선이면 흰색, 주정차 금지선이면 노란색"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 2나(1)",
+   "force": "must",
+   "quote": "중앙선표시, 주차금지표시, 정차ᆞ주차금지표시, 정차금지지대표시, 보호구역 기점ᆞ종점 표시의 테두리와 어린이보호구역 횡단보도 및 안전지대 중 양방향 교통을 분리하는 표시: 노란색",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "마주 오는 차를 나누거나 서지 말라는 선은 노란색이다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 520 그림",
+   "force": "must",
+   "quote": "520 서행표시: 지그재그 한 번 꺾이는 길이 300, 옆으로 나가는 폭 50, 선의 폭 15",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "3 m마다 옆으로 0.5 m씩 꺾는다. 선 폭은 15 cm"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 520",
+   "force": "recommended",
+   "quote": "편도 2차로 이상의 도로에는 횡단보도 앞뒤 50미터 이내의 구간에 설치할 수 있다.",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "한쪽이 2차로 이상이면 횡단보도 앞뒤 50 m 안에 그릴 수 있다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 520",
+   "force": "must",
+   "quote": "어린이보호구역 등에 설치된 횡단보도의 전방에서 서행할 필요가 있는 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "어린이보호구역 같은 곳의 횡단보도 앞에 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "학교 앞에 많고 꺾는 크기가 하나로 정해져 있다",
+ "order": 69
+}

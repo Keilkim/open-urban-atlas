@@ -64,7 +64,7 @@
     "traffic_control.signal.pole": "96f3790bc1115c962cb90e2600bea5e2d25530215282bb56a26e3cde973f2a1b"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
+  "generatorSha256": "5dcc64f05f0a17f6dc0bffb85768ce07cebdaa8b0e2c4af25249c82d8984a6ee",
   "parts": [
     {
       "instanceId": "recipe0/bars",

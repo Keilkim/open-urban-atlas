@@ -93,17 +93,39 @@ def run(browser, entry, screenshots=None):
         mouse.click(*point(0,0))
         click('#streetTools [data-brush="sidewalk.paving"]')
         drag(point(-1500,-5100),point(1500,-5100))
+        click('#finishPick')
         click('#nextSteps [data-next=lower]')
         drag(point(900,-3600),point(-2100,-3600))
         ramps=objects()
         assert len(ramps)==4 and ramps[-1]['options']['widthMm']==3000 and ramps[-1]['position']==[-600,-4650,0],ramps
         click('#undo')
         assert len(objects())==3
+        # Two metres in front of the kerb or behind it still means the kerb,
+        # and a hand that strays from the line goes on lowering the same one.
+        for y in (-1600,-5900):
+            click('#pointer')
+            page.evaluate("pickAsset('curb.ramp')")
+            mouse.click(*point(0,y))
+            assert objects()[-1]['position']==[0,-4650,0],y
+            click('#undo')
+        click('#pointer')
+        page.evaluate("pickAsset('curb.ramp')")
+        mouse.move(*point(900,-3600))
+        mouse.down()
+        for spot in ((0,-1000),(-1200,600),(-2100,-2000)):
+            mouse.move(*point(*spot),steps=4)
+        mouse.up()
+        ramps=objects()
+        assert len(ramps)==4 and ramps[-1]['options']['widthMm']==3000 and ramps[-1]['position']==[-600,-4650,0],ramps
         click('#blank')
         page.evaluate("pickAsset('road.straight')")
         drag(point(-7200,0),point(7200,0))
         data=objects()
         assert len(data)==1 and data[0]['options']['repeat']==3 and data[0]['position']==[0,0,0],data
+        # The brush stays ready for the next street. Finishing it selects
+        # the last one, so its handles never cover the start of a stroke.
+        assert page.is_hidden('#objectTools')
+        click('#finishPick')
         assert page.is_visible('#objectTools')
         click('#turnObject')
         assert objects()[0]['rotation']==90,errors
@@ -120,6 +142,8 @@ def run(browser, entry, screenshots=None):
         click('#blank')
         click('#build')
         drag(point(-4800,-4500),point(4800,4500))
+        # The building brush stays armed as well. Its last building opens on 완료.
+        click('#finishPick')
         assert not page.locator('#inspector input[type=number]:visible').count()
         capture('building')
         a,b=center('[data-grip="floors"]')

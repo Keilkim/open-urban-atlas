@@ -204,5 +204,5 @@ function analyze(image,crop=null,tolerance=32){
  return {crop:crop?[...crop]:[l/w,t/h,(r-l)/w,(b-t)/h],profile,color:hex(base),
    details:panels(image,pixels,mask,base,box)}
 }
-root.AtlasTrace={analyze}
+root.AtlasTrace={analyze,outline,simplify,simple}
 })(typeof window!=='undefined'?window:globalThis)

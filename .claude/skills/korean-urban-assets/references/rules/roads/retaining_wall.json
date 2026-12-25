@@ -1,0 +1,284 @@
+{
+ "id": "retaining_wall",
+ "nameKo": "옹벽",
+ "aliases": [
+  "축대",
+  "흙막이벽",
+  "석축"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "terrain.retaining_wall",
+ "descriptionKo": "높이가 다른 두 땅 사이에 세워 흙이 무너지지 않게 막는 벽.",
+ "parts": [
+  "벽",
+  "물 빠지는 구멍",
+  "윗난간",
+  "앞 녹지"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R1"
+   ],
+   "note": "높이 1 m 이상으로 깎거나 쌓은 가파른 땅에 세운다. 2 m부터는 콘크리트가 원칙. 주거형 지구단위계획(새 주택단지)은 3 m 이하를 권한다(R3). 그림은 0.5 m부터 그리면 알맞다"
+  },
+  {
+   "key": "stepGapMm",
+   "labelKo": "계단식 옹벽 사이 거리",
+   "unit": "mm",
+   "min": 10000,
+   "max": null,
+   "default": 10000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "주거형 지구단위계획(새 주택단지)에서 여러 단으로 쌓을 때"
+  },
+  {
+   "key": "greenWidthMm",
+   "labelKo": "벽 앞 녹지 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "주거형 지구단위계획(새 주택단지)에서 벽 높이가 1 m 이상일 때"
+  },
+  {
+   "key": "drainAreaM2",
+   "labelKo": "물구멍 하나가 맡는 벽 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": 3,
+   "default": 3,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "3㎡마다 구멍 하나 이상"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "조각 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 600,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "material",
+   "labelKo": "재료",
+   "options": [
+    "콘크리트 벽",
+    "돌 쌓기",
+    "블록 쌓기"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "top",
+   "labelKo": "위쪽 마감",
+   "options": [
+    "난간",
+    "울타리",
+    "없음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "낮은 돌벽",
+   "params": {
+    "material": "돌 쌓기",
+    "heightMm": 1000,
+    "top": "없음"
+   },
+   "whyKo": "집 앞 마당 가장자리"
+  },
+  {
+   "nameKo": "2 m 콘크리트 옹벽",
+   "params": {
+    "material": "콘크리트 벽",
+    "heightMm": 2000,
+    "top": "난간"
+   },
+   "whyKo": "골목 언덕길"
+  },
+  {
+   "nameKo": "3 m 콘크리트 옹벽",
+   "params": {
+    "material": "콘크리트 벽",
+    "heightMm": 3000,
+    "top": "난간",
+    "greenWidthMm": 1000
+   },
+   "whyKo": "주거형 지구단위계획(새 주택단지)이 권하는 가장 높은 값"
+  },
+  {
+   "nameKo": "두 단 계단식 옹벽",
+   "params": {
+    "material": "콘크리트 벽",
+    "heightMm": 3000,
+    "stepGapMm": 10000,
+    "top": "울타리",
+    "greenWidthMm": 1000
+   },
+   "whyKo": "큰 단지의 비탈. 3 m 벽 두 개 사이에 녹지 10 m"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "높이 2 m 이상인 옹벽에서 아파트까지는 옹벽 높이만큼 띄운다. 건물 기초가 옹벽 기초보다 낮으면 5 m(3층 이하 3 m) 이상이면 된다",
+   "refs": [
+    "R6",
+    "R10"
+   ]
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "위쪽으로 사람이 다니면 높이 1.1 m 난간을 둔다",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "비탈을 깎은 길 옆에는 울타리나 옹벽을 둔다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행규칙",
+   "article": "제25조제2호",
+   "force": "must",
+   "quote": "옹벽의 높이가 2미터이상인 경우에는 이를 콘크리트구조로 할 것. 다만, 별표 6의 옹벽에 관한 기술적 기준에 적합한 경우에는 그러하지 아니하다.",
+   "file": "statutes/건축법__시행규칙.md",
+   "meaningKo": "2 m 이상이면 콘크리트로 만든다. 별표 6의 기준에 맞는 벽은 예외다"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행규칙",
+   "article": "제25조제1호",
+   "force": "must",
+   "quote": "성토 또는 절토하는 부분의 경사도가 1:1.5이상으로서 높이가 1미터이상인 부분에는 옹벽을 설치할 것",
+   "file": "statutes/건축법__시행규칙.md",
+   "meaningKo": "높이 1 m 이상으로 깎거나 쌓은 가파른 땅에는 옹벽을 둔다"
+  },
+  {
+   "ref": "R3",
+   "law": "지구단위계획수립지침",
+   "article": "4-5-2",
+   "force": "recommended",
+   "quote": "옹벽 높이는 3m 이하로 하고 옹벽간의 수평거리는 10m이상 이격하며 경사도는 30% 미만으로 한다.",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "주거형 지구단위계획(새 주택단지)에서는 3 m 이하 옹벽을 10 m 이상 떨어뜨려 계단처럼 놓는다"
+  },
+  {
+   "ref": "R4",
+   "law": "지구단위계획수립지침",
+   "article": "4-5-4",
+   "force": "recommended",
+   "quote": "옹벽 전면에는 녹지대의 설치나 가로수 배치를 의무화하고, 옹벽의 높이가 1m 이상이 되는 경우 녹지의 폭을 1m 이상으로 한다.",
+   "file": "admrules/국토교통부___본부__훈령__지구단위계획수립지침__본문.md",
+   "meaningKo": "주거형 지구단위계획(새 주택단지)에서는 높이 1 m 이상인 옹벽 앞에 폭 1 m 이상의 녹지를 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법 시행규칙",
+   "article": "제25조제5호",
+   "force": "must",
+   "quote": "옹벽에는 3제곱미터마다 하나 이상의 배수구멍을 설치하여야 하고",
+   "file": "statutes/건축법__시행규칙.md",
+   "meaningKo": "옹벽 3㎡마다 물 빠지는 구멍이 하나 이상 있다"
+  },
+  {
+   "ref": "R6",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제30조제1항",
+   "force": "must",
+   "quote": "높이 2미터 이상의 옹벽 또는 축대(이하 \"옹벽등\"이라 한다)가 있거나 이를 설치하는 경우에는 그 옹벽등으로부터 건축물의 외곽부분까지를 당해 옹벽등의 높이만큼 띄워야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "2 m 이상 옹벽에서 아파트까지는 옹벽 높이만큼 띄운다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 나. 난간, 46쪽",
+   "force": "recommended",
+   "quote": "난간의 높이는 보행자와 자전거 등의 무게중심을 감안하여 110 cm를 표준으로 한다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "난간은 110 cm가 표준이다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.2.3 다",
+   "force": "recommended",
+   "quote": "보행자, 자전거 등이 길 밖으로 추락하는 것을 방지하기 위하여 필요한 구간(보행자 난간)",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "떨어질 위험이 있으면 난간을 둔다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제41조",
+   "force": "must",
+   "quote": "낙석, 붕괴, 파랑(波浪), 바람 또는 적설 등으로 인하여 교통 소통에 지장을 주거나 도로의 구조에 손상을 입힐 가능성이 있는 부분에는 울타리, 옹벽, 방호시설, 방풍시설 또는 제설시설을 설치하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "돌이나 눈이 덮칠 수 있는 길에는 울타리나 옹벽을 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제30조제1항제1호",
+   "force": "exception",
+   "quote": "옹벽등의 기초보다 그 기초가 낮은 건축물. 이 경우 옹벽등으로부터 건축물 외곽부분까지를 5미터(3층 이하인 건축물은 3미터)이상 띄워야 한다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "건물 기초가 옹벽 기초보다 낮으면 5 m(3층 이하 3 m) 이상만 띄우면 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "주거형 지구단위계획(새 주택단지)에서는 높이 3 m 이하를 권한다. 그 밖에는 몰라도 된다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "언덕이 많은 우리 동네 어디에나 있고 규칙이 짧다",
+ "unknownsKo": [
+  "벽 두께와 뒤로 기운 정도는 구조 계산으로 정해 숫자가 없다"
+ ],
+ "order": 14
+}

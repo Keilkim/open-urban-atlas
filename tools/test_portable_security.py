@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
 from portable import build
+from studio import picture
 from test_drawing import illustration
 
 
@@ -46,9 +47,8 @@ def check_browser(file):
         page.wait_for_selector('#draw .unit')
         page.click('#blank')
         page.click('#newDrawing')
-        page.set_input_files('#drawingFile', illustration(page))
+        picture(page, illustration(page))
         page.click('#drawingPlace')
-        page.locator('#canvas').click(position={'x': 470, 'y': 350})
         page.click('#pointer')
         page.wait_for_selector('#draw .unit')
         for button, signature in (('#svgOut', b'<svg'), ('#pngOut', b'\x89PNG')):

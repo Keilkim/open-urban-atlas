@@ -1,0 +1,261 @@
+{
+ "id": "bus_bulb",
+ "nameKo": "보도 확장형 버스 탑승장",
+ "aliases": [
+  "버스 벌브",
+  "내민 정류장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "transit.bus_stop.bulb",
+ "descriptionKo": "정류장 앞 보도를 차도 쪽으로 내밀어 만든 버스 타는 곳. 버스가 차로에 선 채로 손님을 태운다. 버스 베이와 반대 모양이다.",
+ "parts": [
+  "내민 보도",
+  "둥근 모서리",
+  "지붕",
+  "정류장 표지"
+ ],
+ "params": [
+  {
+   "key": "depthMm",
+   "labelKo": "내미는 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6",
+    "R4"
+   ],
+   "note": "길가 주차 칸의 폭에 맞춘다. 주차 띠가 2.5 m면 그만큼 내밀어도 된다(R4)"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "내민 길이",
+   "unit": "mm",
+   "min": 12000,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ],
+   "note": "비스듬한 양 끝은 빼고 잰다. 시속 20~30 km 길 12 / 40 km 20 / 50 km 32 m 이상"
+  },
+  {
+   "key": "waitWidthMm",
+   "labelKo": "기다리는 자리 폭(보도 포함)",
+   "unit": "mm",
+   "min": 2250,
+   "max": null,
+   "default": 4000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "taperInRatio",
+   "labelKo": "버스가 들어오는 쪽 비스듬한 정도",
+   "unit": "ratio",
+   "min": 4,
+   "max": 8,
+   "default": 4,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R9",
+    "R11"
+   ],
+   "note": "1:n. 2 m 내밀면 앞으로 8~16 m에 걸쳐 잇는다. 길가 주차 칸과 이어지면 도로 규칙의 값을 쓴다(R11)"
+  },
+  {
+   "key": "taperOutDeg",
+   "labelKo": "버스가 떠나는 쪽 꺾는 각도",
+   "unit": "deg",
+   "min": null,
+   "max": 30,
+   "default": 30,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R9"
+   ],
+   "note": "30도로 2 m를 돌아오면 앞으로 3.5 m쯤 든다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "버스 1대",
+   "params": {
+    "depthMm": 2000,
+    "lengthMm": 15000,
+    "waitWidthMm": 4000
+   },
+   "whyKo": "시속 30 km 이하 동네 상가 길"
+  },
+  {
+   "nameKo": "버스 2대",
+   "params": {
+    "depthMm": 2250,
+    "lengthMm": 30000,
+    "waitWidthMm": 4250
+   },
+   "whyKo": "사람이 많은 시속 40 km 이하 길"
+  },
+  {
+   "nameKo": "시속 40 km 길 20 m",
+   "params": {
+    "depthMm": 2000,
+    "lengthMm": 20000,
+    "waitWidthMm": 4000,
+    "taperInRatio": 4,
+    "taperOutDeg": 30
+   },
+   "whyKo": "해설 그림에 나온 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.lane.parking",
+   "ruleKo": "길가 주차 띠 자리를 끊고 그만큼 보도를 내민다",
+   "refs": [
+    "R3",
+    "R4"
+   ]
+  },
+  {
+   "with": "transit.bus_stop.bay",
+   "ruleKo": "보도가 좁아 베이를 팔 수 없을 때 대신 쓴다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "차가 비교적 적은 길에 만든다. 버스가 차로에 선 채로 손님을 태운다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-1-2 버스정류시설",
+   "force": "recommended",
+   "quote": "버스승강장의 폭은 보도 겸용으로 최소 2.25m를 필요로 한다. 단, 보행자 및 승강자가 적은 경우는 1.50m까지 축소할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "기다리는 자리는 보도와 합쳐 2.25 m 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "사람중심도로 설계지침",
+   "article": "제2조",
+   "force": "recommended",
+   "quote": "버스정류장 앞의 보도를 차도 방향으로 확장하여 대기공간을 확보하는 것을 말한다.",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "정류장 앞 보도를 넓혀 기다리는 자리를 만든 것이다"
+  },
+  {
+   "ref": "R3",
+   "law": "사람중심도로 설계지침",
+   "article": "제31조제1항",
+   "force": "recommended",
+   "quote": "내민보도를 활용하여 보도 확장형 버스 탑승장(bus bulbs)을 설치할 수 있다.",
+   "file": "admrules/국토교통부___본부__훈령__사람중심도로 설계지침__본문.md",
+   "meaningKo": "보도를 차도 쪽으로 내밀어 버스 타는 곳을 만들 수 있다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제14조제1항",
+   "force": "must",
+   "quote": "설계속도가 시속 80킬로미터 이하인 도시지역도로에 주정차대를 설치하는 경우에는 그 폭이 2.5미터 이상이 되도록 해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "길가 주정차대는 폭 2.5 m 이상"
+  },
+  {
+   "ref": "R5",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "5.7 가, 115쪽",
+   "force": "recommended",
+   "quote": "탑승장 길이는 설계속도에 따라 최소 길이 이상, 탑승장 폭은 최소 2m 이상으로 설치한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "내미는 폭은 2 m 이상이다"
+  },
+  {
+   "ref": "R6",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "5.7 가, 115쪽",
+   "force": "recommended",
+   "quote": "버스 탑승장 폭은 노상주차장 폭과 같도록 2m로 한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "내미는 폭은 길가 주차 칸의 폭과 같게 2 m로 한다"
+  },
+  {
+   "ref": "R7",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "표 5-5, 116쪽",
+   "force": "recommended",
+   "quote": "설계속도(킬로미터/시간) 20 30 40 50 탑승장 계산값 5 11 20 32 최소 길이(L) 규정값 12 12 20 32",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "시속 20~30 km 길은 12 m, 40 km는 20 m, 50 km는 32 m 이상이다"
+  },
+  {
+   "ref": "R8",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "5.7 가, 115쪽",
+   "force": "recommended",
+   "quote": "탑승장과 보도 사이 연결부는 현장 여건을 고려하여 최대 30°와 1:4~1:8을 적용한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "보도와 잇는 부분은 한쪽을 30도까지, 다른 쪽을 1:4~1:8로 비스듬히 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "<그림 5-27>, 117쪽",
+   "force": "recommended",
+   "quote": "탑승장 길이 L=20m, 내민 폭 B=2.0m. 버스가 떠나는 쪽 끝은 30°로, 버스가 들어오는 쪽 끝은 1:4~1:8로 비스듬히 잇는다.",
+   "file": "web/A_fig_peoplecommentary_ch5.txt",
+   "meaningKo": "시속 40 km 길의 보기는 길이 20 m, 폭 2 m다. 버스가 들어오는 쪽이 완만하다. 그림을 눈으로 옮겼다"
+  },
+  {
+   "ref": "R10",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "5.7 가, 115쪽",
+   "force": "recommended",
+   "quote": "보도확장형 버스탑승장은 통행량을 고려하여 비교적 적은 곳에 적용을 권장한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "차가 비교적 적은 길에 만든다"
+  },
+  {
+   "ref": "R11",
+   "law": "사람중심도로 설계지침 해설(국토교통부)",
+   "article": "5.7 가 단서, 116쪽",
+   "force": "exception",
+   "quote": "보도와 탑승장 사이의 길이는 「도로의 구조·시설 기준에 관한 규칙」의 테이퍼 기준을 적용한다.",
+   "file": "guides/people_commentary_202404.pages.txt",
+   "meaningKo": "길가 주차 칸과 함께 두면 비스듬히 잇는 길이는 도로 규칙을 따른다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "사람 중심 거리에서 늘고 있지만 아직 많지 않다",
+ "unknownsKo": [
+  "길가 주차 칸과 함께 둘 때 비스듬히 잇는 길이는 도로 규칙을 따르라고만 하고 몇 m인지는 적혀 있지 않다"
+ ],
+ "order": 29
+}

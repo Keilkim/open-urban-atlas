@@ -1,0 +1,197 @@
+{
+ "id": "median_fence",
+ "nameKo": "무단횡단 금지시설",
+ "aliases": [
+  "중앙분리대 울타리",
+  "간이중앙분리대",
+  "무단횡단 방지 펜스",
+  "무단횡단 금지시설(중앙 울타리)",
+  "중앙분리봉"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.median_fence",
+ "descriptionKo": "차도 한가운데 세워 사람이 함부로 못 건너게 하는 낮은 울타리. 회색 기둥에 노란 반사띠가 붙는다.",
+ "parts": [
+  "기둥",
+  "가로대",
+  "노란 반사띠",
+  "바닥 고정판"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 900,
+   "max": 900,
+   "default": 900,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "90 cm가 표준이고 끝까지 같은 높이로 잇는다."
+  },
+  {
+   "key": "medianWidthMm",
+   "labelKo": "세우는 자리 폭",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "1 m가 안 되면 울타리 양옆에 25 cm씩만 남겨도 된다."
+  },
+  {
+   "key": "sideClearMm",
+   "labelKo": "울타리 옆 여유",
+   "unit": "mm",
+   "min": 250,
+   "max": null,
+   "default": 250,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "postSpacingMm",
+   "labelKo": "기둥 사이",
+   "unit": "mm",
+   "min": 1000,
+   "max": 3000,
+   "default": 2000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "지침에 간격 숫자가 없다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "회색 기둥에 노란 반사띠"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "중앙분리대 안",
+   "params": {
+    "medianWidthMm": 1000
+   },
+   "whyKo": "원칙대로 1 m 띠 안에 세운다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "차도 가운데 띠나 중앙선 자리에 세운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "crossing.footbridge",
+   "ruleKo": "육교 앞뒤에 둘 수 있다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도에서는 끊는다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 1 제3호나목",
+   "force": "must",
+   "quote": "무단횡단 금지시설의 높이는 90센티미터를 표준으로 하며, 동일높이로 설치하여 연속적인 시선유도가 이루어지도록 한다.",
+   "file": "annex/보행안전법시행규칙_별표1_시설구조.txt",
+   "meaningKo": "무단횡단 막는 울타리는 높이 90 cm로 똑같이 잇는다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리지침(국토교통부 예규 제477호)",
+   "article": "무단횡단 금지시설 편",
+   "force": "must",
+   "quote": "횡방향 부재의 상단 높이는 노면으로부터 90cm를 표준으로 하며, 동일높이로 설치하여 연속적인 시선유도가 이루어지도록 한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "맨 위 가로대가 바닥에서 90 cm다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 무단횡단 금지시설 편",
+   "article": "3. 설치, 5쪽",
+   "force": "must",
+   "quote": "중앙분리대 최소폭 기준(도시지역 일반도로의 경우 1.0m)을 만족하는 중앙분리대 내에 설치하는 것을 원칙으로 한다.",
+   "file": "guides/safety2026/v13.pages.txt",
+   "meaningKo": "폭 1 m 이상의 중앙분리대 안에 세운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 무단횡단 금지시설 편",
+   "article": "3. 설치, 5쪽",
+   "force": "exception",
+   "quote": "양방향 측대 폭(0.25m+시설폭+0.25m)",
+   "file": "guides/safety2026/v13.pages.txt",
+   "meaningKo": "자리가 없으면 울타리 양옆에 25 cm씩만 남겨도 된다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리지침(국토교통부 예규 제477호)",
+   "article": "무단횡단 금지시설 편",
+   "force": "must",
+   "quote": "무단횡단 금지시설의 기둥의 색상은 무채색을 기본으로 하며, 부착되는 반사시트의 경우 황색을 원칙으로 하며",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "기둥은 회색이나 검은색, 반사띠는 노란색이다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-9-5",
+   "force": "recommended",
+   "quote": "횡단보도육교 전후 구간에는 무단횡단 방지시설을 설치할 수 있다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "육교 앞뒤에 무단횡단 막는 울타리를 둘 수 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "보행안전 및 편의증진에 관한 법률 시행규칙",
+   "article": "별표 1 제3호가목",
+   "force": "recommended",
+   "quote": "무단횡단 금지시설은 보행자의 무단횡단과 차량의 불법유턴 및 역주행 등으로 교통사고가 많은 구간 등에 설치할 수 있다.",
+   "file": "annex/보행안전법시행규칙_별표1_시설구조.txt",
+   "meaningKo": "무단횡단이나 불법 유턴 사고가 많은 곳에 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "큰길 가운데에 아주 흔하고 높이가 하나로 정해져 있다",
+ "unknownsKo": [
+  "기둥 간격과 끝 모양은 읽은 기준에 없다"
+ ],
+ "order": 103
+}

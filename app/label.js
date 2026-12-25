@@ -11,35 +11,34 @@
   const hex = n => n.toString(16).padStart(2,'0');
   const fmt = 'urban-atlas.observations/1';
   const css = `
-  #ual-dialog{padding:0;margin:auto;border:0;border-radius:18px;width:min(1190px,96vw);max-width:96vw;max-height:94dvh;height:min(858px,94dvh);background:#fcfbf6;color:#183e38;box-shadow:0 22px 100px #0c272a46;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.015em;color-scheme:light;overscroll-behavior:contain}
-  #ual-dialog::backdrop{background:rgba(18,40,37,.54)}
+  #ual-dialog{padding:0;margin:auto;border:1px solid var(--edge);border-radius:var(--r2);width:min(1190px,96vw);max-width:96vw;max-height:94dvh;height:min(858px,94dvh);background:var(--paper);color:var(--ink);box-shadow:var(--lift);color-scheme:light;overscroll-behavior:contain}
   #ual-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
   #ual-dialog *{box-sizing:border-box;min-width:0}
   #ual-dialog [hidden]{display:none!important}
-  #ual-dialog :is(button,input,select){display:block;position:static;margin:0;font:inherit;color:inherit;min-height:36px;height:auto;border:1px solid #d3ddd6;background:white;border-radius:8px;padding:7px 10px;box-shadow:none;text-align:left;line-height:1.35}
-  #ual-dialog :is(input,select){width:100%;font-size:13px}
-  #ual-dialog button{cursor:pointer;font-size:13px;font-weight:650;text-align:center;white-space:normal}
-  #ual-dialog button:hover{background:#eff4eb;border-color:#86ab9d}
+  #ual-dialog :is(button,input,select){display:block;position:static;margin:0;font:inherit;color:inherit;min-height:36px;height:auto;border:1px solid var(--edge);background:var(--paper);border-radius:var(--r);padding:7px 10px;box-shadow:none;text-align:left;line-height:1.35}
+  #ual-dialog :is(input,select){width:100%;font-size:var(--text)}
+  #ual-dialog button{cursor:pointer;font-size:var(--text);font-weight:500;text-align:center;white-space:normal}
+  #ual-dialog button:hover{background:var(--hover)}
   #ual-dialog button:disabled{opacity:.44;cursor:default}
-  #ual-dialog :focus-visible{outline:3px solid #f6aa38;outline-offset:1px}
-  #ual-dialog label{display:grid;align-content:start;gap:4px;color:#31564e;font-size:12px;font-weight:600}
-  #ual-dialog label :is(input,select){font-weight:400;color:#153c35}
-  #ual-dialog .ual-primary{color:white;background:#124d46;border-color:#124d46}
-  #ual-dialog .ual-primary:hover{background:#1e6b61}
-  #ual-dialog .ual-orange{background:#f6aa38;color:#2d3528;border-color:#efab41}
+  #ual-dialog :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #ual-dialog label{display:grid;align-content:start;gap:4px;font-size:var(--small);font-weight:600}
+  #ual-dialog label :is(input,select){font-weight:400}
+  #ual-dialog .ual-primary{color:white;background:var(--accent);border-color:var(--accent)}
+  #ual-dialog .ual-primary:hover{background:var(--accent);filter:brightness(.92)}
+  #ual-dialog .ual-x{display:grid;place-items:center;width:36px;margin-left:auto;padding:0;border-color:transparent}
   #ual-dialog .ual-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  #ual-dialog .ual-cap{padding:15px 22px;background:#fffefa;border-bottom:1px solid #dce4dc}
-  #ual-dialog .ual-tail{border-top:1px solid #dce4dc;border-bottom:0;justify-content:flex-end}
-  #ual-dialog .ual-info{flex:1;font-size:13px;line-height:1.5;word-break:keep-all}
-  #ual-dialog .ual-title{font-size:20px;font-weight:760;letter-spacing:-.06em}
-  #ual-dialog small{display:block;color:#60766e;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+  #ual-dialog .ual-cap{padding:15px 22px;border-bottom:1px solid var(--edge)}
+  #ual-dialog .ual-tail{border-top:1px solid var(--edge);border-bottom:0;justify-content:flex-end}
+  #ual-dialog .ual-info{flex:1;font-size:var(--text);line-height:1.5;word-break:keep-all}
+  #ual-dialog .ual-title{font-size:var(--big);font-weight:600;}
+  #ual-dialog small{display:block;color:var(--muted);font-size:var(--small);line-height:1.55;overflow-wrap:anywhere}
   #ual-dialog .ual-split{display:grid;grid-template-columns:1.48fr 1fr;overflow:hidden}
   #ual-dialog .ual-left,#ual-dialog .ual-right{padding:18px 22px;overflow:auto;overscroll-behavior:contain}
-  #ual-dialog .ual-right{border-left:1px solid #dce4dc;background:#f5f5ed}
+  #ual-dialog .ual-right{border-left:1px solid var(--edge);background:var(--wash)}
   #ual-dialog .ual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
   #ual-dialog .ual-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   #ual-dialog .ual-grid.ual-four input{padding:6px}
-  #ual-dialog .ual-stage{display:grid;place-items:center;background-color:#ecf0e8;background-image:radial-gradient(#cfdbd0 1px,transparent 1px);background-size:15px 15px;border:1px dashed #afc5b7;border-radius:12px;min-height:285px;overflow:hidden;margin:13px 0 9px}
+  #ual-dialog .ual-stage{display:grid;place-items:center;background:var(--wash);border:1px solid var(--edge);border-radius:var(--r2);min-height:285px;overflow:hidden;margin:13px 0 9px}
   #ual-dialog .ual-empty{text-align:center;padding:34px 14px}
   #ual-dialog .ual-empty button{margin:12px auto}
   #ual-dialog .ual-image{position:relative;touch-action:none;cursor:crosshair;user-select:none;line-height:0;max-width:100%}
@@ -49,36 +48,35 @@
   #ual-dialog .ual-box.ual-on{border-color:#ffb73c;background:#ffb73c26;z-index:2}
   #ual-dialog .ual-box.ual-on b{background:#ffb73c}
   #ual-dialog .ual-item{display:flex;align-items:center;text-align:left;width:100%;gap:8px;margin-top:7px;padding:8px 12px}
-  #ual-dialog .ual-item[aria-pressed=true]{background:#e7f2eb;border-color:#124d46}
-  #ual-dialog .ual-item b{background:#dee9e0;border-radius:5px;padding:3px 7px}
-  #ual-dialog .ual-item[aria-pressed=true] b{background:#f6aa38}
+  #ual-dialog .ual-item[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+  #ual-dialog .ual-item b{background:var(--wash);border-radius:var(--r);padding:3px 7px}
   #ual-dialog .ual-item small{margin-left:auto}
-  #ual-dialog summary{font-size:12px;font-weight:600;color:#45635a}
-  #ual-dialog .ual-attr{padding:11px 13px;background:white;border:1px solid #dfe3d8;border-radius:10px;margin:9px 0}
-  #ual-dialog .ual-attr b{font-size:14px}
-  #ual-dialog .ual-section{font-size:15px;font-weight:700;margin:16px 0 7px}
+  #ual-dialog summary{font-size:var(--small);font-weight:600}
+  #ual-dialog .ual-attr{padding:11px 13px;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);margin:9px 0}
+  #ual-dialog .ual-attr b{font-size:var(--text)}
+  #ual-dialog .ual-section{font-size:var(--title);font-weight:600;margin:16px 0 7px}
   #ual-dialog .ual-spacer{flex:1}
-  #ual-dialog .ual-error{color:#a23c29}
+  #ual-dialog .ual-error{color:var(--danger)}
   #ual-dialog .ual-multi{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}
   #ual-dialog .ual-multi label{display:flex;align-items:center;gap:5px}
   #ual-dialog .ual-multi input{appearance:auto;width:16px;min-height:16px}
   @media(max-width:800px){
-    #ual-dialog[open]{display:block;overflow:auto;border-radius:12px}
+    #ual-dialog[open]{display:block;overflow:auto;border-radius:var(--r2)}
     #ual-dialog .ual-split{display:block;overflow:visible}
     #ual-dialog .ual-left,#ual-dialog .ual-right{overflow:visible;padding:14px}
     #ual-dialog .ual-cap{padding:12px 14px;gap:6px}
     #ual-dialog .ual-stage{min-height:200px}
     #ual-dialog .ual-info{flex-basis:100%}
-    #ual-dialog .ual-title{font-size:18px}
-    #ual-dialog .ual-right{border:0;border-top:1px solid #dce4dc}
+    #ual-dialog .ual-title{font-size:var(--big)}
+    #ual-dialog .ual-right{border:0;border-top:1px solid var(--edge)}
   }`;
 
   const markup = `
     <div class="ual-bar ual-cap">
       <div class="ual-info"><div class="ual-title" id="ual-title">현장 사진 라벨링</div>
-      <small>사진은 이 창에서만 사용합니다. 파일에는 관찰값과 사진 해시만 남습니다.</small></div>
+      <small>사진은 이 창에서만 사용해요. 파일에는 관찰값과 사진 해시만 남아요.</small></div>
       <button id="ual-load">JSON 열기</button><button id="ual-save">작업 저장 · JSON</button>
-      <button id="ual-close" aria-label="라벨링 닫기">닫기 ×</button>
+      <button id="ual-close" class="ual-x" aria-label="라벨링 닫기"></button>
       <input hidden type="file" id="ual-pick" multiple accept="image/jpeg,image/png,image/webp">
       <input hidden type="file" id="ual-file" accept=".json,application/json">
     </div>
@@ -89,7 +87,7 @@
         <div class="ual-stage" id="ual-stage">
           <div class="ual-empty" id="ual-empty">
             <strong id="ual-prompt">가림 처리를 마친 사진을 선택하세요</strong>
-            <button class="ual-orange" id="ual-browse">내 사진 선택</button>
+            <button class="ual-primary" id="ual-browse">내 사진 선택</button>
             <small>JPG · PNG · WebP &nbsp; 여러 장 선택 가능</small>
           </div>
           <div class="ual-image" id="ual-image" hidden><img alt="라벨링용 현장 사진" draggable="false"><div id="ual-boxes"></div></div>
@@ -159,13 +157,14 @@
     dialog.id='ual-dialog';
     dialog.setAttribute('aria-labelledby','ual-title');
     dialog.innerHTML=markup;
+    dialog.querySelector('#ual-close').innerHTML=window.AtlasInterface.icon('close');
     const $ = id=>dialog.querySelector('#ual-'+id);
     const img=$('image').querySelector('img');
     const urls=new Map();
     let photos=[], photo, current, activeCode, redraw=false, drag, deleted, busy=false;
     const total = () => photos.reduce((s,p)=>s+p.rows.length,0);
     const message = (s='',err=false) => {
-      $('msg').textContent = s || ('전체 '+photos.length+'장 · 관찰 '+total()+'건. 검수 대기 상태로 내보냅니다.');
+      $('msg').textContent = s || ('전체 '+photos.length+'장 · 관찰 '+total()+'건. 검수 대기 상태로 내보내요.');
       $('msg').classList.toggle('ual-error',err);
     };
     const validBox = r => keys.every(k=>Number.isInteger(r[k])) &&
@@ -193,7 +192,7 @@
       $('undo').hidden=!deleted || deleted.photo!==photo;
       $('redraw').hidden=!current||current.visibility==='hidden'||$('image').hidden;
       $('redraw').textContent=redraw ? '다시 그리기 취소' : '영역 다시 그리기';
-      $('hint').textContent=$('image').hidden && photo ? '같은 사진의 SHA-256을 확인한 후 기존 영역을 보여 줍니다.' : redraw ? '드래그하면 선택한 경계가 바뀝니다.' : '사진에서 물체를 드래그하세요. 기존 경계를 클릭하면 선택됩니다.';
+      $('hint').textContent=$('image').hidden && photo ? '같은 사진의 SHA-256을 확인한 후 기존 영역을 보여 줘요.' : redraw ? '끌면 선택한 경계가 바뀌어요.' : '사진에서 물체를 끌어 둘러싸세요. 기존 경계를 누르면 선택돼요.';
       photo?.rows.forEach((r,i)=>{
         const btn=node('button',$('list'),null,'item');
         btn.setAttribute('aria-pressed',String(current===r));
@@ -202,7 +201,7 @@
         node('small',btn,r.objectId+' · '+visibility[r.visibility]);
         btn.onclick=()=>select(r);
       });
-      if(!photo?.rows.length) node('small',$('list'),'영역을 지정하면 관찰이 추가됩니다.');
+      if(!photo?.rows.length) node('small',$('list'),'영역을 지정하면 관찰이 추가돼요.');
       $('save').disabled=!photos.length;
       $('obs').disabled=$('labels').disabled=!total();
       showBoxes();
@@ -251,7 +250,7 @@
       if(!r) {
         node('div',area,'새 관찰의 분류','title');
         const pref={categoryCode:activeCode};
-        field(area,'물체를 선택하거나 드래그한 뒤 변경하세요.',pref,'categoryCode',options,()=>{
+        field(area,'물체를 고르거나 끌어 둘러싼 뒤 바꾸세요.',pref,'categoryCode',options,()=>{
           activeCode=pref.categoryCode;panel();
         });
         const cat=cats.get(activeCode);
@@ -261,9 +260,9 @@
           node('div',info,'구별 단서','section');node('small',info,cat.exclude_or_distinguish);
           node('div',info,'기록할 속성','section');
           required(activeCode).forEach(k=>node('small',info,k+' · '+dict.get(k).rule_ko));
-        } else node('small',area,'관찰할 실제 부품을 고르세요. 조합 규칙과 창작 인물은 사진에 라벨링하지 않습니다.');
+        } else node('small',area,'관찰할 실제 부품을 고르세요. 조합 규칙과 창작 인물은 사진에 라벨링하지 않아요.');
         node('div',area,'작업을 이어가려면','section');
-        node('small',area,'닫아도 페이지를 새로 열기 전까지 작업이 유지됩니다. 페이지를 떠나기 전에 JSON을 저장하세요. 다시 열 때 같은 사진을 고르면 해시로 연결됩니다.');
+        node('small',area,'닫아도 페이지를 새로 열기 전까지 작업이 유지돼요. 페이지를 떠나기 전에 JSON을 저장하세요. 다시 열 때 같은 사진을 고르면 해시로 연결돼요.');
         return;
       }
       const head=node('div',area,null,'bar');
@@ -302,7 +301,7 @@
       field(inputs,'원자료 행 키',r,'sourceKey');
       if(!r.categoryCode) return;
       node('div',area,'필수 속성','section');
-      node('small',area,'확인한 값은 ‘값 입력’을 선택하세요. 미상·가림·해당 없음은 사유를 적고 null로 저장합니다.');
+      node('small',area,'확인한 값은 ‘값 입력’을 선택하세요. 미상·가림·해당 없음은 사유를 적고 null로 저장해요.');
       for(const k of required(r.categoryCode)) {
         const a=r.attrs[k] ||= freshAttr();
         const d=dict.get(k), card=node('div',area,null,'attr');
@@ -400,7 +399,7 @@
       };
     }
     files('pick',async chosen=>{
-      message('사진을 확인하고 있습니다.');
+      message('사진을 확인하고 있어요.');
       const loaded=[],failed=[];
       for(const file of chosen) {
         let url;
@@ -415,7 +414,7 @@
           await probe.decode();
           const width=probe.naturalWidth, height=probe.naturalHeight;
           let p=photos.find(f=>f.hash===hash);
-          if (p) check(p.width===width&&p.height===height,'저장된 해상도와 다릅니다. 회전·크롭 상태를 확인하세요.');
+          if (p) check(p.width===width&&p.height===height,'저장된 해상도와 달라요. 회전·크롭 상태를 확인하세요.');
           else {
             p={hash,width,height,rows:[],evidenceId:uid('EV'),placeGroupId:uid('PG'),
               annotator:photo?.annotator||''};
@@ -426,7 +425,7 @@
           loaded.push(p);
         } catch(e) {
           if(url) URL.revokeObjectURL(url);
-          failed.push(e.name==='Error'?e.message:'사진을 읽을 수 없습니다.');
+          failed.push(e.name==='Error'?e.message:'사진을 읽을 수 없어요.');
         }
       }
       if(loaded.length) showPhoto(loaded[0]);
@@ -435,7 +434,7 @@
     });
     $('save').onclick=()=>{
       download('atlas-labels.json',JSON.stringify({format:fmt,taxonomyVersion:'0.1.0',photos},null,2),'application/json');
-      message('사진을 제외한 작업용 JSON을 저장합니다. 원본 사진은 별도로 보관하세요.');
+      message('사진을 제외한 작업용 JSON을 저장해요. 원본 사진은 별도로 보관하세요.');
     };
     function validateProject(data) {
       check(data?.format===fmt && data.taxonomyVersion==='0.1.0' && Array.isArray(data.photos)&&data.photos.length);
@@ -465,15 +464,15 @@
       check(file.size<=15_000_000,'15 MB 이하의 라벨링 JSON을 선택하세요.');
       let data;
       try {data=JSON.parse(await file.text());}
-      catch {throw Error('JSON 형식을 읽을 수 없습니다. 저장한 작업 파일을 확인하세요.');}
+      catch {throw Error('JSON 형식을 읽을 수 없어요. 저장한 작업 파일을 확인하세요.');}
       validateProject(data);
-      if(photos.length && !window.confirm('현재 작업을 선택한 JSON으로 바꿀까요? 저장하지 않은 변경은 사라집니다.'))return;
+      if(photos.length && !window.confirm('현재 작업을 선택한 JSON으로 바꿀까요? 저장하지 않은 변경은 사라져요.'))return;
       photos=data.photos;deleted=null;cancelDrag();
       for(const [key,url] of urls) if(!photos.some(p=>p.hash===key)) {
         URL.revokeObjectURL(url);urls.delete(key);
       }
       showPhoto(photos[0]);
-      message('관찰 '+total()+'건을 열었습니다. 빠진 사진은 원래 파일을 다시 선택하면 연결됩니다.');
+      message('관찰 '+total()+'건을 열었어요. 빠진 사진은 원래 파일을 다시 선택하면 연결돼요.');
     });
 
     function asValue(k,a,where) {
@@ -504,7 +503,7 @@
         const ev=p.evidenceId.trim(), pg=p.placeGroupId.trim(), user=p.annotator.trim(), seenObjects=new Set();
         const place='사진 '+(photos.indexOf(p)+1);
         if(!ev||!pg||seenPhotos.has(ev)) {
-          showPhoto(p);throw Error(place+'의 증빙 ID와 장소 그룹을 확인하세요. 사진마다 증빙 ID는 고유해야 합니다.');
+          showPhoto(p);throw Error(place+'의 증빙 ID와 장소 그룹을 확인하세요. 사진마다 증빙 ID는 고유해야 해요.');
         }
         seenPhotos.add(ev);
         if(!user)incomplete=true;
@@ -512,7 +511,7 @@
           const where=place+' · 관찰 '+(p.rows.indexOf(r)+1);
           const objectId=r.objectId.trim(),obs=r.observationId.trim();
           try {
-            check(obs&&objectId&&!seenRows.has(obs)&&!seenObjects.has(objectId),where+'의 관찰 ID와 실물 ID가 비었거나 중복됩니다.');
+            check(obs&&objectId&&!seenRows.has(obs)&&!seenObjects.has(objectId),where+'의 관찰 ID와 실물 ID가 비었거나 중복돼요.');
             seenRows.add(obs);seenObjects.add(objectId);
             check(r.visibility==='hidden'||validBox(r),where+'의 좌표 순서와 사진 범위를 확인하세요.');
             const candidates=r.categoryCode?'':r.candidateCodes.trim();
@@ -528,7 +527,7 @@
               const val=asValue(key,a,where),known=val!==null;
               if(known) {
                 check(a.basis!=='record'||a.refId.trim(),where+' · '+key+'의 판본과 행 키를 참조 ID에 입력하세요.');
-                check(!key.endsWith('Mm')||a.basis!=='observed',where+' · '+key+' 치수는 측정·추정·대장 중 한 가지 근거가 필요합니다.');
+                check(!key.endsWith('Mm')||a.basis!=='observed',where+' · '+key+' 치수는 측정·추정·대장 중 한 가지 근거가 필요해요.');
                 check(!['estimated','measured'].includes(a.basis)||a.method.trim(),where+' · '+key+'의 측정·추정 방법을 입력하세요.');
                 if(key==='highSide')check(r.categoryCode.endsWith('.'+val),where+'의 전이 방향과 높은 쪽을 대조하세요.');
               }
@@ -542,9 +541,9 @@
           }
         }
       }
-      check(rows.length,'확정한 부품 분류가 없어 속성 행이 없습니다. 재촬영 요청은 관찰 CSV에 포함됩니다.');
+      check(rows.length,'확정한 부품 분류가 없어 속성 행이 없어요. 재촬영 요청은 관찰 CSV에 포함돼요.');
       download(wantLabels?'labels.csv':'observations.csv',csv(wantLabels?labels:observations,rows),'text/csv;charset=utf-8');
-      message(rows.length+'행 · 검수 대기용 CSV입니다.'+(incomplete?' 작업자 ID나 미상 사유를 보완하세요.':' 공개 승인은 별도입니다.'));
+      message(rows.length+'행 · 검수 대기용 CSV를 저장했어요.'+(incomplete?' 작업자 ID나 미상 사유를 보완하세요.':' 공개 승인은 별도예요.'));
     }
     for(const id of ['obs','labels']) $(id).onclick=()=>{
       try{exportCsv(id==='labels');}catch(e){message(e.message,true);}
@@ -556,7 +555,7 @@
       dialog.querySelector('.ual-left').scrollTop=0;
       if(!photo)showPhoto();
       else select(undefined);
-      if(code&&!cats.has(code))message('창작·조합은 실물 사진의 분류에서 제외합니다. 보이는 부품을 골라주세요.');
+      if(code&&!cats.has(code))message('창작·조합은 실물 사진의 분류에서 제외해요. 보이는 부품을 골라주세요.');
     };
   }
 })();

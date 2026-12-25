@@ -1,0 +1,159 @@
+{
+ "id": "ropeway",
+ "nameKo": "케이블카",
+ "aliases": [
+  "삭도",
+  "곤돌라"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "rail.ropeway",
+ "descriptionKo": "굵은 줄에 매달려 산이나 바다 위를 건너는 탈것. 양 끝에 타는 건물이 있고 중간에 기둥이 있다.",
+ "parts": [
+  "매다는 줄",
+  "차(캐빈)",
+  "중간 기둥",
+  "타는 건물"
+ ],
+ "params": [
+  {
+   "key": "clearanceMm",
+   "labelKo": "땅에서 차 바닥까지 높이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "예외: 울타리로 막았거나 사람이 갈 수 없는 곳은 450부터"
+  },
+  {
+   "key": "angleDeg",
+   "labelKo": "줄의 기울기",
+   "unit": "deg",
+   "min": null,
+   "max": 30,
+   "default": 15,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R4"
+   ],
+   "note": "예외: 차가 줄에 단단히 물려 있으면 더 가팔라도 된다"
+  },
+  {
+   "key": "cabinLengthMm",
+   "labelKo": "차 길이",
+   "unit": "mm",
+   "min": 1500,
+   "max": 6000,
+   "default": 2500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다"
+  },
+  {
+   "key": "towerSpacingMm",
+   "labelKo": "기둥 사이 거리",
+   "unit": "mm",
+   "min": 50000,
+   "max": 1000000,
+   "default": 200000,
+   "step": 50000,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "큰 차 두 대가 오감",
+    "작은 차가 여러 대 돎(곤돌라)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "바다 위 케이블카",
+   "params": {
+    "clearanceMm": 20000,
+    "angleDeg": 5
+   },
+   "whyKo": "관광지"
+  },
+  {
+   "nameKo": "산 케이블카",
+   "params": {
+    "clearanceMm": 8000,
+    "angleDeg": 25
+   },
+   "whyKo": "가파른 산비탈"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "강이나 바다 위 높이는 따로 정한 숫자가 없다. 배가 다니면 더 높인다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "궤도시설의 건설에 관한 설비기준",
+   "article": "제4조제1항",
+   "force": "must",
+   "quote": "매다는 와이어로프는 정류장 이외의 장소에서 차량 하단의 높이가 지표면으로부터 5미터 이상이 되도록 설치하여야 한다.",
+   "file": "admrules/국토교통부___본부__고시__궤도시설의 건설에 관한 설비기준__본문.md",
+   "meaningKo": "케이블카 바닥은 땅에서 5 m 이상 떠 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "궤도시설의 건설에 관한 설비기준",
+   "article": "제5조",
+   "force": "must",
+   "quote": "매다는 와이어로프의 기울기는 수평선으로부터 30도 이내이어야 한다.",
+   "file": "admrules/국토교통부___본부__고시__궤도시설의 건설에 관한 설비기준__본문.md",
+   "meaningKo": "케이블카 줄은 30도보다 가파르면 안 된다"
+  },
+  {
+   "ref": "R3",
+   "law": "궤도시설의 건설에 관한 설비기준",
+   "article": "제4조제3항",
+   "force": "exception",
+   "quote": "울타리 등으로 사람의 출입이 방지되거나 지형의 특성상 사람의 출입이 불가능한 장소에서는 제1항 및 제2항에 따른 높이를 제1항 및 제2항의 규정에도 불구하고 지표면으로부터 0.45미터 이상으로 할 수 있다.",
+   "file": "admrules/국토교통부___본부__고시__궤도시설의 건설에 관한 설비기준__본문.md",
+   "meaningKo": "사람이 들어갈 수 없는 곳은 45 cm까지 낮춘다"
+  },
+  {
+   "ref": "R4",
+   "law": "궤도시설의 건설에 관한 설비기준",
+   "article": "제5조",
+   "force": "exception",
+   "quote": "차량과 와이어로프가 소켓트식 또는 이와 동등이상의 견고한 방법에 의하여 연결되어 있을 경우에는 그러하지 아니하다.",
+   "file": "admrules/국토교통부___본부__고시__궤도시설의 건설에 관한 설비기준__본문.md",
+   "meaningKo": "차가 줄에 단단히 물려 있으면 더 가팔라도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "공원과 산에는 따로 허락을 받아야 하지만 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "관광지에만 있고 크다",
+ "unknownsKo": [
+  "차와 기둥의 크기를 정한 숫자는 없다"
+ ],
+ "order": 165
+}

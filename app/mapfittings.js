@@ -16,12 +16,19 @@ function readWalks(input){
   if(!isWalk(side)||!valid(raw))invalid()
   const {walkWidthMm,walkHeightMm}=raw
   const walk=AtlasGround.read(paving,{walkWidthMm,walkHeightMm})
+  if(Object.hasOwn(raw,'surface'))AtlasMapShapes.readSurface(raw,walk)
   if(Object.hasOwn(raw,'ink'))walk.ink=AtlasInks.readInk(raw.ink)
+  if(Object.hasOwn(raw,'gaps')){
+   const {gaps}=raw
+   if(!Array.isArray(gaps)||!gaps.length||gaps.length>128||gaps.some((g,i)=>!Array.isArray(g)||g.length!==2||
+    !g.every(Number.isFinite)||g[0]<(i?gaps[i-1][1]:0)||g[1]<=g[0]||g[1]>1))invalid()
+   walk.gaps=gaps.map(g=>[...g])
+  }
   walks[side]=walk
  }
  return walks
 }
-const blocked='횡단보도가 교차로나 길 끝, 급한 굽이 또는 다른 횡단보도와 겹칩니다. 위치나 폭을 바꿔 주세요.'
+const blocked='횡단보도가 교차로나 길 끝, 급한 굽이, 다른 횡단보도와 겹쳐요. 위치나 폭을 바꿔 주세요.'
 function check(shapes){
  const count=shapes.reduce((n,s)=>n+(s.crossings?.length||0),0)
  if(count>500)throw Error('지도에 붙인 횡단보도는 500개까지 저장할 수 있어요.')
@@ -56,6 +63,31 @@ function refit(shapes){
  }
  return next
 }
+// A new junction may lie where a crossing is painted. Move that crossing to
+// the nearest free place on its own street. Take it away only if none is left.
+function clearJunctions(shapes){
+ const moved=[],removed=[]
+ let next=shapes
+ if(!shapes.some(s=>s.crossings?.length))return {shapes,moved,removed}
+ const joins=AtlasMapJoins.cached(shapes)
+ for(const [i,road] of shapes.entries()){
+  const kept=road.crossings?.filter((c,j)=>AtlasMapZebra.fits(road,c,joins,i,j))
+  if(!kept||kept.length===road.crossings.length)continue
+  const test={...road,crossings:kept},crossings=[]
+  for(const c of road.crossings){
+   const place=kept.includes(c)?c:AtlasMapZebra.approach(test,c,joins,i,-1,true)
+   if(!place){removed.push({road,value:c});continue}
+   crossings.push(place)
+   if(place===c)continue
+   moved.push({road,value:place})
+   test.crossings=test.crossings.concat(place)
+  }
+  if(next===shapes)next=shapes.slice()
+  const {crossings:old,...bare}=road
+  next[i]=crossings.length?{...bare,crossings}:bare
+ }
+ return {shapes:next,moved,removed}
+}
 function change(road,key,value){
  if(isWalk(key)){
   const walks={...road.walks}
@@ -67,6 +99,12 @@ function change(road,key,value){
  if(value)crossings[key]=value
  else crossings.splice(key,1)
  return {type:'set',crossings:crossings.length?crossings:null}
+}
+// The walk on one side at this place of the street, unless a house has it
+// interrupted there. `half` is a stretch to either side that it has to cover.
+function walkAt(road,side,at,half=0){
+ const walk=road.walks?.[side]
+ return walk?.gaps?.some(([a,b])=>a<at+half&&at-half<b)?undefined:walk
 }
 // Project onto each finite segment in the world plane. The local tangent,
 // not the chord joining the road ends, determines the outward normal.
@@ -83,19 +121,31 @@ function nearest({points},[x,y]){
  best.at/=total
  return best
 }
+// The kerb a hand means: that of the street it is on, or else the nearest one.
+// Along the middle of a street the hand stays on the side it came from.
+function kerb(shapes,pos,reach,last){
+ let best=null
+ for(const [index,road] of shapes.entries()){
+  if(road.kind!=='road')continue
+  const q=nearest(road,pos),half=road.widthMm/2,gap=q.distance-half
+  const rank=gap>0?gap:gap/1e6
+  if(gap>reach||best&&rank>=best.rank)continue
+  const key=last?.index===index&&Math.abs(q.offset)<half*.3?last.key:q.offset<0?'left':'right'
+  best={...q,index,key,gap,rank}
+ }
+ return best
+}
+// The street under a crossing. Slightly beside it counts as well.
 function find(shapes,pos,pick,draft,slack){
  const assembly=pick===Recipes.crossing
- if(!shapes?.length||draft.site||draft.repeat>1||draft.directionLocked||pick!==paving&&pick!==zebra&&!assembly)return
+ if(!shapes?.length||draft.site||draft.repeat>1||draft.directionLocked||pick!==zebra&&!assembly)return
  let best,rejected,score=Infinity
  for(const [index,road] of shapes.entries()){
   if(road.kind!=='road')continue
-  const q=nearest(road,pos),gap=q.distance-road.widthMm/2
-  const side=q.offset<0?'left':'right'
-  const value=pick===paving?road.walks?.[side]||{walkWidthMm:draft.walkWidthMm??3000,
-   walkHeightMm:draft.walkHeightMm??AtlasGround.defaults.walkHeightMm}:{at:q.at,widthMm:draft.widthMm??3000}
-  if(gap>(pick===paving?value.walkWidthMm:0)+slack)continue
+  const q=nearest(road,pos),gap=Math.max(0,q.distance-road.widthMm/2)
+  if(gap>slack)continue
+  const key=road.crossings?.length||0,value={at:q.at,widthMm:draft.widthMm??3000}
   if(assembly){
-   const key=road.crossings?.length||0
    value.assembly=true
    value.signals=draft.signals!==false
    const adjusted=AtlasMapZebra.approach(road,value,AtlasMapJoins.cached(shapes),index)
@@ -111,12 +161,11 @@ function find(shapes,pos,pick,draft,slack){
    }
    continue
   }
-  const rank=pick===paving?Math.abs(gap):q.distance
-  if(rank>=score)continue
-  score=rank
-  best={index,key:pick===paving?side:road.crossings?.length||0,value}
+  if(q.distance>=score)continue
+  score=q.distance
+  best={index,key,value}
  }
- if(best&&pick===zebra){
+ if(best&&!assembly){
   const {index,key,value}=best
   if(key>=24)best.issue='한 길에 횡단보도를 24개까지 놓을 수 있어요.'
   else if(!AtlasMapZebra.fits(shapes[index],value,AtlasMapJoins.cached(shapes),index))best.issue=blocked
@@ -175,5 +224,5 @@ function grips(road,key,pos,shapes,index){
  }
  return {item,axes}
 }
-return {readWalks,check,refit,change,get,code,sideName,isWalk,find,nearest,preview,grips,station:AtlasMapZebra.station,blocked}
+return {readWalks,check,refit,clearJunctions,change,get,code,sideName,isWalk,walkAt,kerb,find,nearest,preview,grips,station:AtlasMapZebra.station,blocked}
 })()

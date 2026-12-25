@@ -1,0 +1,139 @@
+{
+ "id": "brook",
+ "nameKo": "실개천",
+ "aliases": [
+  "실개울",
+  "도심 물길",
+  "벽천에서 이어진 물길",
+  "실개천·벽천",
+  "도랑",
+  "물길"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.brook",
+ "descriptionKo": "공원이나 광장에 만든 얕고 가는 물길. 발목도 잠기지 않는다.",
+ "parts": [
+  "얕은 물",
+  "가장자리 돌",
+  "바닥 자갈",
+  "작은 턱"
+ ],
+ "params": [
+  {
+   "key": "waterDepthMm",
+   "labelKo": "물 깊이",
+   "unit": "mm",
+   "min": 30,
+   "max": 40,
+   "default": 40,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "평균 3~4 cm"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "물길 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 20000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "edge",
+   "labelKo": "가장자리",
+   "options": [
+    "곧은 돌",
+    "자연석"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "bed",
+   "labelKo": "바닥",
+   "options": [
+    "자갈",
+    "돌판",
+    "자연 흙"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "광장 물길",
+   "params": {
+    "widthMm": 600,
+    "edge": "곧은 돌"
+   },
+   "whyKo": "보도 옆 곧은 물길"
+  },
+  {
+   "nameKo": "공원 실개울",
+   "params": {
+    "widthMm": 1500,
+    "edge": "자연석"
+   },
+   "whyKo": "굽이치는 물길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.pond",
+   "ruleKo": "급한 곳에는 작은 턱과 웅덩이를 함께 둔다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.2.2(4)",
+   "force": "must",
+   "quote": "평균 물깊이는 3∼4 cm 정도로 한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "실개울 물 깊이는 3~4 cm다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.2.2(2)",
+   "force": "recommended",
+   "quote": "물의 속도를 줄이기 위해 낙차공과 작은 연못을 병행하는 것이 좋다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "급한 곳에는 작은 턱과 웅덩이를 함께 둔다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "얕아서 그리기 쉽다. 공공건축·공원 표에도 같은 코드로 있으니 하나만 만든다",
+ "order": 210
+}

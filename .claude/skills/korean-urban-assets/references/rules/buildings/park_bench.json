@@ -1,0 +1,163 @@
+{
+ "id": "park_bench",
+ "nameKo": "긴 의자(기준 치수)",
+ "aliases": [
+  "벤치",
+  "평의자",
+  "등의자"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "street_furniture.bench",
+ "proposedCode": "street_furniture.bench",
+ "descriptionKo": "목록의 벤치는 1,800 × 640 × 900 mm다. 등받이 끝 높이 900 mm는 기준(750~850 mm)보다 높고, 등받이 없는 것·어린이용이 없다.",
+ "parts": [
+  "앉음판",
+  "등받이",
+  "다리",
+  "팔걸이"
+ ],
+ "params": [
+  {
+   "key": "seatHeightMm",
+   "labelKo": "앉는 높이",
+   "unit": "mm",
+   "min": 340,
+   "max": 460,
+   "default": 420,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "seatDepthMm",
+   "labelKo": "앉는 깊이",
+   "unit": "mm",
+   "min": 380,
+   "max": 450,
+   "default": 420,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "backHeightMm",
+   "labelKo": "등받이 끝 높이",
+   "unit": "mm",
+   "min": 750,
+   "max": 850,
+   "default": 800,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "지금 에셋은 900 mm라 50 mm 높다"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": 450,
+   "max": null,
+   "default": 1800,
+   "step": 450,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "한 사람에 450 mm 이상"
+  }
+ ],
+ "choices": [
+  {
+   "key": "back",
+   "labelKo": "등받이",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "arms",
+   "labelKo": "팔걸이",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "등받이 없는 의자",
+   "params": {
+    "back": "없음",
+    "seatHeightMm": 420
+   },
+   "whyKo": "잠깐 쉬는 곳"
+  },
+  {
+   "nameKo": "2인용",
+   "params": {
+    "lengthMm": 900,
+    "back": "있음"
+   },
+   "whyKo": "짧은 의자"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.5.2(5)",
+   "force": "must",
+   "quote": "앉음판의 높이는 34∼46 cm를 기준으로 하되",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "앉는 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.5.2(6)",
+   "force": "must",
+   "quote": "앉음판의 폭은 38∼45 cm를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "앉는 깊이"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.5.2(10)",
+   "force": "must",
+   "quote": "지면으로부터 등받이 끝까지 전체높이는 75∼85 cm를 기준으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "등받이 끝 높이"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.5.2(9)",
+   "force": "must",
+   "quote": "의자의 길이는 1인당 최소 45 cm를 기준으로 하되",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "한 사람 자리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "의자는 있지만 치수를 바꾸는 기능이 없다",
+ "order": 290
+}

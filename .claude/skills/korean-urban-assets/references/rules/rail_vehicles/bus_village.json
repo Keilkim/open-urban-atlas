@@ -1,0 +1,228 @@
+{
+ "id": "bus_village",
+ "nameKo": "마을버스",
+ "aliases": [
+  "소형버스",
+  "중형버스"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.bus_village",
+ "descriptionKo": "골목과 언덕을 도는 작은 버스. 길이가 9 m보다 짧다.",
+ "parts": [
+  "차체",
+  "앞문",
+  "창",
+  "노선 번호판",
+  "바퀴"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 9000,
+   "default": 7110,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "9,000보다 짧아야 한다. 관청이 허락하면 더 크거나 작아도 된다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2035,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R4"
+   ],
+   "note": "카운티 크기"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2795,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R5"
+   ],
+   "note": "카운티 크기"
+  }
+ ],
+ "choices": [
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "초록",
+    "노랑",
+    "흰색"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "floor",
+   "labelKo": "바닥",
+   "options": [
+    "계단 있음",
+    "저상(7~9 m)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "짧은 마을버스",
+   "params": {
+    "lengthMm": 6375
+   },
+   "whyKo": "좁은 골목"
+  },
+  {
+   "nameKo": "흔한 마을버스",
+   "params": {
+    "lengthMm": 7110
+   },
+   "whyKo": "카운티 크기"
+  },
+  {
+   "nameKo": "긴 마을버스",
+   "params": {
+    "lengthMm": 7710
+   },
+   "whyKo": "사람이 많은 노선"
+  },
+  {
+   "nameKo": "저상 마을버스",
+   "params": {
+    "lengthMm": 8000
+   },
+   "whyKo": "새 차로 바꿀 때는 저상버스라야 한다. 길이는 7~9 m 안에서 잡은 그림용 값",
+   "choices": {
+    "floor": "저상(7~9 m)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "큰 버스가 못 들어가는 골목을 다닌다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "transit.bus_stop.sign",
+   "ruleKo": "표지만 있는 작은 정류장에 선다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차관리법 시행규칙",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "길이가 9미터 미만인 것",
+   "file": "annex/자동차관리법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "중형 버스는 9 m보다 짧다"
+  },
+  {
+   "ref": "R2",
+   "law": "여객자동차 운수사업법 시행규칙",
+   "article": "별표 1 제4호",
+   "force": "must",
+   "quote": "중형승합자동차. 다만, 관할관청이 필요하다고 인정하는 경우에는 소형 또는 대형승합자동차로 할 수 있다.",
+   "file": "annex/여객자동차운수사업법시행규칙_별표1_자동차종류_raw.txt",
+   "meaningKo": "마을버스는 9 m보다 짧은 중형 버스가 기본이다"
+  },
+  {
+   "ref": "R3",
+   "law": "현대자동차: 카운티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전 장 mm 6,375 7,110 7,710",
+   "file": "web/vehicle_hyundai_county_2026_10_spec.txt",
+   "meaningKo": "작은 버스(카운티)는 길이 6.4~7.7 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "현대자동차: 카운티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전 폭 mm 2,035",
+   "file": "web/vehicle_hyundai_county_2026_10_spec.txt",
+   "meaningKo": "카운티는 폭 2.035 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "현대자동차: 카운티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전 고 mm 2,795",
+   "file": "web/vehicle_hyundai_county_2026_10_spec.txt",
+   "meaningKo": "카운티는 높이 2.795 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "저상버스 표준모델에 관한 기준",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "전체 길이 ㆍ9,000mm 이상 ㆍ7,000mm 이상,9,000mm 미만 ㆍ9,000mm 이상",
+   "file": "annex/저상버스표준모델_별표1_기준_2026-670.txt",
+   "meaningKo": "저상버스는 9 m 이상, 중형 저상버스는 7~9 m다 (내려받은 본문은 2027-01-01 시행본이고 이 숫자는 예전 기준과 같다)"
+  },
+  {
+   "ref": "R7",
+   "law": "교통약자의 이동편의 증진법",
+   "article": "제14조제7항",
+   "force": "must",
+   "quote": "대폐차하는 경우에는 저상버스로 도입하여야 한다.",
+   "file": "statutes/교통약자의이동편의증진법__법률.md",
+   "meaningKo": "정해진 노선버스를 새 차로 바꿀 때는 저상버스라야 한다"
+  },
+  {
+   "ref": "R8",
+   "law": "교통약자의 이동편의 증진법 시행령",
+   "article": "제14조제4항제3호",
+   "force": "must",
+   "quote": "마을버스운송사업의 운행형태",
+   "file": "statutes/교통약자의이동편의증진법__시행령.md",
+   "meaningKo": "마을버스도 새 차로 바꿀 때 저상버스라야 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "교통약자의 이동편의 증진법",
+   "article": "제14조제7항",
+   "force": "exception",
+   "quote": "도로의 구조ㆍ시설 등이 저상버스의 운행에 적합하지 아니하여",
+   "file": "statutes/교통약자의이동편의증진법__법률.md",
+   "meaningKo": "길이 저상버스에 맞지 않는 노선은 허락을 받으면 예외다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "동네 그림에 꼭 필요하고 크기 자료가 확실하다",
+ "unknownsKo": [
+  "저상 마을버스의 실제 크기는 저장한 자료에 없다"
+ ],
+ "order": 149
+}

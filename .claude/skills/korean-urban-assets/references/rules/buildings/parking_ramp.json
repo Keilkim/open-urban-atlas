@@ -1,0 +1,246 @@
+{
+ "id": "parking_ramp",
+ "nameKo": "지하주차장 출입 경사로",
+ "aliases": [
+  "주차장 램프",
+  "지하주차장 입구"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "parking.ramp_entrance",
+ "descriptionKo": "길에서 지하주차장으로 내려가는 경사로. 양쪽 벽과 낮은 턱, 지붕, 경고등이 있다.",
+ "parts": [
+  "경사 바닥",
+  "옆벽",
+  "낮은 턱(연석)",
+  "투명 지붕",
+  "경고등",
+  "차단기"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "경사로 폭",
+   "unit": "mm",
+   "min": 3300,
+   "max": null,
+   "default": 6000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "곧은 1차로 3.3, 2차로 6 / 굽은 1차로 3.6, 2차로 6.5 m 이상. 50대부터는 2차로 6 m 이상이거나 길을 나눈다"
+  },
+  {
+   "key": "slopePct",
+   "labelKo": "기울기",
+   "unit": "%",
+   "min": null,
+   "max": 17,
+   "default": 14,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "곧은 길 17 % 이하, 굽은 길 14 % 이하. 길과 닿는 첫 3 m는 8.5 %(굽은 길 7 %) 이하"
+  },
+  {
+   "key": "clearHeightMm",
+   "labelKo": "위로 비울 높이",
+   "unit": "mm",
+   "min": 2300,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R7"
+   ],
+   "note": "땅 위에 찻길이 없는 아파트는 2.7 m 이상"
+  },
+  {
+   "key": "curbHeightMm",
+   "labelKo": "옆 턱 높이",
+   "unit": "mm",
+   "min": 100,
+   "max": 150,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "벽에서 30 cm 넘게 떨어진 자리에 둔다"
+  },
+  {
+   "key": "dropMm",
+   "labelKo": "내려가는 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "지하 한 층 깊이의 그림용 값. 17 %면 약 20 m가 필요하다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "곧은 경사로",
+    "굽은 경사로"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수",
+   "options": [
+    "1차로",
+    "2차로"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "2차로 곧은 경사로",
+   "params": {
+    "shape": "곧은 경사로",
+    "lanes": "2차로",
+    "laneWidthMm": 6000,
+    "slopePct": 14
+   },
+   "whyKo": "아파트·큰 건물"
+  },
+  {
+   "nameKo": "1차로 좁은 경사로",
+   "params": {
+    "shape": "곧은 경사로",
+    "lanes": "1차로",
+    "laneWidthMm": 3300,
+    "slopePct": 17
+   },
+   "whyKo": "작은 건물"
+  },
+  {
+   "nameKo": "굽은 2차로",
+   "params": {
+    "shape": "굽은 경사로",
+    "lanes": "2차로",
+    "laneWidthMm": 6500,
+    "slopePct": 14
+   },
+   "whyKo": "안쪽 반지름 6 m 이상(50대까지는 5 m)"
+  },
+  {
+   "nameKo": "땅 위 찻길이 없는 아파트",
+   "params": {
+    "shape": "곧은 경사로",
+    "lanes": "2차로",
+    "laneWidthMm": 6000,
+    "slopePct": 14,
+    "clearHeightMm": 2700
+   },
+   "whyKo": "각 동 앞까지 땅 위로 차가 못 가는 단지"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.driveway",
+   "ruleKo": "보도를 건너는 자리다. 출입구 3 m 안에 경고등과 소리 장치를 단다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호다목",
+   "force": "must",
+   "quote": "경사로의 차로 너비는 직선형인 경우에는 3.3미터 이상(2차로의 경우에는 6미터 이상)으로 하고, 곡선형인 경우에는 3.6미터 이상(2차로의 경우에는 6.5미터 이상)으로 하며, 경사로의 양쪽 벽면으로부터 30센티미터 이상의 지점에 높이 10센티미터 이상 15센티미터 이하의 연석(경계석)을 설치해야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "경사로 폭과 옆 턱"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호라목",
+   "force": "must",
+   "quote": "경사로의 종단경사도는 직선 부분에서는 17퍼센트를 초과하여서는 아니 되며, 곡선 부분에서는 14퍼센트를 초과하여서는 아니 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "가장 가파른 기울기"
+  },
+  {
+   "ref": "R3",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호바목",
+   "force": "must",
+   "quote": "도로와 접하는 부분으로부터 3미터 이내인 경사로의 종단경사도는 직선 부분에서는 8.5퍼센트를, 곡선 부분에서는 7퍼센트를 초과하여서는 안 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "길과 닿는 3 m는 더 완만하게"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호가목",
+   "force": "must",
+   "quote": "높이는 주차바닥면으로부터 2.3미터 이상으로 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "머리 위로 비울 높이"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제5호나목",
+   "force": "must",
+   "quote": "경사로의 곡선 부분은 자동차가 6미터(주차대수 규모가 50대 이하인 경우에는 5미터, 이륜자동차전용 노외주차장의 경우에는 3미터) 이상의 내변반경으로 회전할 수 있도록 하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "굽은 길 안쪽 반지름"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제10호가목",
+   "force": "must",
+   "quote": "주차장의 출입구로부터 3미터 이내의 장소로서 보행자가 경보장치의 작동을 식별할 수 있는 곳에 위치해야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "출입구 경고등 자리"
+  },
+  {
+   "ref": "R7",
+   "law": "주택건설기준 등에 관한 규칙",
+   "article": "제6조의2제1항제2호",
+   "force": "must",
+   "quote": "의 높이를 주차바닥면으로부터 2.7미터 이상으로 해야 한다.",
+   "file": "statutes/주택건설기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "각 동까지 땅 위로 차가 못 가는 아파트의 지하주차장 높이"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역을 보지 않는다. 아파트 땅의 진입로도 같은 숫자를 쓴다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "아파트·상가 앞마다 있고 폭과 기울기가 법에 있다",
+ "unknownsKo": [
+  "투명 지붕의 크기는 기준이 없다"
+ ],
+ "order": 237
+}

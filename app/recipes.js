@@ -4,7 +4,11 @@
 const crossing='crossing.assembly',junction='road.intersection.four_way'
 // Short side brackets, shared with the pole artwork and mounted fittings.
 const signalReach=540
-const rot=([x,y,z=0],r)=>[[x,y,z],[-y,x,z],[-x,-y,z],[y,-x,z]][((r/90)%4+4)%4]
+// Called for every corner of every part, so it builds nothing but its result.
+function rot([x,y,z=0],r){
+ const turns=((r/90)%4+4)%4
+ return turns===0?[x,y,z]:turns===1?[-y,x,z]:turns===2?[-x,-y,z]:turns===3?[y,-x,z]:undefined
+}
 const create=(id,code,x,y,rotation=0,z=0,options={})=>({instanceId:id,code,position:[x,y,z],rotation,options})
 const widths=[2400,3000,3600,4200]
 // Compact junction approaches have less room than an open stretch of road.
@@ -33,7 +37,7 @@ function expand(root) {
         if(shift)add('apron'+i,'road.straight',shift,0,0,0,{unmarked:true})
         if(round){
           const [cx,cy]=rot([1350,-2200],i*90)
-          add('direction'+i,'traffic_control.marking.arrow',cx,cy,i*90,0,{size:.52})
+          add('direction'+i,'traffic_control.marking.arrow',cx,cy,i*90+180,0,{size:.52})
         }
       }
       if(round){

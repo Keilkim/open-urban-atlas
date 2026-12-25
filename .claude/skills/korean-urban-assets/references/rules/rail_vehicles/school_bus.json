@@ -1,0 +1,258 @@
+{
+ "id": "school_bus",
+ "nameKo": "어린이 통학버스",
+ "aliases": [
+  "어린이집 버스",
+  "학원 버스",
+  "유치원 버스"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.school_bus",
+ "descriptionKo": "노란 승합차나 작은 버스. 아이가 타고 내릴 때 왼쪽에 빨간 정지판이 펼쳐진다.",
+ "parts": [
+  "노란 차체",
+  "정지판",
+  "어린이 보호 표지",
+  "앞뒤 경광등",
+  "낮은 발판"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 5255,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "스타리아 킨더 크기"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1995,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2120,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ],
+   "note": "경광등까지 잰 값"
+  },
+  {
+   "key": "firstStepMm",
+   "labelKo": "첫 발판 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 300,
+   "default": 300,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "seatCount",
+   "labelKo": "자리 수",
+   "unit": "count",
+   "min": 9,
+   "max": null,
+   "default": 15,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "어린이 한 명을 한 자리로 센다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "stopSign",
+   "labelKo": "정지판",
+   "options": [
+    "접음",
+    "펼침"
+   ],
+   "basis": "law",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "승합차 통학차",
+   "params": {
+    "lengthMm": 5255,
+    "widthMm": 1995,
+    "heightMm": 2120
+   },
+   "whyKo": "학원과 어린이집"
+  },
+  {
+   "nameKo": "작은 버스 통학차",
+   "params": {
+    "lengthMm": 7110,
+    "widthMm": 2035,
+    "heightMm": 2795,
+    "seatCount": 29
+   },
+   "whyKo": "유치원. 카운티 29인승 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.school",
+   "ruleKo": "학교, 유치원, 학원 앞에 선다 (규정이 아니라 그림 제안)",
+   "refs": []
+  },
+  {
+   "with": "people.accompanied_child",
+   "ruleKo": "아이가 타고 내릴 때 정지판을 편다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전장 (mm) 5,255",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "승합차 통학차는 길이 5.255 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전폭 (mm) 1,995",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "폭은 1.995 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "현대자동차: 스타리아 카탈로그",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "킨더 : 2,120",
+   "file": "web/vehicle_hyundai_staria_catalog.txt",
+   "meaningKo": "경광등이 달린 통학차는 높이 2.12 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제29조제1항제4호",
+   "force": "must",
+   "quote": "제1단의 발판 높이는 30센티미터 이하이고",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "첫 발판은 땅에서 30 cm 이하다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "제34조",
+   "force": "must",
+   "quote": "어린이통학버스로 사용할 수 있는 자동차는 승차정원 9인승(어린이 1명을 승차정원 1명으로 본다) 이상의 자동차로 한다.",
+   "file": "statutes/도로교통법__시행규칙.md",
+   "meaningKo": "9인승 이상이라야 통학버스가 된다"
+  },
+  {
+   "ref": "R6",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제19조제10항",
+   "force": "must",
+   "quote": "어린이운송용 승합자동차의 좌측 옆면 앞부분에는 별표 5의3 제2호에 따른 정지표시장치(이하 \"정지표시장치\"라 한다)를 설치하여야 한다.",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "왼쪽 앞에 펼쳐지는 정지판을 단다"
+  },
+  {
+   "ref": "R7",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제19조제8항",
+   "force": "must",
+   "quote": "어린이운송용 승합자동차의 색상은 황색이어야 한다.",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어린이 버스는 노란색이다"
+  },
+  {
+   "ref": "R8",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 5의3 제2호",
+   "force": "must",
+   "quote": "바탕면은 적색, 글자와 테두리는 흰색으로 한다.",
+   "file": "annex/자동차기준_별표5의3_어린이보호표지.txt",
+   "meaningKo": "정지판은 빨간 바탕에 흰 글씨다"
+  },
+  {
+   "ref": "R9",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 5의3 제1호",
+   "force": "must",
+   "quote": "바탕은 청색, 글씨는 노란색으로 한다.",
+   "file": "annex/자동차기준_별표5의3_어린이보호표지.txt",
+   "meaningKo": "어린이 보호 표지는 파란 바탕에 노란 글씨다"
+  },
+  {
+   "ref": "R10",
+   "law": "현대자동차: 카운티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전 장 mm 6,375 7,110 7,710",
+   "file": "web/vehicle_hyundai_county_2026_10_spec.txt",
+   "meaningKo": "작은 버스(카운티)는 길이 6.4~7.7 m다"
+  },
+  {
+   "ref": "R11",
+   "law": "현대자동차: 카운티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전 폭 mm 2,035",
+   "file": "web/vehicle_hyundai_county_2026_10_spec.txt",
+   "meaningKo": "카운티는 폭 2.035 m다"
+  },
+  {
+   "ref": "R12",
+   "law": "현대자동차: 카운티 제원표",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "전 고 mm 2,795",
+   "file": "web/vehicle_hyundai_county_2026_10_spec.txt",
+   "meaningKo": "카운티는 높이 2.795 m다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "학교 앞 그림에 꼭 필요하다. 색과 정지판만 더하면 된다",
+ "order": 156
+}

@@ -42,24 +42,74 @@ const codes=new Set(['street_furniture.fence','street_furniture.construction_fen
  'road.lane.bike','drainage.trench','curb.straight.high','curb.straight.low'])
 const supports=code=>codes.has(code)
 const reject=(message,blockerId)=>({items:[],existing:null,issue:blockerId?{message,blockerId}:{message}})
-const limit=()=>reject('한 장면에는 물체 3,000개, 부품 10,000개까지 놓을 수 있습니다.')
-function plan(objects,seed,point=seed.position,layout){
- const {code,options={},position:p}=seed
- if(!supports(code))return reject('줄로 놓을 수 없는 시설입니다.')
+const limit=()=>reject('한 장면에는 물체 3,000개, 부품 10,000개까지 놓을 수 있어요.')
+// Where a row begins that goes on from another one: in line behind its open end,
+// or else at its side on the nearest joint. The last piece of a row stands for
+// its open end, where the two then close a corner. `hand` is the spot that was
+// pressed and `last` the end of the row drawn just before, if this one begins
+// where that one was released.
+function goOn(objects,{code,position},axis,to,{hand,last,reach},step,depth){
+ const rows=objects.filter(o=>o.code===code&&!o.options?.mount&&o.position[2]===position[2])
+  .map(o=>({at:frame(o),half:step*(o.options?.repeat||1)/2}))
+ const covers=({at,half},p,more=0)=>{
+  const [a,b]=at.local(p)
+  return Math.abs(a)<=half+more&&Math.abs(b)<=(more?1:depth/2)
+ }
+ const start=last&&!rows.some(r=>covers(r,hand))?last:hand
+ const close=rows.map(row=>{
+  const {at,half}=row,[u,v]=at.local(start)
+  const end=[-half,half].filter(n=>(u-n)*Math.sign(n)>=-step&&!rows.some(r=>r!==row&&covers(r,at.world(n+Math.sign(n)))))
+   .sort((a,b)=>Math.abs(a-u)-Math.abs(b-u))[0]
+  return {at,half,u,v,end,level:axis.parallel(at),far:Math.hypot(Math.max(0,Math.abs(u)-half),v)}
+ }).filter(r=>Math.abs(r.v)<=reach&&Math.abs(r.u)<=r.half+reach).sort((a,b)=>a.far-b.far)
+ for(const {at,end,level} of close){
+  const s=Math.sign(end),on=level&&end!=null?(at.local(to)[0]-end)*s:0
+  if(on>0)return {position:at.world(end+s*step/2),span:on}
+ }
+ // Drawing back along a row that is there only fills its gaps.
+ if(rows.some(r=>axis.parallel(r.at)&&(covers(r,hand)||covers(r,position,step/2+1))))return null
+ const side=close.find(({at})=>Math.abs(axis.u*at.u+axis.v*at.v)<1e-9)
+ if(!side)return null
+ const {at,half,u,end}=side,b=at.local(to)[1]
+ const joint=end==null?Math.max(-half,Math.min(half,Math.round((u+half)/step)*step-half)):end-Math.sign(end)*depth/2
+ return {position:at.world(joint,(Math.sign(b)||1)*(depth+step)/2),span:Math.abs(b)-depth/2}
+}
+// `near` tells where the hand pressed. Without it the row does not look for
+// others to go on from. `blocked` knows what else a piece may not stand on, also
+// the `edge` of a raised lot, where each kind of row leaves out a place.
+function plan(objects,seed,point=seed.position,layout,near,blocked=()=>null){
+ const {code,options={}}=seed
+ let p=seed.position
+ if(!supports(code))return reject('줄로 놓을 수 없는 시설이에요.')
  const catalogue=root.ATLAS.items,meta=catalogue[code],rules=root.AtlasConstraints
  const [step,depth]=meta.design.dimensions
  const tile=meta.stretchPolicy.mode==='tile',max=tile?meta.stretchPolicy.max:1
+ // A fence or a hedge leaves out the pieces that would stand in something else
+ // and goes on behind it. A kerb, a drain or a lane is of no use with gaps.
+ const gaps=code!==bike&&rules.loose(seed)
+ const check=item=>rules.check(objects,null,item)||blocked(item,count>1)
  let rotation=seed.rotation,axis=frame(seed)
  const [along,across]=axis.local(point)
  // Keep the facing of a snapped or manually turned strip when drawing backwards.
  // A click, small pointer jitter or a diagonal tie keeps the preview orientation.
- const threshold=code===bike||code==='drainage.trench'?step/2:300
- if(!options.directionLocked&&!options.mapAngleDeg&&!options.mapRoadId&&Math.abs(across)>Math.max(threshold,Math.abs(along))){
+ // On a map a row goes along its street, unless the stroke clearly crosses it.
+ // Then the row has left the street and no longer turns with it.
+ const threshold=code===bike||code==='drainage.trench'?step/2:300,hosted=options.mapAngleDeg||options.mapRoadId
+ const turned=!options.directionLocked&&Math.abs(across)>Math.max(threshold,Math.abs(along)*(hosted?2:1))
+ if(turned){
   rotation=(rotation+90)%360
   axis=frame(seed,rotation)
  }
- const distance=axis.local(point)[0],sign=Math.sign(distance)||1
- const count=1+Math.round(Math.abs(distance)/step+1e-10)
+ let distance=axis.local(point)[0],count=1+Math.round(Math.abs(distance)/step+1e-10)
+ const to=near&&point.map((n,i)=>i<2?n-p[i]+near.hand[i]:n)
+ const from=gaps&&near&&Math.abs(distance)>300&&goOn(objects,seed,axis,to,near,step,depth)
+ if(from){
+  p=from.position
+  axis=frame({...seed,position:p},rotation)
+  distance=axis.local(to)[0]
+  count=Math.max(1,Math.round(from.span/step))
+ }
+ const sign=Math.sign(distance)||1
  if(!Number.isFinite(count)||count>10000)return limit()
 
  // Project existing footprints into module coordinates once. Retracing aligned
@@ -83,27 +133,50 @@ function plan(objects,seed,point=seed.position,layout){
    return {items:[],issue:null,existing:o.instanceId}
   const [at,offset]=axis.local(o.position)
   const first=sign*at/step-(repeat-1)/2,start=Math.round(first),end=start+repeat
-  if(!same||!axis.parallel(other)||Math.abs(offset)>1e-6||Math.abs(start-first)>1e-9)
-   return reject(catalogue[o.code].nameKo+'와 겹칩니다. 끝에 맞춰 시작하세요.',o.instanceId)
+  if(!same||!axis.parallel(other)||Math.abs(offset)>1e-6||Math.abs(start-first)>1e-9){
+   if(gaps)continue
+   return reject(rules.josa(catalogue[o.code].nameKo,'와','과')+' 겹쳐요. 끝에 맞춰 시작하세요.',o.instanceId)
+  }
   if(start<=0&&end>0)existing=o.instanceId
   for(let i=Math.max(0,start);i<Math.min(count,end);i++)occupied.add(i)
  }
  if(parts+count-occupied.size>10000)return limit()
- const items=[]
+ const items=[],left=[]
+ const piece=(i,repeat)=>{
+  const position=axis.world(sign*step*(i+(repeat-1)/2)),item={code,options:{...options},position,rotation}
+  if(tile)item.options.repeat=repeat
+  if(turned)delete item.options.mapRoadId
+  if(layout)position[2]=root.AtlasGround.foundation(objects,item,null,layout).z+(options.liftMm||0)
+  return item
+ }
  for(let i=0;i<count;){
   if(occupied.has(i)){i++;continue}
   if(objects.length+items.length>=3000)return limit()
   let repeat=1
   while(repeat<max&&i+repeat<count&&!occupied.has(i+repeat))repeat++
-  const position=axis.world(sign*step*(i+(repeat-1)/2)),item={code,options:{...options},position,rotation}
-  if(tile)item.options.repeat=repeat
-  if(layout)position[2]=root.AtlasGround.surface(objects,position,null,layout).z+(options.liftMm||0)
-  const issue=rules.check(objects,null,item)
-  if(issue)return {items:[],issue,existing:null}
-  items.push(item)
-  i+=repeat
+  let item=piece(i,repeat),issue=check(item)
+  // Where the edge lies between two pieces, one strip ends and the next one begins.
+  if(issue?.edge&&!check(piece(i,1)))while(issue?.edge&&repeat>1){
+   item=piece(i,--repeat)
+   issue=check(item)
+  }
+  if(!issue){
+   items.push(item)
+   i+=repeat
+   continue
+  }
+  const taken=[]
+  if(gaps||issue.edge)for(let n=i;n<i+repeat;n++){
+   const reason=repeat>1?check(piece(n,1)):issue
+   if(!reason||!gaps&&!reason.edge)continue
+   taken.push(reason)
+   occupied.add(n)
+  }
+  if(!taken.length)return {items:[],issue,existing:null}
+  left.push(...taken)
  }
- return {items,issue:null,existing:items.length?null:existing}
+ if(!items.length&&left.length)return {items,issue:left[0],existing:null}
+ return {items,issue:null,existing:items.length?null:existing,...(left.length?{left}:{})}
 }
 root.AtlasModuleRow={supports,plan,bike,bikeMarks,markEvery,frame}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasModuleRow

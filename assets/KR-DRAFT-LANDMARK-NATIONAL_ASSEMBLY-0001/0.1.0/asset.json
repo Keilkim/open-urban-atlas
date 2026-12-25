@@ -1,0 +1,121 @@
+{
+  "assetId": "KR-DRAFT-LANDMARK-NATIONAL_ASSEMBLY-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landmark.national_assembly",
+  "nameKo": "국회의사당",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDMARK-NATIONAL_ASSEMBLY-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      122000,
+      81000,
+      68000
+    ],
+    "attributes": {
+      "floorCount": {
+        "value": 7,
+        "status": "known",
+        "basis": "designed"
+      },
+      "roofType": {
+        "value": "mixed",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 68000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -61000,
+      -40500
+    ],
+    [
+      61000,
+      -40500
+    ],
+    [
+      61000,
+      40500
+    ],
+    [
+      -61000,
+      40500
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/landmark.js",
+  "photoProtocol": "facade",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -87982,
+        -89580,
+        175966,
+        140412
+      ],
+      "sha256": "f22a08c6b9fcb741a6176c6bb451217f326a4879b9016e103485bb6ecaf973bc"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -87982,
+        -89580,
+        175966,
+        140412
+      ],
+      "sha256": "09615988833f0bfeade3dc1d0780b27e6044b7941100d3b1b9ab9b30dbd540b1"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -87982,
+        -89580,
+        175966,
+        140412
+      ],
+      "sha256": "cb3b470890fa12c2e4c3951a434a96acd836f29553be6f8273d097b97e26adb3"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -87982,
+        -89580,
+        175966,
+        140412
+      ],
+      "sha256": "bd3dad7cf65f3abc314d391308836d5f42db951417faf4cc8e51f0c396e4804a"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "curbFill",
+    "outerStroke",
+    "roofFill",
+    "sidewalkFill",
+    "windowFill"
+  ]
+}

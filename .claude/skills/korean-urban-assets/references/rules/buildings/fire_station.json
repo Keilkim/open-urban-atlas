@@ -1,0 +1,299 @@
+{
+ "id": "fire_station",
+ "nameKo": "119안전센터·소방서",
+ "aliases": [
+  "소방서",
+  "안전센터",
+  "구조대"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.fire_station",
+ "descriptionKo": "큰 차고 문이 나란한 건물. 뒤에 높은 훈련탑이 있고 앞은 큰길이다.",
+ "parts": [
+  "차고 문",
+  "사무실 층",
+  "훈련탑",
+  "앞마당",
+  "빨간 띠",
+  "간판",
+  "경광등"
+ ],
+ "params": [
+  {
+   "key": "bays",
+   "labelKo": "차고 칸 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "펌프차 2대·물탱크차 1대가 기본이고(R8) 구급차 한 칸을 더했다"
+  },
+  {
+   "key": "truckGapMm",
+   "labelKo": "차와 차 사이",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "차와 옆벽은 1.8 m, 앞뒤는 1 m 이상. 4칸이면 차고 폭이 약 20 m가 된다"
+  },
+  {
+   "key": "garageHeightMm",
+   "labelKo": "차고 층 높이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "floors",
+   "labelKo": "사무실 층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 3,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "towerHeightMm",
+   "labelKo": "훈련탑 높이",
+   "unit": "mm",
+   "min": 9000,
+   "max": 12000,
+   "default": 12000,
+   "step": 3000,
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "3층 9 m, 4층 12 m. 바닥은 10 × 6 m(가장 큰 소방서는 10 × 8 m)"
+  },
+  {
+   "key": "redSharePct",
+   "labelKo": "빨간색 비율",
+   "unit": "%",
+   "min": null,
+   "max": 30,
+   "default": 20,
+   "step": 5,
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ],
+   "note": "바깥 면의 30 %를 넘지 않는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "119안전센터",
+    "소방서"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "key": "tower",
+   "labelKo": "훈련탑",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "119안전센터",
+   "params": {
+    "kind": "119안전센터",
+    "bays": 3,
+    "floors": 2,
+    "towerHeightMm": 9000
+   },
+   "whyKo": "동네 센터"
+  },
+  {
+   "nameKo": "큰 안전센터",
+   "params": {
+    "kind": "119안전센터",
+    "bays": 4,
+    "floors": 3,
+    "towerHeightMm": 12000
+   },
+   "whyKo": "도시 큰길가"
+  },
+  {
+   "nameKo": "소방서",
+   "params": {
+    "kind": "소방서",
+    "bays": 7,
+    "floors": 4,
+    "towerHeightMm": 12000
+   },
+   "whyKo": "구·시마다 하나"
+  }
+ ],
+ "relations": [
+  {
+   "with": "vehicle.fire_truck",
+   "ruleKo": "차고 한 칸에 한 대씩 들어간다",
+   "refs": []
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "폭 15 m 이상이거나 왕복 3차로 이상인 길에 붙인다. 차를 돌릴 자리(반지름 12 m)가 있으면 예외",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "with": "sidewalk.driveway",
+   "ruleKo": "차고 앞 보도는 낮춘다",
+   "refs": []
+  },
+  {
+   "with": "parking.lot",
+   "ruleKo": "안전센터 7~9대, 소방서 35~45대",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제5조",
+   "force": "must",
+   "quote": "소방청사 부지는 소방차량의 원활한 출동과 교통 흐름을 고려하여 폭이 15미터 이상이거나 왕복 3차로 이상인 도로에 인접하여야 한다. 다만, 소방차량의 회전에 필요한 공간을 반지름 12미터 이상으로 확보하고",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "큰길에 붙인다"
+  },
+  {
+   "ref": "R2",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제11조제3항",
+   "force": "must",
+   "quote": "차량의 전ㆍ후면은 1 m 이상, 차량 간 측면은 최소 2 m 이상, 차량과 측벽과의 간격은 1.8 m 이상의 여유 거리를 확보한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "차고 안 간격"
+  },
+  {
+   "ref": "R3",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제11조제4항",
+   "force": "must",
+   "quote": "차고는 5 m 이상의 층고를 확보해야 한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "차고 높이"
+  },
+  {
+   "ref": "R4",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "안전센터 10×6×12m(4층) 10×6×9m(3층) 10×6×9m(3층)",
+   "file": "annex/소방청사규정_별표1_면적기준.txt",
+   "meaningKo": "안전센터 훈련탑(왼쪽부터 1·2·3급)"
+  },
+  {
+   "ref": "R5",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "소방서 10×8×12m(4층) 10×6×12m(4층) 10×6×9m(3층)",
+   "file": "annex/소방청사규정_별표1_면적기준.txt",
+   "meaningKo": "소방서 훈련탑"
+  },
+  {
+   "ref": "R6",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제17조",
+   "force": "must",
+   "quote": "건축물 전체 적용비중은 외부면적 대비 30퍼센트를 넘지 않도록 한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "빨간색을 너무 많이 쓰지 않는다"
+  },
+  {
+   "ref": "R7",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "소방서    540㎡(45대)      480㎡(40대)  420㎡(35대)   「주차장법」 및 지자체\n   주차장                                                     조례\n         안전센터    108㎡(9대)        96㎡(8대)    84㎡(7대)",
+   "file": "annex/소방청사규정_별표1_면적기준.txt",
+   "meaningKo": "주차장 넓이와 대수(왼쪽부터 1·2·3급)"
+  },
+  {
+   "ref": "R8",
+   "law": "소방력 기준에 관한 규칙",
+   "article": "별표 1 제2호가목1)",
+   "force": "must",
+   "quote": "2대를 기본으로 배치하고",
+   "file": "annex/소방력기준규칙_별표1_차량배치.txt",
+   "meaningKo": "안전센터의 펌프차 수"
+  },
+  {
+   "ref": "R9",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제14조제3항",
+   "force": "recommended",
+   "quote": "소방청사는 증ㆍ개축이 용이한 일자형 구조로 한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "건물은 곧은 네모"
+  },
+  {
+   "ref": "R10",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제14조제1항",
+   "force": "must",
+   "quote": "건축물에 대한 건폐율과 용적률을 준수한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "용도지역의 건폐율·용적률을 지킨다"
+  },
+  {
+   "ref": "R11",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호바목",
+   "force": "must",
+   "quote": "지역자치센터, 파출소, 지구대, 소방서, 우체국, 방송국, 보건소, 공공도서관, 건강보험공단 사무소 등 주민의 편의를 위하여 공공업무를 수행하는 시설로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 1천 제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "1천㎡ 미만이면 제1종 근린생활시설, 넘으면 업무시설(공공업무시설)로 본다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "모양과 크기는 용도지역과 무관하다. 땅을 고를 때만 건폐율·용적률을 본다(R10)."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "큰길마다 있고 차고 높이·훈련탑 크기가 규정에 있다",
+ "unknownsKo": [
+  "차고 문의 폭과 높이"
+ ],
+ "order": 243
+}

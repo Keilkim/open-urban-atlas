@@ -1,0 +1,200 @@
+{
+ "id": "kick_scooter",
+ "nameKo": "전동킥보드",
+ "aliases": [
+  "개인형 이동장치",
+  "공유 킥보드",
+  "PM"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.kick_scooter",
+ "descriptionKo": "서서 타는 작은 전기 탈것. 법에서는 개인형 이동장치라고 하고 시속 25 km가 넘으면 힘이 끊긴다. 한 사람만 탄다.",
+ "parts": [
+  "발판",
+  "손잡이 기둥",
+  "앞바퀴와 뒷바퀴",
+  "앞등",
+  "번호 스티커"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1210,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "세그웨이 MAX G2 크기(큰 편). 공유 킥보드의 크기는 찾지 못했다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 570,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1264,
+   "step": 5,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "state",
+   "labelKo": "모습",
+   "options": [
+    "세워 둠",
+    "타고 감",
+    "쓰러져 있음"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "전동킥보드",
+    "전동이륜평행차",
+    "전기자전거"
+   ],
+   "basis": "law",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "세워 둔 킥보드",
+   "params": {},
+   "whyKo": "지하철 출입구 옆",
+   "choices": {
+    "state": "세워 둠"
+   }
+  },
+  {
+   "nameKo": "사람이 탄 킥보드",
+   "params": {},
+   "whyKo": "한 사람만 탄다",
+   "choices": {
+    "state": "타고 감"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.pm_parking",
+   "ruleKo": "정해진 자리에 세운다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "road.lane.bike",
+   "ruleKo": "자전거도로로 다닌다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "세그웨이: 전동킥보드 MAX G2 제원",
+   "article": "제원표",
+   "force": "recommended",
+   "quote": "Dimesions (L*W*H)1210*570*1264",
+   "file": "web/vehicle_segway_max_g2_ap.txt",
+   "meaningKo": "큰 전동킥보드는 1.21 × 0.57 × 1.264 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "제2조의3",
+   "force": "must",
+   "quote": "1. 전동킥보드 2. 전동이륜평행차 3. 전동기의 동력만으로 움직일 수 있는 자전거",
+   "file": "statutes/도로교통법__시행규칙.md",
+   "meaningKo": "전동킥보드, 두 바퀴가 나란한 전동차, 페달 없이 가는 전기자전거가 개인형 이동장치다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일련번호 320의2",
+   "force": "must",
+   "quote": "개인형 이동장치가 주차할 수 있는 장소 및 필요한 지점 또는 구간의 도로 우측에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "킥보드 주차장 표지를 길 오른쪽에 세운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법",
+   "article": "제2조제8호",
+   "force": "must",
+   "quote": "자전거 및 개인형 이동장치가 통행할 수 있도록 설치된",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "전동킥보드는 자전거도로로 다닌다. (내려받은 본문은 2027-04-14 시행본이고 이 정의는 이번 개정으로 바뀌지 않았다)"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법",
+   "article": "제2조제19호의2",
+   "force": "must",
+   "quote": "시속 25킬로미터 이상으로 운행할 경우 전동기가 작동하지 아니하고 차체 중량이 30킬로그램 미만인 것",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "시속 25 km에서 멈추고 30 kg보다 가볍다. (내려받은 본문은 2027-04-14 시행본이고 이 정의는 이번 개정으로 바뀌지 않았다)"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "제33조의3",
+   "force": "must",
+   "quote": "전동킥보드 및 전동이륜평행차의 경우: 1명",
+   "file": "statutes/도로교통법__시행규칙.md",
+   "meaningKo": "전동킥보드는 한 사람만 탄다"
+  },
+  {
+   "ref": "R7",
+   "law": "바이라인네트워크(2026-12-03): 공유 모빌리티 의견 조사",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "최고속도 시속 25km에서 20km로 하향 등의 내용을 담은 ‘개인형 이동수단의 안전 및 관리에 관한 법률안’이 계류돼 있다.",
+   "file": "web/pm_law_byline_192883.txt",
+   "meaningKo": "전동킥보드 법안이 2026년 12월 초 현재 국회에 있다. 통과되면 최고 속도가 20 km로 낮아진다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "요즘 거리에 아주 흔하고 작아서 만들기 쉽다",
+ "unknownsKo": [
+  "법에는 무게와 속도만 있고 크기 한계는 없다",
+  "법안이 통과되면 최고 속도가 시속 20 km로 바뀔 수 있다(2026년 12월 3일 기사)"
+ ],
+ "order": 157
+}

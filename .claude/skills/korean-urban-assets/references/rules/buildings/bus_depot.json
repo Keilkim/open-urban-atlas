@@ -1,0 +1,102 @@
+{
+ "id": "bus_depot",
+ "nameKo": "버스 차고지",
+ "aliases": [
+  "공영차고지",
+  "버스 차고"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.bus_depot",
+ "descriptionKo": "버스를 줄지어 세우는 넓은 마당. 세차기·정비고·충전기가 있다.",
+ "parts": [
+  "버스 자리",
+  "정비고",
+  "세차기",
+  "충전기",
+  "사무실",
+  "울타리"
+ ],
+ "params": [
+  {
+   "key": "areaPerBusM2",
+   "labelKo": "버스 한 대 땅 넓이",
+   "unit": "m2",
+   "min": 23,
+   "max": null,
+   "default": 40,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R3"
+   ],
+   "note": "큰 버스 36~40㎡, 중간 버스 23~26㎡ 안에서 맡은 관청이 정한다(R3). 전세버스와 마을버스 회사의 등록 기준이다"
+  },
+  {
+   "key": "buses",
+   "labelKo": "버스 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 20,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "마을버스 차고",
+   "params": {
+    "buses": 10,
+    "areaPerBusM2": 26
+   },
+   "whyKo": "중간 크기 버스를 세우는 작은 차고"
+  },
+  {
+   "nameKo": "공영차고지",
+   "params": {
+    "buses": 80
+   },
+   "whyKo": "큰 차고"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "여객자동차 운수사업법 시행규칙",
+   "article": "별표 3 제2호",
+   "force": "must",
+   "quote": "가. 전세버스운송사업\n36㎡～40㎡\n 1) 대 형\n23㎡～26㎡",
+   "file": "annex/여객자동차운수사업법시행규칙_별표3_등록기준.txt",
+   "meaningKo": "큰 버스와 중간 버스 한 대에 필요한 차고 넓이. 표의 칸이 어긋나 있어 36~40이 대형, 23~26이 중형이다"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 1 제20호아목",
+   "force": "must",
+   "quote": "에 따른 차고 및 주기장(駐機場)",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 자동차 관련 시설"
+  },
+  {
+   "ref": "R3",
+   "law": "여객자동차 운수사업법 시행규칙",
+   "article": "별표 3 제2호 비고 4",
+   "force": "must",
+   "quote": "위 표에 따른 대당 면적기준의 범위에서 관할 관청이 정한다.",
+   "file": "annex/여객자동차운수사업법시행규칙_별표3_등록기준.txt",
+   "meaningKo": "한 대당 넓이는 표의 범위 안에서 맡은 관청이 정한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "넓이는 버스 수로 정한다. 둘 수 있는 용도지역은 도시계획시설규칙 제32조가 정한다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "도시 가장자리의 넓은 시설이다",
+ "order": 304
+}

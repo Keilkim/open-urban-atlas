@@ -241,3 +241,78 @@ for(const r of [0,90,180,270]){
   assert(fit(crossingAt(12500),bend))
 }
 console.log('PASS · crossing assemblies need a continuous straight deck in all four directions')
+
+// A street or a sidewalk that is moved keeps its direction, and a lot is no
+// sidewalk: a street that is carried over one does not turn to run along it.
+for(const r of [0,90,180,270]){
+  const across=(r+90)%360,back=(r+180)%360
+  const walk=obj(tile,0,0,r,{repeat:8,walkHeightMm:150}),lot=obj(tile,0,0,r,{site:true,walkHeightMm:150})
+  const beside=a=>obj(road,...world(walk,0,5200),a,{roadWidthMm:7200})
+  assert.equal(resolve(beside(across),[walk],100,600).rotation,r)
+  assert.equal(resolve(beside(across),[walk],100,600,false).rotation,across)
+  const along=resolve(beside(back),[walk],100,600,false)
+  assert.equal(along.rotation,back)
+  assert.deepEqual(along.position,[...world(walk,0,5100),0])
+  for(const turns of [true,false]){
+    const out=resolve(beside(across),[lot],100,600,turns)
+    assert.deepEqual([out.rotation,out.label],[across,''])
+  }
+  const strip=a=>obj(tile,...world(walk,0,3100),a,{repeat:8,walkHeightMm:150})
+  assert.equal(resolve(strip(across),[walk],100,600,false).rotation,across)
+  assert.deepEqual(resolve(strip(back),[walk],100,600,false).position,[...world(walk,0,3000),0])
+  assert.equal(resolve(strip(r),[lot],100,600,false).label,'대지 옆에 맞춤')
+}
+// An arm that is pulled a little and springs back is the same as before.
+for(const set of [obj(junction,0,0),obj(junction,0,0,90,{roadWidthMm:7200})])for(const options of [{lengthMm:20000},{lengthMm:20000,roadWidthMm:7200}]){
+  const arm=obj(road,28600,0,0,options),back=resolve({...arm,position:[28600,700,0]},[set],100,900,false)
+  assert.deepEqual([back.position,back.rotation,back.options],[arm.position,arm.rotation,options])
+  assert.equal(resolve({...arm,position:[28600,700,0],options:{lengthMm:20000,roadWidthMm:6000}},[set],100,900,false).options.roadWidthMm,7200)
+}
+console.log('PASS · what is moved keeps its direction, a lot does not turn a street')
+
+// A crossing that is let go off its street, past an end or on another crossing goes
+// to the nearest spot that has room for it, the signals and the dropped kerbs.
+{
+  const spot=snap.crossingSpot
+  let found=0
+  for(const r of [0,90,180,270]){
+    const a=obj(road,400,-900,r,{lengthMm:40000}),b=obj(road,...world(a,0,30000),r,{lengthMm:40000,roadWidthMm:9600})
+    const at=(x,y,options={})=>({...obj(cross,...world(a,x,y),0,{widthMm:3000,...options}),instanceId:'moved'})
+    const there=(x,options={},id='there')=>({...obj(cross,...world(a,x,0),r,{widthMm:3000,roadWidthMm:7200,...options}),instanceId:id})
+    const go=(item,objects,reach=60000)=>spot(item,objects,{reach,step:100})
+    const is=(result,x,y=0)=>{
+      assert.deepEqual(result?.position.map(n=>Math.round(n)+0),[...world(a,x,y),0].map(n=>Math.round(n)+0))
+      assert.equal(result.rotation,r);found++
+    }
+    is(go(at(5000,9000),[a,b]),5000)
+    is(go(at(5000,-52000),[a,b]),5000)
+    assert.equal(go(at(5000,-52000),[a,b],40000),undefined)
+    // The hand is nearer to the other street, whose width it takes.
+    is(go(at(-2000,21000),[a,b]),-2000,30000)
+    assert.equal(go(at(-2000,21000),[a,b]).options.roadWidthMm,9600)
+    // Past the end the whole band has to stay on the street.
+    for(const side of [-1,1])is(go(at(side*26000,2000),[a]),side*18500)
+    // Beside another one, on the side of the hand and with room for the masts.
+    for(const side of [-1,1]){
+      is(go(at(3000+side*400,side*3000),[a,there(3000)]),3000+side*6000)
+      is(go(at(3000+side*400,0,{signals:false}),[a,there(3000,{signals:false})]),3000+side*3000)
+      is(go(at(3000+side*400,0,{widthMm:6000}),[a,there(3000)]),3000+side*7500)
+    }
+    // Sidewalks take the room for the landings, too.
+    const walks=[-5100,5100].map(y=>obj(tile,...world(a,0,y),r,{lengthMm:40000,walkHeightMm:150}))
+    for(const side of [-1,1])is(go(at(side*200,0),[a,...walks,there(0)]),side*6000)
+    // Two that stand close together leave no room between them.
+    const pair=[a,there(-3000),there(3000,{},'next')]
+    is(go(at(300,0),pair),9000)
+    is(go(at(-300,0),pair),-9000)
+    for(const item of [at(300,0),at(-300,6000),at(18000,9000)])assert.equal(snap.crossingTaken({...item,...go(item,pair)},pair),null)
+    // Near an end there is only one side left. A full street has no spot at all.
+    is(go(at(18000,0),[a,there(17000)]),11000)
+    const short={...a,options:{lengthMm:8000}}
+    assert.equal(go(at(300,0),[short,there(0)]),undefined)
+    // The mouth of a side street is no place for one.
+    const side=obj(road,...world(a,0,15000),(r+90)%360,{lengthMm:30000}),out=go(at(500,9000),[a,side])
+    assert.equal(out.rotation%180,(r+90)%180)
+  }
+  console.log('PASS · '+found+' crossings that were let go off their street or on another crossing')
+}

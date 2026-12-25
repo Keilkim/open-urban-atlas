@@ -1,0 +1,90 @@
+{
+ "id": "grit_box",
+ "nameKo": "제설함(모래·염화칼슘 상자)",
+ "aliases": [
+  "적사함",
+  "모래함"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.grit_box",
+ "descriptionKo": "눈 올 때 뿌릴 모래와 염화칼슘을 넣어 둔 길가 상자.",
+ "parts": [
+  "뚜껑 달린 상자",
+  "표지"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "가로",
+   "unit": "mm",
+   "min": 600,
+   "max": 1500,
+   "default": 1000,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 600,
+   "max": 1200,
+   "default": 900,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보통 상자",
+   "params": {
+    "widthMm": 1000,
+    "heightMm": 900
+   },
+   "whyKo": "언덕길 입구"
+  },
+  {
+   "nameKo": "작은 상자",
+   "params": {
+    "widthMm": 700,
+    "heightMm": 700
+   },
+   "whyKo": "골목"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "가파르거나 굽은 길, 자주 어는 곳에 두고 찾기 쉽게 표지를 단다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "10-2-4 제설시설",
+   "force": "recommended",
+   "quote": "깃발이나 푯말을 설치하여 관리자와 도로 이용자가 쉽게 찾을 수 있도록 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "모래 상자에는 찾기 쉽게 깃발이나 푯말을 단다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "언덕길과 골목 입구에 흔한 작은 물건이다",
+ "unknownsKo": [
+  "상자 크기는 자료에 없다"
+ ],
+ "order": 59
+}

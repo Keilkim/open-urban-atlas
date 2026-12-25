@@ -1,0 +1,88 @@
+{
+ "id": "climbing_lane",
+ "nameKo": "오르막차로",
+ "aliases": [
+  "저속차로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.lane.climbing",
+ "descriptionKo": "긴 오르막에서 느린 트럭이 비켜 가도록 오른쪽에 하나 더 붙인 차로.",
+ "parts": [
+  "오르막차로",
+  "흰 점선",
+  "표지"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3250,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "note": "옆 차로와 같은 폭으로 한다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "고갯길 오르막",
+   "params": {
+    "laneWidthMm": 3250
+   },
+   "whyKo": "오른쪽 바깥에 붙인다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "옆 차로와 폭이 같다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제26조제2항",
+   "force": "must",
+   "quote": "오르막차로의 폭은 본선의 차로폭과 같게 설치하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "오르막차로는 옆 차로와 같은 폭이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 이상 │3.25 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 60 km면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "80 이상 │3.50 │3.25 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 80 km면 차로 폭 3.25 m"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "긴 고갯길에만 있다",
+ "order": 57
+}

@@ -1,0 +1,166 @@
+{
+ "id": "pedal_boat",
+ "nameKo": "오리배",
+ "aliases": [
+  "페달보트",
+  "백조보트",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.pedal",
+ "descriptionKo": "발로 페달을 밟아 가는 작은 놀이배. 백조나 오리 모양이 많다. 법에서는 유선(놀이용 배)에 든다.",
+ "parts": [
+  "배 몸통",
+  "지붕",
+  "백조 머리",
+  "좌석",
+  "페달"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3400,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "외국 회사 제품의 크기다(11피트 1인치). 국내 제품 크기는 찾지 못했다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1800,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "같은 제품의 크기다(6피트)"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "물 위 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "백조 머리까지. 그림용 값"
+  },
+  {
+   "key": "seats",
+   "labelKo": "타는 사람 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "reference",
+   "refs": [
+    "R2"
+   ],
+   "note": "2인승은 그림용으로 줄인다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "모양",
+   "options": [
+    "백조",
+    "오리",
+    "머리 없는 지붕배"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "4인승 백조배",
+   "params": {
+    "shape": "백조",
+    "seats": 4,
+    "lengthMm": 3400,
+    "widthMm": 1800
+   },
+   "whyKo": "어른 네 명"
+  },
+  {
+   "nameKo": "2인승 오리배",
+   "params": {
+    "shape": "오리",
+    "seats": 2,
+    "lengthMm": 2600,
+    "widthMm": 1600
+   },
+   "whyKo": "그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.dock_floating",
+   "ruleKo": "낮은 뜬 바닥 옆에 여러 척을 나란히 묶어 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "Direct Boats 백조 페달보트 제원",
+   "article": "제원표 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "Length 11'1\" Width 6'",
+   "file": "web/water_swanboat_direct.txt",
+   "meaningKo": "백조 모양 페달보트는 길이 약 3.4 m, 폭 약 1.8 m다(미국 제품)."
+  },
+  {
+   "ref": "R2",
+   "law": "Direct Boats 백조 페달보트 제원",
+   "article": "제원표 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "4 Adults Weight Capacity",
+   "file": "web/water_swanboat_direct.txt",
+   "meaningKo": "어른 4명이 탄다(미국 제품)."
+  },
+  {
+   "ref": "R3",
+   "law": "유선 및 도선 사업법",
+   "article": "제2조제1호",
+   "force": "must",
+   "quote": "\"유선사업\"이란 유선 및 유선장(遊船場)을 갖추고 수상에서 고기잡이, 관광, 그 밖의 유락(遊樂)을 위하여 선박을 대여하거나",
+   "file": "statutes/유선및도선사업법__법률.md",
+   "meaningKo": "유선은 놀거나 구경하려고 타거나 빌리는 배다. 유람선, 오리배가 여기에 든다. (내려받은 본문은 2027-04-14 시행본이고 이 정의는 2012년 개정 뒤 그대로다)"
+  },
+  {
+   "ref": "R4",
+   "law": "유·도선의 규격 및 시설·설비기준",
+   "article": "제4조제1항",
+   "force": "must",
+   "quote": "선박의 길이가 깊이의 10배 또는 너비의 6배를 초과하지 아니하여야 한다. 다만, 페달보트 등 규격기준의 적용이 적합하지 아니한 경우에는 그러하지 아니한다.",
+   "file": "admrules/행정안전부___본부__고시__유·도선의 규격 및 시설·설비기준__본문.md",
+   "meaningKo": "페달보트에는 이 비율을 적용하지 않는다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "한강과 호수에서 가장 눈에 띄는 배다",
+ "unknownsKo": [
+  "국내 오리배의 실제 크기"
+ ],
+ "order": 181
+}

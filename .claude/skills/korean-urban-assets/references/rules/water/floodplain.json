@@ -1,0 +1,321 @@
+{
+ "id": "floodplain",
+ "nameKo": "둔치(고수부지)",
+ "aliases": [
+  "고수부지",
+  "하천공원",
+  "한강공원"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "water.floodplain",
+ "descriptionKo": "물길과 둑 사이의 평평한 땅. 평소에는 공원으로 쓰고 큰 홍수 때는 물에 잠긴다. 그래서 붙박이 건물을 두지 않는다.",
+ "parts": [
+  "잔디밭",
+  "산책로",
+  "자전거길",
+  "작은 운동시설",
+  "물가 비탈"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "둔치 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 30000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 숫자가 없다. 키 큰 나무를 심으려면 둑 쪽과 물 쪽에서 20 m씩 떨어져야 해서 40 m가 넘어야 한다(R12)"
+  },
+  {
+   "key": "heightAboveWaterMm",
+   "labelKo": "평소 물에서 둔치까지 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "법에 숫자가 없다. 그림용 값"
+  },
+  {
+   "key": "sportsPct",
+   "labelKo": "운동시설이 차지하는 넓이",
+   "unit": "%",
+   "min": null,
+   "max": 10,
+   "default": 5,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "공원 넓이 50만㎡ 이하일 때 10%까지, 그보다 넓으면 8%까지다(R13, R14)"
+  },
+  {
+   "key": "crossFallPct",
+   "labelKo": "물 쪽으로 기운 정도",
+   "unit": "%",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 0.5,
+   "basis": "design",
+   "refs": [],
+   "note": "완만하게 기울이라고만 되어 있다(R15)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "use",
+   "labelKo": "쓰임",
+   "options": [
+    "잔디밭",
+    "운동장",
+    "꽃밭과 풀밭",
+    "습지",
+    "캠핑장",
+    "물가 무대"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3",
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "좁은 둔치",
+   "params": {
+    "widthMm": 8000,
+    "heightAboveWaterMm": 1000,
+    "use": "꽃밭과 풀밭",
+    "sportsPct": 0
+   },
+   "whyKo": "산책로와 자전거길만 들어간다"
+  },
+  {
+   "nameKo": "운동장이 있는 둔치",
+   "params": {
+    "widthMm": 60000,
+    "use": "운동장",
+    "sportsPct": 10
+   },
+   "whyKo": "농구대와 골대는 옮기거나 눕힐 수 있는 것으로 둔다"
+  },
+  {
+   "nameKo": "한강공원형 둔치",
+   "params": {
+    "widthMm": 150000,
+    "use": "잔디밭",
+    "sportsPct": 8
+   },
+   "whyKo": "키 큰 나무, 매점, 선착장이 함께 있다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.public_toilet",
+   "ruleKo": "붙박이 화장실과 음수대는 홍수 물 높이보다 위에 둔다. 둔치에는 옮길 수 있는 것만 둔다",
+   "refs": [
+    "R5",
+    "R6"
+   ]
+  },
+  {
+   "with": "street_furniture.bench",
+   "ruleKo": "벤치, 그늘시렁, 조명, 작은 운동시설은 둘 수 있다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "street_furniture.bike_rack",
+   "ruleKo": "지붕 없는 거치대만 둔다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "parking.lot",
+   "ruleKo": "주차장은 꼭 필요한 만큼만 둔다. 소하천 안에는 두지 않는다",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  },
+  {
+   "with": "park.campsite",
+   "ruleKo": "캠핑장은 잘 잠기지 않는 둔치에 두고 한꺼번에 치울 수 있는 시설만 놓는다. 화장실은 홍수 물 높이보다 높은 땅에 짓는다",
+   "refs": [
+    "R10",
+    "R4",
+    "R11"
+   ]
+  },
+  {
+   "with": "park.waterfront",
+   "ruleKo": "둔치를 공원으로 쓰면 수변공원이 된다. 시설과 건물 비율은 공원 표를 따른다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.1(2)①",
+   "force": "must",
+   "quote": "친수지구가 500,000 m² 이하면 부지면적의 10% 이하 면적",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "운동시설은 둔치 공원 넓이의 10% 이하로 둔다."
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.1(9)",
+   "force": "must",
+   "quote": "벤치, 퍼걸러, 조명, 소규모 체육시설과 같은 소규모시설을 제외한 기타 고정식 시설물(건물 포함) 설치는 금한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "둔치에는 벤치, 그늘시렁, 조명, 작은 운동시설만 둔다. 건물은 안 된다."
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.1(3)",
+   "force": "must",
+   "quote": "체육시설 중 축구장 골대, 농구대 및 테니스 지주 등은 홍수 상황에 따라 일시 철거가 가능한 이동식이거나 눕힐 수 있는 구조물로 설계한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "골대와 농구대는 치우거나 눕힐 수 있어야 한다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.8(3)",
+   "force": "must",
+   "quote": "구조물 설치 시 홍수상황에 따라 일시에 철거할 수 있는 이동식 구조물로 계획해야한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "야영장 시설은 한꺼번에 치울 수 있어야 한다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.2(4)",
+   "force": "must",
+   "quote": "음수대, 화장실 등의 고정식 시설 설치 시 계획홍수위보다 높은 위치에 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "붙박이 화장실과 음수대는 홍수 물 높이보다 위에 둔다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천점용허가 세부기준",
+   "article": "제28조의2제1항제1호",
+   "force": "must",
+   "quote": "공작물을 설치하는 경우에는 홍수시 이동이 가능하거나 부유식 구조로 설치하는 방안을 우선 고려하고, 이동이 불가능한 고정구조물은 계획홍수위보다 높은 곳에 설치하는 것을 원칙으로 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "매점·화장실은 옮길 수 있거나 물에 뜨는 것으로 한다. 붙박이는 홍수 물 높이보다 위에 둔다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.7(4)",
+   "force": "must",
+   "quote": "자전거 보관시설은 홍수시를 고려해 계획홍수위 아래 구간에 설치할 경우에는 지붕이 없는 구조로 설치한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둔치의 자전거 거치대에는 지붕을 씌우지 않는다."
+  },
+  {
+   "ref": "R8",
+   "law": "하천점용허가 세부기준",
+   "article": "제28조의2제1항제4호가목",
+   "force": "must",
+   "quote": "하천 이용객 편의 제공을 위하여 필요한 최소 규모로 설치할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "둔치 주차장은 꼭 필요한 만큼만 둔다."
+  },
+  {
+   "ref": "R9",
+   "law": "소하천설계기준",
+   "article": "제9장 4.4.5(1)",
+   "force": "must",
+   "quote": "원칙적으로 소하천공간 내 설치를 지양한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 안에는 주차장을 두지 않는다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.8(2)",
+   "force": "must",
+   "quote": "오토캠핑장의 경우 고정식 기반시설의 조성이 필요하므로 침수빈도가 낮은 고수부지에 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "차가 들어가는 캠핑장은 잘 잠기지 않는 둔치에 둔다."
+  },
+  {
+   "ref": "R11",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 80 05 4.8(5)",
+   "force": "must",
+   "quote": "화장실 등의 고정식 시설은 수리적 안전성을 고려하여 계획홍수위 이상의 토지에 설치하여야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "캠핑장 화장실은 홍수 물 높이보다 높은 땅에 짓는다."
+  },
+  {
+   "ref": "R12",
+   "law": "하천점용허가 세부기준",
+   "article": "제37조제2항제1호",
+   "force": "must",
+   "quote": "제방의 앞비탈기슭 및 저수로 법선에서 20m이상과 제방 앞비탈면과 계획홍수위가 접하는 선에서 25m이상 이격시킬 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "물 흐름을 따로 계산하지 않고 심을 때, 둔치의 키 큰 나무는 둑 아래 끝과 물가에서 20 m 이상 떨어진다."
+  },
+  {
+   "ref": "R13",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.1(2)②",
+   "force": "must",
+   "quote": "친수지구가 500,000 m² 이상 1,000,000m² 미만이면 부지면적의 8% 이하 면적",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "50만~100만㎡ 둔치 공원은 8% 이하다."
+  },
+  {
+   "ref": "R14",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.1(2)③",
+   "force": "must",
+   "quote": "친수지구 부지면적의 8% 이하 면적으로 하되, 100,000m²를 초과하지 않도록 한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "100만㎡ 이상인 곳은 8% 이하이면서 10만㎡까지다."
+  },
+  {
+   "ref": "R15",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.3(6)",
+   "force": "must",
+   "quote": "저수로 쪽으로 완만한 기울기가 형성되도록 하여 횡단적으로 급격한 단락이 발생하지 않도록 한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "둔치는 물 쪽으로 완만하게 기운다."
+  },
+  {
+   "ref": "R16",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 14 20 용어의 정의",
+   "force": "must",
+   "quote": "고수부지: 하도 내의 저수로 및 호안부를 제외한 나머지 부분의 총칭",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "물길 안에서 평소 물이 흐르는 곳과 비탈을 뺀 나머지 땅이 둔치(고수부지)다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "한강공원처럼 누구나 아는 곳이고 놓을 수 있는 것과 없는 것이 분명하다",
+ "order": 170
+}

@@ -61,6 +61,17 @@ def check(browser, source):
         assert p.is_visible('#obstacle'), p.inner_text('#hint')
         assert save()['objects'] == scene['objects']
 
+    def beside(scene, count=1):
+        # It stands clear of everything, and one undo takes it back.
+        assert p.is_hidden('#obstacle') and '빈자리' in p.inner_text('#hint'), p.inner_text('#hint')
+        objects = save()['objects']
+        assert objects[:-count] == scene['objects'], len(objects)
+        assert p.evaluate("""objects=>{const last=objects.at(-1)
+          return !AtlasConstraints.check(objects.slice(0,-1),null,last)}""", objects), objects[-1]
+        key('Control+z')
+        assert save()['objects'] == scene['objects']
+        return objects[-1]['position']
+
     def roundtrip(before, after):
         key('Control+z')
         assert save()['objects'] == before['objects']
@@ -69,19 +80,21 @@ def check(browser, source):
         click('#blank')
         p.set_input_files('#sceneFile', dict(name='mixed.json', mimeType='application/json',
                                              buffer=json.dumps(after).encode()))
-        p.locator('#hint').filter(has_text='작업본을 열었습니다').wait_for(state='attached')
+        p.locator('#hint').filter(has_text='작업본을 열었어요').wait_for(state='attached')
         assert save()['objects'] == after['objects']
 
     try:
         p.goto((ROOT / source).as_uri(), timeout=40000)
         blank()
-        click('#startRoad')
+        click('#tiles [data-code="road.straight"]')
         drag(point(-13000, 0), point(13000, 0))
         place('vehicle.car', 0, 1600)
         car = save()
         assert len(car['objects']) == 2
+        # A taxi that is put down on a car drives up behind it.
         place('vehicle.taxi', 1200, 1650)
-        rejected(car)
+        x, y, _ = beside(car)
+        assert abs(x-5100) < 60 and abs(y-1650) < 60, (x, y)
         tap(6600, 1600)
         taxis = save()
         assert len(taxis['objects']) == 3
@@ -109,13 +122,17 @@ def check(browser, source):
         assert all(o['rotation'] % 180 == 90 for o in turned['objects'])
         roundtrip(wide, turned)
 
-        # A rejected row must leave no fragments on either side of a kit.
+        # A row leaves out the pieces that would stand in the kit, and says so.
         blank()
         place('kit.tree', 0, 0)
         tree = save()
         choose('street_furniture.fence')
         drag(point(-7000, 0), point(7100, 0))
-        rejected(tree)
+        assert '겹치는 3칸은 비워' in p.inner_text('#hint'), p.inner_text('#hint')
+        ends = [o['position'][0] for o in save()['objects'][1:]]
+        assert len(ends) == 2 and ends[1] - ends[0] == 4*3600 and abs(ends[0] + 7000) <= 150, ends
+        p.keyboard.press('Control+z')
+        assert save()['objects'] == tree['objects']
         drag(point(-7000, 2450), point(7100, 2450))
         fenced = save()
         assert len(fenced['objects']) == 6
@@ -131,8 +148,9 @@ def check(browser, source):
         blank()
         place('kit.shade', 0, 0)
         shade = save()
+        # A second bench on the one below it goes beside it.
         place('street_furniture.bench', -750, -350)
-        rejected(shade)
+        beside(shade)
         place('landscape.green_strip', -8000, 0)
         strip = save()
         click('#pointer')
@@ -153,14 +171,14 @@ def check(browser, source):
         place('kit.metro', 0, 0)
         metro = save()
         place('transit.subway_vent', -5800, 300)
-        rejected(metro)
+        beside(metro)
         tap(-5700, 7000)
         assert len(save()['objects']) == 2
         blank()
         place('transit.bus_stop.assembly', 0, 0)
         stop = save()
         place('transit.bus_stop.assembly', 1100, 100)
-        rejected(stop)
+        beside(stop)
         place('street_furniture.bench', 0, 0)
         seated = save()
         assert [o['code'] for o in seated['objects']] == ['transit.bus_stop.assembly', 'street_furniture.bench']

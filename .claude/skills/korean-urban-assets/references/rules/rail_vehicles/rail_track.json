@@ -1,0 +1,384 @@
+{
+ "id": "rail_track",
+ "nameKo": "지상 철길",
+ "aliases": [
+  "기찻길",
+  "선로",
+  "전철 선로"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "rail.track",
+ "descriptionKo": "땅 위에 놓은 레일. 자갈이나 콘크리트 바닥 위에 침목(레일을 받치는 가로 토막)과 레일이 있고, 전기로 달리는 선로에는 기둥과 전차선(열차에 전기를 주는 전선)이 있다.",
+ "parts": [
+  "레일",
+  "침목",
+  "자갈이나 콘크리트 바닥",
+  "전차선",
+  "전차선 기둥",
+  "울타리",
+  "방음벽",
+  "차막이(선로 끝)"
+ ],
+ "params": [
+  {
+   "key": "gaugeMm",
+   "labelKo": "레일 사이(궤간)",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1435,
+   "step": 0,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "모든 기차와 지하철이 같다"
+  },
+  {
+   "key": "trackSpacingMm",
+   "labelKo": "두 선로 가운데 사이",
+   "unit": "mm",
+   "min": 3800,
+   "max": null,
+   "default": 4300,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3",
+    "R4",
+    "R17"
+   ],
+   "note": "시속 70 km까지 3,800부터, 200 km까지 4,000부터, 고속철도(250~350 km)는 4,500부터. 역 안의 옆 선로와는 4,300부터. 표가 그림이라 눈으로 옮겼다"
+  },
+  {
+   "key": "formationHalfMm",
+   "labelKo": "선로 가운데에서 땅 끝까지",
+   "unit": "mm",
+   "min": 4000,
+   "max": null,
+   "default": 4000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ],
+   "note": "전기로 달리는 시속 150 km 이하 선로"
+  },
+  {
+   "key": "wireHeightMm",
+   "labelKo": "레일에서 전차선까지 높이",
+   "unit": "mm",
+   "min": 5000,
+   "max": 5400,
+   "default": 5200,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R6",
+    "R7",
+    "R18"
+   ],
+   "note": "법에는 5천 이상 5천4백 이하라고 적혀 있다. 예외: 이미 있는 터널이나 다리 밑은 더 낮아도 된다"
+  },
+  {
+   "key": "mastOffsetMm",
+   "labelKo": "선로 가운데에서 전선 기둥까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R8"
+   ],
+   "note": "표준값"
+  },
+  {
+   "key": "mastSpacingMm",
+   "labelKo": "전선 기둥 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 65000,
+   "default": 50000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R9"
+   ],
+   "note": "시속 300 km 이상 선로의 한계값이다. 느린 선로는 굽은 정도를 보고 정한다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "bed",
+   "labelKo": "바닥",
+   "options": [
+    "자갈",
+    "콘크리트"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "electric",
+   "labelKo": "전기",
+   "options": [
+    "있음(전차선)",
+    "없음(디젤 기차)"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "side",
+   "labelKo": "옆",
+   "options": [
+    "울타리",
+    "방음벽",
+    "없음"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "시골 한 줄 철길",
+   "params": {
+    "formationHalfMm": 4000
+   },
+   "whyKo": "자갈 바닥에 전선이 없는 선로",
+   "choices": {
+    "bed": "자갈",
+    "electric": "없음(디젤 기차)"
+   }
+  },
+  {
+   "nameKo": "도시의 두 줄 전철 선로",
+   "params": {
+    "trackSpacingMm": 4000,
+    "wireHeightMm": 5200
+   },
+   "whyKo": "양쪽에 방음벽이나 울타리",
+   "choices": {
+    "electric": "있음(전차선)",
+    "side": "방음벽"
+   }
+  },
+  {
+   "nameKo": "고속철도 선로",
+   "params": {
+    "trackSpacingMm": 4500,
+    "mastSpacingMm": 60000
+   },
+   "whyKo": "선로 사이가 넓고 콘크리트 바닥이 많다",
+   "choices": {
+    "bed": "콘크리트"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "rail.level_crossing",
+   "ruleKo": "길과 만나는 곳에 건널목을 둔다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "집, 공원, 놀이터가 가까운 곳에는 울타리를 친다",
+   "refs": [
+    "R10",
+    "R12"
+   ]
+  },
+  {
+   "with": "building.apartment",
+   "ruleKo": "선로 가운데에서 양쪽 2.1 m, 레일 위 6.45 m 안에는 아무것도 두지 않는다",
+   "refs": [
+    "R13",
+    "R14"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시철도건설규칙",
+   "article": "제6조",
+   "force": "must",
+   "quote": "궤간의 치수는 1천435밀리미터로 한다.",
+   "file": "statutes/도시철도건설규칙__국토교통부령.md",
+   "meaningKo": "레일 사이는 1,435 mm다"
+  },
+  {
+   "ref": "R2",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제14조제1항 표(그림을 옮김)",
+   "force": "must",
+   "quote": "70<V≤200 : 4.0",
+   "file": "annex/철도건설기준_제14조_궤도중심간격표_옮김.txt",
+   "meaningKo": "시속 70~200 km 선로 둘은 가운데 사이가 4 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제14조제2항",
+   "force": "must",
+   "quote": "주본선과 나란히 설치하는 부본선 및 측선의 궤도 중심간격은 4.3미터 이상으로 하며",
+   "file": "admrules/국토교통부___본부__고시__철도의 건설기준에 관한 규정__본문.md",
+   "meaningKo": "옆 선로와는 4.3 m 이상 띄운다"
+  },
+  {
+   "ref": "R4",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제14조제1항 표(그림을 옮김)",
+   "force": "must",
+   "quote": "250<V≤350 : 4.5",
+   "file": "annex/철도건설기준_제14조_궤도중심간격표_옮김.txt",
+   "meaningKo": "고속철도는 4.5 m 이상이다"
+  },
+  {
+   "ref": "R5",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제15조제1항제1호",
+   "force": "must",
+   "quote": "설계속도가 150킬로미터/시간 이하인 전철화 구간의 시공기면 폭은 4.0미터 이상으로 함",
+   "file": "admrules/국토교통부___본부__고시__철도의 건설기준에 관한 규정__본문.md",
+   "meaningKo": "선로 가운데에서 땅 끝까지 4 m 이상이다"
+  },
+  {
+   "ref": "R6",
+   "law": "철도건설규칙",
+   "article": "제37조",
+   "force": "must",
+   "quote": "모든 온도 조건에서 5천밀리미터 이상 5천4백밀리미터 이하의 범위에 있어야 하며",
+   "file": "statutes/철도건설규칙__국토교통부령.md",
+   "meaningKo": "전차선은 레일 위 5.0~5.4 m에 있다"
+  },
+  {
+   "ref": "R7",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제38조제1항",
+   "force": "must",
+   "quote": "가공 전차선로의 전차선 공칭 높이는 전차선로 속도 등급에 따라 5천밀리미터에서 5천200밀리미터를 표준으로 한다.",
+   "file": "admrules/국토교통부___본부__고시__철도의 건설기준에 관한 규정__본문.md",
+   "meaningKo": "전차선 표준 높이는 5.0~5.2 m다"
+  },
+  {
+   "ref": "R8",
+   "law": "철도 설계기준 KDS 47 30 30 (전차선로)",
+   "article": "4.8.3",
+   "force": "must",
+   "quote": "단독지지물 설치위치는 선로 중심에서 전주중심까지 3.0 m를 표준으로 하되, 건축한계에 저촉되지 않게 설계하여야 한다.",
+   "file": "annex/KDS_47_30_30_전차선로.txt",
+   "meaningKo": "전차선 기둥은 선로 가운데에서 3 m 떨어진다"
+  },
+  {
+   "ref": "R9",
+   "law": "철도 설계기준 KDS 47 30 30 (전차선로)",
+   "article": "4.1.2",
+   "force": "must",
+   "quote": "전차선로 속도등급 300 킬로급 이상은 최대 65 m 이하, 터널에서는 50 m 까지 허용하고",
+   "file": "annex/KDS_47_30_30_전차선로.txt",
+   "meaningKo": "빠른 선로의 전차선 기둥 간격은 65 m를 넘지 않는다"
+  },
+  {
+   "ref": "R10",
+   "law": "철도시설 설치 및 유지관리기준 (KDS 47 90 10)",
+   "article": "1.6.2(3)①",
+   "force": "must",
+   "quote": "외부인이 선로에 진입할 우려가 있는 다음의 장소에는 울타리 등을 설치하여야 한다.",
+   "file": "annex/KDS479010_철도시설설치유지관리기준_2026-140_raw.txt",
+   "meaningKo": "사람이 들어올 수 있는 선로에는 울타리를 친다 (내려받은 본문은 2027-03-18 시행본이고 이 조문은 지금과 같다)"
+  },
+  {
+   "ref": "R11",
+   "law": "철도 설계기준 KDS 47 20 60 (궤도안전 부대시설)",
+   "article": "1.6.4(1)",
+   "force": "must",
+   "quote": "궤도부분 또는 선로부지 내를 나무, 철제, 콘크리트, 고무, 석재 등으로 포장하는 시설을 말하며",
+   "file": "annex/KDS_47_20_60_궤도안전_부대시설.txt",
+   "meaningKo": "건널목 바닥은 나무, 쇠, 콘크리트, 고무, 돌로 깐다"
+  },
+  {
+   "ref": "R12",
+   "law": "철도시설 설치 및 유지관리기준 (KDS 47 90 10)",
+   "article": "1.6.2(3)①나",
+   "force": "must",
+   "quote": "궤도가 인가 또는 공원과 놀이터 등 사람이 모이기 쉬운 곳과 가까이 밀집되어 있는 장소",
+   "file": "annex/KDS479010_철도시설설치유지관리기준_2026-140_raw.txt",
+   "meaningKo": "집, 공원, 놀이터가 가까운 철길에는 울타리를 친다 (내려받은 본문은 2027-03-18 시행본이고 이 조문은 지금과 같다)"
+  },
+  {
+   "ref": "R13",
+   "law": "철도건설규칙",
+   "article": "별표 2(그림을 옮김)",
+   "force": "must",
+   "quote": "일반 건축한계 폭 4,200 (선로 중심에서 좌우 2,100씩)",
+   "file": "annex/철도건설규칙_별표2_건축한계_옮김.txt",
+   "meaningKo": "기차 선로는 폭 4.2 m를 비운다"
+  },
+  {
+   "ref": "R14",
+   "law": "철도건설규칙",
+   "article": "별표 2(그림을 옮김)",
+   "force": "must",
+   "quote": "가공전차선 구간의 위쪽 폭 3,000 (좌우 1,500씩), 높이 6,450",
+   "file": "annex/철도건설규칙_별표2_건축한계_옮김.txt",
+   "meaningKo": "전차선이 있으면 레일 위 6.45 m까지 비운다"
+  },
+  {
+   "ref": "R15",
+   "law": "철도건설규칙",
+   "article": "별표 2(그림을 옮김)",
+   "force": "must",
+   "quote": "일반 건축한계 높이 5,150",
+   "file": "annex/철도건설규칙_별표2_건축한계_옮김.txt",
+   "meaningKo": "전차선이 없으면 레일 위 5.15 m를 비운다"
+  },
+  {
+   "ref": "R16",
+   "law": "도시철도건설규칙",
+   "article": "제62조",
+   "force": "must",
+   "quote": "선로의 종점에는 차막이시설을 설치하여야 한다.",
+   "file": "statutes/도시철도건설규칙__국토교통부령.md",
+   "meaningKo": "선로 끝에는 열차를 막는 시설을 둔다"
+  },
+  {
+   "ref": "R17",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제14조제1항 표(그림을 옮김)",
+   "force": "must",
+   "quote": "V≤70 : 3.8",
+   "file": "annex/철도건설기준_제14조_궤도중심간격표_옮김.txt",
+   "meaningKo": "시속 70 km까지인 선로 둘은 가운데 사이가 3.8 m 이상이다"
+  },
+  {
+   "ref": "R18",
+   "law": "철도건설규칙",
+   "article": "제37조 단서",
+   "force": "exception",
+   "quote": "터널, 구름다리, 교량 등의 구조물이 이미 설치되어 있는 구간 또는 이에 인접한 구간에서는 전차선의 높이를 축소할 수 있다.",
+   "file": "statutes/철도건설규칙__국토교통부령.md",
+   "meaningKo": "이미 있는 터널과 다리 밑에서는 전차선을 더 낮출 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "건널목, 가도교, 지상역의 바탕이 된다",
+ "unknownsKo": [
+  "침목 길이와 간격, 자갈 어깨 폭은 내려받은 기준에 숫자가 없다"
+ ],
+ "order": 136
+}

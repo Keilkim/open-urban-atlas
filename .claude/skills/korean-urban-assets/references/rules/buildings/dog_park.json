@@ -1,0 +1,84 @@
+{
+ "id": "dog_park",
+ "nameKo": "반려견 놀이터",
+ "aliases": [
+  "동물놀이터",
+  "펫파크"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.dog_park",
+ "descriptionKo": "두 겹 문과 울타리로 막은 잔디 마당. 큰 개와 작은 개 자리를 나눈다.",
+ "parts": [
+  "울타리",
+  "두 겹 문",
+  "잔디",
+  "놀이기구",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 25000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "fenceMm",
+   "labelKo": "울타리 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "반려견 놀이터 울타리 높이 기준은 찾지 못했다. 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 놀이터",
+   "params": {
+    "widthMm": 15000
+   },
+   "whyKo": "큰 공원 한쪽"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.neighborhood",
+   "ruleKo": "10만㎡ 이상 근린공원과 문화·체육·방재공원에 둔다",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제11조제2항제11호",
+   "force": "must",
+   "quote": "별표 1 제9호다목에 따른 동물놀이터: 다음 각 목의 도시공원",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "둘 수 있는 공원이 정해져 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "큰 공원에 새로 생기고 있다",
+ "unknownsKo": [
+  "크기와 울타리 높이"
+ ],
+ "order": 317
+}

@@ -1,0 +1,114 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-FUTSAL_FLOOR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.futsal_floor",
+  "nameKo": "풋살장 바닥",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-FUTSAL_FLOOR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      45000,
+      25000,
+      20
+    ],
+    "attributes": {
+      "material": {
+        "value": "plastic",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 45000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -22500,
+      -12500
+    ],
+    [
+      22500,
+      -12500
+    ],
+    [
+      22500,
+      12500
+    ],
+    [
+      -22500,
+      12500
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -30391,
+        -17580,
+        60784,
+        35162
+      ],
+      "sha256": "b758a89f18b20a09d9b40e466e9458eed411195d128d4b45d2fdd95d837f6770"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -30391,
+        -17580,
+        60784,
+        35162
+      ],
+      "sha256": "ddb1713f83aa560ba458886c000017ec591f59b7168f3158154ad42536643dd4"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -30391,
+        -17580,
+        60784,
+        35162
+      ],
+      "sha256": "1245cf9153c6b4e4f3c52017e34152cbf6d29219a1f45fd1258df2646b6f9e90"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -30391,
+        -17580,
+        60784,
+        35162
+      ],
+      "sha256": "3c70765e7e50dd8cda68d6d4e0b27610b558d1ba92a9e7b1ee9d81fb852184cc"
+    }
+  },
+  "semanticRoles": [
+    "innerStroke",
+    "outerStroke",
+    "sidewalkFill",
+    "vegetationFill"
+  ]
+}

@@ -98,12 +98,24 @@ const fitted={kind:'road',points:[[-42000,0],[0,0],[40000,-11000]],widthMm:7200,
  walks:{left:curb,right:{walkWidthMm:3000,walkHeightMm:0}},crossings:[crossing]}
 const attached=roundTrip([fitted],ordinary).objects.at(-1)
 const F=AtlasMapFittings
-const candidate=F.find([fitted],[-18000,-4200],'sidewalk.paving',{},10)
-assert.equal(candidate.key,'left')
-assert.deepEqual(candidate.value,curb)
-assert.equal(F.find([fitted],[-18000,-4200],'sidewalk.paving',{site:true},10),undefined)
-assert.equal(F.find([fitted],[-18000,22000],'sidewalk.paving',{},10),undefined)
-assert.equal(F.find([fitted],[20000,-3500],'sidewalk.paving',{},10).key,'right')
+// The nearest kerb, also from well beside the street. Its own asphalt comes first.
+const side=(pos,reach,last,shapes=[fitted])=>F.kerb(shapes,pos,reach,last)
+assert.equal(side([-18000,-4200],10000).key,'left')
+assert.equal(side([-18000,-12000],10000).key,'left')
+assert.equal(side([20000,-3500],10000).key,'right')
+assert.equal(side([-18000,22000],10000),null)
+const alley={kind:'road',points:[[-42000,-6000],[0,-6000]],widthMm:2400}
+assert.equal(side([-18000,-3000],10000,null,[fitted,alley]).index,0)
+assert.equal(side([-18000,-4400],10000,null,[fitted,alley]).index,1)
+assert.equal(side([-18000,300],10000,{index:0,key:'left'}).key,'left')
+assert.equal(side([-18000,1500],10000,{index:0,key:'left'}).key,'right')
+// A walk that leaves out what stands at the kerb is saved with its gaps.
+const gaps=[[0,.125],[.4,.55]],partly={...fitted,walks:{left:{...curb,gaps}}}
+const kept=roundTrip([partly],ordinary).objects.at(-1)
+assert.deepEqual(kept.options.walks.left.gaps,gaps)
+assert.equal(F.walkAt(partly,'left',.5),undefined)
+assert.equal(F.walkAt(partly,'left',.39,.02),undefined)
+assert.equal(F.walkAt(partly,'left',.3).walkWidthMm,2800)
 const short=AtlasMapEdits.modify([fitted],0,{type:'resize',lengthMm:4000})
 assert.throws(()=>AtlasMapPresets.identify(short,[]),/횡단보도/)
 const house={kind:'building',points:[[-32000,-5400],[-24000,-5400],[-24000,-9000],[-32000,-9000]]}
@@ -122,7 +134,8 @@ function rejects(source,mutate){
  assert.throws(()=>decode({...base,objects:[...ordinary,item]}),Error)
 }
 for(const row of [null,{},[],{other:curb},{left:null},{left:{...curb,walkWidthMm:1760}},
- {left:{...curb,walkHeightMm:145}},{left:{...curb,ink:{fill:'red'}}}])
+ {left:{...curb,walkHeightMm:145}},{left:{...curb,ink:{fill:'red'}}},...[null,[],[[.2]],[[.3,.2]],[[0,.4],[.3,.5]],[[.5,1.1]],[[-.1,.2]],
+  [['0',.2]],Array(129).fill([0,.1])].map(gaps=>({left:{...curb,gaps}}))])
  rejects(attached,(o,t)=>t.walks=row)
 for(const rows of [null,{},[null],[crossing,crossing],[{at:.01,widthMm:3000}],
  [{at:.5,widthMm:7000}],[{...crossing,ink:{fill:'<b>'}}]])

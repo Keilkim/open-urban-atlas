@@ -1,0 +1,194 @@
+{
+ "id": "fire_lane_zone",
+ "nameKo": "소방차 전용구역 표시",
+ "aliases": [
+  "소방자동차 전용구역"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.fire_zone",
+ "descriptionKo": "아파트 앞 바닥에 노란 빗금 테두리로 그린 큰 네모. 안에 P 금지 표시와 \"소방차 전용\", \"119\" 글자가 있다.",
+ "parts": [
+  "노란 빗금 테두리",
+  "P 금지 표시",
+  "흰 글자 \"소방차 전용\"",
+  "119 글자"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "전체 길이",
+   "unit": "mm",
+   "min": 12000,
+   "max": 12000,
+   "default": 12000,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "별표 2의5의 그림에 적힌 값이다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "전체 폭",
+   "unit": "mm",
+   "min": 6000,
+   "max": 6000,
+   "default": 6000,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "별표 2의5의 그림에 적힌 값이다"
+  },
+  {
+   "key": "borderMm",
+   "labelKo": "빗금 테두리 폭",
+   "unit": "mm",
+   "min": 750,
+   "max": 750,
+   "default": 750,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "안쪽 빈 네모는 10,500 × 4,500 mm다"
+  },
+  {
+   "key": "stripeWidthMm",
+   "labelKo": "빗금 굵기",
+   "unit": "mm",
+   "min": 300,
+   "max": 300,
+   "default": 300,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "stripeGapMm",
+   "labelKo": "빗금 사이",
+   "unit": "mm",
+   "min": 500,
+   "max": 500,
+   "default": 500,
+   "step": null,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "노란 선 + 흰 글자"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "기본",
+   "params": {
+    "lengthMm": 12000
+   },
+   "whyKo": "크기가 하나뿐이다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "100세대 이상 아파트는 동마다 앞이나 뒤에 하나 이상 그린다. 한 자리에서 여러 동에 닿으면 나누어 써도 된다",
+   "refs": [
+    "R1",
+    "R6",
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "소방기본법 시행령",
+   "article": "제7조의13제1항",
+   "force": "must",
+   "quote": "각 동별 전면 또는 후면에 소방자동차 전용구역(이하 \"전용구역\"이라 한다)을 1개소 이상 설치해야 한다.",
+   "file": "statutes/소방기본법__시행령.md",
+   "meaningKo": "동마다 하나 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "소방기본법 시행령",
+   "article": "별표 2의5",
+   "force": "must",
+   "quote": "전용구역 노면표지의 외곽선은 빗금무늬로 표시하되, 빗금은 두께를 30센티미터로 하여 50센티미터 간격으로 표시한다.",
+   "file": "annex/소방기본법시행령_별표2의5_전용구역.txt",
+   "meaningKo": "빗금 굵기와 간격"
+  },
+  {
+   "ref": "R3",
+   "law": "소방기본법 시행령",
+   "article": "별표 2의5",
+   "force": "must",
+   "quote": "전용구역 노면표지 도료의 색채는 황색을 기본으로 하되, 문자(P, 소방차 전용)는 백색으로 표시한다.",
+   "file": "annex/소방기본법시행령_별표2의5_전용구역.txt",
+   "meaningKo": "색"
+  },
+  {
+   "ref": "R4",
+   "law": "소방기본법 시행령",
+   "article": "별표 2의5 그림",
+   "force": "must",
+   "quote": "전체 길이 12,000 , 전체 폭 6,000",
+   "file": "annex/소방기본법시행령_별표2의5_그림_옮김.txt",
+   "meaningKo": "그림에 적힌 바깥 크기(mm)"
+  },
+  {
+   "ref": "R5",
+   "law": "소방기본법 시행령",
+   "article": "별표 2의5 그림",
+   "force": "must",
+   "quote": "안쪽 네모 길이 10,500 , 안쪽 네모 폭 4,500 빗금 테두리의 폭 750",
+   "file": "annex/소방기본법시행령_별표2의5_그림_옮김.txt",
+   "meaningKo": "그림에 적힌 빗금 테두리의 폭(mm). 안쪽은 10,500 × 4,500 mm다"
+  },
+  {
+   "ref": "R6",
+   "law": "소방기본법 시행령",
+   "article": "제7조의12제1호",
+   "force": "must",
+   "quote": "「건축법 시행령」 별표 1 제2호가목의 아파트 중 세대수가 100세대 이상인 아파트",
+   "file": "statutes/소방기본법__시행령.md",
+   "meaningKo": "100세대 이상 아파트에 그린다"
+  },
+  {
+   "ref": "R7",
+   "law": "소방기본법 시행령",
+   "article": "제7조의13제1항 단서",
+   "force": "exception",
+   "quote": "하나의 전용구역에서 여러 동에 접근하여 소방활동이 가능한 경우로서 소방청장이 정하는 경우에는 각 동별로 설치하지 않을 수 있다.",
+   "file": "statutes/소방기본법__시행령.md",
+   "meaningKo": "한 자리에서 여러 동에 닿으면 동마다 그리지 않아도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "아파트 동마다 있고 모양과 색이 별표에 그림으로 있다",
+ "order": 239
+}

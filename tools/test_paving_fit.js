@@ -4,8 +4,8 @@ const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
 for(const file of ['catalog','kits','avenue','inks','striping','contacts','roadjoins','sidecorners',
- 'lots','forecourt','access','ground','constraints','cornercuts','frontage','modulerow',
- 'extrude','facility','daylight','buildings','mounts','scene','paving','snapping','slabs','handles','assembly'])require('../app/'+file)
+ 'lots','forecourt','access','ground','constraints','plots','cornercuts','frontage','modulerow',
+ 'extrude','facility','daylight','buildings','mounts','scene','paving','snapping','slabs','handles','assembly','maplayout','strokepath','walkstroke'])require('../app/'+file)
 const P=AtlasPaving,C=AtlasConstraints
 const paving='sidewalk.paving',road='road.straight'
 function item(id,code,[x,y,z],rotation=0,options={}){
@@ -34,59 +34,58 @@ function reload(objects){
  const loaded=AtlasScene.decode({...ATLAS.scene,objects}).objects
  assert.deepEqual(AtlasAssembly.pavingGroup(loaded,loaded[1]),grouped)
  assert.deepEqual(AtlasAssembly.pavingGroup(loaded,loaded[3]),[street])
+ // The house that stands on the lot goes with it.
  const result=move(loaded,3000)
- assert.equal(result.changes.length,3)
+ assert.deepEqual(result.changes.map(o=>o.instanceId).sort(),['house','lot0','lot1','lot2'])
  for(const o of result.changes){
-  const prev=grouped.find(t=>t.instanceId===o.instanceId)
-  assert.equal(o.position[1],prev.position[1]+3000)
+  const prev=objects.find(t=>t.instanceId===o.instanceId)
+  assert.deepEqual(o.position,[prev.position[0],prev.position[1]+3000,prev.position[2]])
  }
+ const turned=move(loaded,0,90).changes.find(o=>o.instanceId==='house')
+ assert.equal(turned.rotation,90)
+ assert.deepEqual(turned.position,house.position)
+ // A house that only leans over the edge of the lot stays where it is.
+ const beside=objects.map(o=>o===house?{...o,position:[0,-6000,0]}:o)
+ assert.equal(move(beside,3000).changes.length,3)
+ // A lot may slide under a public walk, its house may not.
+ const bare=loaded.filter(o=>o.instanceId!=='house')
+ assert.equal(move(bare,6000).changes.length,3)
  assert.equal(move(loaded,6000).blockerId,'public')
+ assert.equal(move(bare.concat(item('next',paving,[0,11000,0],0,{site:true})),6000).blockerId,'next')
  assert.deepEqual(loaded,objects)
 }
 
+// Draw from p to q and return the planned cells.
+function stroke(objects,p,q,options={},rest={}){
+ const state=AtlasWalkStroke.start(objects,item('draft',paving,p,0,options),p,{slack:1700,...rest})
+ AtlasWalkStroke.extend(state,q)
+ return AtlasWalkStroke.plan(state)
+}
 for(const turn of [0,90,180,270]){
  const at=(x,y)=>R.rot([x,y,0],turn)
  const site=[-3000,0,3000].map((y,i)=>item('s'+i,paving,at(0,y),turn,{site:true,repeat:5}))
- const drag=(objects,p,q)=>{
-  const seed=item('draft',paving,p)
-  const snapped={...seed,...AtlasSnap.resolve(seed,objects,100,450)}
-  const stroke=P.start(objects,snapped,p)
-  return P.area(stroke,q)
- }
+ // A walk along a lot lies against its edge, from either end.
  for(const sign of [-1,1]){
-  // The visible corners are on top of the curb, so pointer coordinates
-  // projected onto z=0 can differ by the height of the raised site.
-  const p=at(-sign*7500-150,4350),end=at(sign*7500-150,7350)
-  const start=P.start(site,item('press',paving,p),p)
-  const row=P.area(start,end)
+  const row=stroke(site,at(-sign*6000,6350),at(sign*6000,5700))
   assert.equal(row.tiles.length,5)
   assert.deepEqual(P.grid(row.tiles).cols,5)
   for(const x of [-6000,-3000,0,3000,6000])assert.ok(row.tiles.some(o=>o.position.every((n,i)=>n===at(x,6000)[i])))
-  const side=at(-sign*10500,-4500)
-  assert.notEqual(P.rangeKey(start,end),P.rangeKey(start,side))
-  assert.equal(P.area(start,side).tiles.length,3)
-  assert.deepEqual(P.area(start,end),row)
  }
- // Starting over the site itself must still be rejected. Alt disables fit.
- assert.ok(drag(site,at(0,3000),at(6000,3000)).issue)
- const seed=item('seed',paving,at(-7500,4500))
- assert.ok(P.area(P.start(site,seed),at(7500,7500)).issue)
+ // Between a lot and a kerb it takes the width that is there. If that isn't
+ // a usable width it keeps its 3 m at the kerb and lies on top of the lot.
  for(const w of [1700,1800,2800,2849,3000]){
-  const objects=site.concat(item('road',road,at(1200,8100+w),turn,{repeat:3}))
-  const result=drag(objects,at(-6000,4500+w/2),at(6000,4500+w/2))
-  if(w<1800||w%100){
-   assert.ok(result.issue)
-   assert.equal(result.tiles.length,0)
-   continue
-  }
+  const street=item('road',road,at(1200,8100+w),turn,{repeat:3}),objects=site.concat(street)
+  const result=stroke(objects,at(-6000,4500+w/2),at(6000,4500+w/2)),fit=w>=1800&&w%100===0?w:3000
+  assert.equal(result.issue,null)
   assert.equal(result.tiles.length,5)
-  assert.equal(P.grid(result.tiles).depth,w)
+  assert.equal(P.grid(result.tiles).depth,fit)
   for(const tile of result.tiles){
    const [x,y]=R.rot(tile.position,-turn)
-   assert.equal(y,4500+w/2)
+   assert.equal(y,4500+w-fit/2)
    assert.ok(Math.abs(x)<=6000)
-   assert.equal(tile.options.walkWidthMm??3000,w)
-   for(const obj of objects)assert.equal(C.occupied(obj,C.bounds(tile)),0)
+   assert.equal(tile.options.walkWidthMm??3000,fit)
+   assert.equal(C.occupied(street,C.bounds(tile)),0)
+   assert.equal(C.check(objects,null,{...tile,options:{...tile.options,pavingGroup:'new'}}),null)
   }
  }
 }
@@ -100,21 +99,19 @@ for(const turn of [0,90])for(const diff of [-100,100]){
  for(const s of [1,-1])for(const x of [-11980,12020])
   banks.push(item('end'+x+'_'+s,paving,at(x,4500*s),(turn+90)%360,{repeat:2}))
  for(const s of [1,-1]){
-  const p=at(-9000*s,-6000*s),q=at(9000*s,6000*s)
-  const draft=item('site',paving,p,0,{site:true})
-  const {tiles,box,issue}=P.rectangle(P.start(banks,draft,p),q)
-  assert.ok(!issue)
-  assert.equal(tiles.length,5)
-  assert.equal(tiles[4].options.walkWidthMm,3000+diff)
+  const p=at(-10000*s,-7000*s),q=at(10000*s,7000*s)
+  const {tiles,box,issue}=stroke(banks,p,q,{site:true})
+  assert.equal(issue,null)
+  // The deeper strip is stored in pieces of up to 12 m.
+  assert.equal(tiles.length,diff>0?6:5)
+  for(const o of tiles.slice(4))assert.equal(o.options.walkWidthMm,3000+diff)
   const a=at(-10480,-7457),b=at(10520,7543+diff)
   assert.deepEqual(box,[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])])
   const pads=tiles.map((o,i)=>item('filled'+i,paving,o.position,o.rotation,o.options))
+  assert.equal(pads.reduce((sum,o)=>{const [l,t,r,d]=C.bounds(o);return sum+(r-l)*(d-t)},0),21000*(15000+diff))
   for(const pad of pads)for(const bank of banks)assert.equal(C.occupied(bank,C.bounds(pad)),0)
   reload(banks.concat(pads))
-  const again=P.rectangle(P.start(banks.concat(pads),draft,p),q)
-  assert.ok(!again.issue)
-  assert.equal(again.tiles.length,0)
-  assert.ok(P.rectangle(P.start(banks,draft),q).issue)
+  assert.deepEqual(stroke(banks.concat(pads),p,q,{site:true}).issue,{existing:true})
  }
 }
 
@@ -201,4 +198,91 @@ for(const width of [7200,8400,9600]){
  assert.equal(dot.options.mount.id,host.instanceId)
  assert.equal(dot.rotation,90)
 }
-console.log('PASS · lot corners, narrow gaps, 4 directions, closed roads, later width changes, fixtures, mounts and reload')
+// Orthogonal imports split long straight roads into several native objects.
+// Crossroads and a T branching away from the site still bound a single face.
+// The cell that closes a row can have any whole number of millimetres.
+for(const n of [0,99,150.5,12100,'1800',Infinity])assert.throws(()=>AtlasGround.read(paving,{lengthMm:n}))
+for(const [options,expected] of [[{lengthMm:437},{lengthMm:437}],[{lengthMm:3000,walkWidthMm:2849},{lengthMm:3000,walkWidthMm:2849}],
+ [{site:true,lengthMm:1234,walkWidthMm:4711},{site:true,lengthMm:1234,walkWidthMm:4711}],
+ [{site:true,lengthMm:20,walkWidthMm:6000},{site:true}]])assert.deepEqual(AtlasGround.read(paving,options),expected)
+for(const [w,h,cross,tee] of [[36,30,0,false],[36,30,0,true],[90,90,8,false],[120,100,0,false]]){
+ const lines=[
+  [[-cross,0],[w+cross,0]],[[w,-cross],[w,h+cross]],
+  [[-cross,h],[w+cross,h]],[[0,-cross],[0,h+cross]]
+ ]
+ if(tee)lines.push([[w/2,-10],[w/2,0]])
+ const rect={x:-10,y:-10,w:w+20,h:h+20}
+ function convert(lines){
+  const roads=lines.map(points=>({points,tags:{highway:'residential',width:'7.2'}}))
+  return AtlasMapLayout.convert({roads,buildings:[]},rect,{align:false}).objects
+ }
+ const roads=convert(lines),plan=P.block(roads,roads[0])
+ assert.ok(plan)
+ const perimeter=roads.filter(o=>o.position[0]!==0||o.rotation===0)
+ for(const arm of perimeter)assert.deepEqual(P.block(roads,arm),plan)
+ if(w>86){
+  assert.ok(roads.length>4)
+  const broken=roads.slice(1)
+  assert.ok(broken.every(o=>!P.block(broken,o)))
+ }
+ const initial=roads.concat(plan.tiles.map((o,i)=>item('p'+i,paving,o.position,o.rotation,{...o.options,pavingGroup:'ring'})))
+ let objects=initial
+ const x=w*500-3600,y=h*500-3600,box=[-x,-y,x,y],depths=[3000,3000,3000,3000]
+ function verify(){
+  let area=0
+  const inner=[-x+depths[0],-y+depths[1],x-depths[2],y-depths[3]]
+  for(const p of objects.slice(roads.length)){
+   const b=C.bounds(p)
+   assert.deepEqual(AtlasSnap.size(p),[b[2]-b[0],b[3]-b[1]])
+   assert.ok(AtlasGround.support(p,p.position))
+   assert.ok(!AtlasGround.support(p,[b[2]+10,b[3]+10,0]))
+   assert.ok(b[0]>=-x&&b[1]>=-y&&b[2]<=x&&b[3]<=y)
+   assert.equal(C.occupied(p,inner),0)
+   for(const other of objects)if(other!==p)assert.equal(C.occupied(other,b),0)
+   area+=(b[2]-b[0])*(b[3]-b[1])
+  }
+  assert.equal(area,4*x*y-(inner[2]-inner[0])*(inner[3]-inner[1]))
+  reload(objects)
+ }
+ function resize(edge,width){
+  const u=1-edge%2
+  const p=objects.slice(roads.length).find(o=>C.bounds(o)[edge]===box[edge]&&Math.abs(o.position[u])<=1500)
+  const result=P.planWidth(objects,p,{...p,options:{...p.options,walkWidthMm:width}})
+  assert.ok(!result.message,result.message)
+  const byId=new Map(result.changes.map(o=>[o.instanceId,o]))
+  assert.equal(byId.size,result.changes.length)
+  objects=objects.map(o=>byId.get(o.instanceId)||o)
+  depths[edge]=width
+  assert.deepEqual(objects.slice(0,roads.length),roads)
+  verify()
+ }
+ verify()
+ for(const [edge,size] of [[1,3100],[3,2400],[0,4600],[2,1800],[1,2900]])resize(edge,size)
+ // A subsequent change to the street itself must preserve each walk width.
+ const previous=objects
+ for(const width of [9600,7200]){
+  const road=objects[0]
+  const plan=C.planWidth(objects,road,{...road,options:{...road.options,roadWidthMm:width}})
+  assert.ok(!plan.message,plan.message)
+  const updates=new Map(plan.changes.map(o=>[o.instanceId,o]))
+  objects=objects.map(o=>updates.get(o.instanceId)||o)
+  for(const pad of objects.slice(roads.length)){
+   for(const other of objects)if(other!==pad)assert.equal(C.occupied(other,C.bounds(pad)),0)
+  }
+  reload(objects)
+ }
+ assert.deepEqual(objects.slice(roads.length),previous.slice(roads.length))
+ objects=previous
+ for(const edge of [0,1,2,3])resize(edge,3000)
+ assert.deepEqual(objects,initial)
+ // Earlier versions encoded the short pad by rotating the whole tile.
+ objects=initial.map(o=>{
+  if(o.code!==paving||!o.options.lengthMm)return o
+  const {lengthMm,...options}=o.options
+  return {...o,rotation:90-o.rotation,options:{...options,walkWidthMm:lengthMm,repeat:1}}
+ })
+ verify()
+ resize(1,3100)
+ resize(0,4400)
+}
+console.log('PASS · lot corners, split roads, closed banks, independent widths, road edits, fixtures, mounts and reload')

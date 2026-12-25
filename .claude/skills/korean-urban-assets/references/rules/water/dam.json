@@ -1,0 +1,119 @@
+{
+ "id": "dam",
+ "nameKo": "댐",
+ "aliases": [
+  "다목적댐",
+  "저수지 둑"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.dam",
+ "descriptionKo": "골짜기를 막아 큰 호수를 만드는 벽. 법에서는 높이 15 m 이상을 댐이라 한다.",
+ "parts": [
+  "댐 벽",
+  "윗면 길",
+  "넘치는 물이 나가는 문",
+  "물이 떨어지는 바닥",
+  "발전소"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "댐 높이",
+   "unit": "mm",
+   "min": 15000,
+   "max": null,
+   "default": 40000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "15 m보다 낮으면 법에서 댐이 아니다"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "윗면 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 200000,
+   "step": 10000,
+   "basis": "design",
+   "refs": [],
+   "note": "골짜기 폭에 맞춘다"
+  },
+  {
+   "key": "crestMm",
+   "labelKo": "윗면 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "차가 다니는 길. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "material",
+   "labelKo": "재료",
+   "options": [
+    "콘크리트",
+    "흙과 돌"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "콘크리트 댐",
+   "params": {
+    "material": "콘크리트",
+    "heightMm": 60000,
+    "lengthMm": 300000
+   },
+   "whyKo": "거의 서 있는 벽. 그림용 크기"
+  },
+  {
+   "nameKo": "흙과 돌로 쌓은 댐",
+   "params": {
+    "material": "흙과 돌",
+    "heightMm": 30000,
+    "lengthMm": 250000
+   },
+   "whyKo": "완만한 언덕 모양. 그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.channel",
+   "ruleKo": "댐 위쪽은 호수, 아래쪽은 하천으로 이어진다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "댐건설ㆍ관리 및 주변지역지원 등에 관한 법률",
+   "article": "제2조제1호",
+   "force": "must",
+   "quote": "이용하기 위한 높이 15미터 이상의 공작물을 말하며",
+   "file": "statutes/댐건설ㆍ관리및주변지역지원등에관한법률__법률.md",
+   "meaningKo": "법에서 댐은 높이 15 m 이상이다. (내려받은 본문은 2027-03-18 시행본)"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "거리 그림에 나오기에는 너무 크다",
+ "unknownsKo": [
+  "댐의 길이와 폭 기준은 이번에 찾지 않았다"
+ ],
+ "order": 217
+}

@@ -1,0 +1,224 @@
+{
+ "id": "fire_truck",
+ "nameKo": "소방차",
+ "aliases": [
+  "펌프차",
+  "고가사다리차",
+  "물탱크차"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.fire_truck",
+ "descriptionKo": "불을 끄는 차. 펌프차, 물탱크차, 사다리를 높이 뻗는 고가차가 있다. 크기를 적은 소방 규정은 찾지 못해 큰 트럭의 법 한계 안에서 그린다.",
+ "parts": [
+  "앞머리",
+  "물탱크와 펌프",
+  "사다리",
+  "호스 칸",
+  "경광등",
+  "버팀 다리"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 13000,
+   "default": 8000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "한계만 법에 있다. 기본값은 그림용"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 2490,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "한계만 법에 있다. 기본값은 그림용"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 3300,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "한계만 법에 있다. 기본값은 그림용"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "펌프차",
+    "물탱크차",
+    "고가사다리차",
+    "구조차"
+   ],
+   "basis": "law",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "key": "ladder",
+   "labelKo": "사다리",
+   "options": [
+    "접음",
+    "펼침"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "펌프차",
+   "params": {
+    "lengthMm": 8000
+   },
+   "whyKo": "동네 소방서에 있는 기본 소방차",
+   "choices": {
+    "kind": "펌프차"
+   }
+  },
+  {
+   "nameKo": "고가사다리차",
+   "params": {
+    "lengthMm": 12000,
+    "heightMm": 3900
+   },
+   "whyKo": "11층 이상 건물이 많은 동네",
+   "choices": {
+    "kind": "고가사다리차"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "아파트 앞 소방차 자리는 노란 빗금에 흰 글씨로 그린다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "building.fire_station",
+   "ruleKo": "소방서는 폭 15 m 이상이거나 왕복 3차로 이상인 길에 붙인다. 더 좁은 길이면 소방차가 반지름 12 m로 돌 자리를 둔다",
+   "refs": [
+    "R6",
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "길이 : 13미터(연결자동차의 경우에는 16.7미터를 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 길이는 13 m, 끌고 가는 차까지 이으면 16.7 m까지다"
+  },
+  {
+   "ref": "R2",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R3",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R4",
+   "law": "소방장비관리법 시행령",
+   "article": "별표 1 제1호가목",
+   "force": "must",
+   "quote": "소방펌프차, 소방물탱크차, 소방화학차, 소방고가차, 무인방수차, 구조차 등",
+   "file": "annex/소방장비관리법시행령_별표1_소방장비분류.txt",
+   "meaningKo": "소방차에는 펌프차, 물탱크차, 화학차, 고가차가 있다"
+  },
+  {
+   "ref": "R5",
+   "law": "소방기본법 시행령",
+   "article": "별표 2의5",
+   "force": "must",
+   "quote": "전용구역 노면표지 도료의 색채는 황색을 기본으로 하되, 문자(P, 소방차 전용)는 백색으로 표시한다.",
+   "file": "annex/소방기본법시행령_별표2의5_전용구역.txt",
+   "meaningKo": "소방차 자리는 노란 빗금에 흰 글씨다"
+  },
+  {
+   "ref": "R6",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제5조",
+   "force": "must",
+   "quote": "폭이 15미터 이상이거나 왕복 3차로 이상인 도로에 인접하여야 한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "소방서는 폭 15 m 이상이거나 왕복 3차로 이상인 길에 붙인다"
+  },
+  {
+   "ref": "R7",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제5조",
+   "force": "exception",
+   "quote": "소방차량의 회전에 필요한 공간을 반지름 12미터 이상으로 확보하고",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "더 좁은 길이면 소방차가 반지름 12 m로 돌 자리를 둔다"
+  },
+  {
+   "ref": "R8",
+   "law": "소방청사 부지 및 건축기준에 관한 규정",
+   "article": "제11조",
+   "force": "must",
+   "quote": "차고는 5 m 이상의 층고를 확보해야 한다.",
+   "file": "admrules/행정안전부__소방청__훈령__소방청사 부지 및 건축기준에 관한 규정__본문.md",
+   "meaningKo": "소방서 차고는 천장이 5 m 이상이다"
+  },
+  {
+   "ref": "R9",
+   "law": "소방력 기준에 관한 규칙",
+   "article": "별표 1 제1호가목1)",
+   "force": "must",
+   "quote": "관할구역에 층수가 11층 이상인 아파트가 20동 이상 있거나 11층 이상 건축물이 20개소 이상 있는 경우에는 고가사다리차를 1대 이상 배치한다.",
+   "file": "annex/소방력기준규칙_별표1_차량배치.txt",
+   "meaningKo": "11층 이상 건물이 20곳 이상인 동네에는 고가사다리차를 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "거리에서 눈에 띄고 소방서 그림에 필요하다. 사다리를 새로 만들어야 한다",
+ "unknownsKo": [
+  "소방차 종류별 실제 길이ㆍ높이를 적은 공개 자료를 찾지 못했다"
+ ],
+ "order": 154
+}

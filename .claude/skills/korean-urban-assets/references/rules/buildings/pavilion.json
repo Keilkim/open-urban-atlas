@@ -1,0 +1,213 @@
+{
+ "id": "pavilion",
+ "nameKo": "정자·원두막",
+ "aliases": [
+  "팔각정",
+  "육각정",
+  "원두막",
+  "정자"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "park.pavilion",
+ "descriptionKo": "기둥 위에 지붕을 얹고 마루를 깐 쉼터. 정자는 기와지붕, 원두막은 초가지붕이 많다.",
+ "parts": [
+  "마루",
+  "기둥",
+  "난간(선택)",
+  "지붕",
+  "현판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "폭 기준은 없다. 그림용 값"
+  },
+  {
+   "key": "floorHeightMm",
+   "labelKo": "마루 높이",
+   "unit": "mm",
+   "min": 340,
+   "max": 460,
+   "default": 450,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "난간 없는 원두막의 기준. 정자는 숫자가 없어 같은 값을 쓴다"
+  },
+  {
+   "key": "eaveMm",
+   "labelKo": "처마 높이",
+   "unit": "mm",
+   "min": 2500,
+   "max": 3000,
+   "default": 2700,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "원두막의 기준"
+  },
+  {
+   "key": "roofHeightMm",
+   "labelKo": "지붕 꼭대기 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4500,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "평면",
+   "options": [
+    "네모",
+    "육각",
+    "팔각"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "floor",
+   "labelKo": "마루",
+   "options": [
+    "있음",
+    "없음(기둥과 지붕만)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "기와",
+    "초가",
+    "너와"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "사각 정자",
+   "params": {
+    "shape": "네모"
+   },
+   "whyKo": "작은 공원"
+  },
+  {
+   "nameKo": "팔각정",
+   "params": {
+    "shape": "팔각",
+    "widthMm": 6000,
+    "roofHeightMm": 6500
+   },
+   "whyKo": "언덕 위 전망"
+  },
+  {
+   "nameKo": "원두막",
+   "params": {
+    "shape": "네모",
+    "widthMm": 3000,
+    "roof": "초가",
+    "roofHeightMm": 3500
+   },
+   "whyKo": "텃밭 옆. 기둥 4개"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.waterfront",
+   "ruleKo": "언덕이나 하천가처럼 전망 좋은 곳에 놓는다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.8.2(3)",
+   "force": "recommended",
+   "quote": "평면형태는 사각형⋅육각형⋅팔각형으로 구분한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "정자 모양 세 가지"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.2(4)",
+   "force": "must",
+   "quote": "난간이 없으면 마루의 높이는 34∼46 cm를 원칙으로 한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "원두막 마루의 걸터앉는 높이"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.2(5)",
+   "force": "must",
+   "quote": "(5) 처마높이는 2.5∼3.0 m를 기준으로 한다.\n",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "원두막 처마 높이"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.4.2(2)",
+   "force": "recommended",
+   "quote": "기둥은 4개를 원칙으로 하되",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "원두막 기둥 수"
+  },
+  {
+   "ref": "R5",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.8.2(4)",
+   "force": "recommended",
+   "quote": "마루 및 난간이 있는 형태, 마루 없이 기둥과 지붕만 있는 형태로 구분하여 설계한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "마루가 없는 정자도 있다"
+  },
+  {
+   "ref": "R6",
+   "law": "조경설계기준 KDS 34 50 15 휴게시설 (국토교통부고시 제2024-743호)",
+   "article": "4.8.1(1)",
+   "force": "recommended",
+   "quote": "언덕⋅절벽 위⋅하천변 등 자연경관이 수려한 장소와 조망성이 뛰어난 장소에 주변경관과의 조화를 고려하여 배치한다.",
+   "file": "guides/kds34/KDS_34_50_15_휴게시설.txt",
+   "meaningKo": "정자를 놓는 자리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공원과 산책로에 많다",
+ "order": 289
+}

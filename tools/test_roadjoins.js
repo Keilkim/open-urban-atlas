@@ -2,8 +2,15 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','contacts','striping','ground','constraints','roadjoins','sidecorners','slabs','paving','roadstroke','curbbrush'])require('../app/'+name)
+for(const name of ['catalog','contacts','striping','ground','access','constraints','plots','roadjoins','sidecorners','slabs','paving','strokepath','roadstroke','walkstroke','curbbrush'])require('../app/'+name)
 const G=AtlasGround,J=AtlasRoadJoins
+// The strip that a hand draws along both kerbs of a corner.
+function bank(roads,corners,[x,y],length){
+ const points=[[x+length,y],[x,y],[x,y+length]],first=R.create('t','sidewalk.paving',...points[0])
+ const state=AtlasWalkStroke.start(roads,first,points[0],{slack:1700,corners})
+ for(const p of points.slice(1))AtlasWalkStroke.extend(state,p)
+ return AtlasWalkStroke.plan(state).tiles
+}
 const road=(id,x,y,rotation,lengthMm=48000,roadClass='local',z=0)=>
  R.create(id,'road.straight',x,y,rotation,z,{lengthMm,roadClass})
 const main=road('h',0,0,0)
@@ -41,12 +48,7 @@ for(const [kind,r] of [['local',6000],['collector',10000],['minor',12000],['majo
  assert.equal(net.nodes[0].kind,'cross')
  assert.equal(net.nodes[0].radius,r)
  assert.equal(net.corners.length,4)
- const tile=R.create('p','sidewalk.paving',20500,5100,0,0,{})
- J.alignPaving(tile,net,main.instanceId)
- assert.equal(tile.position[0],20100)
- const state=AtlasPaving.start(roads,tile)
- state.corners=net.corners
- const steps=[[5100,5100],[5100,20100]].flatMap(pt=>AtlasPaving.extend(state,pt).tiles)
+ const steps=bank(roads,net.corners,[5100,5100],15400)
  assert.ok(steps.length)
  let length=0
  for(const t of steps){
@@ -105,12 +107,8 @@ for(const [width,radius] of [[6000,6000],[7200,6000],[8400,6600],[9600,7200],[13
   }
   // Paint both banks of the positive quadrant and measure the visible
   // curb across every clipped tile, including the interior row.
-  const x=b/2+1500,y=a/2+1500
-  const tile=R.create('t','sidewalk.paving',x+15000,y)
-  const state=AtlasPaving.start(roads,tile)
-  state.corners=network.corners
   let length=0
-  for(const p of [[x,y],[x,y+15000]])for(const t of AtlasPaving.extend(state,p).tiles){
+  for(const t of bank(roads,network.corners,[b/2+1500,a/2+1500],15000)){
    const curves=AtlasSideCorners.local(t,network.corners)
    for(const {rim} of AtlasSideCorners.curbs(curves,1500,1500))
     for(let j=1;j<rim.length;j++)length+=Math.hypot(...rim[j].map((v,i)=>v-rim[j-1][i]))
@@ -130,7 +128,8 @@ for(const [width,radius] of [[6000,6000],[7200,6000],[8400,6600],[9600,7200],[13
 for(const dx of [-1,1])for(const dy of [-1,1])for(const width of G.allowed('road.straight','roadWidthMm')){
  const s=AtlasRoadStroke.start(road('a',0,0,0),[])
  s.first.options={roadWidthMm:width}
- const leg=width>9600?2200:14400
+ // The shortest turn that is still drawn as a turn on a wide street.
+ const leg=width>9600?width*.6:14400
  AtlasRoadStroke.extend(s,[dx*leg,0])
  AtlasRoadStroke.extend(s,[dx*leg,dy*leg])
  const {roads}=AtlasRoadStroke.plan(s)
@@ -206,4 +205,152 @@ for(const r of [0,90,180,270]){
  assert.match(draw([center,above,tile('b',0,3000,r,100)]),/outerStroke/)
  assert.match(draw([center,above]),/outerStroke/)
 }
-console.log('PASS · L/T/X, 8 widths, 4 road classes, paving seams, curb visibility, grade restoration, short arms and separate levels')
+// A house keeps the ground below it: the corner it stands in is as sharp as that
+// takes and no sharper, and all other corners stay as they were.
+{
+ let seed=20261225
+ const random=()=>{seed=Math.imul(seed^seed>>>15,seed|1);seed^=seed+Math.imul(seed^seed>>>7,seed|61);return((seed^seed>>>14)>>>0)/4294967296}
+ const pick=list=>list[Math.floor(random()*list.length)],side=()=>pick([-1,1,1]),C=AtlasConstraints
+ const kinds=[['building.villa',{buildingType:'piloti',widthMm:7600,depthMm:6000,frontDepthMm:3000}],['building.house',{buildingType:'house',widthMm:4200,depthMm:5000}],
+  ['building.public',{buildingType:'library',widthMm:16000,depthMm:9000}],['landmark.sungnyemun',{}],['drawing.1',{drawingKind:'building',widthMm:5000,depthMm:8000}]]
+ const shapes={bend:[[0,24000,0,24000]],tee:[[-24000,24000,0,24000]],cross:[[-24000,24000,-24000,24000]]}
+ // How far the asphalt of a round corner reaches in under a house.
+ const under=(c,o,r)=>{
+  let most=-Infinity
+  const ring=C.footprint(o)
+  for(let i=0;i<=40;i++)for(let j=0;j<=40;j++){
+   const at=k=>ring[0][k]+(ring[1][k]-ring[0][k])*i/40+(ring[3][k]-ring[0][k])*j/40
+   const u=c.sx*(at(0)-c.x),v=c.sy*(at(1)-c.y)
+   if(u>0&&v>0&&u<r&&v<r)most=Math.max(most,Math.hypot(r-u,r-v)-r)
+  }
+  return most
+ }
+ let sharp=0,same=0
+ for(let n=0;n<900;n++){
+  const [kind,[[l,r,t,b]]]=pick(Object.entries(shapes)),wide=[pick([7200,13200,19200]),pick([7200,9600])],dir=[pick([0,180]),pick([90,270])]
+  const start=(lo,other)=>lo||-other/2,X=start(l,wide[1]),Y=start(t,wide[0])
+  const roads=[road('a',(X+r)/2,0,dir[0],r-X),road('b',0,(Y+b)/2,dir[1],b-Y)]
+  roads.forEach((o,i)=>{o.options.roadWidthMm=wide[i]})
+  const free=J.resolve(roads),houses=[]
+  assert.equal(free.nodes[0].kind,kind)
+  for(let i=0;i<1+random()*3;i++){
+   const [code,options]=pick(kinds),o=R.create('h'+i,code,side()*Math.round(60+random()*70)*100,side()*Math.round(60+random()*70)*100,pick([0,90,180,270]),pick([0,150,3000]),{...options})
+   if(random()<.3)o.options.mapAngleDeg=pick([-30,20,45])
+   if(roads.some(q=>C.overlapArea(q,o)>.001))continue
+   houses.push(o)
+  }
+  const now=J.resolve([...roads,...houses]),find=c=>now.corners.find(d=>d.x===c.x&&d.y===c.y&&d.sx===c.sx&&d.sy===c.sy)?.r||0
+  assert.deepEqual(now.nodes,free.nodes)
+  for(const c of free.corners){
+   const size=find(c),deep=r=>Math.max(...houses.map(o=>under(c,o,r)),-Infinity)
+   assert.ok(size<=c.r&&deep(size)<=10,[kind,c.r,size,deep(size)].join())
+   if(size===c.r){same++;continue}
+   sharp++
+   // Fifteen centimetres rounder and the curve is below the house.
+   const more=houses.some(o=>{
+    const at=C.footprint(o).map(p=>[c.sx*(p[0]-c.x),c.sy*(p[1]-c.y)])
+    return at.some(([u,v])=>u>=0&&v>=0&&u+v+Math.sqrt(2*u*v)<size+150)||at.some(([u,v],i)=>{
+     const [a,b]=at[(i+1)%4],cross=[[u,a,v,b],[v,b,u,a]].some(([m,n,p,q])=>(m<0)!==(n<0)&&p+(q-p)*-m/(n-m)>=0&&p+(q-p)*-m/(n-m)<size+150)
+     return cross
+    })
+   })
+   assert.ok(more,'a corner of '+c.r+' is '+size+' for no reason')
+  }
+  // Both streets draw the same corners, and crossings keep clear of the whole curve.
+  for(const o of roads){
+   const join=now.byId.get(o.instanceId),before=free.byId.get(o.instanceId)
+   assert.deepEqual(join.edges.map(({full,from,to,sign})=>({from,to,sign,...full})),before.edges)
+   for(const arc of join.arcs)assert.ok(arc.r===0||now.corners.some(c=>c.r===arc.r))
+   assert.ok(!/NaN|Infinity/.test(AtlasSlabs.draw({...o,joins:join},45,style,ink).html))
+  }
+ }
+ assert.ok(sharp>100&&same>500,[sharp,same].join())
+}
+{
+ // One house at a crossing, right at both kerbs, near them, and gone again.
+ const C=AtlasConstraints,villa=(x,y,z=0,options={})=>R.create('villa','building.villa',x,y,0,z,{buildingType:'piloti',widthMm:8000,depthMm:6000,frontDepthMm:3000,...options})
+ const site=R.create('site','sidewalk.paving',0,0,0,0,{site:true,lengthMm:40000,walkWidthMm:40000,walkHeightMm:150}),streets=[main,stroke,site]
+ const radii=(...more)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>G.context([...streets,...more]).network.corners.find(c=>c.sx===sx&&c.sy===sy)?.r||0)
+ assert.deepEqual(radii(),[6000,6000,6000,6000])
+ for(const z of [150,3000,12000])assert.deepEqual(radii(villa(7600,6600,z)),[6000,6000,0,6000])
+ assert.deepEqual(radii(villa(8600,7600)),[6000,6000,3400,6000])
+ assert.deepEqual(radii(villa(10600,9600)),[6000,6000,6000,6000])
+ // The yard in front of a house belongs to it.
+ assert.deepEqual(radii(villa(-8600,-10600)),[3400,6000,6000,6000])
+ assert.deepEqual(radii(villa(-8600,-10600,0,{frontDepthMm:0})),[6000,6000,6000,6000])
+ // What hangs on a wall or a deck is no house on this ground.
+ assert.deepEqual(radii(villa(7600,6600,0,{mount:{id:'x'}})),[6000,6000,6000,6000])
+ // A tree has a place in the corner of the lot beside the house, and none without it.
+ const box=[3900,6100,4500,6700]
+ assert.ok(C.asphalt(streets)(box))
+ assert.equal(C.asphalt([...streets,villa(8600,7600)])(box),undefined)
+ // Whoever stands there goes down when the house leaves and up when it comes.
+ const guard=R.create('guard','people.standing',4100,6400,0,150),house=villa(8600,7600,150),scene=[...streets,guard,house]
+ G.settle(scene,null,house)
+ assert.equal(guard.position[2],150)
+ scene.pop()
+ G.settle(scene,house,null)
+ assert.equal(guard.position[2],0)
+ scene.push(house)
+ G.settle(scene,null,house)
+ assert.equal(guard.position[2],150)
+ // A small house whose middle lies on the asphalt of a very round corner gets its lot back.
+ const wide=[road('h2',0,0,0,48000,'major'),road('v2',0,0,90,48000,'major'),site],small=villa(5700,5700,0,{widthMm:4000,depthMm:4000,frontDepthMm:0})
+ assert.equal(G.surface(wide,small.position).z,0)
+ assert.equal(G.foundation(wide,small).z,150)
+ // The hand sees which corners a house would change before it is put down.
+ const {corners}=G.context(streets).network
+ assert.equal(J.narrowed(corners,[villa(10600,9600)]),'')
+ assert.equal(J.narrowed(corners,[villa(8600,7600)]).split(',').filter(r=>r==='3400').length,1)
+ assert.equal(J.narrowed(corners,[tile('t',8600,7600)]),'')
+}
+{
+ // A long street is stored in pieces. Wherever their joint lies, its corners are
+ // those of the street in one piece, and one of the pieces draws each curve.
+ const style={outerStroke:'#223',innerStroke:'#223',roadFill:'#778',laneMarking:'#fff'},ink={mode:'original',innerWidth:.7,outerWidth:1.1}
+ const plain=({byId,corners,nodes})=>({corners:corners.map(({ids,...c})=>c),nodes:nodes.map(({kind,radius,target})=>[kind,radius,target])})
+ for(const angle of [0,90,180,270])for(const flip of [0,180])for(const across of [false,true])for(let seam=-16000;seam<=16000;seam+=1000){
+  const at=(id,x,y,dir,len)=>road(id,...R.rot([x,y],angle).slice(0,2),(angle+dir)%360,len)
+  const lo=-60000,hi=60000,one=at('one',0,0,0,hi-lo),pair=[at('p',(lo+seam)/2,0,0,seam-lo),at('q',(seam+hi)/2,0,flip,hi-seam)]
+  const side=[at('s',0,across?0:8000,90,across?48000:23200)],label=[angle,flip,across,seam].join()
+  const whole=J.resolve([one,...side]),parts=J.resolve([...pair,...side])
+  assert.deepEqual(plain(parts),plain(whole),label)
+  assert.deepEqual(parts.byId.get('s'),whole.byId.get('s'),label)
+  const joins=pair.map(o=>parts.byId.get(o.instanceId)),own=joins.flatMap(j=>j?.arcs.filter(a=>!a.shared)||[])
+  assert.equal(own.length,whole.byId.get('one').arcs.length,label)
+  assert.equal(joins.flatMap(j=>j?.info||[]).length,1,label)
+  // Together the pieces have the kerb line and the centre line of the whole one.
+  const u=angle%180?1:0,open=(o,key)=>(o.joins?.[key]||[]).map(({from,to,sign})=>{
+   const dir=o.rotation>=180?-1:1,half=o.options.lengthMm/2,[a,b]=[from,to].map(n=>o.position[u]+dir*Math.max(-half,Math.min(half,n)))
+   return b===a?null:[Math.min(a,b),Math.max(a,b),(sign||0)*(u?-dir:dir)||0]
+  }).filter(Boolean)
+  const joined=rows=>rows.sort((a,b)=>a[2]-b[2]||a[0]-b[0]).reduce((list,r)=>{
+   const last=list.at(-1)
+   if(last?.[2]===r[2]&&last[1]>=r[0])last[1]=Math.max(last[1],r[1])
+   else list.push([...r])
+   return list
+  },[])
+  for(const key of ['edges','centers','trims'])assert.deepEqual(joined(pair.flatMap((o,i)=>open({...o,joins:joins[i]},key))),joined(open({...one,joins:whole.byId.get('one')},key)),label+' '+key)
+  for(const [i,o] of pair.entries())assert.ok(!/NaN|Infinity/.test(AtlasSlabs.draw({...o,joins:joins[i]},45,style,ink).html))
+ }
+ // A street also runs on where its width changes right beside the mouth. The corner
+ // on that side has no room for a curve.
+ for(const angle of [0,90,180,270])for(const wide of [12000,6000]){
+  const at=(id,x,y,dir,lengthMm,roadWidthMm=7200)=>R.create(id,'road.straight',...R.rot([x,y],angle).slice(0,2),(angle+dir)%360,0,{lengthMm,roadWidthMm})
+  const {nodes,corners,byId}=J.resolve([at('l',-15000,0,0,30000),at('m',10000,0,0,20000,wide),at('t',-3600,10700,90,28600)])
+  assert.deepEqual(nodes.map(n=>[n.kind,n.radius,n.target]),[['tee',6000,6000]]);assert.deepEqual(corners.map(c=>c.r),[6000]);assert.ok(!byId.has('m'))
+ }
+ // An edit in a file stays where it is.
+ const l=road('l',-20000,0,0,40000),r=road('r',20000,0,0,40000),s=road('s',0,8000,90,23200)
+ r.options.intersections=[{roadId:'s',fullCorners:[0]}]
+ assert.deepEqual(J.resolve([l,r,s]).nodes.map(n=>n.ids),[['r','s']])
+}
+{
+ // No example scene has a house on a round corner, so none of them changes.
+ const fs=require('node:fs'),path=require('node:path'),dir=path.join(__dirname,'../scenes')
+ for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.json'))){
+  const {objects}=JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'))
+  assert.deepEqual(J.resolve(objects).corners,J.resolve(objects.filter(o=>!AtlasConstraints.isBuilding(o))).corners,file)
+ }
+}
+console.log('PASS · L/T/X, 8 widths, 4 road classes, paving seams, curb visibility, grade restoration, short arms, separate levels and houses at the corner')

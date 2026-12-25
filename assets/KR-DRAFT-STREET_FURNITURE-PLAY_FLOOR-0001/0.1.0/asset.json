@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-PLAY_FLOOR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.play_floor",
+  "nameKo": "놀이터 바닥",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-PLAY_FLOOR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      16000,
+      12000,
+      20
+    ],
+    "attributes": {
+      "material": {
+        "value": "rubber",
+        "status": "known",
+        "basis": "designed"
+      },
+      "widthMm": {
+        "value": 16000,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -8000,
+      -6000
+    ],
+    [
+      8000,
+      -6000
+    ],
+    [
+      8000,
+      6000
+    ],
+    [
+      -8000,
+      6000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "context_detail",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -11089,
+        -6436,
+        22179,
+        12874
+      ],
+      "sha256": "bca899e1ebaf09f9fc45c8394e3ea816172db3198e8e846eab3e54a77bd5a0db"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -11089,
+        -6436,
+        22179,
+        12874
+      ],
+      "sha256": "f24d95a02f055d6e0b0499cff6b35c09b8ad40e807b773186caa8d6beabe02b1"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -11089,
+        -6436,
+        22179,
+        12874
+      ],
+      "sha256": "08fe5177f2cd26e6464d2cafc6789ad386345c9a0c2e77f00999f6ad2af299b8"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -11089,
+        -6436,
+        22179,
+        12874
+      ],
+      "sha256": "5d5a884ccecb230e4276fde8489fb0618a2c6e9ca71db985f36982f41e795794"
+    }
+  },
+  "semanticRoles": [
+    "buildingFill",
+    "outerStroke",
+    "roofFill"
+  ]
+}

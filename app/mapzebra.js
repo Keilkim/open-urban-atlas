@@ -5,7 +5,7 @@ globalThis.AtlasMapZebra=(()=>{
 const code='crossing.zebra',limit=24,eps=1e-6
 const valid=c=>c&&Number.isFinite(c.at)&&c.at>=0&&c.at<=1&&Recipes.widthsFor(c.assembly?Recipes.crossing:code).includes(c.widthMm)
 function read(crossings){
- if(!Array.isArray(crossings)||crossings.length>limit)throw Error('한 도로에 횡단보도는 24개까지 놓을 수 있어요.')
+ if(!Array.isArray(crossings)||crossings.length>limit)throw Error('한 차도에 횡단보도는 24개까지 놓을 수 있어요.')
  return Array.from(crossings,c=>{
   if(!valid(c)||Array.isArray(c))throw Error('횡단보도 위치와 폭을 확인하세요.')
   const item={at:c.at,widthMm:c.widthMm}
@@ -104,11 +104,12 @@ function fits(shape,crossing,joins,index,exclude=-1,path=measure(shape)){
 // The assembly snaps to the nearest approach of this street. Try the
 // exact pointer first, then the boundaries of usable runs. Candidates
 // depend on vertex count, so a long road never creates a metre-by-metre scan.
-function approach(shape,crossing,joins,index,exclude=-1){
+// `any` also moves a bare zebra, which otherwise stays exactly where it was put.
+function approach(shape,crossing,joins,index,exclude=-1,any=crossing?.assembly){
  if(!valid(crossing))return
  const path=measure(shape),{length,along}=path
  if(fits(shape,crossing,joins,index,exclude,path))return crossing
- if(!crossing.assembly||shape.crossings?.length>=limit&&exclude<0)return
+ if(!any||shape.crossings?.length>=limit&&exclude<0)return
  const half=extent(shape,crossing),target=crossing.at*length
  if(length<2*half)return
  const candidates=new Set()
@@ -186,5 +187,5 @@ function preview(shape,crossing,view,blocked=false,terrain){
  const outline=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([a,b])=>project([x+c*a-s*b,y+s*a+c*b]))
  return '<path d="M'+outline.join('L')+'Z" fill="'+color+'" fill-opacity=".28"'+pen
 }
-return {read,fits,approach,draw,preview,station,frame}
+return {read,fits,approach,draw,preview,station,frame,measure,gaps}
 })()

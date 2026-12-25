@@ -1,0 +1,180 @@
+{
+ "id": "speed_number",
+ "nameKo": "바닥 속도 숫자(30·50)",
+ "aliases": [
+  "30 표시",
+  "제한속도 노면표시"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.speed",
+ "descriptionKo": "제한속도를 바닥에 크게 쓴 숫자. 보호구역에서는 둥근 테 안에 쓴다.",
+ "parts": [
+  "숫자",
+  "둥근 테(보호구역)"
+ ],
+ "params": [
+  {
+   "key": "digitHeightMm",
+   "labelKo": "숫자 길이(숫자만 쓸 때)",
+   "unit": "mm",
+   "min": 1500,
+   "max": 3600,
+   "default": 3600,
+   "step": 300,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "보호구역 숫자는 1.2 m(R2)"
+  },
+  {
+   "key": "digitWidthMm",
+   "labelKo": "두 자리 숫자의 폭(숫자만 쓸 때)",
+   "unit": "mm",
+   "min": 1000,
+   "max": 2200,
+   "default": 2200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "ringWidthMm",
+   "labelKo": "둥근 테의 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": 2000,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "세로로는 0.8 + 1.2 + 0.8 m라서 길이 2.8 m로 길쭉하다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "숫자만",
+    "둥근 테 안 숫자(보호구역)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "speed",
+   "labelKo": "숫자",
+   "options": [
+    "30",
+    "40",
+    "50",
+    "60"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "큰길 50",
+   "params": {
+    "kind": "숫자만",
+    "speed": "50",
+    "digitHeightMm": 3600,
+    "digitWidthMm": 2200
+   },
+   "whyKo": "가장 큰 숫자"
+  },
+  {
+   "nameKo": "동네 길 30",
+   "params": {
+    "kind": "숫자만",
+    "speed": "30",
+    "digitHeightMm": 1500,
+    "digitWidthMm": 1000
+   },
+   "whyKo": "작은 숫자"
+  },
+  {
+   "nameKo": "학교 앞 30",
+   "params": {
+    "kind": "둥근 테 안 숫자(보호구역)",
+    "speed": "30",
+    "ringWidthMm": 2000
+   },
+   "whyKo": "보통 바닥은 빨간 테, 붉은 포장 위에서는 흰 테"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.preset.school_zone",
+   "ruleKo": "보호구역에서는 둥근 테 안에 30을 쓴다",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "with": "road.surface.anti_skid",
+   "ruleKo": "빨간 포장 위에서는 테와 숫자를 모두 흰색으로 칠한다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 517 그림",
+   "force": "must",
+   "quote": "517 속도제한표시: 숫자의 높이 150~360, 두 자리 숫자의 폭 100~220",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "길바닥 숫자는 길이 1.5~3.6 m, 폭 1.0~2.2 m"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 518 그림",
+   "force": "must",
+   "quote": "518 속도제한표시(보호구역): 테두리 원의 가로 200, 세로는 80 + 120 + 80, 숫자의 높이 120",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "보호구역 30 표시는 폭 2.0 m, 길이 2.8 m 둥근 테 안에 1.2 m 숫자"
+  },
+  {
+   "ref": "R3",
+   "law": "어린이ㆍ노인 및 장애인 보호구역의 지정 및 관리에 관한 규칙",
+   "article": "제9조제1항제3호",
+   "force": "recommended",
+   "quote": "운행속도를 시속 30킬로미터 이내로 제한하는 것",
+   "file": "statutes/어린이ㆍ노인및장애인보호구역의지정및관리에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 30 km로 묶을 수 있다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 518",
+   "force": "must",
+   "quote": "도로 노면에 미끄럼방지 포장(빨간색)을 한 경우에는 바탕색은 미끄럼방지 포장색, 테두리와 글자의 색상은 흰색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "빨간 포장 위에서는 테두리와 숫자가 모두 흰색이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "학교 앞과 동네 길에 많고 숫자만 얹으면 된다",
+ "order": 71
+}

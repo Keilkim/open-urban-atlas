@@ -1,0 +1,385 @@
+{
+ "id": "parking_lot",
+ "nameKo": "공영주차장(지상 노외주차장)",
+ "aliases": [
+  "노외주차장",
+  "공영주차장",
+  "둔치주차장",
+  "주차장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "parking.lot",
+ "descriptionKo": "길 밖 땅에 흰 선으로 칸을 그은 주차장. 칸 크기와 차가 다니는 통로 폭이 정해져 있다.",
+ "parts": [
+  "주차 칸",
+  "차 다니는 통로",
+  "출입구",
+  "차단기",
+  "장애인 칸",
+  "전기차 칸",
+  "나무 띠"
+ ],
+ "params": [
+  {
+   "key": "bayWidthMm",
+   "labelKo": "한 칸 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R15",
+    "R16"
+   ],
+   "note": "확장형 2.6 m, 경차 전용 2.0 m, 장애인 전용 3.3 m"
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R15",
+    "R16"
+   ],
+   "note": "확장형 5.2 m, 경차 전용 3.6 m"
+  },
+  {
+   "key": "aisleWidthMm",
+   "labelKo": "통로 폭",
+   "unit": "mm",
+   "min": 3500,
+   "max": null,
+   "default": 6000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "note": "직각 6.0 m. 60도 4.5(출입구 1개면 5.5), 45도 3.5(5.0) m"
+  },
+  {
+   "key": "entranceWidthMm",
+   "labelKo": "출입구 폭",
+   "unit": "mm",
+   "min": 3500,
+   "max": null,
+   "default": 5500,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R6"
+   ],
+   "note": "50대부터는 5.5 m 이상이거나 들어가는 곳과 나가는 곳을 나눈다"
+  },
+  {
+   "key": "bays",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 20,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "wideBayShare",
+   "labelKo": "넓은 칸(확장형) 비율",
+   "unit": "%",
+   "min": 30,
+   "max": 100,
+   "default": 30,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R7"
+   ],
+   "note": "전체 칸의 30 % 이상"
+  }
+ ],
+ "choices": [
+  {
+   "key": "angle",
+   "labelKo": "세우는 방향",
+   "options": [
+    "직각",
+    "60도",
+    "45도",
+    "평행"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "key": "place",
+   "labelKo": "자리",
+   "options": [
+    "동네 빈 땅",
+    "강변 둔치"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "surface",
+   "labelKo": "바닥",
+   "options": [
+    "아스팔트",
+    "잔디 블록"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "직각 주차장 20칸",
+   "params": {
+    "angle": "직각",
+    "aisleWidthMm": 6000,
+    "bays": 20
+   },
+   "whyKo": "가장 흔한 형태"
+  },
+  {
+   "nameKo": "60도 주차장(한 방향)",
+   "params": {
+    "angle": "60도",
+    "aisleWidthMm": 4500
+   },
+   "whyKo": "출입구가 2개 이상일 때"
+  },
+  {
+   "nameKo": "45도 주차장(한 방향)",
+   "params": {
+    "angle": "45도",
+    "aisleWidthMm": 3500
+   },
+   "whyKo": "좁고 긴 땅"
+  },
+  {
+   "nameKo": "50대 이상 큰 주차장",
+   "params": {
+    "bays": 60,
+    "entranceWidthMm": 5500
+   },
+   "whyKo": "출입구 5.5 m 이상"
+  },
+  {
+   "nameKo": "강변 둔치 주차장",
+   "params": {
+    "place": "강변 둔치",
+    "bays": 40
+   },
+   "whyKo": "차단기·카메라·대피 방송 시설을 꼭 둔다(R9)"
+  }
+ ],
+ "relations": [
+  {
+   "with": "traffic_control.marking.accessible_bay",
+   "ruleKo": "장애인 칸은 폭 3.3 m로 넓다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "출입구는 횡단보도에서 5 m 넘게 떨어진다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "road.alley",
+   "ruleKo": "너비 4 m가 안 되는 길에는 출입구를 못 낸다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "building.school",
+   "ruleKo": "학교·유치원·노인복지시설 출입구에서 20 m 안에는 출입구를 못 낸다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "landscape.green_strip",
+   "ruleKo": "심는 자리는 바닥보다 낮게 해서 빗물이 스며들게 한다",
+   "refs": [
+    "R13"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호",
+   "force": "must",
+   "quote": "│일반형 │2.5미터 이상│5.0미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "보통 칸의 폭과 길이"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호",
+   "force": "must",
+   "quote": "│장애인전용 │3.3미터 이상│5.0미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "장애인 칸"
+  },
+  {
+   "ref": "R3",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제3호나목",
+   "force": "must",
+   "quote": "│직각주차 │6.0미터 │6.0미터 │",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "직각으로 세울 때 통로 폭"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제3호나목",
+   "force": "must",
+   "quote": "│60도 대향주차 │4.5미터 │5.5미터 │",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "60도로 세울 때. 앞은 출입구 2개 이상, 뒤는 1개"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제3호나목",
+   "force": "must",
+   "quote": "│45도 대향주차 │3.5미터 │5.0미터 │",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "45도로 세울 때"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제4호",
+   "force": "must",
+   "quote": "노외주차장의 출입구 너비는 3.5미터 이상으로 하여야 하며, 주차대수 규모가 50대 이상인 경우에는 출구와 입구를 분리하거나 너비 5.5미터 이상의 출입구를 설치하여",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "출입구 폭"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제14호",
+   "force": "must",
+   "quote": "주차단위구획 총수(평행주차형식의 주차단위구획 수는 제외한다)의 30퍼센트 이상 설치해야 하며, 환경친화적 자동차의 전용주차구획을 총주차대수의 100분의 5 이상 설치해야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "넓은 칸 30 %, 전기차 칸 5 % 이상"
+  },
+  {
+   "ref": "R8",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호다목",
+   "force": "must",
+   "quote": "바닥면에 설치되는 장애인전용표시: 가로 1.3미터, 세로 1.5미터",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "장애인 칸 바닥 그림의 크기"
+  },
+  {
+   "ref": "R9",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제16호",
+   "force": "must",
+   "quote": "제5조제3호가목에 따른 지역에 설치되는 주차장에는 홍수 등으로 인한 자동차 침수를 방지하기 위하여 다음 각 목의 시설을 모두 설치해야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "하천 땅에 만든 주차장은 차단기, 카메라, 방송 시설이 있어야 한다"
+  },
+  {
+   "ref": "R10",
+   "law": "주차장법 시행규칙",
+   "article": "제5조제5호나목",
+   "force": "must",
+   "quote": "횡단보도(육교 및 지하횡단보도를 포함한다)로부터 5미터 이내에 있는 도로의 부분",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "이 자리에는 출입구를 못 만든다"
+  },
+  {
+   "ref": "R11",
+   "law": "주차장법 시행규칙",
+   "article": "제5조제5호다목",
+   "force": "must",
+   "quote": "너비 4미터 미만의 도로(주차대수 200대 이상인 경우에는 너비 6미터 미만의 도로)와 종단 기울기가 10퍼센트를 초과하는 도로",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "좁거나 가파른 길에는 출입구를 못 만든다"
+  },
+  {
+   "ref": "R12",
+   "law": "주차장법 시행규칙",
+   "article": "제5조제5호라목",
+   "force": "must",
+   "quote": "아동전용시설 등의 출입구로부터 20미터 이내에 있는 도로의 부분",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "아이·노인 시설 앞에는 출입구를 못 만든다"
+  },
+  {
+   "ref": "R13",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제30조제1항제5호",
+   "force": "must",
+   "quote": "나무, 화초, 잔디 등을 심는 경우에는 그 식재면의 높이를 인접한 포장면의 바닥 높이보다 낮게 할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "심는 자리를 낮춰 빗물을 받는다"
+  },
+  {
+   "ref": "R15",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호",
+   "force": "must",
+   "quote": "│확장형 │2.6미터 이상│5.2미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "넓은 칸"
+  },
+  {
+   "ref": "R16",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호",
+   "force": "exception",
+   "quote": "│경형 │2.0미터 이상│3.6미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "경차 전용 칸"
+  },
+  {
+   "ref": "R14",
+   "law": "주차장법 시행규칙",
+   "article": "제5조제3호",
+   "force": "must",
+   "quote": "노외주차장을 설치하는 지역은 녹지지역이 아닌 지역이어야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "녹지지역에는 못 만든다. 하천 땅 등 자연녹지의 예외가 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "칸과 통로 크기는 용도지역과 무관하다. 자리는 녹지지역이 아니어야 하고, 하천 땅 같은 자연녹지 예외가 있다(R14)."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "동네마다 있고 칸·통로·출입구 숫자가 모두 법에 있다",
+ "order": 235
+}

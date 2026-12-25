@@ -12,8 +12,8 @@ const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
 const signed=r=>r.reduce((v,p,i)=>v+cross(r[0],r.at(i-1),p),0)
 const flag=v=>v!=null&&!/^(no|false|0|)$/i.test(v)
-function invalid(){throw Error('공원과 산책로의 좌표, 경계 또는 속성을 확인하세요.')}
-function limit(){throw Error('공원과 산책로가 너무 복잡합니다. 더 작은 구역을 선택하세요.')}
+function invalid(){throw Error('공원이나 산책로의 위치나 경계가 올바르지 않은 파일이에요.')}
+function limit(){throw Error('공원과 산책로가 너무 복잡해요. 더 작은 구역을 선택하세요.')}
 function inside(r,[x,y]){
  let hit=false
  for(let i=0,j=r.length-1;i<r.length;j=i++){
@@ -344,7 +344,7 @@ function register(base,text){
  const [keys,...rows]=csvRows(text)
  const areas=base.areas.slice(),matches=new Map()
  const parks=areas.map((a,i)=>({a,i})).filter(({a})=>a.kind==='park')
- if(!parks.length)throw Error('공원 경계가 있는 지도를 먼저 여세요. 표만으로는 경계를 만들 수 없습니다.')
+ if(!parks.length)throw Error('공원 경계가 있는 지도를 먼저 여세요. 표만으로는 경계를 만들 수 없어요.')
  for(const values of rows){
   const get=fields(Object.fromEntries(keys.map((k,i)=>[k,values[i]])))
   const lon=Number(get('경도','longitude','lon','lng','WGS84경도')),lat=Number(get('위도','latitude','lat','WGS84위도'))
@@ -363,7 +363,7 @@ function register(base,text){
   areas[i]={...areas[i],...info,source:'plan'}
   count++
  }
- if(!count)throw Error('일치하는 공원이 없습니다. 공원명·공원구분·경도·위도와 경계 안의 위치를 확인하세요.')
+ if(!count)throw Error('일치하는 공원이 없어요. 공원명·공원구분·경도·위도와 경계 안의 위치를 확인하세요.')
  return {data:{...base,areas},note:'공원 '+count+'곳 연결 · 미연결 '+(rows.length-count)+'행'}
 }
 function overlay(base,extra){
@@ -402,7 +402,7 @@ function overlay(base,extra){
   const point=project(f.point)
   if(inBox([point])){features.push({...f,point});count++}
  }
- if(!count)throw Error('현재 지도와 겹치는 공원, 숲, 산책로 또는 시설이 없습니다.')
+ if(!count)throw Error('현재 지도와 겹치는 공원, 숲, 산책로 또는 시설이 없어요.')
  if(areas.length+roads.length+features.length>10000||
     areas.reduce((n,r)=>n+r.points.length+r.holes.reduce((s,h)=>s+h.length,0),0)+
     roads.reduce((n,r)=>n+r.points.length,0)>100000)limit()

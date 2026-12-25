@@ -1,0 +1,296 @@
+{
+ "id": "no_parking_line",
+ "nameKo": "주정차 금지선",
+ "aliases": [
+  "노란 실선",
+  "노란 점선",
+  "황색 복선",
+  "빨간 연석"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.no_parking",
+ "descriptionKo": "길가에 그어 차를 세우지 못하게 하는 노란 선. 점선은 주차만, 실선은 잠깐 서는 것도 막는다. 소화전 앞은 빨간색이다.",
+ "parts": [
+  "노란 선 또는 빨간 연석"
+ ],
+ "params": [
+  {
+   "key": "singleWidthMm",
+   "labelKo": "한 줄 선 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 200,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "doubleWidthMm",
+   "labelKo": "두 줄일 때 한 줄의 폭",
+   "unit": "mm",
+   "min": 100,
+   "max": 100,
+   "default": 100,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "doubleGapMm",
+   "labelKo": "두 줄 사이",
+   "unit": "mm",
+   "min": 50,
+   "max": 50,
+   "default": 50,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "dashMm",
+   "labelKo": "점선에서 칠한 길이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 3000,
+   "default": 3000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "3 m 칠하고 3 m 비운다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "노란 점선(주차 금지)",
+    "노란 한 줄(정차도 금지)",
+    "노란 두 줄(정차도 금지)",
+    "소방시설 앞 빨간 두 줄",
+    "소방시설 앞 빨간 연석"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "주차만 금지",
+   "params": {
+    "kind": "노란 점선(주차 금지)",
+    "singleWidthMm": 150,
+    "dashMm": 3000
+   },
+   "whyKo": "손님을 태우려고 잠깐 서는 것은 된다"
+  },
+  {
+   "nameKo": "정차도 금지",
+   "params": {
+    "kind": "노란 한 줄(정차도 금지)",
+    "singleWidthMm": 150
+   },
+   "whyKo": "표지판으로 세울 수 있는 시간을 정하기도 한다"
+  },
+  {
+   "nameKo": "두 줄",
+   "params": {
+    "kind": "노란 두 줄(정차도 금지)",
+    "doubleWidthMm": 100,
+    "doubleGapMm": 50
+   },
+   "whyKo": "한 줄과 달리 시간 예외가 적혀 있지 않다"
+  },
+  {
+   "nameKo": "소화전 앞 빨간 연석",
+   "params": {
+    "kind": "소방시설 앞 빨간 연석"
+   },
+   "whyKo": "빨간 바탕에 흰 글자 ‘소방시설 주정차금지’"
+  }
+ ],
+ "relations": [
+  {
+   "with": "utility.hydrant",
+   "ruleKo": "소화전에서 5 m 안의 길가는 빨간 두 줄이나 빨간 연석으로 칠한다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도에서 10 m 안에는 차를 세우지 못한다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "road.intersection.*",
+   "ruleKo": "교차로 모퉁이에서 5 m 안에는 차를 세우지 못한다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "transit.bus_stop.*",
+   "ruleKo": "버스정류장에서 10 m 안에는 다른 차를 세우지 못한다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "curb.straight.*",
+   "ruleKo": "바닥 대신 연석 옆면에 칠해도 된다",
+   "refs": [
+    "R13"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 515 그림",
+   "force": "must",
+   "quote": "515 주차금지표시: 점선 l1 = l2 = 300",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "주차 금지는 3 m 칠하고 3 m 비우는 노란 점선"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516 그림",
+   "force": "must",
+   "quote": "516 정차ㆍ주차금지표시: 한 줄 실선의 폭 15~20",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "정차와 주차 금지는 폭 15~20 cm 노란 실선"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516의2 그림",
+   "force": "must",
+   "quote": "516의2 정차ㆍ주차금지표시: 두 줄 실선, 한 줄의 폭 10, 두 줄 사이 5",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "노란 두 줄은 10 cm 줄 두 개를 5 cm 띄운 것"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516의3 그림",
+   "force": "must",
+   "quote": "516의3 소방시설 주변 정차ㆍ주차금지표시: 두 줄 실선, 한 줄의 폭 10, 두 줄 사이 5",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "소방시설 앞 빨간 두 줄도 같은 크기다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516의4",
+   "force": "must",
+   "quote": "연석의 바탕은 적색으로 하고, 연석의 윗면 및 측면에 백색으로 ‘소방시설 주정차금지’ 문구를 표기",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "연석을 빨갛게 칠하고 흰 글자로 ‘소방시설 주정차금지’라고 쓴다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516",
+   "force": "must",
+   "quote": "구역·시간·방법 및 차의 종류를 정하여 정차 및 주차를 허용한 곳은 안전표지 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "한 줄인 곳은 표지판으로 세울 수 있는 시간을 따로 정하기도 한다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 2나(1)",
+   "force": "must",
+   "quote": "중앙선표시, 주차금지표시, 정차ᆞ주차금지표시, 정차금지지대표시, 보호구역 기점ᆞ종점 표시의 테두리와 어린이보호구역 횡단보도 및 안전지대 중 양방향 교통을 분리하는 표시: 노란색",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "마주 오는 차를 나누거나 서지 말라는 선은 노란색이다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 2나(3)",
+   "force": "must",
+   "quote": "소방시설 주변 정차·주차금지표시 및 보호구역(어린이ᆞ노인ᆞ장애인) 또는 주거지역 안에 설치하는 속도제한표시의 테두리선: 빨간색 또는 흰색",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "소방시설 앞 선과 보호구역 속도 테두리는 빨간색이나 흰색이다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 516의3",
+   "force": "must",
+   "quote": "소방 관련 시설로부터 반경 5미터 이내의 도로구간 길가장자리에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "소화전 같은 소방시설에서 5 m 안에 칠한다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로교통법",
+   "article": "제32조제5호",
+   "force": "must",
+   "quote": "건널목의 가장자리 또는 횡단보도로부터 10미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "횡단보도와 철길 건널목에서 10 m 안에는 차를 못 세운다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로교통법",
+   "article": "제32조제2호",
+   "force": "must",
+   "quote": "교차로의 가장자리나 도로의 모퉁이로부터 5미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "교차로 모퉁이에서 5 m 안에는 차를 못 세운다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로교통법",
+   "article": "제32조제4호",
+   "force": "must",
+   "quote": "정류지(停留地)임을 표시하는 기둥이나 표지판 또는 선이 설치된 곳으로부터 10미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "버스정류장에서 10 m 안에는 차를 못 세운다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 515",
+   "force": "must",
+   "quote": "주차를 금지하는 도로구간 길가장자리 또는 연석측면에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "길가 바닥이나 연석 옆면에 칠한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "거의 모든 길가에 있고 선만 그으면 된다",
+ "order": 65
+}

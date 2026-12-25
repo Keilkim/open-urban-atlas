@@ -1,0 +1,231 @@
+{
+ "id": "rest_stop",
+ "nameKo": "졸음쉼터",
+ "aliases": [
+  "간이 쉼터"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.rest_stop",
+ "descriptionKo": "고속도로나 국도 옆에 차를 세우고 잠깐 쉬는 작은 쉼터.",
+ "parts": [
+  "들어가는 차로",
+  "주차 칸",
+  "걷는 자리",
+  "화장실",
+  "벤치와 파고라",
+  "나가는 차로",
+  "분리 녹지"
+ ],
+ "params": [
+  {
+   "key": "bays",
+   "labelKo": "주차 칸 수",
+   "unit": "count",
+   "min": 7,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "11면부터는 큰 화물차 칸을 하나 넣는다"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "안쪽 길 폭",
+   "unit": "mm",
+   "min": 3250,
+   "max": null,
+   "default": 3500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "3.5 m가 기준. 왕복 2차로 국도 옆만 3.25 m까지"
+  },
+  {
+   "key": "walkWidthMm",
+   "labelKo": "걷는 자리 폭(한쪽)",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "양쪽에 두면 1 m씩"
+  },
+  {
+   "key": "bayWidthMm",
+   "labelKo": "주차 칸 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "길이는 5.0 m 이상"
+  }
+ ],
+ "choices": [
+  {
+   "key": "size",
+   "labelKo": "크기",
+   "options": [
+    "소형(10면 이하)",
+    "중형(11~29면)",
+    "대형(30면 이상)"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "국도 소형",
+   "params": {
+    "size": "소형(10면 이하)",
+    "bays": 7,
+    "laneWidthMm": 3250,
+    "walkWidthMm": 2000
+   },
+   "whyKo": "화장실과 조명은 크기와 상관없이 기본으로 둔다"
+  },
+  {
+   "nameKo": "고속도로 중형",
+   "params": {
+    "size": "중형(11~29면)",
+    "bays": 15,
+    "laneWidthMm": 3500,
+    "walkWidthMm": 2000
+   },
+   "whyKo": "벤치와 파고라가 기본이다"
+  },
+  {
+   "nameKo": "고속도로 대형",
+   "params": {
+    "size": "대형(30면 이상)",
+    "bays": 30,
+    "laneWidthMm": 3500,
+    "walkWidthMm": 2500
+   },
+   "whyKo": "운동기구와 자판기를 더한다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "고속도로에서는 들어가는 차로가 160~265 m로 길다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "park.pergola",
+   "ruleKo": "중형부터 벤치와 파고라가 기본이고 소형은 권장이다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "별표 4",
+   "force": "recommended",
+   "quote": "(주차면 10면 이하)   (주차면 11~29면)   (주차면 30면이상)",
+   "file": "annex/졸음쉼터지침_별표4_편의시설.txt",
+   "meaningKo": "10면 이하 소형, 11~29면 중형, 30면 이상 대형"
+  },
+  {
+   "ref": "R2",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "제9조제2항제3호가목",
+   "force": "recommended",
+   "quote": "최소 7면 이상을 설치하여야 한다.",
+   "file": "admrules/국토교통부___본부__예규__졸음쉼터 설치 및 관리지침__본문.md",
+   "meaningKo": "주차 칸은 7면 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "제8조제2항",
+   "force": "recommended",
+   "quote": "주행로 차로의 폭은 3.5m 이상으로 하되, 일반국도 양방향 2차로 이하는 도로의 설계속도를 고려하여 최소 3.25m 이상으로 한다.",
+   "file": "admrules/국토교통부___본부__예규__졸음쉼터 설치 및 관리지침__본문.md",
+   "meaningKo": "쉼터 안 차로는 3.5 m 이상"
+  },
+  {
+   "ref": "R4",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "제9조제3항제2호",
+   "force": "recommended",
+   "quote": "보행자 안전공간을 편측 설치 시 최소 유효 보도폭인 2m 이상을 확보하도록 하며, 양측 설치 시 각각 1m 이상을 확보하되",
+   "file": "admrules/국토교통부___본부__예규__졸음쉼터 설치 및 관리지침__본문.md",
+   "meaningKo": "걷는 자리는 한쪽이면 2 m, 양쪽이면 1 m씩"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호 표",
+   "force": "must",
+   "quote": "일반형 │2.5미터 이상│5.0미터 이상",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "주차 칸은 2.5 × 5.0 m 이상"
+  },
+  {
+   "ref": "R6",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "별표 4",
+   "force": "recommended",
+   "quote": "벤치 및 파고라        권장시설           기본시설           기본시설",
+   "file": "annex/졸음쉼터지침_별표4_편의시설.txt",
+   "meaningKo": "중형부터는 벤치와 파고라가 기본이다"
+  },
+  {
+   "ref": "R7",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "별표 2",
+   "force": "recommended",
+   "quote": "진입로 변속차로 길이(m)   265       240   215   190        160",
+   "file": "annex/졸음쉼터지침_별표2_감속차로.txt",
+   "meaningKo": "고속도로에서 들어가는 길은 160~265 m"
+  },
+  {
+   "ref": "R8",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "별표 4",
+   "force": "must",
+   "quote": "화장실 기본시설 기본시설 기본시설",
+   "file": "annex/졸음쉼터지침_별표4_편의시설.txt",
+   "meaningKo": "화장실은 졸음쉼터 크기와 상관없이 기본이다"
+  },
+  {
+   "ref": "R9",
+   "law": "졸음쉼터 설치 및 관리지침",
+   "article": "별표 4",
+   "force": "must",
+   "quote": "조명시설 기본시설 기본시설 기본시설",
+   "file": "annex/졸음쉼터지침_별표4_편의시설.txt",
+   "meaningKo": "조명도 크기와 상관없이 기본이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰길 밖에서 흔하지만 자리가 길고 부품이 많다",
+ "order": 43
+}

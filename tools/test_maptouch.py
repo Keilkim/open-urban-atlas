@@ -32,9 +32,9 @@ def run(browser):
         for phase, points in [('Start', [dict(x=x, y=y)]), ('Move', [dict(x=x+dx, y=y+dy)]), ('End', [])]:
             cdp.send('Input.dispatchTouchEvent', dict(type='touch'+phase, touchPoints=points))
 
-    def drag_handle(selector, dx, dy):
+    def drag_handle(selector, dx, dy, beside=(0, 0)):
         box = page.locator(selector).bounding_box()
-        drag(box['x'] + box['width']/2, box['y'] + box['height']/2, dx, dy)
+        drag(box['x'] + box['width']/2 + beside[0], box['y'] + box['height']/2 + beside[1], dx, dy)
 
     def saved():
         page.tap('#save')
@@ -77,13 +77,25 @@ def run(browser):
     tx, ty = taxi['x'] + taxi['width']/2, taxi['y'] + taxi['height']/2
     page.touchscreen.tap(tx, ty)
     expect(page.locator('#turnObject')).to_be_visible()
+    page.tap('#mapMenuButton')
     page.tap('#mapRoadView')
     page.touchscreen.tap(tx, ty)
     expect(page.locator('#mapMeasure')).to_be_visible()
     expect(page.locator('#mapMeasure')).to_have_text('폭 9.8 m')
+    page.tap('#mapMenuButton')
     page.tap('#mapRoadView')
     page.tap('#mapPoints')
     expect(page.locator('#mapPoints')).to_have_attribute('aria-pressed', 'true')
+    # A finger that lands beside the point means the point, not the street below it.
+    for beside in ((-11, -11), (0, 15)):
+        drag_handle('[data-map-vertex="1"]', 18, 13, beside)
+        near = saved()['mapShapes']
+        assert near[0]['points'][1] == near[1]['points'][0] != [0, 0], (beside, near[:2])
+        assert near[0]['points'][::2] == scene['mapShapes'][0]['points'][::2], (beside, near[0])
+        page.tap('#undo')
+        if page.get_attribute('#mapPoints', 'aria-pressed') != 'true':
+            page.touchscreen.tap(x, y)
+            page.tap('#mapPoints')
     drag_handle('[data-map-vertex="1"]', 18, 13)
     moved = saved()
     main, branch, building = moved['mapShapes']

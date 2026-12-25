@@ -1,0 +1,161 @@
+{
+ "id": "sailing_yacht",
+ "nameKo": "요트",
+ "aliases": [
+  "돛단배",
+  "세일링요트",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.yacht",
+ "descriptionKo": "돛으로 바람을 받아 가는 배.",
+ "parts": [
+  "배 몸통",
+  "돛대",
+  "큰 돛",
+  "앞 돛",
+  "키"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "요트면허 시험용 배가 약 10 m다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3300,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "mastMm",
+   "labelKo": "물에서 돛대 끝까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 14000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값. 다리 밑을 지날 때 확인한다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "sail",
+   "labelKo": "돛",
+   "options": [
+    "폄",
+    "접음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 1인 요트",
+   "params": {
+    "lengthMm": 4200,
+    "widthMm": 1400,
+    "mastMm": 6000,
+    "sail": "폄"
+   },
+   "whyKo": "그림용 크기"
+  },
+  {
+   "nameKo": "큰 요트",
+   "params": {
+    "lengthMm": 10000,
+    "widthMm": 3300,
+    "mastMm": 14000,
+    "sail": "폄"
+   },
+   "whyKo": "시험용 요트와 같은 길이"
+  },
+  {
+   "nameKo": "묶어 둔 요트",
+   "params": {
+    "lengthMm": 10000,
+    "widthMm": 3300,
+    "mastMm": 14000,
+    "sail": "접음"
+   },
+   "whyKo": "요트 매는 곳"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.bridge",
+   "ruleKo": "돛대가 다리 밑보다 높으면 지나갈 수 없다. 한강 다리는 물 위 16~20 m, 잠수교는 2.7 m다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "수상레저안전법 시행령",
+   "article": "별표 3 제2호",
+   "force": "recommended",
+   "quote": "가. 길이 약 10미터 이상",
+   "file": "annex/수상레저안전법시행령_실기시험용기구규격.txt",
+   "meaningKo": "요트면허 시험용 요트는 길이 약 10 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "서울시 내 손안에 서울: 잠수교와 천호대교",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "보통의 한강다리는 수면 위 16~20m 위에 만들어졌지만, 잠수교는 수면 위 2.7m에 놓여있다.",
+   "file": "web/water_jamsu_180220.txt",
+   "meaningKo": "잠수교는 물 위 2.7 m, 다른 한강 다리는 16~20 m에 있다."
+  },
+  {
+   "ref": "R3",
+   "law": "유·도선의 규격 및 시설·설비기준",
+   "article": "제3조",
+   "force": "must",
+   "quote": "「수상레저안전법」에 따른 수상레저기구와「낚시 관리 및 육성법」에 따른 낚시어선,「체육시설의 설치ㆍ이용에 관한 법률」에 따른 요트, 조정, 카누 등에는 적용하지 아니한다.",
+   "file": "admrules/행정안전부___본부__고시__유·도선의 규격 및 시설·설비기준__본문.md",
+   "meaningKo": "모터보트, 요트, 조정, 카누에는 유선·도선의 크기 기준이 없다."
+  },
+  {
+   "ref": "R4",
+   "law": "수상레저안전법 시행령",
+   "article": "제2조제1항",
+   "force": "must",
+   "quote": "1. 수상오토바이 2. 모터보트 3. 고무보트 4. 세일링요트(돛과 기관이 설치된 것을 말한다. 이하 같다)",
+   "file": "statutes/수상레저안전법__시행령.md",
+   "meaningKo": "법에서 동력 수상레저기구로 꼽는 배들이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "강과 호수의 요트 매는 곳에 둔다",
+ "unknownsKo": [
+  "돛대 높이의 실제 값"
+ ],
+ "order": 214
+}

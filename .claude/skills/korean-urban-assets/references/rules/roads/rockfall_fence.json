@@ -1,0 +1,164 @@
+{
+ "id": "rockfall_fence",
+ "nameKo": "낙석방지 울타리·그물",
+ "aliases": [
+  "낙석방지책",
+  "낙석방지망"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "terrain.rockfall_fence",
+ "descriptionKo": "산비탈에서 돌이 떨어져 길로 굴러 나오지 않게 막는 철망 울타리나 비탈을 덮은 그물.",
+ "parts": [
+  "철 기둥",
+  "철망",
+  "가로 쇠줄",
+  "비탈 그물"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "울타리 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "2.5 m가 표준"
+  },
+  {
+   "key": "postGapMm",
+   "labelKo": "기둥 간격",
+   "unit": "mm",
+   "min": 2000,
+   "max": 3000,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "wallJointMm",
+   "labelKo": "옹벽 이음매 간격",
+   "unit": "mm",
+   "min": null,
+   "max": 9000,
+   "default": 9000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "울타리",
+    "비탈을 덮는 그물",
+    "낙석방지 옹벽"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보통 울타리",
+   "params": {
+    "kind": "울타리",
+    "heightMm": 2500,
+    "postGapMm": 3000
+   },
+   "whyKo": "길 가장자리에서 조금 떨어뜨린다"
+  },
+  {
+   "nameKo": "비탈 그물",
+   "params": {
+    "kind": "비탈을 덮는 그물"
+   },
+   "whyKo": "비탈 전체에 철망을 씌운다"
+  },
+  {
+   "nameKo": "낙석방지 옹벽",
+   "params": {
+    "kind": "낙석방지 옹벽",
+    "heightMm": 2500,
+    "wallJointMm": 9000
+   },
+   "whyKo": "벽 뒤에 돌이 쌓일 빈자리를 둔다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "돌이 떨어질 수 있는 길 옆에는 울타리나 옹벽을 꼭 둔다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "terrain.retaining_wall",
+   "ruleKo": "옹벽 위에 울타리를 얹기도 한다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 낙석방지시설 편",
+   "article": "5.1 낙석방지시설의 설계, 40쪽",
+   "force": "recommended",
+   "quote": "현재 국내에서 사용되고 있는 낙석방지울타리는 높이 2.5m를 표준으로 하고 있으며",
+   "file": "guides/safety2026/v08.pages.txt",
+   "meaningKo": "낙석방지울타리는 높이 2.5 m가 표준이다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 낙석방지시설 편",
+   "article": "4.3 낙석방지옹벽, 25쪽",
+   "force": "recommended",
+   "quote": "설치간격은 9m 이하이어야 한다.",
+   "file": "guides/safety2026/v08.pages.txt",
+   "meaningKo": "낙석방지옹벽은 9 m 안쪽마다 이음매가 있다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 낙석방지시설 편",
+   "article": "4.2 낙석방지울타리, 21쪽",
+   "force": "recommended",
+   "quote": "지주의 간격은 2～3m 간격으로 설치하며 단부 지주를 매 60～100m 마다 설치한다.",
+   "file": "guides/safety2026/v08.pages.txt",
+   "meaningKo": "기둥은 2~3 m마다 세운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제41조",
+   "force": "must",
+   "quote": "낙석, 붕괴, 파랑(波浪), 바람 또는 적설 등으로 인하여 교통 소통에 지장을 주거나 도로의 구조에 손상을 입힐 가능성이 있는 부분에는 울타리, 옹벽, 방호시설, 방풍시설 또는 제설시설을 설치하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "돌이나 눈이 덮칠 수 있는 길에는 울타리나 옹벽을 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "산을 깎은 길마다 있지만 비탈 땅과 함께 그려야 한다",
+ "order": 44
+}

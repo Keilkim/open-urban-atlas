@@ -1,0 +1,150 @@
+{
+ "id": "open_space",
+ "nameKo": "공개공지(건물 앞 쉼터)",
+ "aliases": [
+  "공개공간",
+  "건물 앞 광장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.open_space",
+ "descriptionKo": "큰 건물 앞에 누구나 쉬도록 비워 둔 자리.",
+ "parts": [
+  "포장",
+  "긴 의자",
+  "나무",
+  "파고라",
+  "안내판"
+ ],
+ "params": [
+  {
+   "key": "sharePct",
+   "labelKo": "땅에서 차지하는 비율",
+   "unit": "%",
+   "min": null,
+   "max": null,
+   "default": 10,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "조례가 요구할 수 있는 가장 큰 값이 10 %다. 이보다 넓게 비워 두어도 된다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "cover",
+   "labelKo": "덮개",
+   "options": [
+    "하늘이 보임",
+    "필로티(기둥 층) 아래"
+   ],
+   "basis": "law",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "건물 앞 마당",
+   "params": {
+    "cover": "하늘이 보임"
+   },
+   "whyKo": "큰길가"
+  },
+  {
+   "nameKo": "필로티 아래",
+   "params": {
+    "cover": "필로티(기둥 층) 아래"
+   },
+   "whyKo": "1층을 비운 건물"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.office",
+   "ruleKo": "넓이 합이 5천㎡ 이상인 상가·업무·숙박 건물 등에 둔다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "울타리를 치거나 물건을 쌓아 막지 못한다",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "제27조의2제2항",
+   "force": "must",
+   "quote": "공개공지등의 면적은 대지면적의 100분의 10 이하의 범위에서 건축조례로 정한다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "비율의 위쪽 한계"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "제27조의2제1항",
+   "force": "must",
+   "quote": "이 경우 공개 공지는 필로티의 구조로 설치할 수 있다.",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "기둥만 있는 1층도 된다"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "제27조의2제7항",
+   "force": "must",
+   "quote": "울타리나 담장 등의 시설을 설치하거나 출입구를 폐쇄하는 등 공개공지등의 출입을 차단하는 행위",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "막으면 안 된다"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "제27조의2제1항제1호",
+   "force": "must",
+   "quote": "해당 용도로 쓰는 바닥면적의 합계가 5천 제곱미터 이상인 건축물",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "이만큼 큰 건물에 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰 건물 앞마다 있고 넓이 비율이 있다",
+ "order": 286
+}

@@ -1,0 +1,324 @@
+{
+ "id": "gymnasium",
+ "nameKo": "실내체육관",
+ "aliases": [
+  "체육관",
+  "국민체육센터",
+  "다목적체육관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.gymnasium",
+ "descriptionKo": "지붕이 큰 운동 건물. 안에 농구 코트와 관람석이 있다. 인구에 따라 군·소도시·중도시형 세 가지 크기가 별표에 있다.",
+ "parts": [
+  "경기장 큰 방",
+  "관람석",
+  "큰 지붕",
+  "입구 홀",
+  "주차장"
+ ],
+ "params": [
+  {
+   "key": "courtWidthMm",
+   "labelKo": "경기장 안쪽 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 24000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R5",
+    "R8"
+   ],
+   "note": "시·군 표도 시·도 대표 체육관도 24 m다. 시·군은 지역 사정에 맞게 조정할 수 있고(R5) 동네 생활체육관은 크기 기준이 없다(R8)"
+  },
+  {
+   "key": "courtLengthMm",
+   "labelKo": "경기장 안쪽 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 46000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R5"
+   ],
+   "note": "시·군 체육관 46 m. 시·도 대표 체육관만 44 m 이상으로 정해져 있다(R2). 시·군은 조정할 수 있다(R5)"
+  },
+  {
+   "key": "ceilingHeightMm",
+   "labelKo": "천장 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12400,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R5"
+   ],
+   "note": "군·10만 명 미만 시 12.4 / 소도시 12.8 / 중도시 13.5 m. 시·도 대표 체육관은 12.5 m 이상(R2). 시·군은 조정할 수 있다(R5)"
+  },
+  {
+   "key": "seats",
+   "labelKo": "관람석 수",
+   "unit": "count",
+   "min": 0,
+   "max": null,
+   "default": 500,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "500 / 1,000 / 1,420석. 관람석이 없는 체육관도 된다(R6)"
+  },
+  {
+   "key": "buildingAreaM2",
+   "labelKo": "건물이 땅을 덮는 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 1864,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "1,864 / 2,196 / 2,472㎡. 이 넓이에 맞춰 바깥 크기를 정한다. 예: 52 × 36, 60 × 36.6, 60 × 41.2 m"
+  },
+  {
+   "key": "siteAreaM2",
+   "labelKo": "땅(대지) 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 6109,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R9"
+   ],
+   "note": "6,109 / 7,124 / 8,236㎡. 건물, 주차장, 마당을 모두 합친 땅이다"
+  },
+  {
+   "key": "totalHeightMm",
+   "labelKo": "바깥 전체 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 16000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "법에는 천장 높이만 있다. 지붕 두께를 더한 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕 모양",
+   "options": [
+    "둥근 지붕",
+    "평지붕",
+    "경사 지붕"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "size",
+   "labelKo": "도시 크기",
+   "options": [
+    "군·10만 명 미만 시",
+    "10만~15만 명 시",
+    "15만 명 이상 시",
+    "시·도 대표 체육관"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "군·작은 시 체육관",
+   "params": {
+    "size": "군·10만 명 미만 시",
+    "courtWidthMm": 24000,
+    "courtLengthMm": 46000,
+    "ceilingHeightMm": 12400,
+    "seats": 500,
+    "buildingAreaM2": 1864,
+    "siteAreaM2": 6109
+   },
+   "whyKo": "인구 10만 명 미만"
+  },
+  {
+   "nameKo": "소도시 체육관",
+   "params": {
+    "size": "10만~15만 명 시",
+    "ceilingHeightMm": 12800,
+    "seats": 1000,
+    "buildingAreaM2": 2196,
+    "siteAreaM2": 7124
+   },
+   "whyKo": "인구 10만~15만 명"
+  },
+  {
+   "nameKo": "중도시 체육관",
+   "params": {
+    "size": "15만 명 이상 시",
+    "ceilingHeightMm": 13500,
+    "seats": 1420,
+    "buildingAreaM2": 2472,
+    "siteAreaM2": 8236
+   },
+   "whyKo": "인구 15만 명 이상"
+  },
+  {
+   "nameKo": "시·도 대표 체육관",
+   "params": {
+    "size": "시·도 대표 체육관",
+    "courtLengthMm": 44000,
+    "ceilingHeightMm": 12500,
+    "seats": 1420
+   },
+   "whyKo": "44 × 24 × 12.5 m 이상이고 관람석이 있어야 한다"
+  },
+  {
+   "nameKo": "관람석 없는 동네 체육관",
+   "params": {
+    "seats": 0
+   },
+   "whyKo": "관람석이 없으면 건축법에서 운동시설로 본다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "parking.lot",
+   "ruleKo": "건물 넓이 150㎡마다 주차 1대",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "sports.basketball_court",
+   "ruleKo": "안쪽 바닥에 28 × 15 m 농구 코트가 들어간다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 체육관 (2011. 12. 13. 개정)",
+   "force": "recommended",
+   "quote": "24m×46m×12.4m  24m×46m×12.8m 24m×46m×13.5m",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "폭 × 길이 × 천장 높이. 왼쪽부터 군·소도시·중도시형"
+  },
+  {
+   "ref": "R2",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·도 체육관",
+   "force": "must",
+   "quote": "바닥면적이 1,056제곱미터(길이 44미터, 폭 24미터) 이상이고, 바닥에서 천장까지의 높이가 12.5미터 이상인 관람석을 갖춘 체육관",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "시·도를 대표하는 체육관의 가장 작은 크기"
+  },
+  {
+   "ref": "R3",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 체육관",
+   "force": "recommended",
+   "quote": "관람석 수 500석 1,000석 1,420석",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "크기별 관람석 수"
+  },
+  {
+   "ref": "R4",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 체육관",
+   "force": "recommended",
+   "quote": "건축 면적 1,864㎡ 2,196㎡ 2,472㎡",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "건물이 땅을 덮는 넓이"
+  },
+  {
+   "ref": "R9",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 시·군 체육관",
+   "force": "recommended",
+   "quote": "부지 면적 6,109㎡ 7,124㎡ 8,236㎡",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "체육관이 차지하는 땅 넓이"
+  },
+  {
+   "ref": "R5",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 1 비고",
+   "force": "exception",
+   "quote": "위 설치기준은 해당 시·군의 인구·지형·교통 등 지역 여건을 고려하여 조정할 수 있음.",
+   "file": "annex/체육시설법시행규칙_전문체육시설.txt",
+   "meaningKo": "표의 숫자는 지역 사정에 맞게 바꿀 수 있다"
+  },
+  {
+   "ref": "R6",
+   "law": "건축법 시행령",
+   "article": "별표 1 제13호나목",
+   "force": "must",
+   "quote": "체육관으로서 관람석이 없거나 관람석의 바닥면적이 1천제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "관람석이 작으면 운동시설, 1천㎡ 이상이면 문화 및 집회시설(관람장)이다"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "문화 및 집회시설(관람장은 제 ○ 시설면적 150㎡당 1대(시설면적/150㎡)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "운동시설도 같은 줄이다. 넓이 150㎡마다 주차 1대"
+  },
+  {
+   "ref": "RZ",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제100조제2호",
+   "force": "must",
+   "quote": "제1종전용주거지역ㆍ유통상업지역ㆍ전용공업지역ㆍ일반공업지역ㆍ보전녹지지역ㆍ생산관리지역ㆍ보전관리지역ㆍ농림지역 및 자연환경보전지역외의 지역에 설치할 것. 다만, 시장ㆍ군수 또는 구청장이 설치하는 생활체육시설은 제1종전용주거지역에도 설치할 수 있으며",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "둘 수 있는 땅의 종류를 정한 규칙. 크기와는 무관하다"
+  },
+  {
+   "ref": "R8",
+   "law": "체육시설의 설치ㆍ이용에 관한 법률 시행규칙",
+   "article": "별표 2 제1호",
+   "force": "must",
+   "quote": "체육관, 수영장, 볼링장, 체력단련장, 테니스장, 에어로빅장, 탁구장, 골프연습장, 게이트볼장, 파크골프장, 풋살장 등의 실내·외 체육시설 중 지역 주민의 선호도와 입지 여건 등을 고려하여 설치",
+   "file": "annex/체육시설법시행규칙_생활체육시설.txt",
+   "meaningKo": "동네 생활체육관은 종류만 정해져 있고 크기 숫자가 없다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기는 인구로 정하고 용도지역은 보지 않는다. 큰 체육시설을 둘 수 없는 용도지역은 따로 있다(RZ)."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "시·군마다 있고 폭·길이·높이가 법 별표에 숫자로 적혀 있다",
+ "unknownsKo": [
+  "바깥 폭과 길이는 표에 없고 건축 면적만 있다",
+  "지붕 모양을 정한 기준은 없다"
+ ],
+ "order": 231
+}

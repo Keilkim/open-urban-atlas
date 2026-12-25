@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SHELVES = ('all', 'road', 'building', 'nature', 'transit', 'people', 'stuff', 'kits')
+SHELVES = ('all', 'road', 'building', 'landmark', 'nature', 'transit', 'people', 'stuff', 'kits')
 
 
 def check(browser, source, phone):
@@ -102,6 +102,8 @@ def check(browser, source, phone):
         expect(canvas).to_have_attribute('data-tool','pointer')
         card('road.straight')
         drag(point(-5000, 0), point(5000, 0))
+        # The road brush stays in hand until 완료, which hands over the street just drawn.
+        press('#finishPick')
         press('#addDetail')
         details = set(cards.evaluate_all('nodes=>nodes.map(n=>n.dataset.code)'))
         assert {'crossing.zebra','traffic_control.marking.arrow','road.lane.bus'} <= details
@@ -111,17 +113,25 @@ def check(browser, source, phone):
 
         assert 'landscape.sapling' in shelf('nature')
         card('landscape.sapling')
-        for menu in ('#more','#chooseView','#environment'):
+        for menu in ('#more','#chooseView'):
             press(menu)
             expect(page.locator(menu)).to_have_attribute('aria-expanded', 'true')
-            place(*point(0,0))
+            # In portrait the open menu covers the canvas centre. Tap the
+            # exposed left side. point() still verifies a real canvas hit.
+            place(*point(-500, 12400) if phone else point(0, 0))
             expect(page.locator(menu)).to_have_attribute('aria-expanded', 'false')
             expect(canvas).to_have_attribute('data-tool', 'place')
+        # The light is no menu. It stays open beside the drawing, and the press plants the tree.
+        if phone:
+            press('#environment')
         place(*point(-1300, 5400))
+        expect(page.locator('#lightPanel')).to_be_visible()
+        if phone:
+            press('#closeLight')
         assert 'people.walking' in shelf('people')
         card('people.walking')
         place(*point(2200, 5400))
-        assert len(shelf('kits')) == 15
+        assert len(shelf('kits')) == 18
         if phone:
             row = page.locator('#tiles').bounding_box()
             y = row['y'] + row['height'] / 2
@@ -132,6 +142,7 @@ def check(browser, source, phone):
         assert [o['code'] for o in actual] == ['road.straight','landscape.sapling','people.walking']
         assert actual[1]['position'] != actual[2]['position']
         assert 'building.house' in shelf('building')
+        assert len(shelf('landmark')) == 9
         assert 'vehicle.bus' in shelf('transit')
         assert 'street_furniture.bench' in shelf('stuff')
         basic = shelf('all')
@@ -153,7 +164,7 @@ def check(browser, source, phone):
             assert objects()[0]['code'] == 'road.straight'
         assert not page.evaluate('window.focusedSearch'), 'Browsing opened the keyboard'
         assert not errors, errors
-        print('PASS', source, size['width'], '· eight categories, road drag and details, sapling, walker, sets and undo without typing')
+        print('PASS', source, size['width'], '· nine categories, road drag and details, sapling, walker, sets and undo without typing')
     finally:
         page.close()
 

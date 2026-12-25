@@ -16,10 +16,10 @@ const dimensions=([w,s,e,n])=>{
 const rect=([x,y],[u,v])=>[[x,y],[u,y],[u,v],[x,v]]
 const circle=([x,y],r)=>Array.from({length:64},(_,i)=>[x+r*Math.cos(i*Math.PI/32),y+r*Math.sin(i*Math.PI/32)])
 const shapeName={rect:'사각형',circle:'원',polygon:'다각형'}
-const help={move:'지도를 끌어 옮기세요. 가운데 재설정으로 선택 범위를 옮길 수 있어요.',
+const help={move:'지도를 끌면 선택 구역이 화면 가운데로 따라와요. 모양을 직접 정하려면 사각형, 원, 다각형을 누르세요.',
  rect:'모서리에서 반대편까지 끌거나 두 지점을 누르세요.',
  circle:'중심에서 가장자리까지 끌거나 중심과 반지름 끝을 누르세요.',
- polygon:'경계를 따라 점을 찍고 첫 점을 다시 누르거나 다각형 완성을 누르세요. 최대 64점입니다.'}
+ polygon:'경계를 따라 점을 찍고 첫 점을 다시 누르거나 다각형 완성을 누르세요. 최대 64점이에요.'}
 const span=ps=>{
  const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1])
  return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]
@@ -30,7 +30,7 @@ function region(ps){
  if(w>1500||h>1500)throw Error('한 변이 1.5 km 이내가 되도록 영역을 줄이세요.')
  const [u,v,r,b]=span(ps)
  const local=ps.map(([x,y])=>[(x-u)*w/(r-u),(y-v)*h/(b-v)])
- if(!AtlasMapRegion.valid(local))throw Error('경계가 교차하지 않도록 1 ㎡ 이상 선택하세요.')
+ if(!AtlasMapRegion.valid(local))throw Error('경계가 교차하지 않도록 1 m² 이상 선택하세요.')
  return {ring,bbox,w,h}
 }
 function crop(source,{ring},shape){
@@ -46,18 +46,18 @@ async function query(body,signal){
   res=await fetch('/api/map',{method:'POST',mode:'same-origin',credentials:'omit',redirect:'error',
    referrerPolicy:'same-origin',signal,headers:{'Content-Type':'application/json','X-Atlas-Request':'map'},body:JSON.stringify(body)})
  }catch{
-  throw Error('지도 서비스에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.')
+  throw Error('지도 서비스에 연결할 수 없어요. 연결을 확인하고 다시 시도하세요.')
  }
  if(!res.headers.get('content-type')?.includes('application/json'))
-  throw Error('지도 조회 서버를 사용할 수 없습니다. 돌아가서 지도 파일을 열 수도 있어요.')
+  throw Error('지도 조회 서버를 사용할 수 없어요. 돌아가서 지도 파일을 열 수도 있어요.')
  let data
  try{data=await res.json()}
  catch{
   if(signal.aborted)throw signal.reason
-  throw Object.assign(Error('지도 서비스의 응답을 읽을 수 없습니다. 잠시 후 다시 시도하세요.'),{status:502})
+  throw Object.assign(Error('지도 서비스의 응답을 읽을 수 없어요. 잠시 후 다시 시도하세요.'),{status:502})
  }
  if(!res.ok){
-  const error=Error(typeof data?.error==='string'?data.error.slice(0,220):'지도를 조회할 수 없습니다.')
+  const error=Error(typeof data?.error==='string'?data.error.slice(0,220):'지도를 조회할 수 없어요.')
   error.status=res.status
   const wait=Number(res.headers.get('retry-after'))
   if(Number.isFinite(wait)&&wait>0)error.retryAfter=Math.min(Math.ceil(wait),120)
@@ -65,17 +65,26 @@ async function query(body,signal){
  }
  return data
 }
-// Busy providers answer 429 or time out. Retry an area request a few times,
-// waiting as long as the server asks, before suggesting the quick map.
+// The detailed map comes from a shared public server that can be slow or away. After
+// `patience` the quick map of the same area is opened instead. That one is retried a
+// few times, waiting as long as the server asks.
+const patience=20000
 const retries=3,backoff=[5,15,30]
 const retryable=e=>[429,502,503,504].includes(e?.status)
 function attach(dialog,load){
  const root=$('mapFinder'),canvas=$('finderCanvas'),tiles=$('finderTiles'),field=$('finderQuery')
  const modes=Array.from(root.querySelectorAll('[data-region]')),hits=$('finderResults')
+ const notice=$('finderNotice'),keep=document.createElement('button'),back=document.createElement('button')
+ keep.id='finderKeep';keep.textContent='기존 구역 사용'
+ back.id='finderShowSelection';back.textContent='이전 구역으로'
+ $('finderLocal').after(keep)
+ $('finderReset').before(back)
  const ctx=canvas.getContext('2d'),size=()=>256*2**level
  let center=point([126.9849,37.5452]),mark=center,level=17,name='해방촌 · 신흥시장'
- let mode='rect',shape='rect',ring=[],draft=[],drag,hover,busy,active=false
- let width,height,timer
+ // `own` tells that the area was drawn by hand, `left` is one that the map was moved
+ // away from.
+ let mode='move',shape='rect',ring=[],draft=[],drag,hover,busy,active=false,own=false,left
+ let width,height,timer,choosing=false
  const px=([x,y])=>[(x-center[0])*size()+width/2,(y-center[1])*size()+height/2]
  const coord=([x,y])=>[(x-width/2)/size()+center[0],(y-height/2)/size()+center[1]]
  function cursor(e){
@@ -84,9 +93,27 @@ function attach(dialog,load){
  }
  const mpp=()=>40075016.7*Math.cos(geo(center)[1]*rad)/size()
  function note(message='',bad=false){
-  $('finderNotice').textContent=message
-  $('finderNotice').dataset.error=String(bad)
+  notice.textContent=message
+  notice.dataset.error=String(bad)
  }
+ // A search changes the map only once a result is chosen. Keep the prompt
+ // next to the results on phones and never submit the old area by accident.
+ function choosePlace(on){
+  hits.replaceChildren()
+  $('finderLocal').hidden=true
+  if(choosing!==on){
+   choosing=on
+   if(on)hits.before(notice)
+   else $('finderFetch').before(notice)
+  }
+  note()
+ }
+ function selectionVisible(){
+  const points=ring.map(px),box=[0,0,width,height]
+  return AtlasMapShapes.contains(points,[width/2,height/2])||
+   points.some((p,i)=>AtlasMapLayout.clip(points.at(i-1),p,box))
+ }
+ const selectedName=()=>ring.length&&!AtlasMapShapes.contains(ring,mark)?'직접 선택한 구역':name
  function refreshTiles(){
   if(!active)return
   const n=2**level,[left,top]=px([0,0])
@@ -142,16 +169,22 @@ function attach(dialog,load){
    description=shapeName[shape]+' · '+(shape==='circle'?'반경 '+Math.round(w/2):Math.round(w)+' × '+Math.round(h))+' m'
    allowed=true
   }catch(e){description=e.message}
+  // Under a hand that still drags the map the frame waits for the new place.
+  const outside=allowed&&!selectionVisible()
+  allowed=allowed&&!outside&&!choosing
+  keep.hidden=!choosing||!!busy
+  back.hidden=!left||pending
   $('finderSize').textContent=description
-  $('finderGuide').textContent=help[mode]
+  const guide=outside?'놓으면 여기에서 새 구역을 잡아요.':help[mode]
+  if($('finderGuide').textContent!==guide)$('finderGuide').textContent=guide
   $('finderFetch').disabled=busy?busy.action!=='area':!allowed
   $('finderTilesFetch').disabled=busy?busy.action!=='tiles':!allowed
   $('finderUndo').hidden=!pending
   $('finderFinish').hidden=mode!=='polygon'||!pending
   $('finderFinish').disabled=draft.length<3
-  $('finderSearch').disabled=!!busy&&!['search','address'].includes(busy.action)
+  field.readOnly=$('finderSearch').disabled=!!busy&&!['search','address'].includes(busy.action)
   $('finderAddress').disabled=!!busy
-  $('finderName').textContent=name
+  $('finderName').textContent=selectedName()
   const [lon,lat]=geo(center)
   $('finderPosition').textContent='지도 중심 '+lat.toFixed(5)+', '+lon.toFixed(5)
   const scale=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].filter(k=>k/mpp()<=86).at(-1)||1
@@ -168,17 +201,33 @@ function attach(dialog,load){
   ctx.scale(r,r)
   refreshTiles();draw()
  }
- function reset(){
+ // A frame in the middle of the map, of a size that suits a first drawing.
+ function frame(){
   const a=Math.min(130,mpp()*Math.min(width,height)*.29)/mpp()/size()
   const [x,y]=center
-  draft=[];hover=null;drag=null
-  shape=mode==='circle'?'circle':'rect'
+  own=false
   ring=shape==='circle'?circle(center,a):rect([x-a,y-a*.75],[x+a,y+a*.75])
-  note();draw()
+ }
+ function reset(){
+  draft=[];hover=null;drag=null;left=null
+  shape=mode==='circle'?'circle':'rect'
+  frame()
+  if(!choosing)note()
+  draw()
  }
  function move([x,y]){
   center=[clamp(x,.0001,.9999),clamp(y,.0017,.9983)]
+  if(ring.length&&!own)frame()
   refreshTiles();draw()
+ }
+ // The area is always where the map was moved to. One that was drawn by hand stays
+ // while it can be seen, and there is a way back to it.
+ function settle(){
+  if(!own||draft.length||!ring.length||selectionVisible())return
+  left={ring,shape,level}
+  shape=shape==='circle'?'circle':'rect'
+  frame()
+  draw()
  }
  function zoom(delta,at=[width/2,height/2]){
   if(busy)return
@@ -186,6 +235,7 @@ function attach(dialog,load){
   level=clamp(level+delta,9,19)
   const after=coord(at)
   move(center.map((v,i)=>v+before[i]-after[i]))
+  settle()
  }
  function make(a,b){
   return mode==='circle'?circle(a,Math.hypot(b[0]-a[0],b[1]-a[1])):rect(a,b)
@@ -193,7 +243,7 @@ function attach(dialog,load){
  function confirm(ps){
   try{
    region(ps)
-   ring=ps;shape=mode;draft=[];hover=null;note()
+   ring=ps;shape=mode;draft=[];hover=null;own=true;left=null;note()
   }catch(e){note(e.message,true)}
   draw()
  }
@@ -202,7 +252,7 @@ function attach(dialog,load){
   const p=coord(at)
   if(mode==='polygon'){
    if(draft.length>=3&&AtlasParks.dist(at,px(draft[0]))<13){confirm(draft);return}
-   if(draft.length>=64){note('64점까지 찍을 수 있습니다.',true);return}
+   if(draft.length>=64){note('64점까지 찍을 수 있어요.',true);return}
    if(!draft.length||AtlasParks.dist(at,px(draft.at(-1)))>3)draft.push(p)
    hover=null
   }else if(mode!=='move'){
@@ -235,29 +285,46 @@ function attach(dialog,load){
   const g=drag,at=cursor(e);drag=null
   if(!g.moved)tap(at)
   else if(!g.pan)confirm(make(g.start,coord(at)))
+  else settle()
  }
  canvas.onlostpointercapture=canvas.onpointercancel=e=>{
   if(drag?.id!==e.pointerId)return
-  draft=drag.previous;drag=null;hover=null;draw()
+  draft=drag.previous;drag=null;hover=null;settle();draw()
  }
  canvas.onwheel=e=>{e.preventDefault();if(!drag&&e.deltaY)zoom(e.deltaY>0?-1:1,cursor(e))}
  canvas.onkeydown=e=>{
   if(busy)return
   const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
-  if(delta){e.preventDefault();move(center.map((v,i)=>v+delta[i]*70/size()))}
+  if(delta){e.preventDefault();move(center.map((v,i)=>v+delta[i]*70/size()));settle()}
   if(e.key==='Enter'&&mode==='polygon'&&draft.length>=3){e.preventDefault();confirm(draft)}
   if(e.key==='Escape'&&draft.length){e.preventDefault();draft=[];hover=null;draw()}
  }
  for(const b of modes)b.onclick=()=>{
   if(busy)return
   mode=b.dataset.region;draft=[];drag=hover=null
-  if(mode==='polygon'){ring=[];shape='polygon';note();draw()}
+  if(mode==='polygon'){ring=[];left=null;shape='polygon';note();draw()}
   else if(mode==='move'){note();draw()}
   else reset()
  }
  $('finderUndo').onclick=()=>{draft.pop();hover=null;note();draw()}
  $('finderFinish').onclick=()=>confirm(draft)
+ $('finderGuide').setAttribute('role','status')
  $('finderReset').onclick=()=>{if(!busy){if(mode==='polygon')mode='rect';reset()}}
+ back.onclick=()=>{
+  if(busy||!left)return
+  ({ring,shape}=left)
+  own=true;left=null;drag=null
+  const [x,y,u,v]=span(ring)
+  while(level>9&&((u-x)*size()>width*.8||(v-y)*size()>height*.7))level--
+  move([(x+u)/2,(y+v)/2])
+  canvas.focus()
+ }
+ keep.onclick=()=>{
+  field.value=''
+  choosePlace(false)
+  draw()
+  canvas.focus()
+ }
  $('finderPlus').onclick=()=>zoom(1)
  $('finderMinus').onclick=()=>zoom(-1)
  function cancel(){
@@ -270,39 +337,50 @@ function attach(dialog,load){
   root.removeAttribute('aria-busy')
  }
  async function request(body,done){
-  if(busy){cancel();note('조회가 취소되었습니다.');draw();return}
+  if(busy){cancel();note('조회가 취소됐어요.');draw();return}
   const {action}=body
   const controller=new AbortController()
   busy={action,controller}
   root.setAttribute('aria-busy','true')
   const searching=action==='search'||action==='address'
   $(searching?'finderSearch':action==='area'?'finderFetch':'finderTilesFetch').textContent='중지'
-  note(searching?'장소를 찾고 있습니다.':'선택한 구역의 지도 요소를 받고 있습니다.')
+  note(searching?'장소를 찾고 있어요.':action==='area'?'상세 지도를 받고 있어요. '+patience/1000+'초 안에 오지 않으면 간편 지도로 열어요.':'선택한 구역의 지도를 받고 있어요.')
   draw()
-  $('finderTilesFetch').classList.remove('suggested')
+  let late=false
   try{
    let payload
-   for(let attempt=0;;attempt++){
-    clearTimeout(timer)
-    timer=setTimeout(()=>controller.abort(),searching?12000:34000)
-    try{payload=await query(body,controller.signal);break}
-    catch(e){
-     if(searching||attempt>=retries||!retryable(e)||controller.signal.aborted||busy?.controller!==controller)throw e
-     await countdown(e.retryAfter||backoff[attempt],attempt+1,controller)
-    }
+   if(action==='area')try{payload=await limited(body,controller,patience)}
+   catch(e){
+    // A place that is too large or not allowed is so for the quick map, too.
+    if(busy?.controller!==controller||e.status&&!retryable(e))throw e
+    body={...body,action:'tiles'}
+    note('상세 지도가 응답하지 않아 간편 지도로 열고 있어요.')
+   }
+   for(let attempt=0;!payload;attempt++)try{
+    late=false
+    payload=await limited(body,controller,searching?12000:34000)
+   }catch(e){
+    late=e.name==='AbortError'
+    if(searching||attempt>=retries||!retryable(e)||busy?.controller!==controller)throw e
+    await countdown(e.retryAfter||backoff[attempt],attempt+1,controller)
    }
    if(busy?.controller!==controller)return
    note()
-   done(payload)
+   done(payload,body.action)
   }catch(e){
-   if(busy?.controller===controller){
-    const message=controller.signal.aborted?'조회 시간이 초과됐습니다.':e.message
-    const hint=action==='area'?' 같은 영역을 간편 지도로 열 수도 있습니다.':
-     searching?' 지도에서 이동하거나 위도와 경도를 입력할 수도 있습니다.':''
-    note(message+hint,true)
-    if(action==='area')$('finderTilesFetch').classList.add('suggested')
-   }
+   if(busy?.controller===controller)
+    note((late?'조회 시간이 초과됐어요.':e.message)+(searching?' 지도에서 이동하거나 위도와 경도를 입력할 수도 있어요.':''),true)
   }finally{if(busy?.controller===controller){cancel();draw()}}
+ }
+ // One question with a time limit. The stop button ends it as well.
+ async function limited(body,controller,ms){
+  const turn=new AbortController(),stop=()=>turn.abort()
+  controller.signal.addEventListener('abort',stop,{once:true})
+  clearTimeout(timer)
+  timer=setTimeout(stop,ms)
+  try{return await query(body,turn.signal)}
+  catch(e){throw turn.signal.aborted?new DOMException('','AbortError'):e}
+  finally{clearTimeout(timer);controller.signal.removeEventListener('abort',stop)}
  }
  // Show the remaining seconds. The stop button aborts the controller.
  function countdown(seconds,attempt,controller){
@@ -313,7 +391,7 @@ function attach(dialog,load){
    controller.signal.addEventListener('abort',stop,{once:true})
    const tick=()=>{
     if(!left){controller.signal.removeEventListener('abort',stop);resolve();return}
-    note('지도 서버가 바쁩니다. 재시도 중… ('+attempt+'/'+retries+') · '+left+'초 후 다시 요청합니다.')
+    note('지도 서버가 바빠요. 재시도 중… ('+attempt+'/'+retries+') · '+left+'초 후 다시 요청해요.')
     left--
     timer=setTimeout(tick,1000)
    }
@@ -323,27 +401,27 @@ function attach(dialog,load){
  function locate(result){
   mark=center=point([result.lon,result.lat])
   name=result.name;level=17
-  mode='rect'
-  hits.replaceChildren()
-  $('finderLocal').hidden=true
+  mode='move'
+  choosePlace(false)
   refresh();reset()
+  canvas.focus()
  }
  function search(action){
-  if(busy){cancel();note('검색이 취소되었습니다.');draw();return}
+  if(busy){cancel();note('검색이 취소됐어요.');draw();return}
   const text=field.value.trim()
-  if(action==='search'){hits.replaceChildren();$('finderLocal').hidden=true}
+  if(action==='search'){choosePlace(!!text);draw()}
   if(!text){note('장소나 주소를 입력하세요.',true);field.focus();return}
   const coords=text.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)||
    text.match(/^https:\/\/(?:www\.)?openstreetmap\.org\/[^#]*#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)(?:&.*)?$/i)
   if(coords){
    const lat=Number(coords[1]),lon=Number(coords[2])
    if(!valid([lon,lat])){note('위도와 경도를 확인하세요.',true);return}
-   locate({lat,lon,name:'지정 좌표'});return
+   locate({lat,lon,name:'입력한 위치'});return
   }
   if(text.length>100||text.includes('://')){note('장소명은 100자 이내로, 링크는 OpenStreetMap 지도 주소로 입력하세요.',true);return}
   request({action,query:text},data=>{
    const rows=data.results?.filter(r=>typeof r?.name==='string'&&valid([r.lon,r.lat])).slice(0,10)
-   if(!rows?.length){note('검색 결과가 없습니다. 동 이름이나 도로명을 함께 입력하세요.');return}
+   if(!rows?.length){note('검색 결과가 없어요. 동 이름이나 도로명을 함께 입력하세요.');return}
    hits.replaceChildren()
    $('finderLocal').hidden=!data.snapshot
    $('finderDate').textContent=data.snapshot?'국내 OSM 장소 · '+data.snapshot+' 기준':''
@@ -356,25 +434,33 @@ function attach(dialog,load){
    note('검색 결과에서 이동할 곳을 선택하세요.')
    hits.scrollTop=0
    hits.parentElement.scrollTop=0
+   hits.firstElementChild.focus()
   })
+ }
+ field.oninput=()=>{
+  if(busy&&['search','address'].includes(busy.action))cancel()
+  choosePlace(!!field.value.trim())
+  draw()
  }
  $('finderSearch').onclick=()=>search('search')
  $('finderAddress').onclick=()=>search('address')
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('finderSearch').click()}}
  function importArea(action){
-  if(busy){cancel();draw();note('조회를 중지했습니다.');return}
+  if(busy){cancel();draw();note('조회를 중지했어요.');return}
+  if(choosing||draft.length||!ring.length||!selectionVisible())return
   const area=region(ring)
   const selected=shape
-  request({action,bbox:area.bbox},data=>{
-   const quick=action==='tiles'
+  request({action,bbox:area.bbox},(data,came)=>{
+   const quick=came==='tiles'
    if(quick&&(data.provider!=='OpenFreeMap'||data.type!=='FeatureCollection'))
-    throw Error('간편 지도 응답을 확인할 수 없습니다.')
+    throw Error('간편 지도 응답을 확인할 수 없어요.')
    const source=AtlasMapData.parse(data,area.bbox)
    if(quick)source.openFreeMap=true
+   source.instead=came!==action
    if(Number.isSafeInteger(data.omitted?.large))source.omittedLarge=data.omitted.large
    const selection=crop(source,area,selected)
    close()
-   load(source,(quick?'OSM 간편 지도 · ':'OSM · ')+name,selection)
+   load(source,(quick?'OSM 간편 지도 · ':'OSM · ')+selectedName(),selection)
   })
  }
  $('finderFetch').onclick=()=>importArea('area')

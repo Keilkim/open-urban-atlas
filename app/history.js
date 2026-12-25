@@ -34,6 +34,11 @@ function create(options={}){
  }
  return {
   push,step,
+  // A step that must not come back, after it was taken back.
+  forget(){
+   const entry=future.pop()
+   if(entry)chars-=weight(entry)
+  },
   canUndo:()=>past.length>0,
   canRedo:()=>future.length>0,
   size:()=>({undo:past.length,redo:future.length,chars}),

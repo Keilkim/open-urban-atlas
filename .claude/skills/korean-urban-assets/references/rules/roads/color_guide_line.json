@@ -1,0 +1,191 @@
+{
+ "id": "color_guide_line",
+ "nameKo": "노면색깔유도선(분홍·초록 선)",
+ "aliases": [
+  "색깔 유도선",
+  "분홍 유도선",
+  "컬러 레인"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.color_guide",
+ "descriptionKo": "갈림길에서 따라가야 할 길을 알려 주는 굵은 분홍색이나 초록색 띠. 띠 안에 흰 꺾쇠를 그린다.",
+ "parts": [
+  "색 띠",
+  "흰 꺾쇠"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "띠의 폭",
+   "unit": "mm",
+   "min": 450,
+   "max": 500,
+   "default": 450,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "pairGapMm",
+   "labelKo": "두 줄일 때 사이",
+   "unit": "mm",
+   "min": 400,
+   "max": 400,
+   "default": 400,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "chevronGapMm",
+   "labelKo": "꺾쇠 묶음 사이",
+   "unit": "mm",
+   "min": 3000,
+   "max": 5000,
+   "default": 3000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "길의 빠르기에 따라 바꾼다"
+  },
+  {
+   "key": "chevronPairMm",
+   "labelKo": "꺾쇠 두 개 사이",
+   "unit": "mm",
+   "min": 1000,
+   "max": 1500,
+   "default": 1000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "분홍",
+    "분홍 + 초록",
+    "분홍 + 초록 + 연두"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한 방향 분홍",
+   "params": {
+    "color": "분홍",
+    "widthMm": 450,
+    "chevronGapMm": 3000,
+    "chevronPairMm": 1000
+   },
+   "whyKo": "나들목으로 빠지는 길 하나만 알린다"
+  },
+  {
+   "nameKo": "두 방향 분홍과 초록",
+   "params": {
+    "color": "분홍 + 초록",
+    "widthMm": 450,
+    "pairGapMm": 400,
+    "chevronGapMm": 5000,
+    "chevronPairMm": 1500
+   },
+   "whyKo": "갈림길 두 곳을 나란히 알린다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.ramp",
+   "ruleKo": "나들목과 갈림길에서 따라갈 차로 가운데에 그린다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "road.intersection.irregular",
+   "ruleKo": "다섯 갈래처럼 헷갈리는 교차로에 쓴다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "road.lane.*",
+   "ruleKo": "띠 안에 흰 꺾쇠를 함께 그린다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525의3",
+   "force": "must",
+   "quote": "1개 방향 안내 유도선의 색상은 분홍색으로, 2개 방향 안내 유도선의 색상은 분홍색과 녹색 또는 연한녹색으로, 3개 방향 안내 유도선의 색상은 분홍색, 녹색, 연한녹색으로 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "한 방향이면 분홍, 두 방향이면 분홍과 초록, 세 방향이면 세 색을 모두 쓴다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 일반기준 2나(4)(5)",
+   "force": "must",
+   "quote": "노면색깔유도선표시: 분홍색, 연한녹색 또는 녹색 (5) 그 밖의 표시: 흰색",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "유도선은 분홍이나 초록, 나머지는 모두 흰색이다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525의3 그림",
+   "force": "must",
+   "quote": "525의3 노면색깔유도선표시: 유도선의 폭 45~50, 두 줄일 때 사이 40, 갈매기 표시 묶음 사이 300~500, 갈매기 두 개 사이 100~150",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "색 띠는 폭 45~50 cm, 두 줄이면 40 cm 띄운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525의3",
+   "force": "must",
+   "quote": "도로의 구간에서 명확한 경로 안내가 필요한 지점에",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "길이 헷갈리는 곳에 그린다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 525의3",
+   "force": "must",
+   "quote": "분홍색, 녹색 또는 연한녹색의 실선과 백색의 갈매기 표시를 혼용하여 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "색 띠 안에 흰 꺾쇠를 함께 그린다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "나들목과 복잡한 교차로에 많고 눈에 잘 띈다",
+ "order": 68
+}

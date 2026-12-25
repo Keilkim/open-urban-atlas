@@ -9,6 +9,7 @@ import shutil
 from subprocess import run
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
+from studio import details, ready, save, step, views
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,12 +33,12 @@ def exercise(page, path):
     page.goto(path.as_uri())
     before = scene(page)
     page.click('#newDrawing')
-    page.click('#drawingSample')
+    page.click('[data-example=facility]')
     page.fill('#drawingName', '동네 매점 <b>표지</b>')
-    page.click('#drawingOptions summary')
+    step(page, 'size')
+    details(page, 'Exact')
     page.uncheck('#drawingDetails')
-    page.click('#drawingContribute summary')
-    raw = export(page, '#drawingFacility')
+    raw = save(page, 'Facility')[1]
     payload = json.loads(raw)
     assert set(payload) == {'format', 'schemaVersion', 'drawing'}
     model = payload['drawing']
@@ -46,27 +47,36 @@ def exercise(page, path):
     page.keyboard.press('Escape')
     assert before == scene(page)
     page.set_input_files('#sceneFile', file(raw))
-    page.wait_for_selector('#drawingDialog[open]')
+    ready(page)
     assert page.input_value('#drawingName') == model['nameKo']
-    assert page.locator('#drawingViews svg').count() == 4
+    assert len(views(page)) == 4
     page.click('#drawingPlace')
+    # It stands in the scene at once and moves nothing else.
     after = scene(page)
-    assert after['objects'] == before['objects']
-    assert list(after['drawings'].values()) == [model]
+    *others, placed = after['objects']
+    assert others == before['objects']
+    (code, stored), = after['drawings'].items()
+    assert stored == model and placed['code'] == code
     page.click('#undo')
     assert scene(page) == before
     page.click('#redo')
     assert scene(page) == after
     page.click('#newDrawing')
     page.set_input_files('#drawingImport', file(raw))
+    ready(page)
     page.click('#drawingPlace')
+    # The same file is the same thing: one drawing, two of it in the scene.
+    twice = scene(page)
+    assert twice['drawings'] == after['drawings'] and twice['objects'][:-1] == after['objects']
+    assert twice['objects'][-1]['code'] == code and twice['objects'][-1]['position'] != placed['position']
+    page.click('#undo')
     assert scene(page) == after
     page.click('#newDrawing')
     for bad in [b'{}', raw + b' '*65536, json.dumps(dict(payload,approved=True)).encode(),
                 json.dumps(dict(payload,drawing=dict(model,profile=[[0,0]]))).encode()]:
         page.set_input_files('#drawingImport', file(bad))
         page.wait_for_selector('#drawingError:not([hidden])')
-        assert page.is_hidden('#drawingWork')
+        assert page.is_visible('#drawingStart') and page.is_disabled('#drawingPlace')
         page.keyboard.press('Escape')
         assert scene(page) == after
         page.click('#newDrawing')

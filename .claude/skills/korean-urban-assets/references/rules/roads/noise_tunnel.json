@@ -1,0 +1,270 @@
+{
+ "id": "noise_tunnel",
+ "nameKo": "방음터널",
+ "aliases": [
+  "반방음터널",
+  "방음 지붕"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.noise_tunnel",
+ "descriptionKo": "소리를 막으려고 도로 위를 지붕처럼 덮은 구조물. 뼈대 위에 투명한 판을 얹는다.",
+ "parts": [
+  "철 뼈대",
+  "지붕 판",
+  "옆 판",
+  "트인 구간"
+ ],
+ "params": [
+  {
+   "key": "clearHeightMm",
+   "labelKo": "안쪽 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 9000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R5",
+    "R11"
+   ],
+   "note": "차도 위로 4.5 m는 꼭 비운다. 길 전체를 덮는 보기는 가운데 높이가 8.8~9 m다(R11). 작은 길은 어쩔 수 없으면 4.2 m까지(R5)"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "덮는 차로 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "frameGapMm",
+   "labelKo": "뼈대 간격",
+   "unit": "mm",
+   "min": 2000,
+   "max": 6000,
+   "default": 4000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "fireGapMm",
+   "labelKo": "불이 번지지 않는 구간 사이 거리",
+   "unit": "mm",
+   "min": null,
+   "max": 50000,
+   "default": 50000,
+   "step": 5000,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "불에 잘 안 타는 재료로 만든 5 m 구간을 50 m 안쪽마다 둔다. 판이 모두 그런 재료면 따지지 않는다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "cover",
+   "labelKo": "덮은 정도",
+   "options": [
+    "완전히 덮음",
+    "한쪽만 덮음",
+    "위쪽을 튼 모양",
+    "가운데에 벽을 세운 모양"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  },
+  {
+   "key": "roof",
+   "labelKo": "지붕 모양",
+   "options": [
+    "살짝 둥근 지붕",
+    "가운데가 솟은 지붕",
+    "벽까지 둥근 모양",
+    "한쪽으로 기운 지붕"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "왕복 4차로 완전 덮개",
+   "params": {
+    "cover": "완전히 덮음",
+    "lanes": 4,
+    "clearHeightMm": 9000
+   },
+   "whyKo": "고층 아파트 사이"
+  },
+  {
+   "nameKo": "한쪽만 덮은 지붕",
+   "params": {
+    "cover": "한쪽만 덮음",
+    "lanes": 3,
+    "clearHeightMm": 6000
+   },
+   "whyKo": "집이 한쪽에만 있을 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.noise_barrier",
+   "ruleKo": "방음벽과 종류가 다른 시설이다. 방음벽과 이어지면 지붕 끝을 자연스럽게 늘여 잇는다",
+   "refs": [
+    "R3",
+    "R12"
+   ]
+  },
+  {
+   "with": "building.apartment",
+   "ruleKo": "차가 많은 길 옆에 집이 있으면 방음시설을 둔다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "building.apartment",
+   "ruleKo": "높은 건물이 빽빽해 방음벽으로 모자랄 때만 짓는다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로터널 방재ㆍ환기시설 설치 및 관리지침",
+   "article": "제1편 2.3.2 (3) ⑬",
+   "force": "recommended",
+   "quote": "재료의 성능기준이 준불연 이상의 재료로 확산방지구간을 시공하여 구획하는 것을 말하며, 확산방지구간의 종방향 길이는 5m로 하며, 방지구역간 거리는 50m 이내로 한다. 다만, 터널의 방음판 재료의 성능기준이 준불연 이상인 경우에는 화재확산 방지구역과 관련된 위험도지수를 적용하지 아니한다.",
+   "file": "admrules/국토교통부___본부__예규__도로터널 방재·환기시설 설치 및 관리지침__본문.md",
+   "meaningKo": "불이 번지지 않게 막는 구간은 길이 5 m이고 구간 사이는 50 m 안쪽이다. 판이 모두 불에 잘 안 타는 재료면 따지지 않는다"
+  },
+  {
+   "ref": "R3",
+   "law": "방음시설의 성능 및 설치기준",
+   "article": "제3조제1호",
+   "force": "must",
+   "quote": "방음시설에는 방음벽ㆍ방음터널ㆍ방음둑 등으로 구분된다.",
+   "file": "admrules/기후에너지환경부___본부__고시__방음시설의 성능 및 설치기준__본문.md",
+   "meaningKo": "방음벽, 방음터널, 방음둑이 있다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제43조제2항",
+   "force": "must",
+   "quote": "교통량이 많은 도로 주변의 주거지역, 조용한 환경 유지가 필요한 시설이나 공공시설 등이 위치한 지역과 환경보존을 위하여 필요한 지역에는 도로의 바깥쪽에 환경시설대나 방음시설을 설치해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차가 많은 길 옆에 집이나 학교가 있으면 방음시설이나 녹지 띠를 둔다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길은 어쩔 수 없으면 4.2 m까지"
+  },
+  {
+   "ref": "R6",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "표 6.4, 7쪽",
+   "force": "recommended",
+   "quote": "(a) 아치 지붕형 (b) 경사 지붕형",
+   "file": "guides/noise_plan_202504.pages.txt",
+   "meaningKo": "살짝 둥근 지붕과 가운데가 솟은 지붕"
+  },
+  {
+   "ref": "R7",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "표 6.4, 7쪽",
+   "force": "recommended",
+   "quote": "(c) 아치형 (d) 편 지붕형",
+   "file": "guides/noise_plan_202504.pages.txt",
+   "meaningKo": "벽까지 둥근 모양과 한쪽으로 기운 지붕"
+  },
+  {
+   "ref": "R8",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "표 6.4, 7쪽",
+   "force": "recommended",
+   "quote": "(e) 밀폐형 (f) 상부 개방형",
+   "file": "guides/noise_plan_202504.pages.txt",
+   "meaningKo": "모두 덮은 모양과 위를 튼 모양"
+  },
+  {
+   "ref": "R9",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "표 6.4, 7쪽",
+   "force": "recommended",
+   "quote": "(g) 측면 개방형 (h) 중앙 격벽형",
+   "file": "guides/noise_plan_202504.pages.txt",
+   "meaningKo": "옆을 튼 모양과 가운데에 벽을 세운 모양"
+  },
+  {
+   "ref": "R10",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "6.2.6, 6쪽",
+   "force": "recommended",
+   "quote": "방음터널은 고층건물이 밀집하여 방음벽 설치로 환경목표치를 만족하기 어려운 경우에 한하여 도시경관과 유지·관리, 경제성, 시공성, 화재 안정성 등을 고려하여 설치한다.",
+   "file": "guides/noise_plan_202504.pages.txt",
+   "meaningKo": "높은 건물이 빽빽해 방음벽으로 모자랄 때만 짓는다"
+  },
+  {
+   "ref": "R11",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "표 6.4의 그림, 7쪽",
+   "force": "recommended",
+   "quote": "(a) 아치 지붕형 9,000, (b) 경사 지붕형 9,000, (c) 아치형 9,000, (d) 편 지붕형 8,800",
+   "file": "web/A_fig_noise_tunnel_table64.txt",
+   "meaningKo": "그림의 보기는 길 가운데에서 지붕까지 8.8~9 m다. 그림의 숫자를 눈으로 옮겼다"
+  },
+  {
+   "ref": "R12",
+   "law": "방음시설 설치 계획을 위한 가이드라인(안)(국토교통부)",
+   "article": "8.2.8, 14쪽",
+   "force": "recommended",
+   "quote": "방음터널과 일반 방음벽 연접 시 정돈된 진입 경관이미지를 위해 상부를 자연스럽게 연장하여 접속시킨다.",
+   "file": "guides/noise_plan_202504.pages.txt",
+   "meaningKo": "방음벽과 이어지는 곳은 윗부분을 자연스럽게 늘여 잇는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "새 아파트 단지 옆에 늘고 있지만 드물다",
+ "unknownsKo": [
+  "뼈대 간격은 자료에 없다"
+ ],
+ "order": 12
+}

@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-STREET_FURNITURE-GOAL-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "street_furniture.goal",
+  "nameKo": "풋살 골대",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-STREET_FURNITURE-GOAL-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      3200,
+      1140,
+      2090
+    ],
+    "attributes": {
+      "material": {
+        "value": "steel",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 2090,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -1600,
+      -570
+    ],
+    [
+      1600,
+      -570
+    ],
+    [
+      1600,
+      570
+    ],
+    [
+      -1600,
+      570
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/more-mobility.js",
+  "photoProtocol": "two_angles",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -1864,
+        -2910,
+        3730,
+        4022
+      ],
+      "sha256": "8175b4f876ed18ef74a4c82d8d51a9d3fd8793c48813ba8da1438a2db35ba961"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -1864,
+        -3150,
+        3730,
+        4262
+      ],
+      "sha256": "62e6e7a7765b0a00da645a5509875f7f28f1a6a22f087700194d30f4bffc6937"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -1864,
+        -3150,
+        3730,
+        4262
+      ],
+      "sha256": "c2007011414fc5b8d9e226b8880bf3f49b67b5d2e1d62e0e8188424dce971bd6"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -1864,
+        -2910,
+        3730,
+        4022
+      ],
+      "sha256": "438e6ce9d546d27aa51945b831ec0a92c549bc9a28baeb727610b94a3256de1b"
+    }
+  },
+  "semanticRoles": [
+    "glassFill",
+    "innerStroke",
+    "outerStroke"
+  ]
+}

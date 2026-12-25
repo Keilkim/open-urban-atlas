@@ -1,11 +1,13 @@
 'use strict'
 const {pen,colors} = require('./pen')
+require('../app/sizes')
 const draw = Object.assign({},...require('./models').map(name=>require('./'+name)))
 const artwork={}
 for(const [code,generate] of Object.entries(draw)){
   artwork[code]={}
   for(const view of [45,135,225,315]){
     const p=pen(view)
+    p.size=globalThis.AtlasSizes.of(code)
     generate(p)
     const {bounds,svg}=p.finish()
     if (!bounds.every(Number.isFinite) || svg.includes('NaN')) throw Error(code+' '+view)

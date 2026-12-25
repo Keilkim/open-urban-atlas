@@ -562,6 +562,121 @@ function grass(p){
   }
 }
 
+// The flat floors of the courts and the playground. What stands on them comes
+// as separate drawings, so that people pass in front of a hoop and behind it.
+const arc=(x,y,r,from,to,n=24)=>Array.from({length:n+1},(_,i)=>{
+  const a=from+(to-from)*i/n;
+  return [x+r*Math.cos(a),y+r*Math.sin(a),0];
+});
+const plate=(p,x,y,w,d,c,line=22)=>p.poly([[x-w/2,y-d/2,0],[x+w/2,y-d/2,0],[x+w/2,y+d/2,0],[x-w/2,y+d/2,0]],c,line);
+const mark=(p,path)=>p.line(path,'innerStroke',60);
+function basketballFloor(p){
+  plate(p,0,0,38000,25000,'buildingFill');
+  plate(p,0,0,28000,15000,'buildingFill',60);
+  for(const s of [-1,1]){
+    const at=x=>s*(14000-x),turn=s<0?0:Math.PI,open=Math.acos(1415/6750);
+    plate(p,at(2900),0,5800,4900,'roofFill',60);
+    mark(p,arc(at(5800),0,1800,turn-Math.PI/2,turn+Math.PI/2));
+    const three=arc(at(1575),0,6750,turn-open,turn+open,36);
+    mark(p,[[at(0),three[0][1],0],...three,[at(0),three.at(-1)[1],0]]);
+  }
+  mark(p,[[0,-7500,0],[0,7500,0]]);
+  mark(p,arc(0,0,1800,0,tau));
+}
+function futsalFloor(p){
+  plate(p,0,0,45000,25000,'sidewalkFill');
+  plate(p,0,0,40000,20000,'vegetationFill',80);
+  mark(p,[[0,-10000,0],[0,10000,0]]);
+  mark(p,arc(0,0,3000,0,tau,36));
+  p.poly(p.ring(0,0,0,130,12),'innerStroke',0);
+  for(const s of [-1,1]){
+    const x=s*20000,turn=s<0?0:Math.PI,q=Math.PI/2;
+    // The area is a quarter circle of 6 m around each post, joined by a line.
+    mark(p,[...arc(x,-s*-1500,6000,turn-q,turn,12),...arc(x,s*-1500,6000,turn,turn+q,12)]);
+    p.poly(p.ring(s*14000,0,0,130,12),'innerStroke',0);
+  }
+}
+function playFloor(p){
+  const rounded=(x,y,w,d,r)=>[[1,1],[-1,1],[-1,-1],[1,-1]].flatMap(([a,b],i)=>arc(x+a*(w/2-r),y+b*(d/2-r),r,i*Math.PI/2,(i+1)*Math.PI/2,8));
+  p.poly(rounded(0,0,16000,12000,2200),'buildingFill');
+  p.poly(rounded(-3350,-1900,8500,5400,2000),'roofFill');
+  p.poly(rounded(4300,-1300,5600,5400,2000),'roofFill');
+}
+function basketballHoop(p){
+  const rim=()=>{
+    const ringAt=(z,r)=>p.ring(0,1225,z,r,16),top=ringAt(3050,225),low=ringAt(2620,140);
+    for(let i=0;i<16;i+=2)p.line([top[i],low[(i+1)%16]],'innerStroke',10);
+    p.line([...top,top[0]],red,38);
+  };
+  const board=()=>{
+    p.box(-900,800,2900,1800,50,1050,'metalFill',16);
+    if(p.sy>0)p.line([[-295,851,3050],[295,851,3050],[295,851,3500],[-295,851,3500],[-295,851,3050]],'innerStroke',30);
+  };
+  const post=()=>{
+    p.box(-230,-1490,0,460,460,110,'metalFill',12);
+    p.box(-90,-1350,110,180,180,3200,'metalFill',14);
+    for(const z of [2700,3130])stroke(p,[[0,-1200,z],[0,790,z+330]],steel,70);
+  };
+  for(const part of p.sy>0?[post,board,rim]:[rim,board,post])part();
+}
+function goal(p){
+  const front=520,foot=-520,back=-120,high=2000,x=1540;
+  const net=(corners,across,up)=>{
+    p.poly(corners,'glassFill',10,1,.35);
+    const [a,b,c,d]=corners,mix=(q,r,t)=>q.map((n,i)=>n+(r[i]-n)*t);
+    for(let i=1;i<across;i++)p.line([mix(a,b,i/across),mix(d,c,i/across)],'innerStroke',8);
+    for(let i=1;i<up;i++)p.line([mix(a,d,i/up),mix(b,c,i/up)],'innerStroke',8);
+  };
+  const side=s=>net([[s*x,foot,0],[s*x,front,0],[s*x,front,high],[s*x,back,high]],3,5);
+  const rear=()=>net([[-x,foot,0],[x,foot,0],[x,back,high],[-x,back,high]],8,5);
+  const roof=()=>net([[-x,back,high],[x,back,high],[x,front,high],[-x,front,high]],8,2);
+  const frame=()=>stroke(p,[[-x,front,0],[-x,front,high+40],[x,front,high+40],[x,front,0]],paper,80);
+  if(p.sy>0){rear();side(-p.sx);side(p.sx);roof();frame();}
+  else{frame();side(-p.sx);side(p.sx);rear();roof();}
+}
+// 1.8 m up and down again at 32 degrees.
+function slide(p){
+  const tower=-1200,deck=1800;
+  const ladder=()=>{
+    for(const y of depth(p,[-280,280]))stroke(p,[[-2540,y,0],[tower-600,y,deck],[tower-600,y,deck+650]],steel,50);
+    for(let i=1;i<6;i++)stroke(p,[[-2540+740*i/6,-280,deck*i/6],[-2540+740*i/6,280,deck*i/6]],steel,46);
+  };
+  const house=()=>{
+    const posts=farFirst(p,[-1,1].flatMap(a=>[-1,1].map(b=>[tower+a*570,b*570])));
+    const post=([x,y])=>p.box(x-45,y-45,0,90,90,3000,'metalFill',12);
+    const rail=y=>p.box(tower-525,y-30,deck+80,1050,60,560,'roofFill',14);
+    post(posts[0]);rail(-570*p.sy);
+    p.box(tower-600,-600,deck-120,1200,1200,120,'metalFill',14);
+    post(posts[1]);post(posts[2]);rail(570*p.sy);post(posts[3]);
+    const eave=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[tower+a*760,b*690,3000]);
+    for(const i of [0,1,2,3].sort((a,b)=>{
+      const near=k=>(eave[k][0]+eave[(k+1)%4][0]-2*tower)*p.dx+(eave[k][1]+eave[(k+1)%4][1])*p.dy;
+      return near(a)-near(b);
+    }))p.poly([eave[i],eave[(i+1)%4],[tower,0,3500]],'roofFill',16,i%2?.9:1);
+  };
+  const chute=()=>{
+    const path=[[-600,deck],[1960,200],[2460,200]];
+    const strip=(y,low,top,c)=>p.poly([...path.map(([x,z])=>[x,y,z+low]),...path.slice().reverse().map(([x,z])=>[x,y,z+top])],c,14);
+    for(const y of depth(p,[-200,200]))stroke(p,[[2200,y,0],[2200,y,200]],steel,50);
+    strip(-280*p.sy,-60,190,'metalFill');
+    p.poly([...path.map(([x,z])=>[x,-280,z]),...path.slice().reverse().map(([x,z])=>[x,280,z])],'glassFill',14);
+    strip(280*p.sy,-60,190,'metalFill');
+  };
+  for(const part of p.sx>0?[ladder,house,chute]:[chute,house,ladder])part();
+}
+function swing(p){
+  const top=2400;
+  const legs=x=>{for(const y of depth(p,[-800,800]))stroke(p,[[x,y,0],[x,0,top]],steel,80);};
+  const seat=x=>{
+    for(const u of [-210,210])p.line([[x+u,0,top],[x+u,0,470]],'innerStroke',22);
+    p.box(x-250,-110,420,500,220,50,'roofFill',14);
+  };
+  const [far,near]=across(p,[-1,1]);
+  legs(far*1600);seat(far*750);seat(near*750);
+  stroke(p,[[-1600,0,top],[1600,0,top]],steel,90);
+  legs(near*1600);
+}
+
 module.exports={
   'vehicle.truck':truck,'vehicle.bicycle':bicycle,'vehicle.motorcycle':motorcycle,
   'people.standing':p=>walkingPose(p,'stand'),'people.running':p=>walkingPose(p,'run'),
@@ -570,6 +685,9 @@ module.exports={
   'transit.taxi_stand':taxiStand,'transit.subway_entrance':subway,
   'street_furniture.fence':fence,'street_furniture.bench':bench,'street_furniture.bin':bin,
   'street_furniture.bike_rack':bikeRack,'street_furniture.planter':planter,
+  'street_furniture.basketball_floor':basketballFloor,'street_furniture.futsal_floor':futsalFloor,
+  'street_furniture.play_floor':playFloor,'street_furniture.basketball_hoop':basketballHoop,
+  'street_furniture.goal':goal,'street_furniture.slide':slide,'street_furniture.swing':swing,
   'landscape.tree_grate':treeGrate,'landscape.tree_support':treeSupport,
   'landscape.hedge':hedge,'landscape.grass':grass
 };

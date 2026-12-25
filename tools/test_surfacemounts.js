@@ -111,7 +111,8 @@ for(const kind of ['road.lane.bike','road.alley',R.junction,road]){
  assert.equal(M.surfaceIssue(initial,[deck])?.blockerId,placed.instanceId)
  assert.equal(M.surfaceIssue(initial),null)
  assert.equal(JSON.stringify(initial),snapshot)
- if(kind!==road)assert.equal(AtlasConstraints.check([p,placed],null,deck)?.blockerId,placed.instanceId)
+ // An alley or a junction may not cover the sidewalk itself, with or without blocks.
+ if(kind!==road)assert.equal(AtlasConstraints.check([p,placed],null,deck)?.blockerId,kind==='road.lane.bike'?placed.instanceId:p.instanceId)
 }
 for(const y of [1199,1200]){
  const bike=item('edge','road.lane.bike',0,y)

@@ -58,11 +58,11 @@ function orient(item,shapes,options={}){
  let best=null,score=Infinity
  for(const road of shapes){
   if(road.kind!=='road')continue
-  const {x,y,u,v,offset,distance}=tangent(road,position)
+  const {x,y,u,v,at,offset,distance}=tangent(road,position)
   const over=Math.abs((position[0]-x)*u+(position[1]-y)*v)
   if(over>(lane? .001:building?2400:650))continue
   const half=road.widthMm/2,side=offset<0?-1:1
-  const walk=road.walks?.[side<0?'left':'right']
+  const walk=AtlasMapFittings.walkAt(road,side<0?'left':'right',at)
   const bearing=Math.atan2(v,u)*180/Math.PI
   let heading,edge=0,gap=0,label='지도 차도 진행 방향'
   if(lane){
@@ -74,11 +74,11 @@ function orient(item,shapes,options={}){
    if(distance<half-10)continue
    if(entrance||parallel.has(code)||code.startsWith('people.')){
     heading=parallelTo(bearing+(entrance?90:0),current)
-    label='지도 도로와 나란히'
+    label='지도 차도와 나란히'
    }else{
     // The shop front, open side of a shelter and seat of a bench face +Y.
     heading=side>0?bearing+180:bearing
-    label=walk?'지도 보도 쪽 정면':'지도 도로 쪽 정면'
+    label=walk?'지도 보도 쪽 정면':'지도 차도 쪽 정면'
    }
    edge=half+(walk?.walkWidthMm||0)
    gap=distance-edge

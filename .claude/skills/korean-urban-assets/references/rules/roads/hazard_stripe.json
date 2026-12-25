@@ -1,0 +1,302 @@
+{
+ "id": "hazard_stripe",
+ "nameKo": "기둥 빗금 도색과 빗금표지",
+ "aliases": [
+  "노랑 검정 빗금",
+  "빗금표지",
+  "장애물 표적표지"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.sign.hazard_stripe",
+ "descriptionKo": "차가 기둥이나 벽에 부딪히지 않게 노랑과 검정 줄을 비스듬히 칠하거나 판으로 붙인 것.",
+ "parts": [
+  "노랑·검정 빗금",
+  "빗금판(붙이는 종류)",
+  "마름모 반사판(선택)"
+ ],
+ "params": [
+  {
+   "key": "stripeMm",
+   "labelKo": "노랑과 검정 줄의 폭",
+   "unit": "mm",
+   "min": 150,
+   "max": 200,
+   "default": 200,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "칠하면 20 cm, 붙이는 판이면 15 cm"
+  },
+  {
+   "key": "startHeightMm",
+   "labelKo": "바닥에서 시작하는 높이",
+   "unit": "mm",
+   "min": 500,
+   "max": 1200,
+   "default": 500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": "고가와 다리 기둥 0.5, 지하차도 기둥 1.0(R8), 붙이는 판 1.2 m"
+  },
+  {
+   "key": "paintHeightMm",
+   "labelKo": "칠하는 높이",
+   "unit": "mm",
+   "min": 1500,
+   "max": 2000,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R8"
+   ],
+   "note": "고가와 다리 기둥 2.0, 지하차도 기둥 1.5 m"
+  },
+  {
+   "key": "plateWidthMm",
+   "labelKo": "붙이는 판의 폭",
+   "unit": "mm",
+   "min": 300,
+   "max": 600,
+   "default": 300,
+   "step": 300,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "높이는 0.9 m. 양옆으로 차가 지나가면 0.6 m"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "기둥에 칠한 빗금",
+    "붙이는 빗금판",
+    "마름모 반사판"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "slant",
+   "labelKo": "빗금 방향",
+   "options": [
+    "왼쪽 위에서 오른쪽 아래",
+    "오른쪽 위에서 왼쪽 아래",
+    "∧ 모양"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4",
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "고가 기둥",
+   "params": {
+    "kind": "기둥에 칠한 빗금",
+    "slant": "왼쪽 위에서 오른쪽 아래",
+    "stripeMm": 200,
+    "startHeightMm": 500,
+    "paintHeightMm": 2000
+   },
+   "whyKo": "둥근 기둥은 한 바퀴, 네모 기둥은 네 면을 모두 칠한다"
+  },
+  {
+   "nameKo": "지하차도 맨 앞 기둥",
+   "params": {
+    "kind": "기둥에 칠한 빗금",
+    "slant": "∧ 모양",
+    "stripeMm": 200,
+    "startHeightMm": 1000,
+    "paintHeightMm": 1500
+   },
+   "whyKo": "뒤쪽 기둥은 칠하지 않는다"
+  },
+  {
+   "nameKo": "좁은 다리 앞 판",
+   "params": {
+    "kind": "붙이는 빗금판",
+    "slant": "오른쪽 위에서 왼쪽 아래",
+    "stripeMm": 150,
+    "startHeightMm": 1200,
+    "plateWidthMm": 300
+   },
+   "whyKo": "기둥에 붙이거나 따로 세운다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.flyover",
+   "ruleKo": "길 가까이 선 고가 기둥마다 칠한다. 가드레일로 둘러싼 기둥은 칠하지 않는다",
+   "refs": [
+    "R6",
+    "R10"
+   ]
+  },
+  {
+   "with": "road.underpass",
+   "ruleKo": "맨 앞 기둥에만 칠한다",
+   "refs": [
+    "R8",
+    "R13"
+   ]
+  },
+  {
+   "with": "road.crash_cushion",
+   "ruleKo": "충격흡수시설을 놓으면 그 앞면에 칠한다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "road.bridge",
+   "ruleKo": "좁은 다리 앞에는 빗금판을 하나 세운다",
+   "refs": [
+    "R12"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.2 다, 72쪽",
+   "force": "must",
+   "quote": "구조물 도색의 경우 검정색과 황색의 도색 폭원은 각각 20cm로 하며, 빗금표지의 경우 한 방향을 지시할 때의 크기는 30×90cm, 동일방향의 교통류를 분리하는 경우의 크기는 60×90cm를 표준으로 하며, 검정색과 황색의 폭원은 각각 15cm로 한다",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "칠하는 빗금은 노랑과 검정이 각각 20 cm. 붙이는 판은 30 × 90 cm나 60 × 90 cm에 15 cm 줄"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.1 가, 68쪽",
+   "force": "must",
+   "quote": "400×400mm의 마름모형을 표준으로 하며, 표지판 내에 부착되는 반사체의 크기는 φ 80mm를 표준으로 한다",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "마름모 반사판은 40 × 40 cm"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.2 라, 72쪽",
+   "force": "must",
+   "quote": "구조물이 차량 진행 방향의 좌측에 있을 때에는 우하단 모서리에서 좌상으로 45도 각도로 그린 선의 윗부분이 검정색이 되도록 도색",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "기둥이 차 왼쪽에 있으면 왼쪽 위에서 오른쪽 아래로 45도 빗금"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.2 라, 72쪽",
+   "force": "must",
+   "quote": "구조물이 차량 진행 방향 우측에 있을 때에는 좌하단 모서리에서 우상으로 45도 각도로 그린 선의 윗부분이 검정색이 되도록 도색",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "기둥이 차 오른쪽에 있으면 반대로 기울인다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.2 라, 72쪽",
+   "force": "must",
+   "quote": "구조물의 동일 방향의 교통류를 분리하는 경우에는 하단부 양끝 모서리에서 ‘∧’ 형태로 45도 각도로 그린 선의 윗부분이 검정색이 되도록 도색",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "차가 양옆으로 나뉘어 지나가면 ∧ 모양으로 칠한다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.3.2 가 1), 86쪽",
+   "force": "must",
+   "quote": "도색범위는 세로의 경우 노면으로부터 0.5m 떨어진 지점에서부터 2.0m의 높이로 실시하며, 검정색과 황색의 폭원은 각각 20cm로 도색한다",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "다리와 고가 기둥은 바닥에서 0.5 m 위부터 2.0 m 높이로 칠한다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.2 마, 73쪽",
+   "force": "must",
+   "quote": "설치높이는 노면으로부터 표지 하단까지의 거리가 갈매기표지의 설치 높이와 동일하게 1.2m를 표준으로 한다",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "붙이는 판은 바닥에서 1.2 m 위에 단다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.3.3 나 1), 92쪽",
+   "force": "must",
+   "quote": "지하차도 기둥에 기초가 없는 경우에는 노면에서 1.0m를 띄운 후 1.5m의 높이로",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "지하차도는 맨 앞 기둥에만 1.0 m 위부터 1.5 m 높이로 칠한다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.2.1 다, 69쪽",
+   "force": "must",
+   "quote": "장애물 표적표지의 설치 높이는 노면으로부터 표지판 하단까지 100cm가 되는 것을 표준으로 하고, 전면에 충격흡수시설 등이 설치되는 경우에는 120cm로 한다",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "마름모 판은 바닥에서 1.0 m 위에 단다. 앞에 충격흡수시설이 있으면 1.2 m"
+  },
+  {
+   "ref": "R10",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.3.2 가 1), 86쪽",
+   "force": "must",
+   "quote": "만일 구조물 주위로 방호울타리가 설치되어 구조물을 보호하고 있는 경우에는 구조물 도색도 하지 않는다",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "가드레일로 둘러싼 기둥에는 칠하지 않는다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.3.1 다, 84쪽",
+   "force": "must",
+   "quote": "방호울타리의 단부 전면에 충격흡수시설이 설치되어 있는 경우에는 충격흡수시설의 전면을 위와 동일한 방법으로 도색하거나 반사지를 부착하며",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "앞에 놓인 충격흡수시설에 빗금을 칠한다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "시선유도시설 5.3.5",
+   "force": "must",
+   "quote": "폭이 협소한 교량 진입부에는 교명주 등과 같은 구조물과의 충돌을 방지하고, 차량 진행 방향을 명확하게 지시할 수 있도록 교량 전방에 빗금표지를 설치한다",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "좁은 다리 앞에는 빗금판을 세운다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 시선유도시설 편",
+   "article": "5.3.3 가 1), 92쪽",
+   "force": "must",
+   "quote": "지하차도 기둥에 기초가 있는 경우에는 기둥과 연속되도록 도색을 하는데, 처음 시작하는 기둥에만 도색하고, 나머지는 도색하지 않는다.",
+   "file": "guides/safety2026/v01.pages.txt",
+   "meaningKo": "받침이 있는 지하차도 기둥도 맨 앞 하나에만 칠하고 나머지는 칠하지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "고가 밑 기둥과 지하차도 입구를 진짜처럼 보이게 하는 작은 요소다",
+ "order": 81
+}

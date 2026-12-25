@@ -1,0 +1,223 @@
+{
+ "id": "river_bus",
+ "nameKo": "수상버스(도선)",
+ "aliases": [
+  "한강버스",
+  "도선",
+  "수상 대중교통",
+  "나룻배형 여객선",
+  "배"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.boat.river_bus",
+ "descriptionKo": "사람을 건네주는 배. 법에서는 도선이라 한다. 한강버스는 몸통이 둘인 배(쌍동선)로 199명이 탄다.",
+ "parts": [
+  "두 개의 배 몸통",
+  "낮은 객실",
+  "긴 창",
+  "난간",
+  "조타실"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 35000,
+   "step": 500,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "한강버스"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 9500,
+   "step": 100,
+   "basis": "reference",
+   "refs": [
+    "R1"
+   ],
+   "note": "한강버스"
+  },
+  {
+   "key": "heightAboveWaterMm",
+   "labelKo": "물 위 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "실제 높이는 찾지 못했다. 다리 밑이 7.3 m 넘게 비어야 지나가고(R6) 여유 1.2 m를 두므로(R7) 6 m쯤으로 보았다"
+  },
+  {
+   "key": "draftMm",
+   "labelKo": "물에 잠기는 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1300,
+   "step": 50,
+   "basis": "reference",
+   "refs": [
+    "R2"
+   ],
+   "note": "한강버스"
+  }
+ ],
+ "choices": [
+  {
+   "key": "hull",
+   "labelKo": "배 몸통",
+   "options": [
+    "두 개 (쌍동선)",
+    "한 개"
+   ],
+   "basis": "reference",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한강버스",
+   "params": {
+    "lengthMm": 35000,
+    "widthMm": 9500,
+    "hull": "두 개 (쌍동선)"
+   },
+   "whyKo": "2025년부터 다니는 배"
+  },
+  {
+   "nameKo": "작은 도선",
+   "params": {
+    "lengthMm": 12000,
+    "widthMm": 3500,
+    "heightAboveWaterMm": 3000,
+    "draftMm": 800,
+    "hull": "한 개"
+   },
+   "whyKo": "강 양쪽을 오가는 작은 배. 그림용 크기이고 길이가 폭의 6배를 넘지 않는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.dock_floating",
+   "ruleKo": "40 × 10 m 뜬 선착장에 옆으로 댄다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "people.standing",
+   "ruleKo": "사람을 나르는 배는 둘레에 난간이 있어야 한다",
+   "refs": [
+    "R5"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "서울시 내 손안에 서울: 한강버스 시민체험",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "길이 35m, 폭 9.5m의 한강 버스는 총 199명의 승객이 탑승할 수 있다.",
+   "file": "web/water_hangangbus_2014941.txt",
+   "meaningKo": "한강버스는 길이 35 m, 폭 9.5 m이고 199명이 탄다."
+  },
+  {
+   "ref": "R2",
+   "law": "서울시 해명자료: 한강버스 수심",
+   "article": "해명 내용",
+   "force": "recommended",
+   "quote": "한강버스 선박 흘수(선박이 물에 잠긴 깊이) : 1.30m ~ 1.33m",
+   "file": "web/water_hangangbus_2015892.txt",
+   "meaningKo": "물에 잠기는 깊이는 1.3 m쯤이다."
+  },
+  {
+   "ref": "R3",
+   "law": "서울시 내 손안에 서울: 한강버스",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "길이 35m 폭 9.5m 의 쌍동선 으로 설계된 한강버스",
+   "file": "web/water_hangangbus_2013587.txt",
+   "meaningKo": "한강버스는 몸통이 두 개인 쌍동선이다."
+  },
+  {
+   "ref": "R4",
+   "law": "서울시 내 손안에 서울: 한강버스 시민체험",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "여의도 선착장 은 가로 40, 세로 10m 넓이의 3층 규모 선착장",
+   "file": "web/water_hangangbus_2014941.txt",
+   "meaningKo": "한강버스 여의도 선착장은 40×10 m, 3층이다."
+  },
+  {
+   "ref": "R5",
+   "law": "유선 및 도선 사업법 시행령",
+   "article": "제18조제1항제5호",
+   "force": "must",
+   "quote": "승객을 주로 운송하는 도선의 경우 도선 주위에 난간 등의 위험방지 설비를 할 것",
+   "file": "statutes/유선및도선사업법__시행령.md",
+   "meaningKo": "사람을 나르는 도선에는 둘레 난간이 있다."
+  },
+  {
+   "ref": "R6",
+   "law": "경향신문: 한강버스 운항 재개",
+   "article": "기사 본문",
+   "force": "recommended",
+   "quote": "한강버스 교량 통과 기준 높이인 7.3m",
+   "file": "web/water_hangangbus_khan.txt",
+   "meaningKo": "한강버스는 다리 밑이 7.3 m 넘게 비어야 지나간다."
+  },
+  {
+   "ref": "R7",
+   "law": "서울시 미래한강본부 한강 운항기준",
+   "article": "잠수교 통항 시 준수사항",
+   "force": "must",
+   "quote": "여유고 1.2m 이상 을 확보하고, 선박 폭 20m 미만 인 선박만 통항하는 것을 원칙으로 합니다.",
+   "file": "web/water_hangang_navrule.txt",
+   "meaningKo": "잠수교 밑을 지날 때 배 꼭대기와 다리 사이는 1.2 m 이상, 배 폭은 20 m 미만이다."
+  },
+  {
+   "ref": "R8",
+   "law": "유선 및 도선 사업법",
+   "article": "제2조제2호",
+   "force": "must",
+   "quote": "\"도선사업\"이란 도선 및 도선장을 갖추고 내수면 또는 대통령령으로 정하는 바다목에서 사람을 운송하거나",
+   "file": "statutes/유선및도선사업법__법률.md",
+   "meaningKo": "도선은 사람을 건네주는 배다. (내려받은 본문은 2027-04-14 시행본이고 이 정의는 2012년 개정 뒤 그대로다)"
+  },
+  {
+   "ref": "R9",
+   "law": "유선 및 도선 사업법 시행령",
+   "article": "제14조제1항제1호",
+   "force": "must",
+   "quote": "길이가 깊이의 10배 또는 너비의 6배를 초과하지 아니할 것",
+   "file": "statutes/유선및도선사업법__시행령.md",
+   "meaningKo": "선박안전법을 따르지 않는 작은 유선·도선은 길이가 너비의 6배, 깊이의 10배를 넘지 않는다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "배에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "새로 생긴 대중교통이고 실제 크기가 공개되어 있다",
+ "unknownsKo": [
+  "한강버스의 물 위 높이"
+ ],
+ "order": 183
+}

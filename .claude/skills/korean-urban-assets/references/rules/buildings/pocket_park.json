@@ -1,0 +1,156 @@
+{
+ "id": "pocket_park",
+ "nameKo": "소공원",
+ "aliases": [
+  "쌈지공원",
+  "한평공원"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.pocket",
+ "descriptionKo": "자투리땅에 만든 아주 작은 공원. 나무와 의자, 운동기구가 몇 개 있다.",
+ "parts": [
+  "나무",
+  "꽃밭",
+  "긴 의자",
+  "운동기구",
+  "조형물",
+  "작은 도서관(선택)"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "공원 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 300,
+   "step": 50,
+   "basis": "design",
+   "refs": [
+    "R3"
+   ],
+   "note": "법에는 크기 제한이 없다(R3). 지침은 1만㎡보다 작게 만들 수 있다고 적었다. 그림용 값"
+  },
+  {
+   "key": "facilitySharePct",
+   "labelKo": "시설 자리 비율",
+   "unit": "%",
+   "min": null,
+   "max": 20,
+   "default": 15,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "나머지 80 %는 풀과 나무"
+  },
+  {
+   "key": "buildingSharePct",
+   "labelKo": "건물 비율",
+   "unit": "%",
+   "min": null,
+   "max": 5,
+   "default": 0,
+   "step": 1,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "자투리땅 공원",
+    "모퉁이 공원",
+    "도심 쉼터"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "자투리땅 공원",
+   "params": {
+    "kind": "자투리땅 공원",
+    "areaM2": 150
+   },
+   "whyKo": "건물 사이"
+  },
+  {
+   "nameKo": "모퉁이 공원",
+   "params": {
+    "kind": "모퉁이 공원",
+    "areaM2": 400
+   },
+   "whyKo": "네거리 모퉁이"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.bench",
+   "ruleKo": "넣을 수 있는 것은 나무·꽃, 긴 의자, 놀이기구, 운동기구, 음수장, 공중전화와 33㎡ 이하 1층 도서관뿐이다. 길·마당·관리 시설은 없어도 된다",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "building.public_toilet",
+   "ruleKo": "화장실은 넣을 수 없다. 목록에 없다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "별표 4",
+   "force": "must",
+   "quote": "가. 소공원                   전부 해당                  100분의 20이하",
+   "file": "annex/도시공원법시행규칙_별표4_시설부지면적.txt",
+   "meaningKo": "시설 자리는 20 %까지"
+  },
+  {
+   "ref": "R2",
+   "law": "도시공원·녹지의 유형별 세부기준 등에 관한 지침",
+   "article": "4-1-1(2)(라)",
+   "force": "must",
+   "quote": "소공원의 건폐율은 당해 공원면적의 5% 이내로 하고, 공원시설 부지면적은 당해 공원면적의 20% 이하로 한다.",
+   "file": "admrules/국토교통부___본부__훈령__도시공원·녹지의 유형별 세부기준 등에 관한 지침__본문.md",
+   "meaningKo": "건물은 5 %까지"
+  },
+  {
+   "ref": "R3",
+   "law": "도시공원·녹지의 유형별 세부기준 등에 관한 지침",
+   "article": "4-1-1(2)(가)①",
+   "force": "must",
+   "quote": "설치규모에 대하여 제한을 받지 아니하나",
+   "file": "admrules/국토교통부___본부__훈령__도시공원·녹지의 유형별 세부기준 등에 관한 지침__본문.md",
+   "meaningKo": "크기는 자유롭다"
+  },
+  {
+   "ref": "R4",
+   "law": "도시공원 및 녹지 등에 관한 법률 시행규칙",
+   "article": "제9조제1항제2호",
+   "force": "must",
+   "quote": "소공원에 설치할 수 있는 공원시설은 조경시설, 휴양시설 중 긴 의자, 유희시설, 운동시설 중 철봉ㆍ평행봉 등 체력단련시설, 교양시설 중 도서관(높이 1층, 면적 33제곱미터 이하만 해당한다), 편익시설 중 음수장ㆍ공중전화실에 한정할 것",
+   "file": "statutes/도시공원및녹지등에관한법률__시행규칙.md",
+   "meaningKo": "소공원에 넣을 수 있는 것의 전부"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "도시의 자투리땅마다 있고 넣을 수 있는 것이 정해져 있다",
+ "order": 249
+}

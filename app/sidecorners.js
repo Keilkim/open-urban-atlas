@@ -33,7 +33,7 @@ function layout(objects,roads,corners){
  for(const tile of objects){
   const {code,instanceId:id,position:p,rotation:r,options:o}=tile
   if(code!=='sidewalk.paving'||o.site)continue
-  const w=1500*(o.repeat||1),h=(o.walkWidthMm||3000)/2,u=r%180?1:0
+  const w=(o.lengthMm||3000*(o.repeat||1))/2,h=(o.walkWidthMm||3000)/2,u=r%180?1:0
   const mask={shared:[]}
   for(const road of roads){
    const {u:along,v:normal}=road
@@ -85,7 +85,7 @@ function layout(objects,roads,corners){
     if(hi<=lo)continue
     for(const {id,mask,mid,axis,sign,dir,draw} of [a,b]){
      const from=dir>0?lo-mid:mid-hi,to=dir>0?hi-mid:mid-lo
-     mask.shared.push({axis,sign,from,to,draw,stagger:axis==='x'&&a.axis===b.axis})
+     mask.shared.push({axis,sign,from,to,draw,stagger:axis==='x'&&a.axis===b.axis,turns:axis==='y'&&a.axis!==b.axis})
      masks.set(id,mask)
     }
    }
@@ -99,7 +99,7 @@ function layout(objects,roads,corners){
 function local(item,corners){
  if(item.code!=='sidewalk.paving'||item.options?.site||!corners?.length)return []
  const [X,Y,Z=0]=item.position
- const w=1500*Math.max(1,Math.min(12,Math.trunc(item.options?.repeat)||1)),h=(item.options?.walkWidthMm||3000)/2
+ const w=(item.options?.lengthMm||3000*Math.max(1,Math.min(12,Math.trunc(item.options?.repeat)||1)))/2,h=(item.options?.walkWidthMm||3000)/2
  const found=[]
  for(const c of corners){
   const z=(c.z??0)-Z,r=c.r
@@ -317,6 +317,6 @@ function level([X,Y],corners){
  }
  return result
 }
-root.AtlasSideCorners={local,clip,curbs,level,layout,fragments,height,drape,apron}
+root.AtlasSideCorners={rotate,local,cut,clip,curbs,level,layout,fragments,height,drape,apron}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasSideCorners
 })(globalThis)

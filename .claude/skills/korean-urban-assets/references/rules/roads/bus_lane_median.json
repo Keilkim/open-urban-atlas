@@ -1,0 +1,230 @@
+{
+ "id": "bus_lane_median",
+ "nameKo": "중앙버스전용차로·BRT 차로",
+ "aliases": [
+  "중앙차로",
+  "BRT",
+  "간선급행버스 차로"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "road.lane.bus",
+ "proposedCode": "road.lane.bus.median",
+ "descriptionKo": "길 한가운데를 버스만 다니게 한 차로. 선, 색 포장, 낮은 분리대로 옆 차로와 나눈다. 지금 있는 버스차로 조각은 폭 3.2 m라 BRT 기준 3.25 m보다 좁다.",
+ "parts": [
+  "왕복 버스차로",
+  "가운데 선",
+  "옆 차로와 나누는 선이나 분리대",
+  "중앙정류장"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "버스차로 폭",
+   "unit": "mm",
+   "min": 3250,
+   "max": null,
+   "default": 3250,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "정류장 추월차로는 3.0 m까지"
+  },
+  {
+   "key": "lanesPerDirection",
+   "labelKo": "한 방향 버스차로 수",
+   "unit": "count",
+   "min": 1,
+   "max": 2,
+   "default": 1,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "정류장에서만 추월차로를 더해 2차로로 넓힌다"
+  },
+  {
+   "key": "bufferMm",
+   "labelKo": "옆 차로와 띄우는 폭",
+   "unit": "mm",
+   "min": 200,
+   "max": 2000,
+   "default": 500,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "분리대나 빗금을 넣는 자리"
+  },
+  {
+   "key": "centreGapMm",
+   "labelKo": "왕복 버스차로 사이",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "중앙선을 두 줄로 그을 때"
+  }
+ ],
+ "choices": [
+  {
+   "key": "separation",
+   "labelKo": "옆 차로와 나누는 방법",
+   "options": [
+    "파란 선",
+    "색 포장",
+    "낮은 분리대"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "선으로 나눈 중앙차로",
+   "params": {
+    "separation": "파란 선",
+    "laneWidthMm": 3250,
+    "lanesPerDirection": 1,
+    "bufferMm": 200,
+    "centreGapMm": 500
+   },
+   "whyKo": "도시 큰길"
+  },
+  {
+   "nameKo": "색 포장 중앙차로",
+   "params": {
+    "separation": "색 포장",
+    "laneWidthMm": 3250,
+    "lanesPerDirection": 1,
+    "bufferMm": 500,
+    "centreGapMm": 500
+   },
+   "whyKo": "눈에 잘 띈다"
+  },
+  {
+   "nameKo": "분리대 있는 BRT",
+   "params": {
+    "separation": "낮은 분리대",
+    "laneWidthMm": 3500,
+    "lanesPerDirection": 1,
+    "bufferMm": 1000,
+    "centreGapMm": 500
+   },
+   "whyKo": "신도시 전용 BRT"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "한 방향 4차로 이상인 길에 만든다. BRT는 한 방향 3차로 이상인 길을 먼저 고른다",
+   "refs": [
+    "R7",
+    "R8"
+   ]
+  },
+  {
+   "with": "transit.bus_stop.median",
+   "ruleKo": "버스차로 옆 가운데 섬에 정류장을 둔다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.intersection.turn_lane",
+   "ruleKo": "버스차로가 가운데에 있으므로 좌회전차로는 그 바깥쪽에 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제10조제2항",
+   "force": "recommended",
+   "quote": "전용 주행로의 구분은 차선부에 물리적인 분리대를 설치하거나, 유색포장, 차선을 이용한 분리 표시 등이 있으며",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "분리대, 색 포장, 선으로 나눈다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-3-2 버스전용차로",
+   "force": "recommended",
+   "quote": "청색 실선의 차선 표시로 구분하는 방안",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "파란 실선으로 나눈다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제5항",
+   "force": "must",
+   "quote": "이 경우 간선급행버스체계 전용차로의 차로폭은 3.25미터 이상으로 하되, 정류장의 앞지르기차로 등 부득이한 경우에는 3미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "BRT 차로는 3.25 m 이상, 정류장 추월차로는 3 m까지"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-3-2 버스전용차로",
+   "force": "recommended",
+   "quote": "버스전용차로 사이에 폭 0.2~2.0m의 완충지역을 설치하여",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "옆 차로와 0.2~2 m 떼어 놓기도 한다"
+  },
+  {
+   "ref": "R5",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제11조제5항",
+   "force": "must",
+   "quote": "차로를 왕복 방향별로 분리하기 위하여 중앙선을 두 줄로 표시하는 경우 각 중앙선의 중심 사이의 간격은 0.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "중앙선을 두 줄로 그으면 두 줄 사이는 0.5 m 이상"
+  },
+  {
+   "ref": "R6",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제11조제2항",
+   "force": "recommended",
+   "quote": "전용 주행로는 중앙차로 설치를 원칙으로 한다.",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "BRT 길은 도로 가운데에 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "4-3-2 버스전용차로",
+   "force": "recommended",
+   "quote": "중앙 버스전용차로란 편도 4차로 이상 되는 기존 도로의 중앙차로에 전용차로를 제공",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "중앙버스차로는 편도 4차로 이상인 길에 만든다"
+  },
+  {
+   "ref": "R8",
+   "law": "간선급행버스체계시설의 기술기준",
+   "article": "제26조제2항",
+   "force": "recommended",
+   "quote": "간선급행버스체계 축을 선정할 때에는 편도 3차로 이상의 차도 구간",
+   "file": "admrules/국토교통부___본부__훈령__간선급행버스체계시설의 기술기준__본문.md",
+   "meaningKo": "BRT는 편도 3차로 이상인 길에 놓는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "서울을 비롯한 큰 도시의 대표 풍경이고 폭 기준이 법에 있다",
+ "order": 27
+}

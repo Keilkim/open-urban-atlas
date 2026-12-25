@@ -1,0 +1,150 @@
+{
+ "id": "falling_object_fence",
+ "nameKo": "낙하물 방지 울타리",
+ "aliases": [
+  "투척방지망",
+  "낙하물 방지망"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "road.fence.falling_object",
+ "descriptionKo": "다리나 고가 위에서 물건이 아래 길이나 철길로 떨어지지 않게 막는 높은 그물 울타리.",
+ "parts": [
+  "기둥",
+  "촘촘한 철망"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이(길바닥에서)",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "철길 위는 3.0 m 이상"
+  },
+  {
+   "key": "postGapMm",
+   "labelKo": "기둥 간격",
+   "unit": "mm",
+   "min": 1500,
+   "max": 3000,
+   "default": 2000,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "over",
+   "labelKo": "밑으로 지나는 것",
+   "options": [
+    "도로",
+    "철길"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "도로 위 2 m",
+   "params": {
+    "over": "도로",
+    "heightMm": 2000,
+    "postGapMm": 2000
+   },
+   "whyKo": "고가도로 가장자리"
+  },
+  {
+   "nameKo": "철길 위 3 m",
+   "params": {
+    "over": "철길",
+    "heightMm": 3000,
+    "postGapMm": 2000
+   },
+   "whyKo": "과선교 양쪽"
+  }
+ ],
+ "relations": [
+  {
+   "with": "rail.overbridge",
+   "ruleKo": "아래 시설과 겹치는 부분에 조금 더해 세운다",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "with": "road.flyover",
+   "ruleKo": "아래로 길이 지나가면 그 위 구간에만 세운다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 11.4.1",
+   "force": "recommended",
+   "quote": "철도와 교차하는 상부도로",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "철길 위로 지나는 도로에 둔다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 낙하물방지시설 편",
+   "article": "3. 설계조건 3) 높이, 2쪽",
+   "force": "recommended",
+   "quote": "낙하물 방지시설의 필요한 높이란 포장면으로부터 낙하물 방지시설 상부까지의 높이를 말하며 2m이상으로 한다.",
+   "file": "guides/safety2026/v14.pages.txt",
+   "meaningKo": "길 위 2 m 이상 높이의 그물 울타리"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 낙하물방지시설 편",
+   "article": "3. 설계조건 3) 높이, 2쪽",
+   "force": "recommended",
+   "quote": "하부시설물에서 상부도로의 낙하물 방지시설의 높이(포장면으로부터 3.0m이상)를 규정짓고 있는 경우",
+   "file": "guides/safety2026/v14.pages.txt",
+   "meaningKo": "철길 위 다리는 3 m 이상"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 11.4.2",
+   "force": "recommended",
+   "quote": "하부시설과 교차하는 부분을 원칙으로 하되 시공성을 고려하여 교차 전 부분(1경간 미만)을 더한 범위까지",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "아래 시설과 겹치는 부분에 조금 더해 세운다"
+  },
+  {
+   "ref": "R5",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제46조제4항제1호",
+   "force": "must",
+   "quote": "과선도로교의 경우에는 강성방호울타리를 설치하고, 3미터 이상 높이의 투척방지용 안전막 등을 시설할 것",
+   "file": "admrules/국토교통부___본부__고시__철도의 건설기준에 관한 규정__본문.md",
+   "meaningKo": "철길 위 도로 다리에는 단단한 벽과 3 m 이상 가림막을 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "과선교와 고가에 꼭 딸려 나오지만 혼자 쓰이지 않는다",
+ "order": 48
+}

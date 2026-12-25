@@ -1,0 +1,308 @@
+{
+ "id": "accessible_parking",
+ "nameKo": "장애인전용주차구역",
+ "aliases": [
+  "장애인 주차칸",
+  "휠체어 주차칸"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.marking.accessible_bay",
+ "descriptionKo": "휠체어를 탄 사람이 옆에서 타고 내릴 수 있게 넓게 그린 주차칸. 바닥에 휠체어 그림을 그리고 안내 표지판을 단다.",
+ "parts": [
+  "주차칸 선",
+  "바닥 휠체어 그림",
+  "선 위의 작은 휠체어 그림",
+  "안내 표지판",
+  "문까지 가는 길"
+ ],
+ "params": [
+  {
+   "key": "bayWidthMm",
+   "labelKo": "칸 폭(직각으로 세울 때)",
+   "unit": "mm",
+   "min": 3300,
+   "max": null,
+   "default": 3300,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "칸 길이(직각으로 세울 때)",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "parallelWidthMm",
+   "labelKo": "칸 폭(길을 따라 세울 때)",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "parallelLengthMm",
+   "labelKo": "칸 길이(길을 따라 세울 때)",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 6000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "markWidthMm",
+   "labelKo": "바닥 그림 가로",
+   "unit": "mm",
+   "min": 1300,
+   "max": 1300,
+   "default": 1300,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "note": "세로는 1.5 m다. 선 위의 작은 그림은 가로 50 cm, 세로 58 cm다."
+  },
+  {
+   "key": "pathWidthMm",
+   "labelKo": "문까지 가는 길 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R6",
+    "R7"
+   ],
+   "note": "찻길과 만나는 곳은 색과 재료를 다르게 한다."
+  }
+ ],
+ "choices": [
+  {
+   "key": "layout",
+   "labelKo": "세우는 방향",
+   "options": [
+    "직각",
+    "길을 따라 나란히"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R3"
+   ]
+  },
+  {
+   "key": "sign",
+   "labelKo": "안내 표지판",
+   "options": [
+    "있음",
+    "없음"
+   ],
+   "basis": "law",
+   "refs": [
+    "R8"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "건물 앞 주차칸",
+   "params": {
+    "bayWidthMm": 3300,
+    "bayLengthMm": 5000,
+    "layout": "직각",
+    "sign": "있음"
+   },
+   "whyKo": "주차장의 기준 크기"
+  },
+  {
+   "nameKo": "길가에 나란한 주차칸",
+   "params": {
+    "parallelWidthMm": 2000,
+    "parallelLengthMm": 6000,
+    "layout": "길을 따라 나란히"
+   },
+   "whyKo": "길가 주차장에 둘 때"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building",
+   "ruleKo": "문이나 승강기에서 가장 가까운 자리에 둔다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "sidewalk.approach",
+   "ruleKo": "칸에서 문까지 폭 1.2 m 이상의 턱 없는 길을 잇는다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "traffic_control.sign",
+   "ruleKo": "가로 70 cm, 세로 60 cm 표지판을 바닥에서 1.5 m 위에 단다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "길가 주차장에도 정해진 수만큼 둔다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호나목(1)",
+   "force": "must",
+   "quote": "장애인전용주차구역의 크기는 주차대수 1대에 대하여 폭 3.3미터 이상, 길이 5미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "한 칸은 폭 3.3 m, 길이 5 m 이상이다"
+  },
+  {
+   "ref": "R2",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제2호다목3)",
+   "force": "must",
+   "quote": "장애인전용주차구역의 크기는 주차 대수 1대에 대하여 폭 3.3미터 이상, 길이 5미터 이상으로 하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "역과 길가 주차장도 폭 3.3 m, 길이 5 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호나목(1) 단서",
+   "force": "must",
+   "quote": "평행주차형식인 경우에는 주차대수 1대에 대하여 폭 2미터 이상, 길이 6미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "길을 따라 나란히 세우는 칸은 폭 2 m, 길이 6 m 이상이다"
+  },
+  {
+   "ref": "R4",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호다목(1)(가)",
+   "force": "must",
+   "quote": "바닥면에 설치되는 장애인전용표시: 가로 1.3미터, 세로 1.5미터",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "바닥 휠체어 그림은 가로 1.3 m, 세로 1.5 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호다목(1)(나)",
+   "force": "must",
+   "quote": "주차구역선에 설치되는 장애인전용표시: 가로 50센티미터, 세로 58센티미터",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "선 위의 작은 그림은 가로 50 cm, 세로 58 cm다"
+  },
+  {
+   "ref": "R6",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호가목(2)",
+   "force": "must",
+   "quote": "유효폭은 1.2미터 이상으로 하여 자동차가 다니는 길과 분리하여 설치하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "칸에서 문까지 폭 1.2 m 이상의 길을 차와 따로 낸다"
+  },
+  {
+   "ref": "R7",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호가목(3)",
+   "force": "must",
+   "quote": "통로와 자동차가 다니는 길이 교차하는 부분의 색상과 질감은 바닥재와 다르게 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "그 길이 찻길과 만나는 곳은 색과 재료를 다르게 한다"
+  },
+  {
+   "ref": "R8",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호다목(2)(가)",
+   "force": "must",
+   "quote": "안내표지의 규격은 가로 0.7미터, 세로 0.6미터로 하고, 지면에서 표지판까지의 높이는 1.5미터로 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "안내 표지판은 가로 70 cm, 세로 60 cm이고 바닥에서 1.5 m 위에 단다"
+  },
+  {
+   "ref": "R9",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호가목(1)",
+   "force": "must",
+   "quote": "건축물의 출입구 또는 장애인용 승강설비와 가장 가까운 장소에 설치하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "문이나 승강기에서 가장 가까운 자리에 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제3호다목1)",
+   "force": "must",
+   "quote": "노상주차장에는 주차장법령에서 정하는 설치대수에 따라 장애인전용주차구역을 구분ᆞ설치하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "길가 주차장에도 정해진 수만큼 둔다"
+  },
+  {
+   "ref": "R11",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호나목(2)",
+   "force": "recommended",
+   "quote": "기울기는 50분의 1 이하로 할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "바닥은 거의 평평하게 1/50 이하로 한다"
+  },
+  {
+   "ref": "R12",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제4호다목(1)",
+   "force": "must",
+   "quote": "장애인전용주차구역의 바닥면과 주차구역선에는 운전자가 식별하기 쉬운 색상으로",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "그림과 선은 알아보기 쉬운 색으로 칠한다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구 계획을 몰라도 그릴 수 있다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "주차장마다 있고 칸과 그림의 크기가 숫자로 정해져 있다. 공공건물 분야의 주차장과 이어진다",
+ "unknownsKo": [
+  "그림 색은 알아보기 쉬운 색이라고만 적혀 있다",
+  "전체 주차칸 가운데 몇 칸을 두는지는 여기서 다루지 않았다"
+ ],
+ "order": 109
+}

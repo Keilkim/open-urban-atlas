@@ -39,7 +39,7 @@ function entry(road,crossing,f){
  // Subtracting long floating point stations can lose a fraction of a mm.
  const span=Math.round((f.hi-f.lo)/2)
  for(const [side,key] of [['left','negative'],['right','positive']]){
-  const walk=road.walks?.[side]
+  const walk=AtlasMapFittings.walkAt(road,side,crossing.at,span/f.length)
   if(walk)root.landings[key]={start:-span,end:span,
    depth:walk.walkWidthMm,height:walk.walkHeightMm}
  }

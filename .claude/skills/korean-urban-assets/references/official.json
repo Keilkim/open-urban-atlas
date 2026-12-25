@@ -1,0 +1,465 @@
+{
+ "source": "국토의 계획 및 이용에 관한 법률 시행령 제2조제1항 (기반시설 46종)",
+ "noteKo": "나라에서 정한 도시 시설 46종. 편집기: 지금 있는 코드 수. 규칙표: 크기 기준을 찾아 둔 시설. 없음은 크기 기준을 찾지 않은 것이고, 괄호는 우리가 뺀 까닭이다.",
+ "kinds": [
+  {
+   "group": "교통시설",
+   "name": "도로",
+   "now": [
+    "road.",
+    "crossing."
+   ],
+   "rules": [
+    "footbridge",
+    "underpass_crossing",
+    "flyover",
+    "underpass",
+    "river_bridge",
+    "roundabout_mini",
+    "roundabout_small",
+    "roundabout_single",
+    "roundabout_double",
+    "grade_separated",
+    "interchange",
+    "tunnel_portal",
+    "pedestrian_street",
+    "bike_path",
+    "sidewalk_zones",
+    "alley"
+   ]
+  },
+  {
+   "group": "교통시설",
+   "name": "철도",
+   "now": [
+    "transit.subway_"
+   ],
+   "rules": [
+    "subway_entrance",
+    "elevated_station",
+    "elevated_entrance",
+    "viaduct",
+    "rail_track",
+    "surface_station",
+    "level_crossing",
+    "light_rail_station",
+    "tram_track",
+    "tram_stop"
+   ]
+  },
+  {
+   "group": "교통시설",
+   "name": "항만",
+   "now": [],
+   "rules": [],
+   "noteKo": "너무 커서 뺐다"
+  },
+  {
+   "group": "교통시설",
+   "name": "공항",
+   "now": [],
+   "rules": [],
+   "noteKo": "너무 커서 뺐다"
+  },
+  {
+   "group": "교통시설",
+   "name": "주차장",
+   "now": [],
+   "rules": [
+    "parking_lot",
+    "parking_building",
+    "mechanical_parking",
+    "parking_ramp",
+    "street_parking_bay",
+    "accessible_parking",
+    "ev_charging",
+    "villa_parking"
+   ]
+  },
+  {
+   "group": "교통시설",
+   "name": "자동차정류장",
+   "now": [],
+   "rules": [
+    "bus_terminal",
+    "bus_stop",
+    "bus_median",
+    "bus_bay",
+    "transfer_center",
+    "bus_depot",
+    "taxi_stand"
+   ]
+  },
+  {
+   "group": "교통시설",
+   "name": "궤도",
+   "now": [],
+   "rules": [
+    "ropeway"
+   ]
+  },
+  {
+   "group": "교통시설",
+   "name": "차량 검사 및 면허시설",
+   "now": [],
+   "rules": [],
+   "noteKo": "거리 그림에 드물어 뺐다"
+  },
+  {
+   "group": "공간시설",
+   "name": "광장",
+   "now": [],
+   "rules": [
+    "plaza",
+    "rotary_plaza",
+    "station_plaza",
+    "underground_plaza"
+   ]
+  },
+  {
+   "group": "공간시설",
+   "name": "공원",
+   "now": [
+    "landscape."
+   ],
+   "rules": [
+    "children_park",
+    "pocket_park",
+    "neighborhood_park",
+    "waterfront_park",
+    "playground",
+    "pergola",
+    "dog_park",
+    "community_garden"
+   ]
+  },
+  {
+   "group": "공간시설",
+   "name": "녹지",
+   "now": [
+    "landscape.green_strip",
+    "landscape.hedge"
+   ],
+   "rules": [
+    "buffer_green",
+    "environment_belt"
+   ]
+  },
+  {
+   "group": "공간시설",
+   "name": "유원지",
+   "now": [],
+   "rules": [],
+   "noteKo": "조사하지 않았다"
+  },
+  {
+   "group": "공간시설",
+   "name": "공공공지",
+   "now": [
+    "street_furniture.bench"
+   ],
+   "rules": [
+    "public_nook",
+    "open_space"
+   ]
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "유통업무설비",
+   "now": [
+    "building.industrial"
+   ],
+   "rules": [],
+   "noteKo": "지금 있는 공장 건물로 대신할 수 있다"
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "수도공급설비",
+   "now": [],
+   "rules": [
+    "intake_tower"
+   ]
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "전기공급설비",
+   "now": [
+    "utility.pole",
+    "utility.wire"
+   ],
+   "rules": [
+    "substation"
+   ]
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "가스공급설비",
+   "now": [],
+   "rules": [],
+   "noteKo": "거리 그림에 드물어 뺐다"
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "열공급설비",
+   "now": [],
+   "rules": [],
+   "noteKo": "거리 그림에 드물어 뺐다"
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "방송·통신시설",
+   "now": [
+    "building.rooftop.antenna"
+   ],
+   "rules": [],
+   "noteKo": "옥상 안테나가 있다"
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "공동구",
+   "now": [
+    "utility.vent"
+   ],
+   "rules": [],
+   "noteKo": "환기구가 있다"
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "시장",
+   "now": [],
+   "rules": [
+    "market_arcade",
+    "large_store"
+   ]
+  },
+  {
+   "group": "유통·공급시설",
+   "name": "유류저장 및 송유설비",
+   "now": [],
+   "rules": [],
+   "noteKo": "저장 시설은 뺐다. 주유소는 gas_station"
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "학교",
+   "now": [
+    "building.school"
+   ],
+   "rules": [
+    "school_building",
+    "school_yard",
+    "kindergarten"
+   ]
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "공공청사",
+   "now": [],
+   "rules": [
+    "community_center",
+    "police_box",
+    "fire_station",
+    "city_hall",
+    "post_office",
+    "health_center"
+   ]
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "문화시설",
+   "now": [],
+   "rules": [
+    "library",
+    "museum",
+    "culture_hall",
+    "outdoor_stage"
+   ]
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "체육시설",
+   "now": [],
+   "rules": [
+    "gymnasium",
+    "swimming_pool",
+    "basketball_court",
+    "futsal_court",
+    "tennis_court",
+    "badminton_court",
+    "soccer_field",
+    "stadium"
+   ]
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "연구시설",
+   "now": [],
+   "rules": [],
+   "noteKo": "업무용 빌딩으로 대신할 수 있다"
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "사회복지시설",
+   "now": [],
+   "rules": [
+    "senior_center",
+    "senior_welfare_center",
+    "nursing_home",
+    "daycare"
+   ]
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "공공직업훈련시설",
+   "now": [],
+   "rules": [],
+   "noteKo": "학교 건물로 대신할 수 있다"
+  },
+  {
+   "group": "공공·문화체육시설",
+   "name": "청소년수련시설",
+   "now": [],
+   "rules": [
+    "youth_center"
+   ]
+  },
+  {
+   "group": "방재시설",
+   "name": "하천",
+   "now": [],
+   "rules": [
+    "river_channel",
+    "levee",
+    "levee_small",
+    "revetment",
+    "floodplain",
+    "river_bridge",
+    "weir",
+    "floodgate",
+    "riverside_walk",
+    "stepping_stones"
+   ]
+  },
+  {
+   "group": "방재시설",
+   "name": "유수지",
+   "now": [],
+   "rules": [
+    "detention_basin",
+    "pump_station"
+   ]
+  },
+  {
+   "group": "방재시설",
+   "name": "저수지",
+   "now": [],
+   "rules": [
+    "dam"
+   ]
+  },
+  {
+   "group": "방재시설",
+   "name": "방화설비",
+   "now": [
+    "utility.hydrant"
+   ],
+   "rules": [],
+   "noteKo": "소화전이 있다"
+  },
+  {
+   "group": "방재시설",
+   "name": "방풍설비",
+   "now": [],
+   "rules": [],
+   "noteKo": "나무로 대신할 수 있다"
+  },
+  {
+   "group": "방재시설",
+   "name": "방수설비",
+   "now": [],
+   "rules": [
+    "flood_wall",
+    "floodgate",
+    "drain_outlet"
+   ]
+  },
+  {
+   "group": "방재시설",
+   "name": "사방설비",
+   "now": [],
+   "rules": [
+    "check_dam"
+   ]
+  },
+  {
+   "group": "방재시설",
+   "name": "방조설비",
+   "now": [],
+   "rules": [
+    "estuary_barrage"
+   ]
+  },
+  {
+   "group": "보건위생시설",
+   "name": "장사시설",
+   "now": [],
+   "rules": [
+    "funeral_hall"
+   ]
+  },
+  {
+   "group": "보건위생시설",
+   "name": "도축장",
+   "now": [],
+   "rules": [],
+   "noteKo": "거리 그림에 드물어 뺐다"
+  },
+  {
+   "group": "보건위생시설",
+   "name": "종합의료시설",
+   "now": [],
+   "rules": [
+    "general_hospital"
+   ]
+  },
+  {
+   "group": "환경기초시설",
+   "name": "하수도",
+   "now": [
+    "drainage."
+   ],
+   "rules": [
+    "drain_outlet",
+    "pump_station"
+   ]
+  },
+  {
+   "group": "환경기초시설",
+   "name": "폐기물처리 및 재활용시설",
+   "now": [],
+   "rules": [],
+   "noteKo": "처리장은 뺐다. 분리수거장은 waste_station"
+  },
+  {
+   "group": "환경기초시설",
+   "name": "빗물저장 및 이용시설",
+   "now": [],
+   "rules": [],
+   "noteKo": "조사하지 않았다"
+  },
+  {
+   "group": "환경기초시설",
+   "name": "수질오염방지시설",
+   "now": [],
+   "rules": [],
+   "noteKo": "거리 그림에 드물어 뺐다"
+  },
+  {
+   "group": "환경기초시설",
+   "name": "폐차장",
+   "now": [],
+   "rules": [],
+   "noteKo": "거리 그림에 드물어 뺐다"
+  }
+ ]
+}

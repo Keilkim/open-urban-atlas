@@ -1,0 +1,200 @@
+{
+ "id": "senior_center",
+ "nameKo": "경로당",
+ "aliases": [
+  "노인정",
+  "마을회관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.senior_center",
+ "descriptionKo": "어르신들이 모이는 1층짜리 작은 건물. 앞에 평상과 작은 마당이 있다.",
+ "parts": [
+  "작은 단층집",
+  "현관과 경사로",
+  "마당",
+  "평상",
+  "간판"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "건물 크기를 정한 법이 없다. 그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 8000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4200,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "한 층짜리 그림용 값"
+  },
+  {
+   "key": "roomAreaM2",
+   "labelKo": "쉬는 방 넓이",
+   "unit": "m2",
+   "min": 20,
+   "max": null,
+   "default": 40,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "people",
+   "labelKo": "이용하는 사람",
+   "unit": "count",
+   "min": 20,
+   "max": null,
+   "default": 30,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "섬과 읍·면은 10명 이상이면 된다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "평지붕",
+    "박공지붕",
+    "기와지붕"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "아파트 경로당",
+   "params": {
+    "widthMm": 14000,
+    "roof": "평지붕"
+   },
+   "whyKo": "150세대부터 꼭 둔다"
+  },
+  {
+   "nameKo": "마을 경로당",
+   "params": {
+    "widthMm": 10000,
+    "depthMm": 7000,
+    "roof": "박공지붕"
+   },
+   "whyKo": "시골 마을회관과 함께"
+  }
+ ],
+ "relations": [
+  {
+   "with": "building.apartment",
+   "ruleKo": "150세대 이상 단지에는 경로당과 어린이놀이터를 둔다. 햇빛이 드는 자리에 둔다",
+   "refs": [
+    "R3",
+    "R4",
+    "R7"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "노인복지법 시행규칙",
+   "article": "별표 7 제1호나목",
+   "force": "must",
+   "quote": "경로당 : 이용정원 20명 이상(섬 또는 읍ㆍ면지역의 경우에는 10명 이상)",
+   "file": "annex/노인복지법시행규칙_별표7_노인여가복지시설.txt",
+   "meaningKo": "경로당으로 등록하는 최소 규모"
+  },
+  {
+   "ref": "R2",
+   "law": "노인복지법 시행규칙",
+   "article": "별표 7 제3호",
+   "force": "must",
+   "quote": "거실 또는 휴게실 : 20제곱미터",
+   "file": "annex/노인복지법시행규칙_별표7_노인여가복지시설.txt",
+   "meaningKo": "쉬는 방의 가장 작은 넓이"
+  },
+  {
+   "ref": "R3",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제3항제1호",
+   "force": "must",
+   "quote": "150세대 이상: 경로당, 어린이놀이터",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "아파트 단지에 꼭 둘 시설"
+  },
+  {
+   "ref": "R4",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제8항제1호가목",
+   "force": "must",
+   "quote": "일조 및 채광이 양호한 위치에 설치할 것",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "햇빛이 잘 드는 자리"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법 시행령",
+   "article": "별표 1 제11호나목",
+   "force": "must",
+   "quote": "노인복지시설(단독주택과 공동주택에 해당하지 아니하는 것을 말한다)",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 노유자시설"
+  },
+  {
+   "ref": "R6",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호사목",
+   "force": "must",
+   "quote": "마을회관, 마을공동작업소, 마을공동구판장, 공중화장실, 대피소",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "마을회관은 제1종 근린생활시설"
+  },
+  {
+   "ref": "R7",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제55조의2제4항제1호",
+   "force": "exception",
+   "quote": "사업계획승인권자가 해당 주택단지의 특성, 인근 지역의 시설 설치 현황 등을 고려하여 설치할 필요가 없다고 인정하는 시설",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "허가하는 관청이 필요 없다고 인정하면 두지 않아도 된다(2026. 6. 30. 신설)"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "마을과 아파트마다 하나씩 있다",
+ "order": 244
+}

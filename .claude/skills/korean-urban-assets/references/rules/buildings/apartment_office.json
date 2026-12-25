@@ -1,0 +1,94 @@
+{
+ "id": "apartment_office",
+ "nameKo": "아파트 관리사무소",
+ "aliases": [
+  "관리동",
+  "경비실"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.apartment_office",
+ "descriptionKo": "단지 입구나 가운데에 있는 작은 단층 건물.",
+ "parts": [
+  "작은 단층 건물",
+  "택배함",
+  "게시판",
+  "차단기"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "넓이",
+   "unit": "m2",
+   "min": 10,
+   "max": null,
+   "default": 60,
+   "step": 5,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "관리사무소와 경비원 등의 휴게시설을 합한 넓이. 50세대 단지는 10㎡부터이고 한 세대가 늘 때마다 0.05㎡씩 더한다. 100㎡까지만 의무이고 더 커도 된다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 9000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "건물 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3600,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 단지",
+   "params": {
+    "areaM2": 20,
+    "widthMm": 6000
+   },
+   "whyKo": "250세대면 20㎡"
+  },
+  {
+   "nameKo": "큰 단지",
+   "params": {
+    "areaM2": 100,
+    "widthMm": 12000
+   },
+   "whyKo": "1,850세대부터 100㎡"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주택건설기준 등에 관한 규정",
+   "article": "제28조제1항",
+   "force": "must",
+   "quote": "그 면적의 합계가 10제곱미터에 50세대를 넘는 매 세대마다 500제곱센티미터를 더한 면적 이상이 되도록 설치해야 한다. 다만, 그 면적의 합계가 100제곱미터를 초과하는 경우에는 설치면적을 100제곱미터로 할 수 있다.",
+   "file": "statutes/주택건설기준등에관한규정__대통령령.md",
+   "meaningKo": "50세대부터 두는 관리사무소와 휴게시설의 넓이 공식"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "단지마다 있지만 작고 모양이 단순하다",
+ "order": 308
+}

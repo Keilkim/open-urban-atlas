@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 global.window=globalThis
 const R=global.Recipes=require('../app/recipes')
-for(const file of ['catalog','kits','snapping','roadjoins','alignment','assembly','constraints'])require('../app/'+file)
+for(const file of ['catalog','kits','snapping','roadjoins','alignment','assembly','constraints','plots'])require('../app/'+file)
 const {check,planWidth}=AtlasConstraints
 const station='transit.subway_entrance',signal='traffic_control.signal.assembly'
 const at=(code,x=0,y=0,r=0)=>R.create('item',code,x,y,r,150)

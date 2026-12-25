@@ -1,0 +1,221 @@
+{
+ "id": "boundary_wall",
+ "nameKo": "담장(벽돌담·블록담)",
+ "aliases": [
+  "담",
+  "벽돌담",
+  "블록담",
+  "골목 담장"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "building.boundary_wall",
+ "descriptionKo": "집과 길을 나누는 벽. 벽돌이나 블록을 쌓고 뒤쪽에 버팀벽을 댄다. 위에 기와나 갓돌을 얹는다.",
+ "parts": [
+  "벽",
+  "갓돌",
+  "버팀벽",
+  "대문",
+  "바르기(미장)"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 3000,
+   "default": 1800,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "3 m까지. 2 m를 넘으면 신고해야 한다(R5)"
+  },
+  {
+   "key": "thicknessMm",
+   "labelKo": "두께",
+   "unit": "mm",
+   "min": 90,
+   "max": null,
+   "default": 190,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": "2 m까지는 90 mm 이상, 넘으면 벽돌 190, 블록 150 mm 이상"
+  },
+  {
+   "key": "buttressGapMm",
+   "labelKo": "버팀벽 간격",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 2000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "2 m마다 두께만큼, 4 m마다면 두께의 1.5배만큼 튀어나온 버팀벽(벽돌담). 담이 기준 두께의 1.5배 이상이면 없어도 된다"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "material",
+   "labelKo": "재료",
+   "options": [
+    "벽돌",
+    "블록",
+    "돌",
+    "기와 얹은 담"
+   ],
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "key": "finish",
+   "labelKo": "바깥",
+   "options": [
+    "그대로",
+    "흰 칠",
+    "벽화"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "낮은 담",
+   "params": {
+    "heightMm": 1200,
+    "thicknessMm": 90,
+    "material": "벽돌"
+   },
+   "whyKo": "마당이 보인다"
+  },
+  {
+   "nameKo": "보통 골목 담",
+   "params": {
+    "heightMm": 1800,
+    "thicknessMm": 90,
+    "material": "블록"
+   },
+   "whyKo": "신고 없이 쌓는 높이"
+  },
+  {
+   "nameKo": "높은 담",
+   "params": {
+    "heightMm": 2500,
+    "thicknessMm": 190,
+    "material": "벽돌"
+   },
+   "whyKo": "2 m를 넘어 신고 대상"
+  },
+  {
+   "nameKo": "기와 담",
+   "params": {
+    "heightMm": 2000,
+    "thicknessMm": 300,
+    "material": "기와 얹은 담"
+   },
+   "whyKo": "한옥 동네. 두께는 그림용"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "길과 땅의 경계(건축선)를 넘어 쌓지 못한다",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "building.house",
+   "ruleKo": "집 앞과 옆을 두른다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축물의 구조기준 등에 관한 규칙",
+   "article": "제39조제1호",
+   "force": "must",
+   "quote": "조적식구조인 담의 구조는 다음 각호의 기준에 의한다. 1. 높이는 3미터 이하로 할 것",
+   "file": "statutes/건축물의구조기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "벽돌로 쌓은 담의 가장 큰 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "건축물의 구조기준 등에 관한 규칙",
+   "article": "제39조제2호",
+   "force": "must",
+   "quote": "담의 두께는 190밀리미터 이상으로 할 것. 다만, 높이가 2미터 이하인 담에 있어서는 90밀리미터 이상으로 할 수 있다.",
+   "file": "statutes/건축물의구조기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "벽돌담 두께"
+  },
+  {
+   "ref": "R3",
+   "law": "건축물의 구조기준 등에 관한 규칙",
+   "article": "제45조제2호",
+   "force": "must",
+   "quote": "담의 두께는 150밀리미터 이상으로 할 것. 다만, 높이가 2미터 이하인 담에 있어서는 90밀리미터 이상으로 할 수 있다.",
+   "file": "statutes/건축물의구조기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "철근을 넣은 블록담 두께"
+  },
+  {
+   "ref": "R4",
+   "law": "건축물의 구조기준 등에 관한 규칙",
+   "article": "제39조제3호",
+   "force": "must",
+   "quote": "담의 길이 2미터 이내마다 담의 벽면으로부터 그 부분의 담의 두께 이상 튀어나온 버팀벽을 설치하거나, 담의 길이 4미터 이내마다 담의 벽면으로부터 그 부분의 담의 두께의 1.5배 이상 튀어나온 버팀벽을 설치할 것.",
+   "file": "statutes/건축물의구조기준등에관한규칙__국토교통부령.md",
+   "meaningKo": "쓰러지지 않게 받치는 벽"
+  },
+  {
+   "ref": "R5",
+   "law": "건축법 시행령",
+   "article": "제118조제1항제5호",
+   "force": "must",
+   "quote": "높이 2미터를 넘는 옹벽 또는 담장",
+   "file": "statutes/건축법__시행령.md",
+   "meaningKo": "이보다 높으면 신고한다"
+  },
+  {
+   "ref": "R6",
+   "law": "건축법",
+   "article": "제47조제1항",
+   "force": "must",
+   "quote": "건축물과 담장은 건축선의 수직면(垂直面)을 넘어서는 아니 된다. 다만, 지표(地表) 아래 부분은 그러하지 아니하다.",
+   "file": "statutes/건축법__법률.md",
+   "meaningKo": "담은 자기 땅 안에 쌓는다. (내려받은 본문은 2027-09-09 시행본이고 이 항은 이번 개정으로 바뀌지 않았다)"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "골목마다 있는 한국 주택가의 대표 모습이고 높이·두께가 법에 있다",
+ "order": 251
+}

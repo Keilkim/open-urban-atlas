@@ -1,0 +1,187 @@
+{
+ "id": "river_name_sign",
+ "nameKo": "하천 이름판",
+ "aliases": [
+  "하천명표지"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "signage.river_name",
+ "descriptionKo": "하천 이름을 알리는 파란 표지판. 그림표지, 국가하천·지방하천 구분, 이름, 영문 이름, 관리 기관을 적는다.",
+ "parts": [
+  "파란 판",
+  "흰 글자",
+  "물결 그림표지",
+  "기둥"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "판 가로",
+   "unit": "mm",
+   "min": 2100,
+   "max": 2100,
+   "default": 2100,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "크기가 하나로 정해져 있다"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "판 세로",
+   "unit": "mm",
+   "min": 1200,
+   "max": 1200,
+   "default": 1200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "크기가 하나로 정해져 있다"
+  },
+  {
+   "key": "postHeightMm",
+   "labelKo": "땅에서 판 아래까지",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "design",
+   "refs": [],
+   "note": "별표에 기둥 높이가 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "style",
+   "labelKo": "모양",
+   "options": [
+    "일반형",
+    "그림이 들어간 미관형"
+   ],
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ]
+  },
+  {
+   "key": "grade",
+   "labelKo": "적는 등급",
+   "options": [
+    "국가하천",
+    "지방하천"
+   ],
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R5"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "일반형 이름판",
+   "params": {
+    "style": "일반형"
+   },
+   "whyKo": "파란 바탕에 흰 글자만"
+  },
+  {
+   "nameKo": "미관형 이름판",
+   "params": {
+    "style": "그림이 들어간 미관형"
+   },
+   "whyKo": "물고기나 새 그림과 물줄기 그림이 함께 있다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.bridge",
+   "ruleKo": "하천이 만나는 곳, 국도·지방도·철도가 하천을 건너는 곳 가까이에 세운다",
+   "refs": [
+    "R6"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천법 시행규칙",
+   "article": "별표 5의3 제2호",
+   "force": "must",
+   "quote": "2. 규격: 2,100㎜ ✕ 1,200㎜",
+   "file": "annex/하천법시행규칙_별표5의3_하천명표지.txt",
+   "meaningKo": "하천 이름판은 가로 2,100 mm, 세로 1,200 mm다."
+  },
+  {
+   "ref": "R2",
+   "law": "하천법 시행규칙",
+   "article": "별표 5의3 제2호",
+   "force": "must",
+   "quote": "가. 일반형 하천명표지 나. 미관형 하천명표지",
+   "file": "annex/하천법시행규칙_별표5의3_하천명표지.txt",
+   "meaningKo": "이름판은 일반형과 그림이 들어간 미관형 두 가지다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천법 시행규칙",
+   "article": "별표 5의3 제3호나목",
+   "force": "must",
+   "quote": "상징그림: 해당 하천을 대표하는 동식물 또는 해당 하천에서 할 수 있는 레저 활동 등을 알릴 수 있는 그림으로서 하천관리청이 선정한다.",
+   "file": "annex/하천법시행규칙_별표5의3_하천명표지.txt",
+   "meaningKo": "미관형에는 그 하천의 물고기나 새 같은 그림을 넣는다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천법 시행규칙",
+   "article": "별표 5의3 제1호",
+   "force": "must",
+   "quote": "가. 하천 그림표지 나. 법 제7조에 따른 하천구분 다. 하천명 라. 영문 하천명 마. 하천관리청",
+   "file": "annex/하천법시행규칙_별표5의3_하천명표지.txt",
+   "meaningKo": "이름판에는 그림표지, 국가하천·지방하천 구분, 하천 이름, 영문 이름, 관리하는 기관을 적는다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천법",
+   "article": "제7조제1항",
+   "force": "must",
+   "quote": "하천은 국가하천과 지방하천으로 구분한다.",
+   "file": "statutes/하천법__법률.md",
+   "meaningKo": "하천법의 하천은 두 등급뿐이다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천법 시행규칙",
+   "article": "제38조의2제7항제1호",
+   "force": "must",
+   "quote": "하천명표지는 하천과 하천의 합류지점 부근, 하천이 국도ㆍ지방도 또는 철도 등과 교차하는 부근",
+   "file": "statutes/하천법__시행규칙.md",
+   "meaningKo": "하천이 만나는 곳과 큰길·철길이 건너는 곳에 세운다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천법 시행규칙",
+   "article": "별표 5의3 제3호",
+   "force": "must",
+   "quote": "바탕: 파랑(2.5PB 4/10)으로 한다. 2) 선 및 글자: 흰색(N9.5)으로 한다.",
+   "file": "annex/하천법시행규칙_별표5의3_하천명표지.txt",
+   "meaningKo": "파란 바탕에 흰 글자다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "크기와 색이 법에 하나로 정해져 있어 바로 만들 수 있다",
+ "unknownsKo": [
+  "기둥 높이와 굵기는 별표에 없다"
+ ],
+ "order": 178
+}

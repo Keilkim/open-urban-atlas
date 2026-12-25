@@ -1,0 +1,111 @@
+{
+ "id": "drinking_fountain",
+ "nameKo": "음수대",
+ "aliases": [
+  "음수전",
+  "식수대"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.drinking_fountain",
+ "descriptionKo": "물 마시는 낮은 기둥. 아래에 물받이가 있다.",
+ "parts": [
+  "기둥",
+  "물 나오는 곳",
+  "물받이",
+  "발판"
+ ],
+ "params": [
+  {
+   "key": "spoutMm",
+   "labelKo": "물 나오는 높이",
+   "unit": "mm",
+   "min": 700,
+   "max": 800,
+   "default": 750,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "휠체어와 어린이 높이"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 500,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "모양",
+   "options": [
+    "한 개",
+    "높이 두 개"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한 개",
+   "params": {
+    "kind": "한 개"
+   },
+   "whyKo": "공원"
+  },
+  {
+   "nameKo": "높이 두 개",
+   "params": {
+    "kind": "높이 두 개",
+    "widthMm": 900
+   },
+   "whyKo": "어른과 어린이용"
+  }
+ ],
+ "relations": [
+  {
+   "with": "landscape.grass",
+   "ruleKo": "풀밭에 붙은 바닥에 놓는다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제22호나목",
+   "force": "must",
+   "quote": "음료대의 분출구의 높이는 0.7미터 이상 0.8미터 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "물 나오는 높이"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 55 조경관리시설 (국토교통부고시 제2024-743호)",
+   "article": "4.11.1(2)",
+   "force": "must",
+   "quote": "녹지에 접한 포장부위에 배치한다.",
+   "file": "guides/kds34/KDS_34_50_55_조경관리시설.txt",
+   "meaningKo": "놓는 자리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "공원마다 있다",
+ "order": 292
+}

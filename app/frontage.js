@@ -12,8 +12,9 @@ const roadFacing=new Set([rack,'transit.bus_stop.shelter','transit.bus_stop.asse
  'traffic_control.signal.pole','traffic_control.signal.assembly'])
 const laneAligned=new Set(['vehicle.car','vehicle.taxi','vehicle.bus','vehicle.truck','vehicle.motorcycle','vehicle.bicycle',bike])
 const crossings=new Set(['crossing.assembly','crossing.zebra','curb.ramp','sidewalk.tactile.dot','sidewalk.tactile.line'])
-const facesStreet=code=>roadFacing.has(code)||!!root.AtlasKits?.items[code]
-const supports=item=>!!item?.options?.buildingType||laneAligned.has(item?.code)||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
+const facesStreet=code=>roadFacing.has(code)||!!root.AtlasKits?.items[code]&&!root.AtlasKits.isYard(code)
+const facade=item=>!!item?.options?.buildingType||item?.options?.drawingKind==='building'
+const supports=item=>facade(item)||laneAligned.has(item?.code)||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
 const turn=(angle,delta=0)=>(angle+delta+360)%360
 const axis=o=>o.rotation%180?1:0
 const eps=10
@@ -38,6 +39,12 @@ function laneDirection(item,objects,previous){
  let match
  for(const o of objects){
   const c=o.code
+  // Round the island the heading turns with the place, so it is no quarter turn.
+  if(root.AtlasRoundabout?.is(o)&&item.code!==bike&&item.code!==trench){
+   if(root.AtlasGround.support(o,p)?.priority!==1)continue
+   const {ring,heading,guide}=root.AtlasRoundabout.lane(o,p)
+   return {...root.AtlasMapOrient.split(heading,previous),targetId:o.instanceId,guide,label:ring?'회전교차로 진행 방향':'차도 진행 방향'}
+  }
   const lane=c==='road.lane.bus'&&!o.options?.mount&&item.code!==bike
   if(c!==road&&c!==junction&&c!=='road.alley'&&!lane)continue
   const b=root.AtlasConstraints.bounds(o)
@@ -119,6 +126,8 @@ function mapEdges(item,objects,defaultSpan,fits){
    const [x,y]=o.position,h=(o.options.roadWidthMm||7200)/2,end=h+15000
    add(o,0,[x-end,y-h,x+end,y+h])
    add(o,1,[x-h,y-end,x+h,y+end])
+  }else if(root.AtlasRoundabout?.is(o)){
+   for(const arm of root.AtlasSetFit.streets([o]))add(o,axis(arm),rules.bounds(arm))
   }else if(c.startsWith('road.intersection.')){
    for(const part of root.Recipes.expand(o).parts)if(part.code===road)add(o,axis(part),rules.bounds(part))
   }else if(crossings.has(c))approaches.push(o)
@@ -184,7 +193,7 @@ function entranceRotation(e,point,length,previous,map){
 
 function orient(item,objects,options={}){
  if(!supports(item)||(options.locked??item.options?.directionLocked))return null
- const building=!!item.options?.buildingType,entrance=entrances.has(item.code)
+ const building=facade(item),entrance=entrances.has(item.code)
  const previous=options.previous??item.rotation??0,p=item.position
  if(laneAligned.has(item.code)||item.code===trench){
   const lane=laneDirection(item,objects,previous)
@@ -258,8 +267,8 @@ function orient(item,objects,options={}){
    const q=[0,0,z];q[u]=n;q[v]=edge
    return q
   })
-  const label=building?(paved?'보도 쪽 정면':map.bounded?'블록 경계 쪽 정면':'도로 쪽 정면'):
-    (paved?'보도와 나란히':facing?'차도 쪽 정면':'도로와 나란히')
+  const label=building?(paved?'보도 쪽 정면':map.bounded?'블록 경계 쪽 정면':'차도 쪽 정면'):
+    (paved?'보도와 나란히':facing?'차도 쪽 정면':'차도와 나란히')
   return {rotation,targetId:target.instanceId,guide,label}
  }
  return null

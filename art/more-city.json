@@ -3,6 +3,7 @@
   "building.house": [[8360, 6820, 7340], [2, "pitched"]],
   "building.office": [[14100, 11200, 26400], [8, "flat", "grid"]],
   "building.school": [[22900, 9200, 14400], [4, "flat"]],
+  "building.public": [[30000, 20000, 14300], [3, "flat"]],
   "building.industrial": [[15400, 10600, 7900], [1, "pitched", 2]],
   "building.storefront": [[5700, 550, 3100], ["convenience", 3]],
   "building.rooftop.tank": [[2050, 2050, 2310], ["cylindrical", "plastic"]],

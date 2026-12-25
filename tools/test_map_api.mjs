@@ -134,7 +134,7 @@ try{
  assert.deepEqual(body.bbox,bbox)
  assert(!JSON.stringify(body).includes(secret))
  assert(!Object.hasOwn(body.elements[1],'nodes'))
- assert.equal(targets.at(-1).url.href,'https://overpass-api.de/api/interpreter')
+ assert.equal(targets.at(-1).url.href,'https://maps.vk.com/osm/tools/overpass/api/interpreter')
  const request=requests.at(-1),query=new URLSearchParams(request.body).get('data')
  assert.equal(request.method,'POST')
  assert.match(request.headers['content-type'],/application\/x-www-form-urlencoded/)
@@ -320,6 +320,40 @@ try{
  assert.deepEqual(partial.elements.map(e=>e.id),[6])
  assert.equal(partial.skipped,1)
  assert.deepEqual(partial.omitted,{large:2})
+ // The second server helps out when the first one fails or takes long. What it sends
+ // first is used, and the other question is taken back.
+ {
+  const before=globalThis.fetch,wait=globalThis.setTimeout,own=process.env.MAP_OVERPASS_URL,good=JSON.stringify({elements:[{type:'way',id:1,tags:{highway:'residential'},geometry:[{lat:37.56,lon:127},{lat:37.561,lon:127}]}]})
+  let asked,back,n=0
+  const away=(host,signal)=>new Promise((_,no)=>signal.addEventListener('abort',()=>{back.push(host);no(signal.reason)}))
+  const ask=async(first,second,code=200)=>{
+   advance();asked=[];back=[]
+   globalThis.fetch=(target,{signal})=>{
+    const {host}=new URL(target),kind=asked.push(host)>1?second:first
+    return kind==='away'?away(host,signal):Promise.resolve(new Response(kind===200?good:kind==='large'?'{"elements":[],"remark":"out of memory"}':'',{status:Number.isInteger(kind)?kind:200}))
+   }
+   n++
+   const r=await post({action:'area',bbox:[127+n/100,37.55,127.001+n/100,37.551]})
+   assert.equal(r.status,code,first+' '+second)
+   return asked.length
+  }
+  globalThis.setTimeout=(f,ms,...rest)=>wait(f,ms===8000||ms===2000?20:ms,...rest)
+  delete process.env.MAP_OVERPASS_URL
+  assert.equal(await ask(200),1)
+  assert.equal(await ask(504,200),2)
+  assert.equal(await ask('away',200),2)
+  assert.deepEqual(back,[asked[0]])
+  assert.equal(new Set(asked).size,2)
+  // Two busy servers are asked once more, two broken ones are not.
+  assert.equal(await ask(504,504,504),4)
+  assert.equal(await ask(500,504,502),2)
+  assert.equal(await ask('large',200,413),1)
+  process.env.MAP_OVERPASS_URL='https://maps.example/api/interpreter'
+  assert.equal(await ask(504,200,504),1)
+  if(own===undefined)delete process.env.MAP_OVERPASS_URL;else process.env.MAP_OVERPASS_URL=own
+  globalThis.fetch=before;globalThis.setTimeout=wait
+  advance()
+ }
  // Identical requests share one upstream query. Another area queues behind it.
  advance()
  let release

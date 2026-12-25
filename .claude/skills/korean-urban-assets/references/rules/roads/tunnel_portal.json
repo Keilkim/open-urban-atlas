@@ -1,0 +1,286 @@
+{
+ "id": "tunnel_portal",
+ "nameKo": "터널 입구",
+ "aliases": [
+  "터널 갱문",
+  "도로터널"
+ ],
+ "level": "below",
+ "inCatalog": "none",
+ "proposedCode": "road.tunnel.portal",
+ "descriptionKo": "산을 뚫고 들어가는 도로의 입구. 큰 벽 가운데에 둥근 구멍이 나 있다.",
+ "parts": [
+  "입구 벽",
+  "둥근 안쪽 벽",
+  "차도",
+  "길어깨",
+  "입구 앞 방호울타리",
+  "진입차단 표지"
+ ],
+ "params": [
+  {
+   "key": "clearHeightMm",
+   "labelKo": "안쪽 높이",
+   "unit": "mm",
+   "min": 4500,
+   "max": null,
+   "default": 4800,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R11"
+   ],
+   "note": "차가 지나는 네모 칸의 높이. 둥근 천장은 이보다 높다. 작은 길은 어쩔 수 없으면 4.2 m까지(R11)"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수(한 방향)",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 하나의 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3250,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R2",
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "shoulderWidthMm",
+   "labelKo": "길어깨 폭",
+   "unit": "mm",
+   "min": 500,
+   "max": null,
+   "default": 1000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": "시속 100 km부터 1.0 m 이상"
+  },
+  {
+   "key": "wallExtraMm",
+   "labelKo": "둥근 구멍보다 큰 벽 여유",
+   "unit": "mm",
+   "min": 1000,
+   "max": null,
+   "default": 3000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "portal",
+   "labelKo": "입구 모양",
+   "options": [
+    "서 있는 벽",
+    "비스듬히 튀어나온 통"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "도시 2차로 터널",
+   "params": {
+    "lanes": 2,
+    "laneWidthMm": 3250,
+    "shoulderWidthMm": 1000,
+    "clearHeightMm": 4800,
+    "portal": "서 있는 벽"
+   },
+   "whyKo": "한 방향 터널"
+  },
+  {
+   "nameKo": "쌍굴 터널 한쪽",
+   "params": {
+    "lanes": 2,
+    "laneWidthMm": 3250,
+    "shoulderWidthMm": 500,
+    "clearHeightMm": 4500,
+    "portal": "서 있는 벽"
+   },
+   "whyKo": "두 개를 나란히 놓아 왕복으로 쓴다"
+  },
+  {
+   "nameKo": "왕복 2차로 작은 터널",
+   "params": {
+    "lanes": 2,
+    "laneWidthMm": 3000,
+    "shoulderWidthMm": 500,
+    "clearHeightMm": 4500,
+    "portal": "비스듬히 튀어나온 통"
+   },
+   "whyKo": "오래된 좁은 길"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "터널 입구에서 100 m 안에는 횡단보도를 두지 않는다",
+   "refs": [
+    "R5"
+   ]
+  },
+  {
+   "with": "road.emergency_bay",
+   "ruleKo": "길이 1 km 이상인 터널은 750 m 안쪽마다 비상주차대를 둔다(오른쪽 길어깨가 2 m보다 좁을 때)",
+   "refs": [
+    "R6"
+   ]
+  },
+  {
+   "with": "road.calming.speed_hump",
+   "ruleKo": "터널 안에는 과속방지턱을 두지 않는다",
+   "refs": [
+    "R7"
+   ]
+  },
+  {
+   "with": "traffic_control.sign.hazard_stripe",
+   "ruleKo": "입구 벽에 노랑·검정 빗금을 칠한다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "입구 앞에서 길 폭이 갑자기 바뀌지 않게 길어깨를 30 m에 1 m꼴로 천천히 줄인다",
+   "refs": [
+    "R9",
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차도 위는 4.5 m 이상 비운다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 이상 │3.25 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 60 km면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "80 이상 │3.50 │3.25 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 80 km면 차로 폭 3.25 m"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제4항",
+   "force": "must",
+   "quote": "터널, 교량, 고가도로 또는 지하차도에 설치하는 길어깨의 폭은 설계속도가 시속 100킬로미터 이상인 경우에는 1미터 이상으로, 그 밖의 경우에는 0.5미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "고가·다리·지하차도의 길어깨는 0.5 m까지 좁힐 수 있다"
+  },
+  {
+   "ref": "R5",
+   "law": "도시ㆍ군계획시설의 결정ㆍ구조 및 설치기준에 관한 규칙",
+   "article": "제15조제1항제3호",
+   "force": "must",
+   "quote": "도로 곡선부, 급경사 구간 및 터널 입구에서 100미터 이내의 도로구간 등 교통안전과 흐름에 심각한 지장을 초래할 우려가 있는 경우에는 설치하지 아니할 것",
+   "file": "statutes/도시ㆍ군계획시설의결정ㆍ구조및설치기준에관한규칙__국토교통부령.md",
+   "meaningKo": "터널 입구에서 100 m 안에는 횡단보도를 두지 않는다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제4항 단서",
+   "force": "must",
+   "quote": "다만, 길이 1천 미터 이상의 터널 또는 지하차도에서 오른쪽 길어깨의 폭을 2미터 미만으로 하는 경우에는 750미터 이내의 간격으로 비상주차대를 설치해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "길이 1 km 이상인 터널이나 지하차도에서 오른쪽 길어깨가 2 m보다 좁으면 750 m 안쪽마다 비상주차대를 둔다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 2.5.1",
+   "force": "must",
+   "quote": "교량, 지하도, 터널, 어두운 곳 등",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "다리, 지하차도, 터널 안에는 두지 않는다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "시선유도시설 5.3.6",
+   "force": "must",
+   "quote": "터널 입구에는 차량 진행 방향에 따라서 적절한 빗금 방향이 되도록 도색을 한다",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "터널 입구 벽에도 빗금을 칠한다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "8-4-3 터널 갱문부",
+   "force": "recommended",
+   "quote": "토공부와 터널부의 횡단구성 폭이 변하는 곳에서는 폭의 불연속이 발생하지 않도록 하",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "터널 앞에서 길 폭은 갑자기 바뀌지 않는다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "8-4-3 터널 갱문부",
+   "force": "recommended",
+   "quote": "고, 길어깨 접속설치율은 1/30 이하로 하는 것을 원칙으로 한다.",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "길어깨는 30 m에 1 m꼴로 천천히 좁아진다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항제1호",
+   "force": "exception",
+   "quote": "집산도로 또는 국지도로로서 지형 상황 등으로 인하여 부득이하다고 인정되는 경우: 4.2미터 이상",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 길은 어쩔 수 없으면 4.2 m까지"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "도로는 도시계획시설로 정해 짓지만 그림에는 필요 없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "산이 많은 도시에 흔하지만 산 땅 모양과 함께 만들어야 한다",
+ "unknownsKo": [
+  "입구 벽의 모양과 크기, 둥근 천장 반지름은 자료에 숫자가 없다"
+ ],
+ "order": 10
+}

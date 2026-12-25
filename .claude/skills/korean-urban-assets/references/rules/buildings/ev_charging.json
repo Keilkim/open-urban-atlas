@@ -1,0 +1,165 @@
+{
+ "id": "ev_charging",
+ "nameKo": "전기차 충전 자리",
+ "aliases": [
+  "전기차 충전소",
+  "환경친화적 자동차 전용주차구역"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "parking.ev_bay",
+ "descriptionKo": "주차 칸 옆에 충전기를 세운 자리.",
+ "parts": [
+  "주차 칸",
+  "충전기",
+  "바닥 그림",
+  "보호 기둥",
+  "지붕(선택)"
+ ],
+ "params": [
+  {
+   "key": "bayWidthMm",
+   "labelKo": "한 칸 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2600,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "보통 칸과 같은 크기를 쓴다"
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": 5000,
+   "max": null,
+   "default": 5200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "sharePct",
+   "labelKo": "주차장 안 비율",
+   "unit": "%",
+   "min": 5,
+   "max": 100,
+   "default": 5,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "새 노외주차장은 전체의 5 % 이상"
+  },
+  {
+   "key": "chargerHeightMm",
+   "labelKo": "충전기 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1900,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "크기 기준이 없다. 그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "speed",
+   "labelKo": "충전기",
+   "options": [
+    "완속",
+    "급속"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "완속",
+   "params": {
+    "speed": "완속",
+    "chargerHeightMm": 1500
+   },
+   "whyKo": "벽이나 기둥에 붙인다"
+  },
+  {
+   "nameKo": "급속",
+   "params": {
+    "speed": "급속",
+    "chargerHeightMm": 1900
+   },
+   "whyKo": "세워 놓는 큰 기계"
+  }
+ ],
+ "relations": [
+  {
+   "with": "parking.lot",
+   "ruleKo": "주차장 칸 가운데 일부를 바꾼다",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제2호",
+   "force": "must",
+   "quote": "│일반형 │2.5미터 이상│5.0미터 이상│",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "칸 크기"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제6조제1항제14호",
+   "force": "must",
+   "quote": "환경친화적 자동차의 전용주차구획을 총주차대수의 100분의 5 이상 설치해야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "전기차 칸의 비율"
+  },
+  {
+   "ref": "R3",
+   "law": "환경친화적 자동차의 개발 및 보급 촉진에 관한 법률 시행령",
+   "article": "제18조의7제1항",
+   "force": "must",
+   "quote": "40킬로와트 이상",
+   "file": "statutes/환경친화적자동차의개발및보급촉진에관한법률__시행령.md",
+   "meaningKo": "급속충전시설의 기준 출력"
+  },
+  {
+   "ref": "R4",
+   "law": "건축법 시행령",
+   "article": "별표 1 제3호차목",
+   "force": "must",
+   "quote": "전기자동차 충전소(해당 용도로 쓰는 바닥면적의 합계가 1천제곱미터 미만인 것으로 한정한다)",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "작은 충전소는 1종 근린생활시설이다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "새 주차장마다 생기지만 충전기 크기는 제조사마다 다르다",
+ "unknownsKo": [
+  "충전기 크기",
+  "바닥 색"
+ ],
+ "order": 264
+}

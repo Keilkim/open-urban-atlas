@@ -1,0 +1,188 @@
+{
+ "id": "road_mirror",
+ "nameKo": "도로반사경",
+ "aliases": [
+  "볼록거울",
+  "반사경",
+  "커브미러"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "traffic_control.mirror",
+ "descriptionKo": "굽은 골목이나 모퉁이에서 안 보이는 쪽을 비춰 주는 볼록 거울.",
+ "parts": [
+  "볼록 거울",
+  "챙",
+  "주황색 기둥"
+ ],
+ "params": [
+  {
+   "key": "mirrorDiameterMm",
+   "labelKo": "둥근 거울 지름",
+   "unit": "mm",
+   "min": 600,
+   "max": 1000,
+   "default": 800,
+   "step": 200,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": "600 / 800 / 1,000 세 가지. 네모는 세로×가로 450×600, 600×800"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "바닥에서 거울 아래까지",
+   "unit": "mm",
+   "min": 1800,
+   "max": 2500,
+   "default": 2000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "poleDiameterMm",
+   "labelKo": "기둥 굵기",
+   "unit": "mm",
+   "min": 76.3,
+   "max": 101.6,
+   "default": 76.3,
+   "step": 0.1,
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ],
+   "note": "거울 하나면 600·800은 76.3, 1,000은 89.1. 거울 둘이면 600은 76.3, 800은 89.1, 1,000은 101.6"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "거울 모양",
+   "options": [
+    "둥근 것",
+    "네모난 것"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "faces",
+   "labelKo": "거울 수",
+   "options": [
+    "하나",
+    "둘(양쪽)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "골목 모퉁이",
+   "params": {
+    "shape": "둥근 것",
+    "faces": "하나",
+    "mirrorDiameterMm": 600,
+    "heightMm": 1800,
+    "poleDiameterMm": 76.3
+   },
+   "whyKo": "가장 작은 것"
+  },
+  {
+   "nameKo": "굽은 길",
+   "params": {
+    "shape": "둥근 것",
+    "faces": "하나",
+    "mirrorDiameterMm": 800,
+    "heightMm": 2000,
+    "poleDiameterMm": 76.3
+   },
+   "whyKo": "굽은 골목용 둥근 거울"
+  },
+  {
+   "nameKo": "삼거리 두 개짜리",
+   "params": {
+    "shape": "둥근 것",
+    "faces": "둘(양쪽)",
+    "mirrorDiameterMm": 1000,
+    "heightMm": 2500,
+    "poleDiameterMm": 101.6
+   },
+   "whyKo": "양쪽 길을 모두 비춘다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.alley",
+   "ruleKo": "앞이 안 보이는 모퉁이 맞은편에 세운다",
+   "refs": []
+  },
+  {
+   "with": "road.curve",
+   "ruleKo": "굽은 길 바깥쪽에 세운다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로반사경 편",
+   "article": "표 5, 11쪽",
+   "force": "recommended",
+   "quote": "φ 600 | 1,500 | 원형 | 직경 | φ 800 | 2,200 | φ 1,000 | 3,000",
+   "file": "guides/safety2026/v06.pages.txt",
+   "meaningKo": "둥근 거울은 지름 60, 80, 100 cm"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로반사경 편",
+   "article": "표 5, 11쪽",
+   "force": "recommended",
+   "quote": "□ 450×600 | 3,600 이상 | 사각형 | 세로×가로 | □ 600×800",
+   "file": "guides/safety2026/v06.pages.txt",
+   "meaningKo": "네모 거울은 세로 45 × 가로 60, 세로 60 × 가로 80 cm"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 3.6.2",
+   "force": "recommended",
+   "quote": "1.8∼2.5미터의 범위 내에서 설치 장소의 특성에 맞게 설치한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "거울 아래까지 1.8~2.5 m"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로반사경 편",
+   "article": "표 12, 23쪽",
+   "force": "recommended",
+   "quote": "φ 600 | 76.3 | 3.2 | 3,600 | 76.3 | 3.2 | 4,000 | 원형 | φ 800 | 76.3 | 3.2 | 4,000 | 89.1 | 3.2 | 4,400 | φ 1,000 | 89.1 | 3.2 | 4,400 | 101.6 | 4.0 | 4,800",
+   "file": "guides/safety2026/v06.pages.txt",
+   "meaningKo": "거울 하나는 기둥 굵기 76.3 / 76.3 / 89.1 mm, 둘은 76.3 / 89.1 / 101.6 mm(거울 600 / 800 / 1,000 순서)"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 도로반사경 편",
+   "article": "7.3 색상, 37쪽",
+   "force": "recommended",
+   "quote": "도로반사경의 지주 및 챙의 색상은 주황색을 원칙으로 하되",
+   "file": "guides/safety2026/v06.pages.txt",
+   "meaningKo": "기둥과 챙은 주황색"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "골목 모퉁이마다 있고 크기가 표로 있다",
+ "order": 52
+}

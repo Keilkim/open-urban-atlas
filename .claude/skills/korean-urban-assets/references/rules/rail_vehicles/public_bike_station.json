@@ -1,0 +1,179 @@
+{
+ "id": "public_bike_station",
+ "nameKo": "공공자전거 대여소",
+ "aliases": [
+  "따릉이 대여소",
+  "공영자전거 대여소"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "street_furniture.public_bike_station",
+ "descriptionKo": "도시가 빌려주는 자전거를 세워 두는 곳. 낮은 거치대와 안내판이 한 줄로 있다.",
+ "parts": [
+  "거치대",
+  "안내판",
+  "같은 색 자전거",
+  "바닥 표시"
+ ],
+ "params": [
+  {
+   "key": "bikeCount",
+   "labelKo": "거치대 수",
+   "unit": "count",
+   "min": 5,
+   "max": 30,
+   "default": 10,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "정한 숫자는 없다"
+  },
+  {
+   "key": "perBikeWidthMm",
+   "labelKo": "한 대가 차지하는 폭",
+   "unit": "mm",
+   "min": 500,
+   "max": 800,
+   "default": 600,
+   "step": 50,
+   "basis": "design",
+   "refs": [
+    "R1",
+    "R4"
+   ],
+   "note": "대여소 규격은 없다. 역 자전거 보관소의 0.6 m를 빌렸다. 자전거 지침은 한 대를 0.7 m로 본다"
+  },
+  {
+   "key": "bikeLengthMm",
+   "labelKo": "자전거가 놓이는 길이",
+   "unit": "mm",
+   "min": 1500,
+   "max": 2000,
+   "default": 1800,
+   "step": 100,
+   "basis": "design",
+   "refs": [
+    "R1"
+   ],
+   "note": "카탈로그 자전거 길이"
+  },
+  {
+   "key": "sidewalkClearMm",
+   "labelKo": "옆에 남기는 보도 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2500,
+   "step": 250,
+   "basis": "design",
+   "refs": [
+    "R2"
+   ],
+   "note": "대여소 규정은 없다. 다른 시설과 같은 2 m를 남긴다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "dock",
+   "labelKo": "거치 방식",
+   "options": [
+    "낮은 거치대",
+    "바닥 선만"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "angle",
+   "labelKo": "세우는 각도",
+   "options": [
+    "직각",
+    "비스듬히(좁은 보도)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "열 대 대여소",
+   "params": {
+    "bikeCount": 10
+   },
+   "whyKo": "지하철 출입구 옆. 길이 약 6 m"
+  },
+  {
+   "nameKo": "좁은 보도의 대여소",
+   "params": {
+    "bikeCount": 8,
+    "bikeLengthMm": 1500
+   },
+   "whyKo": "비스듬히 세워 자리를 줄인다",
+   "choices": {
+    "angle": "비스듬히(좁은 보도)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.station_plaza",
+   "ruleKo": "공공자전거가 있는 도시는 광역철도역에 대여소를 계획한다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "보도 안쪽이나 녹지 옆에 한 줄로 둔다 (규정이 아니라 그림 제안)",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "4.2.2",
+   "force": "must",
+   "quote": "자전거 보관소는 대당 폭 0.6m 이상, 길이 1.5～1.9m, 높이 1.9m 정도로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "자전거 한 대에 폭 0.6 m, 길이 1.5~1.9 m를 잡는다"
+  },
+  {
+   "ref": "R2",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.3.2(2)3)",
+   "force": "must",
+   "quote": "보도 상에 설치할 경우 잔여보행폭은 2m 이상으로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "출입구 옆 남은 보도는 2 m 이상이다"
+  },
+  {
+   "ref": "R3",
+   "law": "철도 설계기준 KDS 47 80 30 (광역철도역)",
+   "article": "1.6.2.3",
+   "force": "must",
+   "quote": "공공자전거를 운영하는 도시에 광역철도역이 설치되는 경우에는 해당 지자체와 협의하여 공공자전거 대여소를 계획하여야 한다.",
+   "file": "annex/KDS_47_80_30_광역철도역.txt",
+   "meaningKo": "공공자전거가 있는 도시는 역에 대여소를 둔다"
+  },
+  {
+   "ref": "R4",
+   "law": "자전거 이용시설 설치 및 관리 지침(행정안전부ㆍ국토교통부)",
+   "article": "8-1 2) (4), 132쪽",
+   "force": "recommended",
+   "quote": "평면 1대주차 점유면적(a): 핸들폭(b) ＝ 0.7m, 자전거길이(L) ＝ 1.9m",
+   "file": "guides/bike_guide_202212.pages.txt",
+   "meaningKo": "자전거 한 대는 손잡이 폭 0.7 m, 길이 1.9 m다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "큰 도시의 거리마다 있지만 정해진 규격이 없다",
+ "unknownsKo": [
+  "거치대의 크기와 간격, 보도에 남길 폭을 정한 전국 규정을 찾지 못했다"
+ ],
+ "order": 145
+}

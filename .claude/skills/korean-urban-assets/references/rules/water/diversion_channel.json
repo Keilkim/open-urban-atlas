@@ -1,0 +1,80 @@
+{
+ "id": "diversion_channel",
+ "nameKo": "방수로",
+ "aliases": [
+  "홍수 물길",
+  "분수로"
+ ],
+ "level": "water",
+ "inCatalog": "none",
+ "proposedCode": "water.diversion",
+ "descriptionKo": "홍수 물의 일부를 다른 곳으로 돌리는 물길. 평소에는 물이 적다.",
+ "parts": [
+  "넓은 물길",
+  "들어가는 문",
+  "비탈"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 40000,
+   "step": 5000,
+   "basis": "design",
+   "refs": [],
+   "note": "숫자 기준이 없다. 그림용 값"
+  },
+  {
+   "key": "slopeN",
+   "labelKo": "비탈 기울기",
+   "unit": "ratio",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 0.5,
+   "basis": "design",
+   "refs": [],
+   "note": "1:n. 그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "도시 방수로",
+   "params": {
+    "widthMm": 40000
+   },
+   "whyKo": "그림용 크기"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.floodgate",
+   "ruleKo": "갈라지는 곳에 수문을 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제12조제1항",
+   "force": "must",
+   "quote": "방수로(放水路: 하천 유량을 조절하기 위하여 홍수량의 일부 또는 전부를 다른 곳으로 방류하기 위하여 설치하는 구조물을 말한다. 이하 같다)",
+   "file": "statutes/하천의구조ㆍ시설기준에관한규칙__기후에너지환경부령.md",
+   "meaningKo": "방수로는 홍수 물을 다른 곳으로 돌리는 물길이다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P2",
+ "priorityWhyKo": "하천 물길을 넓게 그리면 같은 모양이 된다",
+ "unknownsKo": [
+  "폭과 깊이의 기준값은 없다"
+ ],
+ "order": 221
+}

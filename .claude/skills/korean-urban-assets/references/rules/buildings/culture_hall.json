@@ -1,0 +1,150 @@
+{
+ "id": "culture_hall",
+ "nameKo": "문화회관·공연장",
+ "aliases": [
+  "시민회관",
+  "예술회관",
+  "극장",
+  "영화관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.culture_hall",
+ "descriptionKo": "높은 무대 상자와 넓은 로비가 있는 공연 건물.",
+ "parts": [
+  "로비",
+  "객석",
+  "높은 무대탑",
+  "앞 광장",
+  "대형 포스터"
+ ],
+ "params": [
+  {
+   "key": "hallAreaM2",
+   "labelKo": "공연장 바닥 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 2000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "500㎡가 안 되면 제2종 근린생활시설, 넘으면 문화 및 집회시설"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 50000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 36000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "stageTowerMm",
+   "labelKo": "무대탑 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 24000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "setbackMm",
+   "labelKo": "길에서 물러난 거리",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "1,000㎡ 이상 공연장. 조례가 3~6 m 사이에서 가장 짧은 거리를 정한다. 더 물러나도 된다"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "소극장",
+   "params": {
+    "hallAreaM2": 300,
+    "widthMm": 14000,
+    "depthMm": 12000,
+    "stageTowerMm": 9000
+   },
+   "whyKo": "상가 건물 안이나 작은 단독 건물"
+  },
+  {
+   "nameKo": "문화회관",
+   "params": {
+    "hallAreaM2": 2000
+   },
+   "whyKo": "구·시 대표 공연장"
+  },
+  {
+   "nameKo": "영화관",
+   "params": {
+    "hallAreaM2": 4000,
+    "widthMm": 60000
+   },
+   "whyKo": "극장 여러 개"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "건축법 시행령",
+   "article": "별표 1 제4호가목",
+   "force": "must",
+   "quote": "공연장(극장, 영화관, 연예장, 음악당, 서커스장, 비디오물감상실, 비디오물소극장, 그 밖에 이와 비슷한 것을 말한다. 이하 같다)으로서 같은 건축물에 해당 용도로 쓰는 바닥면적의 합계가 500제곱미터 미만인 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "작은 공연장은 제2종 근린생활시설"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 1 제5호가목",
+   "force": "must",
+   "quote": "공연장으로서 제2종 근린생활시설에 해당하지 아니하는 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "큰 공연장은 문화 및 집회시설"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "별표 2 제1호다목",
+   "force": "must",
+   "quote": "해당 용도로 쓰는 바닥면적의 합계 ·3미터 이상 6미터 이하\n\n  가 1,000제곱미터 이상인 판매시설,\n\n  숙박시설(일반숙박시설은 제외한다),\n\n  문화 및 집회시설(전시장 및 동·식\n\n  물원은 제외한다) 및 종교시설",
+   "file": "annex/건축법시행령_별표2_대지의공지.txt",
+   "meaningKo": "길에서 물러나는 거리"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "구마다 하나 있지만 모양이 자유롭다",
+ "order": 276
+}

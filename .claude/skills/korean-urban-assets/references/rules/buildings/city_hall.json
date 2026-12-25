@@ -1,0 +1,270 @@
+{
+ "id": "city_hall",
+ "nameKo": "시청·구청",
+ "aliases": [
+  "구청",
+  "군청",
+  "청사"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.city_hall",
+ "descriptionKo": "넓은 앞마당과 큰 현관이 있는 높은 관청 건물.",
+ "parts": [
+  "높은 사무동",
+  "큰 현관 지붕",
+  "의회동",
+  "앞 광장",
+  "국기 게양대"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "본청 넓이",
+   "unit": "m2",
+   "min": null,
+   "max": null,
+   "default": 14000,
+   "step": 1000,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11"
+   ],
+   "note": "인구에 따라 정한 기준 넓이. 시 11,893~22,319, 도의 군 7,525~13,582, 서울 자치구 26,368~27,484, 광역시의 군·구 11,861~18,206㎡. 주차장 같은 넓이는 빼고 센다"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 8,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 60000,
+   "step": 2000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 24000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "setbackMm",
+   "labelKo": "길에서 물러난 거리",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 6000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "사람이 많이 쓰는 건물이면 조례가 3~6 m 사이에서 가장 짧은 거리를 정한다. 더 물러나도 된다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "군청",
+    "시청",
+    "자치구청"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "plaza",
+   "labelKo": "앞 광장",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "군청",
+   "params": {
+    "kind": "군청",
+    "areaM2": 7525,
+    "widthMm": 50000,
+    "floors": 4
+   },
+   "whyKo": "인구 3만 명 미만"
+  },
+  {
+   "nameKo": "시청",
+   "params": {
+    "kind": "시청",
+    "areaM2": 18907,
+    "floors": 10
+   },
+   "whyKo": "인구 30만~50만 명"
+  },
+  {
+   "nameKo": "서울 자치구청",
+   "params": {
+    "kind": "자치구청",
+    "areaM2": 26368,
+    "floors": 12
+   },
+   "whyKo": "인구 50만 명 미만"
+  }
+ ],
+ "relations": [
+  {
+   "with": "park.plaza",
+   "ruleKo": "앞마당에 공공 광장을 만든다",
+   "refs": []
+  },
+  {
+   "with": "parking.lot",
+   "ruleKo": "150㎡마다 1대",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "인구 30만명 이상 50만명 미만                      18,907㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "인구 30만~50만 명인 시의 본청 넓이"
+  },
+  {
+   "ref": "R5",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "인구 10만명 미만                              11,893㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "가장 작은 시"
+  },
+  {
+   "ref": "R6",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "인구 100만명 이상                             22,319㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "가장 큰 시"
+  },
+  {
+   "ref": "R7",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "인구 3만명 미만                          7,525㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "가장 작은 군"
+  },
+  {
+   "ref": "R8",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "인구 15만명 이상                        13,582㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "도의 가장 큰 군"
+  },
+  {
+   "ref": "R9",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1",
+   "force": "must",
+   "quote": "특별시의 인구 50만명 미만                         26,368㎡\n  자     자치구 인구 50만명 이상                         27,484㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "서울의 구청"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 1 제14호가목",
+   "force": "must",
+   "quote": "공공업무시설: 국가 또는 지방자치단체의 청사와 외국공관의 건축물로서 제1종 근린생활시설에 해당하지 아니하는 것",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 업무시설"
+  },
+  {
+   "ref": "R3",
+   "law": "건축법 시행령",
+   "article": "별표 2 제1호라목",
+   "force": "must",
+   "quote": "다중이 이용하는 건축물로서 건축 ·3미터 이상 6미터 이하",
+   "file": "annex/건축법시행령_별표2_대지의공지.txt",
+   "meaningKo": "길에서 물러나는 거리"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행령",
+   "article": "별표 1 제2호",
+   "force": "must",
+   "quote": "○ 시설면적 150㎡당 1대(시설면적/150㎡)",
+   "file": "annex/주차장법시행령_별표1_부설주차장.txt",
+   "meaningKo": "주차 대수"
+  },
+  {
+   "ref": "R10",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1 광역시의 군·자치구",
+   "force": "must",
+   "quote": "인구 10만명 미만 11,861㎡ 광역시의 인구 10만명 이상 15만명 미만 12,020㎡ 군 인구 15만명 이상 50만명 미만 14,061㎡ 인구 50만명 이상 18,206㎡",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "광역시의 군. 광역시의 자치구도 같은 값이다"
+  },
+  {
+   "ref": "R11",
+   "law": "공유재산 및 물품 관리법 시행령",
+   "article": "별표 1 비고 1",
+   "force": "exception",
+   "quote": "기준 면적은 해당 건축물의 연면적을 기준으로 계산하되, 다음 각 목에 해당하는 용도로 사용되는 면적은 제외한다. 가. 지하주차장·주차시설 등에 사용되는 면적",
+   "file": "annex/공유재산법시행령_별표1_본청청사면적.txt",
+   "meaningKo": "주차장, 도서관, 직장어린이집 같은 넓이는 빼고 센다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "넓이는 인구로 정한다. 높이는 용도지역과 경관 심의가 정한다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "도시마다 하나이고 큰 광장이 붙는다",
+ "order": 273
+}

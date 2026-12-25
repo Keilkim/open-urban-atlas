@@ -59,4 +59,13 @@ assert.equal(split.check(item('vehicle.car',0,0)).issue,'차도 경계에 걸침
 const gap=AtlasMapContacts.prepare([road(3200,[-1200,-12000],[-1200,12000]),
  road(2700,[1800,-12000],[1800,12000])])
 assert.equal(gap.check(item('vehicle.car',0,0)).issue,'차도 경계에 걸침')
-console.log('PASS · installed bases, corner-only clashes, width and vehicle rotation, parked cycles and gaps')
+// What the app itself lets stand there is no conflict: a landmark and a building of
+// one's own cannot get smaller, so they may touch a house. A drawn one may not.
+require('../app/maproom')
+const beside=AtlasMapContacts.prepare([main,{kind:'building',points:[[-2000,9000],[2000,9000],[2000,14000],[-2000,14000]],style:'house',floors:2}])
+const gate=item('landmark.gwanghwamun',0,0),[l,,r]=AtlasConstraints.bounds(gate)
+assert.equal(beside.check({...gate,position:[1900+(r-l)/2,12000,0]}),undefined)
+assert.equal(beside.check({...gate,position:[0,6000,0]}),undefined)
+const villa=item('building.villa',5400,12000,0,{buildingType:'piloti',widthMm:7600,depthMm:6000,floors:3,frontage:'none',frontDepthMm:0})
+assert.equal(beside.check(villa).issue,'지도 건물과 겹침')
+console.log('PASS · installed bases, corner-only clashes, width and vehicle rotation, parked cycles, gaps and landmarks between houses')

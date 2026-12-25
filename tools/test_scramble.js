@@ -112,4 +112,23 @@ for(const turn of [0,180]){
   assert.ok(join.arcs.every(c=>c.scramble))
  }
 }
+// A house at one corner makes it sharper. The stripes there end at its kerb, the
+// others stay, and so do the crossings in front of all four arms.
+{
+ const objects=[road('a',0,0,0),road('b',0,0,90)],house=R.create('h','building.villa',9100,8100,0,150,{widthMm:8000,depthMm:6000})
+ const paint=list=>{
+  const network=AtlasRoadJoins.resolve(list)
+  network.nodes[0].scramble=true
+  return {network,o:S.plan(list,{network})[0]}
+ }
+ const free=paint(objects),{network,o}=paint([...objects,house]),[n]=network.nodes
+ const near=bars=>bars.filter(bar=>bar[0][0]>0&&bar[0][1]>0),rest=bars=>bars.filter(bar=>!near([bar]).length)
+ const {r}=network.corners.find(c=>c.sx>0&&c.sy>0)
+ assert.ok(r>0&&r<n.radius)
+ assert.deepEqual(rest(o.diagonals),rest(free.o.diagonals))
+ assert.deepEqual(o.arms,free.o.arms)
+ assert.notDeepEqual(near(o.diagonals),near(free.o.diagonals))
+ for(const [x,y] of near(o.diagonals).flat())
+  assert.ok(Math.min(3600+r-x,3600+r-y)>=-.001&&Math.hypot(3600+r-x,3600+r-y)>=r-.001,'paint stays on asphalt')
+}
 console.log('Scramble crossings passed for all road widths, views, close junctions and existing markings.')

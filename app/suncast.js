@@ -12,31 +12,118 @@ function circle(n){
 // Offsets above the supporting pole, matching the generated signal assembly.
 const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.countdown':2490,
  'traffic_control.signal.button':970,'traffic_control.signal.audible':1630}
-function draw(list,view,dx,dy,variant=()=>0,terrain){
+// Solid masses of the landmarks in art/landmark.js, in metres.
+// b: x, y, width, depth, top, base. r: base, top, width, width at the top.
+const masses={
+ 'landmark.lotte_world_tower':[['b',0,0,70,70,90],['r',85,300,68,59],['r',300,466,59,41],['r',466,555,41,24]],
+ 'landmark.n_seoul_tower':[['b',0,0,38,38,5.2],['r',0,110,11,10],['r',110,132,25,20],['r',132,190,6,4],['r',190,236.7,3,.7]],
+ 'landmark.building_63':[['b',0,0,78,46,9],['b',0,0,62,28,60],['b',0,0,52,28,125],['b',0,0,47,28,249]],
+ 'landmark.trade_tower':[['b',0,0,64,50,12],...[-1,1].flatMap(s=>[[52,96],[46.5,118],[41,140],[35.5,162],[30,184],[24.5,206],[19,228]]
+  .map(([w,top])=>['b',s*(52-w)/2,s*9.5,w,19,top]))],
+ 'landmark.jongno_tower':[['b',0,0,56,32,92],...[[-23,-10.5],[23,-10.5],[0,12.5]].map(([x,y])=>['b',x,y,8,8,123]),['b',0,0,56,33,134,122.5]],
+ 'landmark.national_assembly':[['b',0,0,122,81,4.8],['b',0,0,96,57,41.5],['b',0,0,116,76,43.9,37.3],['r',43.9,60,64,48],['r',60,68,48,16]],
+ 'landmark.sungnyemun':[['b',0,0,29,12,7.5],['b',0,0,24.6,12.6,12,9.7],['b',0,0,18,6.2,14.8],['b',0,0,20,9,16.4,14.4],['b',0,0,12.2,1,18]],
+ 'landmark.gwanghwamun':[['b',0,0,34.5,14.5,9],['b',0,0,29,14.7,14.2,11.6],['b',0,0,20.8,7,17.2],['b',0,0,23,10,18.8,16.7],['b',0,0,14.4,1,20.7]],
+ 'landmark.ddp':[[-104,-14,30,30,15],[-72,14,38,42,22],[-34,27,46,58,27],[6,28,42,54,25],[46,31,42,42,20],[88,42,46,28,14],
+  [0,-43,40,30,13],[38,-34,42,42,20],[74,-23,40,42,19],[106,-3,34,26,12]].map(q=>['b',...q])
+}
+// Of a bridge: a tactile tile is flat, and the rails are left out.
+const bare=new Set(['tile','rail'])
+const range=points=>{
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
+ for(const [x,y] of points){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)}
+ return [l,t,r,b]
+}
+// The shadows of bridge parts under one light. Only those of a bridge that is moved
+// have to be worked out again, and bridges are many parts.
+let falls=new WeakMap(),light=''
+// With `solids` nothing is projected. The same prisms, rods and crowns go to it
+// as they stand, for the simple drawing of massing.js.
+// `level` names the height of the ground a shadow falls on, where that is not the
+// ground its caster stands on. What is below that height casts nothing there.
+function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
  const {Recipes:R,AtlasAvenue:A,AtlasBuildings:B,AtlasMounts:M,AtlasBearing,ATLAS}=globalThis
  const rot=AtlasBearing?.rot||R.rot,angle=AtlasBearing?.angle||(p=>p.rotation)
  const {g:ground=1,h:vertical=1}=AtlasBearing||{}
  const hosts=list.some(p=>p.options?.mount)?new Map(list.map(p=>[p.instanceId,p])):null
  const paths=[]
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
- let u,v,ax,ay,bx,by,X,Y
+ let u,v,ax,ay,bx,by,X,Y,cut=0
  // Work in the local ground plane until the last projection. Consistent
  // winding keeps overlapping solids opaque inside the single SVG path.
  const at=(x,y,z)=>[x+u*z,y+v*z]
+ const now=[dx,dy,view,ground,vertical].join()
+ if(now!==light){falls=new WeakMap();light=now}
  function projected(px,py){
   left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py)
   return px+' '+py
  }
  const point=([x,y])=>projected(Math.round(X+ax*x+bx*y),Math.round(Y+ay*x+by*y))
  const polygon=pts=>paths.push('M'+pts.map(point).join(' ')+'Z')
+ // For massing.js a raised part stands at its own middle: a flight of stairs and
+ // a rail as they are drawn in overpass.js, anything else as its box.
+ function standing(p,turned){
+  const {kind,y0,y1,foot,steps}=p.art
+  const [lo,hi]=[Math.min,Math.max].map(f=>[0,1,2].map(i=>f(...p.solid.points.map(q=>q[i]))))
+  const x=(lo[0]+hi[0])/2,y=(lo[1]+hi[1])/2,[a,b]=rot([x,y],turned)
+  solids.place(p,[p.position[0]+a,p.position[1]+b,p.position[2]],turned,1)
+  const size=[hi[0]-lo[0],hi[1]-lo[1],hi[2],lo[2]]
+  if(['flight','rail'].includes(kind))solids.part(p.art,x,y,...size)
+  else if(kind==='steps')for(let k=0;k<steps.length;k+=3){
+   const some=steps.slice(k,k+3),from=some[0][0],to=some.at(-1)[1]
+   box((from+to)/2-x,0,Math.abs(to-from),y1-y0,some[some.length>>1][2],foot)
+  }
+  else box(0,0,...size)
+ }
+ // A raised part, see levels.js, shades the ground its own volume projects to:
+ // the outline around its corners, each cast from its true height. No rails.
+ function raised(p,floor){
+  if(solids&&p.art.kind!=='tile'){standing(p,angle(p));return}
+  if(bare.has(p.art.kind))return
+  // On the top of a raised lot only what is higher than that throws a shadow.
+  const lift=floor!=null?p.position[2]-floor:0
+  if(p.solid.points.every(q=>q[2]+lift<=0))return
+  const turn=angle(p),key=[turn,...p.position,floor].join()
+  if(!falls.has(p.solid))falls.set(p.solid,new Map())
+  const known=falls.get(p.solid)
+  if(!terrain&&known.has(key)){
+   const {path,box}=known.get(key)
+   projected(box[0],box[1]);projected(box[2],box[3])
+   paths.push(path)
+   return
+  }
+  const half=list=>{
+   const out=[]
+   for(const q of list){
+    while(out.length>1){
+     const a=out[out.length-2],b=out[out.length-1]
+     if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])>0)break
+     out.pop()
+    }
+    out.push(q)
+   }
+   out.pop()
+   return out
+  }
+  const pts=p.solid.points.map(([x,y,z])=>{
+   z=Math.max(0,z+lift)
+   const [i,j]=rot([x,y],turn),q=[p.position[0]+i+dx*z,p.position[1]+j+dy*z],[a,b]=rot(q,view-45)
+   const base=(floor??p.position[2])+(terrain?AtlasTerrain.height(terrain,q):0)
+   return [Math.round(iso*(a-b)),Math.round((a+b)/2*ground-base*vertical)]
+  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+  const ring=half(pts).concat(half(pts.reverse())),path='M'+ring.map(q=>projected(...q)).join(' ')+'Z'
+  paths.push(path)
+  if(known.size>=500)known.clear()
+  if(!terrain)known.set(key,{path,box:range(ring)})
+ }
  // Map outlines are already in world coordinates. Sweep their actual walls
  // so recesses remain open until the shadow reaches across them. Use the
  // rounded screen vertices for winding, even for nearly edge-on faces.
- function mapBuilding(ring,height){
+ function mapBuilding(ring,height,floor=0){
   const level=z=>ring.map(([x,y])=>{
    const q=[x+dx*z,y+dy*z]
    const [a,b]=rot(q,view-45)
-   return [Math.round(iso*(a-b)),Math.round((a+b)/2*ground-(terrain?AtlasTerrain.height(terrain,q)*vertical:0))]
+   return [Math.round(iso*(a-b)),Math.round((a+b)/2*ground-(floor+(terrain?AtlasTerrain.height(terrain,q):0))*vertical)]
   })
   function face(points){
    let area=0
@@ -57,11 +144,19 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
  }
  // Six outer corners of the swept footprint of a rectangular prism.
  function box(x,y,w,d,h,z=0){
+  if(solids){solids.box(x,y,w,d,h,z);return}
+  if(cut){if(h<=cut)return;z=Math.max(z,cut)}
   const a=u<0?-w/2:w/2,b=v<0?-d/2:d/2
   const pts=[at(x-a,y-b,z),at(x+a,y-b,z),at(x+a,y-b,h),at(x+a,y+b,h),at(x-a,y+b,h),at(x-a,y+b,z)]
   polygon(a*b<0?pts.reverse():pts)
  }
  function rod(start,end,width,tip=width){
+  if(solids){solids.rod(start,end,width,tip);return}
+  if(cut){
+   if(start[2]<=cut&&end[2]<=cut)return
+   const mix=(a,b)=>a[2]>=cut?a:a.map((v,i)=>v+(b[i]-v)*(cut-a[2])/(b[2]-a[2]))
+   ;[start,end]=[mix(start,end),mix(end,start)]
+  }
   const [x,y]=at(...start),[s,t]=at(...end),length=Math.hypot(s-x,t-y)
   if(length<.1){box(x,y,width,width,0);return}
   const a=(s-x)/length,b=(t-y)/length,r=width/2,k=tip/2
@@ -70,6 +165,8 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
  }
  // Factor the projected ellipsoid's 2x2 covariance to obtain its silhouette.
  function crown(x,y,z,w,d,h,leaves=false){
+  if(solids){solids.crown(x,y,z,w,h,leaves);return}
+  if(cut&&z<=cut)return
   const [a,b]=at(x,y,z),rx=Math.hypot(w,u*h),skew=u*v*h*h/rx,ry=Math.hypot(d,v*h*w/rx)
   polygon(circle(leaves?48:12).map(([c,s],i)=>{
    const k=leaves?1+.06*Math.sin(i*tau*5/48)+.044*Math.cos(i*tau*9/48)-(i%2)*.085:1
@@ -105,8 +202,19 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
   crown(neck+23,0,h-155,152,152,155)
  }
  function shape(code,o,w,d,h){
-  if(o.buildingType){
+  if(globalThis.AtlasCivic?.has(o.buildingType)){
+   const {boxes,corners,hull}=globalThis.AtlasCivic,g=B.spec(o)
+   if(!solids)for(const points of corners(g))polygon(hull(points.map(p=>at(...p))))
+   // While the view turns, only what is large enough to be told apart.
+   else for(const b of boxes(g))if(Math.min(b.w,b.d)>700&&b.h>500)box(b.x,b.y,b.w,b.d,b.h,b.z)
+  }else if(o.buildingType){
    for(const b of B.blocks(o))box(b.x,b.y,b.w,b.d,B.height(o,b))
+  }else if(Object.hasOwn(masses,code)){
+   for(const [kind,...q] of masses[code]){
+    const [a,b,c,e,top,base=0]=q.map(n=>n*1000)
+    if(kind==='r')rod([0,0,a],[0,0,b],c,e)
+    else box(a,b,c,e,top,base)
+   }
   }else if(A.isTree(code))tree(code,w,d,h)
   else if(code.startsWith('people.'))person(code,h)
   else if(code===A.strip){
@@ -128,7 +236,8 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
     return [-1175*(1+Math.cos(t)),0,3590-(i<4?1100:370)*(1-Math.sin(t))]
    })
    for(let i=1;i<arch.length;i++)rod(arch[i-1],arch[i],120)
-   polygon(circle(16).map(([c,s],i)=>{const r=i%2?2250:1995;return at(r*c,r*s,2470)}))
+   if(solids)crown(0,0,2470,2120,2120,90)
+   else if(cut<2470)polygon(circle(16).map(([c,s],i)=>{const r=i%2?2250:1995;return at(r*c,r*s,2470)}))
   }else if(code==='street_furniture.streetlight'){
    box(0,0,370,370,366)
    rod([0,0,0],[0,0,5166],175,150)
@@ -199,14 +308,51 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
    box(0,0,w,d,461,390)
    box(0,-255,w,90,h,390)
    for(const x of [-650,650])box(x,0,90,460,410)
+  }else if(code==='street_furniture.basketball_hoop'){
+   rod([0,-1260,0],[0,-1260,3310],180)
+   for(const z of [2700,3130])rod([0,-1200,z],[0,790,z+330],70)
+   box(0,825,1800,50,h,2900)
+  }else if(code==='street_furniture.goal'){
+   for(const s of sides)rod([s*1540,520,0],[s*1540,520,2040],80)
+   rod([-1540,520,2040],[1540,520,2040],80)
+  }else if(code==='street_furniture.slide'){
+   for(const x of [-1770,-630])for(const y of [-570,570])box(x,y,90,90,3000)
+   box(-1200,0,1200,1200,1800,1680)
+   box(-1200,0,1400,1300,3250,3000)
+   for(const y of [-280,280])rod([-2540,y,0],[-1800,y,1800],50)
+   for(const y of [-180,0,180])rod([-600,y,1800],[1960,y,200],200)
+   box(2210,0,500,560,250,140)
+  }else if(code==='street_furniture.swing'){
+   for(const x of [-1600,1600])for(const y of [-800,800])rod([x,y,0],[x,0,2400],80)
+   rod([-1600,0,2400],[1600,0,2400],90)
+   for(const x of [-750,750]){
+    for(const u of [-210,210])rod([x+u,0,470],[x+u,0,2400],24)
+    box(x,0,500,220,470,420)
+   }
   }else box(0,0,w,d,h)
+ }
+ function whole(p,code,o,w,d,h){
+  shape(code,o,w,d,h)
+  if(!p.sitePlan?.gate)return
+  const {x,y}=p.sitePlan.gate
+  box(x+900,y,8400,2320,4520,3800)
+  box(x+3640,y,2100,1800,2770)
+  for(const sign of sides)box(x+sign*1900,y,860,1350,3800)
  }
  // Project a sagging wire onto the plane between its two bases. A stock
  // rectangular footprint would leave a floating slab beside the poles.
- function cable(a,b){
+ function cable(p,a,b,floor){
+  if(solids){
+   solids.place(p,[0,0,0],0,1)
+   for(const [from,to] of M.wireSpans(a,b)){
+    const mid=from.map((n,i)=>(n+to[i])/2-(i===2?M.wireSag:0))
+    rod(from,mid,46);rod(mid,to,46)
+   }
+   return
+  }
   const [vx,vy]=rot([dx,dy],view-45)
   ax=iso;ay=.5*ground;bx=-iso;by=.5*ground;X=Y=u=v=0
-  const base=p=>p.position[2]-(p.options.liftMm||0)
+  const base=p=>floor??p.position[2]-(p.options.liftMm||0)
   for(const [start,end] of M.wireSpans(a,b)){
    let last
    for(let i=0;i<=12;i++){
@@ -234,28 +380,42 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
   }
  }
  if(Number.isFinite(dx)&&Number.isFinite(dy))for(const p of casters()){
+  const floor=level?.(p)
+  if(p.raised){
+   if(p.top>floor)mapBuilding(p.outline,p.top-floor,floor)
+   continue
+  }
   if(p.ground<5||p.mesh||p.code==='crossing.raised_deck'||p.code==='landscape.grass')continue
+  if(p.solid){raised(p,floor);continue}
   const {code,position,options:o={}}=p
   if(p.shape?.kind==='road')continue
   if(p.shape?.kind==='building'){
-   mapBuilding(p.shape.points,o.heightMm)
+   if(solids)solids.house(p,o.heightMm)
+   else if(o.heightMm>(floor||0))mapBuilding(p.shape.points,o.heightMm-(floor||0),floor)
    continue
   }
   const host=o.mount&&hosts.get(o.mount.id)
   if(host&&code===M.wire){
    const other=hosts.get(o.mount.end)
-   if(other)cable(host,other)
+   if(other)cable(p,host,other,floor)
    continue
   }
   const [w,d,h]=ATLAS.items[code]?.design?.dimensions||[]
   const tree=A.isTree(code),width=o.widthMm||w,depth=o.depthMm||d,height=tree?h:o.heightMm||h
   if(![width,depth,height].every(n=>Number.isFinite(n)&&n>0))continue
   const scale=tree?A.height(p,variant(p))/h:o.size||1
-  const rotation=angle(p),[sx,sy]=rot([1,1],45-view-rotation)
+  const rotation=angle(p)
+  if(solids){
+   solids.place(p,terrain?[position[0],position[1],position[2]+AtlasTerrain.height(terrain,position)]:position,rotation,scale)
+   whole(p,code,o,width,depth,height)
+   continue
+  }
+  const [sx,sy]=rot([1,1],45-view-rotation)
   ax=iso*sy*scale;ay=sx*.5*scale*ground;bx=-iso*sx*scale;by=sy*.5*scale*ground
   ;[u,v]=rot([dx,dy],-rotation)
-  const lift=host?position[2]-host.position[2]+(host.options.liftMm||0):
+  const lift=floor!=null?position[2]-floor:host?position[2]-host.position[2]+(host.options.liftMm||0):
    p.owner&&p.owner!==p.instanceId?attachments[code]||0:o.liftMm||0
+  cut=floor!=null?Math.max(0,-lift/scale):0
   const [x,y,z]=rot(position,view-45)
   // Project the shadow onto the local terrain tangent. The caster itself
   // remains vertical and keeps its mounting offset relative to this surface.
@@ -266,16 +426,37 @@ function draw(list,view,dx,dy,variant=()=>0,terrain){
   }
   X=iso*(x-y)+(ax*u+bx*v)*lift/scale
   Y=(x+y)*.5*ground+(-z+lift-(terrain?AtlasTerrain.height(terrain,position):0))*vertical+(ay*u+by*v)*lift/scale
-  shape(code,o,width,depth,height)
-  if(p.sitePlan?.gate){
-   const {x,y}=p.sitePlan.gate
-   box(x+900,y,8400,2320,4520,3800)
-   box(x+3640,y,2100,1800,2770)
-   for(const sign of sides)box(x+sign*1900,y,860,1350,3800)
-  }
+  whole(p,code,o,width,depth,height)
  }
  if(!paths.length)return {html:'',box:null}
  return {html:'<path d="'+paths.join('')+'"/>',box:[left,top,right-left,bottom-top]}
 }
-return {draw}
+// Tells for the top of every raised lot what can throw a shadow on it, itself aside.
+// Heights and extents are worked out once for all of them, and what is too far away
+// even for a shadow down to the lowest top is not looked at again.
+function near(list,dx,dy,variant=()=>0){
+ const {AtlasAvenue:A,AtlasBuildings:B,AtlasBearing,ATLAS}=globalThis,rows=[]
+ const lowest=Math.min(...list.map(p=>p.raised?p.top:Infinity))
+ for(const p of list){
+  if(!p.foot||p.ground<5&&!p.raised||p.art&&bare.has(p.art.kind))continue
+  const [w=0,d=0,h=0]=ATLAS.items[p.code]?.design?.dimensions||[],o=p.options||{}
+  const height=p.raised?p.top:(p.position[2]||0)+(p.shape?o.heightMm:o.buildingType?B.height(o):A.isTree(p.code)?A.height(p,variant(p)):o.heightMm||h)
+  if(!(height>lowest))continue
+  // A crown or a roof reaches further than the foot of its trunk or wall.
+  const wide=p.raised||p.shape?0:Math.max(o.widthMm||w,o.depthMm||d)/2,[x,y,u,v]=range(p.raised?p.outline:p.foot.ring)
+  const falls=rise=>[Math.min(x,x+dx*rise)-wide,Math.min(y,y+dy*rise)-wide,Math.max(u,u+dx*rise)+wide,Math.max(v,v+dy*rise)+wide]
+  const [l,t,r,b]=falls(height-lowest)
+  rows.push({p,height,falls,box:[l-1,t-1,r-l+2,b-t+2]})
+ }
+ const find=AtlasBearing.finder(rows)
+ return top=>{
+  const [l,t,r,b]=range(top.outline)
+  return find([l,t,r-l,b-t]).map(i=>rows[i]).filter(({p,height,falls})=>{
+   if(p===top||!(height>top.top))return false
+   const [x,y,u,v]=falls(height-top.top)
+   return x<r&&u>l&&y<b&&v>t
+  }).map(q=>q.p)
+ }
+}
+return {draw,near}
 })()

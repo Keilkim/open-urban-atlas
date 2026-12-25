@@ -36,7 +36,7 @@ def check(browser, url, live=False):
             route.continue_()
             return
         requests.append(req.url)
-        if not live or not req.url.startswith('https://overpass-api.de/api/interpreter?'):
+        if not live or not req.url.startswith('https://overpass.private.coffee/api/interpreter?'):
             route.abort()
             return
         line = [dict(lon=x, lat=y) for x, y in LINE]
@@ -47,7 +47,7 @@ def check(browser, url, live=False):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(url)
     page.click('#blank')
-    page.click('#startMap')
+    page.click('#quickMap')
     expect(page.locator('#mapSize')).to_have_text('145 × 130 m')
     page.click('#mapBlocks')
     page.click('#mapSurvey')
@@ -177,9 +177,15 @@ def mobile(browser):
     assert page.locator('#mapDialog').evaluate('d=>d.scrollWidth<=d.clientWidth')
     page.tap('#mapApply')
     expect(page.locator('#mapCredit')).to_be_visible()
+    # The source stays in view, the buttons of the map wait in a menu.
+    expect(page.locator('#mapRoadView')).to_be_hidden()
+    page.tap('#mapMenuButton')
     page.tap('#mapRoadView')
+    expect(page.locator('#mapRoadView')).to_be_hidden()
     buildings = page.locator('.mapUnit[data-kind=building]')
     expect(buildings.first).to_have_css('pointer-events', 'none')
+    page.tap('#mapMenuButton')
+    expect(page.locator('#mapRoadView')).to_have_text('전체 다시 보기')
     page.tap('#mapRoadView')
     expect(buildings.first).to_have_css('opacity', '1')
     print('PASS · mobile tap and offline map review')

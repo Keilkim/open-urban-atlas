@@ -1,0 +1,282 @@
+{
+ "id": "metro_car",
+ "nameKo": "지하철 전동차",
+ "aliases": [
+  "전철",
+  "도시철도 차량"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.metro_car",
+ "descriptionKo": "지하철 한 칸. 서울과 코레일은 폭 3.12 m의 큰 차, 인천ㆍ부산 같은 도시는 폭 2.75 m의 중간 차를 쓴다. 6, 8, 10칸을 이어 한 열차가 된다.",
+ "parts": [
+  "차체",
+  "옆문 네 쌍",
+  "창",
+  "앞 유리",
+  "지붕 위 전기 받는 틀(팬터그래프)",
+  "바퀴"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "한 칸 길이",
+   "unit": "mm",
+   "min": 17500,
+   "max": null,
+   "default": 20000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "중간 차 17,500~19,500. 기본값은 코레일 큰 차"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": 2750,
+   "max": null,
+   "default": 3120,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "중간 차 2,750부터. 기본값은 큰 차"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "레일에서 지붕까지 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 3750,
+   "step": 10,
+   "basis": "reference",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "중간 차는 3,600쯤"
+  },
+  {
+   "key": "carCount",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 6,
+   "step": 2,
+   "basis": "reference",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "서울은 6, 8, 10칸"
+  },
+  {
+   "key": "doorWidthMm",
+   "labelKo": "문 폭",
+   "unit": "mm",
+   "min": 800,
+   "max": null,
+   "default": 1300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R7"
+   ],
+   "note": "법이 정한 가장 좁은 폭이 800이다. 기본값은 그림용"
+  }
+ ],
+ "choices": [
+  {
+   "key": "size",
+   "labelKo": "크기",
+   "options": [
+    "큰 차(서울ㆍ코레일)",
+    "중간 차(인천ㆍ부산 등)"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "head",
+   "labelKo": "칸",
+   "options": [
+    "앞칸(운전실)",
+    "가운데 칸"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "큰 전동차",
+   "params": {
+    "lengthMm": 20000,
+    "widthMm": 3120,
+    "heightMm": 3750,
+    "carCount": 10
+   },
+   "whyKo": "코레일과 서울 지하철",
+   "choices": {
+    "size": "큰 차(서울ㆍ코레일)"
+   }
+  },
+  {
+   "nameKo": "중간 전동차",
+   "params": {
+    "lengthMm": 17500,
+    "widthMm": 2750,
+    "heightMm": 3600,
+    "carCount": 6
+   },
+   "whyKo": "칸 크기는 부산 3호선. 칸 수는 그림용",
+   "choices": {
+    "size": "중간 차(인천ㆍ부산 등)"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "transit.elevated_station",
+   "ruleKo": "승강장은 열차보다 5 m 길게 한다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "rail.viaduct",
+   "ruleKo": "선로 하나에 폭 3.6 m를 비운다",
+   "refs": [
+    "R9"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "철도건설규칙",
+   "article": "별표 1 제1호",
+   "force": "must",
+   "quote": "차체길이 17,500㎜ 이상 19,500㎜ 미만, 차체폭 2,750㎜ 이상 3,120㎜ 미만 및 지붕높이(레일의 상부면 기준) 3,600㎜ 미만",
+   "file": "annex/철도건설규칙_별표1_전기동차.txt",
+   "meaningKo": "중형 전동차는 길이 17.5~19.5 m, 폭 2.75~3.12 m다"
+  },
+  {
+   "ref": "R2",
+   "law": "한국철도공사 영문 안내 (전동열차)",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "(L X W)20,000 x 3,120(mm)",
+   "file": "web/rail_korail_eng_1611.txt",
+   "meaningKo": "코레일 전동열차 한 칸은 20 × 3.12 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "한국철도공사 차량 데이터 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "25,20470,3750,3120",
+   "file": "web/rail_korail_car_table_2025.txt",
+   "meaningKo": "코레일 새 전동차 앞칸은 20.47 × 3.12 m, 높이 3.75 m다"
+  },
+  {
+   "ref": "R4",
+   "law": "부산교통공사 전동차 호선별 주요제원 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "높이(㎜),3670,3640,3600,3500",
+   "file": "web/rail_busan_train_specs_2026.txt",
+   "meaningKo": "높이는 3.5~3.67 m다"
+  },
+  {
+   "ref": "R5",
+   "law": "서울시 도시철도 건설 규격 안내",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "205m | 165m | 125m | 165m | 1편성량수 | 10량 | 8량 | 6량 | 8량",
+   "file": "web/rail_seoul_design_200617.txt",
+   "meaningKo": "서울 지하철 승강장은 10량 205 m, 8량 165 m, 6량 125 m다"
+  },
+  {
+   "ref": "R6",
+   "law": "한국철도공사 영문 안내 (전동열차)",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "Length of train202m (based on 10 cars)",
+   "file": "web/rail_korail_eng_1611.txt",
+   "meaningKo": "열 칸이면 202 m다"
+  },
+  {
+   "ref": "R7",
+   "law": "교통약자의 이동편의 증진법 시행규칙",
+   "article": "별표 1 제1호나목7)",
+   "force": "must",
+   "quote": "출입구의 통로는 0.8미터 이상의 유효폭을 확보하여야 한다.",
+   "file": "annex/교통약자법시행규칙_별표1_이동편의시설.txt",
+   "meaningKo": "지하철 문은 지나는 폭이 80 cm 이상이다"
+  },
+  {
+   "ref": "R8",
+   "law": "도시철도 정거장 및 환승ㆍ편의시설 설계 지침",
+   "article": "3.2.1(5)1)",
+   "force": "must",
+   "quote": "승강장의 유효길이는 열차의 길이에 지상구간은 5m, 지하구간은 1m를 추가한 길이로 한다.",
+   "file": "admrules/국토교통부__대도시권광역교통위원회__고시__도시철도 정거장 및 환승·편의시설 설계 지침__본문.md",
+   "meaningKo": "땅 위 승강장은 열차보다 5 m 길게 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "표 4.1-1",
+   "force": "must",
+   "quote": "건축한계 지상⋅고가 3,600 5,300",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "열차가 지나는 빈 공간은 폭 3.6 m, 레일 위 5.3 m다"
+  },
+  {
+   "ref": "R10",
+   "law": "부산교통공사 전동차 호선별 주요제원 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "길이(㎜),17500 / 17900,17500,17500,9140",
+   "file": "web/rail_busan_train_specs_2026.txt",
+   "meaningKo": "부산 1~3호선은 17.5 m, 4호선은 9.14 m다"
+  },
+  {
+   "ref": "R11",
+   "law": "부산교통공사 전동차 호선별 주요제원 (공공데이터포털)",
+   "article": "공개 데이터",
+   "force": "recommended",
+   "quote": "폭(㎜),2750,2750,2750,2400",
+   "file": "web/rail_busan_train_specs_2026.txt",
+   "meaningKo": "부산 1~3호선은 폭 2.75 m, 4호선은 2.4 m다"
+  },
+  {
+   "ref": "R12",
+   "law": "서울시 내 손안에 서울: 우이신설선",
+   "article": "웹 문서",
+   "force": "recommended",
+   "quote": "이는 인천을 비롯한 지방지하철의 2.75m와 유사한 수준이다.",
+   "file": "web/rail_ui_817457.txt",
+   "meaningKo": "인천 같은 지방 지하철은 폭 2.75 m다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "고가역과 고가 선로에 열차가 있어야 그림이 산다. 선로가 먼저다",
+ "unknownsKo": [
+  "법의 별표에는 중간 차만 있고 큰 차의 크기는 없다"
+ ],
+ "order": 158
+}

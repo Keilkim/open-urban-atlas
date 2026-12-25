@@ -1,0 +1,342 @@
+{
+ "id": "rail_overbridge",
+ "nameKo": "과선교(철길 위로 지나는 길)",
+ "aliases": [
+  "철길 위 다리",
+  "과선도로교",
+  "구름다리",
+  "과선교(철길 위 도로 다리)",
+  "철도 과선교",
+  "철도 고가차도"
+ ],
+ "level": "above",
+ "inCatalog": "none",
+ "proposedCode": "rail.overbridge",
+ "descriptionKo": "기찻길 위를 넘어가는 차도 다리나 보행 다리. 철길에 물건이 떨어지지 않게 높은 막을 세운다.",
+ "parts": [
+  "상판",
+  "기둥",
+  "방호울타리",
+  "안전막",
+  "오르막길",
+  "계단"
+ ],
+ "params": [
+  {
+   "key": "railClearanceMm",
+   "labelKo": "레일 위로 비우는 높이",
+   "unit": "mm",
+   "min": 7010,
+   "max": null,
+   "default": 7010,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R5",
+    "R6"
+   ],
+   "note": "고속철도 위는 8,050부터(2026년 철도 기준, R2). 2021년 도로 해설서에는 9,010이라고 적혀 있다(R6). 예외: 있던 철길을 고칠 때 어쩔 수 없으면 더 낮춘다(R5)"
+  },
+  {
+   "key": "screenHeightMm",
+   "labelKo": "물건을 못 던지게 막는 높이",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": ""
+  },
+  {
+   "key": "deckWidthMm",
+   "labelKo": "다리 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": 30000,
+   "default": 12000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "지나는 길의 폭에 맞춘다"
+  },
+  {
+   "key": "riseMm",
+   "labelKo": "땅에서 다리 바닥까지 높이",
+   "unit": "mm",
+   "min": 7500,
+   "max": 11000,
+   "default": 8500,
+   "step": 100,
+   "basis": "design",
+   "refs": [
+    "R1"
+   ],
+   "note": "비우는 높이 7,010에 다리 두께를 더해 잡았다"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수(왕복 합계)",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 하나의 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3250,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R7",
+    "R8"
+   ],
+   "note": ""
+  },
+  {
+   "key": "sidewalkWidthMm",
+   "labelKo": "보도 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R9",
+    "R10"
+   ],
+   "note": "어쩔 수 없는 작은 길은 1.5 m까지(R10)"
+  },
+  {
+   "key": "rampSlopePct",
+   "labelKo": "오르내리는 경사",
+   "unit": "%",
+   "min": null,
+   "max": 8,
+   "default": 6,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R11",
+    "R12",
+    "R13"
+   ],
+   "note": "시속 60 km 큰길 기준. 꼭 필요하면 1 % 더(R13)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "user",
+   "labelKo": "지나는 것",
+   "options": [
+    "차와 사람",
+    "사람만"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "rail",
+   "labelKo": "아래 철길",
+   "options": [
+    "기차ㆍ전철",
+    "고속철도"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "차도 과선교",
+   "params": {
+    "railClearanceMm": 7010,
+    "screenHeightMm": 3000
+   },
+   "whyKo": "일반 철길 위"
+  },
+  {
+   "nameKo": "고속철도 위 과선교",
+   "params": {
+    "railClearanceMm": 8050,
+    "riseMm": 9500
+   },
+   "whyKo": "고속철도는 전선이 더 높다",
+   "choices": {
+    "rail": "고속철도"
+   }
+  },
+  {
+   "nameKo": "사람만 건너는 과선교",
+   "params": {
+    "deckWidthMm": 3000
+   },
+   "whyKo": "역 옆에서 철길 양쪽을 잇는다",
+   "choices": {
+    "user": "사람만"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "rail.track",
+   "ruleKo": "철길에서 7.01 m 이상 띄우고, 나중에 철길이 늘 것을 생각해 기둥 사이를 넓게 둔다",
+   "refs": [
+    "R1",
+    "R4"
+   ]
+  },
+  {
+   "with": "street_furniture.fence",
+   "ruleKo": "난간에 방호울타리를 세운다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "철도건설규칙",
+   "article": "별표 2(그림 속 글)",
+   "force": "must",
+   "quote": "철도를 횡단하는 시설물이 설치되는 구간에는 7,010 밀리미터 이상을 확보하여야 한다.",
+   "file": "annex/철도건설규칙_별표2_건축한계_옮김.txt",
+   "meaningKo": "철길 위 다리는 레일에서 7.01 m 이상 띄운다"
+  },
+  {
+   "ref": "R2",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "4.1.3",
+   "force": "must",
+   "quote": "철도를 횡단하는 시설물이 설치되는 구간의 건축한계의 높이는 전차선 가설높이에 지장이 없도록 건축한계의 높이를 일반철도는 RL에서 7,010 mm 이상, 고속철도는 RL에서 8,050 mm 이상 확보해야 한다.",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "철길 위 다리는 레일에서 7.01 m, 고속철도는 8.05 m를 비운다"
+  },
+  {
+   "ref": "R3",
+   "law": "철도의 건설기준에 관한 규정",
+   "article": "제46조제4항제1호",
+   "force": "must",
+   "quote": "과선도로교의 경우에는 강성방호울타리를 설치하고, 3미터 이상 높이의 투척방지용 안전막 등을 시설할 것",
+   "file": "admrules/국토교통부___본부__고시__철도의 건설기준에 관한 규정__본문.md",
+   "meaningKo": "철길 위 도로 다리에는 물건을 못 던지게 3 m 이상 막을 세운다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제36조제3항",
+   "force": "must",
+   "quote": "철도를 횡단하여 교량을 가설하는 경우에는 철도의 확장 및 보수와 제설 등을 위한 충분한 경간장(徑間長)을 확보하여야 하며, 교량의 난간 부분에 방호울타리 등을 설치하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "철길 위 다리는 기둥 사이를 넉넉히 두고 난간에 방호울타리를 단다"
+  },
+  {
+   "ref": "R5",
+   "law": "철도 설계기준 KDS 47 10 15 (철도계획)",
+   "article": "4.1.3",
+   "force": "exception",
+   "quote": "기존선 개량 등 부득이한 경우에는 승인을 받아 전차선 가설에 지장이 없는 범위로 축소할 수 있다.",
+   "file": "annex/KDS_47_10_15_철도계획_2026.txt",
+   "meaningKo": "있던 철길을 고칠 때 어쩔 수 없으면 더 낮춘다"
+  },
+  {
+   "ref": "R6",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙 해설(국토교통부)",
+   "article": "8-3-1 교량 계획할 때 고려사항 5. 다리 밑 공간 (1)④, 503쪽",
+   "force": "recommended",
+   "quote": "고속철도 : 9.01m 이상(관계기관과 협의)",
+   "file": "guides/roadrule_commentary.txt",
+   "meaningKo": "고속철도 위는 9.01 m 이상 비운다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 이상 │3.25 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 60 km면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R8",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "80 이상 │3.50 │3.25 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 80 km면 차로 폭 3.25 m"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항",
+   "force": "must",
+   "quote": "보도의 유효폭은 보행자의 통행량과 주변 토지 이용 상황을 고려하여 결정하되, 최소 2미터 이상으로 하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "걸을 수 있는 폭은 2 m 이상"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항 단서",
+   "force": "exception",
+   "quote": "다만, 지방지역의 도로와 도시지역의 국지도로는 지형상 불가능하거나 기존 도로의 증설ㆍ개설 시 불가피하다고 인정되는 경우에는 1.5미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없는 작은 길은 1.5 m까지"
+  },
+  {
+   "ref": "R11",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 표",
+   "force": "must",
+   "quote": "60        │    │      │5   │8     │7   │10          │7   │13",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "시속 60 km 간선도로의 고가·지하차도 경사는 8 % 이하"
+  },
+  {
+   "ref": "R12",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 표 비고",
+   "force": "must",
+   "quote": "산지등이란 산지, 구릉지 및 평지(지하차도 및 고가도로의 설치가 필요한 경우에만",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "고가도로와 지하차도는 평지에서도 더 가파른 산지 값을 쓴다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제25조제1항 단서",
+   "force": "exception",
+   "quote": "지형 상황, 주변 지장물 및 경제성을 고려하여 필요하다고 인정되는 경우에는 다음 표의 비율에 1퍼센트를 더한 값 이하로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "꼭 필요하면 1 %를 더 가파르게 할 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "그림을 그릴 때 용도지역은 몰라도 된다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "철길이 있는 도시마다 있다. 육교와 고가도로 자산을 높여 쓰면 된다",
+ "unknownsKo": [
+  "다리 두께와 기둥 간격은 정해지지 않았다"
+ ],
+ "order": 135
+}

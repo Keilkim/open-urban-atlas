@@ -1,0 +1,165 @@
+{
+ "id": "splash_pad",
+ "nameKo": "바닥분수·물놀이장",
+ "aliases": [
+  "물놀이터",
+  "분수광장",
+  "발물놀이터",
+  "발 담그는 물놀이터",
+  "도섭지",
+  "물놀이장",
+  "바닥 물놀이터"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "park.splash_pad",
+ "descriptionKo": "바닥에서 물이 솟는 자리와 얕은 물놀이장. 여름에만 물이 나온다.",
+ "parts": [
+  "바닥 구멍",
+  "물막",
+  "얕은 물",
+  "안내판",
+  "의자"
+ ],
+ "params": [
+  {
+   "key": "waterDepthMm",
+   "labelKo": "물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": 300,
+   "default": 50,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "30 cm를 넘으면 안 된다. 바닥분수는 물이 고이지 않는다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 10000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "깊이(길이)",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 15000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "jetMm",
+   "labelKo": "물기둥 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 1500,
+   "step": 250,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "바닥분수",
+    "물놀이장",
+    "물놀이 기구"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "floor",
+   "labelKo": "바닥",
+   "options": [
+    "둥근 자갈",
+    "미끄럽지 않은 타일",
+    "고무 포장"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "바닥분수",
+   "params": {
+    "kind": "바닥분수",
+    "waterDepthMm": 0
+   },
+   "whyKo": "광장"
+  },
+  {
+   "nameKo": "물놀이장",
+   "params": {
+    "kind": "물놀이장",
+    "waterDepthMm": 300
+   },
+   "whyKo": "공원"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "물환경보전법 시행규칙",
+   "article": "별표 19의2 제2호가목",
+   "force": "must",
+   "quote": "운영기간 중 물놀이형 수경시설의 수심을 30cm 이하로 유지하고",
+   "file": "annex/물환경보전법시행규칙_별표19의2_수경시설.txt",
+   "meaningKo": "물 깊이는 30 cm까지"
+  },
+  {
+   "ref": "R2",
+   "law": "어린이놀이시설의 시설기준 및 기술기준",
+   "article": "물이용 놀이기구 안전요건 4.3.2",
+   "force": "must",
+   "quote": "물이용 놀이기구의 활동공간 내의 최대수심은 300mm를 초과해서는 아니 되며",
+   "file": "admrules/행정안전부___본부__고시__어린이놀이시설의 시설기준 및 기술기준__본문.md",
+   "meaningKo": "놀이터 쪽 기준도 같다"
+  },
+  {
+   "ref": "R3",
+   "law": "조경설계기준 KDS 34 50 35 수경시설 (국토교통부고시 제2024-743호)",
+   "article": "4.5.2(1)",
+   "force": "must",
+   "quote": "물의 깊이는 30 cm 이내로 한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "설계 기준도 같다"
+  },
+  {
+   "ref": "R4",
+   "law": "조경설계기준 KDS 34 50 35(수경시설)",
+   "article": "4.5.2(2)",
+   "force": "must",
+   "quote": "도섭지의 바닥은 둥근 자갈과 같이 이용에 안전하고 청소가 쉬운 재료⋅마감방법으로 설계한다.",
+   "file": "guides/kds34/KDS_34_50_35_수경시설.txt",
+   "meaningKo": "바닥은 둥근 자갈처럼 안전한 재료로 한다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "여름에 광장마다 있고 물 깊이 규칙이 있다",
+ "order": 293
+}

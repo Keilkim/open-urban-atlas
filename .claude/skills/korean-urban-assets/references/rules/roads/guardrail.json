@@ -1,0 +1,325 @@
+{
+ "id": "guardrail",
+ "nameKo": "차량 방호울타리(가드레일)",
+ "aliases": [
+  "가드레일",
+  "방호책",
+  "가드케이블"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.guardrail",
+ "descriptionKo": "차가 길 밖이나 반대쪽 차로로 넘어가지 않게 막는 튼튼한 울타리.",
+ "parts": [
+  "기둥",
+  "물결 모양 가로 보",
+  "끝부분 마감",
+  "반사판"
+ ],
+ "params": [
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": 600,
+   "max": 1000,
+   "default": 800,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R4",
+    "R5",
+    "R11"
+   ],
+   "note": "길 가장자리 바닥에서 위 끝까지. 등급이 높은 울타리나 난간을 겸하는 것은 1 m를 넘어도 된다(R11)"
+  },
+  {
+   "key": "beamBottomMm",
+   "labelKo": "가로 보 아래 끝 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 460,
+   "default": 400,
+   "step": 10,
+   "basis": "guideline",
+   "refs": [
+    "R6"
+   ],
+   "note": "작은 차가 밑으로 들어가지 않게"
+  },
+  {
+   "key": "lengthMm",
+   "labelKo": "이어 세우는 길이",
+   "unit": "mm",
+   "min": 60000,
+   "max": null,
+   "default": 100000,
+   "step": 2000,
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ],
+   "note": "100 m가 바람직하고 줄여도 60 m"
+  },
+  {
+   "key": "postGapMm",
+   "labelKo": "기둥 간격",
+   "unit": "mm",
+   "min": 2000,
+   "max": 4000,
+   "default": 4000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "금속 보",
+    "줄(케이블)",
+    "콘크리트 벽"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "key": "place",
+   "labelKo": "세우는 자리",
+   "options": [
+    "길가",
+    "가운데 분리대",
+    "다리"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ]
+  },
+  {
+   "key": "color",
+   "labelKo": "색",
+   "options": [
+    "흰색",
+    "회색"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "길가 가드레일",
+   "params": {
+    "kind": "금속 보",
+    "place": "길가",
+    "color": "회색",
+    "heightMm": 800
+   },
+   "whyKo": "비탈이나 하천 옆"
+  },
+  {
+   "nameKo": "분리대 가드레일",
+   "params": {
+    "kind": "금속 보",
+    "place": "가운데 분리대",
+    "color": "흰색",
+    "heightMm": 900
+   },
+   "whyKo": "양쪽에 보가 달린다"
+  },
+  {
+   "nameKo": "다리 위 콘크리트 벽",
+   "params": {
+    "kind": "콘크리트 벽",
+    "place": "다리",
+    "color": "회색",
+    "heightMm": 1000
+   },
+   "whyKo": "차가 절대 나가면 안 되는 곳"
+  },
+  {
+   "nameKo": "줄 울타리",
+   "params": {
+    "kind": "줄(케이블)",
+    "place": "길가",
+    "color": "회색",
+    "heightMm": 800
+   },
+   "whyKo": "풍경을 가리지 않는다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.curve",
+   "ruleKo": "반지름 300 m가 안 되는 굽은 길에서 검토한다",
+   "refs": [
+    "R8"
+   ]
+  },
+  {
+   "with": "road.bridge",
+   "ruleKo": "다리 위에는 방호울타리와 난간을 둘 다 둔다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "road.crash_cushion",
+   "ruleKo": "울타리가 시작되는 끝이나 기둥 앞에는 충격흡수시설을 둔다",
+   "refs": []
+  },
+  {
+   "with": "road.median",
+   "ruleKo": "도시에서는 빠르거나 중앙선을 넘을 위험이 있는 곳의 분리대에 세운다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "terrain.*",
+   "ruleKo": "길 옆이 낮으면 세운다. 곧은 벽이나 1:1 비탈이면 높이 2 m, 1:2면 4 m, 1:3이면 6 m를 넘을 때부터다. 1:4보다 완만하면 안 세워도 된다(1:2는 높이 1 m에 옆으로 2 m)",
+   "refs": [
+    "R12",
+    "R13"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.1.2",
+   "force": "recommended",
+   "quote": "방호울타리의 종별은 설치 위치 및 기능에 따라 노측용, 분리대용, 보도용 및 교량용으로 나누며, 시설물의 강도에 따라서는 연성 방호울타리와 강성 방호울타리로 구분된다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "길가용, 분리대용, 보도용, 다리용이 있다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.2.6",
+   "force": "recommended",
+   "quote": "시설의 완충 효과가 다소 저하되더라도 강성 방호울타리를 설치한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "차가 절대 나가면 안 되는 곳은 콘크리트처럼 단단한 벽을 쓴다"
+  },
+  {
+   "ref": "R3",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.4.3",
+   "force": "recommended",
+   "quote": "백색 또는 회색을 원칙으로 하지만",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "색은 흰색이나 회색이 기본이다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 구조 일반, 45쪽",
+   "force": "recommended",
+   "quote": "차량용 방호울타리의 설치 높이는 시선유도 기능을 고려하여 60cm 이상으로 한다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "길가 방호울타리는 높이 60 cm 이상"
+  },
+  {
+   "ref": "R5",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 구조 일반, 45쪽",
+   "force": "recommended",
+   "quote": "원칙적으로 100cm(포장 가장자리의 노면으로부터 방호울타리 상단까지 높이를 말함) 이하로 한다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "길가 방호울타리는 높이 100 cm 이하"
+  },
+  {
+   "ref": "R6",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 구조 일반, 45쪽",
+   "force": "recommended",
+   "quote": "노면으로부터 방호울타리 보의 하단부까지의 높이는 46cm 이하가 되도록 하여",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "가로 보의 아래 끝은 46 cm를 넘지 않는다"
+  },
+  {
+   "ref": "R7",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.5.1",
+   "force": "recommended",
+   "quote": "방호울타리의 바람직한 설치 최소 연장은 100미터이고, 부득이 설치 연장을 줄이는 경우 적어도 60미터가 바람직하다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "한 번 세우면 100 m 이상 이어서 세운다"
+  },
+  {
+   "ref": "R8",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.2.1 다",
+   "force": "recommended",
+   "quote": "2) 곡선 반경이 300미터 미만인 도로에서 전후 선형을 고려하여 필요하다고 인정되는 구간",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "반지름 300 m가 안 되는 굽은 길에는 방호울타리를 검토한다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.2.4",
+   "force": "recommended",
+   "quote": "교량 위에는 차량이 차도로부터 교량 바깥, 보도 등으로 벗어나는 것을 방지하는 차량 방호울타리와 보행자와 자전거가 교량 바깥으로 떨어지는 것을 방지하기 위한 난간을 설치한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "다리에는 차도 쪽 방호울타리와 바깥쪽 난간을 둘 다 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.2.2",
+   "force": "recommended",
+   "quote": "도시 내 도로에 있어서는 주행 속도가 높거나 중앙선 침범이 우려되는 위험한 구간 또는 불법 U턴 등을 막기 위해 설치가 필요한 구간",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "도시에서는 빠르거나 중앙선을 넘을 위험이 있는 곳에 분리대용을 둔다"
+  },
+  {
+   "ref": "R11",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 구조 일반, 45쪽",
+   "force": "exception",
+   "quote": "단, 설계 충격도가 큰 상위 등급의 방호울타리에서 대형차의 유도성을 향상시키거나 보행자․자전거의 추락 방지를 위한 난간을 겸용할 경우는 100cm 이상의 높이로 설치할 수 있다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "등급이 높은 울타리나 난간을 겸하는 울타리는 100 cm 이상도 된다"
+  },
+  {
+   "ref": "R12",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.2.1 가 1) 설명, 17쪽",
+   "force": "recommended",
+   "quote": "본 지침에서는 노측 높이가 2m 이하이고 비탈면 경사가 1 : 1 이상인 경우 및 노측 높이가 4m이더라도 비탈면 경사가 약 1 : 2 이상인 경우를 차량이 길 밖으로 벗어나더라도 차량 및 탑승자의 안전성을 확보할 수 있는 한계로 보았다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "비탈이 1:1이면 높이 2 m, 1:2면 4 m까지는 차가 벗어나도 덜 위험하다고 본다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.2.1 가 1) 설명, 17쪽",
+   "force": "recommended",
+   "quote": "이 직선을 연장하면 h = 6.0m, i = 1 : 3의 점을 통과하여 h = 8.0m, i = 1 : 4의 점에 이르나 일반적으로 1 : 4의 비탈면 경사에서는 차량이 길 밖으로 벗어나더라도 전도될 위험이 적으므로 i = 1 : 4를 한계로 정하였다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "1:3이면 6 m, 1:4면 8 m가 경계다. 1:4보다 완만하면 세우지 않아도 된다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "굽은 길, 다리, 비탈길 어디에나 있고 높이 범위가 있다",
+ "unknownsKo": [
+  "기둥 간격과 콘크리트 벽 높이는 충돌 시험으로 정해 자료에 숫자가 없다"
+ ],
+ "order": 37
+}

@@ -73,7 +73,7 @@ function build(scene){
  function physical(o,ownerId,kind){
   const code=o.code,m=items[code]||scene.drawings?.[code]
   add({id:o.instanceId,ownerId,kind,code,
-   name:o.options?.site?'대지 바닥':globalThis.AtlasLots?.types[o.options?.buildingType]?.name||m?.nameKo||code,
+   name:o.options?.site?'대지':globalThis.AtlasLots?.types[o.options?.buildingType]?.name||m?.nameKo||code,
    position:[...o.position],rotation:o.rotation,options:structuredClone(o.options||{}),
    version:o.version??m?.version??null,sha256:o.sha256??m?.sha256??null})
  }
@@ -126,7 +126,7 @@ function build(scene){
   const base=G.foundation(G.hasPlatform(o)?terrain:objects,o,bank,layout)
   const id=base.id||bank?.id
   if(id&&Math.abs(height(o)-(o.options.liftMm||0)-base.z)<=1){
-   if(!nodes.has(id))throw Error('설치면을 찾을 수 없습니다 '+id)
+   if(!nodes.has(id))throw Error('설치면을 찾을 수 없어요 '+id)
    link(o.instanceId,id,'supported-by','surface')
   }
  }

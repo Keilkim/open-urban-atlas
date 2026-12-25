@@ -149,7 +149,8 @@ function landing(root,tiles,side,manualRamps=[]){
   const height=hit.tile.top-z(root)
   const bank={height,depth:hit.depth,id:hit.tile.id,start,end}
   if(height>0&&manualRamps.length)matchRamps(root,side,edge,half,bank,manualRamps)
-  if(height>0&&!bank.manual&&o.lowering!=='off'){
+  // A strip too narrow for the slope keeps its kerb, see landing() in ground.js.
+  if(height>0&&hit.depth>=1800&&!bank.manual&&o.lowering!=='off'){
     for(let i=first;i<spans.length&&spans[i].from<=end;i++){
       const row=spans[i],tile=row.tile
       if(tile.top!==hit.tile.top||Math.abs(row.depth-2*tile.half[v])>EPS)continue
@@ -198,7 +199,7 @@ function resolve(objects){
       case 'curb.ramp': slopes.push(obj);break
       case 'sidewalk.paving': {
         const {u,sign}=frame(obj),o=obj.options||{},half=[1500,1500]
-        half[u]*=repeat(o)
+        half[u]=(o.lengthMm??3000*repeat(o))/2
         half[1-u]=(o.walkWidthMm||3000)/2
         tiles.push({id:obj.instanceId,p:obj.position,z:z(obj),top:z(obj)+(o.walkHeightMm??150),
           x:u,sign,half,contacts:[]})

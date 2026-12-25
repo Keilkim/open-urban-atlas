@@ -1,0 +1,333 @@
+{
+ "id": "riverside_bikeway",
+ "nameKo": "하천 자전거길",
+ "aliases": [
+  "자전거도로",
+  "국토종주 자전거길"
+ ],
+ "level": "ground",
+ "inCatalog": "partial",
+ "catalogCode": "road.lane.bike",
+ "proposedCode": "road.lane.bike",
+ "descriptionKo": "하천을 따라 달리는 자전거길. 지금 있는 자전거 통행로 조각은 폭 1.8 m 한 가지다. 양방향 길, 보행자와 함께 쓰는 길, 둑 위 길이 없다.",
+ "parts": [
+  "달리는 길",
+  "노란 가운데 선",
+  "흰 가장자리 선",
+  "붉은 시작·끝 포장",
+  "차 막는 말뚝"
+ ],
+ "params": [
+  {
+   "key": "laneWidthMm",
+   "labelKo": "한 차로 폭",
+   "unit": "mm",
+   "min": 1500,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "어쩔 수 없는 곳은 1.2 m까지 줄인다(R11)"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수",
+   "unit": "count",
+   "min": null,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "한 방향이면 1, 양방향이면 2"
+  },
+  {
+   "key": "sharedWidthMm",
+   "labelKo": "보행자와 섞어 쓸 때 전체 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "보도 지침의 겸용도로 값이다"
+  },
+  {
+   "key": "walkWidthMm",
+   "labelKo": "나란히 나눌 때 걷는 쪽 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": "자전거 쪽은 1.5 m 이상"
+  },
+  {
+   "key": "sideClearMm",
+   "labelKo": "길 양옆 비우는 폭",
+   "unit": "mm",
+   "min": 250,
+   "max": null,
+   "default": 250,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R3"
+   ],
+   "note": "나무나 기둥이 이 안에 들어오지 않게 한다"
+  },
+  {
+   "key": "headroomMm",
+   "labelKo": "길 위로 비우는 높이",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R4",
+    "R14"
+   ],
+   "note": "다리 밑을 지날 때 확인한다. 땅 모양 때문에 어쩔 수 없으면 더 낮출 수 있다(R14)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "자전거만",
+    "보행자와 나란히 나눔",
+    "보행자와 섞어 씀"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R2"
+   ]
+  },
+  {
+   "key": "place",
+   "labelKo": "놓는 자리",
+   "options": [
+    "둑 위",
+    "둔치",
+    "물 쪽 비탈의 턱"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R6",
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "한 방향 길",
+   "params": {
+    "lanes": 1,
+    "laneWidthMm": 1500,
+    "kind": "자전거만"
+   },
+   "whyKo": "가장 좁은 한 차로"
+  },
+  {
+   "nameKo": "양방향 길",
+   "params": {
+    "lanes": 2,
+    "laneWidthMm": 1500,
+    "kind": "자전거만"
+   },
+   "whyKo": "1.5 m 두 차로를 붙여 3 m"
+  },
+  {
+   "nameKo": "산책로와 나란한 길",
+   "params": {
+    "lanes": 2,
+    "laneWidthMm": 1500,
+    "walkWidthMm": 2000,
+    "kind": "보행자와 나란히 나눔"
+   },
+   "whyKo": "사람이 많은 도심"
+  },
+  {
+   "nameKo": "함께 쓰는 길",
+   "params": {
+    "sharedWidthMm": 3000,
+    "kind": "보행자와 섞어 씀"
+   },
+   "whyKo": "한적한 구간"
+  }
+ ],
+ "relations": [
+  {
+   "with": "street_furniture.bollard",
+   "ruleKo": "양 끝에는 차가 들어오지 못하게 말뚝을 둔다",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  },
+  {
+   "with": "water.levee",
+   "ruleKo": "둑 위나 둔치에 놓는다. 자리가 없을 때만 물 쪽 비탈의 턱에 놓는다",
+   "refs": [
+    "R6",
+    "R7"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "시작과 끝, 찻길과 만나는 곳은 짙은 붉은색으로 칠한다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조",
+   "force": "must",
+   "quote": "자전거도로의 폭은 하나의 차로를 기준으로 1.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길 한 차로는 1.5 m 이상이다."
+  },
+  {
+   "ref": "R2",
+   "law": "보도 설치 및 관리 지침",
+   "article": "자전거·보행자 겸용도로",
+   "force": "must",
+   "quote": "분리 시 자전거도로 유효폭 1.5m 이상, 보행자도로의 유효폭은 2.0m 이상으로 하고, 비분리시는 유효폭 3.0m 이상으로 설치한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "나누면 자전거 1.5 m와 보행 2 m, 섞으면 3 m 이상이다."
+  },
+  {
+   "ref": "R3",
+   "law": "보도 설치 및 관리 지침",
+   "article": "자전거·보행자 겸용도로 설명",
+   "force": "must",
+   "quote": "측면에 0.25m 이상의 측방여유를 확보한다.",
+   "file": "guides/sidewalk_2021.txt",
+   "meaningKo": "길 양옆에 0.25 m 이상을 비운다."
+  },
+  {
+   "ref": "R4",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "폭은 1.5미터 이상으로 하고, 높이는 2.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길 위로 2.5 m까지는 아무것도 걸리지 않아야 한다."
+  },
+  {
+   "ref": "R5",
+   "law": "하천점용허가 세부기준",
+   "article": "제23조제1항",
+   "force": "must",
+   "quote": "자전거전용도로와 자전거보행자겸용도로(이하 \"자전거 도로\"라 한다)를 설치하는 것을 원칙으로 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "하천에는 자전거 전용길이나 보행 겸용길을 놓는다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천점용허가 세부기준",
+   "article": "제23조제2항",
+   "force": "must",
+   "quote": "자전거도로는 원칙적으로 제방 마루, 고수부지에 설치하도록 한다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "자전거길은 둑 위나 둔치에 놓는다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천점용허가 세부기준",
+   "article": "제23조제2항 단서",
+   "force": "exception",
+   "quote": "부득이하다고 인정되는 경우에는 제방의 앞비탈면 소단에 설치할 수 있다.",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "자리가 없으면 물 쪽 비탈의 턱에 놓을 수 있다."
+  },
+  {
+   "ref": "R8",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제19조",
+   "force": "must",
+   "quote": "자동차ㆍ손수레 등의 진입이 우려되는 곳에는 이를 방지할 수 있는 진입방지시설을 설치하여야 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "차가 들어올 수 있는 곳에는 말뚝 등으로 막는다."
+  },
+  {
+   "ref": "R9",
+   "law": "조경설계기준 KDS 34 70 10(자연친화적 하천조경)",
+   "article": "4.9.5(2)",
+   "force": "must",
+   "quote": "이용자 수요가 많은 도심구간은 산책로와 분리 설치하고, 농경지, 산지구간과 같이 이용자 수요가 적은 구간에는 산책로와 겸할 수 있도록 하며 차량이 진입하지 못하도록 자전거도로 시⋅종점부에 차량 진⋅출입 차단시설을 계획한다.",
+   "file": "guides/kds34/KDS_34_70_10_자연친화적_하천조경.txt",
+   "meaningKo": "사람이 많은 도심에서는 자전거길과 산책로를 나누고, 한적한 곳에서는 함께 쓴다. 양 끝은 차를 막는다."
+  },
+  {
+   "ref": "R10",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제15조제2항",
+   "force": "must",
+   "quote": "자전거도로와 만나는 지점은 짙은 붉은색으로 포장하여 눈에 띄게 하여야 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "시작과 끝, 찻길과 만나는 곳은 짙은 붉은색이다."
+  },
+  {
+   "ref": "R11",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조 단서",
+   "force": "exception",
+   "quote": "지역 상황 등에 따라 부득이하다고 인정되는 경우에는 1.2미터 이상으로 할 수 있다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "어쩔 수 없으면 1.2 m까지 줄인다."
+  },
+  {
+   "ref": "R12",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제15조제3항",
+   "force": "must",
+   "quote": "자전거도로의 차선은 중앙분리선은 노란색, 양 측면은 흰색으로 표시한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "가운데 선은 노랑, 가장자리 선은 흰색이다."
+  },
+  {
+   "ref": "R13",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제15조제4항",
+   "force": "must",
+   "quote": "1.5퍼센트 이상 2.0퍼센트 이하의 횡단경사를 설치하여야 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "물이 빠지게 옆으로 1.5~2% 기울인다."
+  },
+  {
+   "ref": "R14",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조 단서",
+   "force": "exception",
+   "quote": "지형 상황 등으로 인하여 부득이 하다고 인정되는 경우에는 시설한계 높이를 축소할 수 있다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "땅 모양 때문에 어쩔 수 없으면 높이를 줄일 수 있다."
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "한강과 지방하천 어디에나 있고 폭과 색이 법에 있다. 섞어 쓰는 길은 보행 표의 road.shared_path와 같다",
+ "order": 172
+}

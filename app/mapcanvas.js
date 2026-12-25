@@ -72,8 +72,8 @@ function attach(canvas,change){
   const help=draft?
    draft.length+'/64점 · 꼭짓점을 차례로 찍고 첫 점 또는 완료를 누르세요.':
    mode==='polygon'?'꼭짓점을 끌어 수정하거나 영역을 끌어 옮기세요.':
-   mode==='circle'?'중심에서 가장자리까지 끌어 원을 그리세요. 한 번 누르면 중심이 이동합니다.':
-   '대각선으로 끌어 구역을 정하세요. 한 번 누르면 선택이 이동합니다.'
+   mode==='circle'?'중심에서 가장자리까지 끌어 원을 그리세요. 한 번 누르면 중심이 이동해요.':
+   '대각선으로 끌어 구역을 정하세요. 한 번 누르면 선택이 이동해요.'
   const keys=draft?'방향키로 커서 이동, 스페이스로 점 추가, Backspace로 한 점 취소, Enter로 완료, Escape로 중단':
    '방향키로 이동, Shift와 방향키로 크기 조절'
   canvas.setAttribute('aria-label','지도에서 '+modes[mode]+' 선택. '+keys)
@@ -128,7 +128,7 @@ function attach(canvas,change){
  function complete(){
   if(!draft)return
   if(!AtlasMapRegion.valid(draft)){
-   controls('선이 교차하지 않도록 1 ㎡ 이상의 다각형을 그리세요. 한 점씩 취소할 수 있어요.')
+   controls('선이 교차하지 않도록 1 m² 이상의 다각형을 그리세요. 한 점씩 취소할 수 있어요.')
    return
   }
   const next=polygon(draft)
@@ -139,7 +139,7 @@ function attach(canvas,change){
  const distance=([x,y],[u,v])=>Math.hypot(x-u,y-v)
  function addPoint(p,threshold){
   if(draft.length>=3&&distance(draft[0],p)*frame.scale<threshold){complete();return}
-  if(draft.length>=64){controls('점은 64개까지 찍을 수 있습니다. 첫 점 또는 완료를 누르세요.');return}
+  if(draft.length>=64){controls('점은 64개까지 찍을 수 있어요. 첫 점 또는 완료를 누르세요.');return}
   if(draft.some(q=>distance(q,p)<.01)){controls('다른 위치에 점을 찍으세요.');return}
   draft.push(p)
   cursor=null
@@ -332,7 +332,7 @@ function attach(canvas,change){
    ring[vertex]=[a,b]
    if(commit&&!AtlasMapRegion.valid(ring)){
     update(previous)
-    controls('경계가 겹치거나 면적이 너무 작아 이전 모양으로 복원했습니다.')
+    controls('경계가 겹치거나 면적이 너무 작아 이전 모양으로 복원했어요.')
    }else update(polygon(ring),commit)
    return
   }
@@ -410,7 +410,7 @@ function preview(canvas,objects,shapes,scene,parkPlan){
  const project=([x,y],z)=>[(x-y)*.8660254,(x+y)*.5-z]
  const style=scene.style,fill=scene.ink?.fill
  const asphalt=fill||style.roadFill,wall=fill||style.buildingFill,roof=fill||style.roofFill
- const items=(shapes||[]).map(shape=>{
+ const gone=window.AtlasMapRoom.replaced(shapes,objects),items=(shapes||[]).filter(s=>!gone.has(s)).map(shape=>{
   const height=shape.kind==='building'?window.AtlasMapArt.height(shape):0
   const base=shape.points.map(p=>project(p,0))
   return {depth:height?Math.max(...base.map(p=>p[1])):-Infinity,base,height,shape,

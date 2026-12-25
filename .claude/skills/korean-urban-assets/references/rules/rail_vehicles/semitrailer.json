@@ -1,0 +1,251 @@
+{
+ "id": "semitrailer",
+ "nameKo": "세미트레일러",
+ "aliases": [
+  "컨테이너 트럭",
+  "트레일러",
+  "추레라"
+ ],
+ "level": "vehicle",
+ "inCatalog": "none",
+ "proposedCode": "vehicle.semitrailer",
+ "descriptionKo": "앞차(트랙터)가 긴 짐칸을 끌고 가는 큰 트럭. 사거리 모서리와 회전교차로 크기를 정할 때 기준이 된다.",
+ "parts": [
+  "앞차(트랙터)",
+  "짐칸(트레일러)",
+  "연결 부분",
+  "컨테이너",
+  "바퀴 다섯 축"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "길이",
+   "unit": "mm",
+   "min": null,
+   "max": 16700,
+   "default": 16700,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "note": "예외: 짐칸이 낮은 저상트레일러, 뒤에 짐칸을 하나 더 끄는 트럭, 전기나 수소로 달리는 트랙터는 19,000까지 된다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "폭",
+   "unit": "mm",
+   "min": null,
+   "max": 2500,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R5",
+    "R2",
+    "R6"
+   ],
+   "note": "저상트레일러는 2,750까지"
+  },
+  {
+   "key": "heightMm",
+   "labelKo": "높이",
+   "unit": "mm",
+   "min": null,
+   "max": 4000,
+   "default": 4000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R7",
+    "R2"
+   ],
+   "note": ""
+  },
+  {
+   "key": "turnRadiusMm",
+   "labelKo": "돌 때 앞바퀴가 그리는 반지름",
+   "unit": "mm",
+   "min": null,
+   "max": 12000,
+   "default": 12000,
+   "step": 500,
+   "basis": "law",
+   "refs": [
+    "R8"
+   ],
+   "note": "사거리 모서리를 그릴 때 쓴다"
+  },
+  {
+   "key": "frontAxleGapMm",
+   "labelKo": "앞차의 앞바퀴와 뒷바퀴 사이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 4200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "도로를 설계할 때 쓰는 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "load",
+   "labelKo": "짐",
+   "options": [
+    "컨테이너",
+    "평평한 짐칸",
+    "기름 탱크",
+    "낮은 짐칸(중장비)"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "컨테이너 트레일러",
+   "params": {
+    "lengthMm": 16700,
+    "heightMm": 4000
+   },
+   "whyKo": "항구와 산업단지",
+   "choices": {
+    "load": "컨테이너"
+   }
+  },
+  {
+   "nameKo": "평판 트레일러",
+   "params": {
+    "lengthMm": 16700,
+    "heightMm": 3300
+   },
+   "whyKo": "철근과 자재",
+   "choices": {
+    "load": "평평한 짐칸"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.intersection.roundabout",
+   "ruleKo": "가장 큰 간선길(주간선도로)의 회전교차로와 사거리는 이 차가 돌 수 있게 그린다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "rail.underbridge",
+   "ruleKo": "높이가 4 m라 4.5 m보다 낮은 굴다리는 조심한다",
+   "refs": [
+    "R10"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제1호",
+   "force": "must",
+   "quote": "길이 : 13미터(연결자동차의 경우에는 16.7미터를 말한다)",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 길이는 13 m, 끌고 가는 차까지 이으면 16.7 m까지다"
+  },
+  {
+   "ref": "R2",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제2항",
+   "force": "must",
+   "quote": "세미트레일러 2.5 4.0 16.7 앞축간거리 4.2",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "세미트레일러는 16.7 × 2.5 × 4 m다"
+  },
+  {
+   "ref": "R3",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 31",
+   "force": "exception",
+   "quote": "가. 풀트레일러 연결자동차 나. 저상트레일러 연결자동차 다. 센터차축트레일러 연결자동차 길 이 19미터 이내",
+   "file": "annex/자동차기준_별표31_길이너비특례.txt",
+   "meaningKo": "뒤에 짐칸을 하나 더 끄는 트럭은 19 m까지 된다"
+  },
+  {
+   "ref": "R4",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 31",
+   "force": "exception",
+   "quote": "마. 전기에너지(수소를 사용하여 발생시킨 전기에너지를 포함한다) 또는 수소를 동력원으로 사용하는 연결자동차",
+   "file": "annex/자동차기준_별표31_길이너비특례.txt",
+   "meaningKo": "전기나 수소로 달리는 트랙터와 트레일러도 19 m까지 된다"
+  },
+  {
+   "ref": "R5",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "2. 너비 : 2.5미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 폭은 2.5 m까지다(거울은 뺀다)"
+  },
+  {
+   "ref": "R6",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "별표 31",
+   "force": "exception",
+   "quote": "2.75미터 나. 저상트레일러 너 비 이내 다. 보도용 자동차(TV중계차 등) 라. 환경측정용 자동차 마. 2층대형승합자동차",
+   "file": "annex/자동차기준_별표31_길이너비특례.txt",
+   "meaningKo": "관광지를 오가는 2층버스와 저상트레일러는 폭 2.75 m까지 된다"
+  },
+  {
+   "ref": "R7",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "3. 높이 : 4미터",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "차 높이는 4 m까지다"
+  },
+  {
+   "ref": "R8",
+   "law": "자동차 및 자동차부품의 성능과 기준에 관한 규칙",
+   "article": "제9조제1항",
+   "force": "must",
+   "quote": "바깥쪽 앞바퀴자국의 중심선을 따라 측정할 때에 12미터를 초과하여서는 아니된다.",
+   "file": "statutes/자동차및자동차부품의성능과기준에관한규칙__국토교통부령.md",
+   "meaningKo": "모든 차는 반지름 12 m 안에서 돌 수 있어야 한다"
+  },
+  {
+   "ref": "R9",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제5조제1항",
+   "force": "must",
+   "quote": "주간선도로 │세미트레일러",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "가장 큰 간선길은 세미트레일러가 다니게 그린다"
+  },
+  {
+   "ref": "R10",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제18조제1항",
+   "force": "must",
+   "quote": "차도의 시설한계 높이는 4.5미터 이상으로 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "찻길 위로 4.5 m는 비워 둔다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "탈것이라 땅의 용도와 관계없다"
+ },
+ "priority": "P1",
+ "priorityWhyKo": "산업단지, 항구 그림에 필요하고 도로 크기를 확인할 때도 쓴다",
+ "order": 153
+}

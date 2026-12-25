@@ -12,7 +12,10 @@ __pycache__/
 /Open-Urban-Atlas.html
 /.atlas-diagnostics-enabled.txt
 
-# Field notes, workbooks and local research
+# The owner's private repository, fetched by npm run private
+/private/
+
+# Field notes, workbooks and local research. They live in the private repository.
 /survey/
 /archive/
 /personas/
@@ -28,6 +31,10 @@ urban-atlas.json
 urban-atlas-????????-??????-*.json
 urban-atlas.svg
 urban-atlas.png
+urban-atlas-view.png
+* ????-??-??.svg
+* ????-??-??.png
+* ????-??-??.json
 urban-atlas-analysis.json
 urban-atlas-analysis.sql
 atlas-labels.json
@@ -64,7 +71,7 @@ atlas-trace-*.json
 # Local scene analysis and database snapshots
 /analysis-output/
 
-# Local planning notes, source surveys and editable workbook templates
+# Planning notes, source surveys and editable workbook templates. They live in the private repository.
 /docs/0*.md
 /docs/1*.md
 /docs/20-*.md

@@ -1,0 +1,528 @@
+{
+ "id": "river_bridge",
+ "nameKo": "하천 다리(차가 다니는 다리)",
+ "aliases": [
+  "하천 다리",
+  "교량",
+  "차도 다리",
+  "대교",
+  "도로 교량(하천을 건너는 차도 다리)",
+  "다리",
+  "하천교",
+  "도로교",
+  "강 다리",
+  "한강 다리"
+ ],
+ "level": "above",
+ "inCatalog": "yes",
+ "proposedCode": "water.bridge",
+ "descriptionKo": "길이 하천을 건너는 다리. 길이는 하천 폭에, 기둥 간격과 다리 밑 높이는 홍수량에 맞춘다.",
+ "parts": [
+  "상판(길이 놓이는 판)",
+  "기둥(교각)",
+  "양 끝 받침(교대)",
+  "난간",
+  "가로등"
+ ],
+ "params": [
+  {
+   "key": "lengthMm",
+   "labelKo": "다리 길이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 50000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "note": "하천 폭보다 짧을 수 없다. 청계천 다리는 12~46.6 m다(R13)"
+  },
+  {
+   "key": "spanMm",
+   "labelKo": "기둥 간격 (기둥 가운데에서 가운데까지)",
+   "unit": "mm",
+   "min": 20000,
+   "max": null,
+   "default": 25000,
+   "step": 500,
+   "basis": "guideline",
+   "refs": [
+    "R3",
+    "R4"
+   ],
+   "note": "기본은 20 + 0.005 × 홍수량으로 나온 m 값이다(홍수량은 큰 홍수 때 1초에 흐르는 물의 ㎥). 이 식은 기준서에 그림으로만 실려 있어 눈으로 확인했다. 홍수량 500 미만인 하천은 폭 30 m 미만 12.5 m, 그 이상 15 m까지 줄인다(R14, R15). 더 줄이려면 기둥 폭의 합이 물 폭의 5%를 넘지 않아야 한다(R16)"
+  },
+  {
+   "key": "clearanceMm",
+   "labelKo": "홍수 물 높이에서 다리 밑까지",
+   "unit": "mm",
+   "min": 600,
+   "max": null,
+   "default": 1000,
+   "step": 100,
+   "basis": "guideline",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "note": "둑의 여유 높이와 같은 표를 쓴다: 0.6 / 0.8 / 1.0 / 1.2 / 1.5 / 2.0 m. 소하천 기준에 적힌 원칙을 큰 하천에도 썼다"
+  },
+  {
+   "key": "pierOffsetMm",
+   "labelKo": "둑 아래 끝에서 기둥까지",
+   "unit": "mm",
+   "min": 10000,
+   "max": null,
+   "default": 10000,
+   "step": 1000,
+   "basis": "guideline",
+   "refs": [
+    "R7"
+   ],
+   "note": "홍수량이 1초에 500㎥ 미만인 하천은 5 m까지 줄인다"
+  },
+  {
+   "key": "deckWidthMm",
+   "labelKo": "다리 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 12000,
+   "step": 500,
+   "basis": "design",
+   "refs": [],
+   "note": "이어지는 길의 폭을 그대로 쓴다"
+  },
+  {
+   "key": "lanes",
+   "labelKo": "차로 수(왕복 합계)",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 2,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "laneWidthMm",
+   "labelKo": "차로 하나의 폭",
+   "unit": "mm",
+   "min": 3000,
+   "max": null,
+   "default": 3250,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R19",
+    "R20"
+   ],
+   "note": ""
+  },
+  {
+   "key": "sidewalkWidthMm",
+   "labelKo": "보도 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R21",
+    "R22"
+   ],
+   "note": "어쩔 수 없는 작은 길은 1.5 m까지(R22)"
+  },
+  {
+   "key": "railingHeightMm",
+   "labelKo": "바깥 난간 높이",
+   "unit": "mm",
+   "min": 1100,
+   "max": null,
+   "default": 1100,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R23",
+    "R24",
+    "R25"
+   ],
+   "note": "표준은 1.1 m다. 보도를 자전거와 함께 쓰는 다리는 1.4 m가 좋다(R24). 위쪽 한계는 적혀 있지 않고, 시야나 모양 때문에 조정할 수 있다(R25)"
+  }
+ ],
+ "choices": [
+  {
+   "key": "type",
+   "labelKo": "다리 모양",
+   "options": [
+    "평평한 다리",
+    "아치 다리",
+    "줄로 매단 다리"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "pier",
+   "labelKo": "기둥 모양",
+   "options": [
+    "기둥 없음",
+    "둥근 기둥",
+    "물 흐름을 따라 둥글린 벽 기둥"
+   ],
+   "basis": "guideline",
+   "refs": [
+    "R8",
+    "R9"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "소하천 다리",
+   "params": {
+    "lengthMm": 12000,
+    "pier": "기둥 없음",
+    "clearanceMm": 600,
+    "deckWidthMm": 8000
+   },
+   "whyKo": "소하천 안에는 기둥을 세우지 않는다"
+  },
+  {
+   "nameKo": "도시 하천 다리",
+   "params": {
+    "lengthMm": 45000,
+    "spanMm": 22500,
+    "pier": "둥근 기둥",
+    "clearanceMm": 800,
+    "deckWidthMm": 15000
+   },
+   "whyKo": "가운데 기둥 하나"
+  },
+  {
+   "nameKo": "지방하천 다리",
+   "params": {
+    "lengthMm": 125000,
+    "spanMm": 25000,
+    "pier": "둥근 기둥",
+    "clearanceMm": 1000,
+    "deckWidthMm": 20000
+   },
+   "whyKo": "홍수량 1,000㎥이면 기둥 간격이 25 m다"
+  },
+  {
+   "nameKo": "큰 강 다리",
+   "params": {
+    "lengthMm": 1000000,
+    "spanMm": 50000,
+    "pier": "물 흐름을 따라 둥글린 벽 기둥",
+    "clearanceMm": 2000,
+    "deckWidthMm": 30000
+   },
+   "whyKo": "기둥 간격은 50 m로 해도 된다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "water.levee",
+   "ruleKo": "기둥은 둑 몸체 안에 세우지 않는다",
+   "refs": [
+    "R10"
+   ]
+  },
+  {
+   "with": "road.straight",
+   "ruleKo": "다리 위는 이어지는 차도와 보도 폭을 그대로 잇는다",
+   "refs": []
+  },
+  {
+   "with": "road.lane.bike",
+   "ruleKo": "다리 밑 자전거길 위로 2.5 m 이상 비운다",
+   "refs": [
+    "R11"
+   ]
+  },
+  {
+   "with": "water.channel",
+   "ruleKo": "물길을 가로질러 놓는다. 물길을 따라 놓지 않는다",
+   "refs": [
+    "R12"
+   ]
+  },
+  {
+   "with": "road.guardrail",
+   "ruleKo": "차도 쪽에는 방호울타리, 바깥쪽에는 난간을 둘 다 둔다",
+   "refs": [
+    "R26"
+   ]
+  },
+  {
+   "with": "road.calming.speed_hump",
+   "ruleKo": "다리 위에는 과속방지턱을 두지 않는다",
+   "refs": [
+    "R27"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(1)",
+   "force": "must",
+   "quote": "교량의 길이는 하천폭 이상이어야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "다리는 하천 폭보다 짧을 수 없다."
+  },
+  {
+   "ref": "R2",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.1(1)",
+   "force": "must",
+   "quote": "교량 연장은 설치지점의 계획하폭 이상으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 다리도 하천 폭보다 짧을 수 없다."
+  },
+  {
+   "ref": "R3",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(3)③",
+   "force": "exception",
+   "quote": "계획홍수량이 500 ㎥/s ~ 2000 ㎥/s 인 하천일 경우 20 m 이상",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "중간 하천은 20 m까지다."
+  },
+  {
+   "ref": "R4",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(2)",
+   "force": "must",
+   "quote": "단, 그 값이 50 m를 넘는 경우에는 50 m로 할 수 있으나",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "식으로 구한 기둥 간격이 50 m를 넘으면 50 m로 해도 된다."
+  },
+  {
+   "ref": "R5",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.2(2)",
+   "force": "must",
+   "quote": "교량형하고는 제방의 여유고 이상을 적용함을 원칙으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "다리 밑은 홍수 물 높이보다 둑의 여유 높이만큼 더 높아야 한다."
+  },
+  {
+   "ref": "R6",
+   "law": "하천의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "별표 2",
+   "force": "must",
+   "quote": "200 미만 0.6 200 이상 500 미만 0.8 500 이상 2,000 미만 1.0 2,000 이상 5,000 미만 1.2 5,000 이상 10,000 미만 1.5 10,000 이상 2.0",
+   "file": "annex/하천의구조시설기준규칙_별표2_여유높이.txt",
+   "meaningKo": "여유 높이는 홍수량에 따라 0.6, 0.8, 1.0, 1.2, 1.5, 2.0 m다."
+  },
+  {
+   "ref": "R7",
+   "law": "하천점용허가 세부기준",
+   "article": "제21조제2항제6호",
+   "force": "must",
+   "quote": "교대ㆍ교각의 위치는 제방의 제외지 측 비탈끝으로부터 10m 이상 떨어지도록 할 것. 단, 계획홍수량이 500㎥/sec 미만인 하천에서는 5m이상 이격하도록 할 것",
+   "file": "admrules/기후에너지환경부___본부__고시__하천점용허가 세부기준__본문.md",
+   "meaningKo": "다리 기둥은 둑 아래 끝에서 10 m, 작은 하천은 5 m 이상 떨어진다."
+  },
+  {
+   "ref": "R8",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.3(1)",
+   "force": "must",
+   "quote": "소하천 하도 내에는 교각을 설치하지 않는 것을 원칙으로 한다.",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "소하천 다리는 물속에 기둥을 세우지 않는다."
+  },
+  {
+   "ref": "R9",
+   "law": "소하천설계기준",
+   "article": "제7장 제6절 4.1.3(2)",
+   "force": "exception",
+   "quote": "부득이하게 하도 내에 교각을 설치하는 경우 교각 단면은 유선형으로 하고",
+   "file": "guides/small_river_2025.pages.txt",
+   "meaningKo": "어쩔 수 없이 기둥을 세우면 물 흐름을 따라 둥글린 모양으로 한다."
+  },
+  {
+   "ref": "R10",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.1(2)",
+   "force": "must",
+   "quote": "부득이한 경우를 제외하고는 제체 내에는 교량의 교각 등을 설치하지 말아야 한다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "둑 몸체 안에는 다리 기둥을 세우지 않는다."
+  },
+  {
+   "ref": "R11",
+   "law": "자전거 이용시설의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조",
+   "force": "must",
+   "quote": "폭은 1.5미터 이상으로 하고, 높이는 2.5미터 이상으로 한다.",
+   "file": "statutes/자전거이용시설의구조ㆍ시설기준에관한규칙__행정자치부령.md",
+   "meaningKo": "자전거길 위로 2.5 m까지는 아무것도 걸리지 않아야 한다."
+  },
+  {
+   "ref": "R12",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.1(4)",
+   "force": "must",
+   "quote": "교량은 물이 흐르는 방향인 하천 종방향으로 설치하지 않아야 하지만",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "다리는 물길을 따라 놓지 않고 가로질러 놓는다."
+  },
+  {
+   "ref": "R13",
+   "law": "서울시설공단 청계천 개요",
+   "article": "복원된 청계천 다리 (날짜 없는 쪽, 2026-12-25에 저장)",
+   "force": "recommended",
+   "quote": "가장 긴 다리 : 19번째 다리 비우당교 46.6m 가장 짧은 다리 : 2번째 다리 광통교 12m",
+   "file": "web/water_cheonggye_summary.txt",
+   "meaningKo": "청계천 다리는 12~46.6 m다."
+  },
+  {
+   "ref": "R14",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(3)①",
+   "force": "exception",
+   "quote": "계획홍수량이 500 ㎥/s 미만이고 하천폭이 30 m 미만인 하천일 경우 12.5 m 이상",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "작은 하천은 기둥 간격을 12.5 m까지 줄일 수 있다."
+  },
+  {
+   "ref": "R15",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(3)②",
+   "force": "exception",
+   "quote": "계획홍수량이 500 ㎥/s 미만이고 하천폭이 30 m이상인 하천일 경우 15 m 이상",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "폭 30 m 이상이면 15 m까지다."
+  },
+  {
+   "ref": "R16",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.3(4)",
+   "force": "exception",
+   "quote": "5%를 초과하지 않는 범위 내에서 경간장을 조정할 수 있다.",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "기둥 폭을 다 더해도 물 폭의 5%를 넘지 않아야 간격을 줄일 수 있다."
+  },
+  {
+   "ref": "R17",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 용어의 정의",
+   "force": "must",
+   "quote": "경간장: 하천교량의 경간장이라 함은 교각중심에서 인근 교각 중심까지 길이이며",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "경간장은 다리 기둥 가운데에서 다음 기둥 가운데까지다."
+  },
+  {
+   "ref": "R18",
+   "law": "하천설계기준(KDS 51 00 00)",
+   "article": "KDS 51 90 10 4.1.2(4)",
+   "force": "must",
+   "quote": "상류에서 다수의 이송잡물이 떠내려올 가능성이 있는 하천에서 교량의 계획고는 제방고보다 충분히 높게 결정해야 하며",
+   "file": "web/river_design_2025-74_full.pages.txt",
+   "meaningKo": "떠내려오는 것이 많은 하천에서는 다리를 둑보다 충분히 높게 놓는다."
+  },
+  {
+   "ref": "R19",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "60 이상 │3.25 │3.00 │3.00 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 60 km면 차로 폭 3.0 m"
+  },
+  {
+   "ref": "R20",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제10조제3항 표",
+   "force": "must",
+   "quote": "80 이상 │3.50 │3.25 │3.25 │",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "도시에서 시속 80 km면 차로 폭 3.25 m"
+  },
+  {
+   "ref": "R21",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항",
+   "force": "must",
+   "quote": "보도의 유효폭은 보행자의 통행량과 주변 토지 이용 상황을 고려하여 결정하되, 최소 2미터 이상으로 하여야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "걸을 수 있는 폭은 2 m 이상"
+  },
+  {
+   "ref": "R22",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제16조제3항 단서",
+   "force": "exception",
+   "quote": "다만, 지방지역의 도로와 도시지역의 국지도로는 지형상 불가능하거나 기존 도로의 증설ㆍ개설 시 불가피하다고 인정되는 경우에는 1.5미터 이상으로 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "어쩔 수 없는 작은 길은 1.5 m까지"
+  },
+  {
+   "ref": "R23",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 나. 난간, 46쪽",
+   "force": "recommended",
+   "quote": "난간의 높이는 보행자와 자전거 등의 무게중심을 감안하여 110 cm를 표준으로 한다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "난간은 110 cm가 표준이다"
+  },
+  {
+   "ref": "R24",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 나. 난간, 46쪽",
+   "force": "recommended",
+   "quote": "교량 및 고가도로 보도에 설치된 자전거ㆍ보행자 겸용도로(비분리)의 경우, 난간 높이를 140 cm로 높여 자전거 이용자의 추락에 대한 안전성을 높이는 것이 바람직하다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "다리나 고가도로의 보도를 자전거와 함께 쓰면 140 cm가 좋다"
+  },
+  {
+   "ref": "R25",
+   "law": "도로안전시설 설치 및 관리 지침(국토교통부) 차량방호 안전시설 편",
+   "article": "2.4.1 나. 난간, 46쪽",
+   "force": "exception",
+   "quote": "그러나 운전자의 어린이 등 보행자 확인을 위한 시야, 보행자 안전, 디자인, 미관, 경제성을 고려하여 난간의 높이를 조정할 수 있다.",
+   "file": "guides/safety2026/v03.pages.txt",
+   "meaningKo": "시야와 모양을 생각해 높이를 조정할 수 있다. 얼마까지인지는 숫자가 없다"
+  },
+  {
+   "ref": "R26",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제3편 2.2.4",
+   "force": "recommended",
+   "quote": "교량 위에는 차량이 차도로부터 교량 바깥, 보도 등으로 벗어나는 것을 방지하는 차량 방호울타리와 보행자와 자전거가 교량 바깥으로 떨어지는 것을 방지하기 위한 난간을 설치한다.",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "다리에는 차도 쪽 방호울타리와 바깥쪽 난간을 둘 다 둔다"
+  },
+  {
+   "ref": "R27",
+   "law": "도로안전시설 설치 및 관리지침",
+   "article": "제4편 2.5.1",
+   "force": "must",
+   "quote": "교량, 지하도, 터널, 어두운 곳 등",
+   "file": "admrules/국토교통부___본부__예규__도로안전시설 설치 및 관리지침__본문.md",
+   "meaningKo": "다리, 지하차도, 터널 안에는 두지 않는다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "실제로 지으려면 하천을 관리하는 기관의 허가(하천점용허가)가 필요하다. 그림에는 필요 없다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "하천이 있으면 다리가 꼭 있다. 기둥 간격과 높이가 기준에 있다",
+ "unknownsKo": [
+  "상판 두께와 기둥 굵기는 기준에 없다. 그림에서 어울리게 정한다",
+  "큰 하천 다리의 밑 높이는 재는 방법만 있고 숫자 표가 따로 없다"
+ ],
+ "order": 174
+}

@@ -1,0 +1,116 @@
+{
+ "id": "senior_welfare_center",
+ "nameKo": "노인복지관·종합사회복지관",
+ "aliases": [
+  "복지관",
+  "사회복지관"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.welfare_center",
+ "descriptionKo": "식당과 프로그램실이 있는 3~5층 건물. 앞에 차에서 내리는 자리가 있다.",
+ "parts": [
+  "몸통",
+  "내리는 자리 지붕",
+  "경사로",
+  "옥상 정원"
+ ],
+ "params": [
+  {
+   "key": "areaM2",
+   "labelKo": "전체 넓이",
+   "unit": "m2",
+   "min": 500,
+   "max": null,
+   "default": 3000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "노인복지관은 500㎡ 이상. 종합사회복지관의 넓이 기준은 이 자료에 없다"
+  },
+  {
+   "key": "widthMm",
+   "labelKo": "건물 폭",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 34000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "depthMm",
+   "labelKo": "건물 깊이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 18000,
+   "step": 1000,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  },
+  {
+   "key": "floors",
+   "labelKo": "층수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "작은 복지관",
+   "params": {
+    "areaM2": 500,
+    "widthMm": 20000,
+    "depthMm": 12000,
+    "floors": 2
+   },
+   "whyKo": "가장 작은 규모"
+  },
+  {
+   "nameKo": "큰 복지관",
+   "params": {
+    "areaM2": 3000
+   },
+   "whyKo": "구 단위 시설"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "노인복지법 시행규칙",
+   "article": "별표 7 제1호가목",
+   "force": "must",
+   "quote": "노인복지관 : 연면적 5백 제곱미터 이상",
+   "file": "annex/노인복지법시행규칙_별표7_노인여가복지시설.txt",
+   "meaningKo": "노인복지관 최소 넓이"
+  },
+  {
+   "ref": "R2",
+   "law": "건축법 시행령",
+   "article": "별표 1 제11호나목",
+   "force": "must",
+   "quote": "노인복지시설(단독주택과 공동주택에 해당하지 아니하는 것을 말한다)",
+   "file": "annex/건축법시행령_별표1_용도.txt",
+   "meaningKo": "건축법에서는 노유자시설"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P1",
+ "priorityWhyKo": "구마다 하나 있는 큰 복지 건물이다",
+ "order": 277
+}

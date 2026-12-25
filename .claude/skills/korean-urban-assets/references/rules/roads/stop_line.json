@@ -1,0 +1,162 @@
+{
+ "id": "stop_line",
+ "nameKo": "정지선",
+ "aliases": [
+  "멈춤선",
+  "일시정지선"
+ ],
+ "level": "ground",
+ "inCatalog": "yes",
+ "catalogCode": "traffic_control.marking.stop_line",
+ "proposedCode": "traffic_control.marking.stop_line",
+ "descriptionKo": "차가 멈출 자리를 알리는 흰 줄. 지금 있는 폭 30 cm 줄은 기준에 맞는다. ‘정지’ 글자가 붙는 종류는 없다.",
+ "parts": [
+  "흰 줄",
+  "‘정지’ 글자(선택)"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "줄의 폭",
+   "unit": "mm",
+   "min": 300,
+   "max": 600,
+   "default": 300,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "‘정지’ 글자가 붙으면 30~45 cm(R2)"
+  },
+  {
+   "key": "setbackMm",
+   "labelKo": "멈출 곳에서 띄우는 거리",
+   "unit": "mm",
+   "min": 2000,
+   "max": 3000,
+   "default": 2000,
+   "step": 250,
+   "basis": "law",
+   "refs": [
+    "R3"
+   ],
+   "note": "‘정지’ 글자가 붙는 일시정지선의 규칙. 보통 정지선은 숫자가 없어 같은 값으로 그린다"
+  }
+ ],
+ "choices": [
+  {
+   "key": "kind",
+   "labelKo": "종류",
+   "options": [
+    "정지선",
+    "일시정지선(정지 글자)"
+   ],
+   "basis": "law",
+   "refs": [
+    "R1",
+    "R2"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "보통 정지선",
+   "params": {
+    "kind": "정지선",
+    "widthMm": 300,
+    "setbackMm": 2000
+   },
+   "whyKo": "지금 조각과 같은 폭"
+  },
+  {
+   "nameKo": "굵은 정지선",
+   "params": {
+    "kind": "정지선",
+    "widthMm": 600,
+    "setbackMm": 2000
+   },
+   "whyKo": "차로가 많은 큰 교차로"
+  },
+  {
+   "nameKo": "정지 글자가 있는 선",
+   "params": {
+    "kind": "일시정지선(정지 글자)",
+    "widthMm": 450,
+    "setbackMm": 3000
+   },
+   "whyKo": "신호등 없는 교차로나 철길 건널목 앞. 글자는 폭 2.2 m"
+  }
+ ],
+ "relations": [
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도 앞에 차로 폭만큼 긋는다. 반대쪽 차로에는 긋지 않는다",
+   "refs": [
+    "R2"
+   ]
+  },
+  {
+   "with": "rail.level_crossing",
+   "ruleKo": "철길 건널목 앞에도 긋는다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "road.intersection.roundabout.*",
+   "ruleKo": "회전교차로에는 정지선 대신 점선으로 된 양보선을 쓴다",
+   "refs": [
+    "R4"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 530 그림",
+   "force": "must",
+   "quote": "530 정지선표시: 선의 폭 30~60",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "정지선은 폭 30~60 cm"
+  },
+  {
+   "ref": "R2",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 521 그림",
+   "force": "must",
+   "quote": "521 일시정지표시: 선의 폭 30~45, 차로 폭만큼 긋는다. '정지' 글자의 폭 220, 글자의 높이 150~240",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "‘정지’ 글자가 붙는 선은 폭 30~45 cm"
+  },
+  {
+   "ref": "R3",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 521",
+   "force": "must",
+   "quote": "교차로,횡단보도,철길건널목 등 차가 일시정지하여야 할 장소의 2미터 내지 3미터 지점에 설치",
+   "file": "annex/도로교통법시행규칙_별표6_안전표지.raw.txt",
+   "meaningKo": "멈출 곳에서 2~3 m 앞에 긋는다"
+  },
+  {
+   "ref": "R4",
+   "law": "도로교통법 시행규칙",
+   "article": "별표 6 노면표시 526의2 그림",
+   "force": "must",
+   "quote": "526의2 회전교차로 양보선표시: 선의 폭 d = 30, 점선 l1 = l2 = 50",
+   "file": "annex/도로교통법시행규칙_별표6_그림_옮김.txt",
+   "meaningKo": "회전교차로 양보선은 폭 30 cm, 50 cm 칠하고 50 cm 비운다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "횡단보도와 신호등 앞마다 있고 폭만 바꾸면 된다",
+ "unknownsKo": [
+  "보통 정지선을 횡단보도에서 얼마나 띄우는지는 법 그림에 숫자가 없다"
+ ],
+ "order": 63
+}

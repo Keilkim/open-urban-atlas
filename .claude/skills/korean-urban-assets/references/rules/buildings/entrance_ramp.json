@@ -1,0 +1,310 @@
+{
+ "id": "entrance_ramp",
+ "nameKo": "건물 앞 경사로와 계단",
+ "aliases": [
+  "장애인 경사로",
+  "휠체어 경사로",
+  "현관 계단"
+ ],
+ "level": "building",
+ "inCatalog": "none",
+ "proposedCode": "building.entrance_ramp",
+ "descriptionKo": "현관 앞 몇 단짜리 계단과 옆에 붙은 휠체어 경사로. 양쪽에 손잡이가 있고 꺾이는 곳마다 평평한 참이 있다.",
+ "parts": [
+  "경사로",
+  "참(평평한 쉼 자리)",
+  "계단",
+  "양쪽 손잡이",
+  "옆 턱",
+  "점형블록",
+  "현관 지붕"
+ ],
+ "params": [
+  {
+   "key": "riseMm",
+   "labelKo": "올라가는 높이",
+   "unit": "mm",
+   "min": null,
+   "max": null,
+   "default": 450,
+   "step": 50,
+   "basis": "design",
+   "refs": [],
+   "note": "건물 바닥 높이에 맞춘다. 그림용 값. 450 mm면 경사로 길이는 5.4 m"
+  },
+  {
+   "key": "rampSlopeN",
+   "labelKo": "경사로 기울기",
+   "unit": "ratio",
+   "min": 12,
+   "max": null,
+   "default": 12,
+   "step": 1,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "1:n. 오래된 건물의 1 m 이하 경사로만 1:8까지(R8)"
+  },
+  {
+   "key": "rampWidthMm",
+   "labelKo": "경사로 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1200,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "고치는 건물에서 자리가 없으면 900 mm까지(R2의 단서)"
+  },
+  {
+   "key": "stairWidthMm",
+   "labelKo": "계단 폭",
+   "unit": "mm",
+   "min": 1200,
+   "max": null,
+   "default": 1500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R10",
+    "R11"
+   ],
+   "note": "예외: 건물 밖 피난계단은 900까지 좁힐 수 있다(R11)"
+  },
+  {
+   "key": "stairTreadMm",
+   "labelKo": "계단 디딤판",
+   "unit": "mm",
+   "min": 280,
+   "max": null,
+   "default": 300,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "stairRiserMm",
+   "labelKo": "계단 한 단 높이",
+   "unit": "mm",
+   "min": null,
+   "max": 180,
+   "default": 150,
+   "step": 10,
+   "basis": "law",
+   "refs": [
+    "R4"
+   ],
+   "note": ""
+  },
+  {
+   "key": "handrailMm",
+   "labelKo": "손잡이 높이",
+   "unit": "mm",
+   "min": 800,
+   "max": 900,
+   "default": 850,
+   "step": 50,
+   "basis": "law",
+   "refs": [
+    "R5"
+   ],
+   "note": "두 줄이면 위 850, 아래 650 mm쯤"
+  }
+ ],
+ "choices": [
+  {
+   "key": "shape",
+   "labelKo": "경사로 모양",
+   "options": [
+    "일자",
+    "ㄱ자",
+    "되돌아오기"
+   ],
+   "basis": "law",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "key": "stairs",
+   "labelKo": "계단",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  },
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "law",
+   "refs": [
+    "R7"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "낮은 턱 경사로",
+   "params": {
+    "riseMm": 150,
+    "shape": "일자",
+    "stairs": "없음"
+   },
+   "whyKo": "가게 앞. 길이 1.8 m"
+  },
+  {
+   "nameKo": "공공건물 현관",
+   "params": {
+    "riseMm": 600,
+    "shape": "ㄱ자",
+    "stairs": "있음"
+   },
+   "whyKo": "길이 7.2 m"
+  },
+  {
+   "nameKo": "높은 현관",
+   "params": {
+    "riseMm": 1200,
+    "shape": "되돌아오기",
+    "stairs": "있음",
+    "roof": "있음"
+   },
+   "whyKo": "75 cm마다 참을 둔다. 길이 14.4 m에 참을 더한다"
+  }
+ ],
+ "relations": [
+  {
+   "with": "sidewalk.paving",
+   "ruleKo": "경사로 시작·끝에 1.5 × 1.5 m 빈터를 둔다. 보도를 막지 않게 건물 땅 안에 둔다",
+   "refs": [
+    "R3"
+   ]
+  },
+  {
+   "with": "building.community_center",
+   "ruleKo": "공공건물 입구에는 꼭 둔다",
+   "refs": []
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호나목",
+   "force": "must",
+   "quote": "경사로의 기울기는 12분의 1 이하로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "1 m 오르려면 12 m가 필요하다"
+  },
+  {
+   "ref": "R2",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호가목",
+   "force": "must",
+   "quote": "경사로의 유효폭은 1.2미터 이상으로 하여야 한다. 다만, 건축물을 증\n    축·개축·재축·이전·대수선 또는 용도변경하는 경우로서 1.2미터 이상의 유\n    효폭을 확보하기 곤란한 때에는 0.9미터까지 완화할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "경사로 폭과 예외"
+  },
+  {
+   "ref": "R3",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호가목",
+   "force": "must",
+   "quote": "바닥면으로부터 높이 0.75미터 이내마다 휴식을 할 수 있도록 수평면\n    으로된 참을 설치하여야 한다.\n  (3) 경사로의 시작과 끝, 굴절부분 및 참에는 1.5미터×1.5미터 이상의 활\n    동공간을 확보하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "75 cm 오를 때마다 평평한 쉼 자리"
+  },
+  {
+   "ref": "R4",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제8호다목",
+   "force": "must",
+   "quote": "디딤판의 너비는 0.28미터 이상, 챌면의 높이는 0.18미터 이하로 하되",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "계단 한 단의 크기"
+  },
+  {
+   "ref": "R5",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제7호다목",
+   "force": "must",
+   "quote": "바닥면으로부터 0.8미터 이상 0.9 미터 이하로 하여야 하며, 2중으로 설치하는 경우에는 윗쪽 손잡이는 0.85미터 내외, 아랫쪽 손잡이는 0.65미터 내외로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "손잡이 높이. 두 줄이면 위 850, 아래 650 mm쯤"
+  },
+  {
+   "ref": "R6",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호다목",
+   "force": "must",
+   "quote": "경사로의 길이가 1.8미터 이상이거나 높이가 0.15미터 이상인 경우에\n   는 양측면에 손잡이를 연속하여 설치하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "이보다 길거나 높으면 양쪽에 손잡이"
+  },
+  {
+   "ref": "R7",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호마목",
+   "force": "recommended",
+   "quote": "건물과 연결된 경사로를 외부에 설치하는 경우 햇볕, 눈, 비 등을 가릴 수\n  있도록 지붕과 차양을 설치할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "지붕을 씌워도 된다"
+  },
+  {
+   "ref": "R8",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제12호나목",
+   "force": "exception",
+   "quote": "경사로의 기울기를 8분의 1까\n   지 완화할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "오래된 건물의 1 m 이하 경사로, 도와주는 사람이 있을 때만"
+  },
+  {
+   "ref": "R9",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제5호가목",
+   "force": "must",
+   "quote": "건축물의 주출입구와 통로의 높이차이는 2센티미터 이하가 되도록 설치하여야 한다",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "큰 문 앞의 턱은 2 cm까지"
+  },
+  {
+   "ref": "R10",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제8호나목",
+   "force": "must",
+   "quote": "계단 및 참의 유효폭은 1.2미터 이상으로 하여야 한다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "계단의 폭"
+  },
+  {
+   "ref": "R11",
+   "law": "장애인ㆍ노인ㆍ임산부 등의 편의증진 보장에 관한 법률 시행규칙",
+   "article": "별표 1 제8호나목",
+   "force": "exception",
+   "quote": "다만, 건축물의 옥외피난계단은 0.9미터 이상으로 할 수 있다.",
+   "file": "annex/장애인편의법시행규칙_별표1_세부기준.txt",
+   "meaningKo": "건물 밖 피난계단은 폭 0.9 m까지 좁힐 수 있다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P0",
+ "priorityWhyKo": "공공건물·상가 입구마다 있고 숫자가 모두 법에 있다",
+ "order": 246
+}

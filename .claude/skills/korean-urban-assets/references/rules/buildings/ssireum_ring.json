@@ -1,0 +1,112 @@
+{
+ "id": "ssireum_ring",
+ "nameKo": "씨름장",
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "sports.ssireum_ring",
+ "descriptionKo": "모래를 깐 둥근 경기장. 지붕을 씌우기도 한다.",
+ "parts": [
+  "모래 원",
+  "둘레 모래띠",
+  "지붕(선택)"
+ ],
+ "params": [
+  {
+   "key": "ringDiameterMm",
+   "labelKo": "모래 원 지름",
+   "unit": "mm",
+   "min": 9000,
+   "max": 9000,
+   "default": 9000,
+   "step": null,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "outerMarginMm",
+   "labelKo": "둘레 보조 경기장 폭",
+   "unit": "mm",
+   "min": 2000,
+   "max": null,
+   "default": 2000,
+   "step": 250,
+   "basis": "guideline",
+   "refs": [
+    "R1"
+   ],
+   "note": ""
+  },
+  {
+   "key": "platformHeightMm",
+   "labelKo": "경기장 높이",
+   "unit": "mm",
+   "min": 300,
+   "max": 700,
+   "default": 300,
+   "step": 50,
+   "basis": "guideline",
+   "refs": [
+    "R2"
+   ],
+   "note": ""
+  }
+ ],
+ "choices": [
+  {
+   "key": "roof",
+   "labelKo": "지붕",
+   "options": [
+    "없음",
+    "있음"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "야외 씨름장",
+   "params": {
+    "roof": "없음"
+   },
+   "whyKo": "모래만 있는 형태"
+  },
+  {
+   "nameKo": "지붕 있는 씨름장",
+   "params": {
+    "roof": "있음"
+   },
+   "whyKo": "비를 막는다"
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.11.1(1)",
+   "force": "recommended",
+   "quote": "씨름장의 넓이는 직경 9 m의 원으로 수평이어야 하며, 경기장 주위로 2 m 이상의 보조경기장을 두어야 한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "모래 원과 둘레"
+  },
+  {
+   "ref": "R2",
+   "law": "조경설계기준 KDS 34 50 30 운동 및 체력단련시설 (국토교통부고시 제2024-743호)",
+   "article": "4.11.1(2)",
+   "force": "recommended",
+   "quote": "경기장 높이는 0.3∼0.7 m로 한다.",
+   "file": "guides/kds34/KDS_34_50_30_운동_및_체력단련시설.txt",
+   "meaningKo": "바닥에서 올린 높이"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "크기를 정하는 데 용도지역은 보지 않는다."
+ },
+ "priority": "P2",
+ "priorityWhyKo": "학교와 강변에 가끔 있다",
+ "order": 303
+}

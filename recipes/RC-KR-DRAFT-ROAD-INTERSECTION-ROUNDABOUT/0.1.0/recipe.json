@@ -43,7 +43,7 @@
     "traffic_control.marking.arrow": "2343049ca185d9120480abf7106eb14359576357b3409c2bcc053977ce0e8ad4"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "4ab38843819cfb9aeb278865af85f79c77e49c6d62214203a206b89671289191",
+  "generatorSha256": "5dcc64f05f0a17f6dc0bffb85768ce07cebdaa8b0e2c4af25249c82d8984a6ee",
   "parts": [
     {
       "instanceId": "recipe3/hub",
@@ -79,7 +79,7 @@
         -2200,
         0
       ],
-      "rotation": 0,
+      "rotation": 180,
       "options": {
         "size": 0.52
       },
@@ -105,7 +105,7 @@
         1350,
         0
       ],
-      "rotation": 90,
+      "rotation": 270,
       "options": {
         "size": 0.52
       },
@@ -131,7 +131,7 @@
         2200,
         0
       ],
-      "rotation": 180,
+      "rotation": 0,
       "options": {
         "size": 0.52
       },
@@ -157,7 +157,7 @@
         -1350,
         0
       ],
-      "rotation": 270,
+      "rotation": 90,
       "options": {
         "size": 0.52
       },

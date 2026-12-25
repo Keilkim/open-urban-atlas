@@ -1,0 +1,293 @@
+{
+ "id": "parking_lane",
+ "nameKo": "주정차대(길가에 차를 세우는 띠)",
+ "aliases": [
+  "길가 주차",
+  "정차대"
+ ],
+ "level": "ground",
+ "inCatalog": "none",
+ "proposedCode": "road.lane.parking",
+ "descriptionKo": "차로 바깥쪽에 길게 둔 차 세우는 자리. 주차 칸을 이어 긋거나 짐 싣는 자리로 쓴다.",
+ "parts": [
+  "주차 띠",
+  "흰 칸 선",
+  "표지"
+ ],
+ "params": [
+  {
+   "key": "widthMm",
+   "labelKo": "띠의 폭",
+   "unit": "mm",
+   "min": 2500,
+   "max": null,
+   "default": 2500,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R1"
+   ],
+   "note": "작은 차만 세우면 2.0 m까지(R3)"
+  },
+  {
+   "key": "bayLengthMm",
+   "labelKo": "칸 하나의 길이",
+   "unit": "mm",
+   "min": 6000,
+   "max": null,
+   "default": 6000,
+   "step": 100,
+   "basis": "law",
+   "refs": [
+    "R2"
+   ],
+   "note": "나란히 세우는 보통 칸 2.0 × 6.0 m. 보도가 없는 주택가 길은 5.0 m까지(R5)"
+  },
+  {
+   "key": "bays",
+   "labelKo": "칸 수",
+   "unit": "count",
+   "min": 1,
+   "max": null,
+   "default": 4,
+   "step": 1,
+   "basis": "design",
+   "refs": [],
+   "note": "그림용 값"
+  }
+ ],
+ "choices": [
+  {
+   "key": "use",
+   "labelKo": "쓰임",
+   "options": [
+    "주차",
+    "짐 싣기",
+    "택시 승차"
+   ],
+   "basis": "design",
+   "refs": []
+  }
+ ],
+ "variants": [
+  {
+   "nameKo": "상가 길 주차 띠",
+   "params": {
+    "use": "주차",
+    "widthMm": 2500,
+    "bayLengthMm": 6000,
+    "bays": 4
+   },
+   "whyKo": "차로 옆 한 줄"
+  },
+  {
+   "nameKo": "짐 싣는 자리",
+   "params": {
+    "use": "짐 싣기",
+    "widthMm": 3000,
+    "bayLengthMm": 10000,
+    "bays": 1
+   },
+   "whyKo": "작은 트럭 한 대"
+  }
+ ],
+ "relations": [
+  {
+   "with": "road.straight",
+   "ruleKo": "가장 큰길(주간선도로)과 6 m가 안 되는 길에는 두지 않는다. 좁은 길은 구·시 조례가 허락하면 된다",
+   "refs": [
+    "R6",
+    "R7",
+    "R8"
+   ]
+  },
+  {
+   "with": "road.flyover",
+   "ruleKo": "고가도로와 자동차전용도로 위에는 둘 수 없다",
+   "refs": [
+    "R9"
+   ]
+  },
+  {
+   "with": "terrain.*",
+   "ruleKo": "4 %보다 가파른 길에는 두지 않는다. 차도 13 m 이상이고 보도가 있으면 6 %까지",
+   "refs": [
+    "R10",
+    "R11"
+   ]
+  },
+  {
+   "with": "traffic_control.marking.parking_bay",
+   "ruleKo": "칸 선은 흰색, 경차 자리는 파란색",
+   "refs": [
+    "R4"
+   ]
+  },
+  {
+   "with": "crossing.zebra",
+   "ruleKo": "횡단보도에서 10 m, 교차로 모퉁이에서 5 m 안에는 두지 않는다",
+   "refs": [
+    "R12",
+    "R13"
+   ]
+  },
+  {
+   "with": "transit.bus_stop.*",
+   "ruleKo": "버스정류장에서 10 m 안에는 두지 않는다",
+   "refs": [
+    "R14"
+   ]
+  },
+  {
+   "with": "road.bridge",
+   "ruleKo": "다리 위와 터널 안에는 두지 않는다",
+   "refs": [
+    "R15"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "ref": "R1",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제14조제1항",
+   "force": "must",
+   "quote": "설계속도가 시속 80킬로미터 이하인 도시지역도로에 주정차대를 설치하는 경우에는 그 폭이 2.5미터 이상이 되도록 해야 한다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "길가 주정차대는 폭 2.5 m 이상"
+  },
+  {
+   "ref": "R2",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제1호 표",
+   "force": "must",
+   "quote": "일반형 │2.0미터 이상│6.0미터 이상",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "평행주차 칸은 2.0 × 6.0 m 이상"
+  },
+  {
+   "ref": "R3",
+   "law": "도로의 구조ㆍ시설 기준에 관한 규칙",
+   "article": "제14조제1항 단서",
+   "force": "exception",
+   "quote": "다만, 소형자동차를 대상으로 하는 주정차대의 경우에는 그 폭이 2미터 이상이 되도록 할 수 있다.",
+   "file": "statutes/도로의구조ㆍ시설기준에관한규칙__국토교통부령.md",
+   "meaningKo": "작은 차만 세우면 2 m까지 줄일 수 있다"
+  },
+  {
+   "ref": "R4",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제2항",
+   "force": "must",
+   "quote": "주차단위구획은 흰색 실선(경형자동차 전용주차구획의 주차단위구획은 파란색 실선)으로 표시하여야 한다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "주차선은 흰색, 경차 자리는 파란색"
+  },
+  {
+   "ref": "R5",
+   "law": "주차장법 시행규칙",
+   "article": "제3조제1항제1호 표",
+   "force": "exception",
+   "quote": "보도와 차도의 구분이 │2.0미터 이상│5.0미터 이상│ │없는 주거지역의 도로",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "보도가 없는 주택가 길에서는 칸 길이를 5.0 m까지 줄인다"
+  },
+  {
+   "ref": "R6",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제2호",
+   "force": "must",
+   "quote": "주간선도로에 설치하여서는 아니 된다. 다만, 분리대나 그 밖에 도로의 부분으로서 도로교통에 크게 지장을 주지 아니하는 부분에 대해서는 그러하지 아니하다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "가장 큰길에는 노상주차를 못 둔다. 분리대처럼 교통에 크게 지장이 없는 자리는 예외다"
+  },
+  {
+   "ref": "R7",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제3호",
+   "force": "must",
+   "quote": "너비 6미터 미만의 도로에 설치해서는 안 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "6 m가 안 되는 길에는 노상주차를 못 둔다"
+  },
+  {
+   "ref": "R8",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제3호 단서",
+   "force": "exception",
+   "quote": "해당 지방자치단체의 조례로 따로 정하는 경우에는 그렇지 않다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "구·시 조례가 허락하면 6 m가 안 되는 길에도 둘 수 있다"
+  },
+  {
+   "ref": "R9",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제5호",
+   "force": "must",
+   "quote": "고속도로, 자동차전용도로 또는 고가도로에 설치하여서는 아니 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "고가도로 위에는 노상주차를 못 둔다"
+  },
+  {
+   "ref": "R10",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제4호",
+   "force": "must",
+   "quote": "4퍼센트를 초과하는 도로에 설치하여서는 아니 된다.",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "4 %보다 가파른 길에는 노상주차를 못 둔다"
+  },
+  {
+   "ref": "R11",
+   "law": "주차장법 시행규칙",
+   "article": "제4조제1항제4호가목",
+   "force": "exception",
+   "quote": "종단경사도가 6퍼센트 이하인 도로로서 보도와 차도가 구별되어 있고, 그 차도의 너비가 13미터 이상인 도로에 설치하는 경우",
+   "file": "statutes/주차장법__시행규칙.md",
+   "meaningKo": "차도가 13 m 이상이고 보도가 있으면 6 %까지"
+  },
+  {
+   "ref": "R12",
+   "law": "도로교통법",
+   "article": "제32조제5호",
+   "force": "must",
+   "quote": "건널목의 가장자리 또는 횡단보도로부터 10미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "횡단보도와 철길 건널목에서 10 m 안에는 차를 못 세운다"
+  },
+  {
+   "ref": "R13",
+   "law": "도로교통법",
+   "article": "제32조제2호",
+   "force": "must",
+   "quote": "교차로의 가장자리나 도로의 모퉁이로부터 5미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "교차로 모퉁이에서 5 m 안에는 차를 못 세운다"
+  },
+  {
+   "ref": "R14",
+   "law": "도로교통법",
+   "article": "제32조제4호",
+   "force": "must",
+   "quote": "정류지(停留地)임을 표시하는 기둥이나 표지판 또는 선이 설치된 곳으로부터 10미터 이내인 곳",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "버스정류장에서 10 m 안에는 차를 못 세운다"
+  },
+  {
+   "ref": "R15",
+   "law": "도로교통법",
+   "article": "제33조제1호",
+   "force": "must",
+   "quote": "해당하는 곳에 차를 주차해서는 아니 된다. <개정 2020.12.22> 1. 터널 안 및 다리 위",
+   "file": "statutes/도로교통법__법률.md",
+   "meaningKo": "터널 안과 다리 위에는 주차할 수 없다"
+  }
+ ],
+ "zoning": {
+  "neededToDraw": false,
+  "noteKo": "용도지역이나 지구단위계획을 몰라도 그릴 수 있다"
+ },
+ "priority": "P0",
+ "priorityWhyKo": "상가 길에 흔하고 폭 기준이 짧다",
+ "order": 40
+}

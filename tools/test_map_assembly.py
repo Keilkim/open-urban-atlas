@@ -47,6 +47,7 @@ def run(browser, url, screen=None):
     assert attached['assembly'] and attached['signals']
     original = .5 if host['instanceId'] == base[0]['instanceId'] else 0
     assert abs(attached['at'] - original) > .025
+    p.click('#finishPick')
     p.click('#remove')
     assert save(p)['objects'] == base
 
@@ -67,6 +68,7 @@ def run(browser, url, screen=None):
     expect(slopes).to_have_count(2)
     expect(poles).to_have_count(2)
     expect(heads).to_have_count(2)
+    p.click('#finishPick')
     expect(p.locator('#inspector')).to_have_attribute('data-code', 'crossing.assembly')
     expect(p.locator('#mapSignals')).to_be_checked()
     p.uncheck('#mapSignals')
@@ -90,7 +92,10 @@ def run(browser, url, screen=None):
     p.click('#pointer')
     edited = save(p)['objects']
     road = edited[0]['options']
-    assert road['crossings'] == [crossing] and road['roadWidthMm'] == 9600
+    # The place along the street is counted anew when it turns, to the millimetre.
+    kept, = road['crossings']
+    assert {**kept, 'at': 0} == {**crossing, 'at': 0} and abs(kept['at'] - crossing['at']) < 1e-5
+    assert road['roadWidthMm'] == 9600
     assert road['mapPreset']['angleDeg'] != base[0]['options']['mapPreset']['angleDeg']
     expect(p.locator(assembly + ' [data-ground="zebra"]')).to_have_count(12)
     for angle in (135, 225, 315, 45):

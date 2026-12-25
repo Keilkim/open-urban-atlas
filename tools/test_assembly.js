@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 const R=globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','contacts','striping','lots','forecourt','access','ground','constraints','snapping'])require('../app/'+name)
+for(const name of ['catalog','sizes','kits','levels','streams','contacts','striping','lots','forecourt','access','ground','constraints','plots','snapping','setfit','streamplan'])require('../app/'+name)
 const {members,plan}=require('../app/assembly')
 assert.equal(AtlasAssembly.plan,plan)
 const road='road.straight',paving='sidewalk.paving',cross=R.crossing
@@ -198,12 +198,27 @@ for(const shift of [[0,0,0],[3100,-8200,0]]){
 // The asphalt still clears both sites. A walking figure would enter the
 // shop on a northward move, and a tree would enter the villa's front court
 // on a westward move. Neither change can be accepted partially.
-for(const [x,y,key] of [[0,-1000,'i-2'],[-1000,0,'i-3']]){
+for(const [x,y,key] of [[0,-500,'i-2'],[-1000,0,'i-3']]){
   const next={...hub,position:[x,y,0]}
   assert.equal(C.check(scramble,hub,next),null)
   const veto=plan(scramble,hub,next)
   blocked(veto,key)
-  assert.match(veto.message,/건물 부지/)
+  assert.match(veto.message,/^함께 옮길 .+[이가] 건물과 겹쳐요\. 조금 덜 옮겨 보세요\.$/)
+}
+// Farther north the villa would stand on the walk along the kerbs of the crossing.
+{
+  const next={...hub,position:[0,-1000,0]}
+  assert.equal(C.check(scramble,hub,next).blockerId,'i-3')
+  blocked(plan(scramble,hub,next),'i-3')
+}
+// What stands on a lot is called by its name, and so is what it comes against.
+{
+  const lot=make('lot',paving,0,0,0,{site:true,lengthMm:12000,walkWidthMm:12000}),villa=(id,x,y)=>make(id,'building.villa',x,y,0,{buildingType:'piloti',widthMm:8000,depthMm:8000})
+  const said=(guest,other)=>plan([lot,guest,other],lot,{...lot,position:[20000,0,0]},new Set(['lot',guest.instanceId])).message
+  const play=make('play','kit.playground',0,0),street=make('street',road,20000,0,90,{lengthMm:30000}),river=make('river','water.stream',20000,0,90)
+  assert.match(said(play,river)||'',/^대지 위 어린이놀이터가 하천에 닿아요/)
+  assert.match(said(play,street)||'',/^대지 위 어린이놀이터가 차도에 닿아요/)
+  assert.match(said(villa('home',0,0),villa('next',20000,0))||'',/^대지 위 (.+)[이가] 다른 \1에 닿아요/)
 }
 const free=plan(scramble,hub,{...hub,position:[0,1000,0]})
 assert.equal(free.changes.length,41)

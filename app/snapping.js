@@ -21,6 +21,13 @@ const roadWidth=o=>{
 }
 const lengthToExit=o=>roadWidth(o)/2+15000
 const isRoad=c=>c===ROAD||c===JUNCTION
+const isRing=o=>!!global.AtlasRoundabout?.is(o)
+// The ways out of a junction or a roundabout: direction, distance and width.
+function exits(o){
+  if(!isRing(o))return [0,90,180,270].map(turn=>({dir:((o.rotation||0)+turn)%360,end:lengthToExit(o),w:roadWidth(o)}))
+  const {arms,end}=global.AtlasRoundabout.shape(o)
+  return arms.map(({u,s,half})=>({dir:u*90+(s<0?180:0),end,w:half*2}))
+}
 const isCrossing=c=>c===CROSSING||c===ZEBRA
 const isKerb=c=>Object.hasOwn(kerbs,c)
 const edgeModule=c=>isKerb(c)||c===PAVING||c===BORDER
@@ -43,7 +50,9 @@ function localSize(o){
   if(code.startsWith('drawing.'))return [opt.widthMm,opt.depthMm]
   const width=roadWidth(o)
   if(code===JUNCTION)return [width+30000,width+30000]
+  if(isRing(o))return Array(2).fill(2*global.AtlasRoundabout.shape(o).end)
   if(code===ROAD&&opt.lengthMm!=null)return [opt.lengthMm,width]
+  if(code===PAVING&&opt.lengthMm!=null)return [opt.lengthMm,opt.walkWidthMm||3000]
   if(isCrossing(code))return [opt.widthMm||3000,width]
   if(code===RAMP)return [opt.widthMm||1800,1500]
   const m=global.ATLAS?.items?.[code]
@@ -67,7 +76,7 @@ function localSize(o){
   const count=repeat?Math.min(12,Math.max(1,Math.trunc(opt.repeat)||1)):1
   const scale=global.AtlasAvenue?.isTree(code)&&opt.heightMm?opt.heightMm/base[2]:opt.size>0?opt.size:1
   const length=code===ROAD?7200:opt.widthMm||base[0]
-  return [length*count*scale,(code===ROAD?width:code===PAVING?opt.walkWidthMm||3000:code==='road.island'?opt.depthMm||base[1]:opt.buildingType?opt.depthMm:base[1])*scale]
+  return [length*count*scale,(code===ROAD?width:code===PAVING?opt.walkWidthMm||3000:code==='road.island'||global.AtlasSizes?.axes(code)?opt.depthMm||base[1]:opt.buildingType?opt.depthMm:base[1])*scale]
 }
 
 function size(o){
@@ -180,7 +189,9 @@ function signalConflict(item,objects,before,originals){
 // before checking the ends, and exclude the openings at bends and junctions.
 // The placement hint and the fit below must agree on usable roads.
 const hasRoad=objects=>objects.some(o=>o.code===ROAD)
-function crossingFit(candidate,objects,step=0,tolerance=0,checkJoins=true,network){
+// `slide` is how far along its street a crossing may move, out of a junction
+// or off an end. By default no further than it may lie beside the street.
+function crossingFit(candidate,objects,step=0,tolerance=0,checkJoins=true,network,slide=tolerance){
   const p=candidate.position,half=(candidate.options?.widthMm||3000)/2
   let best,score=Infinity
   for(const road of objects){
@@ -208,51 +219,150 @@ function crossingFit(candidate,objects,step=0,tolerance=0,checkJoins=true,networ
         lo=Math.min(lo,part.lo);hi=Math.max(hi,part.hi);deck.push(part.other)
       }
     }
+    // At a corner the junction takes the whole end of a street, so there is room
+    // on one side of it only.
+    const room=(lo,hi)=>hi-lo>=2*half,[start,end]=[lo,hi]
     for(const tile of deck){
       const join=network?.byId.get(tile.instanceId)
       if(!join)continue
       const dir=tile.rotation>=180?-1:1
       for(const cut of join.edges){
-        const a=tile.position[u]+dir*cut.from,b=tile.position[u]+dir*cut.to
-        if(center<(a+b)/2)hi=Math.min(hi,a,b)
+        const {from,to}=cut.full||cut,a=tile.position[u]+dir*from,b=tile.position[u]+dir*to
+        const before=room(start,Math.min(a,b)),behind=room(Math.max(a,b),end)
+        if(before===behind?center<(a+b)/2:before)hi=Math.min(hi,a,b)
         else lo=Math.max(lo,a,b)
       }
     }
     if(hi-lo<2*half)continue
     const along=Math.max(lo+half,Math.min(hi-half,center)),shift=Math.abs(along-center)
-    if(shift>tolerance||across+shift>=score)continue
+    if(shift>slide||across+shift>=score)continue
     score=across+shift
     const position=[...q]
     position[u]=along
     best={targetId:road.instanceId,position,rotation:r,options:{...candidate.options,roadWidthMm:width},
-      label:'횡단보도 · 차도 '+labelWidth(width),guide:segment(position,r,0,width,q[2])}
+      label:'차도 '+labelWidth(width),guide:segment(position,r,0,width,q[2])}
   }
   return best
+}
+
+// The other crossing that leaves no room for this one: for its band, and for the
+// signals and dropped kerbs of a full one.
+const crossingTaken=(item,objects)=>overlappingCrossing(item,objects)||item.code===CROSSING&&signalConflict(item,objects)||null
+// Where a crossing goes that has no room under the hand: off its street, past the
+// end of one or on another crossing. It is the nearest spot of any street within
+// `reach`, or of those that `on` allows.
+function crossingSpot(candidate,objects,{reach=0,step=0,slide=16000,on=()=>true}={}){
+  const p=candidate.position,half=(candidate.options?.widthMm||3000)/2,open=[],seen=new Set()
+  const close=(o,far)=>[0,1].every(i=>Math.abs(o.position[i]-p[i])<=far+Math.max(o.options?.lengthMm||0,(o.options?.repeat||1)*7200)/2)
+  const near=objects.filter(o=>close(o,reach+40000)),network=global.AtlasGround?.context(near).network
+  const decks=near.filter(o=>o.code===ROAD&&!o.options?.mapAngleDeg&&on(o))
+  function offer(at,step,slide){
+    const fit=crossingFit({...candidate,position:at},decks,step,1,true,network,slide)
+    if(!fit)return
+    const u=fit.rotation%180?1:0,v=1-u,key=fit.position.join()+u
+    if(seen.has(key))return
+    seen.add(key)
+    const aside=Math.max(0,Math.abs(p[v]-fit.position[v])-fit.options.roadWidthMm/2)
+    open.push({fit,u,way:Math.hypot(aside,fit.position[u]-p[u])})
+  }
+  for(const road of decks){
+    const u=road.rotation%180?1:0,[length,width]=localSize(road),at=[...road.position]
+    at[u]=Math.max(at[u]-length/2,Math.min(at[u]+length/2,p[u]))
+    if(Math.hypot(at[u]-p[u],Math.max(0,Math.abs(at[1-u]-p[1-u])-width/2))<=reach)offer(at,step,slide)
+  }
+  // The room that two of them need depends on their signals and dropped kerbs.
+  // Three metres between the bands are always enough, see signalConflict.
+  for(let tries=0;open.length&&tries<32;tries++){
+    open.sort((a,b)=>a.way-b.way)
+    const {fit,u}=open.shift(),other=crossingTaken({...candidate,...fit},near)
+    if(!other)return fit
+    for(const side of [-1,1])for(const more of [0,1000,2000,3000]){
+      const at=[...fit.position]
+      at[u]=other.position[u]+side*(half+size(other)[u]/2+more)
+      offer(at,0,0)
+    }
+  }
 }
 
 // A crossing can straddle the seam between two straight modules. Compare
 // the entire supporting deck before and after an edit, not a single host ID.
 // A different corner radius at a nearby junction must never delete a kit.
 function lostCrossings(before,after,checkJoins=false){
-  const walks=before.filter(o=>o.code===CROSSING)
+  const bound=o=>o.code===CROSSING||!!global.AtlasOverpass?.supports(o)
+  const walks=before.filter(bound)
   if(!walks.length)return []
   const roads=before.filter(o=>o.code===ROAD),next=after.filter(o=>o.code===ROAD)
   // Deletion cares only about the supporting deck. During road edits,
   // use the whole network for corner cuts, but only the aligned deck for
   // support. A perpendicular street cannot take over an existing crossing.
-  const oldJoins=checkJoins?global.AtlasGround?.context(roads).network:undefined
-  const newJoins=checkJoins?global.AtlasGround?.context(next).network:undefined
+  // How round a corner is also depends on the streams and houses beside it.
+  const oldJoins=checkJoins?global.AtlasGround?.context(before).network:undefined
+  const newJoins=checkJoins?global.AtlasGround?.context(after).network:undefined
   const supported=(walk,all,network)=>{
     const v=walk.rotation%180?0:1
     const aligned=all.filter(o=>o.rotation%180===walk.rotation%180&&roadWidth(o)===roadWidth(walk)&&
       o.position[v]===walk.position[v]&&o.position[2]===walk.position[2])
     return crossingFit(walk,aligned,0,0,checkJoins,network)
   }
-  const updates=new Map(after.filter(o=>o.code===CROSSING).map(o=>[o.instanceId,o]))
+  const updates=new Map(after.filter(bound).map(o=>[o.instanceId,o]))
   return walks.filter(o=>updates.has(o.instanceId)&&supported(o,roads,oldJoins)&&!supported(updates.get(o.instanceId),next,newJoins))
 }
 
-function resolve(candidate,objects,step=100,reach=600){
+// A wider street has wider corners. The crossings that would lie in one slide
+// outwards along their own street, but never past the street that forms it nor past
+// another crossing: that one slides on before them if it is in the way. One without
+// room stays, for the caller to refuse. Returns `after` with them in place.
+function clearCrossings(before,after){
+  const moved=new Map()
+  let objects=after
+  for(const {instanceId,code,options} of lostCrossings(before,after,true)){
+    if(code!==CROSSING||options.mapAngleDeg||moved.has(instanceId))continue
+    const at=objects.find(o=>o.instanceId===instanceId),row=slideOut(at,objects)
+    if(!row)continue
+    for(const next of row)moved.set(next.instanceId,next)
+    objects=objects.map(o=>moved.get(o.instanceId)||o)
+  }
+  return {objects,moved:[...moved.values()]}
+}
+// The crossing `at` out of the corner it lies in, and those it sends on. Null if one
+// of them has no room.
+function slideOut(at,objects){
+  const u=at.rotation%180?1:0,v=1-u,deck=r=>r.rotation%180===at.rotation%180&&Math.abs(r.position[v]-at.position[v])<=10
+  const band=o=>(isCrossing(o.code)||!!global.AtlasOverpass?.supports(o))&&deck(o)&&Math.abs(o.position[2]-at.position[2])<=10
+  const others=objects.filter(o=>!band(o)),row=[]
+  // The street across reaches this one where the two kerbs meet.
+  const past=(o,next)=>{
+    const [from,to]=[o.position[u],next.position[u]].sort((a,b)=>a-b)
+    return others.some(r=>r.code===ROAD&&r.rotation%180!==at.rotation%180&&r.position[2]===at.position[2]&&
+      r.position[u]>from&&r.position[u]<to&&Math.abs(r.position[v]-at.position[v])<=(localSize(r)[0]+roadWidth(at))/2+10)
+  }
+  const take=(o,spot)=>{
+    const next={...o,position:spot.position.map(Math.round),options:spot.options}
+    return !past(o,next)&&row.push(next)
+  }
+  const spot=crossingSpot(at,others,{slide:25000,on:deck})
+  if(!spot||!take(at,spot))return null
+  const way=Math.sign(row[0].position[u]-at.position[u]),ahead=(a,b)=>way*(a.position[u]-b.position[u])
+  let network
+  for(const o of objects.filter(o=>o!==at&&band(o)&&ahead(o,at)>0).sort(ahead)){
+    const last=row.at(-1),free=o=>ahead(o,last)>0&&!crossingTaken(last,others.concat(o))
+    if(free(o))break
+    if(o.code!==CROSSING||o.options.mapAngleDeg)return null
+    network??=global.AtlasGround?.context(others).network
+    // As in crossingSpot, three metres between two of them are always enough.
+    const spot=[0,1000,2000,3000].map(more=>{
+      const position=[...o.position]
+      position[u]=last.position[u]+way*((size(last)[u]+size(o)[u])/2+more)
+      return ahead({position},o)>0&&crossingFit({...o,position},others.filter(deck),0,1,true,network,0)
+    }).find(fit=>fit&&free({...o,...fit}))
+    if(!spot||!take(o,spot))return null
+  }
+  return row
+}
+
+// `turns` tells whether the piece may turn to run along what it is put beside. A
+// street or a sidewalk that is already there keeps its direction when it is moved.
+function resolve(candidate,objects,step=100,reach=600,turns=true){
   const {position:[x,y,z=0],rotation=0,code}=candidate
   const options={...candidate.options}
   const result={position:gridPoint(candidate.position,step),rotation,options,label:''}
@@ -271,47 +381,50 @@ function resolve(candidate,objects,step=100,reach=600){
   let best=null, score=Infinity, adjacentHeight,targetId
   // An exact end contact beats a generic side alignment within the same neighbourhood.
   function offer(position,r,guide,label,roadWidthMm,priority=0,distance=Math.hypot(x-position[0],y-position[1])){
-    if(distance>reach)return
+    if(distance>reach||!turns&&(r-rotation)%180)return
     const rank=distance+priority*(reach+1)
     if(rank>=score)return
     score=rank
     const opts={...options}
-    if(roadWidthMm)opts.roadWidthMm=roadWidthMm
+    // What is already there keeps its data where nothing changes, so that a return to
+    // the same place is no step to undo.
+    if(roadWidthMm&&(turns||roadWidthMm!==roadWidth(candidate)))opts.roadWidthMm=roadWidthMm
     if((code===PAVING||isKerb(code))&&options.walkHeightMm==null&&adjacentHeight!=null)
       opts.walkHeightMm=adjacentHeight
-    best={position,rotation:r,guide,label,options:opts,targetId}
+    best={position,rotation:turns?r:rotation,guide,label,options:opts,targetId}
   }
 
   for(const target of objects){
     if(target===candidate||(candidate.instanceId!=null&&target.instanceId===candidate.instanceId))continue
-    const {code:c,rotation:r=0,position:origin}=target
+    const {code:c,rotation:r=0,position:origin}=target,ring=isRing(target),hub=c===JUNCTION||ring
     targetId=target.instanceId
-    adjacentHeight=c===JUNCTION||c===PAVING||isKerb(c)?target.options?.walkHeightMm:undefined
+    // A walk goes on at the height of the walk before it, not on that of a raised lot.
+    adjacentHeight=(c===JUNCTION||c===PAVING||isKerb(c))&&!global.AtlasGround?.raised(target)?target.options?.walkHeightMm:undefined
     if(code===ROAD&&c===PAVING){
-      // Road laid after the sidewalk. Preserve the chosen road width.
+      // Road laid after the sidewalk. Preserve the chosen road width. A lot is no
+      // sidewalk: a street cuts through it wherever it is put.
+      if(target.options?.site)continue
       const [a,b]=axis(r),[long,wide]=localSize(target)
       const u=(x-origin[0])*a+(y-origin[1])*b
       const v=(y-origin[1])*a-(x-origin[0])*b
       const sign=v<0?-1:1,edge=sign*wide/2
       if(Math.abs(u)<=long/2+length/2){
         const along=grid(u,step),offset=edge+sign*depth/2
-        offer(point(origin,r,along,offset,z),r,[point(origin,r,-long/2,edge,z),point(origin,r,long/2,edge,z)],'보도 옆 차도',null,2,Math.abs(v-offset))
+        offer(point(origin,r,along,offset,z),r,[point(origin,r,-long/2,edge,z),point(origin,r,long/2,edge,z)],'보도 옆에 맞춤',null,2,Math.abs(v-offset))
       }
       continue
     }
     if(isRoad(code)){
-      if(!isRoad(c))continue
-      const w=roadWidth(target)
-      if(code===JUNCTION&&(w<6000||!widths.includes(w)))continue
-      const arm=c===JUNCTION?lengthToExit(target):localSize(target)[0]/2
-      const extension=code===JUNCTION?w/2+15000:length/2
+      if(c!==ROAD&&!hub)continue
+      const width=roadWidth(target)
+      if(code===JUNCTION&&(ring||width<6000||!widths.includes(width)))continue
+      const extension=code===JUNCTION?width/2+15000:length/2
       // A straight module has two ends. A junction has one exit per local direction.
-      for(const turn of (c===JUNCTION?[0,90,180,270]:[0,180])){
-        const dir=(r+turn)%360
-        const center=point(origin,dir,arm+extension,0,z)
-        const angle=code===JUNCTION?rotation:c===JUNCTION?dir:r
-        const label=(c===JUNCTION?'사거리 출구':'도로 연결')+' · '+labelWidth(w)
-        offer(center,angle,segment(origin,dir,arm,w,z),label,w)
+      for(const {dir,end,w} of hub?exits(target):[0,180].map(turn=>({dir:(r+turn)%360,end:localSize(target)[0]/2,w:width}))){
+        const center=point(origin,dir,end+extension,0,z)
+        const angle=code===JUNCTION?rotation:hub?dir:r
+        const label=(hub?(ring?'회전교차로':'사거리')+' 출구':'차도 연결')+' · '+labelWidth(w)
+        offer(center,angle,segment(origin,dir,end,w,z),label,w)
       }
       continue
     }
@@ -326,7 +439,7 @@ function resolve(candidate,objects,step=100,reach=600){
         if(Math.abs(u)<=long/2&&Math.abs(v)<=w/2&&Math.abs(v)<score){
           score=Math.abs(v)
           best={targetId,position:point(origin,r,along,0,z),rotation:r,options:{...options,roadWidthMm:w},
-            label:'횡단보도 · 차도 '+labelWidth(w),guide:segment(origin,r,along,w,z)}
+            label:'차도 '+labelWidth(w),guide:segment(origin,r,along,w,z)}
         }
       }else{
         const sign=v<0?-1:1,side=sign*w/2
@@ -340,19 +453,17 @@ function resolve(candidate,objects,step=100,reach=600){
     }
 
     if(!edgeModule(code))continue
-    if(c===JUNCTION){
+    if(hub){
       // The junction already owns its kerbs and paving. Continue them beyond an exit.
       if(code!==PAVING&&code!=='curb.straight.high')continue
-      const end=lengthToExit(target)
-      for(const turn of [0,90,180,270]){
-        const dir=(r+turn)%360
+      for(const [i,{dir,end,w}] of exits(target).entries()){
         for(const side of [-1,1]){
-          const corner=(turn/90+(side<0?3:0))%4
+          const corner=(i+(side<0?3:0))%4
           adjacentHeight=target.options?.arms?.[corner]?.walkHeightMm??target.options?.walkHeightMm
-          const offset=side*(roadWidth(target)+depth)/2
+          const offset=side*(w+depth)/2
           const joint=point(origin,dir,end,offset,z)
           offer(point(joint,dir,length/2,0,z),dir,segment(joint,dir,0,depth,z),
-            code===PAVING?'사거리 보도 연결':'사거리 연석 연결')
+            (ring?'회전교차로':'사거리')+(code===PAVING?' 보도 연결':' 연석 연결'))
         }
       }
       continue
@@ -365,18 +476,18 @@ function resolve(candidate,objects,step=100,reach=600){
       if(kerb&&kerbs[c][sign>0?1:0]!==kerbs[code][sign>0?0:1])continue
       const joint=sign*long/2
       offer(point(origin,r,joint+sign*length/2,0,z),r,segment(origin,r,joint,Math.min(depth,wide),z),
-        kerb?'연석 연결':'보도 연결')
+        kerb?'연석 연결':target.options?.site?'대지 옆에 맞춤':'보도 연결')
       if(code===PAVING){
         const normal=(r+90)%360
         offer(point(origin,r,0,sign*(wide+depth)/2,z),r,
-          segment(origin,normal,sign*wide/2,Math.min(long,length),z),'보도 나란히')
+          segment(origin,normal,sign*wide/2,Math.min(long,length),z),target.options?.site?'대지 옆에 맞춤':'보도 나란히')
       }
     }
   }
   return best||result
 }
 
-const api={resolve,size,grid,gridPoint,walkRun,crossingFit,overlappingCrossing,signalConflict,lostCrossings,hasRoad}
+const api={resolve,size,grid,gridPoint,walkRun,crossingFit,crossingSpot,crossingTaken,overlappingCrossing,signalConflict,lostCrossings,clearCrossings,hasRoad,isCrossing}
 global.AtlasSnap=api
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 })(typeof window!=='undefined'?window:globalThis)
