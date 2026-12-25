@@ -6795,8 +6795,18 @@ document.addEventListener('wheel',e=>{
 // press on 완료 within half a second did nothing. These surfaces follow the finger
 // themselves, so the browser needs no gesture there.
 const followed='#canvas,#mapCanvas,#finderCanvas,#parkMap,#compoundMap,#drawingTurn,#sunPad,#lightHours,.editing .stage>svg'
-for(const surface of document.querySelectorAll('#canvas,#mapCanvas,#finderCanvas,#parkMap,#compoundMap,#drawingStage,#drawingTurn,#lightPanel'))
- surface.addEventListener('touchmove',e=>{if(e.cancelable&&e.target.closest(followed))e.preventDefault()},{passive:false})
+const keepTouch=e=>{if(e.cancelable)e.preventDefault()}
+for(const surface of document.querySelectorAll('#canvas,#mapCanvas,#finderCanvas,#parkMap,#compoundMap,#drawingStage,#drawingTurn,#lightPanel')){
+ surface.addEventListener('touchmove',e=>{if(e.target.closest(followed))keepTouch(e)},{passive:false})
+ // A grip is drawn anew while it is dragged. The touch stays with the old one, which
+ // is out of the page by then, so its moves never reach the surface.
+ surface.addEventListener('touchstart',e=>{
+  const held=e.target
+  if(!held.closest(followed))return
+  held.addEventListener('touchmove',keepTouch,{passive:false})
+  for(const end of ['touchend','touchcancel'])held.addEventListener(end,()=>held.removeEventListener('touchmove',keepTouch),{once:true})
+ },{passive:true})
+}
 // Safari reports that pinch as a gesture with a scale of its own. It does so
 // for fingers on glass as well, which the touch view already follows.
 let spread=1
