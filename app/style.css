@@ -183,12 +183,13 @@ dialog::backdrop{background:#14181c66}
    be brushed away. */
 @media(max-width:480px){
 }
-/* One line also on a narrow phone. The height of a walk is in its settings as well. */
-@media(max-width:379px){
+/* One line on every phone, also with the wider letters of Android. The height of a
+   walk is in its settings as well. */
+@media(max-width:480px){
  :is(#objectTools,#pickTools) button,#pickName{padding-inline:5px}
  #pickTools :is(#pavingMode,#pavingRise){padding:1px;gap:1px}
 }
-@media(max-width:345px){
+@media(max-width:379px){
  #pickTools #pavingRise{display:none}
 }
 

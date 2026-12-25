@@ -38,6 +38,7 @@ failed = []
 for name, ok, text in results:
     if ok:
         continue
+    print('\n'.join(text.strip().splitlines()[-6:]))
     print('--- again, alone:', name, flush=True)
     again = run(name)
     if again[1]:
