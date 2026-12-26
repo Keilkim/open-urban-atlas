@@ -59,18 +59,19 @@ dialog::backdrop{background:#14181c66}
 #saveMenu p,#helpMenu p{font-size:var(--text);line-height:1.7;color:var(--muted)}
 #saveMenu small{display:block;margin-top:16px;font-size:var(--small);color:var(--muted)}
 
-/* What the drawing has to say: a caution or the reason for a refusal. */
-#warning,#obstacle{
+/* What the drawing has to say: a caution. */
+#warning{
  position:absolute;padding:7px 12px;border:1px solid currentColor;border-radius:var(--r2);background:var(--warnWash);color:var(--warn);
  box-shadow:var(--shadow);font-size:var(--text);font-weight:500;line-height:1.45;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere
 }
 #warning{left:50%;top:76px;transform:translateX(-50%);max-width:65%}
-#obstacle{top:82px;left:20px;max-width:min(395px,calc(100% - 290px));pointer-events:none}
-/* Beside the hand, where the press was refused. */
-#workspace #obstacle.atHand{right:auto;width:max-content;z-index:5}
-#workspace:has(>#obstacle:not([hidden])) :is(#warning,#hint){display:none}
+/* The reason for a refusal: red words alone, for a moment, instead of the hint. */
+#obstacle{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;z-index:5;pointer-events:none;text-align:center;word-break:keep-all;text-wrap:balance;color:var(--danger);font-size:calc(var(--text) + 2px);font-weight:700;line-height:1.45;transition:opacity .25s;
+ -webkit-text-stroke:4px var(--paper);paint-order:stroke fill}
+#obstacle.spent{opacity:0}
+#workspace:has(>#obstacle:not([hidden],.spent)) #hint{display:none}
 /* --under is the lower edge of the tool in the hand, see interface.js. */
-#workspace:has(>#pickTools:not([hidden])) :is(#warning,#obstacle){top:var(--under,128px)}
+#workspace:has(>#pickTools:not([hidden])) #warning{top:var(--under,128px)}
 #tiles .tile:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"])> :is(img,svg){background:#637582;border-radius:7px;padding:4px}
 .ouam .ouam-entry:is([data-code^="traffic_control.marking."],[data-code="crossing.zebra"],[data-code="crossing.assembly"]) .ouam-thumb{background:#637582!important}
 #tiles .tile>svg{pointer-events:none;overflow:visible}
@@ -105,7 +106,19 @@ dialog::backdrop{background:#14181c66}
 #highlight .extent{cursor:ew-resize;touch-action:none}
 #highlight .extent:hover circle:nth-of-type(2){filter:brightness(1.3);stroke-width:2.4}
 /* Building editing and the live plan constraint. */
-#ghost{opacity:.52}
+/* While the work of the last time is being read, no example in its place. */
+.opening :is(#world,#startHere,#nextSteps,#hint,#sceneTitle,#exampleNote){visibility:hidden}
+/* What the hand holds: dashed green where it fits, dashed red where not. */
+#ghost{--fits:#0a8f3c}
+#ghost.blocked{--fits:#e03238}
+#ghost .body,#ghost>.unit{opacity:.6}
+#ghost .verdict{fill:var(--fits);fill-opacity:.1;stroke:var(--fits);stroke-width:var(--line);stroke-dasharray:var(--dash);stroke-linejoin:round}
+#ghost .cross{display:none}
+#ghost.blocked .cross{display:inline}
+/* The ground that will carry it. Nothing in the hand, no ground to show. */
+#carrier path{fill:#0a8f3c;fill-opacity:.07;stroke:#0a8f3c;stroke-width:var(--line);stroke-linejoin:round}
+#workspace:not(.manipulating) #world:has(>#ghost:empty)>#carrier{display:none}
+#ghost .cross>g{transform:scale(var(--one));fill:var(--fits);stroke:#fff;stroke-width:2;stroke-linecap:round}
 #canvas .extent{cursor:grab;touch-action:none}
 #canvas .extent:active{cursor:grabbing}
 
@@ -141,7 +154,7 @@ dialog::backdrop{background:#14181c66}
 #workspace.manipulating :is(#inspector,#objectTools),#workspace.aiming :is(#inspector,#objectTools,#highlight){visibility:hidden;pointer-events:none}
 #workspace.aiming #canvas,#workspace.aiming .unit{cursor:crosshair}
 #workspace.manipulating #canvas{cursor:grabbing}
-#readout{position:absolute;pointer-events:none;background:var(--ink);color:white;padding:5px 10px;border-radius:var(--r);white-space:nowrap;font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;z-index:3}
+#readout{position:absolute;pointer-events:none;background:var(--ink);color:white;padding:5px 10px;border-radius:var(--r);width:max-content;max-width:calc(100% - 12px);word-break:keep-all;font-size:var(--small);font-weight:600;font-variant-numeric:tabular-nums;z-index:3}
 #readout.blocked{background:var(--danger)}
 #highlight [data-axis="2"].extent{cursor:ns-resize}
 #canvas[data-tool=pointer] .unit{cursor:grab}
@@ -164,7 +177,10 @@ dialog::backdrop{background:#14181c66}
 #pavingMode button{min-width:32px}
 #pavingRise{margin-left:4px}
 #pickTools #pavingRise button{flex:auto}
-#pavingRise:has([hidden]),#pavingMode[hidden],#turnObject[hidden],#turnPick[hidden],#pickTools #turnPick[hidden]{display:none}
+#gapOffer{display:flex;gap:4px}
+/* While a gap waits for its answer the bar only asks that question. */
+#pickTools:has(#gapOffer:not([hidden])) :is(#pickSettings,#pavingMode,#pavingRise,#turnPick,#finishPick){display:none}
+#gapOffer[hidden],#pavingRise:has([hidden]),#pavingMode[hidden],#turnObject[hidden],#turnPick[hidden],#pickTools #turnPick[hidden]{display:none}
 @media(max-width:720px),(max-height:490px){
  #aimTools,#pickTools{top:62px;left:var(--inset)}
  #objectTools,#pickTools{max-width:calc(100% - 2*var(--inset))}
@@ -176,8 +192,8 @@ dialog::backdrop{background:#14181c66}
  /* It stands beside 턱 15 cm, and the bar has to stay one line high. */
  #flatHeight span{display:none}
  #restorePart{height:40px}
- #obstacle,#warning{left:var(--inset);right:var(--inset);top:62px;transform:none;max-width:none;width:fit-content;font-size:var(--small);padding:6px 9px}
- #workspace:has(>#pickTools:not([hidden])) :is(#warning,#obstacle){top:var(--under,116px)}
+ #warning{left:var(--inset);right:var(--inset);top:62px;transform:none;max-width:none;width:fit-content;font-size:var(--small);padding:6px 9px}
+ #workspace:has(>#pickTools:not([hidden])) #warning{top:var(--under,116px)}
 }
 /* One line on a phone: a slope has a grip for its height, and what a brush did can
    be brushed away. */

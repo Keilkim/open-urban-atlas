@@ -61,8 +61,17 @@ for(const [code,axes] of Object.entries(S.rows)){
   // A grip stops at the ends and lands on an allowed size.
   const item=load(code,{}).objects[0],info=H.spans(item).find(s=>s.key===a.key)
   for(const travel of [-1e6,-1234,777,1e6]){
-   const n=H.resized(item,info,1,travel,0).options[a.key]
+   const n=H.resized(item,info,1,travel,0).options[a.key]??a.length
    assert.equal(S.fit(a,n),n,'grip leaves an allowed size: '+n)
+  }
+  // The size that is said after typing is the size that it has.
+  for(let i=0;i<=40&&a.max;i++){
+   const mm=Math.round(a.min-a.step+(a.max-a.min+2*a.step)*i/40),options={},scale=a.unit?1:1000
+   const field={dataset:{size:a.key},value:String(mm/scale),valueAsNumber:mm/scale},said=S.typed(code,options,field)
+   S.choose(code,options,field)
+   assert.ok(Math.abs(said.to*scale-S.of(code,options)[a.key])<1e-6,code+' '+a.key+' '+mm+': says '+said.to)
+   assert.equal(said.same,S.of(code,options)[a.key]===a.length)
+   assert.equal(S.typed(code,options,field).same,true)
   }
   // Careless typing and scenes saved under other limits.
   assert.equal(S.fit(a,-5),a.min)

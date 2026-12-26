@@ -8,12 +8,20 @@ const rows={
   {axis:0,key:'widthMm',label:'길이',length:30000,min:6000,max:86000,step:100},
   {axis:1,key:'depthMm',label:'폭',length:16000,min:4000,max:40000,step:1000},
   {axis:null,key:'walk',label:'산책로',length:'both',values:['both','stones','one','other','none'],names:['양쪽','양쪽과 징검다리','한쪽','반대쪽','없음']}
+ ],
+ // Drawn sizes, no law gives any. Bays of the scaffold are 2.4 m, storeys 3.1 m.
+ 'building.construction':[
+  {axis:0,key:'widthMm',label:'폭',length:14400,min:7200,max:48000,step:2400},
+  {axis:1,key:'depthMm',label:'깊이',length:9600,min:7200,max:33600,step:2400},
+  {axis:2,key:'heightMm',label:'높이',length:10900,min:4700,max:48100,step:3100}
  ]
 }
 // Names that set several sizes at once. The first one is the default size.
 // A size that no name mentions, such as a length someone dragged, stays.
 const kinds={
- 'water.stream':{'산책로 하천':{},'동네 개천':{depthMm:10000,walk:'one'},'좁은 물길':{depthMm:5000,walk:'none'},'넓은 하천':{depthMm:40000}}
+ 'water.stream':{'산책로 하천':{},'동네 개천':{depthMm:10000,walk:'one'},'좁은 물길':{depthMm:5000,walk:'none'},'넓은 하천':{depthMm:40000}},
+ 'building.construction':{'3층 공사':{},'작은 집 공사':{widthMm:9600,depthMm:7200,heightMm:7800},'7층 공사':{widthMm:19200,depthMm:14400,heightMm:23300},
+  '큰 건물 공사':{widthMm:36000,depthMm:19200,heightMm:38800}}
 }
 // Floors people stand on, in mm above the ground, and 0 for a roof on posts.
 // With railings or a roof, the drawing starts its far half with
@@ -68,6 +76,14 @@ function controls(code,options){
   select(a.key,a.values.map((n,i)=>[n,[a.axis==null?'':metre(n),a.names?a.names[i]:a.axis==null?n:''].filter(Boolean).join(' · '),n===now[a.key]])):
   ' ('+(a.unit||'m')+')<input type="number" inputmode="decimal" class="lotNumber" data-size="'+a.key+'" min="'+a.min/scale(a)+'" max="'+a.max/scale(a)+'" step="'+a.step/scale(a)+'" value="'+now[a.key]/scale(a)+'">')+'</label>').join('')
 }
+// The size that a typed number gives, as it is shown in the field, and the step
+// between two sizes. Whoever talks about a size asks here, never the step alone:
+// the storeys of a building are counted from its lowest height, not from 0.
+const asked=(a,field)=>fit(a,field.valueAsNumber*scale(a))
+function typed(code,options,field){
+ const a=axes(code).find(a=>a.key===field.dataset.size),to=asked(a,field)
+ return {to:to/scale(a),step:a.step/scale(a),same:to===(options[a.key]??a.length)}
+}
 // What someone chose in one of those fields. Default sizes are not stored.
 // An emptied number changes nothing.
 function choose(code,options,field){
@@ -80,7 +96,7 @@ function choose(code,options,field){
  }
  const a=axes(code).find(a=>a.key===key)
  if(a.values)put(a,a.values[field.selectedIndex])
- else if(field.value)put(a,field.valueAsNumber*scale(a))
+ else if(field.value)put(a,asked(a,field))
 }
-root.AtlasSizes={rows,kinds,stand,axes,fit,of,key,read,controls,choose}
+root.AtlasSizes={rows,kinds,stand,axes,fit,of,key,read,controls,typed,choose}
 })(globalThis)

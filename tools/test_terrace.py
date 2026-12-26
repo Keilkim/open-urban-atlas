@@ -352,7 +352,7 @@ def brink(v):
             p.mouse.move(at[0] - 4, at[1])
             p.mouse.move(*at)
             p.wait_for_timeout(60)
-            assert reason in p.inner_text('#obstacle') and not p.locator('#ghost .unit').count(), (code, place, p.inner_text('#obstacle'))
+            assert reason in p.inner_text('#obstacle') and p.locator('#ghost.blocked .verdict').count() == 1, (code, place, p.inner_text('#obstacle'))
             v.press(at)
             assert v.rows() == before, (code, place)
     # Street in sight and the wall beside it still take one.

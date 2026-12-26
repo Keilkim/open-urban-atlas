@@ -32,7 +32,8 @@
     for (let i=1; i<points.length; i++) {
       const a=points[i-1], b=points[i];
       const covers=s=>s.a<=a && s.b>=b;
-      if (holes.some(covers)) continue;
+      // Rounding can leave a run of no length, which a round line end shows as a dot.
+      if (b-a<1e-6 || holes.some(covers)) continue;
       const roads=spans.filter(covers);
       const baseZ=roads.length ? Math.max(...roads.map(s=>s.baseZ)) : null;
       if (baseZ!==null && height<=baseZ) continue; // The road already draws the flush edge.

@@ -157,8 +157,8 @@ def check(browser, name):
     assert page.is_visible('#filters') and page.is_hidden('#choiceList')
     click('#motionFilterButton')
     click('#choiceList [data-value="dynamic"]')
-    assert cards.count() == 23 + approved
-    for code in ['road.island', 'street_furniture.construction_fence']:
+    assert cards.count() == 24 + approved
+    for code in ['road.island', 'street_furniture.construction_fence', 'building.construction']:
         assert page.locator(f'#tiles .tile[data-code="{code}"]').count() == 1
     assert cards.evaluate_all('els=>els.every(el=>AtlasPalette.dynamic(el.dataset.code))')
     click('#filterToggle')

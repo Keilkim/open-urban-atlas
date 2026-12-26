@@ -81,6 +81,21 @@ for(const code of solo)for(const turn of [0,90,180,270])for(const angle of [0,27
  assert.ok(Math.hypot(...next.position.map((n,i)=>n-second.position[i]))<=Math.max(...C.feet(first).map(({box:[l,t,r,b]})=>Math.min(r-l,b-t)))+3000,code+' stays at hand')
  things++
 }
+// Trees that move aside by themselves keep their leaves apart as well, a mast or a
+// bench next to a tree needs no more than its foot.
+for(const code of ['sapling','cherry','zelkova','plane','ginkgo','tree'].map(n=>'landscape.'+n))for(const angle of [0,27])for(const at of [[0,0],[300,-200],[-900,100]]){
+ const options=angle?{mapAngleDeg:angle}:{},first=make(code,0,0,0,options),second=make(code,...at,0,options),size=Math.max(...ATLAS.items[code].design.dimensions.slice(0,2))
+ const find=crowns=>{
+  const {boxes,walls,limit,back}=F.around([first],second,false,crowns),step=F.beside(boxes,walls,limit,by=>!C.check([first],null,moved(second,back(by).map(Math.round))))
+  return step&&Math.hypot(...moved(second,back(step).map(Math.round)).position.slice(0,2))
+ }
+ const near=find(false),clear=find(true)
+ assert.ok(near<size&&clear>=1.15*size-2,code+' at '+[angle,at]+': '+near+' and '+clear)
+}
+{
+ const tree=make('landscape.plane',0,0),bench=make('street_furniture.bench',200,0),said=crowns=>JSON.stringify(F.around([tree],bench,false,crowns))
+ assert.equal(said(true),said(false))
+}
 // From the street to the kerb, also out of its middle, and out of a junction to
 // behind the round corner. In a lane a car only goes forward or back, and it
 // keeps its distance.

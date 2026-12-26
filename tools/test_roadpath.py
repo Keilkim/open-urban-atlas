@@ -186,13 +186,18 @@ def check(browser, source):
         draw((-14400,5000),(9000,5000))
         rows=capture()['objects']
         assert [o['position'][1] for o in rows]==[-9000,5000],rows
-        # A slanted stroke bends once and ends under the hand.
+        # A slanted stroke without a turn of the hand is one straight street, along
+        # the side that it follows further. It ends level with the hand.
         reset()
         brush('road.straight')
         draw((-11000,-9000),(9000,8000))
         slant=capture()['objects']
-        assert [o['rotation'] for o in slant]==[0,90] and count('road-bend')==2,slant
-        assert slant[1]['position'][0]==9000
+        assert [o['rotation'] for o in slant]==[0] and not count('road-bend'),slant
+        assert slant[0]['position']==[-1000,-9000,0] and slant[0]['options']['lengthMm']==27200,slant
+        reset()
+        brush('road.straight')
+        draw((-9000,-11000),(8000,9000))
+        assert [o['rotation']%180 for o in capture()['objects']]==[90]
 
         # R holds the brush to one direction, then the other, then lets go.
         reset()
@@ -212,8 +217,9 @@ def check(browser, source):
         assert sorted(turned)==[0,90],turned
         p.keyboard.press('r')
         assert label().endswith('자유')
-        draw((-11000,-9000),(9000,8000))
-        assert [o['rotation'] for o in capture()['objects']]==[0,90]
+        # A turn of the hand is a turn of the street.
+        draw((-11000,-9000),(9000,-9000),(9000,8000))
+        assert [o['rotation'] for o in capture()['objects']]==[0,90] and count('road-bend')==2
 
         # A chosen width stays with the brush, also beside a street of
         # another width and after the brush was put down.

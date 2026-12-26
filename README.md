@@ -95,12 +95,12 @@
 
 ### 웹에서 원하는 구역 불러오기
 
-1. **지도에서 만들기 → OSM 장소 검색**에서 장소·주소, 위도와 경도 또는 OpenStreetMap 지도 주소로 이동합니다. 장소를 검색했다면 결과에서 이동할 곳을 선택하거나 기존 구역을 유지하세요. 선택 영역이 화면 밖이면 해당 영역으로 돌아가거나 화면 중앙에 새로 선택하세요.
+1. **지도에서 만들기 → OSM 장소 검색**에서 장소·주소, 위도와 경도 또는 OpenStreetMap 지도 주소로 이동합니다. 장소 이름은 입력하는 대로 결과가 나옵니다. 결과에서 이동할 곳을 선택하거나 기존 구역을 유지하세요. 선택 영역이 화면 밖이면 해당 영역으로 돌아가거나 화면 중앙에 새로 선택하세요.
 2. 지도를 끌어 원하는 곳을 가운데에 둡니다. 선택 구역이 따라옵니다. 모양을 직접 정하려면 사각형, 원, 다각형 중 하나를 고르고 경계를 그립니다. 그린 구역이 화면 밖으로 나가면 새 자리에 다시 잡히고, **이전 구역으로**를 누르면 돌아갑니다. 다각형은 꼭짓점을 차례로 찍고 **다각형 완성**을 누르세요. 가로와 세로는 각각 최대 1.5 km입니다.
 3. **선택 영역 불러오기**를 누르고 미리보기에서 도로와 건물, 공원과 산책로를 확인하세요. 자료가 너무 많으면 영역을 줄이세요. 상세 지도가 20초 안에 오지 않거나 실패하면 같은 구역을 간편 지도로 엽니다. 처음부터 빨리 열려면 **간편 지도로 불러오기**를 누르세요. 간편 지도는 화면 표시용으로 단순화된 자료여서 작은 시설물과 길의 속성, 이름이 생략되거나 경계가 나뉠 수 있습니다.
 4. 원은 64개 점으로 근사하고 다각형은 오목한 모양을 포함해 64점까지 지원합니다. 도로와 길은 중심선, 시설물은 배치 기준점으로 선별하므로 도로 폭이나 나뭇가지가 경계 밖으로 나갈 수 있습니다. 큰 공원의 경계가 보이지 않으면 공원 외곽이 들어오도록 넓혀 보세요.
 
-웹에서는 장소 검색을 열면 보이는 구역의 배경 지도를 [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)에서 받습니다. 직접 입력한 좌표와 지도 주소는 브라우저에서 해석합니다. [지도 API](api/map.mjs)는 국내 OSM 장소 목록에서 먼저 찾고 결과 옆에 기준일을 표시합니다. 검색용 중심점이 실제 입구와 다를 수 있습니다. 목록에 없거나 **주소·다른 장소 검색**을 누를 때만 [Photon](https://github.com/komoot/photon)에 검색어를 보냅니다. 상세 조회는 경계 사각형 좌표를 [VK Maps의 Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage)(러시아)에 전달합니다. 실패하거나 8초 안에 오지 않으면 [Private.coffee가 운영하는 Overpass](https://overpass.private.coffee/)(오스트리아)에도 전달해 먼저 온 자료를 씁니다. 둘 다 응답하지 않으면 간편 지도로 바꿔 엽니다. 간편 조회는 해당 구역의 타일 번호를 [OpenFreeMap](https://openfreemap.org/)에 보냅니다. 두 방식 모두 작업 장면과 다각형의 꼭짓점 목록은 보내지 않습니다. 민감한 위치는 파일로 작업하세요.
+웹에서는 장소 검색을 열면 보이는 구역의 배경 지도를 [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)에서 받습니다. 직접 입력한 좌표와 지도 주소는 브라우저에서 해석합니다. [지도 API](api/map.mjs)는 국내 OSM 장소 목록에서 먼저 찾고 결과 옆에 기준일을 표시합니다. 검색용 중심점이 실제 입구와 다를 수 있습니다. 입력하는 동안에는 이 목록에서만 찾습니다. 목록에 없는 곳을 Enter나 **검색**으로 찾거나 **주소·다른 장소 검색**을 누를 때만 [Photon](https://github.com/komoot/photon)에 검색어를 보냅니다. 상세 조회는 경계 사각형 좌표를 [VK Maps의 Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage)(러시아)에 전달합니다. 실패하거나 8초 안에 오지 않으면 [Private.coffee가 운영하는 Overpass](https://overpass.private.coffee/)(오스트리아)에도 전달해 먼저 온 자료를 씁니다. 둘 다 응답하지 않으면 간편 지도로 바꿔 엽니다. 간편 조회는 해당 구역의 타일 번호를 [OpenFreeMap](https://openfreemap.org/)에 보냅니다. 두 방식 모두 작업 장면과 다각형의 꼭짓점 목록은 보내지 않습니다. 민감한 위치는 파일로 작업하세요.
 
 간편 지도 자료는 [OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://www.openmaptiles.org/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)에서 제공합니다.
 

@@ -7,11 +7,12 @@
  display:flex;align-items:center;gap:8px;padding:3px 4px 3px 12px;border:1px solid var(--edge);border-radius:var(--r2);background:var(--paper);box-shadow:var(--shadow)
 }
 .narrow #exampleNote{flex-direction:column;gap:3px;padding:6px 6px 5px}
-#keepExample{pointer-events:auto;font-size:var(--small);padding:5px 9px;min-height:32px;border:1px solid var(--edge)}
+#keepExample,#resumeLast{pointer-events:auto;font-size:var(--small);padding:5px 9px;min-height:32px}
+#keepExample{border:1px solid var(--edge)}
 /* The example is there to be left: point at the way out without a colour of its own. */
 #blank.suggested{box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
 @media(max-width:720px),(max-height:490px){
- #keepExample{min-height:40px}
+ #keepExample,#resumeLast{min-height:40px}
 }
 #offerFolder{background:var(--paper);border:1px solid var(--edge);margin:6px 14px 12px;min-height:36px}
 #offerFolder:not([hidden])+.libraryFoot{display:none}

@@ -9,7 +9,7 @@ const shelves=[
 const first={
  all:['road.straight','sidewalk.paving','road.intersection.four_way','building.commercial','building.villa','landscape.sapling','people.walking'],
  road:['road.straight','sidewalk.paving','water.stream','crossing.assembly','crossing.footbridge','curb.ramp','road.intersection.four_way'],
- building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school','building.public'],
+ building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school','building.construction','street_furniture.construction_fence','street_furniture.construction_gate','building.public'],
  landmark:['landmark.lotte_world_tower','landmark.n_seoul_tower','landmark.building_63','landmark.gwanghwamun','landmark.sungnyemun','landmark.ddp','landmark.national_assembly','landmark.trade_tower','landmark.jongno_tower'],
  nature:['landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
  transit:['vehicle.bus','vehicle.car','vehicle.taxi','vehicle.bicycle','transit.bus_stop.assembly','transit.subway_entrance','transit.subway_elevator','transit.subway_vent'],
@@ -34,7 +34,7 @@ const details=[
 function available(code,query=''){
  // The floor of a court belongs to its set.
  if(automatic(code)||code.endsWith('_floor')||code==='landscape.tree_support'||code==='road.curve')return false
- return !!query.trim()||!details.includes(code)&&!window.AtlasMounts.label(code)
+ return !!query.trim()||!details.includes(code)&&(code==='street_furniture.construction_gate'||!window.AtlasMounts.label(code))
 }
 function basic(code){return first.all.includes(code)||/^(drawing|community|library)\./.test(code)}
 function additions(host){

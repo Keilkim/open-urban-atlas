@@ -7,6 +7,11 @@ const rot=globalThis.AtlasBearing?.rot||R.rot,angle=globalThis.AtlasBearing?.ang
 const signal='traffic_control.signal.',pole=signal+'pole',post='utility.pole',wire='utility.wire'
 const camera='utility.camera',road='road.straight',mark='traffic_control.marking.'
 const treeDrain='drainage.tree_pit'
+// An entrance takes the place of three panels in the row of a site fence, with one
+// left at either end or none.
+const siteFence='street_furniture.construction_fence',siteGate='street_furniture.construction_gate',PANEL=2400
+const gateSlots=host=>Array.from({length:Math.max(0,(host.options.repeat||1)-2)},(_,i)=>(i-((host.options.repeat||1)-3)/2)*PANEL)
+const gateSlot=(host,x)=>gateSlots(host).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0]
 const railing='building.rooftop.railing',roof=c=>c.startsWith('building.rooftop.')
 const walls=['building.storefront','building.air_conditioner','building.awning','signage.store','signage.address','signage.banner']
 const poles=[post,pole,'street_furniture.streetlight']
@@ -14,11 +19,11 @@ const sockets=new Map(R.expand(R.create('s',signal+'assembly',0,0)).parts
  .filter(p=>p.code!==pole).map(p=>[p.code,p.position]))
 const label=c=>!c?'':sockets.has(c)?'신호등 지주':c==='utility.pole_attachment'?'전주':
  c===wire?'가까운 두 전주':c===camera?'기둥 또는 건물 외벽':roof(c)?'건물 옥상':
- walls.includes(c)?'건물 외벽':c===treeDrain?'가로수':c.startsWith(mark)?'차도':surfaceLabel(c)||''
+ walls.includes(c)?'건물 외벽':c===siteGate?'공사장 울타리':c===treeDrain?'가로수':c.startsWith(mark)?'차도':surfaceLabel(c)||''
 const instruction=c=>c===wire?'전주를 두 개 놓고 한쪽을 누르면 가까운 전주와 연결돼요.':
  roof(c)&&c!=='building.rooftop.antenna'?'평평한 옥상이 있는 건물을 누르세요.':
  label(c)+'에만 설치할 수 있어요. '+(sockets.has(c)?'신호등 지주를 누르세요.':
- roof(c)||walls.includes(c)?'건물을 누르세요.':'설치할 곳을 누르세요.')
+ roof(c)||walls.includes(c)?'건물을 누르세요.':c===siteGate?'세 칸(7.2 m) 이상 이어진 울타리를 누르세요.':'설치할 곳을 누르세요.')
 const dimensions=c=>globalThis.ATLAS.items[c].design.dimensions
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const constrain=(v,span)=>clamp(v,-Math.max(0,span)/2,Math.max(0,span)/2)
@@ -31,6 +36,7 @@ function accepts(code,host){
  if(!host||!label(code))return false
  const c=host.code
  if(surface(code))return surfaceAccepts(code,host)
+ if(code===siteGate)return c===siteFence&&(host.options.repeat||1)>=3
  if(code===treeDrain)return globalThis.AtlasAvenue.isTree(c)
  if(sockets.has(code))return c===pole
  if(code===wire||code==='utility.pole_attachment')return c===post
@@ -292,7 +298,9 @@ function surfacePose(code,h,m,options){
    const test=worldHit(h,x+u,y+v)
    if(test?.priority!==2||test.z!==hit.z)return
   }
-  return {offset:[x,y,hit.z-h.position[2]],turn}
+  // Before the entrance of a building site the paving lies as low as the street.
+  const low=h.gaps?.find(g=>g.z!=null&&x>g.from&&x<g.to)
+  return {offset:[x,y,(low?low.z:hit.z)-h.position[2]],turn}
  }
  const width=2*roadHalf(h)
  const length=junction?width+30000:h.code===road?h.options.lengthMm||7200*(h.options.repeat||1):dimensions(h.code)[0]
@@ -344,8 +352,50 @@ function fitTactile(items,objects){
  }
  return null
 }
-function contact(code,host,point,view,objects,rotation){
+// The panel under the hand, also where the hand is high up on the fence.
+function gateAim(host,point,view){
+ const [x,y]=local(host,point),[sx,sy]=rot([1,1],45-view-angle(host))
+ return x+(Math.abs(sy)>.01?clamp(-y/sy,0,2400):0)*sx
+}
+const siteWay=(host,x,objects,self,shapes)=>{
+ const mount={id:host.instanceId,x},gate={instanceId:self||'site-gate',code:siteGate,options:{mount}}
+ return globalThis.AtlasConstraints.gateIssue(objects.filter(o=>o.instanceId!==self),[{...gate,...pose(siteGate,mount,host,null,gate.options)}],shapes)
+}
+// Where something stands in the way to the street, the next free place is taken.
+function gateContact(host,point,view,objects,self,shapes){
+ const x=gateAim(host,point,view)
+ const taken=objects.filter(o=>o.instanceId!==self&&o.options?.mount?.id===host.instanceId).map(o=>o.options.mount.x)
+ const free=gateSlots(host).filter(n=>taken.every(t=>Math.abs(t-n)>3*PANEL-1)).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))
+ if(!free.length)return {id:host.instanceId,x:NaN}
+ const open=free.filter(n=>Math.abs(n-free[0])<=3*PANEL+1).find(n=>!siteWay(host,n,objects,self,shapes))
+ return {id:host.instanceId,x:open??free[0]}
+}
+// Why an entrance goes to `x` and not where the hand is. Empty where it does.
+function gateDetour(host,point,view,objects,self,x,shapes){
+ const wish=gateSlot(host,gateAim(host,point,view))
+ if(wish===x)return ''
+ const shut=siteWay(host,wish,objects,self,shapes),wall=objects.find(o=>o.instanceId===shut?.blockerId),{josa,nameOf}=globalThis.AtlasConstraints
+ return wall?josa(nameOf(wall),'가','이')+' 앞을 막아요.':shut?shut.message.split('. ')[0]+'.':'다른 입구가 있어요.'
+}
+// The parts of a fence that an entrance at `x` takes the place of.
+const gatePanels=(host,x)=>R.expand(host).parts.filter((_,i)=>
+ Math.abs((i-((host.options.repeat||1)-1)/2)*PANEL-gateSlot(host,x))<1.5*PANEL-1)
+// A fence that gets longer or shorter keeps its entrances where they stand.
+function holdGates(objects,before,after){
+ if(before.code!==siteFence||before.options.repeat===after.options.repeat)return {changes:[]}
+ const changes=[]
+ for(const o of objects)if(o.code===siteGate&&o.options.mount?.id===before.instanceId){
+  const [x]=local(after,o.position),at=gateSlot(after,x),mount={...o.options.mount,x:at}
+  if(at==null||Math.abs(at-x)>PANEL/2+1||changes.some(c=>Math.abs(c.options.mount.x-at)<3*PANEL-1))
+   return {blockerId:o.instanceId,message:'입구가 있는 칸까지는 줄일 수 없어요. 입구를 먼저 옮기거나 지워 주세요.'}
+  const options={...o.options,mount}
+  changes.push({...o,options,...pose(siteGate,mount,after,null,options)})
+ }
+ return {changes}
+}
+function contact(code,host,point,view,objects,rotation,self,shapes){
  if(!accepts(code,host))return
+ if(code===siteGate)return gateContact(host,point,view,objects,self,shapes)
  if(surface(code)){
   const m=surfaceContact(code,host,point,view,rotation)
   if(m&&walk(code)&&objects){
@@ -376,6 +426,9 @@ function pose(code,m,host,end,options={}){
   if(!fit)return
   offset=fit.offset
   turn=fit.turn
+ }else if(code===siteGate){
+  if(!Number.isFinite(m.x))return
+  offset=[gateSlot(host,m.x),0,0]
  }else if(sockets.has(code))offset=sockets.get(code)
  else if(code===treeDrain)offset=[0,0,0]
  else if(code===wire){
@@ -429,6 +482,10 @@ function read(code,raw){
  if(code===wire){
   if(typeof raw.end!=='string'||raw.end.length>80)error()
   m.end=raw.end
+ }
+ if(code===siteGate){
+  if(!Number.isFinite(raw.x)||Math.abs(raw.x)>1e5)error()
+  m.x=raw.x
  }
  const planar=code.startsWith(mark)||surface(code)
  if(roof(code)||walls.includes(code)||code===camera&&raw.block!==undefined||planar){
@@ -488,6 +545,15 @@ function follow(objects,strict=false){
      o.options.widthMm!==options.widthMm||o.options.roadWidthMm!==options.roadWidthMm)
    objects[i]={...o,...next,options}
  }
+}
+// What hangs on the things that move, where it will hang then. For a preview of the
+// move: the list itself stays as it is.
+function riders(objects,changes){
+ const next=new Map(changes.map(o=>[o.instanceId,o]))
+ if(!objects.some(o=>o.options?.mount&&!next.has(o.instanceId)&&next.has(rootId(o.options.mount.id))))return []
+ const all=objects.map(o=>next.get(o.instanceId)||o),known=new Set(objects.concat(changes))
+ follow(all)
+ return all.filter(o=>!known.has(o))
 }
 // Validate the full proposed network. Restricting the check to a selected
 // road misses the other arm of a bend, joined road sections and curb cuts.
@@ -636,5 +702,5 @@ function rebindRoads(objects,removed,roads){
   }
  }
 }
-return {label,instruction,accepts,contact,pose,surface,walk,fitTactile,surfaceIssue,read,follow,relations,rebindRoads,splitSupport,sizeIssue,rootId,wire,wireShape,wireSpans,wireSag,poles}
+return {gateSlot,gatePanels,gateDetour,riders,holdGates,siteGate,siteFence,label,instruction,accepts,contact,pose,surface,walk,fitTactile,surfaceIssue,read,follow,relations,rebindRoads,splitSupport,sizeIssue,rootId,wire,wireShape,wireSpans,wireSag,poles}
 })()

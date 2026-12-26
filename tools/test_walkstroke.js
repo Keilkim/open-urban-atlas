@@ -54,13 +54,15 @@ function sound(objects,plan){
  return next
 }
 
-// The strip follows the hand in every direction: about as long as the drag,
-// 3 m wide, under the press and under the release.
+// A straight drag in any direction is one straight strip along its nearer axis:
+// about as long as the hand went that way, 3 m wide and under the press.
 for(let angle=0;angle<360;angle+=15)for(const length of [4000,9500,26000]){
  const p=[120,-340],q=p.map((v,i)=>v+Math.round(length*(i?Math.sin:Math.cos)(angle*Math.PI/180)))
  const plan=draw([],[p,q])
  sound([],plan)
- const along=Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])
+ const far=q.map((v,i)=>Math.abs(v-p[i])),along=Math.max(...far),wide=[0,1].map(u=>new Set(boxes(plan).map(b=>b[1-u])).size===1),u=length<4500||wide[0]!==wide[1]?wide[far[1]>far[0]?1:0]?far[1]>far[0]?1:0:wide[1]?1:0:far[1]>far[0]?1:0
+ assert.equal(new Set(boxes(plan).map(b=>b[1-u])).size,1,'one straight strip '+angle+' '+length)
+ q[1-u]=p[1-u]
  assert.ok(total(boxes(plan))/1e6>.75*3*(along/1000)&&total(boxes(plan))/1e6<3*(along/1000)+20,angle+' '+length)
  for(const at of [p,q])assert.ok(boxes(plan).some(b=>at.every((v,i)=>v>=b[i]-1700&&v<=b[i+2]+1700)),angle+' '+length)
  assert.ok(plan.tiles.every(o=>o.options.repeat===1&&!o.options.lengthMm))

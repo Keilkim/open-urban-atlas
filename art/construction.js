@@ -52,16 +52,26 @@ function gate(p){
 
 // Render each storey from the far columns forward, then wrap the two
 // visible elevations with independent scaffolds and translucent mesh.
+// Columns stand about 4 m apart, a bay of the scaffold is 2.4 m wide.
 function frame(p){
+  const {widthMm:w,depthMm:d,heightMm:h}=p.size
+  const floors=Math.round((h-1600)/3100),top=300+3100*floors
   const concrete='#c5c9c5',shadow='#75818b',wood='#bc855a'
   const posts=[]
-  for(const x of [-6300,-2100,2100,6300])for(const y of [-3900,0,3900])
-    posts.push({x,y})
+  const row=(length,gap)=>{
+    const n=Math.max(1,Math.round(length/gap))
+    return Array.from({length:n+1},(_,i)=>length*i/n-length/2)
+  }
+  const xs=row(w-1800,4200),ys=row(d-1800,3900)
+  // Nobody sees the columns deep inside a large building.
+  const near=(i,n,s)=>s>0?n-1-i:i
+  for(const [i,x] of xs.entries())for(const [j,y] of ys.entries())
+    if((near(i,xs.length,p.sx)<4||near(j,ys.length,p.sy)<3)&&(Math.abs(x)>1750||Math.abs(y)>1570))posts.push({x,y})
   posts.push({x:0,y:0,core:true})
   posts.sort((a,b)=>(a.x-b.x)*p.dx+(a.y-b.y)*p.dy)
-  const slab=z=>p.box(-6700,-4300,z,13400,8600,300,'roofFill',28)
+  const slab=z=>p.box(500-w/2,500-d/2,z,w-1000,d-1000,300,'roofFill',28)
   slab(0)
-  for(let floor=0;floor<3;floor++){
+  for(let floor=0;floor<floors;floor++){
     const z=300+floor*3100
     for(const {x,y,core} of posts){
       if(core){
@@ -71,36 +81,36 @@ function frame(p){
     }
     slab(z+2800)
   }
-  const top=9600
   for(const {x,y,core} of posts){
     if(core){
-      for(const [a,b] of [[-3350,540],[1890,-2110]]){
+      for(const [a,b] of [[Math.max(-3350,700-w/2),540],[Math.min(1890,w/2-3000),-2110]]){
         for(let i=0;i<3;i++)p.box(a,b+260*i,top,2300,220,230,wood,14)
         for(const dx of [390,1910])p.box(a+dx,b,top+230,80,740,28,steel,5)
       }
       continue
     }
-    for(const dx of [-150,150])p.line([[x+dx,y,top],[x+dx,y,10900]],'#a25c3e',37)
-    for(const z of [10020,10580])p.line([[x-150,y,z],[x+150,y,z]],'#a25c3e',25)
+    for(const dx of [-150,150])p.line([[x+dx,y,top],[x+dx,y,top+1300]],'#a25c3e',37)
+    for(const z of [top+420,top+980])p.line([[x-150,y,z],[x+150,y,z]],'#a25c3e',25)
   }
   for(const front of [true,false]){
-    const at=front?(u,z)=>[u,p.sy*4740,z]:(u,z)=>[p.sx*7140,u,z]
-    const bays=front?6:4,start=-1200*bays
+    const at=front?(u,z)=>[u,p.sy*(d/2-60),z]:(u,z)=>[p.sx*(w/2-60),u,z]
+    const bays=(front?w:d)/2400,start=-1200*bays
     for(let i=0;i<bays;i++){
       const a=start+i*2400,b=a+2400
-      if(i%2)for(const z of [3400,6500])
+      if(i%2)for(let z=3400;z<top;z+=3100)
         p.line([at(a,z),at(b,z+3100)],steel,48)
-      if(i>0)p.poly([at(a,3400),at(b,3400),at(b,10400),at(a,10400)],'glassFill',10,1,.54)
+      if(i>0)p.poly([at(a,3400),at(b,3400),at(b,top+800),at(a,top+800)],'glassFill',10,1,.54)
     }
     for(let i=0;i<=bays;i++){
       const u=start+i*2400
-      p.line([at(u,0),at(u,10700)],steel,62)
+      p.line([at(u,0),at(u,top+1100)],steel,62)
     }
-    for(const z of [3400,4950,6500,8050,9600,10100,10600])
-      p.line([at(start,z),at(-start,z)],z>9600?amber:steel,54)
+    for(let z=3400;z<=top;z+=1550)p.line([at(start,z),at(-start,z)],steel,54)
+    for(const z of [top+500,top+1000])p.line([at(start,z),at(-start,z)],amber,54)
     if(front&&p.sy>0){
-      p.poly([at(-2600,6980),at(2600,6980),at(2600,7780),at(-2600,7780)],cream,19)
-      p.text(0,4741,7380,'안 전 제 일',570,teal)
+      const z=top-2620
+      p.poly([at(-2600,z),at(2600,z),at(2600,z+800),at(-2600,z+800)],cream,19)
+      p.text(0,d/2-59,z+400,'안 전 제 일',570,teal)
     }
   }
 }

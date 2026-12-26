@@ -14,6 +14,8 @@ Sizes and law of a thing: `python3 .claude/skills/korean-urban-assets/scripts/ru
 | a junction set in named sizes | 회전교차로 | `app/roundabout.js` |
 | a building of several volumes | 14 public buildings | `app/civicplans.js`, painter `app/civic.js` |
 | a set with its own floor | 놀이터, 농구장, 풋살장 | `app/kits.js` `function yard(` |
+| a catalogue building with a height, resized by a table row | 공사 중인 건물 | `app/sizes.js`, `art/construction.js` |
+| stands only in another thing and opens the sidewalk before it | 공사장 입구 in 공사장 울타리 | `app/mounts.js` `gateContact`, `app/access.js` `siteEntry`, `app/constraints.js` `gateIssue` |
 
 ## 1. Choose the route
 
@@ -240,6 +242,10 @@ test_interface and test_layers always open two pages. For one: `python3 -B -c "i
 - A resized copy has a slightly thinner outline than the default size. [P]
 - No test checks the numbers of drawings and sets in `README.md` `가지 묶음` and `도형 1` and `docs/usability.md` `개 묶음`.
 - Map import with new drawings. [N]
+- A drawing that becomes resizable must stay the same, letter for letter, at its default size. Then its `sha256` stays and old files open. Compare `finish()` with the one of `git show HEAD:art/…`. [P]
+- A thing that hangs on another one (`app/mounts.js`) is left off the shelves by `available` in `app/shelves.js`. Name it there if people look for it. [P]
+- What opens a sidewalk is worked out from the scene in `resolve` of `app/access.js` and never saved. It then works in any order of drawing. On the streets of an imported map it does nothing. [P]
+- Law for the fence of a building site: at least 1.8 m high, 3 m with homes or shops within 50 m (대기환경보전법 시행규칙 별표 14 제1호나목). The drawn one is 2.4 m, one height only. [N]
 
 ## 11. Scenes and mouse tests: what costs an hour if you do not know it [P]
 

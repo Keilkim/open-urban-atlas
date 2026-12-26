@@ -8,13 +8,14 @@ module.exports=function catalogue(pen,models){
     view=(view%360+360)%360
     const rider=code==='vehicle.bicycle'&&options?.rider===true
     const camera=globalThis.AtlasBearing,sizes=globalThis.AtlasSizes
-    const key=code+'@'+view+'/'+scaleX+'/'+(camera?.g??1)+'/'+(camera?.h??1)+(rider?'/rider':'')+'/'+(sizes?.key(code,options)??'')
+    const key=code+'@'+view+'/'+scaleX+'/'+(camera?.g??1)+'/'+(camera?.h??1)+(rider?'/rider':'')+'/'+(sizes?.key(code,options)??'')+(options?.joined?'/'+options.joined.sides+'.'+options.joined.pattern:'')
     let result=cache.get(key)
     if(result)cache.delete(key)
     else{
       const marks={},p=pen(view,marks,scaleX)
       if(rider)p.rider=true
       p.size=sizes?.of(code,options)
+      p.joined=options?.joined
       models[code](p)
       const {body,bounds}=p.finish()
       const starts=Object.fromEntries(Object.entries(marks).map(([name,index])=>[index,name]))

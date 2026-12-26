@@ -80,7 +80,7 @@ def check(browser, source):
         symbols()
         restore(save())
         symbols()
-        # The two edges of the open gate accept multi-panel fence strokes.
+        # An entrance takes the place of three panels in a fence, and stands nowhere else.
         click('#blank')
         page.fill('#query','공사장')
         fence='street_furniture.construction_fence'
@@ -88,10 +88,12 @@ def check(browser, source):
         frame='building.construction'
         assert set(page.locator('.tile').evaluate_all('(els)=>els.map(e=>e.dataset.code)'))=={fence,gate,frame}
         choose('공사장 입구',gate)
-        mouse.click(*pt(0,3000))
+        mouse.click(*pt(0,9000))
+        assert page.is_visible('#obstacle')
         choose('공사장 울타리',fence)
-        for sign in (1,-1):
-            drag(pt(sign*4840,3190),pt(sign*9560,3130))
+        drag(pt(-9600,3000),pt(9600,3130))
+        choose('공사장 입구',gate)
+        mouse.click(*pt(0,3000))
         choose('공사중인 건물',frame)
         mouse.click(*pt(0,-3000))
         choose('보행신호기','traffic_control.signal.assembly')
@@ -99,8 +101,9 @@ def check(browser, source):
         press('Escape')
         site=save()
         rows=site['objects']
-        assert [o['code'] for o in rows]==[gate,fence,fence,frame,'traffic_control.signal.assembly']
-        assert [(o['position'],o['options']['repeat']) for o in rows[1:3]]==[([7200,3000,0],3),([-7200,3000,0],3)]
+        assert [o['code'] for o in rows]==[fence,gate,frame,'traffic_control.signal.assembly']
+        assert rows[0]['position']==rows[1]['position']==[0,3000,0] and rows[0]['options']['repeat']==9,rows
+        assert rows[1]['options']['mount']=={'id':rows[0]['instanceId'],'x':0},rows
         restore(site)
         click('#blank')
         click('#gridBtn')

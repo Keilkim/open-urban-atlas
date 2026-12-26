@@ -537,29 +537,180 @@ function treeSupport(p){
   }
   for(const z of [1300,1455])p.line(p.ring(0,0,z,213,16).concat([[213,0,z]]),ink,49);
 }
-function hedge(p){
-  const sites=[];
-  for(let i=0;i<6;i++){
-    const x=-846+i*338;
-    p.cyl(x,0,0,51,319,'#886a45',9);
-    for(const y of [-138,138])sites.push([x,y,i]);
-  }
-  for(const [x,y,i] of farFirst(p,sites)){
-    crown(p,x,y,137,251,732+(i%3)*28,i%2?'#478c53':'#5a9c59');
-    crown(p,x,y,740,240,340-(i%3)*31,i%2?'#6caf68':'#85b960');
-  }
+// Plants that go on from one piece to the next. `p.joined` tells the sides that
+// touch a piece of the same kind (1 +x, 2 +y, 4 -x, 8 -y) and which of the three
+// patterns to use, so that a long row does not repeat itself every two metres.
+// Both draw their own outer line, 'outerStroke', and leave it out where they go on.
+const patterns=3;
+function chance(seed){
+  let n=Math.imul(seed+1,2654435761)>>>0;
+  return ()=>{
+    n=(n+0x6d2b79f5)>>>0;
+    let t=Math.imul(n^n>>>15,1|n);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
 }
-function grass(p){
-  p.box(-1250,-1250,0,2500,2500,48,'#92c770',13);
-  for(let i=0;i<48;i++){
-    const x=(i*937%2141)-1070,y=(i*773%2029)-1014;
-    const c=['#78b25f','#aad37e','#8abe66','#7fb269'][i%4];
-    p.poly(p.ring(x,y,48,57+i%5*27,6),c,0);
-    if(i%2){
-      p.line([[x-43,y,74],[x,y,48],[x+18,y+32,80]],'#57965c',14);
-      p.line([[x+14,y-52,72],[x,y,48]],'#d7e58e',13);
-    }
+// Leaves stand out in small bows between a and b. The line comes back to zero at
+// both ends, which is where the next piece begins.
+function bows(rnd,a,b,wide,high){
+  const n=Math.max(1,Math.round((b-a)/wide)),cuts=[a];
+  for(let i=1;i<n;i++)cuts.push(a+(b-a)*(i+(rnd()-.5)*.62)/n);
+  cuts.push(b);
+  return cuts.slice(1).map((to,i)=>({from:cuts[i],to,high:high*(.6+rnd()*.7)}));
+}
+const along=(list,steps=4)=>list.flatMap(({from,to,high},i)=>
+  Array.from({length:steps+(i===list.length-1)},(_,k)=>[from+(to-from)*k/steps,high*Math.sin(Math.PI*k/steps)]));
+// A row of shrubs grown together: a round back, leafy bows and the stems below.
+const hedgeSection=[[-205,250],[-312,330],[-352,580],[-318,820],[-205,975],[0,1020],[205,975],[318,820],[352,580],[312,330],[205,250]];
+function hedge(p){
+  const {sides=0,pattern=0}=p.joined||{},rnd=chance(pattern*31+7);
+  const open=s=>!(sides&(s>0?1:4)),reach=s=>s*(open(s)?1030:1106);
+  const near=p.sy,side=Math.abs(p.dy)>.12,facing=s=>open(s)&&s*p.dx>.12;
+  // World offset for a step across the picture, to push a line outwards.
+  const push=(q,right,up)=>[q[0]+p.dy*right/1.732,q[1]-p.dx*right/1.732,q[2]+up/p.lift];
+  const flat=([x,y,z])=>[(x*p.dy-y*p.dx)*.866,(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift];
+  // Round shrubs side by side: the back dips where two of them meet, never at the
+  // end of a piece. There the back is level, so every pattern goes on into every other.
+  const [cuts,tall]=[[[-560,470],30],[[-330,640],-45],[[-690,260],55]][pattern];
+  const swell=x=>{
+    const [a,b]=cuts,dip=165,c=(a+b)/2;
+    if(x>a&&x<b)return tall-(tall+dip)*Math.abs((x-c)*2/(b-a))**2.4;
+    const far=x<a?(x+1100)/(a+1100):(1100-x)/(1100-b);
+    return -dip*Math.max(0,Math.min(1,far))**2.4;
+  };
+  // The ends are round as well.
+  const all=[-1,1].flatMap(s=>hedgeSection.map(([y,z])=>({s,q:[reach(s)-(open(s)?s*(Math.abs(y)*.22+Math.max(0,z-820)*.55):0),y,z]}))).map(v=>({...v,at:flat(v.q)}));
+  const order=all.slice().sort((a,b)=>a.at[0]-b.at[0]||a.at[1]-b.at[1]);
+  const turn=(o,a,b)=>(a.at[0]-o.at[0])*(b.at[1]-o.at[1])-(a.at[1]-o.at[1])*(b.at[0]-o.at[0]);
+  const half=list=>list.reduce((h,v)=>{while(h.length>1&&turn(h.at(-2),h.at(-1),v)<=1)h.pop();h.push(v);return h},[]).slice(0,-1);
+  const hull=[...half(order),...half(order.reverse())];
+  // Group the outline into its long sides and its two ends, so that the bows
+  // run on across the short edges of the section.
+  const first=hull.findIndex((v,k)=>v.s!==hull.at(k-1).s),ring=[...hull.slice(first),...hull.slice(0,first)];
+  const body=[],outer=[];
+  let run=null;
+  const stretch=(list,shown,wide,high,grown)=>{
+    const far=[0];
+    for(let i=1;i<list.length;i++)far.push(far[i-1]+Math.hypot(list[i].at[0]-list[i-1].at[0],list[i].at[1]-list[i-1].at[1]));
+    const l=far.at(-1);
+    if(l<1)return;
+    const line=along(bows(rnd,0,l,wide,high),5).map(([t,h])=>{
+      let i=1;
+      while(i<far.length-1&&far[i]<t)i++;
+      const u=(t-far[i-1])/(far[i]-far[i-1]),v=list[i-1],w=list[i],k=1/(far[i]-far[i-1]);
+      const q=v.q.map((c,j)=>c+(w.q[j]-c)*u);
+      if(grown)q[2]+=swell(q[0])-swell(list[0].q[0])*(1-t/l)-swell(list.at(-1).q[0])*t/l;
+      return push(q,(w.at[1]-v.at[1])*k*h,(w.at[0]-v.at[0])*k*h);
+    });
+    body.push(...line);
+    if(!shown){run=null;return}
+    if(!run)outer.push(run=[]);
+    run.push(...line);
+  };
+  let cap=[ring[0]],ridge=[0,1020];
+  for(let k=1;k<=ring.length;k++){
+    const v=ring[k%ring.length];
+    if(k<ring.length&&v.s===cap[0].s){cap.push(v);continue}
+    stretch(cap,open(cap[0].s),255,72);
+    const low=cap.at(-1).q[2]<400&&v.q[2]<400;
+    stretch([cap.at(-1),v],true,low?230:205,low?46:62,!low);
+    if(!low)ridge=[v.q[1],v.q[2]];
+    cap=[v];
   }
+  if(outer.length>1&&run===outer.at(-1)&&open(ring[0].s))outer[0]=[...outer.pop(),...outer[0]];
+  // Stems stand in pairs, bent towards each other, and go up into the leaves.
+  for(let i=0;i<4;i++)for(const side of [-1,1]){
+    const x=-825+i*550+side*(52+rnd()*26)+(rnd()-.5)*60,y=near*(70+rnd()*50),lean=side*46;
+    const foot=[[x-30,y,0],[x+30,y,0],[x+lean+24,y,420],[x+lean-24,y,420]];
+    p.poly(foot,'#8a6b47',0);
+    p.line([foot[3],foot[0],foot[1],foot[2]],'#5f452c',15);
+  }
+  p.poly(body,'#7fb963',0);
+  const on=(s,t)=>{ // a place on the near side, t from the hem to the ridge
+    const k=Math.min(4.999,t*5),i=Math.floor(k),[a,b]=[hedgeSection[10-i],hedgeSection[9-i]];
+    return [s,near*(a[0]+(b[0]-a[0])*(k-i)),a[1]+(b[1]-a[1])*(k-i)];
+  };
+  if(side){
+    const x0=reach(-1),x1=reach(1);
+    p.poly([[x0,near*205,265],[x1,near*205,265],[x1,near*312,330],[x1,near*352,580],...along(bows(rnd,x0,x1,310,70)).reverse().map(([x,h])=>[x,near*325,780+h]),[x0,near*352,580],[x0,near*312,330]],'#5c9c57',0);
+  }
+  // A clump of leaves is a few bows that lean on each other, higher in the middle.
+  const clump=(at,w,n,line=14)=>{
+    const points=[];
+    for(let k=0;k<n;k++)for(let j=0;j<6;j++){
+      const t=Math.PI*j/5,u=(k-(n-1)/2)*w*.9,rise=-Math.abs(k-(n-1)/2)*w*.34;
+      points.push(at(u-Math.cos(t)*w*.47,rise+Math.sin(t)*w*.5));
+    }
+    p.line(points,'#33633d',line);
+  };
+  const rows=[[.2,150,2,.72],[.4,165,3,.8],[.66,185,3,.86],[.9,170,2,.55]];
+  if(side)rows.forEach(([t,w,n,often],j)=>{
+    const count=j%2?4:5,gap=2040/count;
+    for(let i=0;i<count;i++){
+      const x=-1020+gap*(i+.5)+(rnd()-.5)*gap*.38,size=w*(.85+rnd()*.3),q=on(x,Math.min(.97,t+(rnd()-.5)*.1));
+      if(rnd()>often||Math.abs(x)+size*n*.45>1080||t>.5&&cuts.some(c=>Math.abs(c-x)<230))continue;
+      clump((u,v)=>push(q,u,v),size,n);
+    }
+  });
+  // Below a dip the leaves of the nearer shrub stand in front of the other.
+  if(side)cuts.forEach((x,i)=>{
+    const turn=(i+pattern)%2?1:-1,q=[x,ridge[0],ridge[1]+swell(x)],n=3+(i+pattern)%2,points=[];
+    for(let k=0;k<n;k++)for(let j=0;j<(k===n-1?6:5);j++){
+      const t=k+j/5,out=Math.sin(Math.PI*j/5)*44;
+      points.push(push(q,turn*(t*t*17-out),12-t*112-out*.25));
+    }
+    p.line(points,'#33633d',16);
+  });
+  // Beyond the ridge only the upper bows of a few clumps show.
+  for(let i=0;i<3;i++){
+    const x=-700+i*690+(rnd()-.5)*230;
+    if((i+pattern)%3&&cuts.every(c=>Math.abs(c-x)>260))clump((u,v)=>push([x,-near*150,985],u,v),140+rnd()*30,2,12);
+  }
+  for(const s of [-1,1])if(facing(s))for(const [y,z,w,n] of [[-90,400,150,2],[120,600,165,2],[-70,800,150,2]])
+    clump((u,v)=>push([reach(s)-s*60,y+(rnd()-.5)*4,z],u,v),w,n);
+  for(const line of outer)p.line(line,'outerStroke',20);
+}
+// A lawn: short fine blades all over, closer together in some places than in others.
+function grass(p){
+  const {sides=0,pattern=0}=p.joined||{},rnd=chance(pattern*17+3),r=1250,top=44;
+  const right=(q,n,z=0)=>[q[0]+p.dy*n/1.414,q[1]-p.dx*n/1.414,q[2]+z];
+  const frame=[[1,0],[0,1],[-1,0],[0,-1]],body=[],outer=[];
+  let run=null;
+  frame.forEach(([a,b],i)=>{
+    const joined=sides&(1<<i),out=r+(joined?6:0),z=a*p.dx+b*p.dy>1e-6?0:top;
+    const line=[-r,r].map(t=>[a*out-b*t,b*out+a*t,z]);
+    body.push(...line);
+    if(joined){run=null;return}
+    if(!run)outer.push(run=[]);
+    run.push(...line);
+  });
+  if(outer.length>1&&run===outer.at(-1)&&!(sides&1))outer[0]=[...outer.pop(),...outer[0]];
+  else if(outer.length===1&&!sides)outer[0].push(outer[0][0]);
+  p.poly(body,'#93c873',0);
+  for(let i=0;i<7;i++){
+    const x=(rnd()-.5)*1700,y=(rnd()-.5)*1700,w=200+rnd()*190;
+    p.poly(p.ring(x,y,top,w,9).map(([u,v,z],k)=>[u+(k%2?34:-26),v+(k%3?-22:30),z]),i%2?'#9fd17d':'#86bd68',0);
+  }
+  // Short blades side by side, a few to a patch, with quiet ground between the patches.
+  const seats=[];
+  for(let tries=0;seats.length<17&&tries<3000;tries++){
+    const x=(rnd()-.5)*2060,y=(rnd()-.5)*2060;
+    if(seats.every(([u,v])=>Math.hypot(u-x,v-y)>430))seats.push([x,y]);
+  }
+  const blades=[];
+  seats.forEach(([x,y],i)=>{
+    const n=4+(i+pattern)%3,lean=(rnd()-.4)*30;
+    for(let k=0;k<n;k++){
+      const u=k-(n-1)/2,deep=(k%2?46:-30)+(rnd()-.5)*46,q=right([x+p.dx*deep/1.414,y+p.dy*deep/1.414,top],u*66+(rnd()-.5)*22);
+      if(Math.max(Math.abs(q[0]),Math.abs(q[1]))>1190)continue;
+      const h=(108-Math.abs(u)*15)*(.8+rnd()*.4),bend=lean+u*9;
+      blades.push([q,right(q,bend*.3,h*.55),right(q,bend,h)]);
+    }
+  });
+  blades.sort(([a],[b])=>a[0]*p.dx+a[1]*p.dy-b[0]*p.dx-b[1]*p.dy)
+    .forEach((line,i)=>p.line(line,i%6===4?'#d3e78f':'#478750',9));
+  for(const line of outer)p.line(line,'outerStroke',20);
 }
 
 // The flat floors of the courts and the playground. What stands on them comes

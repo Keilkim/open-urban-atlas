@@ -64,7 +64,7 @@ def run(browser):
     page.set_default_timeout(8000)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto((ROOT / 'index.html').as_uri())
+    page.goto((ROOT / 'index.html').as_uri() + '?map')
     page.click('#blank')
     page.click('#quickMap')
     upload(page, '#mapFile', 'junction.geojson', fixture())
@@ -174,7 +174,7 @@ def run(browser):
     page.close()
     page = browser.new_page(offline=True)
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto((ROOT / 'index.html').as_uri()+'#map')
+    page.goto((ROOT / 'index.html').as_uri() + '?map'+'#map')
     expect(page.locator('#mapDialog')).to_be_visible()
     page.click('#mapApply')
     expect(page.locator('#mapOverlap')).to_contain_text('2동')

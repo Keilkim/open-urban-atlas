@@ -38,6 +38,60 @@ function bikeMarks(objects){
  }
  return marks
 }
+// Pieces of a hedge or a lawn that touch are drawn as one: no end and no outer
+// line between them. This is worked out from the places alone for each picture.
+// The scene keeps every piece as it is, to be picked, moved and removed by itself.
+// They have to touch along the whole side: the same kind, level, direction and
+// colours, less than a millimetre away from the exact place. Sides are 1 +x, 2 +y,
+// 4 -x, 8 -y of the piece itself.
+const growing={'landscape.hedge':[[1,0],null,[-1,0],null],'landscape.grass':[[1,0],[0,1],[-1,0],[0,-1]]}
+function joints(objects){
+ const cells=new Map(),pieces=[],found=new Map()
+ const cell=(x,y)=>Math.floor(x/2000)+'/'+Math.floor(y/2000)
+ for(const o of objects){
+  if(!Object.hasOwn(growing,o.code)||o.options?.mount||(o.options?.size??1)!==1)continue
+  const piece={o,at:frame(o),near:[],look:o.code+JSON.stringify(o.ink??null)}
+  pieces.push(piece)
+  const key=cell(...o.position)
+  if(!cells.has(key))cells.set(key,[])
+  cells.get(key).push(piece)
+ }
+ if(pieces.length<2)return found
+ const close=([x,y,z],q)=>Math.hypot(x-q[0],y-q[1])<1&&Math.abs(z-q[2])<1
+ const around=(x,y)=>[-1,0,1].flatMap(i=>[-1,0,1].flatMap(j=>cells.get(cell(x+i*2000,y+j*2000))||[]))
+ for(const p of pieces){
+  const [w,d]=root.ATLAS.items[p.o.code].design.dimensions,sides=growing[p.o.code]
+  sides.forEach((side,i)=>{
+   if(!side)return
+   const spot=p.at.world(side[0]*w,side[1]*d)
+   // Two pieces on the same spot are a mistake that has to stay visible.
+   const there=around(...spot).filter(q=>q!==p&&q.look===p.look&&close(q.o.position,spot)&&
+    (p.at.parallel(q.at)||sides[1]&&Math.abs(p.at.u*q.at.u+p.at.v*q.at.v)<1e-9))
+   if(there.length===1)p.near[i]=there[0]
+  })
+ }
+ for(const p of pieces)p.near.forEach((q,i)=>{if(q&&!q.near.includes(p))p.near[i]=null})
+ for(const p of pieces){
+  const sides=p.near.reduce((n,q,i)=>n|(q?1<<i:0),0)
+  if(sides)found.set(p.o.instanceId,{sides,pattern:0})
+ }
+ // Count the pattern along a hedge from one end, and across a lawn by its rows,
+ // so that it does not change when the whole of it is moved.
+ const seen=new Set()
+ for(const p of pieces){
+  if(seen.has(p)||!found.has(p.o.instanceId))continue
+  const all=[p]
+  seen.add(p)
+  for(const q of all)for(const next of q.near)if(next&&!seen.has(next)){seen.add(next);all.push(next)}
+  const [w,d]=root.ATLAS.items[p.o.code].design.dimensions
+  // Which way to count depends on the direction alone, not on the piece that is stored first.
+  let {u:ux,v:vx}=p.at
+  for(let i=0;i<3&&!(growing[p.o.code][1]?ux>1e-9&&vx>-1e-9:ux>1e-9||Math.abs(ux)<=1e-9&&vx>0);i++)[ux,vx]=growing[p.o.code][1]?[-vx,ux]:[-ux,-vx]
+  const spots=all.map(q=>({q,at:[q.o.position[0]*ux+q.o.position[1]*vx,q.o.position[1]*ux-q.o.position[0]*vx]})),[a,b]=[0,1].map(i=>Math.min(...spots.map(s=>s.at[i])))
+  for(const {q,at:[u,v]} of spots)found.get(q.o.instanceId).pattern=(Math.round((u-a)/w)+Math.round((v-b)/d)*2)%3
+ }
+ return found
+}
 const codes=new Set(['street_furniture.fence','street_furniture.construction_fence','landscape.hedge','landscape.green_strip',
  'road.lane.bike','drainage.trench','curb.straight.high','curb.straight.low'])
 const supports=code=>codes.has(code)
@@ -178,6 +232,6 @@ function plan(objects,seed,point=seed.position,layout,near,blocked=()=>null){
  if(!items.length&&left.length)return {items,issue:left[0],existing:null}
  return {items,issue:null,existing:items.length?null:existing,...(left.length?{left}:{})}
 }
-root.AtlasModuleRow={supports,plan,bike,bikeMarks,markEvery,frame}
+root.AtlasModuleRow={supports,plan,bike,bikeMarks,joints,markEvery,frame}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasModuleRow
 })(globalThis)

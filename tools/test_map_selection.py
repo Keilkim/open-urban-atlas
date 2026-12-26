@@ -11,7 +11,7 @@ def run(browser, mobile):
     p.set_default_timeout(5000)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
-    p.goto((ROOT / 'index.html').as_uri()+'#map')
+    p.goto((ROOT / 'index.html').as_uri()+'?map#map')
     click = p.tap if mobile else p.click
     canvas = p.locator('#mapCanvas')
 

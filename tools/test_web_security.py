@@ -31,7 +31,7 @@ def check(browser, origin):
     def guard(route):
         req = route.request
         url = urlsplit(req.url)
-        safe = (req.method == 'GET' and req.url == origin + url.path and url.path in allowed
+        safe = (req.method == 'GET' and req.url in (origin + url.path, origin + '/?map') and url.path in allowed
                 and req.post_data is None)
         requests.append(safe)
         if safe:
@@ -40,7 +40,7 @@ def check(browser, origin):
             route.abort()
 
     page.route('**/*', guard)
-    response = page.goto(origin + '/', wait_until='networkidle')
+    response = page.goto(origin + '/?map', wait_until='networkidle')
     assert response.status == 200
     headers = response.headers
     for key in ('cross-origin-opener-policy', 'cross-origin-resource-policy'):
@@ -115,13 +115,13 @@ def check_art_retry(browser, origin):
     # Isolate the intentional integrity error from the normal UI console check.
     page = browser.new_page()
     page.set_default_timeout(10000)
-    page.goto(origin + '/', wait_until='networkidle')
+    page.goto(origin + '/?map', wait_until='networkidle')
     code, file = page.evaluate("""() => Object.entries(AtlasArtFiles)
         .find(([key]) => !Object.hasOwn(VIEWS,key))""")
     original = (DIST / file).read_bytes()
     # The body is still valid JSON. An extra newline must invalidate its fingerprint.
     page.route(origin + file[1:], lambda route: route.fulfill(
-        status=200, content_type='application/json', body=original + b'\n'), times=1)
+        status=200, content_type='application/json', body=original + b'\n'), times=3)
     page.evaluate("""code => {
         const probe = document.createElement('span')
         probe.hidden = true
@@ -143,7 +143,7 @@ def check_map_sample(browser, origin):
     errors, urls = [], []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('request', lambda req: urls.append(req.url))
-    page.goto(origin + '/', wait_until='networkidle')
+    page.goto(origin + '/?map', wait_until='networkidle')
     file = page.evaluate('AtlasMapSample.url')
     url = origin + file[1:]
     assert url not in urls and not page.evaluate('!!window.ATLAS_HAEBANGCHON')
@@ -192,7 +192,7 @@ def check_map_sample(browser, origin):
             return response
         }
     }""")
-    page.goto(origin + '/#map')
+    page.goto(origin + '/?map#map')
     expect(page.locator('html')).to_have_attribute('data-sample-held', 'yes')
     line = dict(type='LineString', coordinates=[[126.984, 37.544], [126.985, 37.544]])
     page.set_input_files('#mapFile', dict(name='local.geojson', mimeType='application/json',

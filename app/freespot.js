@@ -75,8 +75,21 @@ function stairs({x,y,sx,sy,r}){
 // The surroundings of a loose thing as `beside` wants them, seen along its own
 // direction. Something at another angle takes the room of the rectangle around
 // it. Cars keep their distance, and in a `lane` they only go forward or back.
-// `back` turns a step into plan coordinates again.
-function around(objects,item,lane=false){
+// `back` turns a step into plan coordinates again. With `crowns` two trees also
+// keep the room of their leaves, not just that of their feet.
+// On the picture leaves reach further than in plan. With 15 % more two of them do not
+// cover each other from any side, along either street direction.
+const APART=1.15
+const crown=o=>{
+ const size=root.AtlasAvenue?.isTree(o.code)&&root.ATLAS?.items[o.code]?.design?.dimensions
+ return size?APART*Math.max(size[0],size[1])*root.AtlasAvenue.height(o)/size[2]:0
+}
+const least=box=>Math.min(box[2]-box[0],box[3]-box[1])
+function leaves(a,boxA,b,boxB){
+ const own=crown(a),other=crown(b)
+ return own&&other?Math.max(0,(own+other-least(boxA)-least(boxB))/2):0
+}
+function around(objects,item,lane=false,crowns=false){
  const rules=root.AtlasConstraints,[x,y]=item.position,turn=(item.options?.mapAngleDeg||0)*Math.PI/180
  const c=Math.cos(turn),s=Math.sin(turn),across=item.rotation%180?0:1,gap=rules.traffic(item)?CAR:turn?2:0
  const seen=({item:o,box},grow=[0,0])=>{
@@ -84,7 +97,10 @@ function around(objects,item,lane=false){
   return [0,1].map(i=>Math.min(...ring.map(p=>p[i]))-grow[i]).concat([0,1].map(i=>Math.max(...ring.map(p=>p[i]))+grow[i]))
  }
  const boxes=rules.feet(item).map(f=>seen(f)),grow=[0,1].map(i=>lane&&i===across?0:gap)
- const stood=root.AtlasOverpass?.among(objects)||(o=>o),walls=objects.flatMap(o=>[...new Set([o,stood(o)])].flatMap(q=>rules.inWay(q,item)).map(f=>seen(f,grow)))
+ const stood=root.AtlasOverpass?.among(objects)||(o=>o),walls=objects.flatMap(o=>[...new Set([o,stood(o)])].flatMap(q=>rules.inWay(q,item)).map(f=>{
+  const leaf=crowns?leaves(item,rules.base(item),f.item,f.box):0
+  return seen(f,grow.map(n=>n+leaf))
+ }))
  // The round corners of a junction are asphalt as well.
  if(rules.roadside(item)&&objects.some(o=>o.code===ROAD))
   for(const c of root.AtlasGround.context(objects).network?.corners||[])walls.push(...stairs(c).map(box=>seen({item:{},box},grow)))

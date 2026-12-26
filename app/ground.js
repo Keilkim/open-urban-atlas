@@ -388,6 +388,13 @@ function approaches(objects,network){
 // Reuse the last results while moving an unrelated figure or changing the camera. A
 // street under the brush is looked at with and without the new piece, in turn.
 const recent=new Map()
+const siteFence='street_furniture.construction_fence',siteGate='street_furniture.construction_gate'
+// Where the fences are open for an entrance, along each fence from its middle.
+function doors(gates){
+ const list=new Map()
+ for(const {options:{mount}} of gates)if(mount)list.set(mount.id,[...list.get(mount.id)||[],mount.x])
+ return list
+}
 function context(objects){
  let footprint=objects.filter(o=>[road,paving,C,zebra,'curb.ramp'].includes(o.code)||o.options?.buildingType)
  const Plots=footprint.some(o=>o.code===paving&&o.options.site)&&global.AtlasPlots
@@ -398,9 +405,11 @@ function context(objects){
  const meeting=[0,90].every(turn=>footprint.some(o=>o.code===road&&o.rotation%180===turn))
  const houses=meeting||objects.some(raised)?objects.filter(o=>global.AtlasRoadJoins?.isHouse(o)):[]
  const Ring=global.AtlasRoundabout,rings=Ring?objects.filter(Ring.is):[]
+ // An entrance of a building site opens the sidewalk before it.
+ const gates=global.AtlasAccess?objects.filter(o=>o.code===siteGate):[]
  const beside=rings.length?around.concat(objects.filter(o=>o.code.startsWith('road.intersection.')&&!around.includes(o))):around
  // The pieces of a lot are copies of it, with its colour.
- const key=JSON.stringify([...new Set([...beside,...houses])].map(o=>[o.instanceId,o.code,o.position,o.rotation,o.options,o.ink]))
+ const key=JSON.stringify([...new Set([...beside,...houses,...gates,...gates.length?objects.filter(o=>global.AtlasSetFit?.is(o.code)):[]])].map(o=>[o.instanceId,o.code,o.position,o.rotation,o.options,o.ink]))
  let contacts=recent.get(key)
  recent.delete(key)
  if(!contacts){
@@ -416,7 +425,8 @@ function context(objects){
   const high=footprint.filter(raised),onHigh=o=>!!o.options?.buildingType&&high.some(p=>support(p,o.position))
   if(high.length)footprint=footprint.filter(o=>!raised(o)&&!onHigh(o))
   // Outside a bend a lot lies where the streets are stored, so it has no straight kerb.
-  contacts=(global.AtlasAccess||global.AtlasContacts).resolve(footprint.filter(o=>!o.turn))
+  const level=footprint.filter(o=>!o.turn)
+  contacts=global.AtlasAccess?global.AtlasAccess.resolve(level,gates,objects.filter(o=>global.AtlasSetFit?.is(o.code)&&!level.includes(o))):global.AtlasContacts.resolve(level)
   contacts.plots=plots
   contacts.mouths=mouths
   if(network){
@@ -433,6 +443,7 @@ function context(objects){
   }
   contacts.approaches=approaches(footprint,contacts.network)
   contacts.terraces=high.length?global.AtlasTerraces?.plan(around.filter(o=>!onHigh(o)),contacts,houses):null
+  if(gates.length)contacts.doors=doors(gates)
  }
  if(recent.size>7)recent.delete(recent.keys().next().value)
  recent.set(key,contacts)
@@ -441,6 +452,8 @@ function context(objects){
 function attach(root,layout){
  if(!layout)return root
  const id=root.instanceId
+ if(root.code===siteGate)return {...root,entry:layout.entries?.get(id)}
+ if(root.code===siteFence)return layout.doors?.has(id)?{...root,doors:layout.doors.get(id)}:root
  if(root.options?.buildingType){
   const entry=layout.entries?.get(id)
   return {...root,entry,approachDropMm:entry?.ramp?.through?root.position[2]-entry.roadZ:0}
@@ -463,6 +476,7 @@ function landing(root,sign){
 }
 function support(root,point){
  const c=root.code,o=root.options||{}
+ if(c===siteGate)return root.entry?.ramp?support(root.entry.ramp,point):null
  if(c===zebra||root.covered)return null
  if(o.buildingType){
   if(root.entry?.ramp){
@@ -558,7 +572,7 @@ function support(root,point){
  return surface(global.AtlasSizes?.stand[c]??dims[2],item.nameKo,hasPlatform(root)?6:3)
 }
 // What nobody can stand on: a lamp, a tree, a house without a yard or a way in.
-const bare=(o,layout)=>o.options?.buildingType?!o.options.frontDepthMm&&!layout.entries?.get(o.instanceId)?.ramp:
+const bare=(o,layout)=>o.code===siteGate?!layout.entries?.get(o.instanceId)?.ramp:o.options?.buildingType?!o.options.frontDepthMm&&!layout.entries?.get(o.instanceId)?.ramp:
  !surfaces.has(o.code)&&!isSpace(o)&&!global.AtlasRoundabout?.is(o)
 function surface(objects,point,skip,layout=context(objects)){
  let best={z:0,priority:0,label:'기준면'}
@@ -566,7 +580,7 @@ function surface(objects,point,skip,layout=context(objects)){
   if(root.instanceId===skip||bare(root,layout)||layout.network?.covered.has(root.instanceId))continue
   // A raised strip that runs on under a street would lift what stands there.
   if(raised(root)&&layout.plots?.get(root.instanceId)?.every(p=>!support(p,point)))continue
-  const shaped=root.code===C||root.code==='curb.ramp'||root.options?.buildingType||layout.mouths?.has(root.instanceId)||
+  const shaped=root.code===C||root.code==='curb.ramp'||root.code===siteGate||root.options?.buildingType||layout.mouths?.has(root.instanceId)||
    root.code===road&&layout.network?.byId.has(root.instanceId)||root.code===paving&&
     (layout.curves?.has(root.instanceId)||['panels','fills'].some(k=>layout.network?.masks?.get(root.instanceId)?.[k]))
   // Lots along both sides of a bend have the ground up to its curve as well.
@@ -611,6 +625,11 @@ function floors(objects,layout=context(objects)){
 // A building rests on its own site. A neighbouring sidewalk only
 // supplies a fallback level for lots drawn directly on the base plane.
 function foundation(objects,item,bank,layout=context(objects)){
+ // The way that an entrance opens is no floor for its fence, which stands beside it.
+ if(item.code===siteFence&&layout.doors){
+  objects=objects.filter(o=>o.code!==siteGate)
+  layout=context(objects)
+ }
  // A lift or a bus platform never stands on another one, see settleSurfaces.
  if(hasPlatform(item))return surface(objects.filter(o=>!hasPlatform(o)),item.position,item.instanceId,layout)
  if(isSpace(item))return surface(objects.filter(o=>!isSpace(o)&&!hasPlatform(o)),item.position,item.instanceId,layout)
@@ -651,11 +670,17 @@ function detachLostCuts(objects,changes){
 }
 // A linked drag changes many supports, but only needs one final surface layout.
 function settleMany(objects,changes,shapes){
+ // The entrance of a fence goes first: its way closes here and opens there.
+ if(changes.some(o=>o?.code===siteFence)&&objects.some(o=>o.code===siteGate)){
+  const gates=objects.filter(o=>o.code===siteGate)
+  global.AtlasMounts?.follow(objects)
+  changes=changes.concat(gates,objects.filter(o=>o.code===siteGate&&!gates.includes(o)))
+ }
  settleSurfaces(objects,detachLostCuts(objects,changes),shapes)
  global.AtlasMounts?.follow(objects)
 }
 function settleSurfaces(objects,changes,shapes){
- const edited=changes.concat(global.AtlasOverpass?.refresh(objects,shapes)||[]).filter(o=>o&&(o.options?.buildingType||global.AtlasRoadJoins?.isHouse(o)||isSpace(o)||surfaces.has(o.code)||global.AtlasSetFit?.is(o.code)||global.AtlasLevels?.has(o)||global.AtlasPlots?.covers(o)))
+ const edited=changes.concat(global.AtlasOverpass?.refresh(objects,shapes)||[]).filter(o=>o&&(o.code===siteGate||o.options?.buildingType||global.AtlasRoadJoins?.isHouse(o)||isSpace(o)||surfaces.has(o.code)||global.AtlasSetFit?.is(o.code)||global.AtlasLevels?.has(o)||global.AtlasPlots?.covers(o)))
  if(!edited.length)return
  const layout=context(objects),now=new Set(objects),was=new Map(changes.filter(o=>o&&!now.has(o)).map(o=>[o.instanceId,o]))
  // What a plan carried to another place has lost the floor that it had. What stood on
@@ -703,8 +728,14 @@ function settleSurfaces(objects,changes,shapes){
    }))touched.push(obj)
   }
  }
+ // So can a street that comes or goes before an entrance of a building site.
+ for(const obj of objects)if(obj.code===siteGate&&!touched.includes(obj)&&!edited.includes(obj))touched.push(obj)
  function affected(o,point){
   if(!o)return false
+  if(o.code===siteGate){
+   const [x,y]=global.AtlasAccess.local(o,point)
+   return Math.abs(x)<=3000&&Math.abs(y)<=12000
+  }
   if(o.options?.buildingType){
    const [x,y]=global.AtlasAccess.local(o,point)
    return Math.abs(x)<=o.options.widthMm/2&&y>=o.options.depthMm/2&&y<=global.AtlasAccess.front(o.options)+walkWidth.max
@@ -748,7 +779,9 @@ function settleSurfaces(objects,changes,shapes){
   shrunk.some(o=>affected(o,point))||paved&&global.AtlasBendWalks?.outside(point,layout.network?.bends)||
   corners.length&&(global.AtlasSideCorners.level(point,corners)||global.AtlasSideCorners.height?.(point,corners,150)!=null)
  const level=(base,obj)=>{
-  const mapped=!base.priority&&shapes?.length&&global.AtlasMapOrient.surface(shapes,obj.position)
+  // The way that an entrance opens through a walk of the map is no floor for its fence.
+  const map=shapes?.length&&obj.code!==siteFence&&global.AtlasAccess?.openMap(shapes,objects)||shapes
+  const mapped=!base.priority&&map?.length&&global.AtlasMapOrient.surface(map,obj.position)
   return (mapped?.z??base.z)+(obj.options.liftMm||0)
  }
  // A space rests on the underlying site. Resolve it before platforms and
@@ -796,9 +829,20 @@ function expand(root){
  const plan=assemble(root)
  return root.options?.mapAngleDeg?global.AtlasBearing.parts(root,plan):plan
 }
+// Its lettering looks to the street, also where that is drawn later on the other side.
+function entrance(root,part){
+ if(root.entry?.sign<0)part.rotation=(root.rotation+180)%360
+ const parts=[part],relations=root.options?.mount?global.AtlasMounts.relations(root).slice():[],pad=root.entry?.ramp
+ if(pad){
+  parts.push({...pad,owner:root.instanceId,mesh:true,checks:[pad],members:[road]})
+  relations.push({type:'connected',a:root.instanceId,b:pad.instanceId,basis:'generated'})
+ }
+ return {parts,relations}
+}
 function assemble(root){
  if(root.options?.mount){
   const part={...root,owner:root.instanceId}
+  if(root.code===siteGate)return entrance(root,part)
   if(root.code===zebra)Object.assign(part,{mesh:true,checks:[],members:[zebra]})
   return {parts:[part],relations:global.AtlasMounts.relations(root)}
  }
@@ -807,6 +851,12 @@ function assemble(root){
  if(global.AtlasRoundabout?.is(root))return global.AtlasRoundabout.expand(root)
  if(global.AtlasStreams?.supports(root))return global.AtlasStreams.expand(root)
  if(root.covered&&root.code===paving)return {parts:[],relations:[]}
+ if(root.code===siteGate)return entrance(root,{...root,owner:root.instanceId})
+ if(root.code===siteFence&&root.doors){
+  // The panels in the place of an entrance are taken down.
+  const plan=R.expand(root),gone=new Set(root.doors.flatMap(x=>global.AtlasMounts.gatePanels(root,x).map(p=>p.instanceId)))
+  return {...plan,parts:plan.parts.filter(p=>!gone.has(p.instanceId))}
+ }
  const A=global.AtlasAvenue
  if(A&&root.code===A.strip&&root.options.repeat>1){
   const count=root.options.repeat,step=global.ATLAS.items[A.strip].stretchPolicy.stepMm
