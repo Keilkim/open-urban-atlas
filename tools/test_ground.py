@@ -19,7 +19,7 @@ JUNCTION = '#draw .unit[data-id="i-1"]'
 OPTIONS = {
     'roadWidth': ('roadWidthMm', [6000, 7200, 8400, 9600, 13200, 19200]),
     'cornerStyle': ('cornerStyle', ['round', 'bevel', 'square']),
-    'cornerRadius': ('cornerRadiusMm', ['auto', 1200, 1800, 2400]),
+    'cornerRadius': ('cornerRadiusMm', ['auto', 1200, 1800, 2400, 4000, 6000]),
     'crossingMode': ('crossingMode', ['standard', 'diagonal', 'scramble']),
     'walkHeight': ('walkHeightMm', [0, 100, 150, 200]),
 }
@@ -152,7 +152,7 @@ def run(browser, entry):
             actual = page.locator(selector + ' option').evaluate_all('opts => opts.map(o => o.value)')
             assert set(actual) == set(map(str, choices)), (control, actual)
         defaults = {'roadWidth': 7200, 'cornerStyle': 'round', 'walkHeight': 150,
-                    'crossingMode': 'scramble'}
+                    'crossingMode': 'standard', 'cornerRadius': 4000}
         for control, value in defaults.items():
             assert page.input_value('#' + control) == str(value), (control, value)
 

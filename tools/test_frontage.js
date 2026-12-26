@@ -60,6 +60,18 @@ for(const r of [0,90,180,270]){
   verify(rotate(R.create('stop',code,0,5100)),[rotate(stationRoad),rotate(pavement)],(r+180)%360,'street')
   verify(rotate(R.create('stop',code,0,-5100)),[rotate(stationRoad)],r,'street')
  }
+ // An arm of a lamp and the lettering of a stop look to the street as well.
+ for(const code of ['street_furniture.streetlight','transit.bus_stop.sign','transit.bus_stop.display','transit.taxi_stand','street_furniture.bike_rack']){
+  verify(rotate(R.create('stop',code,0,5100)),[rotate(stationRoad),rotate(pavement)],(r+180)%360,'street')
+  verify(rotate(R.create('stop',code,0,-5100)),[rotate(stationRoad)],r,'street')
+ }
+ // A traffic sign is read by those who come towards it in the lane beside it.
+ {
+  const [near,far]=[5100,-5100].map(y=>verify(rotate(R.create('stop','traffic_control.sign',0,y)),[rotate(stationRoad)],
+   orient(rotate(R.create('stop','traffic_control.sign',0,y)),[rotate(stationRoad)]).rotation,'street').rotation)
+  assert.equal((near-r+360)%180,90)
+  assert.equal((near-far+360)%360,180)
+ }
  for(const code of stationCodes){
   const asset=rotate(R.create('item',code,0,5100,270))
   verify(asset,[stationRoad,pavement].map(rotate),(r+270)%360,'walk')

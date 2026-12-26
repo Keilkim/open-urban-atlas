@@ -314,4 +314,33 @@ for(const roadWidthMm of [6000,7200,9600,13200,19200])for(const widthMm of [2000
   if(!entry.position[0])assert.equal(new Set(lines.map(([a,b])=>a[0]===b[0])).size,2,'both streets hold it')
  }
 }
+// Three arms, or arms that miss each other, are laid as the streets they are made of.
+{
+ const make=(id,code,x,y,turn,options)=>R.create(id,code,x,y,turn,0,options)
+ const lay=(objects,set)=>{
+  let n=0
+  const fresh=()=>'n'+ ++n,plan=S.plan(objects,S.snap(objects,set).entry,{fresh})
+  assert.ok(!plan.issue,JSON.stringify(plan.issue))
+  return S.unpack(plan,fresh)
+ }
+ const long=o=>o.options.lengthMm||7200*(o.options.repeat||1)
+ for(const code of [tee,odd])for(const turn of [0,90,180,270]){
+  const {objects,entries}=lay([],make('set',code,1000,-500,turn,{})),branches=code===tee?1:2
+  assert.ok(objects.every(o=>o.code===road)&&objects.length===entries.length&&entries.length===1+branches)
+  assert.deepEqual(entries.map(long),[42000,...Array(branches).fill(21000)])
+  assert.equal(new Set(objects.map(o=>o.instanceId)).size,objects.length)
+  // Every branch is joined to the street through the middle, with a rounded corner on both sides.
+  const {corners}=AtlasGround.context(objects).network
+  assert.equal(corners.length,2*branches,code+turn)
+  // Laid across a street it only adds the branches. The street stays the same one.
+  const street=make('old',road,0,0,turn%180,{lengthMm:60000}),on=lay([street],make('set',code,0,0,turn,{}))
+  assert.equal(on.objects.length,1+branches)
+  assert.deepEqual(on.objects[0],street)
+  // A house in the way of an arm ends it in front of the house.
+  const d=[[1,0],[0,1],[-1,0],[0,-1]][turn/90],house=make('house','building.house',d[0]*19000,d[1]*19000,0,{})
+  const near=lay([house],make('set',code,0,0,turn,{})),main=near.entries[0]
+  assert.ok(long(main)<42000&&long(main)>=21600,code+turn+' '+long(main))
+  assert.equal(AtlasConstraints.check(near.objects.filter(o=>o!==main),null,main,{stroke:true}),null)
+ }
+}
 console.log('PASS · junction sets on streets, crossings and sidewalks in four directions, moved, lifted, side by side, old overlaps and strokes')

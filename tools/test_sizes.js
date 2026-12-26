@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
-for(const name of ['sizes','bearing','catalog','mapmodels','kits','levels','overpass','streams','avenue','shelterparts','shelter','inks','striping','contacts','roadjoins','sidecorners',
+for(const name of ['sizes','mountains','bearing','catalog','mapmodels','kits','levels','overpass','streams','avenue','shelterparts','shelter','inks','striping','contacts','roadjoins','sidecorners',
  'lots','buildings','forecourt','access','ground','snapping','constraints','cornercuts','frontage','modulerow','extrude',
  'facility','daylight','mounts','handles','scene'])require('../app/'+name)
 

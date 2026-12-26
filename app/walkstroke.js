@@ -31,7 +31,7 @@ function start(objects,first,point,{snap=true,slack=0,step=100,area=false,corner
    // A house turned to a street of an imported map has no upright footprint.
    const test=o.options?.mapAngleDeg&&(box=>rules.overlapArea(o,{position:[0,0,0]},undefined,box)>EPS)
    const ring=test?rules.footprint(o):[[b[0],b[1]],[b[2],b[3]]]
-   state.solids.push({id,test,b:[0,1].map(i=>Math.min(...ring.map(q=>q[i]))).concat([0,1].map(i=>Math.max(...ring.map(q=>q[i]))))})
+   state.solids.push({id,test,hill:rules.isMountain(o),b:[0,1].map(i=>Math.min(...ring.map(q=>q[i]))).concat([0,1].map(i=>Math.max(...ring.map(q=>q[i]))))})
   }else if(Math.abs((o.position[2]||0)-z)>10)continue
   else if(o.code==='water.stream')state.waters.push({id,b,o})
   else if(o.code===ROAD){
@@ -538,7 +538,7 @@ function field(state){
   const [lo,hi]=[rows[1-i].near,rows[1-i].far].sort((a,b)=>a-b),faces=[]
   const add=(at,out,kerb,most=REACH)=>faces.push({at,out,kerb,most})
   for(const r of state.streets)if(r.u===1-i&&overlap(r,lo,hi)>EPS)for(const s of [-1,1])add(r.n+s*r.h,s,true)
-  for(const list of [state.walks,state.lots,site?[]:state.solids.filter(o=>!o.test)])for(const r of list){
+  for(const list of [state.walks,state.lots,state.solids.filter(o=>!o.test&&(o.hill||!site))])for(const r of list){
    const {b}=r,over=Math.min(hi,b[3-i])-Math.max(lo,b[1-i])
    if(over>(r.o?-REACH:EPS))for(const k of [i,i+2])
     if([rows[i].near,rows[i].far,q[i]].some(n=>Math.abs(n-b[k])<=REACH+EPS)&&(!r.o||edge(r,list,k,lo,hi)))add(b[k],k===i?-1:1,false,over>EPS?REACH:LEVEL)
@@ -601,7 +601,7 @@ function pave(state,boxes){
  const {site}=state,skipped=[],cells=[],over=b=>boxes.some(box=>meet(b,box))
  const taken=(site?state.lots:state.walks).map(r=>r.b),before=[]
  const decks=site?[]:state.decks.map(r=>r.b)
- const solids=site?[]:state.solids.filter(r=>over(r.b))
+ const solids=state.solids.filter(r=>(r.hill||!site)&&over(r.b))
  const inside=(b,box)=>[Math.max(b[0],box[0]),Math.max(b[1],box[1]),Math.min(b[2],box[2]),Math.min(b[3],box[3])]
  for(const r of solids)if(!r.test)for(const box of boxes)if(meet(r.b,box))skipped.push({id:r.id,box:inside(r.b,box)})
  for(const box of boxes){

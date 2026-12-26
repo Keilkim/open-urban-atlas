@@ -27,10 +27,10 @@
   "inputs": {},
   "widthChoicesMm": [],
   "dependencies": {
-    "people.walking": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+    "people.walking": "c9c8a0a48f89212de53875ac46636d326a496f715519a725c43efb5bcc845f5f"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "5dcc64f05f0a17f6dc0bffb85768ce07cebdaa8b0e2c4af25249c82d8984a6ee",
+  "generatorSha256": "d2c4ad171e2292388ba6b8fd57c3d4bd9417f0e7ea9770130d554dca7799ee66",
   "parts": [
     {
       "instanceId": "recipe8/adult",
@@ -54,7 +54,7 @@
       ],
       "rotation": 0,
       "options": {
-        "size": 0.68
+        "look": "kid"
       },
       "owner": "recipe8"
     }

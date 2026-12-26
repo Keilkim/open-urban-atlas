@@ -153,8 +153,12 @@ def check(browser):
     page.mouse.up()
     page.keyboard.press('Escape')
     drawn = saved()['objects']
-    assert len(drawn) == 6 and all(o['code'] == HEDGE and set(o['options']) <= {'directionLocked'} for o in drawn), drawn
-    assert sorted(sides().values()) == [1, 4, 5, 5, 5, 5], sides()
+    assert len(drawn) == 1 and drawn[0]['code'] == HEDGE and drawn[0]['options']['repeat'] == 6, drawn
+    assert set(drawn[0]['options']) <= {'directionLocked', 'repeat'}, drawn
+    # One object of six pieces, closed at its two ends only.
+    pieces = page.locator('#draw .unit').evaluate_all("""us=>us.flatMap(u=>[u,...u.querySelectorAll('*')]
+      .flatMap(n=>[...(n.getAttribute('href')||'').matchAll(/on(\\d+)-\\d/g)].map(m=>Number(m[1]))))""")
+    assert sorted(pieces) == [1, 4, 5, 5, 5, 5], pieces
     shot('stroke')
     assert not errors, errors
     page.close()

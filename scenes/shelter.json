@@ -45,7 +45,7 @@
       "rotation": 0,
       "options": {},
       "version": "0.1.0",
-      "sha256": "82b57e12a1792fada13fc4d0061a96e4bbfb227aacbd46f0768481954de68690"
+      "sha256": "c9c8a0a48f89212de53875ac46636d326a496f715519a725c43efb5bcc845f5f"
     },
     {
       "instanceId": "rider",
@@ -58,7 +58,7 @@
       "rotation": 180,
       "options": {},
       "version": "0.1.0",
-      "sha256": "b3a207197231f4665269907c47c69215058ecd51db345bafe778281e463c0f81"
+      "sha256": "72379f0b89119e6795c840b5bb88e2908f6f1b607d9ee2b542cb0207005d625b"
     }
   ],
   "publication": {

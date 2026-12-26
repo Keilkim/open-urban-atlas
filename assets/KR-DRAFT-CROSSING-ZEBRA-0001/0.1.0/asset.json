@@ -67,42 +67,42 @@
     "45": {
       "file": "views/045.svg",
       "bounds": [
-        -4324,
-        -2535,
-        8649,
-        5062
+        -3766,
+        -2119,
+        7534,
+        4229
       ],
-      "sha256": "e98a5c18bf564a46b87dbd5ccef3587353faaf018059b8dba0088ea92fcfef00"
+      "sha256": "6d519ab91491d0310e4f18e926877aff70c54430a30a643633e6f787a1126965"
     },
     "135": {
       "file": "views/135.svg",
       "bounds": [
-        -4324,
-        -2535,
-        8649,
-        5062
+        -3603,
+        -2214,
+        7207,
+        4419
       ],
-      "sha256": "bd302b188a95184e20b7dcf760f55407d8984b9cddf0dc16cc43541bf8451b87"
+      "sha256": "aee02dfb6704a7433eec33d0a97cd32a28b18942965ddbc7ecc379f4e96de490"
     },
     "225": {
       "file": "views/225.svg",
       "bounds": [
-        -4324,
-        -2535,
-        8649,
-        5062
+        -3766,
+        -2119,
+        7534,
+        4229
       ],
-      "sha256": "605f9acd5c14bcceabc8e401df16bb382136a397dacbff904b15682dfc032b10"
+      "sha256": "f5f1a6bb7e65fee0b3aa95a3c898f4f5431d25d602539daf3f5eb477320fa595"
     },
     "315": {
       "file": "views/315.svg",
       "bounds": [
-        -4324,
-        -2535,
-        8649,
-        5062
+        -3603,
+        -2214,
+        7207,
+        4419
       ],
-      "sha256": "26e626c02fcbde4057787b89cdcc412adea44f45e7ade9df84bdea4744c65a55"
+      "sha256": "8d4c9840a98d2b41556e52cad7cc14859ba549f01ef6189ffb99ce689983cf1e"
     }
   },
   "semanticRoles": [

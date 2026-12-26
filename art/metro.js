@@ -30,19 +30,19 @@ function warning(p,count,y,z){
 
 // The inset metal grille lies behind the two nearest glazed wind screens.
 function vent(p){
-  const {sx,sy}=p
-  p.box(-3800,-1300,0,7600,2600,295,stone,17)
-  p.box(-3800,-1300,295,7600,2600,55,'sidewalkFill',12)
-  for(let i=-4;i<=4;i++)p.line([[i*760,sy*1300,0],[i*760,sy*1300,295]],joint,10)
-  for(const v of [-650,0,650])p.line([[sx*3800,v,0],[sx*3800,v,295]],joint,10)
-  p.box(-3500,-1040,350,7000,2080,0,ink,14)
-  for(let i=-34;i<=34;i++)p.line([[i*100,-1030,350],[i*100,1030,350]],'#9aafb2',11)
-  for(let i=-4;i<=4;i++)p.line([[-3500,i*208,350],[3500,i*208,350]],'#657c85',9)
-  for(let i=-3500;i<=3500;i+=1000)p.line([[i,-1040,350],[i,1040,350]],steel,32)
-  for(const y of [-1040,0,1040])p.line([[-3500,y,350],[3500,y,350]],steel,32)
+  const {sx,sy}=p,w=p.size.widthMm,h=w/2,joints=Math.round(w/760),bars=Math.round(h/100)-4
+  p.box(-h,-1300,0,w,2600,295,stone,17)
+  p.box(-h,-1300,295,w,2600,55,'sidewalkFill',12)
+  for(let i=1;i<joints;i++)p.line([[i*w/joints-h,sy*1300,0],[i*w/joints-h,sy*1300,295]],joint,10)
+  for(const v of [-650,0,650])p.line([[sx*h,v,0],[sx*h,v,295]],joint,10)
+  p.box(300-h,-1040,350,w-600,2080,0,ink,14)
+  for(let i=-bars;i<=bars;i++)p.line([[i*100,-1030,350],[i*100,1030,350]],'#9aafb2',11)
+  for(let i=-4;i<=4;i++)p.line([[300-h,i*208,350],[h-300,i*208,350]],'#657c85',9)
+  for(let i=300-h;i<=h-300;i+=1000)p.line([[i,-1040,350],[i,1040,350]],steel,32)
+  for(const y of [-1040,0,1040])p.line([[300-h,y,350],[h-300,y,350]],steel,32)
   function screen(axis,side){
-    const along=axis==='y',radius=along?3650:1160,span=along?730:1160
-    const f=plane(p,axis,(along?1160:3650)*side)
+    const along=axis==='y',radius=along?h-150:1160,span=along?2*radius/Math.round(radius/365):1160
+    const f=plane(p,axis,(along?1160:h-150)*side)
     for(let u=-radius;u<radius;u+=span)pane(f,u+20,440,span-40,793,.43)
     for(let u=along?-radius:-radius+span;u<=(along?radius:0);u+=span){
       const [x,y]=f.at(u,0)
@@ -53,8 +53,8 @@ function vent(p){
   }
   screen('y',-sy);screen('x',-sx)
   function plaque(){
-    p.box(3450,-215,350,350,430,1100,'#bbc0bd',13)
-    const f=plane(p,'x',3800)
+    p.box(h-350,-215,350,350,430,1100,'#bbc0bd',13)
+    const f=plane(p,'x',h)
     f.rect(-105,406,210,994,sign,9)
     for(const [i,c] of [...'지하철환기구'].entries())f.label(0,1296-i*157,c,124)
   }

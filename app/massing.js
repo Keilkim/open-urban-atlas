@@ -420,6 +420,10 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
   })
   const face=({p,paint,line,I},f)=>{
    ctx.beginPath();path(p,f.ring);ctx.closePath();fill(paint[f.fill]);stroke(line,I*.8)
+   for(const [tone,list] of S.sorted(f.stones)){
+    ctx.beginPath();for(const q of list){path(p,q.ring);ctx.closePath()}
+    fill(paint[tone]);if(!list[0].plain)stroke(paint.seam,I*.45)
+   }
    if(!f.lines)return
    ctx.beginPath();for(const l of f.lines)path(p,l)
    stroke(paint[f.line],I*(f.bold?.5:.4))

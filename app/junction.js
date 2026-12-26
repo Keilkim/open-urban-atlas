@@ -122,15 +122,15 @@ function draw(root,angle,style,ink,projectPlan){
    if(junction)begin('walk',index)
    // Include unpainted gaps in the hit area. Only the stripes are visible.
    face(rect(c-w/2,-h+200,c+w/2,h-200,3),'transparent')
-   const count=Math.max(3,Math.round(h*2/800)),step=(h*2-400)/(count-.5)
-   for(let j=0;j<count;j++){
-    const y=-h+200+j*step
-    stripe(rect(c-w/2,y,c+w/2,y+step*.5,3))
-   }
+   const {bars,arrows}=S.crossing(h,w),at=points=>points.map(([x,y])=>[c+x,y,3])
+   // Yellow near schools. A drawing in one ink keeps its paper white.
+   const color=root.options.zebraColor==='yellow'&&!ink.fill&&ink.mode!=='mono'?'#ffcf4a':undefined
+   for(const points of bars)stripe(at(points),'zebra',color)
+   for(const points of arrows)stripe(at(points),'zebra-arrow',color,O*.52)
    if(junction)finish()
   }
   if(root.code==='crossing.zebra')return
-  const arms=junction?[{side:1,end:L,rightOnly:root.options.islandArms?.[index],
+  const arms=junction?[{side:1,end:L,least:2400,rightOnly:root.options.islandArms?.[index],
    arrows:root.options.turnArrows!==false&&root.options.centerLines!==false}]:
    root.approaches??[-1,1].map(side=>({side,end:stop+300,arrows:false}))
   for(const arm of arms){
@@ -233,6 +233,7 @@ function draw(root,angle,style,ink,projectPlan){
   // The outer block is a top surface. There is no cutaway wall across the street.
   begin('paving',i)
   face([...back,...edge],walk,'pavement')
+  if(H)pave(H)
   if(local.lower)side.forEach(({center,w,lower},j)=>{
    if(!lower)return
    begin('ramp',(i+j)%4,j?-1:1)
@@ -268,12 +269,38 @@ function draw(root,angle,style,ink,projectPlan){
   }
   if(H)curbFace(front,back)
   else line(front,I*.6)
-  if(H)for(let u=h+3000;u<L;u+=1200)for(const side of [0,1]){
+  if(H)for(let u=h+3000;u<L;u+=1200)if(u>=h+g.r)for(const side of [0,1]){
    const point=d=>dist(side?[h+d,u]:[u,h+d],d)
    line([point(0),point(300)],I*.64)
   }
   line(edge,O,outer)
   finish()
+ }
+ // The walk along both kerbs of a corner is paved, the ground behind it is not.
+ function pave(z){
+  const P=global.AtlasPavers
+  if(!P)return
+  const kind=P.of(root.options),tones=P.colours(kind,walk,ink,original),b=h+300,e=h+3000,r=g.r,c=h+r
+  const kept=([x1,y1])=>{
+   // The corner of the block that is nearest to the bend.
+   const u=Math.max(0,c-x1),v=Math.max(0,c-y1)
+   return !r||!u||!v||(g.corner==='round'?Math.hypot(u,v)<=r-300:u+v<=r-300*Math.SQRT2)
+  }
+  const areas=[[b,b,L,e],[b,e,e,L]]
+  if(tones.ground!==walk){
+   const ring=[]
+   for(let i=0;i<=24;i++){
+    const t=i/24*Math.PI/2
+    ring.push(g.corner==='round'&&r?[c-(r-300)*Math.cos(t),c-(r-300)*Math.sin(t)]:null)
+   }
+   const bend=g.corner==='round'&&r?ring:g.corner==='bevel'?[[b,h+r+300*(Math.SQRT2-1)],[h+r+300*(Math.SQRT2-1),b]]:[[b,b]]
+   face([[b,L],...bend,[L,b],[L,e],[e,e],[e,L]].map(p=>[...p,z]),tones.ground,'paver')
+  }
+  for(const area of areas)for(const [tone,list] of Object.entries(P.blocks(kind,area)))if(tones[tone])
+   surface.push('<path d="'+list.filter(kept).map(([x1,y1,x2,y2])=>'M'+[[x1,y1],[x2,y1],[x2,y2],[x1,y2]].map(p=>project([...p,z]).join(' ')).join('L')+'Z').join('')+'" fill="'+tones[tone]+'" data-ground="paver"/>')
+  line([[L,e,z],[e,e,z],[e,L,z]],I*.7)
+  const seam=ink.fill?inner:tones.seam||style.sharedSeam
+  for(const area of areas)for(const [x1,y1,x2,y2] of P.joints(kind,area))if(kept([x1,y1])&&kept([x2,y2]))line([[x1,y1,z],[x2,y2,z]],I*.42,seam)
  }
  function standalone(){
   const src=G.landing(root,turn===0?1:-1)

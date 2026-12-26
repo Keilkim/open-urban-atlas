@@ -15,6 +15,10 @@ Sizes and law of a thing: `python3 .claude/skills/korean-urban-assets/scripts/ru
 | a building of several volumes | 14 public buildings | `app/civicplans.js`, painter `app/civic.js` |
 | a set with its own floor | 놀이터, 농구장, 풋살장 | `app/kits.js` `function yard(` |
 | a catalogue building with a height, resized by a table row | 공사 중인 건물 | `app/sizes.js`, `art/construction.js` |
+| a row that is one object with grips at its ends | 보호펜스, 생울타리, 자전거 통행로 | tile `stretchPolicy` in `art/*.json`, `app/modulerow.js` (`codes`, `joints`), one drawing per piece |
+| ground that joins with its neighbours and is drawn anew for each place | 산 | `app/mountains.js` (what is where), `art/mountain.js` (picture), `app/constraints.js` `hill(`, `app/editor.js` `hillAt` |
+| people | 보행자, 서 있는 사람, 개와 산책하는 사람 | `art/figure.js` (one body for all, also for cyclists), `art/people.js` (clothes, poses), `app/suncast.js` |
+| a look chosen from a menu, no new size | 돌담 of 하천, 보도블록 of 보도 | `app/streamart.js` `stones(`, `app/pavers.js` |
 | stands only in another thing and opens the sidewalk before it | 공사장 입구 in 공사장 울타리 | `app/mounts.js` `gateContact`, `app/access.js` `siteEntry`, `app/constraints.js` `gateIssue` |
 
 ## 1. Choose the route
@@ -96,6 +100,8 @@ VENV/bin/python -B tools/build_outlines.py     # app/outlines.js app/shelterpart
 python3 -B tools/check_pack.py     # must say PASS
 ```
 VENV is a folder outside the project, made once: `python3 -m venv VENV && VENV/bin/pip install shapely==2.0.7`. For a release also `node tools/build-web.mjs` and `python3 -B tools/portable.py`.
+
+Without the Python package Shapely, `node tools/build_silhouettes.js <codes>` does the same for the codes that are named. It needs nothing installed. After each `build_pack.py` the marks of changed drawings are new: put the marks of the last release into `priorDraft` in `app/scene.js`, or scenes that people saved are refused.
 
 **A7. Look at it.** Before the build, four sides in one picture (change the code name; `{}` may hold sizes such as `{"widthMm":9000}`):
 ```

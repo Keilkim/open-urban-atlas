@@ -342,11 +342,14 @@ def reload(make):
     same(done, p.scene(), 'after the reload')
 
 
-def colour(data, at):
-    image = Image.open(io.BytesIO(data)).convert('RGB')
-    x, y = int(at[0] * image.width), int(at[1] * image.height)
-    spots = sorted(image.getpixel((x + i, y + j)) for i in range(-3, 4) for j in range(-3, 4))
-    return spots[len(spots) // 2]
+def colour(data, places):
+    """The mean colour over many places: the blocks of a walk are of several greys."""
+    image, tones = Image.open(io.BytesIO(data)).convert('RGB'), []
+    for u, v in places:
+        x, y = int(u * image.width), int(v * image.height)
+        spots = sorted(image.getpixel((x + i, y + j)) for i in range(-3, 4) for j in range(-3, 4))
+        tones.append(spots[len(spots) // 2])
+    return [round(sum(t[i] for t in tones) / len(tones)) for i in range(3)]
 
 
 def line(data, places):
@@ -398,13 +401,13 @@ def pictures(make):
                         ground = image.getpixel((int(u), int(v) - 9))
                         darkest = min(image.getpixel((int(u) + i, int(v) + j)) for i in range(-4, 5) for j in range(-4, 5))
                         assert ground - darkest < 80, (kind, 'a dot where four slabs meet', x, y, ground - darkest)
-            shots[state, kind] = [colour(data, at(GAP, y)) for y in (-3300, 900, 3900)], [colour(data, at(B - 200, y)) for y in (-3300, 900, 3900)]
+            shots[state, kind] = [colour(data, [at(x + side, y) for side in (-350, 0, 350) for y in range(-5250, 5251, 300)]) for x in (GAP, B - 200)]
     for kind in ('png', 'svg'):
         gap, walk = shots['open', kind]
         full, beside = shots['filled', kind]
-        far = max(abs(a - b) for m, n in zip(full, beside) for a, b in zip(m, n))
-        was = max(abs(a - b) for m, n in zip(gap, walk) for a, b in zip(m, n))
-        assert far <= 24, (kind, 'filled ground has another colour than the walk', full, beside)
+        far = max(abs(a - b) for a, b in zip(full, beside))
+        was = max(abs(a - b) for a, b in zip(gap, walk))
+        assert far <= 12, (kind, 'filled ground has another colour than the walk', full, beside)
         assert was > far, (kind, 'the open gap looked the same', gap, walk)
 
 

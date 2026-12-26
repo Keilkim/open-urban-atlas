@@ -9,7 +9,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 const Modules=window.AtlasModules,Rows=window.AtlasModuleRow,Paths=window.AtlasModulePath
 const G=window.AtlasGround,Snap=window.AtlasSnap,P=window.AtlasPalette
 const Lots=window.AtlasLots,Rules=window.AtlasConstraints,Access=window.AtlasAccess
-const Levels=window.AtlasLevels,Overpass=window.AtlasOverpass,Ring=window.AtlasRoundabout,Streams=window.AtlasStreams
+const Hills=window.AtlasMountains,Levels=window.AtlasLevels,Overpass=window.AtlasOverpass,Ring=window.AtlasRoundabout,Streams=window.AtlasStreams
 const Drawing=window.AtlasDrawing,Avenue=window.AtlasAvenue
 // Junction sets and streams make room for themselves. Their plan is a whole scene.
 const takesOver=code=>Sets.is(code)||Streams.supports(code)
@@ -35,7 +35,7 @@ function example(){
  // Keep the example vehicle entirely behind the relocated stop line.
  const truck=A.items['vehicle.truck']
  Object.assign(demo.objects.find(o=>o.instanceId==='i-6'),{code:'vehicle.truck',version:truck.version,sha256:truck.sha256})
- Object.assign(block.options,G.defaults,{crossingMode:'scramble'})
+ Object.assign(block.options,G.defaults,{crossingMode:'standard',cornerRadiusMm:4000})
  for(const o of demo.objects){
   const type=Lots.choice(o.code)
   if(type)o.options=Lots.preset(type)
@@ -43,8 +43,8 @@ function example(){
  const positions={
   'i-4':[-14800,5400],'i-5':[-12200,4970],'i-6':[-16300,1660],'i-7':[15200,1650],'i-8':[-1600,15200],'i-9':[-1600,-15700],
   'i-11':[3900,680],'i-12':[-15300,-3170],'i-26':[4590,-14300],
-  'i-27':[13200,4290],'i-28':[14300,4290],'i-29':[15400,4290],'i-30':[16500,4290],
-  'i-31':[-12600,6630],'i-33':[-10800,-7900],'i-34':[13300,-5600],'i-35':[10000,8150],'i-36':[-6700,11000]
+  'i-27':[14500,4290],'i-28':[15300,4290],'i-29':[16700,4290],'i-30':[17500,4290],
+  'i-31':[-12600,6630],'i-33':[-10800,-7900],'i-34':[13300,-5600],'i-35':[10000,8150],'i-36':[-8000,9000]
  }
  // Leave two incoming lanes visible so the approach arrows can be read.
  for(const o of demo.objects)if(['i-7','i-8'].includes(o.instanceId))o.rotation=(o.rotation+180)%360
@@ -119,7 +119,7 @@ const geometryCache=new Map()
 const drawnAtMost=()=>Math.max(48,scene.objects.length*2)
 function groundDrawing(root,angle){
  const ink=Ink.effective(scene,root.code,root.ink)
- const key=JSON.stringify([root.code,angle,Bearing.pitch,root.options,root.contacts,root.landings,root.approaches,root.ramp,root.through,root.gaps,root.joins,root.curves,root.mask,root.grain,root.mouths,ink])
+ const key=JSON.stringify([root.code,angle,Bearing.pitch,root.code===paving&&!root.options.site?AtlasPavers.start(root):0,root.options,root.contacts,root.landings,root.approaches,root.ramp,root.through,root.gaps,root.joins,root.curves,root.mask,root.grain,root.mouths,ink])
  let result=geometryCache.get(key)
  if(!result){
   result=(root.through?window.AtlasDriveway:Ring.is(root)?Ring:window.AtlasJunction).draw(root,angle,scene.style,ink)
@@ -168,7 +168,8 @@ function location(p,view,root,preview){
    return {...p,x,y,angle,ground:5,depth:y+p.position[2]*Bearing.h,key,children,sitePlan,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  if(p.mesh||p.code===Rows.bike||p.code==='road.lane.bus'&&(preview||p.options.mount)){
-   const mesh=p.code===root.code?root:p
+   // The pieces of a long bicycle lane are drawn one by one: only some carry the mark.
+   const mesh=p.code===root.code&&!(p.code===Rows.bike&&root.options.repeat>1)?root:p
    const shape=groundDrawing(mesh,angle)
    const [a,b,w,h]=shape.box
    const ground=mesh.options.site&&(mesh.beneath||scene.mapShapes?.length)?-1:mesh.code===R.crossing||mesh.code==='crossing.zebra'||mesh.code.startsWith('curb.')?2:floors[mesh.code]??0
@@ -234,12 +235,14 @@ function arrange(objects,view,preview=false,others=scene.objects){
  const beneath=layout&&lotsBeneath(neighbors)
  // On modelled terrain every piece stands at a height of its own.
  const joints=preview||scene.terrain?null:Rows.joints(objects)
+ const hills=preview||!objects.some(Hills.supports)?null:Hills.plan(previewing?others.filter(o=>!objects.some(q=>q.instanceId===o.instanceId)).concat(objects):objects)
  let floorAt=null
  const list=objects.flatMap(item=>(layout?.terraces&&G.raised(item)?layout.terraces.get(item.instanceId)||[]:layout?.plots.get(item.instanceId)||[item]).flatMap(part=>{
   const joined=joints?.get(item.instanceId)
-  let base=item.code===Rows.bike?{...item,options:{...item.options,bikeMark:bikeMarks.has(item.instanceId)}}:part.raised?{...part}:G.attach(part,layout)
+  let base=item.code===Rows.bike?{...item,options:{...item.options,bikeMark:Rows.markOf(bikeMarks,item)}}:part.raised?{...part}:G.attach(part,layout)
   // On a copy: without anything to add, attach gives back the stored piece itself.
   if(joined)base={...base,options:{...base.options,joined}}
+  if(hills?.has(item.instanceId))base={...base,options:{...base.options,hill:hills.get(item.instanceId)}}
   // Level ground is painted first: the rounded corners of streets lie on it.
   if(beneath?.has(item.instanceId)||part!==item&&(item.options.walkHeightMm??150)===0)base.beneath=true
   // The lettering of an entrance looks to the street of a map as well.
@@ -392,6 +395,8 @@ function shadowLayer(list,pit){
  const ellipses=[]
  // A public building has any size, from a toilet to a hall, and hides its own.
  for(const p of list)if(p.pit===pit&&(pit?!p.above:p.ground>=5)&&p.mapIndex==null&&!p.solid&&p.code!=='building.public'&&p.code!=='traffic_control.signal.head'&&!p.options.mount){
+  // The foot of a mountain is its own ground.
+  if(Hills.supports(p))continue
   const [w,d]=drawing(p.code)?[p.options.widthMm,p.options.depthMm]:A.items[p.code].design?.dimensions||[0,0]
   const size=Avenue.isTree(p.code)?Avenue.height(p,variant(p))/Avenue.base(p.code):1
   const rx=Math.max(100,(w+d)*.29*size)
@@ -414,8 +419,10 @@ function hold(html){
  node.insertAdjacentHTML('beforeend','<path class="verdict" d="'+d+'"/><g class="cross" transform="translate('+(x+width/2)+' '+y+')"><g><circle cy="-15" r="9"/><path d="M-3.5 -18.5L3.5 -11.5M3.5 -18.5L-3.5 -11.5"/></g></g>')
 }
 const held=item=>compose(arrange([item],scene.view))
+// A shelf shows a junction of streets as it will be laid.
+const shown=o=>Sets.loose(o.code)?Sets.unpack({objects:[o],entry:o},spare([],o.instanceId)).entries:[o]
 window.recipePreview=(code,view=45)=>Bearing.isometric(()=>{
- const placed=arrange([R.create('preview',code,0,0,0,0,Ring.supports(code)?Ring.sample():{})],Number(view),!Ring.supports(code)||'tile')
+ const placed=arrange(shown(R.create('preview',code,0,0,0,0,Ring.supports(code)?Ring.sample():{})),Number(view),!Ring.supports(code)||'tile')
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bounds(placed).join(' ')+'" aria-hidden="true">'+compose(placed)+'</svg>'
 })
 function prospectiveId(){
@@ -428,7 +435,7 @@ window.scenePreview=(code,view=45,rotation=0,options={})=>Bearing.isometric(()=>
  const type=Lots.choice(code)
  if(type&&!options.buildingType)options=Lots.preset(type)
  if(Overpass.supports(code)&&options.lift!==false)options={...options,...Overpass.whole}
- const placed=arrange([R.create(prospectiveId(),code,0,0,rotation,0,options)],Number(view),'tile')
+ const placed=arrange(shown(R.create(prospectiveId(),code,0,0,rotation,0,options)),Number(view),'tile')
  const [x,y,w,h]=bounds(placed),pad=Math.max(w,h)*.025
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x-pad,y-pad,w+2*pad,h+2*pad].join(' ')+'" aria-hidden="true">'+compose(placed)+'</svg>'
 })
@@ -1102,6 +1109,9 @@ function planEdit(objects,before,after,ids,widthSide,join){
   const all=changes.concat(Overpass.refit(objects,changes,scene.mapShapes))
   return Mount.surfaceIssue(objects,changes)||Overpass.struck(objects,all)||{changes:all}
  }
+ // A walk is paved with one kind of block, in however many pieces it is stored.
+ if(after.options.pavingGroup&&!after.options.site&&before.options.paver!==after.options.paver)
+  return {changes:Assembly.pavingGroup(objects,before).map(o=>({...o,options:{...o.options,paver:after.options.paver}}))}
  const plan=walkChange?Paver.planWidth(objects,before,after,widthSide):
   widthChange&&before.rotation===after.rotation&&(widthSide!==undefined||before.position.every((n,i)=>n===after.position[i]))
    ?Rules.planWidth(objects,before,after,{side:widthSide}):Assembly.plan(objects,before,after,ids,{join})
@@ -1190,6 +1200,11 @@ function planSet(objects,entry,origin,ids){
  // Its square arms neither turn with a street of the map nor join one.
  const lost=onMap(entry,origin)
  if(lost)return lost
+ if(!origin&&Sets.loose(entry.code)){
+  const laid=Sets.unpack(plan,fresh)
+  G.settleMany(laid.objects,laid.entries,scene.mapShapes)
+  return {...laid,changes:laid.entries}
+ }
  const old=new Map(objects.map(o=>[o.instanceId,o]))
  return {...plan,changes:plan.objects.filter(o=>o.instanceId===entry.instanceId||ids?.has(o.instanceId)&&old.has(o.instanceId))}
 }
@@ -1383,10 +1398,31 @@ function resizeColumns(e,travel){
  const label=cols+' × '+shape.rows.length+'칸 · 길이 '+cols*3+' m'+(e.altKey?' · 양쪽 대칭':'')
  readout(e,action.invalidEdit?'여기까지 늘릴 수 없어요':label,!!action.invalidEdit)
 }
+// A mountain is drawn from corner to corner, and against another one without a gap.
+function drawnHill(e,origin,info){
+ const rest=action.old.objects,[clientX,clientY]=action.start,z=origin.position[2],near=snapStep(e)?undefined:0
+ const a=Hills.corner(plane({clientX,clientY},z),rest,near),b=Hills.corner(plane(e,z),rest,near),deep=Sizes.axes(origin.code)[1]
+ const far=[0,1].map(i=>b.position[i]-a.position[i]),turned=origin.rotation%180?1:0
+ if(Math.max(...far.map(Math.abs))<info.min)return origin
+ const long=[0,1].map(i=>{
+  const row=turned===i?info:deep,n=Math.abs(far[i])
+  return b.exact[i]&&n>=row.min&&n<=row.max?n:Sizes.fit(row,n)
+ })
+ return {...origin,position:[0,1].map(i=>Math.round(a.position[i]+(Math.sign(far[i])||1)*long[i]/2)).concat(z),
+  options:{...origin.options,widthMm:long[turned],depthMm:long[1-turned]}}
+}
 // A piece from the size table is drawn like a line, from the first point to the
 // pointer along the nearer axis. A slip of the hand keeps the default size.
 function drawnLine(e,origin,info){
+ if(Hills.supports(origin))return drawnHill(e,origin,info)
  const p=plane(e,origin.position[2]),[x,y]=Bearing.rot(p.map((v,i)=>v-origin.position[i]).concat(0),-Bearing.angle(origin))
+ if(info.area){
+  // A lawn is drawn from corner to corner.
+  const deep=Sizes.axes(origin.code)[1]
+  if(Math.max(Math.abs(x),Math.abs(y))<info.min)return origin
+  const wide=H.resized(origin,{...info,length:0,step:1},Math.sign(x)||1,(Math.sign(x)||1)*Sizes.fit(info,Math.abs(x)),0)
+  return H.resized(wide,{...deep,length:0,step:1},Math.sign(y)||1,(Math.sign(y)||1)*Sizes.fit(deep,Math.abs(y)),0)
+ }
  const cross=Math.abs(y)>Math.abs(x),travel=cross?y:x,side=Math.sign(travel)
  if(Math.abs(travel)<info.min)return origin
  const item=cross?{...origin,rotation:(origin.rotation+90)%360}:origin
@@ -1467,7 +1503,7 @@ function resizeSelected(e,placing=false){
    action.last=next
    render()
   }
-  readout(e,message)
+  readout(e,info.area?Words.size(Sizes.of(next.code,next.options).widthMm)+' × '+Words.size(Sizes.of(next.code,next.options).depthMm):message)
   return
  }
  if(updated.length===info.length){next.options={...origin.options};next.rotation=origin.rotation}
@@ -2023,9 +2059,12 @@ function setTool(mode,code=null,variant=null){
  const type=variant==='site'?null:variant||Lots.choice(code,searched())
  if(type)draft=Lots.preset(type,Lots.asked(type,searched()))
  if(drawing(code))draft=AtlasFacility.placement(drawing(code))
- if(code===zebra)draft={widthMm:3000}
+ // The rule for sidewalks asks for a crossing at least 4 m wide.
+ if(code===zebra)draft={widthMm:4200}
  if(code==='road.straight'&&roadBrushMm&&scene.objects.length)draft.roadWidthMm=roadBrushMm
- if(code===R.crossing||code===R.junction)draft={widthMm:3000,signals:true}
+ if(code===R.crossing||code===R.junction)draft={widthMm:4200,signals:true}
+ // The widest corner that leaves room for the arrows on the arms. Older scenes keep theirs.
+ if(code===R.junction)draft.cornerRadiusMm=4000
  if(Overpass.supports(code))draft={widthMm:3000,lift:true}
  if(Ring.supports(code))draft={ring:'auto'}
  if(needsHost(code))prerequisite={code,options:draft}
@@ -2039,7 +2078,7 @@ function setTool(mode,code=null,variant=null){
  }
  if(Streams.supports(code))makeRoom(Sizes.of(code,draft))
  if(Sets.is(code)){
-  const span=2*Sets.shape({code,options:Ring.supports(code)?Ring.sample(draft):draft}).end
+  const span=Sets.loose(code)?42000:2*Sets.shape({code,options:Ring.supports(code)?Ring.sample(draft):draft}).end
   makeRoom({widthMm:span,depthMm:span})
  }
  showTool()
@@ -2428,9 +2467,11 @@ function updateHeight(item){
 }
 const controls={
  roadWidthMm:['roadWidth','차도 폭'],walkHeightMm:['walkHeight','턱 높이'],cornerRadiusMm:['cornerRadius','모퉁이 반경'],
- cornerStyle:['cornerStyle','모퉁이 모양'],crossingMode:['crossingMode','횡단 방식'],widthMm:['rampWidth','낮춤 폭'],lowering:['lowering','횡단보도 턱낮춤'],edgeLines:['edgeLines','가장자리 흰선']
+ cornerStyle:['cornerStyle','모퉁이 모양'],crossingMode:['crossingMode','횡단 방식'],widthMm:['rampWidth','낮춤 폭'],lowering:['lowering','횡단보도 턱낮춤'],edgeLines:['edgeLines','가장자리 흰선'],
+ zebraColor:['zebraColor','횡단보도 색'],paver:['paver','보도블록']
 }
-const optionLabel={0:'없음',auto:'턱이 있을 때',off:'낮추지 않음',both:'양쪽',left:'왼쪽만',right:'오른쪽만',none:'없음',round:'둥글게',bevel:'비스듬히',square:'직각',standard:'일반 횡단',diagonal:'대각선만',scramble:'스크램블 · 전체'}
+const optionLabel={0:'없음',auto:'턱이 있을 때',off:'낮추지 않음',both:'양쪽',left:'왼쪽만',right:'오른쪽만',none:'없음',round:'둥글게',bevel:'비스듬히',square:'직각',standard:'일반 횡단',diagonal:'대각선만',scramble:'스크램블 · 전체',white:'흰색',yellow:'노란색 · 어린이 보호구역',
+ mixed:'회색 섞어 깔기',brick:'붉은 벽돌',slab:'큰 판석',grass:'잔디 블록'}
 const metres=mm=>Math.round(mm/100)/10
 const streetLength=o=>o.options.lengthMm??7200*(o.options.repeat||1)
 // A typed length moves one end. An end that meets a street or another piece of
@@ -2514,6 +2555,7 @@ function inspect(){
  const widths=R.widthsFor(code)
  const onRoad=code===R.crossing&&(!object||Snap.hasRoad(scene.objects))
  const fields=G.fields(code).filter(key=>key!=='roadWidthMm'||!onRoad&&(code!==zebra||object&&!options.mount))
+ if(options.site&&fields.includes('paver'))fields.splice(fields.indexOf('paver'),1)
  if(lot?.seen.length)fields.splice(fields.indexOf('walkHeightMm'),1)
  const attachedRamp=object&&code===ramp?G.context(scene.objects).ramps.get(object.instanceId):null
  if(attachedRamp||code===ramp&&!object)fields.splice(fields.indexOf('walkHeightMm'),1)
@@ -2932,7 +2974,7 @@ function inspect(){
   if(key==='cornerRadiusMm'&&e.target.value==='auto'){delete options[key];return}
   if(code===paving&&!object&&key==='walkHeightMm'){groundHeight=Number(e.target.value);if(groundHeight)preferredRise=groundHeight}
   if(key==='crossingMode'){CurbPanel.modeChange(options,e.target.value);return}
-  options[key]=['cornerStyle','lowering','edgeLines'].includes(key)?e.target.value:Number(e.target.value)
+  options[key]=['cornerStyle','lowering','edgeLines','zebraColor','paver'].includes(key)?e.target.value:Number(e.target.value)
  })
  if($('trafficIslands'))$('trafficIslands').onchange=e=>edit(()=>{
   if(e.target.checked)delete options.trafficIslands
@@ -3462,6 +3504,8 @@ function snapStreet(item,point,event,guide,targets,line=[]){
   result={...result,position:[...mount.tree.position],targetId:mount.tree.instanceId,
    label:mount.included?'이미 포함된 부품 · 나무 선택':'나무에 연결'}
  }
+ const hill=step&&Hills.supports(item)&&Hills.beside({...item,position:result.position,rotation:result.rotation},targets)
+ if(hill)result={position:hill,rotation:result.rotation,options:result.options,label:JOINS}
  const edge=step?brinks({...item,position:result.position,rotation:result.rotation,options:result.options},point[2]):null
  const back=edge&&Spot.beside(edge.boxes,edge.walls,edge.limit)
  if(back?.some(Boolean))result={position:result.position.map((n,i)=>i<2?n+back[i]:n),rotation:result.rotation,options:result.options,label:'대지 가장자리에 맞춤'}
@@ -3546,6 +3590,7 @@ function setDone(code,{streets,slabs,cleared,shifted},done){
  if(shifted.length&&Sets.is(code))return '차도에 맞춰 놓고 '+movedDone(shifted,'옆으로')
  if(wall)return (cut?Rules.nameOf(wall)+' 옆에 놓고, 겹친 '+objectOf(cut)+' 정리했어요. ':Rules.josa(Rules.nameOf(wall),'와','과')+' 겹치지 않게 옆에 놓았어요. ')+
   (done?'실행 취소로 되돌릴 수 있어요.':'이어서 놓거나 완료를 누르세요.')
+ if(Sets.loose(code)&&!done)return (streets?'차도에 갈래를 이었어요':Rules.josa(name(code),'를','을')+' 놓았어요')+'. 완료를 누르면 갈래마다 길이와 폭을 바꿀 수 있어요.'
  if(cut)return Rules.josa(name(code),'가','이')+' 겹친 '+cut+'의 자리를 대신해요.'+(done?'':' 이어서 놓거나 완료를 누르세요.')
  return done||Rules.josa(name(code),'를','을')+' 놓았어요. '+(Streams.supports(code)?'차도를 건너편까지 그리면 다리가 돼요.':'이어서 놓거나 완료를 누르세요.')
 }
@@ -3635,7 +3680,7 @@ function hoverSet(e){
  if(key!==hoverPlan.key||hoverPlan.objects!==scene.objects||!$('ghost').firstChild){
   const plan=setAt(scene.objects,entry)
   hoverPlan={key,plan,objects:scene.objects,hides:!plan.message&&losesPosts(signalPosts(),plan.objects)}
-  hold(plan.message?plan.existing?'':held(entry):compose(arrange([plan.entry],scene.view,false,plan.objects.filter(o=>o.instanceId!==entry.instanceId))))
+  hold(plan.message?plan.existing?'':held(entry):compose(arrange(plan.entries||[plan.entry],scene.view,false,plan.objects.filter(o=>!(plan.entries||[plan.entry]).some(q=>q.instanceId===o.instanceId)))))
  }
  const {plan}=hoverPlan
  $('snapGuide').innerHTML=!plan.message?markLost(plan):plan.existing?'':setOutline(entry,true)
@@ -3670,7 +3715,7 @@ const onHouse=()=>pick||aim?house:null
 const stays=entry=>!onHouse()||hides(entry).includes(house)
 const OFF='그 건물 자리에는 들어가지 않아요. 조금 옮겨 놓아 주세요.'
 function ontoHouse(item,e){
- const seen=Rules.isBuilding(item)&&houseAt(e)
+ const seen=Rules.isBuilding(item)&&!Hills.supports(item)&&houseAt(e)
  house=seen&&seen.kind?seen:null
  if(!house)return null
  const [l,t,r,b]=Rules.bounds(item)
@@ -3702,16 +3747,30 @@ function underPointer(e,stroke=false){
  // A street continues at the width of its neighbour unless one was chosen.
  if(pick==='road.straight'&&draft.roadWidthMm)entry.options.roadWidthMm=draft.roadWidthMm
  if(Spot.single(pick))return stroke?entry:singleAt(entry,e,low)
+ if(Hills.supports(pick))return hillAt(entry)
  if(Overpass.supports(pick)){
   const {cleared}=giveWay(entry)
   if(!cleared.length)return entry
   tip(name(pick)+' · '+takenPlace(cleared)+' 지움')
   return {...entry,cleared}
  }
- return Rules.loose(entry)&&pick!==Rows.bike||drawing(pick)&&Rules.isBuilding(entry)?looseAt(entry):entry
+ return Rules.loose(entry)&&pick!==Rows.bike||pick.startsWith('people.')||drawing(pick)&&Rules.isBuilding(entry)?looseAt(entry):entry
 }
 const toStreet=code=>code===R.crossing||Overpass.supports(code)
 const isStroke=code=>code===paving||code==='road.straight'
+// A tile of a mountain goes on from the one next to it, or beside what is in its way.
+function hillAt(entry){
+ const plan=stepAside(entry,next=>{
+  const {issue,cleared}=giveWay(next)
+  return issue||{changes:[cleared.length?{...next,cleared}:next]}
+ }),spot=plan.changes?.[0]||entry
+ aside=!!plan.note&&!grows(spot)
+ if(spot.cleared)tip(name(pick)+' · '+takenPlace(spot.cleared)+' 지움')
+ else if(plan.note)tip(name(pick)+' · '+(aside?plan.note:JOINS))
+ return spot
+}
+const JOINS='옆 산에 이어 붙여요'
+const grows=item=>Hills.groups(scene.objects.filter(o=>o.instanceId!==item.instanceId).concat(item)).some(g=>g.length>1&&g.some(p=>p.o===item))
 // A single piece of ground that is not drawn as a stroke. Pressing an alley or
 // an island opens it. An island goes on a street if there is one within reach.
 function singleAt(entry,e,low){
@@ -4046,7 +4105,7 @@ function faceStreet(entry){
 }
 // The buildings that are drawn as a rectangle and those of a fixed size make room
 // for themselves in the same way. An own drawing is stretched by the drag.
-const housing=()=>!!draft.buildingType||!!pick&&!drawing(pick)&&Rules.isBuilding({code:pick,options:{}})
+const housing=()=>!!draft.buildingType||!!pick&&!drawing(pick)&&!Hills.supports(pick)&&Rules.isBuilding({code:pick,options:{}})
 const lotName=o=>o.options.buildingType?Lots.summary(o.options):name(o.code)
 // Small things give way to a building or an alley and are listed. What it still
 // lies on after that is the issue.
@@ -5199,6 +5258,7 @@ function appendPaving(tiles,group){
  for(const tile of tiles){
   Object.assign(tile,{instanceId:freshId(),version,sha256})
   if(group)tile.options.pavingGroup=group
+  if(draft.paver&&pick===paving&&!tile.options.site)tile.options.paver=draft.paver
   scene.objects.push(tile)
  }
  G.settleMany(scene.objects,tiles,scene.mapShapes)
@@ -5721,7 +5781,7 @@ function paintRoad(e){
 const movedNames=list=>[...new Set(list.map(Rules.nameOf))].join('와 ')
 const movedNote=list=>movedNames(list)+(list.some(Overpass.supports)?' 맞춤':' 옮김')
 const movedDone=(list,where)=>objectOf(movedNames(list))+(list.some(Overpass.supports)?' 교차로에 맞췄어요.':' '+where+' 옮겼어요.')
-const kindName=o=>o.options.site?'대지':Rules.isBuilding(o)&&!AtlasKits.isYard(o.code)?'건물':name(o.code)
+const kindName=o=>o.options.site?'대지':Rules.isBuilding(o)&&!AtlasKits.isYard(o.code)&&!Hills.supports(o)?'건물':name(o.code)
 // Name what a new street replaces, most frequent kind first.
 function takenPlace(items){
  const counts=new Map(),lots=new Set()

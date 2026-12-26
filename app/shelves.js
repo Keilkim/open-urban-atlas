@@ -11,9 +11,9 @@ const first={
  road:['road.straight','sidewalk.paving','water.stream','crossing.assembly','crossing.footbridge','curb.ramp','road.intersection.four_way'],
  building:['building.house','building.villa','building.commercial','building.apartment','building.office','building.school','building.construction','street_furniture.construction_fence','street_furniture.construction_gate','building.public'],
  landmark:['landmark.lotte_world_tower','landmark.n_seoul_tower','landmark.building_63','landmark.gwanghwamun','landmark.sungnyemun','landmark.ddp','landmark.national_assembly','landmark.trade_tower','landmark.jongno_tower'],
- nature:['landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
+ nature:['landscape.mountain','landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
  transit:['vehicle.bus','vehicle.car','vehicle.taxi','vehicle.bicycle','transit.bus_stop.assembly','transit.subway_entrance','transit.subway_elevator','transit.subway_vent'],
- people:['people.walking','people.standing','people.accompanied_child','people.wheelchair'],
+ people:['people.walking','people.standing','people.dog_walker','people.accompanied_child','people.sitting','people.wheelchair'],
  stuff:['street_furniture.streetlight','street_furniture.bench','street_furniture.shade','street_furniture.bin','street_furniture.fence','street_furniture.bollard'],
  kits:['road.intersection.four_way','crossing.assembly','kit.bus','kit.tree','kit.metro','kit.shade','kit.bike','kit.taxi','kit.playground','kit.basketball','kit.futsal']
 }

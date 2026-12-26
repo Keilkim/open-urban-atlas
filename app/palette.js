@@ -19,8 +19,9 @@
     if (/^(drawing|community|library)\./.test(code)) return '폭·높이·깊이';
     if (window.AtlasAvenue.isTree(code)) return '종류·높이 조절';
     if (window.AtlasLots?.choice(code)) return '폭·깊이·층수';
-    const sized = window.AtlasSizes?.axes(code);
-    if (sized) return sized.map(a => a.label).filter(Boolean).slice(0, 2).join('·') + ' 조절';
+    // Another look alone, as of a person, is no size.
+    const sized = window.AtlasSizes?.axes(code)?.filter((a, _, all) => all.some(b => b.axis !== null));
+    if (sized?.length) return sized.map(a => a.label).filter(Boolean).slice(0, 2).join('·') + ' 조절';
     return special.get(code) || (window.ATLAS.items[code]?.stretchPolicy?.mode === 'tile' ? '길이 조절' : '');
   }
 
@@ -60,10 +61,12 @@
     'people.accompanied_child': '아이 어린이 꼬마 엄마 아빠 가족',
     'people.wheelchair': '휠체어 장애인',
     'people.stroller': '유모차 아기',
+    'people.dog_walker': '개 강아지 반려견 애견 산책 개산책 강아지산책',
     'landscape.tree': '나무 가로수 가로수나무 가로수목',
     'landscape.cherry': '벚꽃 벚나무 꽃나무',
     'landscape.grass': '잔디 잔디밭 풀 풀밭',
     'landscape.hedge': '덤불 관목',
+    'landscape.mountain': '언덕 동산 뒷산 야산 숲 산타일 등산 바위산 산지 구릉',
     'landscape.green_strip': '화단 꽃밭 녹지',
     'street_furniture.planter': '화분 꽃',
     'street_furniture.bench': '의자 벤치',
@@ -113,7 +116,7 @@
     'street_furniture.bin': '휴지통',
     'landscape.sapling': '가로수 심기 나무 심기',
     'street_furniture.streetlight': '가로등 놓기',
-    'people.walking': '사람 놓기 걷는 사람',
+    'people.walking': '사람 놓기 걷는 사람 할머니 할아버지 어르신 노인 학생',
     [bus]: '버스 승강장 버스 쉘터 버스 쉼터 버스 정거장',
     'transit.bus_stop.shelter': '버스 쉘터 승강장 차양막 버스 쉼터',
     'street_furniture.shade': '차양막 파라솔 그늘 쉼터',

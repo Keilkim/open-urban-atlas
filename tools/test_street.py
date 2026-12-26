@@ -234,11 +234,12 @@ def run(browser, source):
         mouse.click(*pt(0,0))
         click('#fit')
         brush('curb.ramp')
-        drag((7200,3600),(3600,7200))
+        # From 1.8 m before the bend of 4 m to 1.8 m behind it.
+        drag((9400,3600),(3600,9400))
         expect_selector('#draw [data-ground="manual-slope"]')
         state=data()
         cut,=state['objects'][0]['options']['cuts']
-        assert cut['i']==0 and cut['lo']<-3000 and cut['hi']>3000,cut
+        assert cut['i']==0 and cut['lo']<-4700 and cut['hi']>4700,cut
         click('#undo')
         assert not p.locator('#draw [data-ground="manual-slope"]').count()
         click('#redo')

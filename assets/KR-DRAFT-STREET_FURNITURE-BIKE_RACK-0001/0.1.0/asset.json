@@ -59,10 +59,24 @@
       0,
       0,
       0
+    ],
+    "start": [
+      -1215,
+      0,
+      0
+    ],
+    "end": [
+      1215,
+      0,
+      0
     ]
   },
   "stretchPolicy": {
-    "mode": "fixed"
+    "mode": "tile",
+    "axis": "x",
+    "stepMm": 2430,
+    "min": 1,
+    "max": 12
   },
   "plannedProductionId": null,
   "productionId": "A02",

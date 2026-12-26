@@ -3,7 +3,9 @@
 (function(root){
 'use strict'
 const S=root.AtlasStreams,O=root.AtlasOpenings
-const colors={water:'#cfe2ef',ripple:'#7fa6bf',wall:'#edebe6',seam:'#c3beb4',side:'#e3e0da',joint:'#d5d1c9'}
+const colors={water:'#cfe2ef',ripple:'#7fa6bf',wall:'#edebe6',dark:'#d8d4cb',light:'#f8f6f1',warm:'#e4dccd',mortar:'#bdb7ab',seam:'#a59f92',side:'#e3e0da',joint:'#d5d1c9'}
+// Always the same ripples and stones in the same place.
+const noise=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)}
 // Courses of stone, half a metre high, below a cap. `along` counts from a fixed
 // place in the plan, so that nothing slides while an end is pulled.
 const course=500,block=1000,cap=200
@@ -16,8 +18,65 @@ function courses(place,from,to,phase,low){
  }
  return lines
 }
-// Always the same ripples in the same place.
-const noise=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)}
+// The stones of a wall: their joints and those that have a tone of their own.
+// Squared blocks in courses, round field stones in mortar, or squared stones set
+// on their corner between ribs of concrete, as below many a Korean road.
+const tones=['dark','light','warm']
+function stones(kind,place,from,to,phase,low){
+ const made=[]
+ if(kind==='natural'){
+  // Rows of stones of uneven length. Every corner is cut off twice, so none is square.
+  const rows=Math.max(1,Math.round((-cap-low)/430)),high=(-cap-low)/rows
+  for(let row=0;row<rows;row++){
+   const z=low+row*high
+   for(let k=Math.floor((from+phase)/620)-1;k*620-phase<to;k++){
+    const edge=n=>n*620+(noise(n*3.7+row*11.3)-.5)*330+(row%2)*310-phase,l=edge(k)+28,r=edge(k+1)-28,seed=k*7.1+row*3.3
+    if(r<=from||l>=to)continue
+    const up=z+high-26-noise(seed+2)*46,down=z+20+noise(seed+4)*40,w=r-l,h=up-down
+    const ring=[[.0,.34],[.1,.1],[.32,0],[.72,.03],[.93,.16],[1,.5],[.95,.82],[.7,1],[.3,.97],[.07,.78]]
+     .map(([x,y],i)=>[Math.max(from,Math.min(to,l+w*Math.max(0,Math.min(1,x+(noise(seed+i)-.5)*.07)))),Math.max(low,down+h*Math.max(0,Math.min(1,y+(noise(seed+i+20)-.5)*.1)))])
+    made.push({ring:ring.map(q=>place(...q)),fill:[...tones,'wall','wall'][Math.floor(noise(seed+9)*5)]})
+   }
+  }
+  return {lines:[[place(from,-cap),place(to,-cap)]],stones:made,ground:'mortar'}
+ }
+ if(kind==='diamond'){
+  // A cap and a foot of concrete, a rib every six metres.
+  const d=330,top=-cap-150,foot=low+150,lines=[[place(from,top),place(to,top)]],ribs=[]
+  if(foot<top)lines.push([place(from,foot),place(to,foot)])
+  for(let a=Math.ceil((from+phase)/6000)*6000-phase;a<to;a+=6000)if(a>from+300&&a<to-300){
+   ribs.push(a)
+   for(const s of [-120,120])lines.push([place(a+s,foot),place(a+s,top)])
+  }
+  const cut=(x,z)=>[Math.max(from,Math.min(to,x)),Math.max(foot,Math.min(top,z))]
+  for(let j=0;top-j*d>foot-d;j++)for(let i=Math.floor((from+phase)/(2*d))-1;i*2*d-phase<to+d;i++){
+   const x=i*2*d+(j%2)*d-phase,z=top-j*d
+   if(x+d<=from||x-d>=to||ribs.some(a=>Math.abs(a-x)<d+120))continue
+   // Cut along the edges of the field, a corner beyond them is dropped.
+   const ring=clip([[x-d,z],[x,z-d],[x+d,z],[x,z+d]],from,to,foot,top)
+   if(ring.length<3)continue
+   const n=noise(i*5.3+j*17.9)
+   made.push({ring:ring.map(q=>place(...cut(...q))),fill:n<.2?'dark':n<.4?'light':n<.52?'warm':'wall'})
+  }
+  return {lines,stones:made}
+ }
+ const lines=courses(place,from,to,phase,low)
+ for(let z=-cap,row=0;z>low+100;z-=course,row++){
+  const next=Math.max(low,z-course)
+  for(let k=Math.floor((from+phase)/block-row%2/2);k*block+row%2*block/2-phase<to;k++){
+   const n=noise(k*3.1+row*7.7),a=Math.max(from,k*block+row%2*block/2-phase),b=Math.min(to,k*block+row%2*block/2-phase+block)
+   if(n<.45&&b>a)made.push({ring:[[a,z],[b,z],[b,next],[a,next]].map(q=>place(...q)),fill:tones[Math.floor(n/.15)],plain:true})
+  }
+ }
+ return {lines,stones:made}
+}
+function clip(ring,x0,x1,z0,z1){
+ for(const [i,n,s] of [[0,x0,1],[0,x1,-1],[1,z0,1],[1,z1,-1]])ring=ring.flatMap((p,k)=>{
+  const q=ring[(k+1)%ring.length],a=(p[i]-n)*s,b=(q[i]-n)*s,t=a/(a-b)
+  return [...a>=0?[p]:[],...a>=0!==b>=0?[[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]]:[]]
+ })
+ return ring
+}
 function ripples(from,to,a,b,phase,z){
  const lines=[],rows=Math.max(1,Math.round((b-a)/2600)),step=3400
  for(let row=0;row<rows;row++)for(let k=Math.floor((from+phase)/step);k*step-phase<to;k++){
@@ -33,19 +92,19 @@ function faces(p,eye){
  const reach=-water*Math.abs(eye[0])/eye[2]+100,[X0,X1]=closed.map((shut,i)=>(i?1:-1)*(shut?x-half+wall:x+reach))
  const phase=root.AtlasBearing.rot([1,0,0],root.AtlasBearing.angle(p)).reduce((sum,n,i)=>sum+n*(i<2?p.position[i]:0),0)
  const flat=(x0,x1,y0,y1,z,fill,more)=>({ring:[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],fill,...more})
- const upright=(y,low,high,lines,fill='wall')=>({ring:[[X0,y,low],[X1,y,low],[X1,y,high],[X0,y,high]],fill,line:'seam',lines})
+ const upright=(y,low,high,{lines=[],stones=[],ground='wall'}={})=>({ring:[[X0,y,low],[X1,y,low],[X1,y,high],[X0,y,high]],fill:ground,line:'seam',lines,stones})
  list.push(flat(X0,X1,a,b,water,'water',{line:'ripple',lines:ripples(X0,X1,a,b,phase,water),bold:true}))
  // The far side, the stepping stones, the near side.
  const far=eye[1]<0?1:-1
  for(const s of [far,-far]){
   const dry=sides.includes(s),edge=s<0?a:b,back=s*wall,foot=dry?walk:water,seen=s*eye[1]<0
   if(dry){
-   if(seen)list.push(upright(edge,water,walk,[]))
+   if(seen)list.push(upright(edge,water,walk))
    const rim=edge+s*350,joints=[[[X0,rim,walk],[X1,rim,walk]]]
    for(let n=Math.ceil((X0+phase)/1500)*1500-phase;n<X1;n+=1500)joints.push([[n,edge,walk],[n,back,walk]])
    list.push(flat(X0,X1,Math.min(edge,back),Math.max(edge,back),walk,'path',{line:'joint',lines:joints}))
   }
-  if(seen)list.push(upright(back,foot,0,courses((u,z)=>[u,back,z],X0,X1,phase,foot)))
+  if(seen)list.push(upright(back,foot,0,stones(c.face,(u,z)=>[u,back,z],X0,X1,phase,foot)))
   if(s===far)for(const [x0,y0,x1,y1] of far>0?[...ford].reverse():ford){
    const top=water+S.stone.up,u=eye[0]<0?x0:x1,v=eye[1]<0?y0:y1
    for(const [p,q] of [[[u,y0],[u,y1]],[[x0,v],[x1,v]]])list.push({ring:[[...p,water],[...q,water],[...q,top],[...p,top]],fill:'side'})
@@ -56,7 +115,8 @@ function faces(p,eye){
   const e=i?1:-1,u=i?X1:X0
   if(!shut||e*eye[0]>=0)return
   const ring=[[u,-wall,0],[u,-wall,sides.includes(-1)?walk:water],[u,a,sides.includes(-1)?walk:water],[u,a,water],[u,b,water],[u,b,sides.includes(1)?walk:water],[u,wall,sides.includes(1)?walk:water],[u,wall,0]]
-  list.push({ring,fill:'side',line:'seam',lines:courses((n,z)=>[u,n,z],-wall,wall,0,Math.max(walk,water))})
+  const {ground,...rest}=stones(c.face,(n,z)=>[u,n,z],-wall,wall,0,sides.length?walk:water)
+  list.push({ring,fill:ground||'side',line:'seam',...rest})
  })
  return list
 }
@@ -111,10 +171,15 @@ function shade(beds,project,dx,dy){
  }
  return {path,floors,depth:beds[0].bed.sides.length?-S.walk:-beds[0].bed.water}
 }
+function sorted(stones=[]){
+ const sets=new Map()
+ for(const q of stones)sets.get(q.fill)?.push(q)||sets.set(q.fill,[q])
+ return sets
+}
 function paints(style,ink){
  const mono=ink.mode==='mono',wall=ink.fill||null
  const own={path:style.sidewalkFill,cap:wall||style.curbFill,lid:wall||style.sidewalkFill}
- for(const [k,v] of Object.entries(colors))own[k]=mono?k==='seam'||k==='joint'||k==='ripple'?ink.innerStroke:'#ffffff':wall&&(k==='wall'||k==='side')?wall:v
+ for(const [k,v] of Object.entries(colors))own[k]=mono?k==='seam'||k==='joint'||k==='ripple'?ink.innerStroke:'#ffffff':wall&&['wall','side','mortar',...tones].includes(k)?wall:v
  return own
 }
 const eyeOf=(p,view)=>{
@@ -128,7 +193,9 @@ function draw(p,view,style,ink){
  if(cache.has(key))return cache.get(key)
  const [dx,dy]=B.camera(turn),paint=paints(style,ink),{innerWidth:I,outerWidth:W}=ink
  const at=([x,y,z=0])=>[(x*dy-y*dx)*.8660254,(x*dx+y*dy)*.5*B.g-z*B.h],id=O.name(p),pits=p.bed.pits.map(([x0,y0,x1,y1])=>O.loop([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(at))).join('')
- const face=f=>'<path d="'+O.loop(f.ring.map(at))+'" fill="'+paint[f.fill]+'" stroke="'+ink.innerStroke+'" stroke-width="'+I*.8+'"/>'+
+ // Stones of one tone share one path.
+ const set=f=>[...sorted(f.stones)].map(([fill,list])=>'<path d="'+list.map(q=>O.loop(q.ring.map(at))).join('')+'" fill="'+paint[fill]+'"'+(list[0].plain?'':' stroke="'+paint.seam+'" stroke-width="'+I*.45+'"')+'/>').join('')
+ const face=f=>'<path d="'+O.loop(f.ring.map(at))+'" fill="'+paint[f.fill]+'" stroke="'+ink.innerStroke+'" stroke-width="'+I*.8+'"/>'+set(f)+
   (f.lines?.length?'<path d="'+f.lines.map(l=>'M'+l.map(q=>at(q).map(n=>n.toFixed(1)).join(' ')).join('L')).join('')+'" fill="none" stroke="'+paint[f.line]+'" stroke-width="'+I*(f.bold?.5:.4)+'"/>':'')
  const corners=[[-p.bed.x,-p.bed.half],[p.bed.x,-p.bed.half],[p.bed.x,p.bed.half],[-p.bed.x,p.bed.half]].map(at),xs=corners.map(q=>q[0]),ys=corners.map(q=>q[1])
  const x=Math.min(...xs)-W,y=Math.min(...ys)-W
@@ -139,5 +206,5 @@ function draw(p,view,style,ink){
  cache.set(key,result)
  return result
 }
-Object.assign(S,{faces,tops,holes,outline,shade,paints,eyeOf,draw})
+Object.assign(S,{sorted,faces,tops,holes,outline,shade,paints,eyeOf,draw})
 })(globalThis)

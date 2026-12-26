@@ -16,7 +16,7 @@
     "dimensions": [
       2100,
       750,
-      1660
+      1700
     ],
     "attributes": {
       "direction": {
@@ -63,48 +63,48 @@
   },
   "plannedProductionId": null,
   "productionId": "A02",
-  "sourceModule": "art/more-mobility.js",
+  "sourceModule": "art/people.js",
   "photoProtocol": "concept_only",
   "views": {
     "45": {
       "file": "views/045.svg",
       "bounds": [
-        -844,
-        -2169,
-        2007,
-        2817
+        -960,
+        -2096,
+        1906,
+        2627
       ],
-      "sha256": "554c2c48e6f5a50c089cc60159a2e1fc4f9d795b0ae00aa9560992a9de8f8e72"
+      "sha256": "f4fccf32962450263a47e4af494ea9c08e80537b6e39a75dc203c1ca5db3ba67"
     },
     "135": {
       "file": "views/135.svg",
       "bounds": [
-        -1161,
-        -2169,
-        2113,
-        2817
+        -945,
+        -2096,
+        1760,
+        2627
       ],
-      "sha256": "c1681e999297da817a1e9138af66aa61e8ffe3b76467a8d5ffffed69fcf5ac9d"
+      "sha256": "952aaa740b46b2d424315e8eb1a2e40133dbdf7ad4388691dda2e75ca307d3d9"
     },
     "225": {
       "file": "views/225.svg",
       "bounds": [
-        -1161,
-        -1738,
-        2007,
-        2300
+        -945,
+        -1549,
+        1906,
+        1939
       ],
-      "sha256": "5d247845e2ad34d0361232a2546ed1bc540239cba114ce452a7de75da78c262b"
+      "sha256": "3b35569d94b1687fe3d2a37d32df9209ee44badfb27bd484ad59ee0b633d4ceb"
     },
     "315": {
       "file": "views/315.svg",
       "bounds": [
-        -950,
-        -1738,
-        2113,
-        2214
+        -814,
+        -1549,
+        1760,
+        2023
       ],
-      "sha256": "46aa10bf5e47c2046c4f0300b95259c6ddd4450bbe42baee2262cefc4bd2385a"
+      "sha256": "1fd829688284157e2fbb39409d507db5f9ca8b29fd60848a9e4526b44c2cf27b"
     }
   },
   "semanticRoles": [

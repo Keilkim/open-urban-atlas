@@ -88,6 +88,7 @@ landscape.tree_grate,수목 보호판,asset,줄기 주위 보행면의 보호 �
 landscape.tree_support,수목 지지대,asset,가로수 줄기를 받치는 지지 구조,펜스와 구별하고 대상 나무를 연결,material|postCount,two_angles,P1
 landscape.hedge,생울타리,asset,연속 구간을 반복하는 관목 띠,목재 또는 금속 펜스와 구별,profile|heightMm,context_detail,P1
 landscape.grass,잔디면,asset,면으로 채우는 낮은 초지 피복,보도 포장과 독립 식재 부재 제외,pattern|surfaceMaterial,single,P2
+landscape.mountain,산,asset,나무와 바위로 덮인 언덕이나 산을 이루는 땅,평평한 대지나 잔디면과 구별하며 위에는 아무것도 놓지 않음,profile|heightMm,single,P1
 building.commercial,상가,asset,점포 위주의 저층 건물 외피,주택 일부 점포만 보이면 건물과 점포 전면을 분리,floorCount|roofType,facade,P0
 building.villa,저층 공동주택,asset,여러 가구가 쓰는 저층 주택 외형,외형 유형만 기록하고 법적 주택 종류나 세대 수는 추정 금지,floorCount|roofType,facade,P0
 building.apartment,아파트 동,asset,반복 세대 외피와 층 모듈을 갖춘 공동주택 동,단지 전체가 아닌 한 동을 단위로 분리,floorCount|roofType|pattern,facade,P1
@@ -141,3 +142,4 @@ street_furniture.basketball_hoop,농구대,asset,기둥 하나에 백보드와 �
 street_furniture.goal,풋살 골대,asset,폭 3 m 높이 2 m의 틀에 그물을 씌운 골대,구장 바닥과 선은 별도,material|heightMm,two_angles,P2
 street_furniture.slide,미끄럼틀,asset,지붕 있는 발판에서 32도로 내려오는 놀이 기구,그네와 놀이터 바닥은 별도,material|heightMm,two_angles,P2
 street_furniture.swing,그네,asset,두 사람이 나란히 타는 그네와 틀,미끄럼틀과 놀이터 바닥은 별도,material|heightMm,two_angles,P2
+people.dog_walker,개와 산책하는 사람,asset,개와 개를 줄로 잡고 걷는 사람을 함께 그린 도형,개만 따로 있는 그림은 별도,direction|equipment,concept_only,P1

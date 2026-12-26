@@ -32,7 +32,6 @@ DESIGN={
     'street_furniture.streetlight':([404,2050,5641],[1,'ground']),
     'utility.pole':([1850,410,6350],['concrete',['box','bracket']]),
     'landscape.tree':([3200,3200,4706],['round',None]),
-    'people.walking':([840,500,1623],['pos_x',[]]),
     'building.commercial':([8000,6000,9200],[3,'flat']),
     'building.villa':([7600,6000,11600],[4,'flat']),
     'transit.bus_stop.sign':([600,200,2600],['pole','rectangular']),
@@ -42,7 +41,7 @@ DESIGN={
     'vehicle.taxi':([4500,1800,1600],['sedan','pos_x']),
 }
 MODULES={code:'city' if code.startswith('building.') else 'mobility' if code.startswith(('vehicle.','transit.')) else 'street' for code in DESIGN}
-for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction','landmark'):
+for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction','landmark','people','mountain'):
     extra=json.loads((ROOT/'art'/(module+'.json')).read_text())
     assert not set(extra).intersection(DESIGN)
     MODULES.update({code:module for code in extra})
@@ -61,7 +60,8 @@ RECIPE_PARAMS={
 }
 REPEAT={'curb.straight.high','curb.straight.low','road.straight','sidewalk.paving',
         'drainage.trench','sidewalk.tactile.line','sidewalk.tactile.dot','landscape.green_strip',
-        'street_furniture.construction_fence'}
+        'street_furniture.construction_fence','street_furniture.fence','street_furniture.bike_rack',
+        'landscape.hedge','road.lane.bike','drainage.gutter','drainage.grate'}
 
 def table(name):
     with (ROOT/'data'/(name+'.csv')).open(encoding='utf-8-sig',newline='') as f:

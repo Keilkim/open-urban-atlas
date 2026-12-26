@@ -104,8 +104,10 @@ def check(browser, source):
         drag(point(-9000, -1750), point(9000, -1750))
         place('vehicle.bicycle', -4300, -1750)
         traffic = save()
-        assert len(traffic['objects']) == 9
-        assert traffic['objects'][-1]['code'] == 'vehicle.bicycle'
+        assert len(traffic['objects']) == 5
+        lane, bicycle = traffic['objects'][-2:]
+        assert lane['code'] == 'road.lane.bike' and lane['options']['repeat'] == 5, lane
+        assert bicycle['code'] == 'vehicle.bicycle'
         click('#pointer')
         tap(-12000, 0)
         click('#groundMode')
@@ -118,7 +120,7 @@ def check(browser, source):
         tap(-12000, 0)
         click('#turnObject')
         turned = save()
-        assert len(turned['objects']) == 9
+        assert len(turned['objects']) == 5
         assert all(o['rotation'] % 180 == 90 for o in turned['objects'])
         roundtrip(wide, turned)
 
@@ -135,12 +137,12 @@ def check(browser, source):
         assert save()['objects'] == tree['objects']
         drag(point(-7000, 2450), point(7100, 2450))
         fenced = save()
-        assert len(fenced['objects']) == 6
+        assert len(fenced['objects']) == 2 and fenced['objects'][1]['options']['repeat'] == 5
         click('#pointer')
         tap(-1100, 0, 1200)
         click('#splitGround')
         split = save()
-        assert len(split['objects']) == 10
+        assert len(split['objects']) == 6
         roundtrip(fenced, split)
 
         # The shade mast is offset from its canopy. Extending toward it is

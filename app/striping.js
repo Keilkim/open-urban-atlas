@@ -39,6 +39,31 @@
     return bars;
   }
 
+  // 532 of the road marking table: bars of 45 cm with one and a half times that
+  // between them, in two rows. Each row fills the gaps of the other one and begins
+  // with an arrow, on the right hand of those who start there. A roadway narrower
+  // than 4 m has a single row. x runs along the street, y from kerb to kerb.
+  const bar = 450, pitch = 1125, single = 2000;
+  function crossing(half, width) {
+    const from = -half+200, length = 2*half-400, w = width/2;
+    const rect = (x1,y1,x2,y2) => [[x1,y1],[x2,y1],[x2,y2],[x1,y2]];
+    if (half < single) {
+      const count = Math.max(2, Math.floor((length-bar)/pitch)+1), spare = (length-bar-(count-1)*pitch)/2;
+      return {bars:Array.from({length:count}, (_,i) => rect(-w,from+spare+i*pitch,w,from+spare+i*pitch+bar)), arrows:[]};
+    }
+    // The rows are the same turned half round. Where the first bar stands
+    // decides whether the bars of one row meet the gaps of the other.
+    let start = (length-bar-pitch/2)/2;
+    start -= pitch/2*Math.floor((start-1150)/(pitch/2));
+    if (Math.abs(((length-2*start-bar)/pitch%1+1)%1-.5) > 1e-6) start += pitch/2;
+    const bars = [], arrows = [];
+    for (let y = start; y+bar <= length+1e-6; y += pitch) bars.push(rect(-w,from+y,0,from+y+bar));
+    const a = from+Math.max(100,(start-900)/2), x = -w/2, tip = a+900;
+    arrows.push([[x-70,a],[x+70,a],[x+70,tip-420],[x+230,tip-420],[x,tip],[x-230,tip-420],[x-70,tip-420]]);
+    const turned = list => list.map(points => points.map(([u,v]) => [-u,-v]));
+    return {bars:[...bars,...turned(bars)], arrows:[...arrows,...turned(arrows)]};
+  }
+
   // The road templates assume two-way traffic. Lane combinations illustrate
   // available exits. Actual traffic permissions must be checked on site.
   const lanes = half => half >= 9600 ? 3 : half >= 6600 ? 2 : 1;
@@ -73,7 +98,8 @@
 
   // "stop" is the edge of the bar facing the crossing, "end" the last
   // clear station before another marking, a junction or the end of the road.
-  function approach({half,stop,end,left=true,right=true,through=true,arrows=true,warning=false,rightOnly=false}) {
+  // `least` is how short an arrow of 5 m may be drawn where there is little room.
+  function approach({half,stop,end,left=true,right=true,through=true,arrows=true,warning=false,rightOnly=false,least=3500}) {
     const marks = [], count = lanes(half);
     if (stop + 300 > end) return marks;
     const near = -150, far = -half+365;
@@ -87,7 +113,7 @@
     }
     for (let i=0; i<count; i++) {
       const y = -(i+.5)*half/count;
-      if (arrows && half>=3000 && length>=3500 && (left||right||through)) {
+      if (arrows && half>=3000 && length>=least && (left||right||through)) {
         const points = arrow(kinds[i]).map(([x,v])=>[start+x*length/5000,y+v,3]);
         marks.push({kind:'arrow-'+kinds[i],points});
       }
@@ -103,7 +129,7 @@
   }
 
   const roadType = width => width < 6000 ? '골목' : '왕복 '+(2*lanes(width/2))+'차로';
-  const api = {diagonals,diagonalWidth,entry,lanes,approach,roadType};
+  const api = {crossing,diagonals,diagonalWidth,entry,lanes,approach,roadType};
   root.AtlasStriping = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);

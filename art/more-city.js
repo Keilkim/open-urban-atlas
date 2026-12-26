@@ -43,12 +43,13 @@ function lift(p,x,y,z,w,d,h) {
   else for(let i=0;i<3;i++) f.R(x+w*.2,z+h*(.3+i*.1),w*.6,h*.045,ink);
   p.box(x-96,y-96,z+h-169,w+192,d+192,169,steel,32);
 }
-function gable(p,w,d,eave,top,color,shadow) {
-  const x=w/2,y=d/2,t=top-76;
+// Seams of the roof about `seam` apart.
+function gable(p,w,d,eave,top,color,shadow,seam) {
+  const x=w/2,y=d/2,t=top-76,seams=Math.round(w/seam);
   for(const s of [-p.sy,p.sy]) {
     p.poly([[-x,0,t],[x,0,t],[x,s*y,eave],[-x,s*y,eave]],s>0?color:shadow,48);
-    for(let i=1;i<11;i++){
-      const u=w*i/11-x;
+    for(let i=1;i<seams;i++){
+      const u=w*i/seams-x;
       p.line([[u,0,t],[u,s*y,eave]],shadow,36);
     }
   }
@@ -82,27 +83,32 @@ function apartment(p) {
   lift(p,-2350,-1460,34341,4700,2920,1759);
 }
 function house(p) {
-  p.box(-3880,-3050,0,7760,6100,5530,wall,53);
-  for(const [f,u] of [[front(p,6100),3880],[side(p,7760),3050]]) {
-    const isFront=u===3880 && p.sy>0;
-    f.R(-u,0,u*2,2680,u===3880?'#d37954':'#a45239',28);
+  const {widthMm,depthMm,heightMm}=p.size,w=widthMm-600,d=depthMm-720,floors=1+Math.round((heightMm-4590)/2750);
+  const wallTop=2780+(floors-1)*2750;
+  p.box(-w/2,-d/2,0,w,d,wallTop,wall,53);
+  for(const [f,u,main] of [[front(p,d),w/2,true],[side(p,w),d/2,false]]) {
+    const isFront=main&&p.sy>0;
+    f.R(-u,0,u*2,2680,main?'#d37954':'#a45239',28);
     f.R(-u,0,u*2,302,'#957f72');
     f.B(-u,2640,u*2,176,185,white,36);
-    const hw=u===3880?2310:1770;
-    for(const sign of [-1,1]) {
-      const left=sign*u*.5-hw/2;
-      pane(f,left,3300,hw,1510,3,51);
-      f.B(left-115,3180,hw+230,140,166,sand);
-      if(isFront&&sign===1) entry(f,u*.5,1670,2180,326);
-      else pane(f,left,708,hw,1340,2,50,sign>0?'#ffcb6b':glass);
+    const n=Math.max(2,Math.round(2*u/(main?3880:3050))),bay=2*u/n,hw=bay-(main?1570:1280);
+    for(let i=0;i<n;i++) {
+      const at=-u+(i+.5)*bay,left=at-hw/2,last=i===n-1;
+      for(let k=1;k<floors;k++){
+        const z=(k-1)*2750;
+        pane(f,left,3300+z,hw,1510,3,51);
+        f.B(left-115,3180+z,hw+230,140,166,sand);
+      }
+      if(isFront&&last) entry(f,at,1670,2180,326);
+      else pane(f,left,708,hw,1340,2,50,last?'#ffcb6b':glass);
     }
-    f.R(-u,5290,u*2,240,deep);
+    f.R(-u,wallTop-240,u*2,240,deep);
   }
-  const g=side(p,7760);
-  g.poly([[-3050,5530],[0,7264],[3050,5530]],'#e2b782',45);
-  g.disk(0,6140,314,glass,66);
-  g.L([[-294,6140],[294,6140]],white,48);
-  gable(p,8360,6820,5510,7340,'#376d7c','#224953');
+  const g=side(p,w);
+  g.poly([[-d/2,wallTop],[0,wallTop+1734],[d/2,wallTop]],'#e2b782',45);
+  g.disk(0,wallTop+610,314,glass,66);
+  g.L([[-294,wallTop+610],[294,wallTop+610]],white,48);
+  gable(p,widthMm,depthMm,wallTop-20,heightMm,'#376d7c','#224953',760);
 }
 function office(p) {
   p.box(-6900,-5460,0,13800,10920,24850,ink,84);
@@ -131,36 +137,42 @@ function office(p) {
   }
 }
 function school(p) {
-  p.box(-11200,-4240,0,22400,8480,13200,'#ce7353',72);
-  const f=front(p,8480),s=side(p,22400);
-  for(let i=0;i<4;i++){
+  const {widthMm,depthMm,heightMm}=p.size,w=widthMm-500,d=depthMm-720,floors=Math.round((heightMm-1200)/3300),top=3300*floors;
+  p.box(-w/2,-d/2,0,w,d,top,'#ce7353',72);
+  const f=front(p,d),s=side(p,w);
+  // The stair stands in the middle, with rows of classrooms on both sides.
+  const wing=w/2-2400,rooms=Math.max(1,Math.round(wing/8800)),room=wing/rooms,ends=Math.max(2,Math.round(d/4240));
+  for(let i=0;i<floors;i++){
     const z=i*3300;
-    f.R(-11200,z,22400,420,sand);
-    s.R(-4240,z,8480,420,'#eab282');
-    for(const sign of [-1,1]){
-      const x=6720*sign-3650;
-      pane(f,x,z+930,7300,1790,6,75);
-      f.B(x-90,z+804,7480,141,156,white);
-      pane(s,sign*2100-1290,z+1100,2580,1550,2,77);
+    f.R(-w/2,z,w,420,sand);
+    s.R(-d/2,z,d,420,'#eab282');
+    for(const sign of [-1,1])for(let j=0;j<rooms;j++){
+      const wide=room-1500,x=(2400+room*(j+.5)-80)*sign-wide/2;
+      pane(f,x,z+930,wide,1790,Math.max(3,Math.round(wide/1217)),75);
+      f.B(x-90,z+804,wide+180,141,156,white);
     }
+    for(let j=0;j<ends;j++)pane(s,(j-(ends-1)/2)*(d/ends-40)-1290,z+1100,2580,1550,2,77);
   }
-  f.B(-2400,0,4800,13200,201,wall,65);
-  const center=front(p,8882);
+  f.B(-2400,0,4800,top,201,wall,65);
+  const center=front(p,d+402);
   if(p.sy>0){
     entry(center,0,3160,2610,147);
     center.R(-1820,3190,3640,1240,deep);
     center.T(0,3810,'학교',820,white);
-    for(let i=0;i<2;i++)pane(center,-1330,4880+i*2160,2660,1580,3,70);
-    center.disk(0,10880,1610,deep,42,32);center.disk(0,10880,1420,white,59,32);
-    for(let i=0;i<12;i++){
-      const a=tau*i/12;
-      center.L([[1190*cos(a),10880+1190*sin(a)],[1310*cos(a),10880+1310*sin(a)]],ink,75);
+    for(let i=0;i<(floors>3?floors-2:0);i++)pane(center,-1330,4880+i*2160,2660,1580,3,70);
+    if(floors>2){
+      const z=top-2320;
+      center.disk(0,z,1610,deep,42,32);center.disk(0,z,1420,white,59,32);
+      for(let i=0;i<12;i++){
+        const a=tau*i/12;
+        center.L([[1190*cos(a),z+1190*sin(a)],[1310*cos(a),z+1310*sin(a)]],ink,75);
+      }
+      center.L([[-570,z+490],[0,z],[850,z+600]],ink,132);
+      center.disk(0,z,148,coral);
     }
-    center.L([[-570,11370],[0,10880],[850,11480]],ink,132);
-    center.disk(0,10880,148,coral);
-  } else for(let i=0;i<4;i++)pane(center,-1390,950+i*3300,2780,1530,2,80);
-  flatRoof(p,22900,9200,13200);
-  lift(p,-2160,-1560,13437,4320,2950,963);
+  } else for(let i=0;i<floors;i++)pane(center,-1390,950+i*3300,2780,1530,2,80);
+  flatRoof(p,widthMm,depthMm,top);
+  lift(p,-2160,-1560,top+237,4320,2950,963);
 }
 // The still picture of a public building. The ones that people place are drawn
 // by app/civic.js.
@@ -188,25 +200,28 @@ function hall(p) {
   lift(p,-9000,-6400,12000,4600,3600,2300);
 }
 function industrial(p) {
-  p.box(-7370,-4950,0,14740,9900,5790,'#adc7c6',56);
-  const f=front(p,9900),s=side(p,14740);
-  for(let i=1;i<18;i++) f.R(-7370+i*819,0,64,5790,'#77969d');
-  for(let i=1;i<12;i++) s.R(-4950+i*825,0,55,5790,'#6e8d99');
-  s.R(-4950,0,9900,741,ink);
-  f.R(-7370,0,14740,741,ink);
-  for(const sign of [-1,1]){
-    const x=sign*3550-2420;
+  const {widthMm,depthMm,heightMm}=p.size,w=widthMm-660,d=depthMm-700,eave=heightMm-2110,up=eave-5790;
+  p.box(-w/2,-d/2,0,w,d,eave,'#adc7c6',56);
+  const f=front(p,d),s=side(p,w),ribs=Math.round(w/819),sideRibs=Math.round(d/825);
+  for(let i=1;i<ribs;i++) f.R(-w/2+i*Math.round(w/ribs),0,64,eave,'#77969d');
+  for(let i=1;i<sideRibs;i++) s.R(-d/2+i*Math.round(d/sideRibs),0,55,eave,'#6e8d99');
+  s.R(-d/2,0,d,741,ink);
+  f.R(-w/2,0,w,741,ink);
+  const doors=Math.max(1,Math.round(w/7100)),apart=Math.round(w/doors)-270;
+  for(let j=0;j<doors;j++){
+    const x=(j-(doors-1)/2)*apart-2420;
     if(p.sy>0){
       f.R(x-230,0,5300,4700,ink,54);
       f.R(x,0,4840,4370,'#7294a4');
       for(let i=1;i<10;i++)f.R(x,i*446,4840,50,'#d9e1ce');
       f.B(x-360,4650,5560,384,282,sun,65);
-    }else pane(f,x,3140,4840,1310,4,75);
+    }else pane(f,x,3140+up,4840,1310,4,75);
   }
-  pane(s,-4080,3310,8160,1260,7,66);
-  s.poly([[-4950,5790],[0,7824],[4950,5790]],'#96b7b6',41);
-  for(let i=0;i<4;i++) s.R(-1020,6140+i*162,2040,83,ink);
-  gable(p,15400,10600,5790,7900,'#507998','#31586f');
+  const wide=d-1740;
+  pane(s,-wide/2,3310+up,wide,1260,Math.round(wide/1166),66);
+  s.poly([[-d/2,eave],[0,eave+2034],[d/2,eave]],'#96b7b6',41);
+  for(let i=0;i<4;i++) s.R(-1020,eave+350+i*162,2040,83,ink);
+  gable(p,widthMm,depthMm,eave,heightMm,'#507998','#31586f',1400);
 }
 function storefront(p){
   p.box(-2850,-275,0,5700,373,3100,ink,33);

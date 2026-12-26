@@ -16,15 +16,15 @@ const single=code=>[ROAD,PAVING,'road.alley','road.curve','road.island','crossin
 // so they only keep out of each other's way and out from under a street or a
 // sidewalk. An island may lie on a street but not on a sidewalk.
 function taken(objects,item){
- const rules=root.AtlasConstraints,sets=root.AtlasSetFit,house=rules.isBuilding(item),lot=site(item),along=item.rotation%180
+ const rules=root.AtlasConstraints,sets=root.AtlasSetFit,house=rules.isBuilding(item),hill=rules.isMountain(item),lot=site(item),along=item.rotation%180
  const stood=root.AtlasOverpass?.among(objects)
  return objects.flatMap(o=>{
   if(o.instanceId===item.instanceId||o.options?.mount)return []
-  if(rules.isBuilding(o))return lot?[]:[rules.bounds(o)]
+  if(rules.isBuilding(o))return lot&&!rules.isMountain(o)?[]:[rules.bounds(o)]
   if(root.AtlasOverpass?.supports(o))return house?root.AtlasOverpass.solids(stood(o)).map(p=>p.box):[]
   if(!house&&Math.abs((o.position[2]||0)-(item.position[2]||0))>10)return []
   if(island(item))return island(o)||o.code===PAVING&&!site(o)?rules.pieces(o):[]
-  if(o.code===PAVING)return site(o)&&!lot?[]:[rules.bounds(o)]
+  if(o.code===PAVING)return site(o)&&!lot&&!hill?[]:[rules.bounds(o)]
   // Two streets that cross make a junction.
   if(o.code===ROAD)return item.code===ROAD&&o.rotation%180!==along?[]:[rules.bounds(o)]
   if(o.code==='road.alley'||o.code==='road.curve')return [rules.bounds(o)]

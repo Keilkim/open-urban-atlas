@@ -6,13 +6,18 @@ const road='road.straight',walk='sidewalk.paving',junction='road.intersection.fo
 const bike='road.lane.bike',trench='drainage.trench',rack='street_furniture.bike_rack'
 const entrances=new Set(['transit.subway_entrance','transit.subway_stairs','transit.subway_elevator'])
 const strips=new Set([trench,'transit.subway_vent','landscape.green_strip','street_furniture.fence','transit.bus_stop.platform'])
-// The signal lenses, open side of a shelter and seat of a bench face +Y.
+// The signal lenses, open side of a shelter, seat of a bench, arm of a lamp and
+// lettering of a stop face +Y.
 const roadFacing=new Set([rack,'transit.bus_stop.shelter','transit.bus_stop.assembly','street_furniture.bench',
  'street_furniture.construction_fence','street_furniture.construction_gate','building.construction',
+ 'street_furniture.streetlight','transit.bus_stop.sign','transit.bus_stop.display','transit.taxi_stand',
  'traffic_control.signal.pole','traffic_control.signal.assembly'])
+// A traffic sign is read by drivers. It looks along the street, at those who come
+// towards it in the lane beside it: a quarter turn from the street itself.
+const readByDrivers=new Set(['traffic_control.sign'])
 const laneAligned=new Set(['vehicle.car','vehicle.taxi','vehicle.bus','vehicle.truck','vehicle.motorcycle','vehicle.bicycle',bike])
 const crossings=new Set(['crossing.assembly','crossing.zebra','curb.ramp','sidewalk.tactile.dot','sidewalk.tactile.line'])
-const facesStreet=code=>roadFacing.has(code)||!!root.AtlasKits?.items[code]&&!root.AtlasKits.isYard(code)
+const facesStreet=code=>roadFacing.has(code)||readByDrivers.has(code)||!!root.AtlasKits?.items[code]&&!root.AtlasKits.isYard(code)
 const facade=item=>!!item?.options?.buildingType||item?.options?.drawingKind==='building'
 const supports=item=>facade(item)||laneAligned.has(item?.code)||entrances.has(item?.code)||strips.has(item?.code)||facesStreet(item?.code)
 const turn=(angle,delta=0)=>(angle+delta+360)%360
@@ -220,7 +225,7 @@ function orient(item,objects,options={}){
   const limit=building?(paved?4200:map.bounded?36000:12000):paved?2000:6200
   if(gap>limit||building&&gap < -reach)continue
   const track=paved&&run&&run.axis!=null?run.axis:u
-  const aligned=building||facing&&!paved?side*90:turn(previous,(previous/90%2===(entrance?1-track:track))?0:90)
+  const aligned=building||facing&&!paved?turn(side*90,readByDrivers.has(item.code)?-90:0):turn(previous,(previous/90%2===(entrance?1-track:track))?0:90)
   let score=Math.max(0,gap)+offset*2+(1-e.overlap/(2*span))*400
   if(building){
    // Do not recommend a frontage that opens through a neighbouring lot.
@@ -268,7 +273,7 @@ function orient(item,objects,options={}){
    return q
   })
   const label=building?(paved?'보도 쪽 정면':map.bounded?'블록 경계 쪽 정면':'차도 쪽 정면'):
-    (paved?'보도와 나란히':facing?'차도 쪽 정면':'차도와 나란히')
+    (paved?'보도와 나란히':readByDrivers.has(item.code)?'오는 차를 마주 보게':facing?'차도 쪽 정면':'차도와 나란히')
   return {rotation,targetId:target.instanceId,guide,label}
  }
  return null

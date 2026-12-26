@@ -105,7 +105,7 @@ def check(browser, source):
         codes.update(approved)
         basic={'road.straight','sidewalk.paving','road.intersection.four_way','building.commercial',
                'building.villa','landscape.sapling','people.walking'}|approved
-        dynamic_count=24+len(approved)
+        dynamic_count=38+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(basic))]:
             if p.is_hidden('#motionFilterButton'):
                 click('#filterToggle')
@@ -116,7 +116,9 @@ def check(browser, source):
             assert len(visible)==n
             if value=='dynamic':
                 dynamic=visible
-                assert (trees|approved|{'road.island','street_furniture.construction_fence'})<=dynamic
+                assert (trees|approved|{'road.island','street_furniture.construction_fence','street_furniture.fence',
+                        'landscape.hedge','landscape.grass','landscape.mountain','road.lane.bike'})<=dynamic
+                assert not any(c.startswith('people.') for c in dynamic),dynamic
             else:
                 assert visible==(codes-dynamic if value else basic)
         click('#blank')
@@ -134,9 +136,9 @@ def check(browser, source):
         assert count('slope')==0
         p.select_option('#lowering',value='auto')
         drag(600)
-        assert scene()['objects'][-1]['options']['widthMm']==3600
+        assert scene()['objects'][-1]['options']['widthMm']==4800
         click('#undo')
-        assert scene()['objects'][-1]['options'].get('widthMm',3000)==3000
+        assert scene()['objects'][-1]['options'].get('widthMm',3000)==4200
         select(0,0)
         click('#remove')
         assert count('slope')==0 and count('curb-top')==1

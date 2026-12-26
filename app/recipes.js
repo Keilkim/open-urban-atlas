@@ -73,7 +73,7 @@ function expand(root) {
     }
     if(code==='people.accompanied_child'){
       const a=add('adult','people.walking',0,-290)
-      const b=add('child','people.walking',0,290,0,0,{size:.68})
+      const b=add('child','people.walking',0,290,0,0,{look:'kid'})
       link('accompanies',a,b)
       return
     }
@@ -127,13 +127,21 @@ function expand(root) {
       }
       return
     }
+    // A mountain in pieces small enough to stand behind or in front of a house.
+    if(options.hill&&code==='landscape.mountain'){
+      options.hill.forEach(({at:[x,y],widthMm,depthMm,key},i)=>add('hill'+i,code,x,y,0,0,{widthMm,depthMm,wood:options.wood,joined:{sides:'hill',pattern:key}}))
+      return
+    }
     const repeats=Math.min(12,Math.max(1,Number(options.repeat)||1))
     if(repeats>1){
       const step={'road.straight':7200,'sidewalk.paving':3000,'curb.straight.high':1200,
         'curb.straight.low':1200,'drainage.trench':1800,'sidewalk.tactile.dot':600,
-        'sidewalk.tactile.line':600,'street_furniture.construction_fence':2400}[code]
+        'sidewalk.tactile.line':600,'street_furniture.construction_fence':2400,'street_furniture.fence':3600,
+        'street_furniture.bike_rack':2430,'landscape.hedge':2200,'road.lane.bike':4800,'drainage.gutter':1500,'drainage.grate':900}[code]
       if(step){
-        for(let i=0;i<repeats;i++)add('repeat'+i,code,(i-(repeats-1)/2)*step,0)
+        // What a piece shows depends on its neighbours, see AtlasModuleRow.
+        const own=i=>({...options.joined?.[i]&&{joined:options.joined[i]},...options.bikeMark&&{bikeMark:options.bikeMark[i]}})
+        for(let i=0;i<repeats;i++)add('repeat'+i,code,(i-(repeats-1)/2)*step,0,0,0,own(i))
         return
       }
     }

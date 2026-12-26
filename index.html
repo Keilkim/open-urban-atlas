@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Open Urban Atlas · 도시 편집기</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M2%2015%2020%205l18%2010v11L20%2036%202%2026Z%22%20fill=%22%231769CE%22/%3E%3Cpath%20d=%22m2%2015%2018%2010%2018-10L20%205Z%22%20fill=%22%2365AEFF%22/%3E%3Cpath%20d=%22M20%2025v11L2%2026V15Z%22%20fill=%22%23164383%22/%3E%3Cpath%20d=%22m8%2012%2012%206.6%2012-6.6M20%2025V14%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%222%22/%3E%3Cpath%20fill=%22%23FFC95D%22%20d=%22m14%208%206-3.5L26%208v7l-6%203.5-6-3.5z%22/%3E%3C/svg%3E">
+  <title>OUA · Open Urban Atlas 도시 편집기</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cpath%20fill%3D%22%23003EEC%22%20d%3D%22M31%2019%2061%2036%2038%2049v30l26%2015%2026-15V49L67%2036l30-17%2023%2013v64l-56%2032L8%2096V32Z%22%2F%3E%3Cpath%20fill%3D%22%23F5B800%22%20d%3D%22M64%200%2093%2016.5%2064%2033%2035%2016.5Z%22%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="app/style.css">
   <link rel="stylesheet" href="app/drawing.css">
   <link rel="stylesheet" href="app/interface.css">
@@ -19,7 +19,17 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 15 20 5l18 10v11L20 36 2 26Z" fill="#1769CE"/><path d="m2 15 18 10 18-10L20 5Z" fill="#65AEFF"/><path d="M20 25v11L2 26V15Z" fill="#164383"/><path d="m8 12 12 6.6 12-6.6M20 25V14" fill="none" stroke="white" stroke-width="2"/><path fill="#FFC95D" d="m14 8 6-3.5L26 8v7l-6 3.5-6-3.5z"/></svg>Open Urban Atlas</div>
+  <div class="brand" role="img" aria-label="OUA · Open Urban Atlas">
+    <svg width="100" height="35" viewBox="0 0 365 128" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+      <path fill="#003EEC" d="M31 19 61 36 38 49v30l26 15 26-15V49L67 36l30-17 23 13v64l-56 32L8 96V32Z"/>
+      <path fill="#F5B800" d="M64 0 93 16.5 64 33 35 16.5Z"/>
+      <g class="letters">
+        <path fill="#011047" d="M127 13h35v57c0 13 7 20 19 20s19-7 19-20V13h35v58c0 32-22 53-54 53s-54-21-54-53Z"/>
+        <path fill="#011047" fill-rule="evenodd" d="M224 121 270 13h41l46 108h-37l-8-20h-43l-8 20Zm53-45h27l-13.5-36Z"/>
+      </g>
+    </svg>
+    <span>Open Urban Atlas</span>
+  </div>
   <div class="fileTitle"><strong id="sceneTitle">서울 사거리</strong><span id="summary"></span></div>
   <nav aria-label="장면과 파일">
     <button id="saveStatus" data-state="idle" aria-haspopup="dialog" title="자동 저장 위치와 최근 작업">저장 위치</button>
@@ -30,6 +40,7 @@
       <button id="reset" data-icon="reset" title="서울 사거리 예제 열기">예제 열기</button>
       <button id="analyze" data-icon="graph" aria-haspopup="dialog">연결 분석</button>
       <button id="help" data-icon="info" title="도움말" aria-label="도움말"><span>도움말</span></button>
+      <button id="suggest" data-icon="mail" aria-haspopup="dialog">건의하기</button>
       <span class="menuGroup" id="advancedTools">고급 · 자료 정리</span>
       <button id="manage" data-icon="assets" aria-describedby="advancedTools">에셋 관리</button>
       <button id="label" data-icon="label" aria-describedby="advancedTools">사진 라벨링</button>
@@ -467,29 +478,40 @@
   <p id="draftMessage" role="status"></p>
   <div id="draftList"></div>
 </dialog>
+<dialog id="suggestMenu" aria-labelledby="suggestTitle">
+  <div class="dialogHead"><h2 id="suggestTitle">건의하기</h2><button class="sq" data-close data-icon="close" aria-label="닫기"></button></div>
+  <p id="suggestAbout">불편한 점, 틀린 그림, 있었으면 하는 것을 적어 주세요. 만든 사람이 메일로 받아요.</p>
+  <textarea id="suggestText" rows="6" maxlength="2000" aria-label="건의할 내용" aria-describedby="suggestAbout suggestNote"></textarea>
+  <div class="suggestSend">
+    <a id="suggestMail" class="mainAction">메일로 보내기</a>
+    <button id="suggestCopy">글과 주소 복사</button>
+  </div>
+  <p id="suggestNote" role="status"></p>
+</dialog>
 <dialog id="helpMenu" aria-labelledby="helpTitle"><div class="dialogHead"><h2 id="helpTitle">도시 편집기 사용법</h2><button data-icon="close" class="sq" data-close aria-label="닫기"></button></div>
   <nav class="helpToc" aria-label="도움말 목차"><button type="button" data-help="helpStart">시작하기</button><button type="button" data-help="helpStreet">거리 그리기</button><button type="button" data-help="helpEdit">물체 편집</button><button type="button" data-help="helpDrawing">내 건물 만들기</button><button type="button" data-help="helpView">시점과 빛</button><button type="button" data-help="helpSave">저장과 분석</button><button type="button" data-help="helpKeys">단축키</button><button type="button" data-help="helpTerms">용어</button></nav>
   <div class="helpBody">
   <section aria-labelledby="helpStart"><h3 id="helpStart">시작하기</h3>
   <p><b>처음 화면</b>　서울 사거리 예제가 열려요. 고쳐서 계속 쓰려면 ‘내 작업으로 저장’을, 빈 화면에서 시작하려면 ‘새 화면’을 누르세요.</p>
-  <p><b>놓기</b>　길, 건물, 나무 같은 종류를 고르고 그 아래 그림을 누르세요. 그다음 장면을 누르거나 끌면 놓여요. ‘완료’나 Esc를 누를 때까지 같은 그림을 이어서 놓을 수 있어요. 나무나 벤치는 끌면 일정한 간격으로 여러 개 놓여요.</p>
+  <p><b>놓기</b>　길, 건물, 나무 같은 종류를 고르고 그 아래 그림을 누르세요. 그다음 장면을 누르거나 끌면 놓여요. ‘완료’나 Esc를 누를 때까지 같은 그림을 이어서 놓을 수 있어요. 나무나 벤치는 끌면 일정한 간격으로 여러 개 놓여요. 펜스, 생울타리, 자전거 통행로는 끄는 만큼 한 줄로 이어지고, 놓은 뒤에는 양 끝의 손잡이로 늘리거나 줄여요.</p>
   <p><b>세트</b>　‘세트’에 있는 그림은 여러 물체를 한꺼번에 놓아요. 놓은 뒤 ‘세트 풀기’를 누르면 하나씩 고칠 수 있어요.</p>
   <p><b>크기와 방향</b>　선택한 물체의 손잡이를 끌면 크기가 바뀌어요. 정확한 숫자는 ‘속성’에서 입력하세요. ‘회전’이나 R을 누르면 90°씩 돌아가요. 놓기 전에도 ‘속성’과 ‘회전’을 쓸 수 있어요.</p>
   <p><b>검색</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택돼요. 한 글자를 틀리거나 한/영 키가 바뀐 채 적어도 찾아 줘요. 검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 그림만 보여요.</p>
   </section>
   <section aria-labelledby="helpStreet"><h3 id="helpStreet">거리 그리기</h3>
   <p><b>차도</b>　‘차도’를 고르고 누른 채 끌어 그리세요. 꺾으면 길도 따라 꺾이고, 다른 차도에 닿으면 이어져요. 건물 앞에서는 멈춰요. 끌기 전에 R을 누르면 한 방향으로만 곧게 그려요. ‘속성’에서 ‘끌기 방향 따르기’를 켜면 다시 꺾어 그릴 수 있어요.</p>
-  <p><b>보도</b>　‘보도’를 고르고 끌면 폭 3 m 보도가 손을 따라 이어져요. 차도 옆에서는 턱에 붙고, 옆길을 만나면 그 자리만 비워요. 넓은 곳은 ‘영역’을 고르고 맞은편 모서리까지 끄세요. 좁은 틈은 스냅을 켜고 틈을 따라 끌면 메워져요. 폭이 10 cm 단위로 맞지 않는 틈은 한 번 누르면 메울 자리를 먼저 보여 주고, ‘메우기’를 눌러야 깔려요. ‘완료’를 누르면 마지막에 그린 보도가 선택돼요. 한 번에 깐 보도는 함께 움직이고, ‘묶음 풀기’를 누르면 한 칸씩 옮길 수 있어요.</p>
+  <p><b>보도</b>　‘보도’를 고르고 끌면 폭 3 m 보도가 손을 따라 이어져요. 차도 옆에서는 턱에 붙고, 옆길을 만나면 그 자리만 비워요. 넓은 곳은 ‘영역’을 고르고 맞은편 모서리까지 끄세요. 좁은 틈은 스냅을 켜고 틈을 따라 끌면 메워져요. 폭이 10 cm 단위로 맞지 않는 틈은 한 번 누르면 메울 자리를 먼저 보여 주고, ‘메우기’를 눌러야 깔려요. ‘완료’를 누르면 마지막에 그린 보도가 선택돼요. 한 번에 깐 보도는 함께 움직이고, ‘묶음 풀기’를 누르면 한 칸씩 옮길 수 있어요. ‘속성’의 ‘보도블록’에서 회색 섞어 깔기, 붉은 벽돌, 큰 판석, 잔디 블록을 고르세요.</p>
   <p><b>대지</b>　‘대지’를 고르고 맞은편 모서리까지 끌면 건물을 올릴 바닥이 깔려요. 차도와 보도 자리는 둥근 모퉁이까지 저절로 비워지고, 다른 대지와 겹치면 하나로 합쳐져요. 변에 있는 손잡이를 끌면 크기가 바뀌고, 주황 손잡이를 위로 끌면 대지가 12 m까지 올라가요. 높이가 다른 대지를 나란히 놓아 언덕 동네를 그려 보세요. 대지를 옮기거나 올리면 그 위의 건물도 함께 움직여요. 차도를 옮기거나 폭을 바꾸면 차도 자리만 새로 비워지고, 떠난 자리는 다시 대지가 돼요.</p>
-  <p><b>하천</b>　‘하천’을 고르고 누른 채 끌면 길보다 낮은 하천이 생겨요. 차도나 보도가 하천을 건너면 저절로 다리가 되고, 대지는 하천 자리만 비워져요. ‘속성’에서 폭과 산책로를 고르세요. 사람, 나무, 벤치는 아래 산책로에도 놓을 수 있어요.</p>
+  <p><b>하천</b>　‘하천’을 고르고 누른 채 끌면 길보다 낮은 하천이 생겨요. 차도나 보도가 하천을 건너면 저절로 다리가 되고, 대지는 하천 자리만 비워져요. ‘속성’에서 폭과 산책로, 돌담 모양을 고르세요. 사람, 나무, 벤치는 아래 산책로에도 놓을 수 있어요.</p>
+  <p><b>산</b>　‘산’을 고르고 누르면 한 칸, 끌면 끈 만큼 놓여요. 산끼리 맞붙이면 하나로 이어지고, 넓어질수록 높아져요. ‘속성’에서 섞인 숲, 소나무 숲, 가을 숲을 고르세요. 산은 대지와 같은 땅이라서 대지와 겹치지 않고, 산 위에는 다른 것을 놓을 수 없어요.</p>
   <p><b>길이와 폭</b>　차도와 보도의 초록 손잡이는 길이, 파란 손잡이는 폭이에요. 보도의 주황 손잡이를 위아래로 끌면 턱 높이가 바뀌어요. 잡은 쪽만 움직이고, Alt(Option)를 누른 채 끌면 양쪽이 같이 바뀌어요. 차도에 붙은 보도를 길과 직각으로 조금 끌면 차도 폭이 바뀌고, 더 멀리 끌면 보도만 떨어져 나와 옮겨져요.</p>
   <p><b>차도 옮기기</b>　차도를 옮기거나 돌리면 맞닿은 보도, 그 위의 시설물과 차량이 함께 움직여요. 모퉁이나 삼거리로 이어진 차도는 끊어지지 않고 길이가 따라 바뀌어요. 차도를 지우면 그 차도에만 놓인 차량과 통행로도 지워져요. 실행 취소 한 번으로 모두 돌아와요.</p>
   <p><b>일부 구간만 넓히기</b>　차도를 선택하고 ‘속성’에서 ‘일부 구간만 폭 조절’을 누르세요. 바꿀 구간을 끌어 표시하고 −나 ＋로 폭을 정한 뒤 ‘적용’을 누르세요.</p>
   <p><b>모퉁이</b>　차도를 꺾거나 이으면 모퉁이가 둥글어져요. ‘속성’의 ‘도로 종류’와 차도 폭에 따라 반경이 커져요. 짧은 구간에서는 표시된 반경을 확인하세요. 굽은 길과 사거리 예제는 개념도예요. <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032391291" target="_blank" rel="noopener noreferrer">도시계획시설규칙 제14조</a></p>
-  <p><b>횡단보도</b>　보도와 맞닿은 차도에 ‘횡단보도’를 놓으면 높은 쪽 턱이 낮아져요. 턱을 남기려면 ‘속성’에서 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택하고 ‘추가’에서 ‘횡단보도 줄무늬’를 고르세요. 놓은 뒤에는 아무 데나 끌어다 놓아도 가까운 차도에 붙어요.</p>
+  <p><b>횡단보도</b>　보도와 맞닿은 차도에 ‘횡단보도’를 놓으면 높은 쪽 턱이 낮아져요. 턱을 남기려면 ‘속성’에서 ‘낮추지 않음’을 고르세요. 흰 줄만 그리려면 차도를 선택하고 ‘추가’에서 ‘횡단보도 줄무늬’를 고르세요. 차도 폭이 4 m가 넘으면 줄무늬가 좌우로 엇갈리고, 더 좁으면 한 줄이에요. ‘속성’의 ‘횡단보도 색’에서 어린이 보호구역의 노란색으로 바꿀 수 있어요. 놓은 뒤에는 아무 데나 끌어다 놓아도 가까운 차도에 붙어요.</p>
   <p><b>육교</b>　차도를 누르면 길을 가로질러 놓여요. 보도 폭이 4.1 m 이상이면 양쪽에 승강기가 생겨요. ‘속성’에서 육교 폭과 계단 방향을 바꾸고 승강기를 뺄 수 있어요. 자리에 있던 나무나 가로등은 지워지고, 건물이 있으면 육교가 옆으로 비켜요. 사람과 벤치는 육교 위에도 놓을 수 있어요.</p>
   <p><b>턱낮춤</b>　보도와 차도 사이에는 턱이 저절로 생겨요. ‘턱낮춤’을 고르고 높은 턱을 누르거나 턱을 따라 끌면 낮아져요. 빨간 곳에는 놓을 수 없어요. 낮춘 구간의 폭은 양 끝 손잡이로 바꾸세요. 옮길 때는 아무 데나 끌어다 놓아도 가까운 턱에 붙어요.</p>
-  <p><b>교차로</b>　교차로 가운데를 누르면 횡단 방식과 ‘전체 턱낮춤’을, 모퉁이를 누르면 ‘이 모퉁이 턱낮춤’을 고를 수 있어요. ‘스크램블’을 고르면 대각선 횡단보도가 생기고 모든 모퉁이가 낮아져요. ‘일반’을 누르면 원래대로 돌아가요.</p>
+  <p><b>교차로</b>　‘삼거리’를 놓으면 차도 두 개가 만난 채로 놓여서, 각각 끌어 늘리거나 폭을 바꿀 수 있어요. 교차로 가운데를 누르면 횡단 방식과 ‘전체 턱낮춤’을, 모퉁이를 누르면 ‘이 모퉁이 턱낮춤’을 고를 수 있어요. ‘스크램블’을 고르면 대각선 횡단보도가 생기고 모든 모퉁이가 낮아져요. ‘일반’을 누르면 원래대로 돌아가요.</p>
   <p><b>사거리 일부만 고치기</b>　사거리의 횡단보도나 턱낮춤, 보도를 누르면 그 부분만 고칠 수 있어요. Esc를 누르면 사거리 전체가 선택돼요. 숨긴 곳은 ‘숨긴 부분 복원’에서 다시 표시하세요.</p>
   <p><b>차로와 교통섬</b>　사거리를 놓고 차도 폭에서 왕복 4·6차로를 고르면 자리가 있는 진입로에 정지선과 진행 화살표를 그려요. 왕복 6차로끼리 만나면 우회전 교통섬도 생겨요. 둘 다 ‘속성’에서 끌 수 있어요. 개념도용 예시라서 현장 설치 기준은 따로 확인하세요. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0032&amp;lsiSeq=286673&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener noreferrer">도로구조규칙 제32조</a></p>
   <p><b>회전교차로</b>　길이 만나는 곳에 놓으면 차도와 보도의 폭, 갈래에 맞춰져요. ‘속성’에서 크기와 갈래를 바꾸면 이어진 차도와 보도도 함께 맞춰져요. 차를 놓으면 시계 반대 방향을 봐요. 크기는 개념도용이라서 실제 설계 기준은 따로 확인하세요.</p>
@@ -544,7 +566,7 @@
   <p>그림은 실측하지 않은 설계 시안이에요. <span id="assetSummary"></span></p>
   </section>
   </div>
-  <p class="maker">Made by Kim Seonghun · SEDG Co., Ltd.<br>문의 <a href="mailto:draftup@naver.com">draftup@naver.com</a></p>
+  <p class="maker">Made by Kim Seonghun · SEDG Co., Ltd.<br>문의 <a href="mailto:draftup@naver.com">draftup@naver.com</a> · <a href="https://github.com/Keilkim/open-urban-atlas" target="_blank" rel="noopener">소스 코드</a></p>
 </dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle">
   <div class="dialogHead">
@@ -779,10 +801,11 @@
     <button id="drawingNext" class="mainAction">다음</button>
   </div>
 </dialog>
-<script src="app/catalog.js"></script><script src="app/views.js"></script><script src="app/recipes.js"></script><script src="app/sizes.js"></script><script src="app/bearing.js"></script><script src="app/mapmodels.js"></script><script src="app/kits.js"></script><script src="app/levels.js"></script><script src="app/overpass.js"></script><script src="app/roundabout.js"></script><script src="app/streams.js"></script><script src="app/openings.js"></script><script src="app/streamart.js"></script><script src="app/streamplan.js"></script><script src="app/words.js"></script>
+<script src="app/catalog.js"></script><script src="app/views.js"></script><script src="app/recipes.js"></script><script src="app/sizes.js"></script><script src="app/mountains.js"></script><script src="app/bearing.js"></script><script src="app/mapmodels.js"></script><script src="app/kits.js"></script><script src="app/levels.js"></script><script src="app/overpass.js"></script><script src="app/roundabout.js"></script><script src="app/streams.js"></script><script src="app/openings.js"></script><script src="app/streamart.js"></script><script src="app/streamplan.js"></script><script src="app/words.js"></script>
 <script src="app/avenue.js"></script><script src="app/shelterparts.js"></script><script src="app/shelter.js"></script>
 <script src="app/outlines.js"></script><script src="app/artwork.js"></script><script src="app/inks.js"></script><script src="app/silhouette.js"></script><script src="app/inkpanel.js"></script>
-<script src="app/striping.js"></script><script src="app/contacts.js"></script><script src="app/shelves.js"></script><script src="app/palette.js"></script><script src="app/ground.js"></script><script src="app/slabs.js"></script><script src="app/junction.js"></script><script src="app/snapping.js"></script>
+<script src="app/striping.js"></script><script src="app/contacts.js"></script><script src="app/shelves.js"></script><script src="app/palette.js"></script><script src="app/ground.js"></script><script src="app/pavers.js"></script>
+<script src="app/slabs.js"></script><script src="app/junction.js"></script><script src="app/snapping.js"></script>
 <script src="app/lots.js"></script><script src="app/civic.js"></script><script src="app/civicplans.js"></script><script src="app/buildings.js"></script><script src="app/forecourt.js"></script><script src="app/access.js"></script>
 <script src="app/fields.js"></script><script src="app/compound.js"></script>
 <script src="app/constraints.js"></script><script src="app/plots.js"></script><script src="app/plotedges.js"></script><script src="app/terraces.js"></script><script src="app/islands.js"></script><script src="app/assembly.js"></script><script src="app/peek.js"></script>

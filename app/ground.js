@@ -13,9 +13,10 @@ const isSpace=o=>o.options?.drawingKind==='space'
 const surfaces=new Set([...base,'road.island','crossing.raised_deck',...platforms,'sidewalk.driveway','sidewalk.border',...Object.keys(global.AtlasSizes?.stand||{})])
 const choices={
  roadWidthMm:[6000,7200,8400,9600,13200,19200],walkHeightMm:[0,100,150,200],cornerStyle:['round','bevel','square'],
- cornerRadiusMm:[1200,1800,2400],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none']
+ cornerRadiusMm:[1200,1800,2400,4000,6000],crossingMode:['standard','diagonal','scramble'],lowering:['auto','off'],edgeLines:['both','left','right','none'],
+ zebraColor:['white','yellow'],paver:['mixed','brick','slab','grass']
 }
-const defaults={roadWidthMm:7200,walkHeightMm:150,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both'}
+const defaults={roadWidthMm:7200,walkHeightMm:150,cornerStyle:'round',crossingMode:'standard',lowering:'auto',edgeLines:'both',zebraColor:'white',paver:'mixed'}
 const straightWidths=[3000,4500,...choices.roadWidthMm]
 const roadWidth={min:3000,max:19200,step:100}
 const dragWidth=n=>Math.max(roadWidth.min,Math.min(roadWidth.max,Math.round(n/roadWidth.step)*roadWidth.step))
@@ -51,7 +52,7 @@ function islandContains(o,x,y){
 function fields(code){
  return Object.keys(choices).filter(k=>k==='roadWidthMm'?[road,C,J,zebra].includes(code):
   k==='walkHeightMm'?base.includes(code)&&code!==road&&code!==C&&code!==zebra:
-  k==='lowering'?[C,J].includes(code):k==='edgeLines'?[road,J].includes(code):code===J)
+  k==='lowering'?[C,J].includes(code):k==='zebraColor'?[C,J,zebra].includes(code):k==='paver'?[paving,J].includes(code):k==='edgeLines'?[road,J].includes(code):code===J)
 }
 // An arm is measured outwards from the road edge. Corner i is between
 // arm i's B landing and arm i+1's A landing, in the junction's own frame.

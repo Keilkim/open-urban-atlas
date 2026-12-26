@@ -31,7 +31,9 @@ function find(pattern,why,allow=[]){
  }
 }
 find(/[가-힣]+(니다|니까|십시오)(?![가-힣])/g,'formal ending, write 해요체')
-find(/보도 ?블[록럭]|연속 차도|직선 차도|대지 ?바닥|경사로 단품/g,'say 차도, 보도, 대지',[/'대지바닥'\.startsWith\(q/])
+find(/보도 ?블[록럭]|연속 차도|직선 차도|대지 ?바닥|경사로 단품/g,'say 차도, 보도, 대지',[/'대지바닥'\.startsWith\(q/,
+ // The blocks themselves, as a setting of a 보도.
+ "paver:['paver','보도블록']",'‘속성’의 ‘보도블록’에서'])
 find(/코너/g,'say 모퉁이')
 find(/끌어 (?:이동|수정|추가)(?!하)|끌어 [가-힣 ]*조절(?!해|하)|눌러 추가(?!하)/g,'write a sentence, not notes',['노면만 · 끌어 폭 조절'])
 // 도로 is what a map or a law speaks of. What is drawn is a 차도.

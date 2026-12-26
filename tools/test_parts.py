@@ -70,6 +70,13 @@ def run(browser,entry,screenshots=None):
             p.screenshot(path=screenshots/(name+'.png'))
 
     try:
+        # The example as it was: crossings from corner to corner and tighter bends.
+        state=save()
+        options=state['objects'][0]['options']
+        assert options['crossingMode']=='standard' and options.pop('cornerRadiusMm')==4000,options
+        options['crossingMode']='scramble'
+        p.set_input_files('#sceneFile',{'name':'junction.json','mimeType':'application/json','buffer':json.dumps(state).encode()})
+        p.wait_for_selector('#draw [data-part=diagonal]')
         mouse.click(*part('walk'))
         choices('enabled')
         screenshot('crossing-edit')
@@ -172,7 +179,7 @@ def run(browser,entry,screenshots=None):
         drag(grip('widthMm'),600)
         road,stripe=save()['objects']
         assert stripe['options']['mount']['id']==road['instanceId'],stripe
-        assert stripe['code']=='crossing.zebra' and stripe['options']['widthMm']==3600
+        assert stripe['code']=='crossing.zebra' and stripe['options']['widthMm']==4800
         assert stripe['position']==[300,0,0],stripe
         click('#blank')
         for q,code in [('보도블럭','sidewalk.paving'),('턱 낮춤','curb.ramp')]:

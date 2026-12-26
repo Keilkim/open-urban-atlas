@@ -1,5 +1,6 @@
 'use strict';
 
+const body=require('./figure');
 // All silhouettes are generated from millimetre design coordinates, including the bicycle spokes.
 const ink='#283d50', dark='#192e3b', steel='#73929a', ice='#dae9e8', paper='#fffaf1';
 const jade='#147e79', leaf='#4f9e69', lime='#93c85d', yellow='#ffbf43', red='#e45941';
@@ -158,28 +159,6 @@ function motorcycle(p){
   stroke(p,arch,red,39);
 }
 
-// Five poses share a head, cuffs, hands and shoes. Foreground arms and wheels are layered last.
-const skin='#f1b589',hair='#453c42';
-function head(p,x,z,cap=false){
-  p.cyl(x,0,z-57,83,99,skin,9);
-  p.cyl(x+12,0,z,144,181,skin,12);
-  p.cyl(x-16,0,z+140,158,127,hair,12);
-  if(p.sx<0)p.box(x-154,-94,z+43,69,188,141,hair,10);
-  if(cap){
-    p.cyl(x-12,0,z+208,164,59,'#3b7984',8);
-    p.box(x+52,-147,z+199,180,294,26,'#48918f',8);
-  }
-}
-function arm(p,y,path,c){
-  const pts=path.map(([x,z])=>[x,y,z]);
-  stroke(p,pts,c,96);
-  const [x,,z]=pts.at(-1);
-  p.cyl(x,y,z-62,52,98,skin,8);
-}
-function shoe(p,x,y,z){
-  stroke(p,[[x-38,y,z],[x+105,y,z]],paper,109);
-  p.line([[x-48,y,z-52],[x+122,y,z-52]],ink,23);
-}
 // The cranks stay opposite each other as the camera crosses the frame.
 function pedal(p,side){
   const x=-93+60*side,z=317-104*side,y=side*114;
@@ -187,128 +166,23 @@ function pedal(p,side){
   p.box(x-47,y-61,z-12,94,122,24,ink,8);
   p.layer('rider-leg'+side);
   const knee=side>0?[-27,y,678]:[73,y,772];
-  stroke(p,[[-246,side*90,1010],knee,[x-60,y,z+73]],'#354e62',123);
-  shoe(p,x-60,y,z+73);
+  body.shoe(p,[x-50,y,z+66],body.paper);
+  body.limb(p,[[-240,side*84,1000,86],[...knee,62],[x-56,y,z+110,48]],'#354e62');
   p.layer('frame'+side);
 }
 function cyclist(p){
   p.layer('rider-body');
-  const jacket='#eb6549';
+  const jacket='#eb6549',head=[104,0,1650];
   const reach=side=>{
-    stroke(p,[[-26,side*154,1375],[73,side*220,1132],[375,side*267,1021]],jacket,96);
-    p.cyl(375,side*267,968,54,103,skin,8);
+    body.egg(p,[386,side*232,1024],[40,34,38],body.skin);
+    body.limb(p,[[-8,side*160,1398,56],[96,side*216,1170,46],[352,side*234,1042,37]],jacket);
   };
   reach(-p.sy);
-  stroke(p,[[-235,0,1079],[-26,0,1361]],jacket,306,17);
-  p.cyl(6,0,1428,125,51,paper,11);
-  head(p,62,1520,true);
+  body.limb(p,[[0,0,1420,50],[86,0,1570,44]],body.skin);
+  body.cloth(p,[[-240,0,968,118,156],[-170,0,1130,112,146],[-60,0,1330,106,166],[-10,0,1420,82,170],[24,0,1478,50,64]],jacket);
+  body.crown(p,head,[96,86,122],'cap',{hair:'#4a3a37',cap:'#48918f'});
   reach(p.sy);
   p.layer('basket');
-}
-function walkingPose(p,kind){
-  const run=kind==='run', baby=kind==='stroller';
-  const x=baby?-617:run?-44:-30;
-  const h=(baby?1660:run?1650:1690)-267;
-  const jacket=run?'#eb6549':baby?'#46a393':'#536cbb';
-  const trousers=run?'#354e62':'#404965';
-  for(const sign of [-p.sy,p.sy]){
-    const y=sign*86;
-    const [knee,ankle]=run?(sign>0?[[254,639],[339,74]]:[[-159,503],[-475,405]]):
-      baby?[[x+sign*128,475],[x+sign*253,74]]:[[x+26,470],[x,74]];
-    stroke(p,[[x,y,819],[knee[0],y,knee[1]],[ankle[0],y,ankle[1]]],trousers,123);
-    shoe(p,ankle[0],y,ankle[1]);
-  }
-  const bodyTop=x+(run?114:0);
-  const raise=sign=>{
-    const path=baby?[[x,1216],[x+127,982],[x+329,1004]]:
-      run?[[bodyTop,1213],[x-211*sign,1034],[x-288*sign,sign>0?873:1227]]:
-      sign>0?[[x,1224],[x+41,923],[x+14,732]]:[[x,1224],[x+128,956],[x+285,1162]];
-    arm(p,sign*183,path,jacket);
-    if(!run&&!baby){
-      if(sign>0){
-        p.line([[x-88,220,591],[x,220,743],[x+132,220,591]],'#845236',24);
-        p.box(x-168,148,300,367,172,296,'#e9a644',12);
-        p.box(x-168,144,566,367,181,38,'#f6c671',10);
-      }else p.box(x+256,-239,1148,54,116,192,dark,10);
-    }
-  };
-  raise(-p.sy);
-  if(run){
-    stroke(p,[[x,0,864],[bodyTop,0,1181]],jacket,324,17);
-    p.cyl(x,0,767,166,105,'#40516a',11);
-    p.line([[x-69,p.sy*151,924],[bodyTop-66,p.sy*151,1201]],'#ffd092',36);
-  }else{
-    p.cyl(x,0,769,187,45,baby?'#287476':'#354682',9);
-    p.cyl(x,0,811,184,h-894,jacket,13);
-  }
-  p.cyl(bodyTop,0,h-105,130,51,run?yellow:paper,11);
-  head(p,bodyTop+(run?61:0),h,run);
-  raise(p.sy);
-}
-function seated(p,chair){
-  const x=chair?-151:-203, z=chair?503:414;
-  const near=p.sy;
-  if(chair){
-    wheel(p,-185,-near*308,322,34,12);
-    wheel(p,357,-near*257,105,21);
-    p.box(-372,-273,426,538,546,77,ink,12);
-    p.box(286,-216,137,291,432,51,steel,11);
-    for(const y of [-224,224])stroke(p,[[-262,y,435],[216,y,224],[345,y,214]],jade,44);
-  }else{
-    for(const xx of [-350,14])for(const y of [-170,170])p.box(xx-22,y-22,0,44,44,369,steel,10);
-    p.box(-411,-246,351,536,492,63,'#c08b57',11);
-  }
-  const back=()=>{
-    if(!chair)return;
-    p.box(-376,-256,z,62,512,398,'#206e7a',12);
-    for(const y of [-229,229])stroke(p,[[-331,y,816],[-331,y,980],[-499,y,980]],ink,36);
-  };
-  if(p.sx>0)back();
-  for(const sy of [-near,near]){
-    const y=99*sy,k=chair?233:162,b=chair?371:221;
-    stroke(p,[[x,y,z+54],[k,y,z+41],[b,y,chair?247:74]],'#3e5675',125);
-    shoe(p,b,y,chair?249:74);
-  }
-  const support=sign=>{
-    if(chair)stroke(p,[[-290,sign*238,z+227],[137,sign*238,z+227],[137,sign*238,z]],ink,48);
-    arm(p,sign*181,[[x,z+414],[x+12,z+264],[x+239,z+220]],chair?'#f3a33b':'#aa76b4');
-  };
-  support(-near);
-  p.cyl(x,0,z+35,176,454,chair?'#f4a542':'#a375b5',13);
-  p.cyl(x,0,z+461,136,39,paper,9);
-  head(p,x+31,(chair?1390:1290)-267);
-  if(p.sx<0)back();
-  support(near);
-  if(chair){
-    wheel(p,-185,near*310,322,34,14);
-    p.line(ring(-185,near*331,322,247),ice,21);
-    wheel(p,357,near*257,105,21);
-  }
-}
-function stroller(p){
-  function pram(){
-    for(const sign of [-p.sy,p.sy]){
-      const y=sign*299;
-      for(const x of [42,828])wheel(p,x,y,132,22);
-      stroke(p,[[-288,y,1001],[-117,y,905],[815,y,144]],steel,36);
-      stroke(p,[[49,y,132],[780,y,673]],ink,42);
-    }
-    stroke(p,[[-288,-299,1001],[-288,299,1001]],ink,44);
-    p.box(73,-288,282,681,576,120,'#425773',11);
-    p.box(37,-320,511,833,640,226,'#c76949',12);
-    p.box(20,-334,706,875,668,61,'#ffb67a',12);
-    p.box(103,-241,765,665,482,18,'#684e51',10);
-    const arc=[[319,767],[331,1001],[504,1165],[753,1119],[909,933],[909,760]];
-    const side=face(p,'y',p.sy*324);
-    side.poly(arc,'#f29056',12);
-    for(let j=0;j<arc.length-1;j++){
-      const [ax,az]=arc[j],[bx,bz]=arc[j+1];
-      if((bz-az)*p.dx*p.runPerRise>(bx-ax))continue;
-      p.poly([[ax,-324,az],[bx,-324,bz],[bx,324,bz],[ax,324,az]],j%2?'#ffb271':'#ff9757',12);
-    }
-    for(const [x,z] of arc.slice(1,4))p.line([[785,p.sy*324,782],[x,p.sy*324,z]],'#c26342',14);
-  }
-  if(p.sx>0){walkingPose(p,'stroller');pram();}else{pram();walkingPose(p,'stroller');}
 }
 
 function stopDisplay(p){
@@ -335,21 +209,26 @@ function stopDisplay(p){
   p.box(-520,-145,2474,1040,290,56,'#28a198',12);
 }
 function platform(p){
-  p.box(-3000,-1300,0,6000,2600,150,'sidewalkFill',19);
-  for(let x=-3000;x<3000;x+=600){
-    p.line([[x,-1295,150],[x,1295,150]],'sharedSeam',12);
-    p.box(x,1080,150,600,220,0,'curbFill',10);
+  const {widthMm:w,depthMm:d}=p.size,kerb=d/2-220,stops=Math.max(1,Math.round(w/6000));
+  p.box(-w/2,-d/2,0,w,d,150,'sidewalkFill',19);
+  for(let x=-w/2;x<w/2;x+=600){
+    p.line([[x,5-d/2,150],[x,d/2-5,150]],'sharedSeam',12);
+    p.box(x,kerb,150,600,220,0,'curbFill',10);
   }
-  for(const y of [-700,-100,500,1080])p.line([[-3000,y,150],[3000,y,150]],'sharedSeam',13);
-  for(let i=-4;i<4;i++){
-    const x=i*300;
-    p.box(x,721,150,300,300,0,'tactileFill',8);
-    for(const u of [58,150,242])for(const v of [798,930])p.poly(p.ring(x+u,v,150,26,8),'#ce8d24',0);
+  const rows=[kerb];
+  for(let y=d/2-800;y>300-d/2;y-=600)rows.unshift(y);
+  for(const y of rows)p.line([[-w/2,y,150],[w/2,y,150]],'sharedSeam',13);
+  const middle=Array.from({length:stops},(_,i)=>((i+.5)/stops-.5)*w);
+  for(const at of middle)for(let i=-4;i<4;i++){
+    const x=at+i*300;
+    p.box(x,d/2-579,150,300,300,0,'tactileFill',8);
+    for(const u of [58,150,242])for(const v of [d/2-502,d/2-370])p.poly(p.ring(x+u,v,150,26,8),'#ce8d24',0);
   }
-  p.line([[-2900,609,150],[2900,609,150]],jade,53);
-  for(const x of [-1950,1950]){
-    p.poly([[x-155,18,150],[x+155,18,150],[x,290,150]],jade,0);
-    p.line([[x,-322,150],[x,50,150]],jade,116);
+  p.line([[100-w/2,d/2-691,150],[w/2-100,d/2-691,150]],jade,53);
+  for(const at of middle)for(const side of [-1950,1950]){
+    const x=at+side*Math.min(1,w/stops/6000);
+    p.poly([[x-155,d/2-1282,150],[x+155,d/2-1282,150],[x,d/2-1010,150]],jade,0);
+    p.line([[x,Math.max(200-d/2,d/2-1622),150],[x,d/2-1250,150]],jade,116);
   }
 }
 function taxiStand(p){
@@ -419,8 +298,10 @@ function fence(p){
     f.rect(a+377,508,406,155,'#1b8076',10);
     f.rect(a+455,572,250,26,ice);
   }
-  for(const z of [241,921])p.box(-1740,-36,z,3480,72,66,'metalFill',12);
-  for(const x of across(p,[-1740,-580,580,1740])){
+  // The post between two panels stands on the joint and belongs to the panel that begins there.
+  const sides=p.joined?.sides||0,start=sides&4?-1800:-1740,end=sides&1?1756:1740;
+  for(const z of [241,921])p.box(start,-36,z,end-start,72,66,'metalFill',12);
+  for(const x of across(p,sides&1?[start,-580,580]:[start,-580,580,1740])){
     p.box(x-60,-88,0,120,176,94,ink,10);
     p.box(x-44,-44,94,88,88,963,'#427175',11);
     p.cyl(x,0,827,53,47,yellow,7);
@@ -672,13 +553,15 @@ function hedge(p){
   for(const line of outer)p.line(line,'outerStroke',20);
 }
 // A lawn: short fine blades all over, closer together in some places than in others.
+// A lawn of any size. The pattern hangs on the lawn itself: pulling one side
+// adds grass there and leaves the rest where it was drawn.
 function grass(p){
-  const {sides=0,pattern=0}=p.joined||{},rnd=chance(pattern*17+3),r=1250,top=44;
+  const {sides=0,pattern=0}=p.joined||{},top=44,{widthMm:w=2500,depthMm:d=2500}=p.size||{},half=[w/2,d/2];
   const right=(q,n,z=0)=>[q[0]+p.dy*n/1.414,q[1]-p.dx*n/1.414,q[2]+z];
   const frame=[[1,0],[0,1],[-1,0],[0,-1]],body=[],outer=[];
   let run=null;
   frame.forEach(([a,b],i)=>{
-    const joined=sides&(1<<i),out=r+(joined?6:0),z=a*p.dx+b*p.dy>1e-6?0:top;
+    const joined=sides&(1<<i),out=half[i%2]+(joined?6:0),r=half[1-i%2],z=a*p.dx+b*p.dy>1e-6?0:top;
     const line=[-r,r].map(t=>[a*out-b*t,b*out+a*t,z]);
     body.push(...line);
     if(joined){run=null;return}
@@ -688,26 +571,31 @@ function grass(p){
   if(outer.length>1&&run===outer.at(-1)&&!(sides&1))outer[0]=[...outer.pop(),...outer[0]];
   else if(outer.length===1&&!sides)outer[0].push(outer[0][0]);
   p.poly(body,'#93c873',0);
-  for(let i=0;i<7;i++){
-    const x=(rnd()-.5)*1700,y=(rnd()-.5)*1700,w=200+rnd()*190;
-    p.poly(p.ring(x,y,top,w,9).map(([u,v,z],k)=>[u+(k%2?34:-26),v+(k%3?-22:30),z]),i%2?'#9fd17d':'#86bd68',0);
-  }
-  // Short blades side by side, a few to a patch, with quiet ground between the patches.
-  const seats=[];
-  for(let tries=0;seats.length<17&&tries<3000;tries++){
-    const x=(rnd()-.5)*2060,y=(rnd()-.5)*2060;
-    if(seats.every(([u,v])=>Math.hypot(u-x,v-y)>430))seats.push([x,y]);
-  }
-  const blades=[];
-  seats.forEach(([x,y],i)=>{
-    const n=4+(i+pattern)%3,lean=(rnd()-.4)*30;
-    for(let k=0;k<n;k++){
-      const u=k-(n-1)/2,deep=(k%2?46:-30)+(rnd()-.5)*46,q=right([x+p.dx*deep/1.414,y+p.dy*deep/1.414,top],u*66+(rnd()-.5)*22);
-      if(Math.max(Math.abs(q[0]),Math.abs(q[1]))>1190)continue;
-      const h=(108-Math.abs(u)*15)*(.8+rnd()*.4),bend=lean+u*9;
-      blades.push([q,right(q,bend*.3,h*.55),right(q,bend,h)]);
+  const blades=[],single=w===2500&&d===2500;
+  // The same square of grass again and again would show, so three of them alternate.
+  const across=Math.max(1,Math.ceil(w/2500)),along=Math.max(1,Math.ceil(d/2500));
+  for(let i=0;i<across;i++)for(let j=0;j<along;j++){
+    const n=single?pattern:(i+j*2)%3,rnd=chance(n*17+3),cx=single?0:-w/2+1250+i*2500,cy=single?0:-d/2+1250+j*2500;
+    const within=(x,y,edge)=>Math.abs(x)<=half[0]-edge&&Math.abs(y)<=half[1]-edge;
+    for(let k=0;k<7;k++){
+      const x=cx+(rnd()-.5)*1700,y=cy+(rnd()-.5)*1700,r=200+rnd()*190;
+      if(within(x,y,r+30))p.poly(p.ring(x,y,top,r,9).map(([u,v,z],m)=>[u+(m%2?34:-26),v+(m%3?-22:30),z]),k%2?'#9fd17d':'#86bd68',0);
     }
-  });
+    // Short blades side by side, a few to a patch, with quiet ground between the patches.
+    const seats=[];
+    for(let tries=0;seats.length<17&&tries<3000;tries++){
+      const x=(rnd()-.5)*2060,y=(rnd()-.5)*2060;
+      if(seats.every(([u,v])=>Math.hypot(u-x,v-y)>430))seats.push([x,y]);
+    }
+    seats.forEach(([x,y],m)=>{
+      const count=4+(m+n)%3,lean=(rnd()-.4)*30;
+      for(let k=0;k<count;k++){
+        const u=k-(count-1)/2,deep=(k%2?46:-30)+(rnd()-.5)*46,q=right([cx+x+p.dx*deep/1.414,cy+y+p.dy*deep/1.414,top],u*66+(rnd()-.5)*22);
+        const h=(108-Math.abs(u)*15)*(.8+rnd()*.4),bend=lean+u*9;
+        if(within(q[0],q[1],60))blades.push([q,right(q,bend*.3,h*.55),right(q,bend,h)]);
+      }
+    });
+  }
   blades.sort(([a],[b])=>a[0]*p.dx+a[1]*p.dy-b[0]*p.dx-b[1]*p.dy)
     .forEach((line,i)=>p.line(line,i%6===4?'#d3e78f':'#478750',9));
   for(const line of outer)p.line(line,'outerStroke',20);
@@ -830,8 +718,6 @@ function swing(p){
 
 module.exports={
   'vehicle.truck':truck,'vehicle.bicycle':bicycle,'vehicle.motorcycle':motorcycle,
-  'people.standing':p=>walkingPose(p,'stand'),'people.running':p=>walkingPose(p,'run'),
-  'people.sitting':p=>seated(p,false),'people.wheelchair':p=>seated(p,true),'people.stroller':stroller,
   'transit.bus_stop.display':stopDisplay,'transit.bus_stop.platform':platform,
   'transit.taxi_stand':taxiStand,'transit.subway_entrance':subway,
   'street_furniture.fence':fence,'street_furniture.bench':bench,'street_furniture.bin':bin,

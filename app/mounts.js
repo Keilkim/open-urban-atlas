@@ -28,7 +28,7 @@ const dimensions=c=>globalThis.ATLAS.items[c].design.dimensions
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const constrain=(v,span)=>clamp(v,-Math.max(0,span)/2,Math.max(0,span)/2)
 // Custom silhouettes, landmarks and courts have no flat wall planes or roof sockets.
-const building=p=>!p?.options?.drawingKind&&!p?.code?.startsWith('landmark.')&&!globalThis.AtlasKits?.isYard(p?.code)&&globalThis.AtlasConstraints.isBuilding(p)
+const building=p=>!p?.options?.drawingKind&&p?.code!=='landscape.mountain'&&!p?.code?.startsWith('landmark.')&&!globalThis.AtlasKits?.isYard(p?.code)&&globalThis.AtlasConstraints.isBuilding(p)
 const pitches=['building.house','building.industrial']
 const pitched=host=>pitches.includes(host.code)||!!globalThis.AtlasCivic?.bareRoof(host.options?.buildingType)
 const rootId=id=>id.split('/')[0]
@@ -56,7 +56,9 @@ const shells={
 function shell(host){
  if(host.options.buildingType)return globalThis.AtlasBuildings.host(host.options)
  const [w,d,top,y=0]=shells[host.code]
- return [{x:0,y,w,d,top}]
+ // A building that was pulled larger or smaller moves its walls by as much.
+ const [a=0,b=0,c=0]=(globalThis.AtlasSizes?.axes(host.code)||[]).map(i=>(host.options[i.key]??i.length)-i.length)
+ return [{x:0,y,w:w+a,d:d+b,top:top+c}]
 }
 function roofSpot(host,b,m,w,d){
  const x=constrain(m.x,b.w-w-420),y=pitches.includes(host.code)?0:constrain(m.y,b.d-d-420)

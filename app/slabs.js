@@ -64,7 +64,10 @@
     const y = road ? roadWidth / 2 : bike ? 900 : bus ? 1600 : paving ? (options.walkWidthMm||3000)/2 : ramp ? 750 : 150;
     const {innerWidth: inside, outerWidth: outside, innerStroke: inner, outerStroke: outer} = ink;
     const original = ink.mode === 'original' && !ink.fill;
-    const fill = ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? siteFill : style.sidewalkFill : style.curbFill);
+    // A sidewalk is paved with blocks, a lot is not.
+    const blocks=paving&&!options.site&&root.AtlasPavers,paver=blocks&&blocks.of(options);
+    const tones=blocks&&blocks.colours(paver,style.sidewalkFill,ink,original);
+    const fill = tones ? tones.ground : ink.fill || (road ? style.roadFill : paving ? options.site && ink.mode!=='mono' ? siteFill : style.sidewalkFill : style.curbFill);
     const parts = [];
     const joins=item.joins, trims=joins?.trims||[];
     const gaps=[...(item.gaps||[]),...(joins?.edges||[])];
@@ -119,6 +122,18 @@
       const d = segments.map(s=>'M'+s.join('L')).join('');
       parts.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+
         (+width.toFixed(2))+'" data-stroke="'+role+'"/>');
+    }
+    // Many small blocks of one colour in one path. Only those that a curve or
+    // another piece of ground may cut are clipped.
+    function tiles(list,color){
+      const cut=[],whole=[];
+      const free=([l,t,r,b])=>!clipping||!round&&!curves.some(c=>Math.min(c.x,c.x+c.sx*c.r)<r&&Math.max(c.x,c.x+c.sx*c.r)>l&&Math.min(c.y,c.y+c.sy*c.r)<b&&Math.max(c.y,c.y+c.sy*c.r)>t)&&
+        (!panels||panels.some(p=>p[0]<=l&&p[1]<=t&&p[2]>=r&&p[3]>=b));
+      for(const [l,t,r,b] of list){
+        if(free([l,t,r,b]))whole.push('M'+project(l,t,rise)+'L'+project(r,t,rise)+'L'+project(r,b,rise)+'L'+project(l,b,rise)+'Z');
+        else for(const poly of clipped([[l,t,rise],[r,t,rise],[r,b,rise],[l,b,rise]]))if(poly.length>2)cut.push('M'+poly.join('L')+'Z');
+      }
+      if(whole.length||cut.length)parts.push('<path d="'+whole.join('')+cut.join('')+'" fill="'+color+'" data-ground="paver"/>');
     }
     const outline = segments => lines(segments, outer, outside, 'outerStroke');
     const detail = (segments, scale=1) => lines(segments, inner, inside*scale, 'innerStroke');
@@ -272,6 +287,13 @@
       if(!gaps.length)face([a,b,c,d],ramp&&!rise?(ink.fill||style.sidewalkFill):fill,1,ramp&&rise?'slope':'pavement');
       else for(const [lo,hi] of runs)
         face([point(lo,-y,rise),point(hi,-y,rise),point(hi,y,rise),point(lo,y,rise)],fill,1,'pavement');
+      const boxes=runs.map(([lo,hi])=>[lo,-y,hi,y]);
+      // Rows are counted from the middle of the drawing, along this walk.
+      const start=tones&&blocks.start(item);
+      if(tones){
+        for(const box of boxes)for(const [tone,list] of Object.entries(blocks.blocks(paver,box,start)))if(tones[tone])
+          tiles(list,tones[tone]);
+      }
       // A lot strip of a free size is one row, however deep it is.
       const deep = options.lengthMm ? 2*y : 3000;
       const joints=[], row = ramp ? 300 : options.site ? deep : 500, pitch = ramp ? 300 : options.site ? 3000 : 750;
@@ -279,6 +301,8 @@
       if(item.grain){
         for(const v of item.grain.v)joints.push([point(-x,v,rise),point(x,v,rise)]);
         for(const u of item.grain.u)joints.push([point(u,-y,rise),point(u,y,rise)]);
+      }else if(tones){
+        for(const box of boxes)for(const [a,b,c,d] of blocks.joints(paver,box,start))joints.push([point(a,b,rise),point(c,d,rise)]);
       }else for(let v=-y, j=0; v<y; v+=row,j++) {
         const end=Math.min(y,v+row), z=height(v), next=height(end);
         if (j) for(const [lo,hi] of runs)joints.push([point(lo,v,z),point(hi,v,z)]);
@@ -288,7 +312,7 @@
       }
       // Continue the brick bond across equal-height tiles. One owner draws
       // the light joint, and neither owner outlines the internal boundary.
-      for(const {axis,sign,from,to,draw,stagger} of shared)if(draw){
+      for(const {axis,sign,from,to,draw,stagger} of shared)if(draw&&!tones){
         if(axis==='y'){
           for(const [a,b] of runs){
             const lo=Math.max(from,a),hi=Math.min(to,b);
@@ -313,7 +337,8 @@
       }
       const seams=joints=>inside && !ink.fill && inner===style.innerStroke && ink.mode!=='mono'?
         lines(joints,style.sharedSeam,inside*.57,'sharedSeam'):detail(joints,.44);
-      seams(joints);
+      if(tones?.seam)lines(joints,tones.seam,inside*.57,'sharedSeam');
+      else seams(joints);
       if (paving) {
         // Contact coordinates are already local to this pavement, including
         // the road elevation. Only the side facing the viewer is exposed.

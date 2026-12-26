@@ -35,7 +35,7 @@
     "sidewalk.tactile.dot": "c0ea04e3000a4fdfe0340bb2a01c9d9b2cbd65a4aa8f9d6d96f81bb1baaad166"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "5dcc64f05f0a17f6dc0bffb85768ce07cebdaa8b0e2c4af25249c82d8984a6ee",
+  "generatorSha256": "d2c4ad171e2292388ba6b8fd57c3d4bd9417f0e7ea9770130d554dca7799ee66",
   "parts": [
     {
       "instanceId": "recipe5/island",

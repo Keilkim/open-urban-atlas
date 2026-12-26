@@ -1,0 +1,9 @@
+{
+  "people.walking": [[840, 500, 1700], ["pos_x", ["bag"]]],
+  "people.standing": [[800, 700, 1700], ["pos_x", ["bag", "phone"]]],
+  "people.running": [[1200, 540, 1700], ["pos_x", []]],
+  "people.sitting": [[880, 540, 1360], ["pos_x", []]],
+  "people.wheelchair": [[1180, 710, 1410], ["pos_x", ["wheelchair"]]],
+  "people.stroller": [[2100, 750, 1700], ["pos_x", ["stroller"]]],
+  "people.dog_walker": [[1980, 560, 1700], ["pos_x", []]]
+}

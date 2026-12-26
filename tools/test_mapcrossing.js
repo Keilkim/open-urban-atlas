@@ -43,7 +43,9 @@ assert.throws(()=>F.check([{...tee[0],crossings:[assembly]},tee[1]]),/횡단보�
 const joins=AtlasMapJoins.cached(first)
 const bare=Z.draw(first[0],scene,45,joins,0)
 assert.match(bare,/data-map-crossing="0" data-code="crossing.assembly"/)
-assert.equal(bare.match(/data-ground="zebra"/g).length,9)
+// Two rows of five bars, an arrow at the start of each.
+assert.equal(bare.match(/data-ground="zebra"/g).length,10)
+assert.equal(bare.match(/data-ground="zebra-arrow"/g).length,2)
 assert.equal(bare.match(/data-ground="stop"/g).length,1)
 assert.doesNotMatch(bare,/data-ground="slope"|traffic_control.signal|NaN|Infinity|undefined/)
 const second=place(first,[0,0])

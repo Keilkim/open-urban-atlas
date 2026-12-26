@@ -57,15 +57,18 @@
 }
 @media(max-width:720px){
  #offerFolder{display:none}
- #saveStatus{flex:0 1 auto;min-width:0;padding-inline:6px}
+ .topbar nav{min-width:0}
+ #saveStatus{flex:0 1 auto;min-width:0;padding-inline:6px;line-height:1.15;white-space:normal;word-break:keep-all}
 }
-@media(max-width:410px){
- .saveImages button{font-size:var(--small);padding-inline:4px}
+@media(max-width:480px){
  #save .icon,#load .icon,#blank .icon,.topbar nav>.rule{display:none}
  .topbar nav button{padding-inline:6px}
 }
+@media(max-width:410px){
+ .saveImages button{font-size:var(--small);padding-inline:4px}
+}
 @media(max-width:355px){
- #saveStatus{max-width:62px;line-height:1.15;white-space:normal;word-break:keep-all}
+ #saveStatus{max-width:62px}
  #saveMenu,#draftMenu{--dialogPad:14px}
  #saveMenu .saveLocation button{font-size:var(--small);padding-inline:7px}
 }

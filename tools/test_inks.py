@@ -131,6 +131,21 @@ def run(browser, entry):
                     const item = Recipes.create('one',code,0,0);
                     lib.symbol(state,item,angle,0,item,false);
                     const g = holder.lastElementChild, path = g.lastElementChild;
+                    // A mountain is many trees. Its thick lines leave no part of the outline open.
+                    if (code === 'landscape.mountain') {
+                        const pairs = text => (text.match(/-?\\d+(?:\\.\\d+)?/g) || []).map(Number).reduce((l, n, i, a) => i % 2 ? [...l, [a[i-1], n]] : l, []);
+                        const thick = [...g.querySelectorAll('polyline[data-stroke="outerStroke"]')].map(n => pairs(n.getAttribute('points')));
+                        const spans = thick.flatMap(l => l.slice(1).map((b, i) => [l[i], b]));
+                        const from = (p, [a, b]) => {
+                            const [u, v] = [b[0] - a[0], b[1] - a[1]], n = u * u + v * v;
+                            const t = n ? Math.max(0, Math.min(1, ((p[0] - a[0]) * u + (p[1] - a[1]) * v) / n)) : 0;
+                            return Math.hypot(p[0] - a[0] - t * u, p[1] - a[1] - t * v);
+                        };
+                        const gaps = pairs(OUTLINES[code][angle]).map(p => Math.min(...spans.map(s => from(p, s))));
+                        if (gaps.length < 100 || Math.max(...gaps) > 250 || gaps.filter(n => n > 40).length > gaps.length * .05 ||
+                            /NaN|undefined/.test(g.innerHTML)) throw Error(code + ' ' + angle + ' ' + Math.max(...gaps));
+                        continue;
+                    }
                     // Hedges and lawns draw their outline themselves, to leave it open where they go on.
                     // A single piece has one closed line, last of all, round exactly the listed outline.
                     if (code === 'landscape.hedge' || code === 'landscape.grass') {

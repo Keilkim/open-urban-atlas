@@ -27,10 +27,10 @@ const height=o=>o.position[2]||0
 const size=o=>root.AtlasSizes.of(code,o.options)
 // The plan of a stream by itself: wall to wall, and the water between a and b.
 function shape(o){
- const {widthMm:length,depthMm:width,walk:kind}=size(o),half=width/2,wall=half-lip
+ const {widthMm:length,depthMm:width,walk:kind,stone:face}=size(o),half=width/2,wall=half-lip
  const across=kind==='stones',sides=kind==='both'||across?[-1,1]:kind==='one'?[-1]:kind==='other'?[1]:[]
  const room=Math.min(bank,(2*wall-width*wet)/(sides.length||1)),dry=s=>sides.includes(s)?room:0
- return {x:length/2,half,wall,sides,across,room,a:dry(-1)-wall,b:wall-dry(1),water:sides.length?deep:shallow}
+ return {x:length/2,half,wall,sides,across,room,face,a:dry(-1)-wall,b:wall-dry(1),water:sides.length?deep:shallow}
 }
 const angle=o=>root.AtlasBearing.angle(o)
 function local(o,point){

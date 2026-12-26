@@ -14,6 +14,8 @@ const NEAR=2500
 // A street that runs on where the set has no arm is the last resort. Next comes
 // a set beside the street that was pointed at.
 const DEAD=20000,ASIDE=10000
+// How far a free arm of a junction laid as streets reaches from the middle.
+const FULL=21000
 const WIDTHS=[6000,7200,8400,9600,13200,19200],WALK={min:1800,max:12000}
 const is=code=>!!code?.startsWith('road.intersection.')
 const walk=o=>o.code===PAVING&&!o.options?.site
@@ -758,6 +760,53 @@ function settled(objects,set,streets){
  }
  return left
 }
-root.AtlasSetFit={is,shape,boxes,snap,plan,lift,links,streets,outside,under,trim,join}
+// A junction of three, or one whose arms miss each other, is laid as the streets it
+// is made of. Each can then be made longer or wider, its corners are rounded as
+// between any two streets, and sidewalks and crossings find their place. An arm that
+// carries on no street runs on over free ground, so that a crossing fits on it.
+const loose=code=>/three_way$|irregular$/.test(code)
+function unpack({objects,entry,...plan},fresh){
+ const rules=root.AtlasConstraints,{version,sha256}=root.ATLAS.items[ROAD],p=entry.position,{end}=shape(entry)
+ const level=o=>Math.abs(height(o)-height(entry))<=10,near=(a,b)=>Math.abs(a-b)<=10
+ let rest=objects.filter(o=>o.instanceId!==entry.instanceId)
+ const tips=rest.filter(level).flatMap(links),roads=[],gone=[]
+ const free=o=>!rules.check(rest.concat(roads),null,o,{stroke:true})&&!rules.roadsideIssue(rest,[o])
+ for(const arm of streets([entry])){
+  const {u,n,lo,hi}=row(arm),{ink:_,...plain}=arm,span=[lo,hi]
+  let source={...plain,instanceId:roads.length?fresh():entry.instanceId,version,sha256,position:[p[0],p[1],height(entry)].map((v,i)=>i===1-u?n:v)}
+  for(const i of [0,1]){
+   const s=i?1:-1
+   if(Math.abs(span[i]-p[u])<end-EPS||tips.some(t=>t.u===u&&t.s===-s&&near(t.n,n)&&near(t.at,span[i])))continue
+   const old=rest.filter(o=>o.code===ROAD&&level(o)).map(row).find(r=>r.u===u&&near(r.n,n)&&near(i?r.lo:r.hi,span[i]))
+   if(old){
+    // The street that was here before stays one street and only gains a branch.
+    if(Math.abs(old.half-width(source)/2)>EPS||old.o.options.mapAngleDeg||(i?old.hi:-old.lo)-(i?span[0]:-span[1])>LONGEST)continue
+    span[i]=i?old.hi:old.lo
+    // Its first part has kept its name.
+    if(!gone.includes(source.from))source={...old.o,from:old.o,position:[...old.o.position],options:{...old.o.options}}
+    rest=rest.filter(o=>o!==old.o)
+    gone.push(old.o)
+    continue
+   }
+   for(let run=FULL;run>=end+600;run-=600){
+    const next=[...span]
+    next[i]=p[u]+s*run
+    if(!free(piece(source,u,next,source.instanceId)))continue
+    span[i]=next[i]
+    break
+   }
+  }
+  delete source.from
+  roads.push(piece(source,u,span,source.instanceId))
+ }
+ const rank=new Map(objects.map((o,i)=>[o.instanceId,i])),last=rank.get(entry.instanceId),at=o=>rank.get(o.instanceId)??last
+ const next=rest.concat(roads).sort((a,b)=>at(a)-at(b))
+ if(gone.length){
+  root.AtlasIntersections?.rebind(objects,next,gone)
+  root.AtlasMounts?.rebindRoads(next,gone,roads)
+ }
+ return {...plan,entry:roads[0],entries:roads,objects:next}
+}
+root.AtlasSetFit={is,shape,boxes,snap,plan,lift,loose,unpack,links,streets,outside,under,trim,join}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasSetFit
 })(globalThis)

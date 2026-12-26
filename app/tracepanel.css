@@ -38,6 +38,7 @@
 #traceClear{color:var(--danger)}
 #traceStorage{margin:9px 0 0}
 @media(max-width:1060px){.topbar:has(#traceBadge) .fileTitle{display:none}}
+@media(max-width:850px){.topbar:has(#traceBadge) .brand{flex-basis:auto}}
 @media(max-width:720px){
  #traceBadge{padding-inline:5px;gap:4px}
  #traceBadge+nav{margin-left:auto}
@@ -50,7 +51,6 @@
  #traceDialog label{width:100%}
 }
 @media(max-width:425px){
- .topbar:has(#traceBadge) .brand{display:none}
  #traceBadge{margin-left:0;line-height:1.2;max-width:57px;white-space:normal;word-break:keep-all}
  #traceBadge::before{flex-shrink:0;width:7px;height:7px}
  #traceBadge+nav button{padding-inline:5px}

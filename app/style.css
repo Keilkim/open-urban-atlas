@@ -52,11 +52,11 @@
 #inspector .row[hidden],#inspector #copy[hidden]{display:none}
 #inspector.onLeft{right:auto;left:var(--inset);top:79px;max-height:calc(100% - 157px)}
 
-#saveMenu,#helpMenu{border:1px solid var(--edge);width:min(400px,95vw);border-radius:var(--r2);padding:24px;color:var(--ink);background:var(--paper);box-shadow:var(--lift)}
+#saveMenu,#helpMenu,#suggestMenu{border:1px solid var(--edge);width:min(400px,95vw);border-radius:var(--r2);padding:24px;color:var(--ink);background:var(--paper);box-shadow:var(--lift)}
 dialog::backdrop{background:#14181c66}
-#saveMenu .dialogHead,#helpMenu .dialogHead{justify-content:space-between}
+#saveMenu .dialogHead,#helpMenu .dialogHead,#suggestMenu .dialogHead{justify-content:space-between}
 #saveMenu>button{width:100%;border:1px solid var(--edge);padding:12px;margin-top:7px}
-#saveMenu p,#helpMenu p{font-size:var(--text);line-height:1.7;color:var(--muted)}
+#saveMenu p,#helpMenu p,#suggestMenu p{font-size:var(--text);line-height:1.7;color:var(--muted)}
 #saveMenu small{display:block;margin-top:16px;font-size:var(--small);color:var(--muted)}
 
 /* What the drawing has to say: a caution. */

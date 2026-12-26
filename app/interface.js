@@ -42,6 +42,7 @@ const icons={
  new:'M4 4h16v16H4zM7 12h10m-5-5v10',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
  fit:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',grid:'M4 4h16v16H4ZM12 4v16M4 12h16',
  down:'M6 9l6 6 6-6',
+ mail:'M3 5h18v14H3ZM3 6l9 7 9-7',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6M12 7h.01',close:'M5 5l14 14m0-14L5 19'
 }
 const icon=name=>'<svg aria-hidden="true" class="icon" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[name]+'"/></svg>'
@@ -50,6 +51,36 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afte
 // would add a history entry without the recovery draft reference.
 for(const button of document.querySelectorAll('#helpMenu [data-help]'))
  button.onclick=()=>$(button.dataset.help)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+
+// A suggestion goes out from the person's own mail, so nothing is kept here.
+// Some mail programs cut a long link, a long text is copied and pasted instead.
+{
+ const text=$('suggestText'),mail=$('suggestMail'),note=$('suggestNote'),to='draftup@naver.com',subject='[OUA 건의]'
+ const HOW='메일 앱이 열리면 내용을 확인하고 보내기를 누르세요. 메일 앱이 없으면 글을 복사해 '+to+'으로 보내 주세요.'
+ const link=body=>'mailto:'+to+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
+ const copy=async words=>{
+  try{await navigator.clipboard.writeText(words);return true}catch{text.focus();text.select();return false}
+ }
+ const written=()=>{
+  if(text.value.trim())return true
+  note.textContent='먼저 내용을 적어 주세요.'
+  text.focus()
+  return false
+ }
+ $('suggest').onclick=()=>{note.textContent=HOW;$('suggestMenu').showModal();text.focus()}
+ mail.href=link('')
+ mail.onclick=e=>{
+  if(!written()){e.preventDefault();return}
+  const words=text.value.trim(),whole=link(words)
+  if(whole.length<1900){mail.href=whole;note.textContent=HOW;return}
+  mail.href=link('여기에 글을 붙여 넣어 주세요.')
+  copy(words).then(done=>note.textContent=done?'글이 길어서 복사해 두었어요. 열린 메일에 붙여 넣고 보내 주세요.':'글이 길어요. 위의 글을 복사해 열린 메일에 붙여 넣어 주세요.')
+ }
+ $('suggestCopy').onclick=async()=>{
+  if(!written())return
+  note.textContent=await copy(text.value.trim()+'\n\n받는 사람: '+to)?'글과 주소를 복사했어요. 쓰는 메일이나 메신저에 붙여 넣어 보내 주세요.':'복사하지 못했어요. 글을 직접 복사해 '+to+'으로 보내 주세요.'
+ }
+}
 
 // The drawing takes the focus back after Esc. Show where it is only to someone
 // who tabs around with the keyboard, not as a frame around a mouse drawing.
