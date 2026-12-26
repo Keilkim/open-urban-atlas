@@ -287,7 +287,7 @@ def check(browser, source, phone=False):
         page.click('#finishPick')
 
         # In the middle of a whole block there is no room near the hand. A refusal
-        # says what is in the way beside the hand, without any number of the file,
+        # says what is in the way at the foot of the drawing, without any number of the file,
         # and stays long enough to be read.
         block = [('building.office', x*14100, y*11200, 0, preset) for x in (-1, 0, 1) for y in (-1, 0, 1)]
         reopen(*block, ('street_furniture.bench', 9000, 19000, 0, {}))
@@ -298,17 +298,28 @@ def check(browser, source, phone=False):
         reason = page.evaluate(REASON)
         assert reason and '건물' in reason['text'] and '겹쳐' in reason['text'], reason
         assert not re.search(r'i-\d|t\d|늘어납|니다', reason['text']), reason
-        dx = max(reason['left']-spot[0], 0, spot[0]-reason['right'])
-        dy = max(reason['top']-spot[1], 0, spot[1]-reason['bottom'])
-        assert (dx*dx+dy*dy)**.5 < 80, (reason, spot)
-        assert reason['bottom'] < spot[1] if phone else reason['top'] > spot[1], 'above a finger, below a mouse'
+        room = page.locator('#workspace').bounding_box()
+        assert abs((reason['left']+reason['right'])/2-room['x']-room['width']/2) < 3, (reason, room)
+        assert room['y']+room['height']*.6 < reason['top'] and reason['bottom'] < room['y']+room['height'], (reason, room)
+        look = "()=>{const s=getComputedStyle(document.querySelector('#obstacle'));return [s.color,s.backgroundColor,s.opacity]}"
+        assert page.evaluate(look)[:2] == ['rgb(180, 35, 24)', 'rgba(0, 0, 0, 0)'], page.evaluate(look)
         if not phone:
-            for pause in (100, 1500, 1500):
-                page.mouse.move(middle[0]+260, middle[1]+200)
+            # As long as the hand stays where nothing fits the words stay as well.
+            for pause in (100, 1200):
+                page.mouse.move(spot[0]+3, spot[1]+2)
                 page.wait_for_timeout(pause)
-                page.mouse.move(middle[0]+264, middle[1]+203)
+                page.mouse.move(spot[0], spot[1])
                 page.wait_for_timeout(60)
                 assert page.evaluate(REASON) == reason
+            # Where it fits it is green, and nothing red is left.
+            page.mouse.move(middle[0]+260, middle[1]+200, steps=2)
+            page.wait_for_timeout(80)
+            assert page.is_hidden('#obstacle') and page.locator('#ghost .verdict').count() and not page.locator('#ghost.blocked').count()
+            tap(*spot)
+            page.wait_for_timeout(60)
+            assert page.evaluate(REASON)['text'] == reason['text']
+        # After five seconds the words go by themselves.
+        page.wait_for_function("()=>{const n=document.querySelector('#obstacle');return n.hidden||getComputedStyle(n).opacity==='0'}")
         tap(*at(0, 20000))
         assert page.is_hidden('#obstacle') and len(objects()) == 11
         # At the edge of the block it comes forward, never behind it.

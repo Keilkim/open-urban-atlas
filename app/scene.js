@@ -19,6 +19,8 @@ const priorDraft={
  'traffic_control.signal.pole':'5c589f9c3362bb06a188e81e9186970cd58214b173c8eaad86f7686d99d6a5e3',
  'traffic_control.signal.head':'765228f088eeaa67aeb90eb9e16a357b966295d71d98089f5190dab8924023a0',
  'traffic_control.signal.countdown':'dbf3ba08838804e3656bb19b33c16a3bf2061d346e46f357175f23b8d884e011',
+ 'landscape.hedge':'bc4f4a9d0c40284580ecd66fd63b33b39504f747eceed970fbcbca5c72c4f9e9',
+ 'landscape.grass':'a30a063802be12a6fc51119a9c2a1ba5041473459a440d5048135ada7d0a2646',
  'crossing.assembly':['1de1949ed11b328a9fd92644f3e25d2c54ef8143c90083372e47a8cbf329660e',
   '3c87b62b231a8c6b16e9df27c0a9138983fd92438ff3ad46af62d4d1b4eb4743'],
  'road.intersection.four_way':['c8149901b2e2526f570fb05a80f37d822a1e976f5701a954567861588d364aee',

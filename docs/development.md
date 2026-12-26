@@ -53,6 +53,9 @@ python3 -B tools/test_orbit.py            # 나침반, 24개 시점, 기본 시�
 python3 -B tools/test_free_orbit.py       # 휠 버튼·오른쪽 버튼·두 손가락으로 돌리기, 회전 스냅
 python3 -B tools/test_angles.py           # 여러 방향과 기울기에서 그리기, 놓기, 옮기기, 크기 조절
 python3 -B tools/test_moving.py           # 아무 데나 끌어다 놓아도 자리를 찾고 겹치지 않는지
+python3 -B tools/test_move_words.py       # 옮기다가 지워진 것과 숨은 신호등 지주를 모두 알려 주는지
+python3 -B tools/test_move_foretold.py    # 놓기 전 문구가 지워질 것, 넓어질 대지, 숨을 신호등 지주를 실제 결과대로 예고하는지
+python3 -B tools/test_place_foretold.py   # 새로 놓거나 복사할 때 숨을 신호등 지주를 누르기 전, 누르는 중, 놓은 뒤에 모두 알려 주는지
 python3 -B tools/test_daylight.py         # 해와 달, 하루 띠, 밝기, 빛 끄기, 접기, 파일과 그림 저장
 python3 -B tools/test_massing.py          # 물체가 많은 그림을 돌리거나 빛을 바꾸는 동안, 평지와 경사지, 높은 대지
 python3 -B tools/test_camera.py           # 화면 이동과 확대, 선택과 끌기, 막대 아래로 긋기, 제자리 회전

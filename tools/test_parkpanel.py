@@ -73,7 +73,7 @@ def check(browser, mobile=False):
         expect(locate('#parkStatus')).to_have_attribute('data-error', 'false')
         expect(locate('#parksApply')).to_be_enabled()
 
-    page.goto((ROOT / 'index.html').as_uri())
+    page.goto((ROOT / 'index.html').as_uri() + '?map')
     click('#blank')
     click('#quickMap')
     upload(page, '#mapFile', 'neighbourhood.geojson', survey())

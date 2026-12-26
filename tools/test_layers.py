@@ -100,10 +100,12 @@ def check(browser, source):
         detail.update(c for c in codes if c.endswith('_floor'))
         assert detail <= codes
         codes-=detail | set(p.evaluate("ATLAS.taxonomy.filter(o=>AtlasMounts.label(o.code)).map(o=>o.code)"))
+        # The entrance of a building site stands beside its fence on the shelf.
+        codes.add('street_furniture.construction_gate')
         codes.update(approved)
         basic={'road.straight','sidewalk.paving','road.intersection.four_way','building.commercial',
                'building.villa','landscape.sapling','people.walking'}|approved
-        dynamic_count=23+len(approved)
+        dynamic_count=24+len(approved)
         for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(basic))]:
             if p.is_hidden('#motionFilterButton'):
                 click('#filterToggle')

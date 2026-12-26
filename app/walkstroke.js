@@ -656,7 +656,8 @@ function plan(state){
  }
 }
 function lay(state){
- const {site,tile}=state,result=state.area?field(state):strip(state)
+ // A gap that was found between two walks is a rectangle of its own, see paving.js.
+ const {site,tile}=state,result=state.box?pave(state,[state.box]):state.area?field(state):strip(state)
  const {cells,skipped,covered,asphalt}=result
  let issue=null
  if(!cells.length)issue=skipped.length?{blockerId:skipped[0].id,solid:true}:covered?{existing:true}:asphalt?{asphalt:true}:null

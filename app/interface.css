@@ -36,7 +36,13 @@ button[aria-pressed=true],button.filtered{color:var(--accent);background:var(--t
 /* The button of an open panel or menu. */
 button[aria-expanded=true],:is(#paint,#toggleProperties)[aria-pressed=true]{color:inherit;background:var(--hover)}
 button:enabled:active{filter:brightness(.94)}
-:where(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* The ring lies inside the control. Outside of it a scrolling list or the edge of a
+   panel cuts it, and what is left looks like a line below or beside the control. */
+:where(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:where(input:is([type=checkbox],[type=radio],[type=range])):focus-visible{outline-offset:1px}
+/* On a filled button only a white one can be seen. */
+:is(.mainAction,#finderShowSelection):focus-visible,
+:is(#pointer,#pan,#compoundAdd,#parkPointer,.finderTools button,#mapRegionTools button)[aria-pressed=true]:focus-visible{outline-color:#fff;outline-offset:-4px}
 /* Esc hands the focus back to the drawing. Only someone who works with the
    keyboard needs to see where it is, see interface.js. */
 #canvas:focus-visible{outline:none}
@@ -85,8 +91,13 @@ summary{cursor:pointer;font-weight:600}
 /* Keep Close and the contents visible while jumping between help sections. */
 #helpMenu[open]{display:flex;flex-direction:column;max-height:94dvh;padding:16px 20px}
 #helpMenu .helpToc{position:static}
-#helpMenu .helpBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#helpMenu .helpBody{margin-inline:-6px;padding-inline:6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #helpMenu h3{scroll-margin-top:8px}
+/* Who made it and where to write to: below the menu and below the help. */
+.maker{margin:0;font-size:var(--small);line-height:1.6;color:var(--muted)}
+.maker a{color:inherit;text-underline-offset:2px;overflow-wrap:anywhere}
+#secondary .maker{padding:8px 12px 6px}
+#helpMenu .maker{padding-top:10px;font-size:var(--small)}
 #helpMenu section:first-child h3{margin-top:8px}
 @media(max-width:400px),(max-height:490px){
  #helpMenu[open]{padding:10px 12px}

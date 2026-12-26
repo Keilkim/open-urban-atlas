@@ -173,6 +173,9 @@ function find(shapes,pos,pick,draft,slack){
  return best||rejected
 }
 function preview(scene,{index,key,value,issue}){
+ // What is marked is the walk as it is drawn, with the ways of building sites.
+ const open=isWalk(key)&&globalThis.AtlasAccess?.openMap(scene.mapShapes,scene.objects||[])?.[index]
+ if(open?.ways&&open.walks[key])value={...value,gaps:open.walks[key].gaps}
  return isWalk(key)?AtlasMapWalkArt.preview(scene.mapShapes,index,key,value,scene.view,scene.terrain):
   AtlasMapZebra.preview(scene.mapShapes[index],value,scene.view,!!issue,scene.terrain)
 }

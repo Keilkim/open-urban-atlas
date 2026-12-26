@@ -12,11 +12,9 @@
 #sectionTools button{min-height:36px;padding:5px 9px}
 #sectionSize{text-align:center;min-width:43px}
 #sectionLength{margin:0 5px;color:var(--muted)}
-#workspace:has(>#sectionTools:not([hidden])) #obstacle{top:132px}
 #canvas[data-tool="section"]{cursor:crosshair}
 @media(max-width:720px),(max-height:490px){
  #sectionTools{top:62px}
- #workspace:has(>#sectionTools:not([hidden])) #obstacle{top:116px}
 }
 /* Keep the touch canvas at the same height when suggestions change. */
 @media(max-width:720px) and (min-height:491px),(max-width:567px){

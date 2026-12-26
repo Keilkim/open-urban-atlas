@@ -690,8 +690,46 @@ function roadsideIssue(objects,changes,{stroke=false}={}){
   }
   return null
 }
+// The way from a site entrance to its street stays free. `gateBlock` finds what
+// is in it. A change is refused only for what it does itself, so that an older
+// drawing can still be edited.
+const siteGate='street_furniture.construction_gate'
+function gateBlock(objects,gate,shapes){
+  const entry=global.AtlasAccess?.siteEntry(gate,objects)||global.AtlasAccess?.mapEntry(gate,shapes)
+  if(!entry)return null
+  if(entry.blocker)return entry.blocker
+  const {lane}=entry,host=gate.options.mount?.id,top=(gate.position[2]||0)+4800
+  return objects.find(o=>{
+    if(o===gate||o.instanceId===host||o.code===siteGate||o.options?.mount||traffic(o)||person(o)||!stands(o))return false
+    if(bridge(o))return global.AtlasOverpass.solids(o).some(p=>p.from<top&&overlapArea(gate,o,lane,p.box)>1)
+    return bodies(o).some(({box})=>overlapArea(gate,o,lane,box)>1)
+  })||null
+}
+function gateIssue(objects,changes,shapes){
+  if(!changes.some(o=>o.code===siteGate)&&!objects.some(o=>o.code===siteGate))return null
+  const updates=new Map(changes.map(o=>[o.instanceId,o])),known=new Set(objects.map(o=>o.instanceId))
+  const next=objects.map(o=>updates.get(o.instanceId)||o).concat(changes.filter(o=>!known.has(o.instanceId)))
+  // An entrance goes along with its fence.
+  if(changes.some(o=>o.code==='street_furniture.construction_fence'))global.AtlasMounts?.follow(next)
+  for(const gate of next)if(gate.code===siteGate){
+    const wall=gateBlock(next,gate,shapes)
+    if(!wall)continue
+    const own=updates.has(gate.instanceId)||updates.has(gate.options.mount?.id)
+    if(!own&&!updates.has(wall.instanceId))continue
+    const old=objects.find(o=>o.instanceId===gate.instanceId)
+    const was=old&&gateBlock(objects,old,shapes)
+    if(was&&was.instanceId===wall.instanceId)continue
+    // The corner of two streets of a map is no thing that could be moved.
+    if(!wall.instanceId&&wall.code===JUNCTION)return fail(gate,'교차로 모퉁이에는 입구를 낼 수 없어요. 조금 옆에 놓아 주세요.')
+    if(!own)return fail(gate,'공사장 입구 앞은 차가 드나들게 비워 둬야 해요. 조금 옆에 놓아 주세요.')
+    return fail(wall,josa(nameOf(wall),'가','이')+' 입구 앞을 막고 있어요. 다른 칸을 누르거나 먼저 옮겨 주세요.')
+  }
+  return null
+}
 function check(objects,before,after,options){
   if(!after)return null
+  const shut=gateIssue(objects,[after])
+  if(shut)return shut
   if(before?.code===ROAD&&after.code===ROAD&&(after.options?.lengthMm!==before.options?.lengthMm||repeat(after)!==repeat(before))){
     const axis=along(before),from=bounds(before),to=bounds(after)
     if(to[axis]>from[axis]||to[axis+2]<from[axis+2]){
@@ -1325,7 +1363,7 @@ function settleWidth(split,road,parts,mid,after,fresh,walks,hold=true){
   return {objects:next,selected:mid.instanceId,moved:plan.changes.filter(o=>o.instanceId!==mid.instanceId&&!plan.named?.has(o.instanceId))}
 }
 
-global.AtlasConstraints={check,nameOf,josa,pieces,loose,feet,inWay,stands,inBridge,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,crossingStrips,asphalt,inLine,roadsideIssue,pavingLoss,streamIssue,isBuilding:building,isFixture:movable,isStrip,
+global.AtlasConstraints={check,gateIssue,nameOf,josa,pieces,loose,feet,inWay,stands,inBridge,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,crossingStrips,asphalt,inLine,roadsideIssue,pavingLoss,streamIssue,isBuilding:building,isFixture:movable,isStrip,
   traffic,trafficOn,lostTraffic,trafficFit}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)

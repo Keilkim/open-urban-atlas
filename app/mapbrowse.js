@@ -15,6 +15,7 @@ const dimensions=([w,s,e,n])=>{
 }
 const rect=([x,y],[u,v])=>[[x,y],[u,y],[u,v],[x,v]]
 const circle=([x,y],r)=>Array.from({length:64},(_,i)=>[x+r*Math.cos(i*Math.PI/32),y+r*Math.sin(i*Math.PI/32)])
+const minLevel=9,maxLevel=19
 const shapeName={rect:'사각형',circle:'원',polygon:'다각형'}
 const help={move:'지도를 끌면 선택 구역이 화면 가운데로 따라와요. 모양을 직접 정하려면 사각형, 원, 다각형을 누르세요.',
  rect:'모서리에서 반대편까지 끌거나 두 지점을 누르세요.',
@@ -84,7 +85,11 @@ function attach(dialog,load){
  // `own` tells that the area was drawn by hand, `left` is one that the map was moved
  // away from.
  let mode='move',shape='rect',ring=[],draft=[],drag,hover,busy,active=false,own=false,left
- let width,height,timer,choosing=false
+ // Half the width in metres that the area in the middle was given when it was set.
+ let reach=130
+ let width,height,timer,choosing=false,wheel=null
+ // What is being looked up while typing, and the text the shown results belong to.
+ let typing,lookup,found=''
  const px=([x,y])=>[(x-center[0])*size()+width/2,(y-center[1])*size()+height/2]
  const coord=([x,y])=>[(x-width/2)/size()+center[0],(y-height/2)/size()+center[1]]
  function cursor(e){
@@ -98,15 +103,21 @@ function attach(dialog,load){
  }
  // A search changes the map only once a result is chosen. Keep the prompt
  // next to the results on phones and never submit the old area by accident.
- function choosePlace(on){
-  hits.replaceChildren()
-  $('finderLocal').hidden=true
+ function choosePlace(on,fresh=true){
+  clearTimeout(typing)
+  lookup?.abort()
+  if(fresh){
+   hits.replaceChildren()
+   $('finderLocal').hidden=true
+   found=''
+  }
   if(choosing!==on){
    choosing=on
+   root.classList.toggle('choosing',on)
    if(on)hits.before(notice)
    else $('finderFetch').before(notice)
   }
-  note()
+  if(fresh)note()
  }
  function selectionVisible(){
   const points=ring.map(px),box=[0,0,width,height]
@@ -116,11 +127,12 @@ function attach(dialog,load){
  const selectedName=()=>ring.length&&!AtlasMapShapes.contains(ring,mark)?'직접 선택한 구역':name
  function refreshTiles(){
   if(!active)return
-  const n=2**level,[left,top]=px([0,0])
+  // Between two levels the pictures of the nearer one are drawn larger or smaller.
+  const z=Math.round(level),n=2**z,side=size()/n,[left,top]=px([0,0])
   const used=new Set()
-  for(let y=Math.max(0,Math.floor(-top/256));y<Math.min(n,Math.ceil((height-top)/256));y++)
-   for(let x=Math.max(0,Math.floor(-left/256));x<Math.min(n,Math.ceil((width-left)/256));x++){
-    const key=level+'/'+x+'/'+y
+  for(let y=Math.max(0,Math.floor(-top/side));y<Math.min(n,Math.ceil((height-top)/side));y++)
+   for(let x=Math.max(0,Math.floor(-left/side));x<Math.min(n,Math.ceil((width-left)/side));x++){
+    const key=z+'/'+x+'/'+y
     used.add(key)
     let img=tiles.querySelector('[data-id="'+key+'"]')
     if(!img){
@@ -128,13 +140,24 @@ function attach(dialog,load){
      img.referrerPolicy='origin'
      img.alt=''
      img.dataset.id=key
-     img.onerror=()=>{if(img.isConnected){img.dataset.failed='true';$('finderTileError').hidden=false}}
+     img.onload=()=>{if(img.isConnected){img.dataset.loaded='true';refreshTiles()}}
+     img.onerror=()=>{if(img.isConnected){img.dataset.failed='true';refreshTiles()}}
      img.src='https://tile.openstreetmap.org/'+key+'.png'
      tiles.append(img)
     }
-    img.style.transform='translate('+Math.round(left+x*256)+'px,'+Math.round(top+y*256)+'px)'
    }
-  for(const el of [...tiles.children])if(!used.has(el.dataset.id))el.remove()
+  // The pictures of the level before stay below the new ones until those have come.
+  const all=[...tiles.children]
+  const waiting=all.some(el=>used.has(el.dataset.id)&&!el.dataset.loaded&&!el.dataset.failed)
+  for(const el of all){
+   const [oz,x,y]=el.dataset.id.split('/').map(Number),s=size()/2**oz
+   const [a,b,c,d]=[left+x*s,top+y*s,left+(x+1)*s,top+(y+1)*s].map(Math.round)
+   const now=used.has(el.dataset.id)
+   if(!now&&!(waiting&&oz!==z&&el.dataset.loaded&&c>0&&d>0&&a<width&&b<height)){el.remove();continue}
+   el.style.zIndex=now?1:0
+   el.style.width=c-a+'px';el.style.height=d-b+'px'
+   el.style.transform='translate('+a+'px,'+b+'px)'
+  }
   $('finderTileError').hidden=!tiles.querySelector('[data-failed]')
  }
  function draw(){
@@ -195,15 +218,21 @@ function attach(dialog,load){
  }
  function refresh(){
   if(!active)return
+  const resized=width!==canvas.clientWidth||height!==canvas.clientHeight
   width=canvas.clientWidth;height=canvas.clientHeight
+  if(resized&&ring.length&&!own)frame()
   const r=Math.min(3,window.devicePixelRatio||1)
   canvas.width=width*r;canvas.height=height*r
   ctx.scale(r,r)
   refreshTiles();draw()
  }
- // A frame in the middle of the map, of a size that suits a first drawing.
- function frame(){
-  const a=Math.min(130,mpp()*Math.min(width,height)*.29)/mpp()/size()
+ // A frame in the middle of the map. A fresh one gets a size that suits a first
+ // drawing. From then on it keeps those metres: it only shrinks while a closer look or
+ // a smaller window has no room for it, and never grows past what was chosen.
+ function frame(fresh){
+  const room=mpp()*Math.min(width,height)*.29
+  if(fresh)reach=Math.min(130,room)
+  const a=Math.min(reach,room)/mpp()/size()
   const [x,y]=center
   own=false
   ring=shape==='circle'?circle(center,a):rect([x-a,y-a*.75],[x+a,y+a*.75])
@@ -211,7 +240,7 @@ function attach(dialog,load){
  function reset(){
   draft=[];hover=null;drag=null;left=null
   shape=mode==='circle'?'circle':'rect'
-  frame()
+  frame(true)
   if(!choosing)note()
   draw()
  }
@@ -226,13 +255,13 @@ function attach(dialog,load){
   if(!own||draft.length||!ring.length||selectionVisible())return
   left={ring,shape,level}
   shape=shape==='circle'?'circle':'rect'
-  frame()
+  frame(true)
   draw()
  }
  function zoom(delta,at=[width/2,height/2]){
   if(busy)return
   const before=coord(at)
-  level=clamp(level+delta,9,19)
+  level=clamp(level+delta,minLevel,maxLevel)
   const after=coord(at)
   move(center.map((v,i)=>v+before[i]-after[i]))
   settle()
@@ -282,6 +311,9 @@ function attach(dialog,load){
  }
  canvas.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return
+  // Some tools send no move between the press and the release of a mouse. A finger
+  // that rolls a little is still a tap.
+  if(!drag.moved&&e.pointerType==='mouse')canvas.onpointermove(e)
   const g=drag,at=cursor(e);drag=null
   if(!g.moved)tap(at)
   else if(!g.pan)confirm(make(g.start,coord(at)))
@@ -289,15 +321,38 @@ function attach(dialog,load){
  }
  canvas.onlostpointercapture=canvas.onpointercancel=e=>{
   if(drag?.id!==e.pointerId)return
-  draft=drag.previous;drag=null;hover=null;settle();draw()
+  // Remote control and automation can report a move with the button already up before
+  // the release itself. The browser then ends the capture there: the drag is done.
+  if(e.type==='lostpointercapture'&&e.pointerType==='mouse'&&!e.buttons){canvas.onpointerup(e);return}
+  dropDrag()
  }
- canvas.onwheel=e=>{e.preventDefault();if(!drag&&e.deltaY)zoom(e.deltaY>0?-1:1,cursor(e))}
+ // Given up on the way: everything is as it was before the press.
+ function dropDrag(){draft=drag.previous;drag=null;hover=null;settle();draw()}
+ // A trackpad sends dozens of small steps for one movement of the fingers. The map
+ // follows how far they went, not how many steps came. A notch of a mouse wheel is
+ // half a level.
+ canvas.onwheel=e=>{
+  e.preventDefault()
+  if(drag||!e.deltaY)return
+  wheel=AtlasViewport.wheel(e,wheel,devicePixelRatio)
+  const {kind,pan,factor}=wheel
+  zoom(pan?pan[1]*.0015/Math.LN2:Math.log2(factor)*(kind==='notch'?2:1),cursor(e))
+ }
+ // Safari reports a pinch as a gesture with a scale of its own.
+ let spread=1
+ canvas.addEventListener('gesturestart',()=>{spread=1})
+ canvas.addEventListener('gesturechange',e=>{
+  const step=Math.log2(e.scale/spread)
+  spread=e.scale
+  if(!navigator.maxTouchPoints&&!drag)zoom(step,e.clientX==null?undefined:cursor(e))
+ })
  canvas.onkeydown=e=>{
   if(busy)return
   const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key]
   if(delta){e.preventDefault();move(center.map((v,i)=>v+delta[i]*70/size()));settle()}
   if(e.key==='Enter'&&mode==='polygon'&&draft.length>=3){e.preventDefault();confirm(draft)}
-  if(e.key==='Escape'&&draft.length){e.preventDefault();draft=[];hover=null;draw()}
+  if(e.key==='Escape'&&drag){e.preventDefault();dropDrag()}
+  else if(e.key==='Escape'&&draft.length){e.preventDefault();draft=[];hover=null;draw()}
  }
  for(const b of modes)b.onclick=()=>{
   if(busy)return
@@ -315,7 +370,7 @@ function attach(dialog,load){
   ({ring,shape}=left)
   own=true;left=null;drag=null
   const [x,y,u,v]=span(ring)
-  while(level>9&&((u-x)*size()>width*.8||(v-y)*size()>height*.7))level--
+  while(level>minLevel&&((u-x)*size()>width*.8||(v-y)*size()>height*.7))level=Math.max(minLevel,level-1)
   move([(x+u)/2,(y+v)/2])
   canvas.focus()
  }
@@ -325,8 +380,9 @@ function attach(dialog,load){
   draw()
   canvas.focus()
  }
- $('finderPlus').onclick=()=>zoom(1)
- $('finderMinus').onclick=()=>zoom(-1)
+ // The buttons go from one whole level to the next, where the map is sharpest.
+ $('finderPlus').onclick=()=>zoom(Math.floor(level+1.01)-level)
+ $('finderMinus').onclick=()=>zoom(Math.ceil(level-1.01)-level)
  function cancel(){
   clearTimeout(timer)
   busy?.controller.abort()
@@ -376,11 +432,10 @@ function attach(dialog,load){
  async function limited(body,controller,ms){
   const turn=new AbortController(),stop=()=>turn.abort()
   controller.signal.addEventListener('abort',stop,{once:true})
-  clearTimeout(timer)
-  timer=setTimeout(stop,ms)
+  const limit=setTimeout(stop,ms)
   try{return await query(body,turn.signal)}
   catch(e){throw turn.signal.aborted?new DOMException('','AbortError'):e}
-  finally{clearTimeout(timer);controller.signal.removeEventListener('abort',stop)}
+  finally{clearTimeout(limit);controller.signal.removeEventListener('abort',stop)}
  }
  // Show the remaining seconds. The stop button aborts the controller.
  function countdown(seconds,attempt,controller){
@@ -406,40 +461,79 @@ function attach(dialog,load){
   refresh();reset()
   canvas.focus()
  }
+ // A latitude and longitude, or the address of a map on openstreetmap.org.
+ function position(text){
+  const coords=text.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)||
+   text.match(/^https:\/\/(?:www\.)?openstreetmap\.org\/[^#]*#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)(?:&.*)?$/i)
+  return coords&&{lat:Number(coords[1]),lon:Number(coords[2]),name:'입력한 위치'}
+ }
+ function list(data){
+  const rows=(data.results||[]).filter(r=>typeof r?.name==='string'&&valid([r.lon,r.lat])).slice(0,10)
+  $('finderLocal').hidden=!data.snapshot
+  $('finderDate').textContent=data.snapshot?'국내 OSM 장소 · '+data.snapshot+' 기준':''
+  hits.replaceChildren(...rows.map(row=>{
+   const b=document.createElement('button')
+   b.textContent=row.name
+   b.onclick=()=>{if(!busy)locate(row.at||row)}
+   return b
+  }))
+  hits.scrollTop=0
+  hits.parentElement.scrollTop=0
+  return rows.length
+ }
+ const pick='검색 결과에서 이동할 곳을 선택하세요.'
+ // While typing only the list of places on the own server is asked, never the address
+ // service: that one is for single searches. The focus stays in the field.
+ async function suggest(){
+  // A syllable that has only begun, as in 서울ㅅ, matches nothing yet.
+  const typed=field.value.trim(),text=typed.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').trim()
+  const at=position(text)
+  if(at){
+   choosePlace(true)
+   if(list({results:[{...at,at,name:at.lat+', '+at.lon+' 위치로 이동'}]}))note(pick)
+   return
+  }
+  if(text.length>100||text.includes('://')||!/[\p{L}\p{N}]/u.test(text)){choosePlace(true);return}
+  const turn=lookup=new AbortController()
+  try{
+   const data=await limited({action:'suggest',query:text},turn,8000)
+   if(turn.signal.aborted)return
+   const count=list(data)
+   found=count?typed:''
+   note(count?pick:'장소 목록에 없어요. Enter나 검색을 누르면 주소까지 찾아요.')
+  }catch{
+   if(turn.signal.aborted)return
+   choosePlace(true)
+   note('장소 목록을 불러오지 못했어요. 검색을 누르면 다시 찾아요.')
+  }
+ }
  function search(action){
   if(busy){cancel();note('검색이 취소됐어요.');draw();return}
   const text=field.value.trim()
+  if(action==='search'&&text&&found===text){hits.firstElementChild.focus();return}
+  clearTimeout(typing)
+  lookup?.abort()
   if(action==='search'){choosePlace(!!text);draw()}
   if(!text){note('장소나 주소를 입력하세요.',true);field.focus();return}
-  const coords=text.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)||
-   text.match(/^https:\/\/(?:www\.)?openstreetmap\.org\/[^#]*#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)(?:&.*)?$/i)
-  if(coords){
-   const lat=Number(coords[1]),lon=Number(coords[2])
-   if(!valid([lon,lat])){note('위도와 경도를 확인하세요.',true);return}
-   locate({lat,lon,name:'입력한 위치'});return
+  const at=position(text)
+  if(at){
+   if(!valid([at.lon,at.lat])){note('위도와 경도를 확인하세요.',true);return}
+   locate(at);return
   }
   if(text.length>100||text.includes('://')){note('장소명은 100자 이내로, 링크는 OpenStreetMap 지도 주소로 입력하세요.',true);return}
   request({action,query:text},data=>{
-   const rows=data.results?.filter(r=>typeof r?.name==='string'&&valid([r.lon,r.lat])).slice(0,10)
-   if(!rows?.length){note('검색 결과가 없어요. 동 이름이나 도로명을 함께 입력하세요.');return}
-   hits.replaceChildren()
-   $('finderLocal').hidden=!data.snapshot
-   $('finderDate').textContent=data.snapshot?'국내 OSM 장소 · '+data.snapshot+' 기준':''
-   for(const row of rows){
-    const b=document.createElement('button')
-    b.textContent=row.name
-    b.onclick=()=>{if(!busy)locate(row)}
-    hits.append(b)
-   }
-   note('검색 결과에서 이동할 곳을 선택하세요.')
-   hits.scrollTop=0
-   hits.parentElement.scrollTop=0
+   if(!list(data)){note('검색 결과가 없어요. 동 이름이나 도로명을 함께 입력하세요.');return}
+   if(action==='search')found=text
+   note(pick)
    hits.firstElementChild.focus()
   })
  }
  field.oninput=()=>{
   if(busy&&['search','address'].includes(busy.action))cancel()
-  choosePlace(!!field.value.trim())
+  // The results so far stay until the next ones are here.
+  const text=field.value.trim()
+  choosePlace(!!text,!text)
+  if(text)typing=setTimeout(suggest,200)
   draw()
  }
  $('finderSearch').onclick=()=>search('search')
@@ -467,6 +561,8 @@ function attach(dialog,load){
  $('finderTilesFetch').onclick=()=>importArea('tiles')
  function close(){
   cancel()
+  clearTimeout(typing)
+  lookup?.abort()
   active=false
   drag=null;hover=null
   dialog.classList.remove('finding')

@@ -70,13 +70,13 @@ def check(browser):
         page.click(f'#tiles [data-code="{CODE}"]')
         page.mouse.move(*point(0, -22000))
         page.wait_for_selector('#snapGuide polygon[stroke="#e03238"]')
-        assert not page.locator('#ghost .unit').count() and '차도' in page.inner_text('#obstacle')
+        assert page.locator('#ghost.blocked .verdict').count() == 1 and '차도' in page.inner_text('#obstacle')
         click(0, -22000)
         assert objects() == ground
 
         # Beside the middle it finds the street. R turns the stairs, a press places it.
         page.mouse.move(*point(3000, 900))
-        page.wait_for_selector('#ghost .unit')
+        page.wait_for_selector('#ghost:not(.blocked) .verdict')
         page.keyboard.press('r')
         click(3000, 900)
         now = objects()

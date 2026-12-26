@@ -16,7 +16,7 @@ def run(browser, url, touch=False):
     p.on('pageerror', lambda e: errors.append(str(e)))
     # Stub the window boundary. No panorama, metadata or tile request leaves the test.
     p.add_init_script('window.requests=[]; window.open=(...args)=>{window.requests.push(args);return null}')
-    p.goto(url)
+    p.goto(url + '?map')
     button = p.locator('#mapStreetView')
     click = p.tap if touch else p.click
     expect(button).to_be_hidden()

@@ -166,7 +166,7 @@ def check(browser, url, live=False):
 
 def mobile(browser):
     page = browser.new_page(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True, offline=True)
-    page.goto((ROOT / 'Open-Urban-Atlas.html').as_uri())
+    page.goto((ROOT / 'Open-Urban-Atlas.html').as_uri() + '?map')
     page.tap('#more')
     page.tap('#openMap')
     page.tap('#mapSurvey')
@@ -199,9 +199,9 @@ if __name__ == '__main__':
         try:
             with sync_playwright() as pw:
                 chrome = pw.chromium.launch(channel='chrome')
-                check(chrome, (ROOT / 'index.html').as_uri(), live=True)
-                check(chrome, (ROOT / 'Open-Urban-Atlas.html').as_uri())
-                check(chrome, f'http://127.0.0.1:{server.server_port}/')
+                check(chrome, (ROOT / 'index.html').as_uri() + '?map', live=True)
+                check(chrome, (ROOT / 'Open-Urban-Atlas.html').as_uri() + '?map')
+                check(chrome, f'http://127.0.0.1:{server.server_port}/?map')
                 mobile(chrome)
                 chrome.close()
         finally:

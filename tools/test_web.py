@@ -96,7 +96,8 @@ def check(page, base):
     # A retry must update the waiting element without another bind or a reload.
     code = next(c for c in manifest if c not in loaded)
     fault = manifest[code]
-    page.route(fault, lambda route: route.fulfill(status=503, body='Unavailable'), times=1)
+    # It asks twice more by itself before it tells anybody.
+    page.route(fault, lambda route: route.fulfill(status=503, body='Unavailable'), times=3)
     page.evaluate("""code => {
         const probe = document.createElement('span')
         probe.hidden = true
@@ -110,7 +111,7 @@ def check(page, base):
     page.click('#retryArt')
     wait_for_art()
     assert page.text_content('#test-retry') == 'ready'
-    assert [status for url, status in responses if url == fault] == [503, 200]
+    assert [status for url, status in responses if url == fault] == [503, 503, 503, 200]
 
     # The original preview must resolve to the local SVG blob for each view.
     # Retired palette cards still have artwork for saved scenes and the manager.
@@ -168,7 +169,7 @@ def check(page, base):
     }""")
     successes = Counter(url for url, status in responses if url in files and status == 200)
     assert successes == Counter(files), (set(files) - successes.keys(), successes.most_common(3))
-    assert [(url, status) for url, status in responses if status >= 400] == [(fault, 503)]
+    assert [(url, status) for url, status in responses if status >= 400] == [(fault, 503)]*3
     assert not errors, errors
     print(f'PASS · lazy HTTP startup, 503 retry, manager originals, {views} views and shared request caching')
 

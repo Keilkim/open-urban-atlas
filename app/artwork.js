@@ -22,7 +22,10 @@ window.AtlasArtwork=(()=>{
    window.INNER_EDGES[code]=row.edges
   }
  }
- async function load(file){
+ // A line that breaks once is nothing to tell a person about. Ask twice more,
+ // a little later each time, and only then show the notice.
+ const again=[400,1600]
+ async function load(file,tries=0){
   const listeners=waiting.get(file)
   failed.delete(file)
   status()
@@ -35,6 +38,7 @@ window.AtlasArtwork=(()=>{
    if(!response.ok)throw Error(String(response.status))
    install(await response.json(),file)
   }catch{
+   if(tries<again.length){setTimeout(load,again[tries],file,tries+1);return}
    failed.add(file)
    status()
    return

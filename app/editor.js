@@ -224,19 +224,26 @@ function lotsBeneath(objects){
 let guests=null
 function arrange(objects,view,preview=false,others=scene.objects){
  const previewing=objects!==scene.objects
- const neighbors=previewing&&!preview&&(G.base.includes(objects[0]?.code)||objects.some(Ring.is))?others.concat(objects):!previewing&&guests?objects.concat(guests.houses):objects
+ const neighbors=previewing&&!preview&&(G.base.includes(objects[0]?.code)||objects.some(o=>Ring.is(o)||o.code===Mount.siteGate))?others.concat(objects):!previewing&&guests?objects.concat(guests.houses):objects
  const layout=preview?null:G.context(neighbors)
- const walkContacts=!previewing&&scene.mapShapes?.some(s=>s.walks)?
-  AtlasMapWalkJoins.plan(scene.mapShapes,objects,layout):undefined
+ const map=previewing?null:Access.openMap(scene.mapShapes,objects)
+ const walkContacts=map?.some(s=>s.walks)?AtlasMapWalkJoins.plan(map,objects,layout):undefined
  const islands=layout?window.AtlasIslands.plan(neighbors,layout):[]
  const bikeMarks=objects.some(o=>o.code===Rows.bike)&&Rows.bikeMarks(previewing&&!preview?
    others.filter(o=>o.code===Rows.bike&&!objects.some(next=>next.instanceId===o.instanceId)).concat(objects):objects)
  const beneath=layout&&lotsBeneath(neighbors)
+ // On modelled terrain every piece stands at a height of its own.
+ const joints=preview||scene.terrain?null:Rows.joints(objects)
  let floorAt=null
  const list=objects.flatMap(item=>(layout?.terraces&&G.raised(item)?layout.terraces.get(item.instanceId)||[]:layout?.plots.get(item.instanceId)||[item]).flatMap(part=>{
-  const base=item.code===Rows.bike?{...item,options:{...item.options,bikeMark:bikeMarks.has(item.instanceId)}}:part.raised?{...part}:G.attach(part,layout)
+  const joined=joints?.get(item.instanceId)
+  let base=item.code===Rows.bike?{...item,options:{...item.options,bikeMark:bikeMarks.has(item.instanceId)}}:part.raised?{...part}:G.attach(part,layout)
+  // On a copy: without anything to add, attach gives back the stored piece itself.
+  if(joined)base={...base,options:{...base.options,joined}}
   // Level ground is painted first: the rounded corners of streets lie on it.
   if(beneath?.has(item.instanceId)||part!==item&&(item.options.walkHeightMm??150)===0)base.beneath=true
+  // The lettering of an entrance looks to the street of a map as well.
+  if(item.code===Mount.siteGate&&!base.entry&&!preview)base.entry=Access.mapEntry(item,scene.mapShapes)||undefined
   const seams=walkContacts?.tiles.get(item.instanceId)
   if(seams)base.mask={...base.mask,shared:[...base.mask?.shared||[],...seams]}
   const near=!preview&&(Overpass.supports(item)||Streams.supports(item))&&(previewing?others.concat(objects):objects)
@@ -261,7 +268,7 @@ function arrange(objects,view,preview=false,others=scene.objects){
  }
  if(!previewing&&scene.mapShapes?.length){
   const gone=AtlasMapRoom.replaced(scene.mapShapes,objects)
-  list.push(...window.AtlasMapArt.parts(scene.mapShapes,view,scene.style,Ink.current(scene),
+  list.push(...window.AtlasMapArt.parts(map,view,scene.style,Ink.current(scene),
    (part,angle,root)=>symbols.symbol(scene,part,angle,0,root,false),walkContacts,scene.terrain).filter(p=>!gone.has(p.shape)))
  }
  for(const island of islands){
@@ -395,6 +402,18 @@ function shadowLayer(list,pit){
 function compose(list){
  return Levels.order(window.AtlasShelter.order(list)).map(p=>'<g class="unit" data-id="'+esc(p.owner)+'" transform="'+p.trans+'">'+(p.html||'<use href="#'+p.key+'"/>')+'</g>').join('')
 }
+// What the hand holds, with a dashed line round it: green where it fits, red
+// where it does not.
+function hold(html){
+ const node=$('ghost')
+ node.innerHTML=html&&'<g class="body">'+html+'</g>'
+ const d=html&&AtlasSilhouette.trace(node.firstChild)
+ if(!d)return
+ // Not by colour alone: a refusal also has a cross on top.
+ const {x,y,width}=node.firstChild.getBBox()
+ node.insertAdjacentHTML('beforeend','<path class="verdict" d="'+d+'"/><g class="cross" transform="translate('+(x+width/2)+' '+y+')"><g><circle cy="-15" r="9"/><path d="M-3.5 -18.5L3.5 -11.5M3.5 -18.5L-3.5 -11.5"/></g></g>')
+}
+const held=item=>compose(arrange([item],scene.view))
 window.recipePreview=(code,view=45)=>Bearing.isometric(()=>{
  const placed=arrange([R.create('preview',code,0,0,0,0,Ring.supports(code)?Ring.sample():{})],Number(view),!Ring.supports(code)||'tile')
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bounds(placed).join(' ')+'" aria-hidden="true">'+compose(placed)+'</svg>'
@@ -453,6 +472,9 @@ $('warning').onclick=()=>{
 function setTransform(){
  peek.clear()
  $('world').setAttribute('transform','translate('+offset.join(' ')+') scale('+scale+')')
+ $('ghost').style.setProperty('--one',1/scale)
+ $('ghost').style.setProperty('--dash',6/scale+'px '+4/scale+'px')
+ for(const id of ['ghost','carrier'])$(id).style.setProperty('--line',Math.max(2/scale,scene.style.outerWidth||0)+'px')
  $('zoomPct').textContent=Math.round(scale/base*100)+'%'
  const step=Number($('snapStep').value)
  // Lines at round distances, never closer than 28 pixels.
@@ -502,6 +524,8 @@ function zoom(factor,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
 }
 const Pieces=window.AtlasParts,Paver=window.AtlasPaving
 let paveArea=false,pavePerimeter=true
+// The gap between two walks that was pressed and waits for ‘메우기’.
+let filling=null
 // On a map with snapping on, the sidewalk brush follows the kerbs of its streets
 // and the choice is between one side and all the way around a block.
 const mapWalks=()=>snap&&!!scene.mapShapes?.some(s=>s.kind==='road')
@@ -597,6 +621,10 @@ function placeChrome(){
  set(notes,'max-width',to-from+'px')
  set(notes,'bottom',bottom+'px')
  notes.classList.toggle('narrow',to-from<250)
+ // The reason for a refusal stands in the very middle, above whatever is there.
+ const why=$('obstacle'),room=Math.min(520,W-24),edge=(W-room)/2
+ set(why,'max-width',room+'px')
+ set(why,'bottom',V-Math.min(...[foot,zoomBar,button,card,legend].filter(n=>n.offsetWidth&&n.offsetTop>V/2&&side(n)>edge&&n.offsetLeft<W-edge).map(n=>n.offsetTop),V-14)+10+'px')
  // The sentence on the empty paper makes room for the open light on a phone. It
  // stands above the card, or beside it when the phone is held sideways.
  const start=$('startHere'),high=!card.hidden&&card.offsetLeft<W*.75&&card.offsetTop<V/2+60
@@ -645,7 +673,7 @@ function readout(e,text,blocked=false){
  if(node.textContent!==text)node.textContent=text
  node.classList.toggle('blocked',blocked)
  node.style.left=clamp(e.clientX-b.left+16,6,b.width-node.offsetWidth-6)+'px'
- node.style.top=clamp(e.clientY-b.top-44,5,b.height-42)+'px'
+ node.style.top=clamp(e.clientY-b.top-node.offsetHeight-16,5,b.height-node.offsetHeight-14)+'px'
 }
 // A lot is one piece of ground. It is pulled by its sides, see plotedges.js.
 const isPlot=o=>!!o&&Plots.isLot(o)&&!o.options.mapAngleDeg
@@ -1090,7 +1118,13 @@ function planEdit(objects,before,after,ids,widthSide,join){
   if(issue)return issue
  }
  if(plan.message)return plan
- const lost=Mount.surfaceIssue(objects,plan.changes)
+ const kept=Mount.holdGates(objects,before,after)
+ if(kept.message)return kept
+ if(kept.changes.length){
+  const ids=new Set(kept.changes.map(o=>o.instanceId))
+  plan.changes=plan.changes.filter(o=>!ids.has(o.instanceId)).concat(kept.changes)
+ }
+ const lost=Rules.gateIssue(plan.base||objects,plan.changes,scene.mapShapes)||Mount.surfaceIssue(objects,plan.changes)
  if(lost)return lost
  // Neither does anything land on a street or in a house of the map, unless it
  // was there before.
@@ -1186,6 +1220,7 @@ function previewEdit(next,e,message,widthSide,known){
    if(action.changed&&!action.detached){
     restart()
     action.changed=false
+    action.hides=false
     render()
    }
    $('snapGuide').innerHTML=footprint(next,true)
@@ -1222,6 +1257,7 @@ function previewEdit(next,e,message,widthSide,known){
   action.made=plan
   applyPlan(plan)
   render()
+  foretell()
  }else{
   clearObstacle()
   action.aside=false
@@ -1232,7 +1268,12 @@ function previewEdit(next,e,message,widthSide,known){
    if(action.made.lost?.length)$('snapGuide').innerHTML+=markLost({cleared:action.made.lost})
   }
  }
- readout(e,action.joins?'기존 대지와 합침':message)
+ readout(e,hideNote(action.hides,action.joins?'기존 대지와 합침':message))
+}
+// Whether what is in the hand would hide a post here, once it is let go.
+function foretell(){
+ const moves=['move','turn','road','set','place'].includes(action.mode)&&action.changed
+ action.hides=moves&&losesPosts(action.had??=signalPosts(action.old.objects))
 }
 function restart(){
  scene=unpack(snapshot(action.old))
@@ -1251,12 +1292,13 @@ function previewSet(next,e,message){
   action.changed=!same&&!action.setPlan.message
   scene.objects=action.changed?action.setPlan.objects:old.objects
   render()
+  foretell()
  }
  const plan=action.setPlan
  action.invalidEdit=plan.message?plan:null
  $('snapGuide').innerHTML=plan.message?setOutline(next,true):markLost(plan)
  if(obstacle(action.invalidEdit))readout(e,'놓으면 제자리로 돌아가요',true)
- else readout(e,action.homing?homeNote('끌면'):setNote(plan)||message)
+ else readout(e,hideNote(action.hides,action.homing?homeNote('끌면'):setNote(plan)||message))
 }
 // A sidewalk beside a street is pulled in two ways. Close to its place it takes
 // the edge of the street along. Farther out, or when the street cannot get any
@@ -1575,6 +1617,46 @@ function hiddenStairs(bridges=scene.objects.filter(Overpass.supports)){
  const layout=bridges.length&&G.context(scene.objects)
  return bridges.some(o=>Overpass.stuck(o,layout).length)?' 높은 대지에 육교 계단이 막혀요. 대지를 낮추거나 육교를 옮겨 주세요.':''
 }
+// A signal post stands on the walk or the lot beside its crossing. Where a street
+// was moved away from that ground the post is gone: how many each crossing has.
+function signalPosts(objects=scene.objects){
+ const bands=objects.filter(o=>o.code===R.crossing&&o.options.signals!==false)
+ if(!bands.length)return new Map()
+ const layout=G.context(objects)
+ return new Map(bands.map(o=>[o.instanceId,G.expand(G.attach(o,layout)).parts.filter(p=>p.code==='traffic_control.signal.pole').length]))
+}
+const UNDO=' 실행 취소로 되돌릴 수 있어요.',POSTS='신호등 지주는 보도나 대지 위에만 서서 숨겼어요.'
+// Whether a crossing that is still there has fewer posts than it `had`.
+function losesPosts(had,objects){
+ const has=[...had.values()].some(Boolean)&&signalPosts(objects)
+ return !!has&&[...had].some(([id,n])=>has.has(id)&&has.get(id)<n)
+}
+// The same before it is let go: `objects` is the scene as it would be then.
+const hideNote=(hides,message)=>hides?[message,'신호등 숨김'].filter(Boolean).join(' · '):message
+const sceneAfter=(plan,objects=scene.objects,moved=new Map(plan.changes.map(o=>[o.instanceId,o])))=>
+ plan.objects||(plan.base||objects).map(o=>moved.get(o.instanceId)||o)
+const sceneWith=(plan,gone=new Set((plan.cleared||[]).map(o=>o.instanceId)))=>
+ plan.objects||(plan.base||scene.objects).filter(o=>!gone.has(o.instanceId)).concat(plan.changes.map((o,i)=>({...o,instanceId:'copy '+i})))
+// Before the press the hint says it, next to `note` or to what it says already. It is
+// written anew at every step of the hand, so that nothing has to be taken back.
+function hoverHides(hides,note=''){
+ if(!hides&&!note)return
+ const said=$('hint').textContent,own=name(pick)+' · '
+ tip(hideNote(hides,note?own+note:said.startsWith(own)&&!said.endsWith('.')?said:name(pick)))
+}
+// Only ground takes the ground from a post. The scene with one more piece of it.
+const takesGround=code=>code.startsWith('road.')
+function hidesPosts(entry){
+ if(!takesGround(entry.code))return false
+ const gone=new Set((entry.cleared||[]).map(o=>o.instanceId))
+ return losesPosts(signalPosts(),scene.objects.filter(o=>!gone.has(o.instanceId)).concat(entry))
+}
+// What a move did, in words. `done` tells what else had to change, `had` the posts
+// there were. If both happened both are said, with one word about taking it back.
+function moveDone(had,done){
+ if(!losesPosts(had))return done
+ return done?done.replace(UNDO,'').replace(/ (이어서|차도를 건너편까지) [^.]*\.$/,'')+' '+POSTS+UNDO:POSTS+' 횡단보도 옆에 보도를 깔면 다시 나타나요.'
+}
 // Past the kerb heights the buttons go by half a metre.
 function nextRise(mm,dir){
  const {snap:by,max}=G.lotRise,low=G.choices.walkHeightMm
@@ -1632,6 +1714,7 @@ function render(refit=false,rotating=false){
  symbols.prune()
  $('workspace').dataset.mode=Ink.current(scene).mode
  illuminate()
+ if(filling)drawFill()
  // Orbit frames only change the projection. Avoid layout and palette rebuilds
  // between pointer samples, especially for blocks with hundreds of roofs.
  if(rotating){
@@ -1911,6 +1994,7 @@ function setTool(mode,code=null,variant=null){
  if(detailShelf&&(!code||!detailShelf.codes.includes(code)))closeDetails()
  lastFacing=null;focusConflict=null
  stopAim()
+ dropFill()
  hoverPoint=null
  $('inspector').classList.remove('onLeft')
  clearObstacle();peek.clear()
@@ -2059,7 +2143,7 @@ function change(fn,refit=false){
 }
 function restore(undo){
  // Undo a pending gesture before stepping back through committed work.
- if(undo&&cancelPending())return
+ if(undo&&(dropFill()||cancelPending()))return
  if(!(undo?history.canUndo():history.canRedo())||action||aim)return
  // The next press on that spot places again, it does not open a host.
  lastTap=null
@@ -2126,11 +2210,15 @@ function freshId(){
 }
 // What stopped a press stays up until the next one. Moving on with a tool in the
 // hand only replaces it after there was time to read it.
-let hovering=false,heldUntil=0,handAt=null
-const reading=()=>hovering&&performance.now()<heldUntil
-const holdObstacle=()=>{if(!$('obstacle').hidden)heldUntil=performance.now()+4000}
+let hovering=false,heldUntil=0,heldAt=null,handAt=null
+// With something in the hand it is about the spot that was pressed. Once the hand has
+// left that one, what counts is the place where it is now.
+const elsewhere=()=>(pick||aim)&&heldAt&&handAt&&Math.hypot(handAt.x-heldAt.x,handAt.y-heldAt.y)>24
+const reading=()=>hovering&&performance.now()<heldUntil&&!elsewhere()
+const holdObstacle=()=>{if(!$('obstacle').hidden){heldUntil=performance.now()+5000;heldAt=handAt?.drawing&&!handAt.touch?handAt:null}}
 function clearObstacle(){
- if(reading())return
+ // As soon as the thing in the hand is green the old reason would only confuse.
+ if(reading()&&!$('ghost').querySelector('.verdict'))return
  heldUntil=0
  window.AtlasDiagnostics?.block(null)
  if($('obstacle').hidden)return
@@ -2141,26 +2229,20 @@ for(const type of ['pointerdown','pointermove'])document.addEventListener(type,e
  handAt={x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',drawing:canvas.contains(e.target)}
  if(type==='pointerdown'&&heldUntil)clearObstacle()
 },true)
-// The reason stands beside the hand: under a mouse, above a finger. A finger on
-// a panel would hide it, so there it goes to the corner of the drawing.
-function placeObstacle(){
- const node=$('obstacle'),near=handAt&&(handAt.drawing||!handAt.touch),{style}=node
- node.classList.toggle('atHand',!!near)
- style.left=style.top=style.maxWidth=''
- if(!near)return
- const area=canvas.getBoundingClientRect(),{x,y,touch}=handAt
- style.maxWidth=Math.min(300,area.width-12)+'px'
- const {offsetWidth:w,offsetHeight:h}=node
- // The readout keeps its place above the pointer, a panel the right side.
- const panel=$('inspector').hidden?null:$('inspector').getBoundingClientRect()
- const right=panel&&panel.left-area.left>w+12&&panel.bottom>y&&panel.top<y+h+22?panel.left-area.left:area.width
- let top=y-area.top+(touch?-56-h:22)
- if(top<6)top=y-area.top+(touch?34:22)
- if(top+h>area.height-6)top=y-area.top-52-h
- style.left=clamp(x-area.left+(touch?-w/2:16),6,Math.max(6,right-w-6))+'px'
- style.top=clamp(top,6,Math.max(6,area.height-h-6))+'px'
+// The reason stands in red at the foot of the drawing for a moment. The red line
+// round the thing in the hand stays, so the same words need not.
+let fading=0
+function sayWhy(message){
+ const node=$('obstacle'),again=node.hidden||node.textContent!==message
+ node.hidden=false
+ if(node.textContent!==message)node.textContent=message
+ if(!again&&hovering)return
+ node.classList.remove('spent')
+ clearTimeout(fading)
+ fading=setTimeout(()=>node.classList.add('spent'),5000)
 }
 function obstacle(issue){
+ $('ghost').classList.toggle('blocked',!!issue)
  if(!issue){clearObstacle();return false}
  if(reading())return true
  heldUntil=0
@@ -2172,13 +2254,10 @@ function obstacle(issue){
   issue.message==='같은 턱을 따라 끌어 주세요.'?'different-curb':
   pick===ramp||obj()?.code===ramp?'curb':
   pick&&Mount.label(pick)?'mount':issue.blockerId||issue.outline?'overlap':'placement')
- const node=$('obstacle')
- node.hidden=false
- if(node.textContent!==issue.message)node.textContent=issue.message
+ sayWhy(issue.message)
  const blocker=issue.blockerId&&obj(issue.blockerId)
  $('blockedEdge').innerHTML=issue.outline?issue.outline.map(ringOutline).join(''):!blocker||blocker.code===R.junction?'':takesOver(blocker.code)?setOutline(blocker,true):
   blocker.code==='road.straight'&&!blocker.options.mapAngleDeg?streetFrame(blocker,true):footprint(blocker,true)
- placeObstacle()
  // A button or a key has no release that would keep it.
  if(!hovering&&!action)holdObstacle()
  return true
@@ -2297,7 +2376,9 @@ function remove(id){
  const group=old.options.site?'대지를 ':removed.length>1&&!isStreet(old)?'보도 '+removed.length+'칸을 ':''
  tip((fittings?'연결된 부품 '+fittings+'개와 함께 ':'')+group+'삭제했어요. 실행 취소로 되돌릴 수 있어요.')
 }
-function surfaceAt(native,point,shapes=scene.mapShapes){
+// The fence of a building site stands beside the way of its entrance, not in it.
+const floorsOf=item=>item.code===Mount.siteFence?scene.mapShapes:undefined
+function surfaceAt(native,point,shapes=Access.openMap(scene.mapShapes,scene.objects)){
   return native.priority===0&&AtlasMapOrient.surface(shapes,point)||native
 }
 function facing(item,targets,options){
@@ -2318,11 +2399,30 @@ function fixDirection(options){
  options.directionLocked=true
  delete options.mapRoadId
 }
+// The street, sidewalk or lot that a surface belongs to, with all of its slabs.
+function carrying(surface){
+ const host=surface?.id&&obj(surface.id)
+ if(!host)return []
+ const slabs=Assembly.pavingGroup(scene.objects,host)
+ return slabs.length?slabs:[host]
+}
+// One green line round the whole ground that will carry the thing in the hand.
+// A mounted thing shows its post or its tree instead.
+function showCarrier(item){
+ const node=$('carrier'),on=item&&G.mounted(item.code)&&!item.options.mount
+ const surface=on&&surfaceAt(G.foundation(scene.objects,item,item.options.buildingType&&Access.contact(item,scene.objects)),item.position)
+ const slabs=carrying(surface),key=slabs.length?JSON.stringify([slabs,surface.z,scene.view,scene.pitchDeg,Math.round(scale*1e4)]):''
+ if((node.dataset.key||'')===key)return
+ node.dataset.key=key
+ node.innerHTML=key&&'<g>'+slabs.map(o=>'<polygon points="'+Rules.footprint(o).map(([x,y])=>project([x,y,surface.z],scene.view).join(',')).join(' ')+'"/>').join('')+'</g>'
+ const d=key&&AtlasSilhouette.trace(node.firstChild,1440)
+ node.innerHTML=d?'<path d="'+d+'"/>':''
+}
 function updateHeight(item){
  if(!G.mounted(item.code))G.putOn(scene.objects,item)
  if(item.options.mount||!G.mounted(item.code))return
  const bank=item.options.buildingType&&Access.contact(item,scene.objects)
- const s=surfaceAt(G.foundation(scene.objects,item,bank),item.position)
+ const s=surfaceAt(G.foundation(scene.objects,item,bank),item.position,floorsOf(item))
  item.position[2]=s.z+(item.options.liftMm||0)
  return s
 }
@@ -2606,7 +2706,7 @@ function inspect(){
   extra+='<div id="supportInfo">'+(options.mount?mountLabel+'에 연결 · 높이 '+Words.size(object.position[2]):Mount.instruction(code))+'</div>'
  }else if(G.mounted(code)){
   const bank=object&&options.buildingType&&Access.contact(object,scene.objects)
-  const s=object?surfaceAt(G.foundation(scene.objects,object,bank),object.position):null
+  const s=object?surfaceAt(G.foundation(scene.objects,object,bank),object.position,floorsOf(object)):null
   extra+='<div id="supportInfo">'+(s?s.label+' · 바닥 높이 '+Words.size(s.z):'바닥 높이에 자동 맞춤')+'</div>'+
    '<details class="exactSize"><summary>설치 높이 조정</summary><label class="row">추가 높이 (cm)<input id="lift" type="number" class="lotNumber" min="0" max="100" step="0.5" value="'+(options.liftMm||0)/10+'"></label></details>'
  }
@@ -2629,7 +2729,7 @@ function inspect(){
  if(!$('pavingMode').hidden)pavingModes()
  const locked=code===ramp||onRoad||street||Overpass.supports(code)||Ring.supports(code)&&!options.legs&&(!object||Ring.is(object))||!!mountLabel&&!(Mount.walk(code)&&!object)
  $('turnPick').hidden=locked||!!options.site
- $('turnPick').lastChild.data=object||code!=='road.straight'||scene.mapShapes?.length?'회전':'방향 '+(options.directionLocked?roadArrow():'자유')
+ $('turnPick').lastChild.data=object||code!=='road.straight'||scene.mapShapes?.length?'회전':options.directionLocked?'방향 '+roadArrow():'꺾기 자유'
  $('rotate').parentElement.hidden=locked||!object&&options.site
  if(object&&code===ramp)$('copy').hidden=true
  if(object&&(code===Avenue.support||Shelves.automatic(code)))$('copy').hidden=true
@@ -2840,8 +2940,15 @@ function inspect(){
  })
  for(const field of node.querySelectorAll('[data-size]'))field.onchange=()=>{
   const to=field.type==='number'?typed(field):{}
-  if(to)edit(()=>Sizes.choose(code,options,field),to)
-  else inspect()
+  if(!to){inspect();return}
+  if(field.type==='number'){
+   // The sentence names the size that comes of it, and why it is not the typed one.
+   const size=Sizes.typed(code,options,field),unit=/ \((.+)\)/.exec(field.parentNode.textContent)[1],shown=Number(size.to.toFixed(3))+' '+unit
+   const steps=Math.abs(size.to-field.valueAsNumber)>1e-6?' '+Number(size.step.toFixed(3))+' '+unit+'씩 바뀌어요.':''
+   if(size.same){inspect();tip(to.limit||Rules.josa(to.label,'는','은')+' '+shown+' 그대로예요.'+steps);return}
+   to.said=to.limit||objectOf(to.label)+' '+shown+'로 바꿨어요.'+steps
+  }
+  edit(()=>Sizes.choose(code,options,field),to)
  }
  for(const field of node.querySelectorAll('[data-island]'))field.onchange=()=>{
   const key=field.dataset.island,percent=!key.endsWith('Mm'),to=typed(field,percent?1:1000)
@@ -2973,6 +3080,7 @@ function drawnAt(e){
 function mountHit(item,e){
  const hit=drawnAt(e)?.closest('#draw .unit')
  const part=hit&&parts.find(p=>p.instanceId===hit.atlasPart)
+ if(item.code===Mount.siteGate)return fenceAt(part,e)
  const host=part?.options.mount?parts.find(p=>p.instanceId===part.options.mount.id):part
  if(Mount.accepts(item.code,host))return host
  if(Avenue.accessory(host?.code)&&Mount.accepts(item.code,obj(host.owner)))return obj(host.owner)
@@ -3004,6 +3112,17 @@ function mountHit(item,e){
  }
  return nearest
 }
+// The fence of a building site under the hand, or the nearest one beside it.
+function fenceAt(part,e){
+ const seen=obj(part?.options.mount?.id||part?.owner)
+ if(seen?.code===Mount.siteFence)return seen
+ let best,distance=clamp(40/scale,1500,4000)
+ for(const o of scene.objects)if(o.code===Mount.siteFence){
+  const [u,v]=Rows.frame(o).local(plane(e,o.position[2])),d=Math.hypot(Math.max(0,Math.abs(u)-1200*(o.options.repeat||1)),v)
+  if(d<distance){distance=d;best=o}
+ }
+ return best
+}
 // A crossing put down beside a street belongs on it, and one put down in the
 // middle of a junction on the nearest arm.
 const besideStreet=()=>clamp(40/scale,1500,4000),MOUTH=16000
@@ -3027,13 +3146,28 @@ function crossingAt(item,targets,step,reach,slide){
  aside=!!(spot&&fit)
  return spot?{...spot,label:fit?ASIDE:spot.label}:fit
 }
+// An entrance is often held by its beam, high above the fence. It goes as far as
+// the hand does, as if it were held at the height of the panels.
+function atPanels(e){
+ const b=canvas.getBoundingClientRect(),[x,y,z]=action.origin.position,p=project([x,y,z+1200],scene.view)
+ return {clientX:b.left+offset[0]+p[0]*scale+e.clientX-action.start[0],clientY:b.top+offset[1]+p[1]*scale+e.clientY-action.start[1],
+  pointerType:e.pointerType,altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey}
+}
+// The part of a walk of the map that an entrance will open.
+function mapWay(gate){
+ const c=Access.mapEntry(gate,scene.mapShapes),street=c?.open&&scene.mapShapes[c.index]
+ return street?'<polygon points="'+Access.wayRing(street,c).map(([x,y])=>project([x,y,0],scene.view).join(',')).join(' ')+'" fill="#59626d" fill-opacity=".5" stroke="none"/>':''
+}
+// Why the entrance in the hand goes to another panel than the one under it.
+let detour=''
 function snapMount(item,e,guide){
+ if(item.code===Mount.siteGate&&action?.mode==='move'&&action.origin?.code===item.code)e=atPanels(e)
  let host=mountHit(item,e),point=plane(e,host?.position[2])
  const code=item.code,options={...item.options}
  delete options.mount
  delete options.liftMm
  const place=()=>{
-  const m=Mount.contact(code,host,point,scene.view,scene.objects,item.rotation)
+  const m=Mount.contact(code,host,point,scene.view,scene.objects,item.rotation,aim?.duplicate?undefined:item.instanceId,scene.mapShapes)
   return [m,m&&Mount.pose(code,m,host,m.end&&obj(m.end),options)]
  }
  let [m,pose]=host?place():[]
@@ -3052,9 +3186,16 @@ function snapMount(item,e,guide){
   }
  }
  if(pose)options.mount=m
- if(guide){
+ const gate=pose&&code===Mount.siteGate
+ detour=gate?Mount.gateDetour(host,point,scene.view,scene.objects,aim?.duplicate?undefined:item.instanceId,m.x,scene.mapShapes):''
+ if(guide&&gate){
+  // Red light around a fence reads as an error. The three panels that go step back.
+  $('snapGuide').innerHTML=mapWay({...item,options,...pose})
+  Align.show({leaving:Mount.gatePanels(host,m.x).map(p=>p.instanceId)},project,scene.view,scale)
+  tip(detour?detour+' 옆 칸에 놓여요.':'울타리 세 칸이 입구로 바뀌어요.')
+ }else if(guide){
   $('snapGuide').innerHTML=pose&&Mount.walk(code)?Modules.outline({...item,options,...pose},project,scene.view,scale):''
-  Align.show(pose?{ids:[host.owner,m.end],partId:m.id.includes('/')?m.id:null}:null,project,scene.view,scale)
+  Align.show(pose?{host:true,ids:[host.owner||host.instanceId,m.end],partId:m.id.includes('/')?m.id:null}:null,project,scene.view,scale)
   tip(pose?name(host.code)+' · '+name(code)+' 설치':Mount.instruction(code))
  }
  if(m&&!pose)return {...item,position:point,options,blockedMount:'선택한 곳에 설치할 공간이 부족해요.'}
@@ -3066,6 +3207,7 @@ function mountIssue(entry){
  const found=parts.find(p=>p.code===entry.code&&p.instanceId!==entry.instanceId&&
   p.position.every((n,i)=>Math.abs(n-entry.position[i])<1))
  if(found)return {existing:found.owner,message:'이미 설치돼 있어요. 누르면 선택해요.'}
+ if(entry.code===Mount.siteGate)return Rules.gateIssue(scene.objects,[entry],scene.mapShapes)
 }
 // The walks of a map get their lowered kerbs and tactile paving with a crossing.
 const mapWalkParts='지도 보도에는 따로 놓을 수 없어요. ‘횡단보도’를 놓으면 턱낮춤과 점자블록이 함께 생겨요.'
@@ -3123,7 +3265,7 @@ function treePartAt(item,point,event,guide,targets){
  const tree=Avenue.isTree(target?.code)?target:near?.tree
  if(guide){
   $('snapGuide').replaceChildren()
-  Align.show(tree?{ids:[tree.instanceId]}:null,project,scene.view,scale)
+  Align.show(tree?{host:true,ids:[tree.instanceId]}:null,project,scene.view,scale)
   tip(tree?name(tree.code)+'에 '+name(item.code)+' 설치':treeHint)
  }
  if(!tree)return {...item,position:point,blockedMount:treeHint}
@@ -3334,7 +3476,9 @@ function snapStreet(item,point,event,guide,targets,line=[]){
    if($('mapBearing')&&document.activeElement!==$('mapBearing'))$('mapBearing').value=Bearing.angle(entry)
   }
   $('snapGuide').innerHTML=Modules.outline(entry,project,scene.view,scale)
-  Align.show(result,project,scene.view,scale)
+  // A crossing lies on its street and a guard belongs to its tree.
+  const host=!!(mount||basePart||result.targetId&&(Snap.isCrossing(item.code)||item.code===Avenue.guard))
+  Align.show({...result,host,except:carrying(s).map(o=>o.instanceId)},project,scene.view,scale)
   if(s&&$('supportInfo'))$('supportInfo').textContent=s.label+' · 바닥 높이 '+Words.size(s.z)
   const onGrid=step&&entry.position.slice(0,2).some(n=>n%step===0)
   const message=result.label||result.note||(s?s.label+' 위':onGrid?Words.size(step)+' 격자에 맞춤':'자유롭게 놓기')
@@ -3448,12 +3592,13 @@ function paintSet(e){
   action.last=action.changed?plan.entry:null
   scene.objects=action.changed?plan.objects:old.objects
   render()
+  foretell()
  }
  const {setPlan:plan}=action,blocked=!!plan.message&&!plan.existing
  $('snapGuide').innerHTML=plan.message?setOutline(entry,blocked):markLost(plan)
  obstacle(blocked?plan:null)
  const size=Streams.supports(pick)?name(pick)+' '+Words.size(Sizes.of(pick,entry.options).widthMm):''
- readout(e,blocked?'놓으면 취소돼요':plan.message||[size,setNote(plan)].filter(Boolean).join(' · ')||name(pick),blocked)
+ readout(e,blocked?'놓으면 취소돼요':plan.message||hideNote(action.hides,[size,setNote(plan)].filter(Boolean).join(' · ')||name(pick)),blocked)
 }
 // A stream is drawn like a street. A hand that hardly moves places a whole one.
 function drawnStream(e){
@@ -3474,7 +3619,7 @@ function finishSet(e){
   // The first one on an empty page is seen as a whole. The view moves for that only
   // if it does not fit in, so that the next press lands where the hand aims.
   if(scene.objects.length===1)reveal(bounds(parts))
-  tip(setDone(pick,plan))
+  tip(moveDone(signalPosts(old.objects),setDone(pick,plan)))
  }
  endGesture()
  if(plan.existing)reopen(plan.existing,e)
@@ -3489,13 +3634,14 @@ function hoverSet(e){
  const entry=underPointer(e),key=JSON.stringify([entry.position,entry.rotation,entry.options,!entry.issue,scene.view])
  if(key!==hoverPlan.key||hoverPlan.objects!==scene.objects||!$('ghost').firstChild){
   const plan=setAt(scene.objects,entry)
-  hoverPlan={key,plan,objects:scene.objects}
-  $('ghost').innerHTML=plan.message?'':compose(arrange([plan.entry],scene.view,false,plan.objects.filter(o=>o.instanceId!==entry.instanceId)))
+  hoverPlan={key,plan,objects:scene.objects,hides:!plan.message&&losesPosts(signalPosts(),plan.objects)}
+  hold(plan.message?plan.existing?'':held(entry):compose(arrange([plan.entry],scene.view,false,plan.objects.filter(o=>o.instanceId!==entry.instanceId))))
  }
  const {plan}=hoverPlan
  $('snapGuide').innerHTML=!plan.message?markLost(plan):plan.existing?'':setOutline(entry,true)
  obstacle(plan.existing?null:plan.message?plan:null)
  tip(plan.message||name(pick)+' · '+(setNote(plan)||(Streams.supports(pick)?Streams.guide:'누르면 여기에 놓여요.')))
+ hoverHides(hoverPlan.hides)
 }
 // Pressing the same thing on the same spot opens the one that is there.
 function reopen(id,e){
@@ -3611,14 +3757,28 @@ const jointTip={
  away:'누르면 차도 바로 옆에 붙여 놓아요. 끌면 이 차도에서 길이 갈라져요.',
  branch:'누르면 이 자리에서 길이 갈라져요. 끌면 더 길게 그려져요.'
 }
+let roadPress={}
+// What a press here would lay, with all that makes room for it. The brush itself says so.
+function pressRoad(e,first,tap){
+ const held=action,joined=joint
+ try{
+  action={old:scene}
+  strokeFrom(e,clone(first),clone(tap))
+  const {issue,proposal,cleared,shifted,sliced}=Roads.fit(action.stroke,testRoads)
+  return issue?{}:{hides:losesPosts(signalPosts(),proposal),
+   note:cleared.length?takenPlace(cleared)+' 지움':shifted.length?movedNote(shifted):sliced.length?'겹친 보도 잘라냄':''}
+ }finally{action=held;joint=joined}
+}
 function hoverRoad(e){
- const entry=underPointer(e),key=JSON.stringify([entry,scene.view]),issue=placementIssue(entry)
+ const first=underPointer(e,true),entry=streetPiece(first,e),key=JSON.stringify([entry,scene.view]),issue=placementIssue(entry)
  if(key!==lastGhost||!$('ghost').firstChild){
-  $('ghost').innerHTML=compose(arrange([entry],scene.view));lastGhost=key
+  hold(compose(arrange([entry],scene.view)));lastGhost=key
+  roadPress=firm(issue)?{}:pressRoad(e,first,entry)
  }
  obstacle(firm(issue)?issue:null)
  const p=joint==='beside'&&plane(e),on=p&&scene.objects.some(o=>o.code==='road.straight'&&AtlasMapShapes.contains(Rules.footprint(o),p))
  if(joint)tip(jointTip[on?'away':joint])
+ hoverHides(roadPress.hides,roadPress.note)
 }
 // A second press on the spot of the last one opens what stands there. Snapping
 // would otherwise move a fresh copy out of the way of the first. After a tall
@@ -3639,7 +3799,8 @@ function tappedAgain(e){
 // across a street as well, but `crowded` tells when it had better step aside.
 const crowded=(entry,before)=>AtlasMapRoom.issue(scene.mapShapes,entry,{before,objects:scene.objects})
 const fixedSize=o=>Rules.isBuilding(o)&&!o.options.buildingType
-const onMap=(entry,before,by)=>AtlasMapRoom.issue(scene.mapShapes,entry,{before,objects:scene.objects,...by,passes:AtlasMapRoom.passes(entry)})
+const onMap=(entry,before,by)=>AtlasMapRoom.issue(scene.mapShapes,entry,{before,objects:scene.objects,...by,passes:AtlasMapRoom.passes(entry)})||
+ !before&&Rules.gateIssue(scene.objects,[entry],scene.mapShapes)||null
 // Repeated taps on a fixture should reopen it. Floor brushes and building
 // footprints have their own collision rules and drag behaviour.
 function placementIssue(entry,copy=false){
@@ -3749,22 +3910,32 @@ function besideThings(entry,plan){
  if(Rows.supports(entry.code)&&obj(first.blockerId)?.code===entry.code)return first
  // On a street a car stays in its lane.
  const lane=Rules.traffic(entry)&&(!!entry.options.mapRoadId||scene.objects.some(o=>/^road\.(straight|alley|intersection)/.test(o.code)&&Rules.occupied(o,Rules.bounds(entry))>1))
- const {boxes,walls,limit,back}=Spot.around(scene.objects,entry,lane)
- if(!entry.options.mapAngleDeg)walls.push(...keptOn(entry))
+ const kept=entry.options.mapAngleDeg?[]:keptOn(entry)
+ const {boxes,walls}=Spot.around(scene.objects,entry,lane)
+ walls.push(...kept)
  if(!boxes.some(b=>walls.some(w=>Spot.meets(b,w))))return first.outline&&besideMap(entry,plan,first,3000)||first
  // Behind a building nobody would see it, so there it only comes forward. What
  // is turned in its place may already stand there.
  const house=obj(first.blockerId),hidden=!turns()&&!!house&&Rules.isBuilding(house)
- let found
- const step=Spot.beside(boxes,walls,limit,by=>{
-  const [x,y]=back(by)
-  if(hidden&&flatProject([x,y,0],scene.view)[1]<=0)return false
-  const next={...entry,options:{...entry.options},position:[Math.round(entry.position[0]+x),Math.round(entry.position[1]+y),entry.position[2]]}
-  updateHeight(next)
-  found=plan(next)
-  return !found.message
- })
- return step?{...found,note:ASIDE}:!lane&&besideMap(entry,plan,first,3000)||first
+ const look=(crowns,ground)=>{
+  const {boxes,walls,limit,back}=Spot.around(scene.objects,entry,lane,crowns)
+  let found
+  const step=Spot.beside(boxes,walls.concat(kept),limit,by=>{
+   const [x,y]=back(by)
+   if(hidden&&flatProject([x,y,0],scene.view)[1]<=0)return false
+   const next={...entry,options:{...entry.options},position:[Math.round(entry.position[0]+x),Math.round(entry.position[1]+y),entry.position[2]]}
+   const on=carrying(updateHeight(next))[0]?.instanceId
+   if(ground&&on!==ground.carrierId)return false
+   found=plan(next)
+   if(!found.message)found={...found,carrierId:on}
+   return !found.message
+  })
+  return step&&found
+ }
+ // A tree goes on along the same ground until its leaves are clear of the next tree.
+ // Where that ground is too short it only keeps its foot free.
+ const near=look(false),found=near&&Avenue.isTree(entry.code)&&look(true,near)||near
+ return found?{...found,note:ASIDE}:!lane&&besideMap(entry,plan,first,3000)||first
 }
 // On an imported map nothing lies square, so the way out runs along the edges of
 // what is in the way. The front of the thing then turns to the kerb it has come
@@ -4125,7 +4296,7 @@ function dragLot(e){
  action.note=note
  welcome(action.candidate?[entry]:[])
  $('snapGuide').innerHTML=lotOutline(plan)
- if(!draft.buildingType)$('ghost').innerHTML=action.candidate?compose(arrange([entry],scene.view)):''
+ if(!draft.buildingType)hold(there?'':held(entry))
  if(wasDragged)readout(e,issue?'놓으면 취소돼요':[draft.buildingType?Lots.size(entry.options):name(pick),lotNote(plan)].filter(Boolean).join(' · '),!!issue)
  tip(lotHint(plan,wasDragged))
 }
@@ -4154,8 +4325,8 @@ function welcome(houses=[]){
 function hoverLot(e){
  const there=lotUnder(e),plan=there?{existing:there.instanceId}:fitLot(underPointer(e))
  const key=JSON.stringify([plan.entry,scene.view])
- if(!plan.entry||plan.issue)$('ghost').replaceChildren()
- else if(key!==lastGhost||!$('ghost').firstChild)$('ghost').innerHTML=compose(arrange([plan.entry],scene.view))
+ if(!plan.entry)$('ghost').replaceChildren()
+ else if(key!==lastGhost||!$('ghost').firstChild)hold(compose(arrange([plan.entry],scene.view)))
  lastGhost=key
  welcome(plan.entry&&!plan.issue?[plan.entry]:[])
  obstacle(plan.issue)
@@ -4371,20 +4542,22 @@ function aimAt(e,commit){
   aim.entry=entry
   aim.plan=takesOver(origin.code)?aimSet(entry):duplicate&&Spot.single(origin.code)?aimPiece(entry):duplicate&&Overpass.supports(origin)?aimBridge(entry):
    duplicate?makeWay(entry,next=>placementIssue(next,true)||{changes:[next]}):covered(entry)||carryTo(entry,aim,scene.objects,true)
+  aim.hides=!aim.plan.message&&losesPosts(aim.had??=signalPosts(),(duplicate?sceneWith:sceneAfter)(aim.plan))
  }
  const plan=aim.plan
+ showCarrier(plan.message?null:plan.changes?.find(o=>o.instanceId===entry.instanceId)||entry)
  if(obstacle(plan.message?plan:null)){
   welcome()
-  $('ghost').replaceChildren();$('snapGuide').innerHTML=takesOver(origin.code)?setOutline(entry,true):footprint(entry,true)
+  hold(held(entry));aim.preview=null;$('snapGuide').innerHTML=takesOver(origin.code)?setOutline(entry,true):footprint(entry,true)
   readout(e,'다른 곳을 선택하세요',true)
   return
  }
  if(commit){
   if(!duplicate&&!plan.objects&&samePose(plan.changes.find(o=>o.instanceId===origin.instanceId)||entry,origin)){
-   tip(plan.stuck||plan.homing&&homeDone('누르면')||'지금 있는 자리예요. 옮길 곳을 다시 눌러 주세요.')
+   tip(plan.stuck||plan.homing&&homeDone('누르면')||origin.code===Mount.siteGate&&detour&&detour+' 지금 자리가 가장 가까운 칸이에요.'||'지금 있는 자리예요. 옮길 곳을 다시 눌러 주세요.')
    return
   }
-  const {group,held}=aim,beside=plan.note||aside&&Snap.isCrossing(origin.code)
+  const {group,held}=aim,beside=plan.note||aside&&Snap.isCrossing(origin.code),had=signalPosts()
   stopAim(true)
   if(group)change(()=>{
    for(const tile of plan.changes){
@@ -4396,7 +4569,7 @@ function aimAt(e,commit){
   })
   else if(plan.objects){
    change(()=>{applyPlan(plan);selected=entry.instanceId})
-   inspect();mark();tip(setDone(entry.code,plan,duplicate?'복사본을 놓았어요.':'옮겼어요. 실행 취소로 되돌릴 수 있어요.'))
+   inspect();mark();tip(moveDone(had,setDone(entry.code,plan,' ').trim()||(duplicate?'복사본을 놓았어요.':''))||'옮겼어요.'+UNDO)
    return
   }
   else if(duplicate)change(()=>{selected=layLot({entry:plan.changes[0],cleared:plan.cleared})})
@@ -4405,27 +4578,26 @@ function aimAt(e,commit){
    selected=connectPlant(obj()).instanceId
   })
   inspect();mark()
-  tip(duplicate&&plan.cleared?.length?tookPlace('복사본',plan.cleared):!plan.cleared?.length&&!plan.slabs&&heldDone(held)||roomDone(plan)||(plan.lots?'기존 대지와 하나로 합쳤어요.':
-   beside?duplicate?'복사본을 겹치지 않게 빈자리에 놓았어요.':'겹치지 않게 빈자리로 옮겼어요. 실행 취소로 되돌릴 수 있어요.':
-   duplicate?'복사본을 놓았어요.':'옮겼어요. 실행 취소로 되돌릴 수 있어요.'))
+  tip(moveDone(had,duplicate&&plan.cleared?.length?tookPlace('복사본',plan.cleared):!plan.cleared?.length&&!plan.slabs&&heldDone(held)||roomDone(plan)||(plan.lots?'기존 대지와 하나로 합쳤어요.':
+   beside?duplicate?'복사본을 겹치지 않게 빈자리에 놓았어요.':'겹치지 않게 빈자리로 옮겼어요.'+UNDO:'')||(duplicate?'복사본을 놓았어요.':''))||'옮겼어요.'+UNDO)
  }else{
   if(aim.preview!==plan||!$('ghost').firstChild){
-   const moving=new Set(plan.changes)
-   $('ghost').innerHTML=compose(arrange(plan.changes,scene.view,false,plan.objects?.filter(o=>!moving.has(o))||
-    plan.base?.filter(o=>!plan.changes.some(n=>n.instanceId===o.instanceId))||targets))
+   const moving=new Set(plan.changes),hung=duplicate||plan.objects?[]:Mount.riders(plan.base||scene.objects,plan.changes)
+   hold(compose(arrange(plan.changes.concat(hung),scene.view,false,plan.objects?.filter(o=>!moving.has(o))||
+    plan.base?.filter(o=>!plan.changes.concat(hung).some(n=>n.instanceId===o.instanceId))||targets)))
    aim.preview=plan
    welcome(plan.changes.filter(Joins.isHouse))
   }
   if(plan.objects){
    $('snapGuide').innerHTML=markLost(plan)
-   readout(e,setNote(plan)||(duplicate?'누르면 복사본이 놓여요':'누르면 여기로 옮겨요'))
+   readout(e,hideNote(aim.hides,setNote(plan)||(duplicate?'누르면 복사본이 놓여요':'누르면 여기로 옮겨요')))
   }else if(plan.changes.length<2&&hidNote(plan.changes[0])){
    $('snapGuide').innerHTML=markHidden(plan.changes[0])
-   readout(e,hidNote(plan.changes[0]))
+   readout(e,hideNote(aim.hides,hidNote(plan.changes[0])))
   }else{
    if(plan.lost?.length)$('snapGuide').innerHTML+=markLost({cleared:plan.lost})
-   readout(e,plan.homing?homeNote('멀리 누르면'):roomNote(plan)||plan.note||(duplicate?'누르면 복사본이 놓여요':plan.lots?'누르면 기존 대지와 합쳐져요':
-    plan.changes.length>1?plan.changes.length+'개 함께 이동':'누르면 여기로 옮겨요'))
+   readout(e,hideNote(aim.hides,plan.homing?homeNote('멀리 누르면'):roomNote(plan)||plan.note||(duplicate?'누르면 복사본이 놓여요':plan.lots?'누르면 기존 대지와 합쳐져요':
+    plan.changes.length>1?plan.changes.length+'개 함께 이동':'누르면 여기로 옮겨요')))
   }
  }
 }
@@ -4487,7 +4659,9 @@ function nudge(dir,large){
  const plan=samePose(origin,next)&&takesOver(item.code)?{objects:base,changes:[next]}:
   withLots(Runs.carry(base,tied,origin,next,ids,{fresh:spare(base,origin.instanceId),lay:planEdit}),origin,base)
  if(obstacle(plan.message?plan:null))return true
- if(!burst)nudgeBurst={id:selected,before:snapshot()}
+ // One undo takes back all these steps, so the words count from the first one too.
+ if(!burst)nudgeBurst={id:selected,before:snapshot(),had:signalPosts(),cleared:[]}
+ nudgeBurst.cleared=(takesOver(item.code)?[]:nudgeBurst.cleared).concat(plan.cleared||[])
  nudgeBurst.time=now
  applyPlan(plan)
  selected=connectPlant(obj())?.instanceId||selected
@@ -4498,7 +4672,8 @@ function nudge(dir,large){
  }finally{nudging=false}
  nudgeBurst.id=selected
  render();inspect()
- tip(heldDone(held)||'방향키로 '+Words.size(stepMm)+'씩 옮겼어요. Shift를 누르면 10배로 움직여요.')
+ const {had,cleared}=nudgeBurst
+ tip(moveDone(had,cleared.length?roomDone({cleared}):heldDone(held))||'방향키로 '+Words.size(stepMm)+'씩 옮겼어요. Shift를 누르면 10배로 움직여요.')
  return true
 }
 // Neither the bar with its button nor the view moves while something turns.
@@ -4631,7 +4806,7 @@ function rotateOnce(){
  // A footbridge always crosses its road. R turns the stairs instead.
  if(Overpass.supports(item)){rebuild(item,Overpass.flip(item).options,'계단 방향을 바꿨어요.');return}
  if($('turnObject').hidden)return
- const home=turnHome(item),next={...item,options:{...item.options},rotation:(item.rotation+90)%360,position:[...home]}
+ const had=signalPosts(),home=turnHome(item),next={...item,options:{...item.options},rotation:(item.rotation+90)%360,position:[...home]}
  if(takesOver(item.code)){turnSet(item,next);return}
  turnGround(item,next)
  if(hasAutoDirection(next))fixDirection(next.options)
@@ -4640,7 +4815,7 @@ function rotateOnce(){
   const plan=carryTo(next,linked(item,scene.objects),scene.objects)
   if(!applyEdit(item,next,plan))return
   keepHome(home)
-  tip(roomDone(plan)||hidNew(obj(),item).length&&hidDone(obj())||(plan.note?TURNED:selectionHint(obj())))
+  tip(moveDone(had,roomDone(plan)||hidNew(obj(),item).length&&hidDone(obj())||(plan.note?TURNED:''))||selectionHint(obj()))
  })
  inspect()
 }
@@ -4670,8 +4845,8 @@ function setTurn(objects,origin,next){
 function turnSet(item,next){
  const entry=setTurn(scene.objects,item,next)
  if(samePose(entry,item)){tip('지금 차도에는 이 방향만 맞아요. 차도에서 떼어 놓으면 돌릴 수 있어요.');return}
- const plan=entry.issue?setIssue(entry.issue):planEdit(scene.objects,item,entry)
- if(applyEdit(item,entry,plan))tip(setDone(entry.code,plan,selectionHint(entry)))
+ const had=signalPosts(),plan=entry.issue?setIssue(entry.issue):planEdit(scene.objects,item,entry)
+ if(applyEdit(item,entry,plan))tip(moveDone(had,setDone(entry.code,plan,' ').trim())||selectionHint(entry))
  inspect()
 }
 $('turnObject').onclick=e=>{if(!e.detail||mapTools.selected())rotateOnce()}
@@ -4942,7 +5117,7 @@ function lowerPreview(e,begin=false){
  $('ghost').innerHTML=entries.length?compose(arrange(entries,scene.view)):''
  // A junction owns dozens of signals and tiles. Highlight just the
  // selected return, so the other three corners remain readable.
- Align.show({ids:cut.after?[]:cut.ids,lines:cut.paths.filter(line=>line.length===2)},project,scene.view,scale)
+ Align.show({host:true,ids:cut.after?[]:cut.ids,lines:cut.paths.filter(line=>line.length===2)},project,scene.view,scale)
  $('snapGuide').innerHTML='<g data-curb="valid" fill="none" stroke-linecap="round" stroke-linejoin="round">'+cut.paths.map(path=>{
   const d='M'+path.map(q=>project(q,scene.view).join(' ')).join('L')
   return '<path d="'+d+'" stroke="'+(cut.after?'#ff4799':'white')+'" stroke-width="'+8/scale+'"/><path d="'+d+'" stroke="#07896c" stroke-width="'+5/scale+'"/>'
@@ -5049,6 +5224,52 @@ function pavingGap(e,objects){
  const point=plane(e),stroke=Paver.start(objects,pavingSeed(point),point)
  return stroke.gap&&stroke
 }
+// Any other gap is shown first and only filled with the button. `spot` is all that is
+// kept of it: the plan is made anew from the scene each time, also when it is applied.
+const gapSpot=e=>draft.site||!snapStep(e)||scene.mapShapes?.length?null:
+ {point:plane(e,draft.walkHeightMm??150),slack:Math.min(300,8/scale)}
+function gapFill(spot){
+ const found=spot&&Paver.between(scene.objects,spot.point,spot.slack)
+ if(!found||found.message)return found
+ if(found.changes)return {...found,preview:[found.changes[0]]}
+ const tile=pavingSeed(spot.point),{corners,bends}=G.context(scene.objects).network
+ tile.options.walkHeightMm=found.height
+ const stroke=Walks.start(scene.objects,tile,spot.point,{area:true,corners,bends})
+ stroke.box=found.box
+ const {tiles,issue}=Walks.plan(stroke)
+ return tiles.length&&!issue?{...found,tiles,preview:tiles}:null
+}
+const fillSize=({width,length})=>'틈 '+Words.size(Math.floor(width+.01))+' × '+Words.size(Math.floor(length+.01))
+function drawFill(){
+ const fill=filling&&gapFill(filling)
+ if(!fill?.preview)filling=null
+ $('gapOffer').hidden=!filling
+ if(!filling)return
+ const old=fill.changes&&fill.preview[0].instanceId
+ obstacle(null)
+ $('ghost').innerHTML=compose(arrange(fill.preview,scene.view,false,scene.objects.filter(o=>o.instanceId!==old)))
+ $('snapGuide').innerHTML=pavingGuide({tiles:fill.tiles||[],skipped:[],box:fill.box,height:fill.height})
+ lastGhost=''
+}
+function dropFill(){
+ if(!filling)return false
+ filling=null
+ $('gapOffer').hidden=true
+ $('ghost').replaceChildren();$('snapGuide').replaceChildren()
+ return true
+}
+function applyFill(){
+ const fill=filling&&gapFill(filling)
+ dropFill()
+ if(!fill?.preview)return
+ change(()=>{
+  if(fill.changes)applyPlan({changes:fill.changes})
+  else appendPaving(fill.tiles,fill.tiles.length>1?crypto.randomUUID():null)
+ })
+ tip(fillSize(fill)+'를 보도로 메웠어요. 실행 취소를 한 번 누르면 되돌아가요.')
+}
+$('fillGap').onclick=()=>applyFill()
+$('leaveGap').onclick=()=>{dropFill();tip(pavingTip())}
 function pavingIssue({issue}){
  if(!issue)return null
  const what=draft.site?'대지':'보도'
@@ -5069,8 +5290,8 @@ function pavingLabel({box,length,width,skipped,under=[],joined}){
  return (draft.site?'대지 ':'보도 ')+size+(joined?' · 기존 대지와 합침':'')+(free.length?' · '+takenBy(free)+' 자리 비움':'')
 }
 // What stays free is marked, and so is the rectangle that the hand spans.
-function pavingGuide({tiles,skipped,box,joined}){
- const z=(joined?.find(G.raised)||{options:draft}).options.walkHeightMm??150,color='#087964'
+function pavingGuide({tiles,skipped,box,joined,height}){
+ const z=height??(joined?.find(G.raised)||{options:draft}).options.walkHeightMm??150,color='#087964'
  const shape=([l,t,r,b],attributes)=>'<polygon points="'+[[l,t],[r,t],[r,b],[l,b]].map(([x,y])=>project([x,y,z],scene.view).join(',')).join(' ')+'" stroke-width="'+1.6/scale+'" '+attributes+'/>'
  return (tiles.length?pavingOverlay(joined||tiles,'range'):'')+
   (box?shape(box,(draft.site?'data-site="preview"':'data-paving-range="'+tiles.length+'"')+' stroke="'+color+'" stroke-dasharray="'+6/scale+' '+3/scale+'" fill="none"'):'')+
@@ -5119,6 +5340,18 @@ function paintPaving(e){
 }
 function finishPaving(e){
  if(Math.hypot(e.clientX-action.start[0],e.clientY-action.start[1])>4)action.moved=true
+ if(!action.moved&&action.fill){
+  filling=action.fill
+  endGesture()
+  if(filling)tip('초록으로 보이는 틈만 메워요. ‘메우기’를 누르면 깔려요.')
+  return
+ }
+ if(!action.moved&&action.refused){
+  const {refused}=action
+  endGesture()
+  obstacle(refused)
+  return
+ }
  if(!action.moved&&action.existing){
   // A tap on an existing walk or lot selects it, a drag from there goes on.
   setTool('pointer');selected=action.existing;junctionRef=pickIntersection(e,obj());inspect()
@@ -5192,7 +5425,7 @@ function turnRoad(){
  tip(roadTip())
 }
 function roadTip(){
- if(!draft.directionLocked)return '끌어서 차도를 그리세요. 누른 채 꺾으면 길도 따라 꺾여요.'
+ if(!draft.directionLocked)return '곧게 끌면 곧은 길이 돼요. 길은 바닥의 가로나 세로로 놓이고, 누른 채 꺾으면 따라 꺾여요.'
  return '한 방향으로만 곧게 그려요. '+(compactTools()?'방향 단추를':'R을')+' 누르면 '+(roadTurns===1?'방향이 바뀌어요.':'다시 꺾을 수 있어요.')
 }
 function roadArrow(){
@@ -5287,15 +5520,19 @@ function paintModules(e){
 // The cell that a click would lay. Nothing is shown where a stroke may start
 // but a click lays nothing, such as on an existing walk or in the street.
 function hoverPaving(e){
- const objects=scene.objects,gap=pavingGap(e,objects)?.gap
- const tiles=gap?[gap.preview]:Walks.plan(pavingStroke(e,objects)).tiles
+ // The gap that waits for its button stays in view on the way there.
+ if(filling)return
+ const objects=scene.objects,gap=pavingGap(e,objects)?.gap,fill=gap?null:gapFill(gapSpot(e)),old=gap?gap.preview:fill?.changes?.[0]
+ const tiles=gap?[gap.preview]:fill?fill.preview||[]:Walks.plan(pavingStroke(e,objects)).tiles
  const key=JSON.stringify([tiles,scene.view])
  clearObstacle();Align.clear();$('snapGuide').replaceChildren()
  if(key!==lastGhost||!$('ghost').firstChild){
-  $('ghost').innerHTML=tiles.length?compose(arrange(tiles,scene.view,false,gap?objects.filter(o=>o.instanceId!==gap.preview.instanceId):objects)):''
+  $('ghost').innerHTML=tiles.length?compose(arrange(tiles,scene.view,false,old?objects.filter(o=>o.instanceId!==old.instanceId):objects)):''
   lastGhost=key
  }
- tip(gap?'보도 사이 틈 메우기 · 틈을 따라 끌어 보세요.':draft.site?siteTip:pavingTip())
+ tip(gap?'보도 사이 틈 메우기 · 틈을 따라 끌어 보세요.':fill?.preview?fillSize(fill)+' · 누르면 메울 자리를 먼저 보여 줘요.':draft.site?siteTip:pavingTip())
+ // Where no slab can go, none is shown, and a tap lays none.
+ if(fill?.message)obstacle(fill)
 }
 function finishModules(e){
  if(action.again&&!action.moved){
@@ -5328,25 +5565,28 @@ function finishModules(e){
  endGesture()
 }
 function startRoad(e){
- const first=underPointer(e,true),tap=streetPiece(first,e)
- first.instanceId=tap.instanceId=freshId()
  action.mode='road'
  action.again=tappedAgain(e)
  // A finger sees no preview before it touches. On a street it only picks that one.
  const id=e.pointerType==='touch'&&e.target.closest('.unit')?.dataset.id
  if(id&&(obj(id)?.code==='road.straight'||Sets.is(obj(id)?.code)))action.existing=id
+ strokeFrom(e)
+ action.path=[]
+ workspace.classList.add('manipulating')
+ Align.clear()
+ $('snapGuide').replaceChildren()
+ if(!action.existing&&!action.again)paintRoad(e)
+}
+// A stroke that begins here. As long as the hand has not moved it is one piece, `tap`.
+function strokeFrom(e,first=underPointer(e,true),tap=streetPiece(first,e)){
+ first.instanceId=tap.instanceId=freshId()
  const axis=draft.directionLocked?turn%180?1:0:null
  for(const o of [first,tap])delete o.options.directionLocked
  // The arms of a junction set guide the stroke like streets do.
  action.arms=Sets.streets(action.old.objects)
  const walls=Spot.taken(action.old.objects.filter(o=>o.code!=='road.straight'),first)
  action.stroke=Roads.start(first,action.old.objects.concat(action.arms),snap&&!e.altKey,{slack:24/scale,step:snapStep(e)||100,axis,tap,walls,hand:plane(e,first.position[2])})
- action.path=[]
  action.roadIds=[first.instanceId]
- workspace.classList.add('manipulating')
- Align.clear()
- $('snapGuide').replaceChildren()
- if(!action.existing&&!action.again)paintRoad(e)
 }
 // The scene as it would be with this stroke, or what is in its way. With
 // `clear` a new street takes the place of anything but a building or a street.
@@ -5467,13 +5707,14 @@ function paintRoad(e){
   action.roads=scene.objects.slice(retained)
  }
  render()
+ foretell()
  $('snapGuide').innerHTML=(issue?roads:cleared).map(r=>footprint(r,true)).join('')
  if(obstacle(issue)){readout(e,'놓으면 취소돼요',true);return}
  const length=roads.reduce((n,r)=>n+(r.options.lengthMm||7200*(r.options.repeat||1)),0)
  const joints=action.last?[...new Set(G.context(scene.objects).network.byId.get(action.last.instanceId)?.info.map(j=>joinName[j.kind]))]:[]
  const note=stopped?action.stopped+' 앞까지':trimmed?'겹친 곳 빼고':cleared.length?takenPlace(cleared)+' 지움':shifted.length?movedNote(shifted):
   sliced.length?'겹친 보도 잘라냄':action.beside?'기존 차도 옆':''
- readout(e,!roads.length?'이미 있는 차도':['차도 '+Words.size(length),...joints,note||remove.length&&!joints.length&&'연결'].filter(Boolean).join(' · '))
+ readout(e,hideNote(action.hides,!roads.length?'이미 있는 차도':['차도 '+Words.size(length),...joints,note||remove.length&&!joints.length&&'연결'].filter(Boolean).join(' · ')))
 }
 // Crossings and bridges that made room, in words. A bridge may only have turned
 // its stairs.
@@ -5536,13 +5777,13 @@ function finishRoad(e){
   // Stay in the brush like paving does. Handles on the new street would sit
   // exactly where the next stroke tends to begin.
   const lost=action.cleared.length?takenPlace(action.cleared):''
-  tip(lost?'차도를 그리면서 겹친 '+objectOf(lost)+' 지웠어요. 실행 취소로 되돌릴 수 있어요.':
+  tip(moveDone(signalPosts(action.old.objects),lost?'차도를 그리면서 겹친 '+objectOf(lost)+' 지웠어요. 실행 취소로 되돌릴 수 있어요.':
    action.shifted.length?'차도를 그리고 '+movedDone(action.shifted,'교차로 앞으로'):
    action.stopped?action.stopped+' 앞에서 멈췄어요. 이어서 그리거나 완료를 누르세요.':
    action.trimmed?'서로 겹치는 부분은 빼고 그렸어요. 이어서 그리거나 완료를 누르세요.':
    action.sliced.length?'차도를 그리고 겹친 보도는 그만큼 잘라냈어요. 이어서 그리거나 완료를 누르세요.':
    action.beside?'기존 차도 바로 옆에 붙여 그렸어요. 이어서 그리거나 완료를 누르세요.':
-   '차도를 그렸어요. 이어서 그리거나, 완료를 누르면 폭과 길이를 바꿀 수 있어요.')
+   '차도를 그렸어요. 이어서 그리거나, 완료를 누르면 폭과 길이를 바꿀 수 있어요.'))
  }else if(action.moved)tip('이미 차도가 있는 자리예요. 조금 떨어진 곳에 그으면 새 차도가 생겨요.')
  endGesture()
 }
@@ -5625,6 +5866,7 @@ function finishMapRoad(e){
  tip(message)
 }
 function startPainting(e){
+ dropFill()
  const id=e.target.closest('.unit')?.dataset.id,item=id&&obj(id)
  $('ghost').replaceChildren();$('snapGuide').replaceChildren()
  workspace.classList.add('manipulating')
@@ -5643,7 +5885,13 @@ function startPainting(e){
  action.ids=[]
  action.level=brushLevel(e)
  action.stroke=pavingStroke(e,action.old.objects,action.level)
- if(!action.existing)paintPaving(e)
+ // A tap in a gap offers to fill it, or says why that cannot be. A drag from
+ // there draws as anywhere else. A finger also meets the walk beside a gap, but
+ // only a tap on the walk itself selects it.
+ const spot=gapSpot(e),fill=gapFill(spot)
+ if(fill?.preview)action.fill=spot
+ else if(fill?.message&&(!action.existing||gapFill({...spot,slack:0})))action.refused=fill
+ if(!action.existing&&!fill)paintPaving(e)
 }
 // A card that is dragged out of the palette is put down where it is let go. A
 // street or lot drawn on the way there would begin at the edge of the paper.
@@ -5686,20 +5934,22 @@ function dropTile(e){
  }
  // Ground is laid as one press of its brush would lay it.
  if([ramp,paving,'road.straight',Streams.code].includes(pick)){
-  const before=placed
+  const before=placed,had=signalPosts()
   canvas.onpointerdown(e)
   if(action)canvas.onpointerup(e)
+  const said=$('hint').textContent
   if(pick!==ramp&&placed!==before)finishPick()
+  if(losesPosts(had))tip(said)
   return
  }
- const house=housing()&&fitLot(underPointer(e)),entry=house?house.entry:underPointer(e),{cleared}=entry
+ const had=signalPosts(),house=housing()&&fitLot(underPointer(e)),entry=house?house.entry:underPointer(e),{cleared}=entry
  setTool('pointer')
  const issue=house?house.issue:placementIssue(entry)||Modules.conflict(entry,scene.objects)
  if(issue?.existing)selected=issue.existing
  else if(obstacle(issue))return
  else change(()=>{selected=layLot(house||{entry,cleared:entry.cleared})})
  inspect();mark()
- tip(house?lotDone(obj(),house):cleared?tookPlace(name(code),cleared):aside?objectOf(name(code))+' 겹치지 않게 빈자리에 놓았어요.':selectionHint(obj()))
+ tip(moveDone(had,house?lotDone(obj(),house):cleared?tookPlace(name(code),cleared):aside?objectOf(name(code))+' 겹치지 않게 빈자리에 놓았어요.':'')||selectionHint(obj()))
  if(house)revealBuilding(selected)
 }
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,dropTile,true)
@@ -5818,8 +6068,14 @@ function mapCrossing(e){
   return {existing:{id,part:Number(there.dataset.mapCrossing)}}
  }
  const fit=drawnGround(pos)?AtlasMapFittings.find(scene.mapShapes,pos,pick,{...draft,directionLocked:false},reach):null
+ // Lorries come and go before the entrance of a building site.
+ if(fit?.value&&!fit.issue&&shutsWay(AtlasMapEdits.modify(scene.mapShapes,fit.index,AtlasMapFittings.change(scene.mapShapes[fit.index],fit.key,fit.value))))fit.issue=wayHint
  return fit||(drawnGround(pos)<=reach?null:{issue:'차도에서 멀어요. 차도 위를 눌러 주세요.'})
 }
+const wayHint='공사장 입구 앞은 차가 드나들게 비워 둬야 해요. 조금 옆에 놓아 주세요.'
+// A crossing that would lie where an entrance opens the walk now.
+const shutsWay=next=>scene.objects.some(o=>o.code===Mount.siteGate&&Access.mapEntry(o,scene.mapShapes)?.open&&
+ [R.crossing,zebra].includes(Access.mapEntry(o,next)?.blocker?.code))
 function showCrossing(fit){
  $('ghost').replaceChildren()
  Align.clear()
@@ -6141,7 +6397,7 @@ canvas.onpointerdown=e=>{
    tip(selectionHint(obj()))
  }
 }
-let pendingMove,animationFrame=0,lastGhost=''
+let pendingMove,animationFrame=0,lastGhost='',nextHides=false
 function flushMove(){
  animationFrame=0
  const e=pendingMove;pendingMove=null
@@ -6180,24 +6436,26 @@ function followMove(e){
     }
     // Where a bridge finds no place there is no bridge to show, only the spot.
     if(issue&&Overpass.supports(pick)){
-     $('ghost').replaceChildren();$('snapGuide').innerHTML=footprint(next,true);obstacle(issue)
+     hold(held(next));lastGhost=key;$('snapGuide').innerHTML=footprint(next,true);obstacle(issue);showCarrier(null)
      return
     }
     if(key!==lastGhost||!$('ghost').firstChild){
-     $('ghost').innerHTML=compose(arrange([next],scene.view));lastGhost=key
+     hold(compose(arrange([next],scene.view)));lastGhost=key
+     nextHides=!issue&&hidesPosts(next)
     }
     const blocked=obstacle(issue)
+    showCarrier(blocked?null:next)
     welcome(!blocked&&Joins.isHouse(next)?[next]:[])
     if(next.cleared)$('snapGuide').innerHTML=markLost(next)
     if((pick===R.crossing||Mount.label(pick)||Avenue.accessory(pick))&&blocked){
-     $('ghost').replaceChildren()
      $('snapGuide').innerHTML=footprint(next,true)
     }
-    if(isle(pick)&&blocked){$('ghost').replaceChildren();$('snapGuide').replaceChildren()}
+    if(isle(pick)&&blocked)$('snapGuide').replaceChildren()
     if(drawing(next.code)){
      $('snapGuide').innerHTML=footprint(next,blocked)+(blocked?'':markHidden(next))
      if(!blocked&&hidNote(next))tip(name(pick)+' · '+hidNote(next))
     }
+    hoverHides(nextHides)
    }
    return
  }
@@ -6237,7 +6495,7 @@ function followMove(e){
  else if(action.mode==='set')paintSet(e)
  else if(action.mode==='modules')paintModules(e)
  else if(action.mode==='pave'){
-  if(action.moved||!action.existing)paintPaving(e)
+  if(action.moved||!action.existing&&!action.fill&&!action.refused)paintPaving(e)
  }
  else if(action.mode==='gap')paintGap(action.path.splice(0))
  else if(action.mode==='lot')dragLot(e)
@@ -6296,6 +6554,7 @@ function followMove(e){
    }
    previewEdit(entry,e,action.ids.size>1?action.ids.size+'개 함께 이동':name(entry.code)+' 이동')
    if(aside&&Snap.isCrossing(origin.code)&&!action.invalidEdit)action.aside=true
+   showCarrier(action.invalidEdit?null:obj())
  }else if(action.mode==='place')paintLoose(e)
 }
 // No hand follows the kerb of a slanted street exactly. A thing in a row that
@@ -6357,11 +6616,12 @@ function paintLoose(e){
    action.count++
   }
   render()
+  foretell()
  }
  const lost=!action.changed&&action.blocked
  obstacle(lost||null)
  $('snapGuide').innerHTML=lost?footprint(spots.at(-1),true):''
- readout(e,lost?'놓으면 취소돼요':name(pick)+(gaps[0]?' '+action.count+'개':''),!!lost)
+ readout(e,lost?'놓으면 취소돼요':hideNote(action.hides,name(pick)+(gaps[0]?' '+action.count+'개':'')),!!lost)
 }
 // The way the street or sidewalk under the brush is heading, in plan.
 function streetAhead(){
@@ -6430,6 +6690,7 @@ canvas.onpointermove=event=>{
  if(action&&action.pointer!==event.pointerId)return
  if(firstUp(event)){canvas.onpointerup(event);return}
  const e=action&&(pick||drawnOn())?onPaper(event):event
+ if(action)action.handAt=[e.clientX,e.clientY]
  if(['pave','gap','road','mapRoad','mapWalk'].includes(action?.mode)||(action?.mode==='modules'&&action.stroke)){
   // A captured stroke can leave the drawing and come back before release.
   // Never replay samples over the palette as extra tiles or bends.
@@ -6452,9 +6713,11 @@ function endGesture(cancelled=false){
  turning=false
  $('readout').hidden=true
  $('snapGuide').replaceChildren()
+ showCarrier(null)
  action=null
  welcome()
  mark()
+ drawFill()
  if(save)$('save').click()
 }
 // The bars only float above the paper, so a stroke runs on underneath them. An
@@ -6618,13 +6881,14 @@ canvas.onpointerup=e=>{
    if(selected){
     if(action.mode!=='turn'&&(obj().options.buildingType||drawing(obj().code)||landmark(obj().code)))revealBuilding(selected)
     if(action.mode==='turn')keepHome(action.home)
-    tip(piece?Pieces.geometry(obj(),piece).hint:action.setPlan?setDone(obj().code,action.setPlan,selectionHint(obj())):action.stopped?action.stopped+'에 닿는 데까지 늘렸어요.':
+    const done=piece?'':action.setPlan?setDone(obj().code,action.setPlan,' ').trim():action.stopped?action.stopped+'에 닿는 데까지 늘렸어요.':
       action.made&&(!action.made.cleared?.length&&!action.made.slabs&&action.mode==='move'&&heldDone(action.held)||roomDone(action.made,action.mode==='resize'?'':undefined)||action.mode==='resize'&&obj().code==='road.straight'&&pushed(action.made))||action.mode==='move'&&(action.joins&&'기존 대지와 하나로 합쳤어요.'||hidDone(obj()))||hidNew(obj(),action.origin).length&&hidDone(obj())||
-     (!action.aside?selectionHint(obj()):action.mode==='turn'?TURNED:'겹치지 않게 빈자리로 옮겼어요. 실행 취소로 되돌릴 수 있어요.'))
-   }else if(fresh)tip(action.cleared?.length?tookPlace(name(pick),action.cleared):
+     (!action.aside?'':action.mode==='turn'?TURNED:'겹치지 않게 빈자리로 옮겼어요.'+UNDO)
+    tip((['move','turn'].includes(action.mode)?moveDone(signalPosts(action.old.objects),done):done)||(piece?Pieces.geometry(obj(),piece).hint:selectionHint(obj())))
+   }else if(fresh)tip(moveDone(signalPosts(action.old.objects),action.cleared?.length?tookPlace(name(pick),action.cleared):
     (action.count>1?name(pick)+' '+action.count+'개를':objectOf(name(pick)))+' '+
     (action.mode==='attach'?'나무에 달았어요':action.aside&&!hides(action.last).length?'겹치지 않게 빈자리에 놓았어요':'놓았어요')+'. '+
-    (Overpass.supports(pick)&&hiddenStairs([action.last]).trim()||action.skipped&&(action.blocked.edge?'높은 대지 가장자리 ':'겹치는 ')+action.skipped+'자리는 비워 두었어요.'||action.last&&hidDone(action.last)||'이어서 놓거나 완료를 누르세요.'))
+    (Overpass.supports(pick)&&hiddenStairs([action.last]).trim()||action.skipped&&(action.blocked.edge?'높은 대지 가장자리 ':'겹치는 ')+action.skipped+'자리는 비워 두었어요.'||action.last&&hidDone(action.last)||'이어서 놓거나 완료를 누르세요.')))
  }else{
    if(action.affected)inspect()
    const why=action.mode==='move'&&action.moved&&(heldDone(action.held,true)||action.stuck||action.homing&&homeDone('끌면'))
@@ -6637,9 +6901,11 @@ canvas.onpointerup=e=>{
     tip('크기 유지 · '+measure)
    }
  }
- const tap=!action.moved&&!action.changed&&action.tap
+ const tap=!action.moved&&!action.changed&&action.tap,refused=!action.changed&&pick&&!$('obstacle').hidden
  endGesture()
  if(tap)pickFront(tap)
+ // What was refused stays at the pointer with its red line, not only the words.
+ else if(refused&&e.pointerType==='mouse')canvas.onpointermove(e)
 }
 canvas.onpointercancel=event=>{
  // Looking around has changed nothing that could be taken back.
@@ -6671,8 +6937,22 @@ canvas.onpointercancel=event=>{
 canvas.addEventListener('lostpointercapture',e=>{
  if(action?.pointer!==e.pointerId||canvas.hasPointerCapture(e.pointerId))return
  if(second&&e.buttons&holding)canvas.setPointerCapture(e.pointerId)
+ else if(e.pointerType==='mouse'&&!(e.buttons&holding))letGo(e)
  else cancelPending()
 })
+// A quick hand lets go so soon that the browser tells of a mouse without a
+// button before it tells of the release. That is the end of the stroke, not an
+// interruption: what was just shown stays. The release itself follows at once
+// and knows the place best. Where it never comes, the last place counts.
+function letGo(e){
+ const held=action
+ setTimeout(()=>{
+  if(action!==held)return
+  const [clientX,clientY]=held.handAt||[e.clientX,e.clientY]
+  const {pointerId,pointerType,button,buttons,altKey,shiftKey,ctrlKey,metaKey,target}=e
+  canvas.onpointerup({type:'pointerup',pointerId,pointerType,button,buttons,altKey,shiftKey,ctrlKey,metaKey,target,clientX,clientY})
+ },80)
+}
 function interruptStroke(){
  palettePress=null
  if(action)cancelPending('끌다가 끊겨서 취소했어요. 다시 끌어 주세요.')
@@ -6738,6 +7018,7 @@ canvas.onpointerleave=e=>{
   if(e.pointerType!=='touch'&&!heldUntil)clearObstacle()
   welcome()
   Align.clear();pendingMove=null;$('readout').hidden=true;$('ghost').replaceChildren();$('snapGuide').replaceChildren()
+  drawFill()
  }
 }
 canvas.oncontextmenu=e=>{
@@ -7538,7 +7819,9 @@ const mapTools=window.AtlasMapTools.attach({
  commit:(shapes,bounds,splits,lost)=>{
   const before=scene.mapShapes
   const fitted=AtlasMapFittings.refit(shapes)
+  if(shutsWay(fitted))throw Error(wayHint)
   const next=AtlasMapPresets.identify(AtlasMapSites.follow(before,fitted,scene.mapBounds),scene.objects)
+  const closed=Access.openMap(before,scene.objects)
   let bridges
   change(()=>{
    scene.mapShapes=next
@@ -7563,7 +7846,7 @@ const mapTools=window.AtlasMapTools.attach({
      else delete item.options.mapRoadId
     }
     if(item.options.mount||!G.mounted(item.code))continue
-    const was=AtlasMapOrient.surface(before,item.position),now=AtlasMapOrient.surface(next,item.position)
+    const [was,now]=(item.code===Mount.siteFence?[before,next]:[closed,Access.openMap(next,scene.objects)]).map(map=>AtlasMapOrient.surface(map,item.position))
     if((was?.z||0)===(now?.z||0)||item.position[2]!==((was?.z||0)+(item.options.liftMm||0)))continue
     updateHeight(item)
     if(item.options.drawingKind==='space')movedSpaces.push(item)
@@ -7608,6 +7891,10 @@ $('openParks').onclick=$('parkShortcut').onclick=()=>{
   tip('공원·지형 계획을 적용했어요.'+(additions.length?' 추가한 물체는 하나씩 선택해 고칠 수 있어요.':''))
  })
 }
+// Drawings made from a map still open. The way to make new ones is closed for now,
+// except with ?map in the address, which the tests use.
+const mapsOpen=new URLSearchParams(window.location.search).has('map')
+if(mapsOpen)$('quickMap').hidden=$('openMap').hidden=false
 $('quickMap').onclick=$('openMap').onclick=()=>{if(!action)mapImport.open()}
 $('analyze').onclick=()=>{
  if(action)return
@@ -7681,6 +7968,7 @@ document.addEventListener('keydown',e=>{
   // One press puts away what was opened last, like the × or 취소 of that thing.
   if(aim)stopAim()
   else if(action)cancelPending()
+  else if(filling)$('leaveGap').click()
   else if(paintOpen())$('exitInspect').click()
   else if(section)$('sectionCancel').click()
   else if(detailShelf&&!pick)$('endDetails').click()
@@ -7699,6 +7987,7 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(action||aim)return
+ if(e.key==='Enter'&&filling&&onCanvas){e.preventDefault();applyFill();return}
  const arrow={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
  if(arrow&&onCanvas&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
   e.preventDefault()
@@ -7749,10 +8038,14 @@ window.AtlasDiagnostics?.connect(()=>({
  turn,view:scene.view,zoom:Math.round(scale/base*100),objects:scene.objects.length,units:expectedUnits,
  offset:offset.map(Math.round),mode:action?.mode,aim:!!aim
 }))
+// The work of the last time takes a moment to read. Until then the page stays
+// empty: the example would look as if that work had been replaced.
+const opening=document.documentElement.classList
+if(saving.returning)opening.add('opening')
 render(true);setTool('pointer')
-saving.init()
+Promise.race([saving.init(),new Promise(done=>setTimeout(done,4000))]).finally(()=>opening.remove('opening'))
 loadLibrary()
-if(window.location.hash==='#map'&&!window.history.state?.atlasDraft)mapImport.open()
+if(mapsOpen&&window.location.hash==='#map'&&!saving.returning)mapImport.open()
 const chrome=new ResizeObserver(()=>{
  const before=exclusions.join()
  placeChrome()

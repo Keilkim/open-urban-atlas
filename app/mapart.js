@@ -430,6 +430,11 @@ function parts(shapes,view,style={},ink={},asset,walkContacts,terrain){
     (ends.has(index)?butt:'')+'/>'
    if(ends.get(index))svg+=cap(ends.get(index),shape.widthMm,p.road)
   }
+  // Before the entrance of a building site the walk is as low as the street.
+  for(const way of shape.ways||[]){
+   const ring=globalThis.AtlasAccess.wayRing(shape,way,undefined,p.O+60)
+   svg+='<path d="'+poly(drape?ring.map(drape):ring)+'" data-ground="asphalt" data-site-way="" fill="'+p.road+'"/>'
+  }
   svg+=AtlasMapMarkings.draw(shape,cuts.get(index),p,edges.get(index),drape)
   if(index===lastRoad)svg+=AtlasMapMarkings.returns(corners,shapes,i=>pens[i],drape)
   if(shape.crossings?.length)svg+=AtlasMapZebra.draw(shape,scene,view,joins,index,asset)

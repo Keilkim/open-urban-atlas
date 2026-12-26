@@ -34,7 +34,7 @@ def check(browser,url):
     errors=[]
     p.on('pageerror',lambda err:errors.append(str(err)))
     p.set_default_timeout(9000)
-    p.goto(url+'#map')
+    p.goto(url+'?map#map')
     p.click('#mapAll')
     expect(p.locator('#mapFixtureCount')).to_contain_text('5개')
     p.uncheck('#mapFixtures')
