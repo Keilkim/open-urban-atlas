@@ -93,6 +93,11 @@ summary{cursor:pointer;font-weight:600}
 #helpMenu .helpToc{position:static}
 #helpMenu .helpBody{margin-inline:-6px;padding-inline:6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #helpMenu h3{scroll-margin-top:8px}
+/* Who made it and where to write to: below the menu and below the help. */
+.maker{margin:0;font-size:var(--small);line-height:1.6;color:var(--muted)}
+.maker a{color:inherit;text-underline-offset:2px;overflow-wrap:anywhere}
+#secondary .maker{padding:8px 12px 6px}
+#helpMenu .maker{padding-top:10px;font-size:var(--small)}
 #helpMenu section:first-child h3{margin-top:8px}
 @media(max-width:400px),(max-height:490px){
  #helpMenu[open]{padding:10px 12px}

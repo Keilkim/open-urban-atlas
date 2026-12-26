@@ -342,6 +342,10 @@
 - [개발 안내](docs/development.md)　구조, 테스트·린트 실행, 웹·오프라인 빌드, 에셋 제작 코드, 진단 기록
 - [배포 안내](docs/deploy.md)　GitHub와 Vercel 설정, 지도 서버, 호출 제한, AI 사진 분석의 연결 방식
 
+## 만든 곳과 문의
+
+Made by Kim Seonghun · SEDG Co., Ltd.　문의: [draftup@naver.com](mailto:draftup@naver.com)
+
 ## 공개 범위와 라이선스
 
 현재 공개한 편집기는 개발 중인 작업본입니다. 코드는 [MIT](LICENSE-MIT) 또는 [Apache-2.0](LICENSE-APACHE) 중 하나를 골라 사용할 수 있습니다(`MIT OR Apache-2.0`). 기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md), 보안 문제 제보는 [SECURITY.md](SECURITY.md)를 보세요.
