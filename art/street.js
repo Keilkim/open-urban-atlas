@@ -51,23 +51,6 @@ function trunk(p){
     for(let i=0;i<8;i++)p.poly([r1[i],r1[(i+1)%8],[x-60,y,z+.92*r]],'vegetationFill',0,1.07+i*.025)
   }
 }
-function person(p){
-  function limb(points,c,w){p.line(points,'#293d51',w+18);p.line(points,c,w)}
-  for(const side of [-p.sy,p.sy]){
-    const x=side*278,y=side*81
-    limb([[0,y,828],[side*198,y,446],[x,y,102]],'#405878',130)
-    limb([[x-42,y,86],[x+91,y,86]],'#f9ebca',112)
-  }
-  p.cyl(0,0,787,179,486,'#e86b36',14)
-  p.cyl(14,0,1273,97,106,'#ecb28c',11)
-  p.cyl(23,0,1359,157,220,'#f6c49e',10)
-  p.cyl(2,0,1532,174,91,'#403c46',15)
-  p.box(-176,-114,1402,96,228,183,'#423d45',10)
-  if(p.sx<0)p.box(-228,-134,834,120,268,341,'#367d86',10)
-  const y=p.sy*181
-  limb([[0,y,1200],[-p.sy*110,y,987],[-p.sy*238,y,833]],'#f68846',100)
-  p.cyl(-p.sy*240,y,743,52,97,'#f8c8a5',10)
-}
 module.exports={
   'road.straight'(p){
     p.box(-3600,-3600,-160,7200,7200,160,'roadFill',0)
@@ -99,7 +82,11 @@ module.exports={
     for(let i=-600;i<750;i+=300)p.line([[-900,i,87.5-i/12],[900,i,87.5-i/12]],'sharedSeam',9)
   },
   'crossing.zebra'(p){
-    for(let j=0;j<9;j++)slab(p,-1500,-3400+j*800,5,3000,400,'laneMarking',6)
+    // As AtlasStriping.crossing lays them on a street of 7.2 m.
+    for(const s of [1,-1]){
+      for(let y=-2193.75;y<3400;y+=1125)slab(p,s>0?-1500:0,s>0?y:-y-450,5,1500,450,'laneMarking',6)
+      p.poly([[-70,-3247],[70,-3247],[70,-2767],[230,-2767],[0,-2347],[-230,-2767],[-70,-2767]].map(([x,y])=>[s*(x-750),s*y,5]),'laneMarking',6)
+    }
   },
   'traffic_control.marking.stop_line':p=>slab(p,-1500,-150,5,3000,300,'laneMarking',8),
   'drainage.trench'(p){for(let i=-900;i<900;i+=300)grate(p,i,-150,298,300)},
@@ -184,6 +171,5 @@ module.exports={
     }
     if(p.sx>0)p.box(160,-205,3150,318,410,575,'#b4c5c2',18)
   },
-  'landscape.tree': trunk,
-  'people.walking':person
+  'landscape.tree': trunk
 }

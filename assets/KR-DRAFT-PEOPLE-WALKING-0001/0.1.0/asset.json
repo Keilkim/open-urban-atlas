@@ -16,7 +16,7 @@
     "dimensions": [
       840,
       500,
-      1623
+      1700
     ],
     "attributes": {
       "direction": {
@@ -25,7 +25,9 @@
         "basis": "designed"
       },
       "equipment": {
-        "value": [],
+        "value": [
+          "bag"
+        ],
         "status": "known",
         "basis": "designed"
       }
@@ -61,48 +63,48 @@
   },
   "plannedProductionId": "A01",
   "productionId": "A02",
-  "sourceModule": "art/street.js",
+  "sourceModule": "art/people.js",
   "photoProtocol": "concept_only",
   "views": {
     "45": {
       "file": "views/045.svg",
       "bounds": [
-        -509,
-        -1825,
-        840,
-        2046
+        -480,
+        -1762,
+        1023,
+        1946
       ],
-      "sha256": "97b26c4d6ff145c09848dc3144f2d5ca610a50f93480669ffd8be81ac52c2a82"
+      "sha256": "29b299f40338d4ad95126d209d42a5b10e9fcc2d8484de5bbb0cbcc8ff8fe784"
     },
     "135": {
       "file": "views/135.svg",
       "bounds": [
-        -470,
-        -1825,
-        899,
-        1965
+        -469,
+        -1762,
+        926,
+        2030
       ],
-      "sha256": "f99969623f2af190a2dfe71068413970a691b84afe3bcd450f7bb72a09dbc294"
+      "sha256": "109a36b7a64d9a23854cffbb54a92365a20cb60f27f26baa7bffe90a169028f0"
     },
     "225": {
       "file": "views/225.svg",
       "bounds": [
-        -509,
-        -1827,
-        904,
-        2024
+        -542,
+        -1826,
+        1023,
+        1939
       ],
-      "sha256": "921b4a122f6b0c07ea4b98c1cc74912598a733589bc25effa248fcaedf737181"
+      "sha256": "6a4b5c0194e5061f05d1f1506514f1accc9f4f193c55be084dd9b79c93a7236a"
     },
     "315": {
       "file": "views/315.svg",
       "bounds": [
-        -428,
-        -1827,
-        899,
-        1943
+        -456,
+        -1826,
+        926,
+        2023
       ],
-      "sha256": "e82e4a847e288f5d070c5db81bfd332dbd59d18d8dff105bc2aee09228864095"
+      "sha256": "4466d3e7832df8a42d21043e89e629c736e6599c119937ea03d0083e939b67ed"
     }
   },
   "semanticRoles": [

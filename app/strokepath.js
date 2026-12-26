@@ -1,6 +1,7 @@
 // A freehand path becomes a few straight legs along the plan axes. The first
-// leg starts at the press and the last one ends at the hand. A slanted line
-// turns into one corner, never into a direction picked by a trembling hand.
+// leg starts at the press and the last one ends at the hand. A line that was
+// drawn straight stays straight, along the nearer axis. Only a turn of the hand,
+// or a street that waits beside its end, makes a corner.
 (function(root){
 'use strict'
 // The hand may drift this far to the side of a long straight line.
@@ -255,12 +256,25 @@ function ring(drawn,{width,slack=0}){
  return best?.legs
 }
 
+// Nearly between the axes the direction that is already on screen, or that of the
+// street it leaves, stays: a trembling hand must not make the strip jump.
+function direct(drawn,{width,slack=0,lead=null,arrive=null,last=null}){
+ if(arrive!==null)return null
+ const tolerance=Math.max(width/2,slack),{path,at}=settled(drawn,tolerance)
+ if(at.length!==2||bulge(path,0,path.length-1,tolerance))return null
+ const p=path[0],q=path.at(-1),size=[0,1].map(i=>Math.abs(q[i]-p[i])),held=last?.length===1?last[0].u:lead
+ const u=held!==null&&size[held]*1.3>=size[1-held]?held:size[1]>size[0]?1:0
+ return [{u,n:p[1-u],a:p[u],b:q[u]}]
+}
+
 // `width` is the strip being drawn and `slack` the reach of an unsteady hand,
 // both in plan mm. `lead` and `arrive` name the axis the first or last leg
 // should take when the path itself does not decide, for example to leave a
 // street at a right angle. `last` is the previous result of the same stroke.
 // A stroke that ends within `close` of its start is a loop.
 function route(drawn,options){
+ const plain=direct(drawn,options)
+ if(plain)return plain
  const {width,close=0,lead=null,arrive=null}=options,p=drawn[0],q=drawn.at(-1)
  const loop=close&&lead===null&&arrive===null&&p.every((n,i)=>Math.abs(q[i]-n)<=close&&
   Math.max(...drawn.map(v=>v[i]))-Math.min(...drawn.map(v=>v[i]))>=width)

@@ -58,7 +58,7 @@ async function bytes(message,limit,tooLarge,signal,budget){
 async function json(...args){return JSON.parse((await bytes(...args)).toString('utf8'))}
 function validate(body){
  if(!record(body)||Object.keys(body).length!==2)fail(400,'지도 검색 또는 구역 조회 요청을 확인하세요.')
- if(body.action==='search'||body.action==='address'){
+ if(['search','address','suggest'].includes(body.action)){
   if(typeof body.query!=='string'||/[\x00-\x1f\x7f-\x9f]/.test(body.query))fail(400,'장소나 주소를 입력하세요.')
   const q=body.query.normalize('NFC').trim().replace(/\s+/g,' ')
   if(!q||q.length>100||!/[\p{L}\p{N}]/u.test(q))fail(400,'장소나 주소를 100자 이내로 입력하세요.')
@@ -352,7 +352,7 @@ async function load(action,input,signal){
 // coordinates or upstream bodies: only the kind of request and the outcome.
 function log(action,err,cause){
  if(err.status<413)return
- console.error(JSON.stringify({route:'api/map',action:['search','address','area','tiles'].includes(action)?action:'unknown',
+ console.error(JSON.stringify({route:'api/map',action:['search','address','suggest','area','tiles'].includes(action)?action:'unknown',
   status:err.status,cause:cause instanceof Failure?'handled':cause?.name||'unknown'}))
 }
 export default {
@@ -372,9 +372,10 @@ export default {
    const input=validate(body)
    // Use the Korean index before sending a name off site. Users can also ask
    // for street addresses and other matches via a separate search button.
-   if(body.action==='search'){
+   // What is still being typed is looked up in that index and nowhere else.
+   if(body.action==='search'||body.action==='suggest'){
     const local=lookup(input)
-    if(local.results.length)return response(serialize(local))
+    if(local.results.length||body.action==='suggest')return response(serialize(local))
    }
    const kind=body.action==='address'?'search':body.action
    if(kind==='search')signal=AbortSignal.any([signal,AbortSignal.timeout(8000)])

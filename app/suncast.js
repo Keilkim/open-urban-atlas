@@ -181,25 +181,35 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
   crown(0,0,h*(1-radius),w/2,d/2,h*radius,true)
   if(young)for(const [a,b] of circle(4))rod([636*a-263*b,636*b+263*a,45],[0,0,1550],90)
  }
- function person(code,h){
-  const run=code==='people.running',still=code==='people.standing',pram=code==='people.stroller'
-  const wheel=code==='people.wheelchair',sit=wheel||code==='people.sitting'
-  const x=pram?-617:sit?-170:run?-44:0,hip=sit?h-825:820,neck=x+(run?114:0)
-  if(sit)box(x,0,wheel?680:520,wheel?675:490,hip,160)
-  if(pram){box(435,0,850,650,780,140);box(600,0,570,650,1100,770)}
-  for(const s of sides){
-   const knee=sit?[202,hip]:run?s>0?[254,639]:[-159,503]:[x+(still?20:s*187),453]
-   const foot=sit?wheel?[371,247]:[221,74]:run?s>0?[339,74]:[-475,405]:[x+(still?0:s*270),87]
-   const leg=([a,z])=>[a,s*87,z]
-   rod(leg([x,hip]),leg(knee),150,131)
-   rod(leg(knee),leg(foot),131,108)
-   rod(leg(foot),leg([foot[0]+134,foot[1]-51]),112)
-   const hand=sit||pram?x+288:still?x+(s>0?34:230):x-s*251
-   rod([neck,s*168,h-435],[hand,s*195,h-(sit||pram||run?626:810)],124,96)
+ // The joints of art/people.js, for a body of 1.7 m.
+ function person(code,o){
+  const run=code==='people.running',still=code==='people.standing',pram=code==='people.stroller',dog=code==='people.dog_walker'
+  const wheel=code==='people.wheelchair',sit=wheel||code==='people.sitting',kid=o?.look==='kid',k=kid?.66:1
+  const x=pram?-560:dog?-520:sit?-150:run?-10:-6,seat=wheel?484:o?.seat==='bench'?500:440,hip=sit?seat+85:870
+  const lean=run?120:still||sit?0:36,shoulder=hip+490,at=q=>q.map(n=>n*k),bone=(p,q,...r)=>rod(at(p),at(q),...r.map(n=>n*k))
+  if(sit&&o?.seat!=='bench')box(-130,0,wheel?440:400,wheel?500:430,seat,wheel?seat-90:0)
+  if(wheel){box(-332,0,40,492,930,500);for(const s of sides)box(-150,s*306,600,36,600)}
+  if(pram){box(430,0,720,420,700,430);box(270,0,380,420,1006,690)}
+  if(dog){
+   const d=o?.dog==='small'?.56:o?.dog==='big'?1.2:1,p=(u,v,z)=>[340+u*d,-70+v*d,z*d]
+   rod(p(-196,0,398),p(178,0,404),190*d);rod(p(190,0,452),p(330,0,612),170*d)
+   for(const u of [-190,180])for(const v of [-62,62])rod(p(u,v,0),p(u,v,330),70*d)
   }
-  rod([x,0,hip],[neck,0,h-362],326,369)
-  rod([neck,0,h-374],[neck+23,0,h-199],146)
-  crown(neck+23,0,h-155,152,152,155)
+  for(const s of sides){
+   const knee=sit?[x+400,seat+78]:run?s<0?[x-70,512]:[x+250,682]:still?[x+(s<0?12:32),476]:s<0?[x+118,500]:[x+8,465]
+   const foot=sit?[x+430,wheel?208:96]:run?s<0?[x-420,462]:[x+190,286]:still?[x+(s<0?4:50),96]:s<0?[x+262,112]:[x-238,176]
+   const leg=([a,z])=>[a,s*84,z]
+   bone(leg([x,hip-20]),leg(knee),160,124)
+   bone(leg(knee),leg(foot),124,96)
+   bone(leg(foot),leg([foot[0]+110,Math.max(40,foot[1]-50)]),92)
+   const hand=sit?[x+262,seat+186]:pram?[x+310,1026]:still?[x+36,890]:run?s<0?[x+330,1190]:[x-80,910]:s<0?[x-190,945]:[x+205,975]
+   const elbow=sit?[x+50,seat+330]:pram?[x+40,1112]:still?[x-14,1100]:run?s<0?[x+150,1070]:[x-120,1110]:s<0?[x-120,1145]:[x+62,1130]
+   bone([x+lean,s*170,shoulder-76],[elbow[0],s*186,elbow[1]],112,92)
+   bone([elbow[0],s*186,elbow[1]],[hand[0],s*180,hand[1]],92,72)
+  }
+  bone([x,0,hip-10],[x+lean*.8,0,shoulder-90],290,330)
+  bone([x+lean,0,shoulder-20],[x+lean+20,0,hip+640],96)
+  crown((x+lean+22)*k,0,(hip+706)*k,96*k*(kid?1.3:1),86*k*(kid?1.3:1),122*k*(kid?1.3:1))
  }
  function shape(code,o,w,d,h){
   if(globalThis.AtlasCivic?.has(o.buildingType)){
@@ -215,8 +225,21 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
     if(kind==='r')rod([0,0,a],[0,0,b],c,e)
     else box(a,b,c,e,top,base)
    }
+  }else if(code==='landscape.mountain'){
+   const {hill,trees}=AtlasMountains.look(o.joined,o),n=Math.sqrt(hill.length),half=(n-1)/2
+   for(const i of [0,1])for(const j of [0,1]){
+    let sum=0
+    for(let k=0;k<=half;k++)for(let l=0;l<=half;l++)sum+=hill[(j*half+l)*n+i*half+k]
+    const top=sum/(half+1)**2
+    if(top>300)box((i-.5)*w/2,(j-.5)*d/2,w/2,d/2,top)
+   }
+   for(const [x,y,z,r,kind] of trees){
+    if(kind===AtlasMountains.ROCK)box(x,y,r*1.6,r*1.6,z+r,Math.max(0,z-r))
+    else if(kind===AtlasMountains.PINE)rod([x,y,z],[x,y,z+r*2.5],r*1.5,90)
+    else crown(x,y,z+r*.95,r*.92,r*.92,r*.86)
+   }
   }else if(A.isTree(code))tree(code,w,d,h)
-  else if(code.startsWith('people.'))person(code,h)
+  else if(code.startsWith('people.'))person(code,o)
   else if(code===A.strip){
    box(0,0,w,d,1010)
    tree(code,5400,5300,h)

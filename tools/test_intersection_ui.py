@@ -120,9 +120,11 @@ def exercise(browser, source, touch):
             press(f'#tiles [data-code="{code}"]')
             hit(*point(*spot))
         assert p.inner_text('#hint').startswith('건물과 겹치지 않게 옆에 놓았어요.'), p.inner_text('#hint')
-        house, tee = (next(o for o in download()['objects'] if o['code'] == code)['position'] for code in
-                      ('building.house', 'road.intersection.three_way'))
-        assert max(abs(a-b) for a, b in zip(house, tee)) > 2500, (house, tee)
+        # It is laid as the two streets that meet there. Neither touches the house.
+        house, *streets = download()['objects']
+        assert house['code'] == 'building.house' and [o['code'] for o in streets] == ['road.straight']*2, streets
+        assert abs(streets[0]['rotation']-streets[1]['rotation']) % 180 == 90, streets
+        assert p.evaluate('([a,...list])=>list.every(b=>!(AtlasConstraints.overlapArea(a,b)>1))', [house, *streets]), (house, streets)
         press('#undo')
         assert [o['code'] for o in download()['objects']] == ['building.house']
         press('#finishPick')

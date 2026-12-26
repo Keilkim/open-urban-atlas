@@ -40,10 +40,13 @@ assert.deepEqual(path([x,y,back,y,x]),[straight])
 assert.deepEqual(path([x,y,back,[0,0],x]),[straight,down,[7200,14400,0,180,21600],[0,7200,0,270,21600]])
 assert.deepEqual(path([[200,0],[100,14400]]),[[0,7200,0,90,21600]])
 assert.deepEqual(path([[7200,500],[10300,-350],[14400,410]]),[straight])
-// A slanted line bends once and still ends at the hand. It must not depend on
+// A slanted line that was drawn straight stays straight. It must not depend on
 // which of two nearly equal axes a trembling hand happens to favour.
-for(const [k,end] of [[.95,13700],[1,14400],[1.05,15100]])
- assert.deepEqual(path(Array.from({length:145},(_,i)=>[i*100,i*100*k])),[straight,[14400,end/2,0,90,end+7200]])
+for(const k of [.95,1,1.05]){
+ const roads=path(Array.from({length:145},(_,i)=>[i*100,i*100*k]))
+ assert.equal(roads.length,1,'no corner on a straight line '+k)
+ assert.ok(roads[0][roads[0][3]%180?0:1]===0,'it starts under the press')
+}
 const sampled=Array.from({length:144},(_,i)=>[14400,i*100+100])
 assert.deepEqual(path([x,...sampled]),[straight,down])
 for(const width of [3000,4500,6000,7200,8400,9600]){

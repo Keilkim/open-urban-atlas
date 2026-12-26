@@ -116,29 +116,47 @@ function resolve(candidate,objects,step=100,reach=250){
 
 // Keep editing effects off shared symbols and out of scene data.
 const lit=new Map()
-function clear(){
-  for(const [node,old] of lit){
-    if(old==null)node.removeAttribute('filter')
-    else node.setAttribute('filter',old)
-    node.removeAttribute('data-aligned')
-  }
-  lit.clear()
+function dim(node){
+  const old=lit.get(node)
+  if(old==null)node.removeAttribute('filter')
+  else node.setAttribute('filter',old)
+  node.removeAttribute('data-aligned')
+  lit.delete(node)
+}
+function clear(keep){
+  for(const node of [...lit.keys()])if(!keep?.has(node))dim(node)
   root.document?.getElementById('alignmentGuide')?.replaceChildren()
 }
 
 function show(result,project,view,scale){
-  clear()
   const guide=root.document?.getElementById('alignmentGuide')
-  if(!result||!guide||!(scale>0))return
-  const ids=new Set(result.ids||[])
+  if(!result||!guide||!(scale>0)){clear();return}
+  const ids=new Set(result.ids||[]),glowing=new Map()
   if(result.targetId!=null)ids.add(result.targetId)
+  // What the thing in the hand is fixed to glows as green as its own outline.
+  // Pink is for things that it only lines up with or faces. The ground below
+  // it has a line of its own, so it does not glow as well.
+  for(const id of result.except||[])ids.delete(id)
   if(ids.size)for(const node of root.document.querySelectorAll('#draw .unit[data-id]')){
     if(!ids.has(node.dataset.id)||result.partId&&node.atlasPart!==result.partId)continue
     const factor=Number(node.getAttribute('transform')?.match(/scale\(([\d.]+)/)?.[1])||1
-    const px=1/(scale*factor)
+    const px=1/(scale*factor),[near,far]=result.host?['#0f9d58','#4fc98d']:['#ff187d','#ff4e9a']
+    glowing.set(node,'drop-shadow(0 0 '+1.6*px+'px '+near+') drop-shadow(0 0 '+3.5*px+'px '+far+')')
+  }
+  // What glows already is left alone, so that a hand that moves on over the
+  // same ground does not have it painted anew at every step.
+  clear(glowing)
+  for(const [node,filter] of glowing){
+    if(!lit.has(node)){
+      lit.set(node,node.getAttribute('filter'))
+      node.setAttribute('data-aligned','true')
+    }
+    if(node.getAttribute('filter')!==filter)node.setAttribute('filter',filter)
+  }
+  // What is about to go steps back, so that it does not stand in what comes.
+  if(result.leaving?.length)for(const node of root.document.querySelectorAll('#draw .unit[data-id]'))if(result.leaving.includes(node.atlasPart)){
     lit.set(node,node.getAttribute('filter'))
-    node.setAttribute('data-aligned','true')
-    node.setAttribute('filter','drop-shadow(0 0 '+1.6*px+'px #ff187d) drop-shadow(0 0 '+3.5*px+'px #ff4e9a)')
+    node.setAttribute('filter','opacity(.12)')
   }
   const lines=result.lines||(result.guide?[result.guide]:[])
   for(const [a,b] of lines){

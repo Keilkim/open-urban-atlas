@@ -28,6 +28,21 @@ function subtract([a,b,c,d],x,y,X,Y){
  if(Y<d)parts.push([left,Y,right,d])
  return parts
 }
+// Slabs are whole millimetres long, so one that closes a gap between two walks can
+// stop short of its neighbour by less than that. Nobody sees such a crack, only the
+// outlines on both sides of it. A gap of a millimetre or more stays a gap.
+const SAME=1
+function meeting(edges){
+ const pairs=[]
+ for(const rows of edges.values()){
+  let pair=null,from=-Infinity
+  for(const {at,side,edge} of rows.sort((a,b)=>a.at-b.at)){
+   if(at-from>=SAME){pairs.push(pair=[[],[]]);from=at}
+   pair[side].push(edge)
+  }
+ }
+ return pairs
+}
 function layout(objects,roads,corners){
  const masks=new Map(),curves=new Map(),covered=new Set(),edges=new Map()
  for(const tile of objects){
@@ -64,16 +79,15 @@ function layout(objects,roads,corners){
    // World normal v and tangent k expressed in each tile's local axes.
    const [dx,dy]=rotate(k,v,r),[tx,ty]=rotate(v,k,r)
    for(const sign of [-1,1]){
-    const key=[v,p[v]+sign*normal,p[2]+(o.walkHeightMm??150)].join('/')
+    const key=[v,p[2]+(o.walkHeightMm??150)].join('/')
     const edge={id,mask,axis:dx?'x':'y',sign:sign*(dx||dy),dir:tx||ty,
      mid:p[k],lo:p[k]-along,hi:p[k]+along,draw:sign>0}
-    const pair=edges.get(key)||[[],[]]
-    if(!edges.has(key))edges.set(key,pair)
-    pair[sign>0?1:0].push(edge)
+    if(!edges.has(key))edges.set(key,[])
+    edges.get(key).push({at:p[v]+sign*normal,side:sign>0?1:0,edge})
    }
   }
  }
- for(const [left,right] of edges.values()){
+ for(const [left,right] of meeting(edges)){
   if(!left.length||!right.length)continue
   const order=(a,b)=>a.lo-b.lo
   right.sort(order)

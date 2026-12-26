@@ -1,6 +1,7 @@
 'use strict'
 const {pen,colors} = require('./pen')
 require('../app/sizes')
+require('../app/mountains')
 const draw = Object.assign({},...require('./models').map(name=>require('./'+name)))
 const artwork={}
 for(const [code,generate] of Object.entries(draw)){

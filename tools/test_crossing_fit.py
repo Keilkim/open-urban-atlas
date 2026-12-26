@@ -98,7 +98,7 @@ def check(browser, source, diagnostics=False):
         assert crossing['position'] == [0, 0, 0]
         # A hand that leaves the street still leads the crossing along it, up to
         # the end of the street and no farther.
-        for hand, y in (((12000, 4400), 4400), ((3000, 19000), 12900)):
+        for hand, y in (((12000, 4400), 4400), ((3000, 19000), 12300)):
             page.mouse.move(*point(0, 0))
             page.mouse.down()
             page.mouse.move(*point(0, 2400), steps=8)
@@ -117,17 +117,18 @@ def check(browser, source, diagnostics=False):
         if not page.is_visible('#copy'):
             page.click('#toggleProperties')
         page.click('#copy')
-        page.mouse.click(*point(12000, -6000))
+        # Two crossings of 4.2 m with their posts need more than 6 m between their middles.
+        page.mouse.click(*point(12000, -7200))
         copied = objects()
-        assert len(copied) == 4 and copied[-1]['position'] == [0, -6000, 0]
+        assert len(copied) == 4 and copied[-1]['position'] == [0, -7200, 0], copied
         assert copied[-1]['options']['roadWidthMm'] == 8400
         page.click('#moveHere')
-        page.mouse.click(*point(-12000, 7500))
-        assert objects() == copied[:-1] + [{**copied[-1], 'position': [0, 7500, 0]}]
+        page.mouse.click(*point(-10000, 9500))
+        assert objects() == copied[:-1] + [{**copied[-1], 'position': [0, 9500, 0]}]
         page.click('#moveHere')
-        page.mouse.click(*point(1100, 6000))
+        page.mouse.click(*point(1100, 8000))
         moved = objects()
-        assert len(moved) == 4 and moved[-1]['position'] == [0, 6000, 0]
+        assert len(moved) == 4 and moved[-1]['position'] == [0, 8000, 0], moved
         # A single length edit cannot leave the second kit on empty space.
         page.mouse.click(*point(0, -10000))
         grip = page.locator('[data-grip="lengthMm"][data-side="1"]').bounding_box()
@@ -175,7 +176,7 @@ def check(browser, source, diagnostics=False):
             choose('횡단보도', code)
             drag((0, 0), (0, 4800))
             road, band = objects()
-            assert band['options']['widthMm'] == 7800 and abs(band['position'][1] - 2400) <= 1, band
+            assert band['options']['widthMm'] == 9000 and abs(band['position'][1] - 2400) <= 1, band
             if code == stripe:
                 assert band['options']['mount']['id'] == road['instanceId']
             saved = dict(fixture, objects=[road, band])
@@ -199,14 +200,14 @@ def check(browser, source, diagnostics=False):
                 page.mouse.click(*point(0, offset))
                 assert page.is_visible('#moveHere') and objects() == one
             choose('횡단보도', second)
-            # Two 3 m bands may touch. One that is put too close to the first goes
+            # Two bands of 4.2 m may touch. One that is put too close to the first goes
             # right beside it. A wider stripe must preserve the last state.
-            page.mouse.click(*point(0, 2700))
+            page.mouse.click(*point(0, 3900))
             two = objects()
             assert len(two) == 3 and two[-1]['code'] == second, two
-            assert abs(two[-1]['position'][1] - 3000) < 1 and page.is_hidden('#obstacle'), two[-1]
+            assert abs(two[-1]['position'][1] - 4200) < 1 and page.is_hidden('#obstacle'), two[-1]
             page.click('#pointer')
-            page.mouse.click(*point(0, 3000))
+            page.mouse.click(*point(0, 4200))
             if not page.is_visible('#widen'):
                 page.click('#toggleProperties')
             page.click('#widen')
@@ -217,19 +218,19 @@ def check(browser, source, diagnostics=False):
             assert '지금 있는 자리' in page.inner_text('#hint')
             page.keyboard.press('Escape')
             assert objects() == two
-            drag((0, 3000), (0, 6300))
+            drag((0, 4200), (0, 8000))
             separated = objects()
-            assert abs(separated[-1]['position'][1] - 6300) < 1
-            drag((0, 6300), (0, 900))
+            assert abs(separated[-1]['position'][1] - 8000) < 1
+            drag((0, 8000), (0, 900))
             assert objects() == two
             # A copy that is put on the original lies beside it, too.
             if not page.is_visible('#copy'):
                 page.click('#toggleProperties')
             page.click('#copy')
-            page.mouse.click(*point(0, 3400))
+            page.mouse.click(*point(0, 4600))
             copied = objects()
             assert copied[:-1] == two and copied[-1]['code'] == second, copied
-            assert copied[-1]['position'][1] >= 6000-1, copied[-1]
+            assert copied[-1]['position'][1] >= 8400-1, copied[-1]
             page.click('#undo')
             assert objects() == two
 
@@ -238,7 +239,7 @@ def check(browser, source, diagnostics=False):
         page.click('#blank')
         choose('연속 차도', 'road.straight')
         drag((0, -11500), (0, 11500))
-        for code, station in [(kit, 4000), (stripe, 8300)]:
+        for code, station in [(kit, 3500), (stripe, 8300)]:
             choose('횡단보도', code)
             page.mouse.click(*point(0, station))
         before = objects()
@@ -272,8 +273,8 @@ def check(browser, source, diagnostics=False):
         page.mouse.click(*point(3200, 0))
         page.click('#pointer')
         two = objects()
-        assert two[:-1] == one and two[-1]['code'] == kit and two[-1]['position'] == [6000, 0, 0], two[-1]
-        page.mouse.click(*point(5900, 0))
+        assert two[:-1] == one and two[-1]['code'] == kit and two[-1]['position'] == [7200, 0, 0], two[-1]
+        page.mouse.click(*point(7100, 0))
         if not page.is_visible('#widen'):
             page.click('#toggleProperties')
         page.click('#widen')
@@ -304,14 +305,14 @@ def check(browser, source, diagnostics=False):
         # Two explicitly unsignalled crossings need no such reservation.
         page.click('#blank')
         page.click('#tiles [data-code="road.straight"]')
-        drag((-11500, 0), (11500, 0))
+        drag((-14400, 0), (14400, 0))
         choose('횡단보도', kit)
         page.mouse.click(*point(0, 0))
         page.click('#pointer')
         one = objects()
         choose('횡단보도', kit)
         page.mouse.click(*point(3200, 0))
-        assert objects()[:-1] == one and objects()[-1]['position'] == [6000, 0, 0]
+        assert objects()[:-1] == one and objects()[-1]['position'] == [7200, 0, 0]
         page.click('#undo')
         page.click('#pointer')
         page.mouse.click(*point(0, 0))

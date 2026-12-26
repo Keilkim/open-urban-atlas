@@ -166,7 +166,7 @@ def run(browser,url,screen=None):
     p.set_default_timeout(6000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.goto(url+'#map')
+    p.goto(url+'?map#map')
     p.click('#mapApply')
     expect(p.locator('#draw .mapUnit')).to_have_count(119)
     site='#tiles [data-brush=site]'

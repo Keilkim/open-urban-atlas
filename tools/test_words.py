@@ -241,7 +241,7 @@ def phone(browser, source):
         page.tap('#remove')
         expect(page.locator('#hint')).to_have_text('삭제했어요. 실행 취소로 되돌릴 수 있어요.')
         # The name of a button is not torn from the ending behind it.
-        page.evaluate("()=>pickAsset('building.school')")
+        page.evaluate("()=>pickAsset('vehicle.bus')")
         page.touchscreen.tap(195, 330)
         page.wait_for_timeout(150)
         page.tap('#finishPick')

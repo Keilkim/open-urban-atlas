@@ -28,6 +28,99 @@ def sample(bbox):
     ])
 
 
+def zooming(page, draw):
+    """The map follows how far the fingers go on a trackpad, not how many events come."""
+    metres=lambda:page.evaluate('''()=>{const s=document.getElementById('finderScale'),[n,u]=s.textContent.split(' ')
+      return n*(u==='km'?1000:1)/(parseFloat(s.style.width)-14)}''')
+    def wheel(count,dy,ctrl=False):
+        draw.evaluate('''(el,[count,dy,ctrlKey])=>{const b=el.getBoundingClientRect()
+          for(let i=0;i<count;i++)el.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,ctrlKey,bubbles:true,cancelable:true,
+            clientX:b.x+b.width/2,clientY:b.y+b.height/2}))}''',[count,dy,ctrl])
+        page.wait_for_timeout(220)
+    start=metres()
+    wheel(40,5)
+    assert 1.2<metres()/start<1.6,(start,metres())
+    wheel(40,-5)
+    assert abs(metres()/start-1)<.02,(start,metres())
+    wheel(20,2,True)
+    assert 1.3<metres()/start<1.7,(start,metres())
+    # The pictures cover the map without gaps between two levels as well.
+    expect(page.locator('#finderTiles img:not([data-loaded])')).to_have_count(0)
+    assert page.evaluate('''()=>{const v=document.getElementById('finderCanvas').getBoundingClientRect()
+      const r=[...document.querySelectorAll('#finderTiles img')].map(i=>i.getBoundingClientRect())
+      for(let x=v.left+1;x<v.right;x+=7)for(let y=v.top+1;y<v.bottom;y+=7)
+        if(!r.some(b=>b.left<=x&&x<b.right&&b.top<=y&&y<b.bottom))return false
+      return true}''')
+    page.click('#finderPlus')
+    assert abs(metres()/start-1)<.02,(start,metres())
+    page.click('#finderMinus')
+    assert abs(metres()/start-2)<.04,(start,metres())
+    page.click('#finderPlus')
+
+
+def keeping(page, draw):
+    """The area in the middle keeps its metres. Neither the window nor a closer look makes it grow."""
+    small,large='사각형 · 146 × 109 m','사각형 · 260 × 194 m'
+    size=expect(page.locator('#finderSize'))
+    window=lambda w,h:page.set_viewport_size(dict(width=w,height=h))
+    def wheel(dy):
+        box=draw.bounding_box()
+        page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.wheel(0,dy)
+        page.wait_for_timeout(100)
+    window(690,450);page.click('#finderReset');size.to_have_text(small)
+    window(1380,900);expect(draw).to_have_js_property('clientHeight',611);size.to_have_text(small)
+    for dy in (-120,120,120,-120):wheel(dy);size.to_have_text(small)
+    draw.press('ArrowRight');size.to_have_text(small)
+    # A new one takes the size that suits the window. It shrinks where there is no
+    # room and has its own size again afterwards.
+    page.click('#finderReset');size.to_have_text(large)
+    window(690,450);size.to_have_text(small)
+    window(1380,900);size.to_have_text(large)
+
+
+def quick(page, draw):
+    """A quick drag counts in every order in which the end of it is reported."""
+    cdp=page.context.new_cdp_session(page)
+    def send(kind,x,y,held):
+        cdp.send('Input.dispatchMouseEvent',dict(type='mouse'+kind,x=x,y=y,buttons=held,
+            button='none' if kind=='Moved' and not held else 'left',clickCount=0 if kind=='Moved' else 1))
+    box=draw.bounding_box();x,y=box['x']+180,box['y']+180;half,end=(x+50,y+40),(x+100,y+80)
+    for shape,text in (('rect','사각형 · 95 × 76 m'),('circle','원 · 반경 121 m')):
+        for moves in ([(*half,1),(*end,1)],[(*half,1),(*end,0)],[(*end,0)],[]):
+            page.click(f'[data-region={shape}]');page.click('#finderReset')
+            expect(page.locator('#finderSize')).not_to_have_text(text)
+            send('Pressed',x,y,1)
+            for a,b,held in moves:send('Moved',a,b,held)
+            send('Released',*end,0)
+            expect(page.locator('#finderSize')).to_have_text(text)
+        # What is given up on the way leaves the area as it was, also when the button
+        # or the finger is lifted afterwards. The dialog stays open.
+        page.click('#finderReset')
+        before=page.inner_text('#finderSize')
+        def finger(kind,*points):
+            cdp.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[dict(x=a,y=b) for a,b in points]))
+        for how in ('escape','mouse cancelled','finger cancelled'):
+            if how=='finger cancelled':
+                finger('Start',(x,y));finger('Move',half);finger('Move',end)
+            else:
+                send('Pressed',x,y,1);send('Moved',*half,1);send('Moved',*end,1)
+            expect(page.locator('#finderSize')).not_to_have_text(before)
+            if how=='escape':page.keyboard.press('Escape')
+            elif how=='mouse cancelled':
+                draw.evaluate("c=>c.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,pointerType:'mouse',bubbles:true}))")
+            else:finger('Cancel')
+            expect(page.locator('#finderSize')).to_have_text(before)
+            if how!='finger cancelled':
+                send('Moved',end[0]+20,end[1]+20,1);send('Moved',end[0]+30,end[1]+30,0);send('Released',end[0]+30,end[1]+30,0)
+            expect(page.locator('#finderSize')).to_have_text(before)
+            expect(page.locator('#mapFinder')).to_be_visible()
+            assert page.locator('#finderUndo').is_hidden(),how
+        # A finger that is lifted finishes, a second one beside it does not disturb.
+        finger('Start',(x,y));finger('Move',half);finger('Start',half,(x+200,y));finger('Move',end,(x+200,y));finger('End')
+        expect(page.locator('#finderSize')).to_have_text(text)
+    page.click('[data-region=move]')
+
+
 def run(browser, origin, mobile=False):
     size=dict(width=390,height=844) if mobile else dict(width=1380,height=900)
     page=browser.new_page(viewport=size,is_mobile=mobile,has_touch=mobile)
@@ -50,7 +143,10 @@ def run(browser, origin, mobile=False):
             return
         body=req.post_data_json
         api.append((req.method,req.headers.get('origin'),req.headers.get('x-atlas-request'),body))
-        if body['action']=='address':
+        if body['action']=='suggest':
+            known='서울숲' in body['query']
+            route.fulfill(json={'snapshot':'2026-12-15','results':[dict(name='서울숲 · 공원',lat=37.544,lon=127.039)] if known else []})
+        elif body['action']=='address':
             route.fulfill(status=504,json={'error':'지도 조회 시간이 초과됐어요.'})
         elif body['action']=='search':
             if body['query']=='빈결과':
@@ -75,7 +171,7 @@ def run(browser, origin, mobile=False):
             route.fulfill(json=sample(body['bbox']))
 
     page.route('**/*',mock)
-    page.goto(origin+'/#map')
+    page.goto(origin + '/?map#map')
     expect(page.locator('#mapSize')).to_contain_text('145')
     assert not tiles and not api
     click=page.tap if mobile else page.click
@@ -89,8 +185,22 @@ def run(browser, origin, mobile=False):
             else:control.to_be_disabled()
 
     can_import(True)
+    # The places come while typing. The focus stays in the field, and what is typed
+    # goes to the own list only.
+    page.fill('#finderQuery','서울숲ㅇ')
+    can_import(False)
+    expect(page.locator('#finderResults button')).to_have_text('서울숲 · 공원')
+    expect(page.locator('#finderResults button')).to_be_in_viewport()
+    expect(page.locator('#finderQuery')).to_be_focused()
+    assert [call[3] for call in api]==[dict(action='suggest',query='서울숲')],api
+    page.fill('#finderQuery','없는곳')
+    expect(page.locator('#finderNotice')).to_contain_text('주소까지')
+    expect(page.locator('#finderResults button')).to_have_count(0)
+    page.fill('#finderQuery','37.5, 127.01')
+    expect(page.locator('#finderResults button')).to_contain_text('위치로 이동')
+    assert [call[3]['action'] for call in api]==['suggest']*2,api
+    api.clear()
     page.fill('#finderQuery','서울숲')
-    assert not api
     can_import(False)
     if mobile:click('#finderSearch')
     else:page.press('#finderQuery','Enter')
@@ -98,6 +208,9 @@ def run(browser, origin, mobile=False):
     can_import(False)
     expect(page.locator('#finderNotice')).to_be_in_viewport()
     expect(page.locator('#finderResults button')).to_be_focused()
+    # The list must not cut the focus ring down to a line below the first place.
+    assert page.evaluate('''()=>{const s=getComputedStyle(document.activeElement)
+      return s.outlineStyle==='none'||parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth)<=0}''')
     click('[data-region="circle"]')
     can_import(False)
     click('#finderAddress')
@@ -107,7 +220,8 @@ def run(browser, origin, mobile=False):
     expect(page.locator('#finderLocal')).to_be_hidden()
     expect(page.locator('#finderName')).to_contain_text('서울숲')
     assert len(tiles) and all(t==origin+'/' for t in tiles),tiles[:2]
-    assert api==[('POST',origin,'map',dict(action=a,query='서울숲')) for a in ['search','address']],api
+    sent=[call for call in api if call[3]['action']!='suggest']
+    assert sent in [[('POST',origin,'map',dict(action=a,query='서울숲')) for a in kinds] for kinds in (['search','address'],['address'])],api
     draw=page.locator('#finderCanvas')
     can_import(True)
     center=page.inner_text('#finderPosition')
@@ -137,6 +251,8 @@ def run(browser, origin, mobile=False):
     click('#mapFind')
     assert middle()==now
     can_import(True)
+    if not mobile:
+        for check in (zooming,keeping,quick):check(page,draw)
     # Back at the place that was searched.
     page.fill('#finderQuery','서울숲');click('#finderSearch');click('#finderResults button')
     expect(page.locator('#finderPosition')).to_have_text(center)

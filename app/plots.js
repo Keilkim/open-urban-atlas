@@ -61,7 +61,7 @@ function split(objects,{bends=[],corners=[],rims=[]}={}){
  plan.by=new Map()
  if(!lots.length)return plan
  const rules=root.AtlasConstraints,groups=new Map()
- const rows=objects.filter(o=>covers(o)&&!o.options?.mapAngleDeg).flatMap(o=>takes(o).map(b=>({b,z:o.position[2]||0,id:o.instanceId})))
+ const rows=objects.filter(o=>(covers(o)||rules.isMountain(o))&&!o.options?.mapAngleDeg).flatMap(o=>takes(o).map(b=>({b,z:o.position[2]||0,id:o.instanceId})))
  // Of two lots on the same ground the higher one is seen, then the later one.
  const all=lots.map((o,i)=>({o,b:rules.bounds(o),z:o.position[2]||0,rank:height(o)*LOTS+i}))
  const order=all.slice().sort((p,q)=>p.b[0]-q.b[0])

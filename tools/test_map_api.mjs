@@ -109,6 +109,15 @@ try{
  const places=await localPlace.json()
  assert.match(places.snapshot,/^\d{4}-\d\d-\d\d$/)
  assert(places.results.some(p=>p.name.startsWith('서울숲 · 공원')&&p.lat>37.53&&p.lat<37.56&&p.lon>127.02&&p.lon<127.05))
+ // Typing asks the own list only, also when that knows no such place.
+ for(const [query,known] of [['서울숲',true],['검색시험없는주소',false]]){
+  const typed=await post({action:'suggest',query})
+  assert.equal(typed.status,200)
+  const {results,snapshot}=await typed.json()
+  assert.equal(results.length>0,known)
+  assert.equal(snapshot,places.snapshot)
+ }
+ await expectError(post({action:'suggest',query:' '}),400)
  assert.equal(requests.length,0)
  const result=await post(search)
  assert.equal(result.status,200)

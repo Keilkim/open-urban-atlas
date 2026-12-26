@@ -197,12 +197,14 @@ def check(browser, source):
         left, right = save()
         edge = left['position'][0] + left['options']['repeat'] * 3600
         other = right['position'][0] - right['options']['repeat'] * 3600
-        for x in (edge - 1900, other + 1900):
+        # A new crossing is 4.2 m wide and stands 40 cm from the end here.
+        for x in (edge - 2500, other + 2500):
             pick('crossing.assembly')
             mouse.click(*point(x, 0))
         click('#pointer')
         crossings = save()
         assert len(crossings) == 4
+        assert abs(crossings[2]['position'][0] - edge + 2500) <= 100 and abs(crossings[3]['position'][0] - other - 2500) <= 100, crossings
         join = (-15500 + other - edge, 0)
         mouse.click(*point(-15500, 0))
         drag((-15500, 0), join)
@@ -210,15 +212,15 @@ def check(browser, source):
         assert apart[1] == crossings[1] and len(apart) == 4, apart
         assert apart[0]['position'][0] - left['position'][0] == other - edge
         mine, theirs = sorted((o['position'][0], o['options']['widthMm']) for o in apart[2:])
-        assert apart[0]['position'][0] < mine[0] < other and theirs[0] == other + 1900, apart
+        assert apart[0]['position'][0] < mine[0] < other and theirs[0] == crossings[3]['position'][0], apart
         assert theirs[0] - mine[0] >= (mine[1] + theirs[1]) / 2, apart
         assert '횡단보도' in page.inner_text('#hint'), page.inner_text('#hint')
         page.keyboard.press('Control+z')
         assert save() == crossings
-        drag((edge - 1900, 0), (edge - 5100, 0))
+        drag((edge - 2500, 0), (edge - 5700, 0))
         spaced = save()
         assert spaced[:2] == crossings[:2] and spaced[-1] == crossings[-1]
-        assert spaced[2]['position'][0] < edge - 4900
+        assert spaced[2]['position'][0] < edge - 5500
         mouse.click(*point(-15500, 0))
         drag((-15500, 0), join)
         joined = save()

@@ -153,7 +153,10 @@ def check(browser, source):
         click('#blank')
         p.evaluate("pickAsset('crossing.zebra')")
         click('#pickSettings')
-        click('#narrow')
+        # From 4.2 m down to 2.4 m.
+        for _ in range(3):
+            assert not p.is_disabled('#narrow')
+            click('#narrow')
         assert p.is_disabled('#narrow') and not p.locator('#signals').count()
         for _ in range(16):
             click('#widen')

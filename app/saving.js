@@ -18,6 +18,7 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
  const nameInput=$('draftName'),saveNamed=$('saveNamed')
  const titleOf=w=>w.title||w.meta?.title||'새 도면'
  const available=folders.supported()
+ let latest=null
  let current=example('서울 사거리'),picking=false,started=false,offered=false,hasDrafts=false,listing=0
  // null until asked. Browsers may evict non-persistent site data under
  // storage pressure, or Safari after a week without a visit.
@@ -64,11 +65,23 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
   if(unsafe.size||current.dirty)window.addEventListener('beforeunload',warn)
   else window.removeEventListener('beforeunload',warn)
  }
+ // The history entry loses its reference when a reload ends on an error page,
+ // because the line or the server was away for a moment, or when the address is
+ // typed again. The tab keeps a copy for as long as it is open, so the same
+ // person finds the work again. A new tab is a new visit.
+ const tabKey='atlas.open'
+ function reference(){
+  const kept=history.state
+  if(kept?.atlasDraft||kept?.atlasTab)return kept
+  try{return JSON.parse(sessionStorage.getItem(tabKey))}catch{return null}
+ }
+ const back=reference()
  // Only an opaque reference belongs in browser history. A new visitor never
  // opens somebody else's most recent scene just by visiting this address.
  function pointTo(meta){
   const id=meta?.id||null
   const atlasTab=current.token,atlasFork=!!current.fork
+  try{sessionStorage.setItem(tabKey,JSON.stringify({atlasDraft:id,atlasTab,atlasFork}))}catch{}
   if(history.state?.atlasDraft===id&&history.state?.atlasTab===atlasTab&&history.state?.atlasFork===atlasFork)return
   try{history.replaceState({...history.state,atlasDraft:id,atlasTab,atlasFork},'')}catch{}
  }
@@ -77,7 +90,15 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
   const demo=!!w.example
   syncWarning()
   const message=$('exampleNote').querySelector('span')
-  const note=w.dirty?'닫으면 편집 내용이 사라져요':'예제는 자동 저장되지 않아요'
+  // A visit that starts with the example says where the last work is.
+  const waiting=demo&&!w.dirty&&!started&&latest
+  const note=w.dirty?'닫으면 편집 내용이 사라져요':waiting?'지난 작업이 남아 있어요':'예제는 자동 저장되지 않아요'
+  $('resumeLast').hidden=!waiting
+  $('keepExample').hidden=!!waiting
+  if(waiting){
+   $('resumeLast').textContent='이어서 하기'
+   $('resumeLast').title=latest.title+' · '+date(latest.time)
+  }
   if(message.textContent!==note)message.textContent=note
   $('exampleNote').hidden=!demo
   $('blank').classList.toggle('suggested',demo)
@@ -255,7 +276,7 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
   w.meta=record.meta
   // Explicitly opening a recent project keeps the chosen snapshot available
   // to its original tab. Reloads continue the same revision when still current.
-  w.fork=!startup||history.state?.atlasFork===true
+  w.fork=!startup||back?.atlasFork===true
   w.local=w.version=1
   w.restored=true
   open(data,w,startup)
@@ -341,7 +362,7 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
   if(failed)$('draftMessage').textContent='다른 탭에서 바뀐 복구본 '+failed+'개는 남겨 두었어요. '+$('draftMessage').textContent
  }
  async function init(){
-  const key=history.state?.atlasDraft,token=history.state?.atlasTab
+  const key=back?.atlasDraft,token=back?.atlasTab
   let pending
   if(token)try{pending=sessionStorage.getItem(rescueKey(token))}catch{}
   try{
@@ -355,7 +376,8 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
     const record=await drafts.read(key)
     if(!started&&ready()&&!document.querySelector('dialog[open]')&&record)restore(record,true)
    }
-   hasDrafts=!!(await drafts.list()).length
+   latest=(await drafts.list())[0]||null
+   hasDrafts=!!latest
   }catch{
    if(!started)current.localError='브라우저 복구본을 열 수 없어요. 폴더를 지정하거나 JSON을 내려받으세요.'
   }
@@ -365,6 +387,13 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
  $('browserOnly').onclick=localOnly
  $('startBlank').onclick=()=>{menu.close();$('blank').click()}
  $('browseDrafts').onclick=browse
+ $('resumeLast').onclick=async()=>{
+  const wanted=latest
+  try{
+   const record=await drafts.read(wanted.id)
+   if(current.example&&!current.dirty&&ready())restore(record,true)
+  }catch{browse()}
+ }
  status.onclick=$('save').onclick=$('keepExample').onclick=show
  window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='KeyS'||e.key.toLowerCase()==='s')){
@@ -378,7 +407,7 @@ function attach({capture,aside=()=>({}),exampleContent,open,ready}){
   const writer=current.writer
   return writer?.facility?writer.facility(fileName,text):Promise.resolve(false)
  }
- return {changed,offer,switchTo,init,project,example,facility,browse,markExampleSaved,get isExample(){return !!current.example},get title(){return titleOf(current)}}
+ return {get returning(){return !!back},changed,offer,switchTo,init,project,example,facility,browse,markExampleSaved,get isExample(){return !!current.example},get title(){return titleOf(current)}}
 }
 return {attach}
 })()

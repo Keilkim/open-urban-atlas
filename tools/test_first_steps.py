@@ -22,7 +22,7 @@ def check(browser):
     page.set_default_timeout(5000)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto((ROOT / 'index.html').as_uri())
+    page.goto((ROOT / 'index.html').as_uri() + '?map')
 
     # Right-clicking the shop in 서울 사거리 inspects it. Dragging turns the scene
     # to the next of the four directions.

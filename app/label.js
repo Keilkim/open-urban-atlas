@@ -20,7 +20,8 @@
   #ual-dialog button{cursor:pointer;font-size:var(--text);font-weight:500;text-align:center;white-space:normal}
   #ual-dialog button:hover{background:var(--hover)}
   #ual-dialog button:disabled{opacity:.44;cursor:default}
-  #ual-dialog :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #ual-dialog :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #ual-dialog .ual-primary:focus-visible{outline-color:#fff;outline-offset:-4px}
   #ual-dialog label{display:grid;align-content:start;gap:4px;font-size:var(--small);font-weight:600}
   #ual-dialog label :is(input,select){font-weight:400}
   #ual-dialog .ual-primary{color:white;background:var(--accent);border-color:var(--accent)}

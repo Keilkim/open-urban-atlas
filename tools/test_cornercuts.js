@@ -50,8 +50,8 @@ for(const cornerStyle of G.choices.cornerStyle)for(const option of [
   assert.equal(s>0?last.hi:last.lo,s*C.limit(g))
  }
  // Drag from the first straight, past the corner and down the other arm.
- const first=h+Math.max(3400,r+1000)
- const a=C.hit(j,world(j,i,[first,h-90]),100),b=C.hit(j,world(j,i,[h+120,h+4900]),130)
+ const first=h+Math.max(3400,r+1000),far=h+Math.max(4900,r+1000)
+ const a=C.hit(j,world(j,i,[first,h-90]),100),b=C.hit(j,world(j,i,[h+120,far]),130)
  assert.ok(a.station>0&&b.station<0)
  approx(a.distance,90);approx(b.distance,120)
  const stroke=C.apply(j,a,b)
@@ -59,7 +59,7 @@ for(const cornerStyle of G.choices.cornerStyle)for(const option of [
  assert.deepEqual(C.apply(stroke,lip),stroke)
  for(const q of C.guide(j,a,b))assert.equal(G.support(stroke,q).z,80)
  assert.equal(G.support(stroke,world(j,i,[first,h+1050])).z,155)
- assert.equal(G.support(stroke,world(j,i,[h+1050,h+4900])).z,155)
+ assert.equal(G.support(stroke,world(j,i,[h+1050,far])).z,155)
  const model=G.expand(stroke)
  assert.ok(model.parts[0].members.includes('curb.ramp'))
  for(const p of model.parts.filter(p=>p.code==='traffic_control.signal.pole'))
@@ -72,8 +72,8 @@ for(const cornerStyle of G.choices.cornerStyle)for(const option of [
  const [x,y]=R.rot(C.point(g,cut.lo,300),angle-45+90*i)
  const xy=[(x-y)*.8660254,(x+y)/2].map(n=>+n.toFixed(2)).join(' ')
  assert.ok(html.split('data-ground="manual-slope"')[0].split('<path d="M').pop().startsWith(xy+' '))
- assert.equal(C.hit(j,world(j,i,[h+5000,h+1200]),900),null)
- assert.equal(C.hit(j,world(j,i,[h+5000,h-1200]),900),null)
+ assert.equal(C.hit(j,world(j,i,[far+100,h+1200]),900),null)
+ assert.equal(C.hit(j,world(j,i,[far+100,h-1200]),900),null)
  assert.equal(C.hit(j,j.position,900),null)
  cases++
 }

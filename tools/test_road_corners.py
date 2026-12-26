@@ -136,6 +136,8 @@ class Corner(View):
         return self.page.evaluate(LAND)
 
     def rows(self):
+        # Chrome drops a download after ten within one second.
+        self.page.wait_for_timeout(110)
         return save(self.page)['objects']
 
     def corners(self):

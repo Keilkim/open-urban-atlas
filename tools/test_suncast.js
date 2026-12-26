@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 globalThis.window=globalThis
 globalThis.Recipes=require('../app/recipes')
-for(const name of ['catalog','avenue','buildings','lots','mounts','suncast','striping','roadjoins',
+for(const name of ['sizes','mountains','catalog','avenue','buildings','lots','mounts','suncast','striping','roadjoins',
  'mapclearance','mapjoins','mapmarkings','mappresets','mapart'])require('../app/'+name)
 const {draw}=AtlasSunCast
 const views=[45,135,225,315],sun=[[0,0],[1,0],[0,-1],[-1.35,-.8],[.55,1.26]]

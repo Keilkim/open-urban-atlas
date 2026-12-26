@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-LANDSCAPE-MOUNTAIN-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "landscape.mountain",
+  "nameKo": "산",
+  "state": "draft",
+  "verification": "unverified",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-LANDSCAPE-MOUNTAIN-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      12000,
+      12000,
+      8400
+    ],
+    "attributes": {
+      "profile": {
+        "value": "rounded",
+        "status": "known",
+        "basis": "designed"
+      },
+      "heightMm": {
+        "value": 8400,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -6000,
+      -6000
+    ],
+    [
+      6000,
+      -6000
+    ],
+    [
+      6000,
+      6000
+    ],
+    [
+      -6000,
+      6000
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/mountain.js",
+  "photoProtocol": "single",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -10473,
+        -10118,
+        20947,
+        16200
+      ],
+      "sha256": "9795752678c18b7c15fbb7baf4a284a9a0ee039ec463b9595ab328f2488bd24a"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -10473,
+        -8893,
+        20947,
+        14975
+      ],
+      "sha256": "477aedabbc80092000818a5ff289b74fa14fa363086690ce2f46a7bfdcfb2a5a"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -10473,
+        -9833,
+        20947,
+        15915
+      ],
+      "sha256": "088b01d6d8f5c844cebe76b879f984a6f7a05aa7a0b2b8a72b62e305d9162b3f"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -10473,
+        -9506,
+        20947,
+        15588
+      ],
+      "sha256": "85864a5ad6e5bb8e5e50681212dc24c419dea8d815046ebef2208b4159918d9d"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

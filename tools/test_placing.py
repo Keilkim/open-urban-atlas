@@ -1,5 +1,6 @@
 """Putting things down: junctions on streets, drawn buildings, double taps, copies and the reasons for a refusal."""
 import json
+import math
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -27,6 +28,17 @@ REASON = """()=>{
   const node=document.getElementById('obstacle'),r=node.getBoundingClientRect()
   return node.hidden||!r.width?null:{text:node.textContent,left:r.left,top:r.top,right:r.right,bottom:r.bottom}
 }"""
+
+
+def panels(rows, code='street_furniture.fence', step=3600):
+    """Where each panel of the fences stands. A row is one object with its middle as its position."""
+    spots = []
+    for o in rows:
+        if o['code'] == code:
+            n, turn = o['options'].get('repeat', 1), math.radians(o['rotation']+o['options'].get('mapAngleDeg', 0))
+            x, y, z = o['position']
+            spots += [[round(x+(i-(n-1)/2)*step*math.cos(turn)), round(y+(i-(n-1)/2)*step*math.sin(turn)), z] for i in range(n)]
+    return spots
 
 
 def check(browser, source, phone=False):
@@ -250,7 +262,9 @@ def check(browser, source, phone=False):
             page.mouse.up()
         assert '가로수와 겹치는 2칸은 비워' in page.inner_text('#hint'), page.inner_text('#hint')
         rows = objects()
-        row = [o['position'] for o in rows if o['code'] == fence]
+        # Two panels on each side of the tree, each side in one object.
+        assert [o['options']['repeat'] for o in rows if o['code'] == fence] == [2, 2], rows
+        row = panels(rows)
         assert len(row) == 4 and {y for _, y, _ in row} == {3690} and not page.evaluate(CROWDED, rows), row
         assert sorted(round((x-row[0][0])/3600) for x, _, _ in row) == [0, 1, 4, 5], row
         undo()
@@ -264,7 +278,7 @@ def check(browser, source, phone=False):
         rows = objects()
         boxes = [page.evaluate('o=>AtlasConstraints.bounds(o)', o) for o in rows]
         right = max(b[2] for b in boxes[:side])
-        assert len(rows) > side+1 and all(b[0] == right-180 and b[2] == right for b in boxes[side:]), boxes
+        assert (side, len(rows)) == (1, 2) and rows[1]['options']['repeat'] >= 2 and all(b[0] == right-180 and b[2] == right for b in boxes[side:]), boxes
         assert min(b[1] for b in boxes[side:]) == max(b[3] for b in boxes[:side]) and not page.evaluate(CROWDED, rows), boxes
         page.click('#finishPick')
 
@@ -287,7 +301,7 @@ def check(browser, source, phone=False):
         page.click('#finishPick')
 
         # In the middle of a whole block there is no room near the hand. A refusal
-        # says what is in the way beside the hand, without any number of the file,
+        # says what is in the way at the foot of the drawing, without any number of the file,
         # and stays long enough to be read.
         block = [('building.office', x*14100, y*11200, 0, preset) for x in (-1, 0, 1) for y in (-1, 0, 1)]
         reopen(*block, ('street_furniture.bench', 9000, 19000, 0, {}))
@@ -298,17 +312,28 @@ def check(browser, source, phone=False):
         reason = page.evaluate(REASON)
         assert reason and '건물' in reason['text'] and '겹쳐' in reason['text'], reason
         assert not re.search(r'i-\d|t\d|늘어납|니다', reason['text']), reason
-        dx = max(reason['left']-spot[0], 0, spot[0]-reason['right'])
-        dy = max(reason['top']-spot[1], 0, spot[1]-reason['bottom'])
-        assert (dx*dx+dy*dy)**.5 < 80, (reason, spot)
-        assert reason['bottom'] < spot[1] if phone else reason['top'] > spot[1], 'above a finger, below a mouse'
+        room = page.locator('#workspace').bounding_box()
+        assert abs((reason['left']+reason['right'])/2-room['x']-room['width']/2) < 3, (reason, room)
+        assert room['y']+room['height']*.6 < reason['top'] and reason['bottom'] < room['y']+room['height'], (reason, room)
+        look = "()=>{const s=getComputedStyle(document.querySelector('#obstacle'));return [s.color,s.backgroundColor,s.opacity]}"
+        assert page.evaluate(look)[:2] == ['rgb(180, 35, 24)', 'rgba(0, 0, 0, 0)'], page.evaluate(look)
         if not phone:
-            for pause in (100, 1500, 1500):
-                page.mouse.move(middle[0]+260, middle[1]+200)
+            # As long as the hand stays where nothing fits the words stay as well.
+            for pause in (100, 1200):
+                page.mouse.move(spot[0]+3, spot[1]+2)
                 page.wait_for_timeout(pause)
-                page.mouse.move(middle[0]+264, middle[1]+203)
+                page.mouse.move(spot[0], spot[1])
                 page.wait_for_timeout(60)
                 assert page.evaluate(REASON) == reason
+            # Where it fits it is green, and nothing red is left.
+            page.mouse.move(middle[0]+260, middle[1]+200, steps=2)
+            page.wait_for_timeout(80)
+            assert page.is_hidden('#obstacle') and page.locator('#ghost .verdict').count() and not page.locator('#ghost.blocked').count()
+            tap(*spot)
+            page.wait_for_timeout(60)
+            assert page.evaluate(REASON)['text'] == reason['text']
+        # After five seconds the words go by themselves.
+        page.wait_for_function("()=>{const n=document.querySelector('#obstacle');return n.hidden||getComputedStyle(n).opacity==='0'}")
         tap(*at(0, 20000))
         assert page.is_hidden('#obstacle') and len(objects()) == 11
         # At the edge of the block it comes forward, never behind it.
@@ -367,12 +392,12 @@ def check(browser, source, phone=False):
         pick('street_furniture.fence')
         drag(at(*turned(-10000, -21500)), at(*turned(12000, -21200)))
         fence = on_map(len(own()))
-        assert len(fence) >= 5 and len({o['rotation'] % 180 for o in fence}) == 1, fence
+        assert len(panels(fence)) >= 5 and len({o['rotation'] % 180 for o in fence}) == 1, fence
         undo()
         # Across the street only the pieces on the asphalt are left out.
         drag(at(*turned(8000, -6000)), at(*turned(8300, -32000)))
         fence = on_map(len(own()))
-        assert 4 <= len(fence) <= 6 and '차도와 겹치는' in page.inner_text('#hint'), (len(fence), page.inner_text('#hint'))
+        assert len(fence) >= 2 and 4 <= len(panels(fence)) <= 6 and '차도와 겹치는' in page.inner_text('#hint'), (fence, page.inner_text('#hint'))
         undo()
         pick('landscape.tree')
         drag(at(*turned(-10000, -21600)), at(*turned(14000, -21900)))
@@ -439,7 +464,9 @@ def check(browser, source, phone=False):
                 tap(*spot)
                 page.wait_for_timeout(80)
                 now = at(1000, -1000)
-                assert len(objects()) == 1 and page.inner_text('#zoomPct') == zoom, (code, zoom, page.inner_text('#zoomPct'))
+                # Three arms are two streets that meet, so that each can be drawn on.
+                assert codes(objects()) == ([ROAD]*2 if code == 'three_way' else ['road.intersection.'+code]), objects()
+                assert page.inner_text('#zoomPct') == zoom, (code, zoom, page.inner_text('#zoomPct'))
                 assert max(abs(a-b) for a, b in zip(spot, now)) < 1, (code, zoom, spot, now)
         assert not errors, errors
     finally:

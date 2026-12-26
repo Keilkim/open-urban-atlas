@@ -88,6 +88,217 @@ function pen(view,layers,scaleX=1) {
 }
 return {pen,colors,shade}
 })()
+const anatomy=// art/figure.js
+(()=>{
+'use strict'
+// The body that every person in the catalogue shares. People face +x. Every part is worked out from its true size in space, so that the
+// saved views and a freely turned view show the same body. Lengths in mm.
+const line=14,skin='#f3c6a2',paper='#fbf6ea',ink='#283d50'
+const both=[-1,1]
+
+function space(p){
+  const tilt=Math.atan2(Math.SQRT1_2*p.groundScale,p.lift),view=[p.dx*Math.SQRT1_2*Math.cos(tilt),p.dy*Math.SQRT1_2*Math.cos(tilt),Math.sin(tilt)]
+  const flat=([x,y,z])=>[(x*p.dy-y*p.dx)*.8660254,(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift]
+  // Any point in space that is drawn at this place on the paper.
+  const lift=([a,b])=>[p.dy*a/1.7320508,-p.dx*a/1.7320508,-b/p.lift]
+  return {view,flat,lift}
+}
+function hull(points){
+  const list=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=source=>{
+    const out=[]
+    for(const c of source){
+      while(out.length>1){
+        const [a,b]=out.slice(-2)
+        if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>1e-6)break
+        out.pop()
+      }
+      out.push(c)
+    }
+    return out.slice(0,-1)
+  }
+  return [...half(list),...half(list.reverse())]
+}
+const unit=v=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l)}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+const frame=axis=>{const a=unit(cross(axis,Math.abs(axis[2])<.9?[0,0,1]:[1,0,0]));return [a,cross(axis,a)]}
+
+// An egg: its rim, and a round patch of its skin such as a face or a cap.
+function egg(p,centre,radii,colour,w=line){
+  const eye=unit(space(p).view.map((v,i)=>v/radii[i])),[a,b]=frame(eye)
+  p.poly(Array.from({length:28},(_,i)=>{const t=i*Math.PI/14;return centre.map((c,k)=>c+radii[k]*(a[k]*Math.cos(t)+b[k]*Math.sin(t)))}),colour,w)
+}
+function patch(p,centre,radii,axis,angle,colour,w=line){
+  const eye=unit(space(p).view.map((v,i)=>v/radii[i])),count=48
+  axis=unit(axis)
+  const [a,b]=frame(axis),[c,d]=frame(eye)
+  const edge=Array.from({length:count},(_,i)=>{const t=i*2*Math.PI/count;return axis.map((n,k)=>n*Math.cos(angle)+(a[k]*Math.cos(t)+b[k]*Math.sin(t))*Math.sin(angle))})
+  const first=edge.findIndex((n,i)=>dot(n,eye)>=0&&dot(edge.at(i-1),eye)<0)
+  let seen=edge
+  if(first<0){if(dot(edge[0],eye)<0)return}
+  else{
+    seen=[]
+    for(let i=0;i<count&&dot(edge[(first+i)%count],eye)>=0;i++)seen.push(edge[(first+i)%count])
+    // Close it along the rim, on the side that belongs to the patch.
+    const turn=n=>Math.atan2(dot(n,d),dot(n,c)),from=turn(seen.at(-1)),to=turn(seen[0]),at=t=>c.map((n,k)=>n*Math.cos(t)+d[k]*Math.sin(t))
+    let sweep=((to-from)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)
+    if(dot(at(from+sweep/2),axis)<Math.cos(angle))sweep-=2*Math.PI
+    const steps=Math.max(1,Math.ceil(Math.abs(sweep)/.2))
+    for(let i=0;i<=steps;i++)seen.push(at(from+sweep*i/steps))
+  }
+  p.poly(seen.map(n=>centre.map((q,k)=>q+radii[k]*n[k])),colour,w)
+}
+// Clothes: the skin stretched over some level ovals [x, y, z, half depth, half width].
+function cloth(p,ovals,colour,w=line,shade=1){
+  const {flat}=space(p),points=ovals.flatMap(([x,y,z,rx,ry])=>Array.from({length:24},(_,i)=>{
+    const q=[x+rx*Math.cos(i*Math.PI/12),y+ry*Math.sin(i*Math.PI/12),z]
+    return [...flat(q),q]
+  }))
+  p.poly(hull(points).map(q=>q[2]),colour,w,shade)
+}
+// An arm or a leg: joints [x, y, z, half thickness], one closed shape with round ends.
+function limb(p,joints,colour,w=line,shade=1){
+  const {flat,lift}=space(p),q=joints.map(j=>({at:flat(j),r:j[3]*1.1}))
+  const round=({at:[x,y],r},from,to)=>{
+    let turn=to-from
+    while(turn<0)turn+=2*Math.PI
+    const n=Math.max(1,Math.ceil(turn/.45))
+    return Array.from({length:n+1},(_,i)=>[x+r*Math.cos(from+turn*i/n),y+r*Math.sin(from+turn*i/n)])
+  }
+  const legs=q.slice(1).map((b,i)=>{
+    const a=q[i],dx=b.at[0]-a.at[0],dy=b.at[1]-a.at[1],l=Math.hypot(dx,dy)
+    return {a,b,l,t:Math.atan2(dy,dx),lean:Math.asin(Math.max(-1,Math.min(1,(a.r-b.r)/(l||1))))}
+  })
+  // Seen end on, a part has no direction of its own.
+  if(legs.some(s=>s.l<Math.abs(s.a.r-s.b.r)+4)){
+    p.poly(hull(q.flatMap(c=>round(c,0,2*Math.PI-.01))).map(lift),colour,w,shade)
+    return
+  }
+  const side=s=>{
+    const out=[]
+    s.forEach((g,i)=>{
+      const normal=g.t-Math.PI/2+g.lean,from=[g.a.at[0]+g.a.r*Math.cos(normal),g.a.at[1]+g.a.r*Math.sin(normal)],to=[g.b.at[0]+g.b.r*Math.cos(normal),g.b.at[1]+g.b.r*Math.sin(normal)]
+      const next=s[i+1]
+      if(i===0)out.push(from)
+      if(!next){out.push(to);return}
+      const after=next.t-Math.PI/2+next.lean,bend=((after-normal+3*Math.PI)%(2*Math.PI))-Math.PI
+      if(bend>=0)out.push(...round(g.b,normal,after))
+      else{
+        // The hollow of a knee or an elbow: where the two edges meet.
+        const start=[next.a.at[0]+next.a.r*Math.cos(after),next.a.at[1]+next.a.r*Math.sin(after)]
+        const ux=Math.cos(normal+Math.PI/2),uy=Math.sin(normal+Math.PI/2),vx=Math.cos(after+Math.PI/2),vy=Math.sin(after+Math.PI/2),q=ux*vy-uy*vx
+        const k=Math.abs(q)<1e-6?0:((start[0]-to[0])*vy-(start[1]-to[1])*vx)/q
+        out.push(k>-g.l&&k<0?[to[0]+ux*k,to[1]+uy*k]:g.b.at)
+      }
+    })
+    return out
+  }
+  const back=legs.slice().reverse().map(s=>({a:s.b,b:s.a,l:s.l,t:s.t+Math.PI,lean:-s.lean}))
+  const first=legs[0],last=legs.at(-1)
+  const one=side(legs),two=side(back)
+  const tip=round(last.b,last.t-Math.PI/2+last.lean,last.t+Math.PI/2-last.lean),tail=round(first.a,first.t+Math.PI/2-first.lean,first.t-Math.PI/2+first.lean+2*Math.PI)
+  p.poly([...one.slice(0,-1),...tip,...two.slice(1,-1),...tail.slice(0,-1)].map(lift),colour,w,shade)
+}
+const bar=(p,path,colour,w,edge=13)=>{p.line(path,ink,w+edge);p.line(path,colour,w)}
+function shoe(p,[x,y,z],colour,pitch=0){
+  const c=Math.cos(pitch),s=Math.sin(pitch),at=(u,h,r)=>[x+u*c+h*s,y,Math.max(r*.6,z+h*c-u*s),r]
+  const {flat}=space(p),points=[[-52,-48,46],[60,-52,48],[128,-62,38],[0,-6,50]].map(q=>at(...q)).flatMap(([a,b,h,r])=>Array.from({length:14},(_,i)=>{
+    const q=[a+r*Math.cos(i*Math.PI/7),b+r*.95*Math.sin(i*Math.PI/7),h]
+    return [...flat(q),q]
+  }))
+  p.poly(hull(points).map(q=>q[2]),colour,line)
+}
+// Head and hair, or a cap with its peak.
+function crown(p,at,r,hair,colours){
+  egg(p,at,r,colours.hair)
+  if(hair==='cap'){
+    patch(p,at,r,[1,0,-.35],1.3,skin)
+    patch(p,[at[0],at[1],at[2]+8],[r[0]+8,r[1]+8,r[2]+4],[-.12,0,1],1.36,colours.cap)
+    const z=at[2]+30,k=r[0]/96
+    if(p.sx>0||Math.abs(p.dx)<.4)p.poly(Array.from({length:13},(_,i)=>{const t=-Math.PI/2+i*Math.PI/12;return [at[0]+(66+100*Math.cos(t))*k,at[1]+86*Math.sin(t)*k,z-12*Math.cos(t)]}),colours.cap,line,.9)
+  }else patch(p,at,r,hair==='short'||hair==='grey'?[1,0,-.42]:[1,0,-.5],hair==='short'||hair==='grey'?1.12:1.02,skin)
+}
+/* look: hair short bob long bun tail grey cap · top jacket coat hood vest · low trousers skirt shorts
+   legs, arms: for the right (y<0) and the left (y>0) side. */
+function figure(p,o){
+  const {x=0,hip=870,lean=0,look={}}=o,near=p.sy>0?1:0,front=p.sx>0
+  const colours={hair:'#4a3a37',top:'#e86b36',inner:paper,low:'#3f5470',shoes:'#f4efe2',...look.colours}
+  const chest=hip+380,shoulder=hip+490,chin=hip+594,at=z=>x+lean*(z-hip)/490,big=o.big||1
+  const head=[at(chin+112)+18+(o.nod||0),0,chin+112*big],r=[96*big,86*big,122*big]
+  const seat=o.legs[0].hip||[x,hip]
+  const leg=i=>{
+    const y=both[i]*(look.low==='skirt'?72:84),g=o.legs[i]
+    const [knee,ankle]=[g.knee,g.ankle],bare=look.low==='skirt'||look.low==='shorts'
+    if(o.shoes!==false)shoe(p,[ankle[0],y,ankle[1]-10],colours.shoes,g.pitch||0)
+    if(bare)limb(p,[[knee[0],y,knee[1],50],[ankle[0],y,ankle[1]+8,34]],look.low==='skirt'?colours.socks||skin:skin)
+    if(look.low==='shorts')limb(p,[[seat[0],y,seat[1]-20,88],[knee[0]*.8+seat[0]*.2,y,knee[1]*.8+seat[1]*.2,68]],colours.low)
+    else if(look.low!=='skirt')limb(p,[[seat[0],y,seat[1]-20,86],[knee[0],y,knee[1],62],[ankle[0],y,ankle[1]+20,50]],colours.low)
+  }
+  const arm=i=>{
+    const y=both[i],[elbow,hand]=o.arms[i],out=o.arms[i][2]||0
+    const s=[at(shoulder-74)+4,y*170,shoulder-76,56],e=[elbow[0],y*(186+out*.5),elbow[1],47],w=[hand[0],y*(178+out),hand[1],37]
+    const l=Math.hypot(w[0]-e[0],w[2]-e[2])||1,k=[w[0]+(w[0]-e[0])/l*34,w[1],w[2]+(w[2]-e[2])/l*34]
+    egg(p,k,[36,32,40],skin,line)
+    limb(p,look.top==='vest'?[s,[(s[0]+e[0])/2,(s[1]+e[1])/2,(s[2]+e[2])/2,52]]:[s,e,w],colours.sleeve||colours.top)
+    if(look.top==='vest')limb(p,[[(s[0]+e[0])/2,(s[1]+e[1])/2,(s[2]+e[2])/2,40],e.with(3,38),w.with(3,31)],skin)
+  }
+  const mane=()=>{
+    const z=head[2],hx=head[0]
+    if(look.hair==='long')cloth(p,[[hx-30,0,z+40,72,88],[hx-52,0,z-90,64,98],[at(shoulder-120)-72,0,shoulder-130,40,86]],colours.hair)
+    if(look.hair==='bob')cloth(p,[[hx-26,0,z+40,78,94],[hx-30,0,z-86,74,102]],colours.hair)
+    if(look.hair==='tail')limb(p,[[hx-92,0,z+46,34],[hx-160-(o.wind||0),0,z-20,38],[hx-150-(o.wind||0)*1.6,0,z-150,14]],colours.hair)
+    if(look.hair==='bun')egg(p,[hx-78,0,z+96],[50,50,48],colours.hair)
+  }
+  const skull=()=>crown(p,head,r,look.hair,colours)
+  const body=()=>{
+    const c=colours.top,b=at(hip+190),low=look.low==='skirt'
+    if(low){
+      const [front1,back1]=[Math.max(o.legs[0].knee[0],o.legs[1].knee[0]),Math.min(o.legs[0].knee[0],o.legs[1].knee[0])],mid=(front1+back1)/2,z=o.legs[0].knee[1]+(look.hem||40)
+      if(!o.sit)cloth(p,[[x,0,hip+150,98,136],[x,0,hip-10,122,160],[mid,0,z,Math.max(128,(front1-back1)/2+72),178]],colours.low)
+      else cloth(p,[[x,0,hip+110,100,140],[x-20,0,hip-60,112,160],[front1-10,0,z-10,52,158],[front1-10,0,z-70,52,150]],colours.low)
+    }
+    const hem=look.top==='coat'?hip-250:hip-30
+    const lower=look.top==='coat'?[[x+(o.sit?0:6),0,hem,134,188]]:[]
+    limbNeck()
+    if(o.sit&&look.top==='coat')lower.length=0
+    cloth(p,[...lower,[x,0,Math.max(hem,hip-30),118,158],[b,0,hip+190,102,140],[at(chest),0,chest,112,166],[at(shoulder-40),0,shoulder-34,84,172],[at(shoulder+30)-4,0,shoulder+34,52,66]],c)
+    // What tells the front from the back: an open jacket, a hood or a collar.
+    const mid=(z,rx)=>[at(z)+rx,0,z]
+    if(front){
+      if(look.top==='jacket'||look.top==='coat'){
+        p.poly([[at(shoulder+26)+44,-46,shoulder+30],[at(shoulder+26)+44,46,shoulder+30],mid(chest-40,112)],colours.inner,8)
+        p.line([mid(chest-40,112),mid(hip+190,102),mid(hip-20,118),...(look.top==='coat'&&!o.sit?[[x+136,0,hem+6]]:[])],'#455b65',14)
+      }
+    }
+    if(look.top==='hood'){
+      if(front)p.line([mid(shoulder+6,62),mid(chest-10,113)],'#455b65',10)
+      else cloth(p,[[at(shoulder)-62,0,shoulder+44,58,92],[at(shoulder)-84,0,shoulder-52,30,74]],c,line,.92)
+    }
+  }
+  const limbNeck=()=>limb(p,[[at(shoulder)+2,0,shoulder-20,50],[head[0]-14,0,chin+44,44]],skin)
+  const pack=()=>{
+    if(!look.pack)return
+    const bx=at(chest)-150
+    cloth(p,[[bx,0,hip+160,62,124],[bx-10,0,hip+240,78,132],[bx+4,0,hip+470,66,126],[bx+16,0,hip+510,44,96]],colours.pack||'#367d86')
+    if(!front)cloth(p,[[bx-62,0,hip+180,26,92],[bx-66,0,hip+300,24,92]],colours.pack||'#367d86',line,.93)
+  }
+  const straps=()=>{if(look.pack&&front)for(const y of both)limb(p,[[at(shoulder+4)+40,y*84,shoulder+10,15],[at(chest)+104,y*96,chest-20,15],[at(hip+240)+84,y*116,hip+240,15]],colours.pack||'#367d86',9)}
+  const extra=side=>o.extra?.(side,front)
+  // From the far side to the near one.
+  const f=1-near
+  extra('far')
+  arm(f)
+  if(front){mane();pack()}
+  leg(f);leg(near)
+  if(front){body();straps()}else{body();pack()}
+  skull()
+  if(!front)mane()
+  extra('middle')
+  arm(near)
+  extra('near')
+}
+return {line,skin,paper,ink,both,egg,cloth,limb,bar,shoe,crown,figure}
+})()
 const models=Object.assign({},// art/street.js
 (()=>{
 const {signalReach}={"signalReach":540}
@@ -143,23 +354,6 @@ function trunk(p){
     for(let i=0;i<8;i++)p.poly([r1[i],r1[(i+1)%8],[x-60,y,z+.92*r]],'vegetationFill',0,1.07+i*.025)
   }
 }
-function person(p){
-  function limb(points,c,w){p.line(points,'#293d51',w+18);p.line(points,c,w)}
-  for(const side of [-p.sy,p.sy]){
-    const x=side*278,y=side*81
-    limb([[0,y,828],[side*198,y,446],[x,y,102]],'#405878',130)
-    limb([[x-42,y,86],[x+91,y,86]],'#f9ebca',112)
-  }
-  p.cyl(0,0,787,179,486,'#e86b36',14)
-  p.cyl(14,0,1273,97,106,'#ecb28c',11)
-  p.cyl(23,0,1359,157,220,'#f6c49e',10)
-  p.cyl(2,0,1532,174,91,'#403c46',15)
-  p.box(-176,-114,1402,96,228,183,'#423d45',10)
-  if(p.sx<0)p.box(-228,-134,834,120,268,341,'#367d86',10)
-  const y=p.sy*181
-  limb([[0,y,1200],[-p.sy*110,y,987],[-p.sy*238,y,833]],'#f68846',100)
-  p.cyl(-p.sy*240,y,743,52,97,'#f8c8a5',10)
-}
 return {
   'road.straight'(p){
     p.box(-3600,-3600,-160,7200,7200,160,'roadFill',0)
@@ -191,7 +385,11 @@ return {
     for(let i=-600;i<750;i+=300)p.line([[-900,i,87.5-i/12],[900,i,87.5-i/12]],'sharedSeam',9)
   },
   'crossing.zebra'(p){
-    for(let j=0;j<9;j++)slab(p,-1500,-3400+j*800,5,3000,400,'laneMarking',6)
+    // As AtlasStriping.crossing lays them on a street of 7.2 m.
+    for(const s of [1,-1]){
+      for(let y=-2193.75;y<3400;y+=1125)slab(p,s>0?-1500:0,s>0?y:-y-450,5,1500,450,'laneMarking',6)
+      p.poly([[-70,-3247],[70,-3247],[70,-2767],[230,-2767],[0,-2347],[-230,-2767],[-70,-2767]].map(([x,y])=>[s*(x-750),s*y,5]),'laneMarking',6)
+    }
   },
   'traffic_control.marking.stop_line':p=>slab(p,-1500,-150,5,3000,300,'laneMarking',8),
   'drainage.trench'(p){for(let i=-900;i<900;i+=300)grate(p,i,-150,298,300)},
@@ -276,8 +474,7 @@ return {
     }
     if(p.sx>0)p.box(160,-205,3150,318,410,575,'#b4c5c2',18)
   },
-  'landscape.tree': trunk,
-  'people.walking':person
+  'landscape.tree': trunk
 }
 })(),
 // art/city.js
@@ -1101,12 +1298,13 @@ function lift(p,x,y,z,w,d,h) {
   else for(let i=0;i<3;i++) f.R(x+w*.2,z+h*(.3+i*.1),w*.6,h*.045,ink);
   p.box(x-96,y-96,z+h-169,w+192,d+192,169,steel,32);
 }
-function gable(p,w,d,eave,top,color,shadow) {
-  const x=w/2,y=d/2,t=top-76;
+// Seams of the roof about `seam` apart.
+function gable(p,w,d,eave,top,color,shadow,seam) {
+  const x=w/2,y=d/2,t=top-76,seams=Math.round(w/seam);
   for(const s of [-p.sy,p.sy]) {
     p.poly([[-x,0,t],[x,0,t],[x,s*y,eave],[-x,s*y,eave]],s>0?color:shadow,48);
-    for(let i=1;i<11;i++){
-      const u=w*i/11-x;
+    for(let i=1;i<seams;i++){
+      const u=w*i/seams-x;
       p.line([[u,0,t],[u,s*y,eave]],shadow,36);
     }
   }
@@ -1140,27 +1338,32 @@ function apartment(p) {
   lift(p,-2350,-1460,34341,4700,2920,1759);
 }
 function house(p) {
-  p.box(-3880,-3050,0,7760,6100,5530,wall,53);
-  for(const [f,u] of [[front(p,6100),3880],[side(p,7760),3050]]) {
-    const isFront=u===3880 && p.sy>0;
-    f.R(-u,0,u*2,2680,u===3880?'#d37954':'#a45239',28);
+  const {widthMm,depthMm,heightMm}=p.size,w=widthMm-600,d=depthMm-720,floors=1+Math.round((heightMm-4590)/2750);
+  const wallTop=2780+(floors-1)*2750;
+  p.box(-w/2,-d/2,0,w,d,wallTop,wall,53);
+  for(const [f,u,main] of [[front(p,d),w/2,true],[side(p,w),d/2,false]]) {
+    const isFront=main&&p.sy>0;
+    f.R(-u,0,u*2,2680,main?'#d37954':'#a45239',28);
     f.R(-u,0,u*2,302,'#957f72');
     f.B(-u,2640,u*2,176,185,white,36);
-    const hw=u===3880?2310:1770;
-    for(const sign of [-1,1]) {
-      const left=sign*u*.5-hw/2;
-      pane(f,left,3300,hw,1510,3,51);
-      f.B(left-115,3180,hw+230,140,166,sand);
-      if(isFront&&sign===1) entry(f,u*.5,1670,2180,326);
-      else pane(f,left,708,hw,1340,2,50,sign>0?'#ffcb6b':glass);
+    const n=Math.max(2,Math.round(2*u/(main?3880:3050))),bay=2*u/n,hw=bay-(main?1570:1280);
+    for(let i=0;i<n;i++) {
+      const at=-u+(i+.5)*bay,left=at-hw/2,last=i===n-1;
+      for(let k=1;k<floors;k++){
+        const z=(k-1)*2750;
+        pane(f,left,3300+z,hw,1510,3,51);
+        f.B(left-115,3180+z,hw+230,140,166,sand);
+      }
+      if(isFront&&last) entry(f,at,1670,2180,326);
+      else pane(f,left,708,hw,1340,2,50,last?'#ffcb6b':glass);
     }
-    f.R(-u,5290,u*2,240,deep);
+    f.R(-u,wallTop-240,u*2,240,deep);
   }
-  const g=side(p,7760);
-  g.poly([[-3050,5530],[0,7264],[3050,5530]],'#e2b782',45);
-  g.disk(0,6140,314,glass,66);
-  g.L([[-294,6140],[294,6140]],white,48);
-  gable(p,8360,6820,5510,7340,'#376d7c','#224953');
+  const g=side(p,w);
+  g.poly([[-d/2,wallTop],[0,wallTop+1734],[d/2,wallTop]],'#e2b782',45);
+  g.disk(0,wallTop+610,314,glass,66);
+  g.L([[-294,wallTop+610],[294,wallTop+610]],white,48);
+  gable(p,widthMm,depthMm,wallTop-20,heightMm,'#376d7c','#224953',760);
 }
 function office(p) {
   p.box(-6900,-5460,0,13800,10920,24850,ink,84);
@@ -1189,36 +1392,42 @@ function office(p) {
   }
 }
 function school(p) {
-  p.box(-11200,-4240,0,22400,8480,13200,'#ce7353',72);
-  const f=front(p,8480),s=side(p,22400);
-  for(let i=0;i<4;i++){
+  const {widthMm,depthMm,heightMm}=p.size,w=widthMm-500,d=depthMm-720,floors=Math.round((heightMm-1200)/3300),top=3300*floors;
+  p.box(-w/2,-d/2,0,w,d,top,'#ce7353',72);
+  const f=front(p,d),s=side(p,w);
+  // The stair stands in the middle, with rows of classrooms on both sides.
+  const wing=w/2-2400,rooms=Math.max(1,Math.round(wing/8800)),room=wing/rooms,ends=Math.max(2,Math.round(d/4240));
+  for(let i=0;i<floors;i++){
     const z=i*3300;
-    f.R(-11200,z,22400,420,sand);
-    s.R(-4240,z,8480,420,'#eab282');
-    for(const sign of [-1,1]){
-      const x=6720*sign-3650;
-      pane(f,x,z+930,7300,1790,6,75);
-      f.B(x-90,z+804,7480,141,156,white);
-      pane(s,sign*2100-1290,z+1100,2580,1550,2,77);
+    f.R(-w/2,z,w,420,sand);
+    s.R(-d/2,z,d,420,'#eab282');
+    for(const sign of [-1,1])for(let j=0;j<rooms;j++){
+      const wide=room-1500,x=(2400+room*(j+.5)-80)*sign-wide/2;
+      pane(f,x,z+930,wide,1790,Math.max(3,Math.round(wide/1217)),75);
+      f.B(x-90,z+804,wide+180,141,156,white);
     }
+    for(let j=0;j<ends;j++)pane(s,(j-(ends-1)/2)*(d/ends-40)-1290,z+1100,2580,1550,2,77);
   }
-  f.B(-2400,0,4800,13200,201,wall,65);
-  const center=front(p,8882);
+  f.B(-2400,0,4800,top,201,wall,65);
+  const center=front(p,d+402);
   if(p.sy>0){
     entry(center,0,3160,2610,147);
     center.R(-1820,3190,3640,1240,deep);
     center.T(0,3810,'학교',820,white);
-    for(let i=0;i<2;i++)pane(center,-1330,4880+i*2160,2660,1580,3,70);
-    center.disk(0,10880,1610,deep,42,32);center.disk(0,10880,1420,white,59,32);
-    for(let i=0;i<12;i++){
-      const a=tau*i/12;
-      center.L([[1190*cos(a),10880+1190*sin(a)],[1310*cos(a),10880+1310*sin(a)]],ink,75);
+    for(let i=0;i<(floors>3?floors-2:0);i++)pane(center,-1330,4880+i*2160,2660,1580,3,70);
+    if(floors>2){
+      const z=top-2320;
+      center.disk(0,z,1610,deep,42,32);center.disk(0,z,1420,white,59,32);
+      for(let i=0;i<12;i++){
+        const a=tau*i/12;
+        center.L([[1190*cos(a),z+1190*sin(a)],[1310*cos(a),z+1310*sin(a)]],ink,75);
+      }
+      center.L([[-570,z+490],[0,z],[850,z+600]],ink,132);
+      center.disk(0,z,148,coral);
     }
-    center.L([[-570,11370],[0,10880],[850,11480]],ink,132);
-    center.disk(0,10880,148,coral);
-  } else for(let i=0;i<4;i++)pane(center,-1390,950+i*3300,2780,1530,2,80);
-  flatRoof(p,22900,9200,13200);
-  lift(p,-2160,-1560,13437,4320,2950,963);
+  } else for(let i=0;i<floors;i++)pane(center,-1390,950+i*3300,2780,1530,2,80);
+  flatRoof(p,widthMm,depthMm,top);
+  lift(p,-2160,-1560,top+237,4320,2950,963);
 }
 // The still picture of a public building. The ones that people place are drawn
 // by app/civic.js.
@@ -1246,25 +1455,28 @@ function hall(p) {
   lift(p,-9000,-6400,12000,4600,3600,2300);
 }
 function industrial(p) {
-  p.box(-7370,-4950,0,14740,9900,5790,'#adc7c6',56);
-  const f=front(p,9900),s=side(p,14740);
-  for(let i=1;i<18;i++) f.R(-7370+i*819,0,64,5790,'#77969d');
-  for(let i=1;i<12;i++) s.R(-4950+i*825,0,55,5790,'#6e8d99');
-  s.R(-4950,0,9900,741,ink);
-  f.R(-7370,0,14740,741,ink);
-  for(const sign of [-1,1]){
-    const x=sign*3550-2420;
+  const {widthMm,depthMm,heightMm}=p.size,w=widthMm-660,d=depthMm-700,eave=heightMm-2110,up=eave-5790;
+  p.box(-w/2,-d/2,0,w,d,eave,'#adc7c6',56);
+  const f=front(p,d),s=side(p,w),ribs=Math.round(w/819),sideRibs=Math.round(d/825);
+  for(let i=1;i<ribs;i++) f.R(-w/2+i*Math.round(w/ribs),0,64,eave,'#77969d');
+  for(let i=1;i<sideRibs;i++) s.R(-d/2+i*Math.round(d/sideRibs),0,55,eave,'#6e8d99');
+  s.R(-d/2,0,d,741,ink);
+  f.R(-w/2,0,w,741,ink);
+  const doors=Math.max(1,Math.round(w/7100)),apart=Math.round(w/doors)-270;
+  for(let j=0;j<doors;j++){
+    const x=(j-(doors-1)/2)*apart-2420;
     if(p.sy>0){
       f.R(x-230,0,5300,4700,ink,54);
       f.R(x,0,4840,4370,'#7294a4');
       for(let i=1;i<10;i++)f.R(x,i*446,4840,50,'#d9e1ce');
       f.B(x-360,4650,5560,384,282,sun,65);
-    }else pane(f,x,3140,4840,1310,4,75);
+    }else pane(f,x,3140+up,4840,1310,4,75);
   }
-  pane(s,-4080,3310,8160,1260,7,66);
-  s.poly([[-4950,5790],[0,7824],[4950,5790]],'#96b7b6',41);
-  for(let i=0;i<4;i++) s.R(-1020,6140+i*162,2040,83,ink);
-  gable(p,15400,10600,5790,7900,'#507998','#31586f');
+  const wide=d-1740;
+  pane(s,-wide/2,3310+up,wide,1260,Math.round(wide/1166),66);
+  s.poly([[-d/2,eave],[0,eave+2034],[d/2,eave]],'#96b7b6',41);
+  for(let i=0;i<4;i++) s.R(-1020,eave+350+i*162,2040,83,ink);
+  gable(p,widthMm,depthMm,eave,heightMm,'#507998','#31586f',1400);
 }
 function storefront(p){
   p.box(-2850,-275,0,5700,373,3100,ink,33);
@@ -1581,20 +1793,25 @@ function quarter(p, radius, half, road, inside=false){
 }
 
 function alley(p){
-  p.box(-3000,-1800,-120,6000,3600,120,'roadFill',0)
+  const {widthMm:w,depthMm:d}=p.size,x0=-w/2,side=d/2-360
+  p.box(x0,-d/2,-120,w,d,120,'roadFill',0)
   for(const s of sides){
-    rect(p,-3000,s*1620-180,1,6000,360,'#939d9f')
-    for(let x=-3000;x<3000;x+=600)
-      line(p,[[x,s*1440],[x,s*1800]],2,'#727e88',12)
-    for(let x=-2860;x<3000;x+=1000)
-      rect(p,x,s*1320-37,3,630,74,'#f3c96b')
+    rect(p,x0,s*(d/2-180)-180,1,w,360,'#939d9f')
+    for(let x=x0;x<w/2;x+=600)
+      line(p,[[x,s*side],[x,s*d/2]],2,'#727e88',12)
+    for(let x=x0+140;x+630<=w/2;x+=1000)
+      rect(p,x,s*(d/2-480)-37,3,630,74,'#f3c96b')
   }
   // Faded red runner with cream diamond insets along one edge.
-  rect(p,-3000,-1200,1,6000,475,'#b56f61')
-  for(let x=-2700;x<3000;x+=600)
-    flat(p,[[x-155,-963],[x,-1110],[x+155,-963],[x,-816]],3,'#e6b38d')
-  for(const x of [-2060,840]) for(const offset of [0,290])
-    line(p,[[x+offset,30],[x+offset+255,360],[x+offset,690]],3,'#e9e2cd',76)
+  const runner=-d/2+600
+  if(d>=3000){
+    rect(p,x0,runner,1,w,475,'#b56f61')
+    for(let x=x0+300;x+155<=w/2;x+=600)
+      flat(p,[[x-155,runner+237],[x,runner+90],[x+155,runner+237],[x,runner+384]],3,'#e6b38d')
+  }
+  const middle=d>=3000?d/2-1440:0
+  for(let at=x0+940;at+545<=w/2;at+=2900)for(const offset of [0,290])
+    line(p,[[at+offset,middle-330],[at+offset+255,middle],[at+offset,middle+330]],3,'#e9e2cd',76)
 }
 
 function busLane(p){
@@ -1869,6 +2086,7 @@ return {
 (()=>{
 'use strict';
 
+const body=anatomy;
 // All silhouettes are generated from millimetre design coordinates, including the bicycle spokes.
 const ink='#283d50', dark='#192e3b', steel='#73929a', ice='#dae9e8', paper='#fffaf1';
 const jade='#147e79', leaf='#4f9e69', lime='#93c85d', yellow='#ffbf43', red='#e45941';
@@ -2027,28 +2245,6 @@ function motorcycle(p){
   stroke(p,arch,red,39);
 }
 
-// Five poses share a head, cuffs, hands and shoes. Foreground arms and wheels are layered last.
-const skin='#f1b589',hair='#453c42';
-function head(p,x,z,cap=false){
-  p.cyl(x,0,z-57,83,99,skin,9);
-  p.cyl(x+12,0,z,144,181,skin,12);
-  p.cyl(x-16,0,z+140,158,127,hair,12);
-  if(p.sx<0)p.box(x-154,-94,z+43,69,188,141,hair,10);
-  if(cap){
-    p.cyl(x-12,0,z+208,164,59,'#3b7984',8);
-    p.box(x+52,-147,z+199,180,294,26,'#48918f',8);
-  }
-}
-function arm(p,y,path,c){
-  const pts=path.map(([x,z])=>[x,y,z]);
-  stroke(p,pts,c,96);
-  const [x,,z]=pts.at(-1);
-  p.cyl(x,y,z-62,52,98,skin,8);
-}
-function shoe(p,x,y,z){
-  stroke(p,[[x-38,y,z],[x+105,y,z]],paper,109);
-  p.line([[x-48,y,z-52],[x+122,y,z-52]],ink,23);
-}
 // The cranks stay opposite each other as the camera crosses the frame.
 function pedal(p,side){
   const x=-93+60*side,z=317-104*side,y=side*114;
@@ -2056,128 +2252,23 @@ function pedal(p,side){
   p.box(x-47,y-61,z-12,94,122,24,ink,8);
   p.layer('rider-leg'+side);
   const knee=side>0?[-27,y,678]:[73,y,772];
-  stroke(p,[[-246,side*90,1010],knee,[x-60,y,z+73]],'#354e62',123);
-  shoe(p,x-60,y,z+73);
+  body.shoe(p,[x-50,y,z+66],body.paper);
+  body.limb(p,[[-240,side*84,1000,86],[...knee,62],[x-56,y,z+110,48]],'#354e62');
   p.layer('frame'+side);
 }
 function cyclist(p){
   p.layer('rider-body');
-  const jacket='#eb6549';
+  const jacket='#eb6549',head=[104,0,1650];
   const reach=side=>{
-    stroke(p,[[-26,side*154,1375],[73,side*220,1132],[375,side*267,1021]],jacket,96);
-    p.cyl(375,side*267,968,54,103,skin,8);
+    body.egg(p,[386,side*232,1024],[40,34,38],body.skin);
+    body.limb(p,[[-8,side*160,1398,56],[96,side*216,1170,46],[352,side*234,1042,37]],jacket);
   };
   reach(-p.sy);
-  stroke(p,[[-235,0,1079],[-26,0,1361]],jacket,306,17);
-  p.cyl(6,0,1428,125,51,paper,11);
-  head(p,62,1520,true);
+  body.limb(p,[[0,0,1420,50],[86,0,1570,44]],body.skin);
+  body.cloth(p,[[-240,0,968,118,156],[-170,0,1130,112,146],[-60,0,1330,106,166],[-10,0,1420,82,170],[24,0,1478,50,64]],jacket);
+  body.crown(p,head,[96,86,122],'cap',{hair:'#4a3a37',cap:'#48918f'});
   reach(p.sy);
   p.layer('basket');
-}
-function walkingPose(p,kind){
-  const run=kind==='run', baby=kind==='stroller';
-  const x=baby?-617:run?-44:-30;
-  const h=(baby?1660:run?1650:1690)-267;
-  const jacket=run?'#eb6549':baby?'#46a393':'#536cbb';
-  const trousers=run?'#354e62':'#404965';
-  for(const sign of [-p.sy,p.sy]){
-    const y=sign*86;
-    const [knee,ankle]=run?(sign>0?[[254,639],[339,74]]:[[-159,503],[-475,405]]):
-      baby?[[x+sign*128,475],[x+sign*253,74]]:[[x+26,470],[x,74]];
-    stroke(p,[[x,y,819],[knee[0],y,knee[1]],[ankle[0],y,ankle[1]]],trousers,123);
-    shoe(p,ankle[0],y,ankle[1]);
-  }
-  const bodyTop=x+(run?114:0);
-  const raise=sign=>{
-    const path=baby?[[x,1216],[x+127,982],[x+329,1004]]:
-      run?[[bodyTop,1213],[x-211*sign,1034],[x-288*sign,sign>0?873:1227]]:
-      sign>0?[[x,1224],[x+41,923],[x+14,732]]:[[x,1224],[x+128,956],[x+285,1162]];
-    arm(p,sign*183,path,jacket);
-    if(!run&&!baby){
-      if(sign>0){
-        p.line([[x-88,220,591],[x,220,743],[x+132,220,591]],'#845236',24);
-        p.box(x-168,148,300,367,172,296,'#e9a644',12);
-        p.box(x-168,144,566,367,181,38,'#f6c671',10);
-      }else p.box(x+256,-239,1148,54,116,192,dark,10);
-    }
-  };
-  raise(-p.sy);
-  if(run){
-    stroke(p,[[x,0,864],[bodyTop,0,1181]],jacket,324,17);
-    p.cyl(x,0,767,166,105,'#40516a',11);
-    p.line([[x-69,p.sy*151,924],[bodyTop-66,p.sy*151,1201]],'#ffd092',36);
-  }else{
-    p.cyl(x,0,769,187,45,baby?'#287476':'#354682',9);
-    p.cyl(x,0,811,184,h-894,jacket,13);
-  }
-  p.cyl(bodyTop,0,h-105,130,51,run?yellow:paper,11);
-  head(p,bodyTop+(run?61:0),h,run);
-  raise(p.sy);
-}
-function seated(p,chair){
-  const x=chair?-151:-203, z=chair?503:414;
-  const near=p.sy;
-  if(chair){
-    wheel(p,-185,-near*308,322,34,12);
-    wheel(p,357,-near*257,105,21);
-    p.box(-372,-273,426,538,546,77,ink,12);
-    p.box(286,-216,137,291,432,51,steel,11);
-    for(const y of [-224,224])stroke(p,[[-262,y,435],[216,y,224],[345,y,214]],jade,44);
-  }else{
-    for(const xx of [-350,14])for(const y of [-170,170])p.box(xx-22,y-22,0,44,44,369,steel,10);
-    p.box(-411,-246,351,536,492,63,'#c08b57',11);
-  }
-  const back=()=>{
-    if(!chair)return;
-    p.box(-376,-256,z,62,512,398,'#206e7a',12);
-    for(const y of [-229,229])stroke(p,[[-331,y,816],[-331,y,980],[-499,y,980]],ink,36);
-  };
-  if(p.sx>0)back();
-  for(const sy of [-near,near]){
-    const y=99*sy,k=chair?233:162,b=chair?371:221;
-    stroke(p,[[x,y,z+54],[k,y,z+41],[b,y,chair?247:74]],'#3e5675',125);
-    shoe(p,b,y,chair?249:74);
-  }
-  const support=sign=>{
-    if(chair)stroke(p,[[-290,sign*238,z+227],[137,sign*238,z+227],[137,sign*238,z]],ink,48);
-    arm(p,sign*181,[[x,z+414],[x+12,z+264],[x+239,z+220]],chair?'#f3a33b':'#aa76b4');
-  };
-  support(-near);
-  p.cyl(x,0,z+35,176,454,chair?'#f4a542':'#a375b5',13);
-  p.cyl(x,0,z+461,136,39,paper,9);
-  head(p,x+31,(chair?1390:1290)-267);
-  if(p.sx<0)back();
-  support(near);
-  if(chair){
-    wheel(p,-185,near*310,322,34,14);
-    p.line(ring(-185,near*331,322,247),ice,21);
-    wheel(p,357,near*257,105,21);
-  }
-}
-function stroller(p){
-  function pram(){
-    for(const sign of [-p.sy,p.sy]){
-      const y=sign*299;
-      for(const x of [42,828])wheel(p,x,y,132,22);
-      stroke(p,[[-288,y,1001],[-117,y,905],[815,y,144]],steel,36);
-      stroke(p,[[49,y,132],[780,y,673]],ink,42);
-    }
-    stroke(p,[[-288,-299,1001],[-288,299,1001]],ink,44);
-    p.box(73,-288,282,681,576,120,'#425773',11);
-    p.box(37,-320,511,833,640,226,'#c76949',12);
-    p.box(20,-334,706,875,668,61,'#ffb67a',12);
-    p.box(103,-241,765,665,482,18,'#684e51',10);
-    const arc=[[319,767],[331,1001],[504,1165],[753,1119],[909,933],[909,760]];
-    const side=face(p,'y',p.sy*324);
-    side.poly(arc,'#f29056',12);
-    for(let j=0;j<arc.length-1;j++){
-      const [ax,az]=arc[j],[bx,bz]=arc[j+1];
-      if((bz-az)*p.dx*p.runPerRise>(bx-ax))continue;
-      p.poly([[ax,-324,az],[bx,-324,bz],[bx,324,bz],[ax,324,az]],j%2?'#ffb271':'#ff9757',12);
-    }
-    for(const [x,z] of arc.slice(1,4))p.line([[785,p.sy*324,782],[x,p.sy*324,z]],'#c26342',14);
-  }
-  if(p.sx>0){walkingPose(p,'stroller');pram();}else{pram();walkingPose(p,'stroller');}
 }
 
 function stopDisplay(p){
@@ -2204,21 +2295,26 @@ function stopDisplay(p){
   p.box(-520,-145,2474,1040,290,56,'#28a198',12);
 }
 function platform(p){
-  p.box(-3000,-1300,0,6000,2600,150,'sidewalkFill',19);
-  for(let x=-3000;x<3000;x+=600){
-    p.line([[x,-1295,150],[x,1295,150]],'sharedSeam',12);
-    p.box(x,1080,150,600,220,0,'curbFill',10);
+  const {widthMm:w,depthMm:d}=p.size,kerb=d/2-220,stops=Math.max(1,Math.round(w/6000));
+  p.box(-w/2,-d/2,0,w,d,150,'sidewalkFill',19);
+  for(let x=-w/2;x<w/2;x+=600){
+    p.line([[x,5-d/2,150],[x,d/2-5,150]],'sharedSeam',12);
+    p.box(x,kerb,150,600,220,0,'curbFill',10);
   }
-  for(const y of [-700,-100,500,1080])p.line([[-3000,y,150],[3000,y,150]],'sharedSeam',13);
-  for(let i=-4;i<4;i++){
-    const x=i*300;
-    p.box(x,721,150,300,300,0,'tactileFill',8);
-    for(const u of [58,150,242])for(const v of [798,930])p.poly(p.ring(x+u,v,150,26,8),'#ce8d24',0);
+  const rows=[kerb];
+  for(let y=d/2-800;y>300-d/2;y-=600)rows.unshift(y);
+  for(const y of rows)p.line([[-w/2,y,150],[w/2,y,150]],'sharedSeam',13);
+  const middle=Array.from({length:stops},(_,i)=>((i+.5)/stops-.5)*w);
+  for(const at of middle)for(let i=-4;i<4;i++){
+    const x=at+i*300;
+    p.box(x,d/2-579,150,300,300,0,'tactileFill',8);
+    for(const u of [58,150,242])for(const v of [d/2-502,d/2-370])p.poly(p.ring(x+u,v,150,26,8),'#ce8d24',0);
   }
-  p.line([[-2900,609,150],[2900,609,150]],jade,53);
-  for(const x of [-1950,1950]){
-    p.poly([[x-155,18,150],[x+155,18,150],[x,290,150]],jade,0);
-    p.line([[x,-322,150],[x,50,150]],jade,116);
+  p.line([[100-w/2,d/2-691,150],[w/2-100,d/2-691,150]],jade,53);
+  for(const at of middle)for(const side of [-1950,1950]){
+    const x=at+side*Math.min(1,w/stops/6000);
+    p.poly([[x-155,d/2-1282,150],[x+155,d/2-1282,150],[x,d/2-1010,150]],jade,0);
+    p.line([[x,Math.max(200-d/2,d/2-1622),150],[x,d/2-1250,150]],jade,116);
   }
 }
 function taxiStand(p){
@@ -2288,8 +2384,10 @@ function fence(p){
     f.rect(a+377,508,406,155,'#1b8076',10);
     f.rect(a+455,572,250,26,ice);
   }
-  for(const z of [241,921])p.box(-1740,-36,z,3480,72,66,'metalFill',12);
-  for(const x of across(p,[-1740,-580,580,1740])){
+  // The post between two panels stands on the joint and belongs to the panel that begins there.
+  const sides=p.joined?.sides||0,start=sides&4?-1800:-1740,end=sides&1?1756:1740;
+  for(const z of [241,921])p.box(start,-36,z,end-start,72,66,'metalFill',12);
+  for(const x of across(p,sides&1?[start,-580,580]:[start,-580,580,1740])){
     p.box(x-60,-88,0,120,176,94,ink,10);
     p.box(x-44,-44,94,88,88,963,'#427175',11);
     p.cyl(x,0,827,53,47,yellow,7);
@@ -2406,29 +2504,187 @@ function treeSupport(p){
   }
   for(const z of [1300,1455])p.line(p.ring(0,0,z,213,16).concat([[213,0,z]]),ink,49);
 }
-function hedge(p){
-  const sites=[];
-  for(let i=0;i<6;i++){
-    const x=-846+i*338;
-    p.cyl(x,0,0,51,319,'#886a45',9);
-    for(const y of [-138,138])sites.push([x,y,i]);
-  }
-  for(const [x,y,i] of farFirst(p,sites)){
-    crown(p,x,y,137,251,732+(i%3)*28,i%2?'#478c53':'#5a9c59');
-    crown(p,x,y,740,240,340-(i%3)*31,i%2?'#6caf68':'#85b960');
-  }
+// Plants that go on from one piece to the next. `p.joined` tells the sides that
+// touch a piece of the same kind (1 +x, 2 +y, 4 -x, 8 -y) and which of the three
+// patterns to use, so that a long row does not repeat itself every two metres.
+// Both draw their own outer line, 'outerStroke', and leave it out where they go on.
+const patterns=3;
+function chance(seed){
+  let n=Math.imul(seed+1,2654435761)>>>0;
+  return ()=>{
+    n=(n+0x6d2b79f5)>>>0;
+    let t=Math.imul(n^n>>>15,1|n);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
 }
-function grass(p){
-  p.box(-1250,-1250,0,2500,2500,48,'#92c770',13);
-  for(let i=0;i<48;i++){
-    const x=(i*937%2141)-1070,y=(i*773%2029)-1014;
-    const c=['#78b25f','#aad37e','#8abe66','#7fb269'][i%4];
-    p.poly(p.ring(x,y,48,57+i%5*27,6),c,0);
-    if(i%2){
-      p.line([[x-43,y,74],[x,y,48],[x+18,y+32,80]],'#57965c',14);
-      p.line([[x+14,y-52,72],[x,y,48]],'#d7e58e',13);
-    }
+// Leaves stand out in small bows between a and b. The line comes back to zero at
+// both ends, which is where the next piece begins.
+function bows(rnd,a,b,wide,high){
+  const n=Math.max(1,Math.round((b-a)/wide)),cuts=[a];
+  for(let i=1;i<n;i++)cuts.push(a+(b-a)*(i+(rnd()-.5)*.62)/n);
+  cuts.push(b);
+  return cuts.slice(1).map((to,i)=>({from:cuts[i],to,high:high*(.6+rnd()*.7)}));
+}
+const along=(list,steps=4)=>list.flatMap(({from,to,high},i)=>
+  Array.from({length:steps+(i===list.length-1)},(_,k)=>[from+(to-from)*k/steps,high*Math.sin(Math.PI*k/steps)]));
+// A row of shrubs grown together: a round back, leafy bows and the stems below.
+const hedgeSection=[[-205,250],[-312,330],[-352,580],[-318,820],[-205,975],[0,1020],[205,975],[318,820],[352,580],[312,330],[205,250]];
+function hedge(p){
+  const {sides=0,pattern=0}=p.joined||{},rnd=chance(pattern*31+7);
+  const open=s=>!(sides&(s>0?1:4)),reach=s=>s*(open(s)?1030:1106);
+  const near=p.sy,side=Math.abs(p.dy)>.12,facing=s=>open(s)&&s*p.dx>.12;
+  // World offset for a step across the picture, to push a line outwards.
+  const push=(q,right,up)=>[q[0]+p.dy*right/1.732,q[1]-p.dx*right/1.732,q[2]+up/p.lift];
+  const flat=([x,y,z])=>[(x*p.dy-y*p.dx)*.866,(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift];
+  // Round shrubs side by side: the back dips where two of them meet, never at the
+  // end of a piece. There the back is level, so every pattern goes on into every other.
+  const [cuts,tall]=[[[-560,470],30],[[-330,640],-45],[[-690,260],55]][pattern];
+  const swell=x=>{
+    const [a,b]=cuts,dip=165,c=(a+b)/2;
+    if(x>a&&x<b)return tall-(tall+dip)*Math.abs((x-c)*2/(b-a))**2.4;
+    const far=x<a?(x+1100)/(a+1100):(1100-x)/(1100-b);
+    return -dip*Math.max(0,Math.min(1,far))**2.4;
+  };
+  // The ends are round as well.
+  const all=[-1,1].flatMap(s=>hedgeSection.map(([y,z])=>({s,q:[reach(s)-(open(s)?s*(Math.abs(y)*.22+Math.max(0,z-820)*.55):0),y,z]}))).map(v=>({...v,at:flat(v.q)}));
+  const order=all.slice().sort((a,b)=>a.at[0]-b.at[0]||a.at[1]-b.at[1]);
+  const turn=(o,a,b)=>(a.at[0]-o.at[0])*(b.at[1]-o.at[1])-(a.at[1]-o.at[1])*(b.at[0]-o.at[0]);
+  const half=list=>list.reduce((h,v)=>{while(h.length>1&&turn(h.at(-2),h.at(-1),v)<=1)h.pop();h.push(v);return h},[]).slice(0,-1);
+  const hull=[...half(order),...half(order.reverse())];
+  // Group the outline into its long sides and its two ends, so that the bows
+  // run on across the short edges of the section.
+  const first=hull.findIndex((v,k)=>v.s!==hull.at(k-1).s),ring=[...hull.slice(first),...hull.slice(0,first)];
+  const body=[],outer=[];
+  let run=null;
+  const stretch=(list,shown,wide,high,grown)=>{
+    const far=[0];
+    for(let i=1;i<list.length;i++)far.push(far[i-1]+Math.hypot(list[i].at[0]-list[i-1].at[0],list[i].at[1]-list[i-1].at[1]));
+    const l=far.at(-1);
+    if(l<1)return;
+    const line=along(bows(rnd,0,l,wide,high),5).map(([t,h])=>{
+      let i=1;
+      while(i<far.length-1&&far[i]<t)i++;
+      const u=(t-far[i-1])/(far[i]-far[i-1]),v=list[i-1],w=list[i],k=1/(far[i]-far[i-1]);
+      const q=v.q.map((c,j)=>c+(w.q[j]-c)*u);
+      if(grown)q[2]+=swell(q[0])-swell(list[0].q[0])*(1-t/l)-swell(list.at(-1).q[0])*t/l;
+      return push(q,(w.at[1]-v.at[1])*k*h,(w.at[0]-v.at[0])*k*h);
+    });
+    body.push(...line);
+    if(!shown){run=null;return}
+    if(!run)outer.push(run=[]);
+    run.push(...line);
+  };
+  let cap=[ring[0]],ridge=[0,1020];
+  for(let k=1;k<=ring.length;k++){
+    const v=ring[k%ring.length];
+    if(k<ring.length&&v.s===cap[0].s){cap.push(v);continue}
+    stretch(cap,open(cap[0].s),255,72);
+    const low=cap.at(-1).q[2]<400&&v.q[2]<400;
+    stretch([cap.at(-1),v],true,low?230:205,low?46:62,!low);
+    if(!low)ridge=[v.q[1],v.q[2]];
+    cap=[v];
   }
+  if(outer.length>1&&run===outer.at(-1)&&open(ring[0].s))outer[0]=[...outer.pop(),...outer[0]];
+  // Stems stand in pairs, bent towards each other, and go up into the leaves.
+  for(let i=0;i<4;i++)for(const side of [-1,1]){
+    const x=-825+i*550+side*(52+rnd()*26)+(rnd()-.5)*60,y=near*(70+rnd()*50),lean=side*46;
+    const foot=[[x-30,y,0],[x+30,y,0],[x+lean+24,y,420],[x+lean-24,y,420]];
+    p.poly(foot,'#8a6b47',0);
+    p.line([foot[3],foot[0],foot[1],foot[2]],'#5f452c',15);
+  }
+  p.poly(body,'#7fb963',0);
+  const on=(s,t)=>{ // a place on the near side, t from the hem to the ridge
+    const k=Math.min(4.999,t*5),i=Math.floor(k),[a,b]=[hedgeSection[10-i],hedgeSection[9-i]];
+    return [s,near*(a[0]+(b[0]-a[0])*(k-i)),a[1]+(b[1]-a[1])*(k-i)];
+  };
+  if(side){
+    const x0=reach(-1),x1=reach(1);
+    p.poly([[x0,near*205,265],[x1,near*205,265],[x1,near*312,330],[x1,near*352,580],...along(bows(rnd,x0,x1,310,70)).reverse().map(([x,h])=>[x,near*325,780+h]),[x0,near*352,580],[x0,near*312,330]],'#5c9c57',0);
+  }
+  // A clump of leaves is a few bows that lean on each other, higher in the middle.
+  const clump=(at,w,n,line=14)=>{
+    const points=[];
+    for(let k=0;k<n;k++)for(let j=0;j<6;j++){
+      const t=Math.PI*j/5,u=(k-(n-1)/2)*w*.9,rise=-Math.abs(k-(n-1)/2)*w*.34;
+      points.push(at(u-Math.cos(t)*w*.47,rise+Math.sin(t)*w*.5));
+    }
+    p.line(points,'#33633d',line);
+  };
+  const rows=[[.2,150,2,.72],[.4,165,3,.8],[.66,185,3,.86],[.9,170,2,.55]];
+  if(side)rows.forEach(([t,w,n,often],j)=>{
+    const count=j%2?4:5,gap=2040/count;
+    for(let i=0;i<count;i++){
+      const x=-1020+gap*(i+.5)+(rnd()-.5)*gap*.38,size=w*(.85+rnd()*.3),q=on(x,Math.min(.97,t+(rnd()-.5)*.1));
+      if(rnd()>often||Math.abs(x)+size*n*.45>1080||t>.5&&cuts.some(c=>Math.abs(c-x)<230))continue;
+      clump((u,v)=>push(q,u,v),size,n);
+    }
+  });
+  // Below a dip the leaves of the nearer shrub stand in front of the other.
+  if(side)cuts.forEach((x,i)=>{
+    const turn=(i+pattern)%2?1:-1,q=[x,ridge[0],ridge[1]+swell(x)],n=3+(i+pattern)%2,points=[];
+    for(let k=0;k<n;k++)for(let j=0;j<(k===n-1?6:5);j++){
+      const t=k+j/5,out=Math.sin(Math.PI*j/5)*44;
+      points.push(push(q,turn*(t*t*17-out),12-t*112-out*.25));
+    }
+    p.line(points,'#33633d',16);
+  });
+  // Beyond the ridge only the upper bows of a few clumps show.
+  for(let i=0;i<3;i++){
+    const x=-700+i*690+(rnd()-.5)*230;
+    if((i+pattern)%3&&cuts.every(c=>Math.abs(c-x)>260))clump((u,v)=>push([x,-near*150,985],u,v),140+rnd()*30,2,12);
+  }
+  for(const s of [-1,1])if(facing(s))for(const [y,z,w,n] of [[-90,400,150,2],[120,600,165,2],[-70,800,150,2]])
+    clump((u,v)=>push([reach(s)-s*60,y+(rnd()-.5)*4,z],u,v),w,n);
+  for(const line of outer)p.line(line,'outerStroke',20);
+}
+// A lawn: short fine blades all over, closer together in some places than in others.
+// A lawn of any size. The pattern hangs on the lawn itself: pulling one side
+// adds grass there and leaves the rest where it was drawn.
+function grass(p){
+  const {sides=0,pattern=0}=p.joined||{},top=44,{widthMm:w=2500,depthMm:d=2500}=p.size||{},half=[w/2,d/2];
+  const right=(q,n,z=0)=>[q[0]+p.dy*n/1.414,q[1]-p.dx*n/1.414,q[2]+z];
+  const frame=[[1,0],[0,1],[-1,0],[0,-1]],body=[],outer=[];
+  let run=null;
+  frame.forEach(([a,b],i)=>{
+    const joined=sides&(1<<i),out=half[i%2]+(joined?6:0),r=half[1-i%2],z=a*p.dx+b*p.dy>1e-6?0:top;
+    const line=[-r,r].map(t=>[a*out-b*t,b*out+a*t,z]);
+    body.push(...line);
+    if(joined){run=null;return}
+    if(!run)outer.push(run=[]);
+    run.push(...line);
+  });
+  if(outer.length>1&&run===outer.at(-1)&&!(sides&1))outer[0]=[...outer.pop(),...outer[0]];
+  else if(outer.length===1&&!sides)outer[0].push(outer[0][0]);
+  p.poly(body,'#93c873',0);
+  const blades=[],single=w===2500&&d===2500;
+  // The same square of grass again and again would show, so three of them alternate.
+  const across=Math.max(1,Math.ceil(w/2500)),along=Math.max(1,Math.ceil(d/2500));
+  for(let i=0;i<across;i++)for(let j=0;j<along;j++){
+    const n=single?pattern:(i+j*2)%3,rnd=chance(n*17+3),cx=single?0:-w/2+1250+i*2500,cy=single?0:-d/2+1250+j*2500;
+    const within=(x,y,edge)=>Math.abs(x)<=half[0]-edge&&Math.abs(y)<=half[1]-edge;
+    for(let k=0;k<7;k++){
+      const x=cx+(rnd()-.5)*1700,y=cy+(rnd()-.5)*1700,r=200+rnd()*190;
+      if(within(x,y,r+30))p.poly(p.ring(x,y,top,r,9).map(([u,v,z],m)=>[u+(m%2?34:-26),v+(m%3?-22:30),z]),k%2?'#9fd17d':'#86bd68',0);
+    }
+    // Short blades side by side, a few to a patch, with quiet ground between the patches.
+    const seats=[];
+    for(let tries=0;seats.length<17&&tries<3000;tries++){
+      const x=(rnd()-.5)*2060,y=(rnd()-.5)*2060;
+      if(seats.every(([u,v])=>Math.hypot(u-x,v-y)>430))seats.push([x,y]);
+    }
+    seats.forEach(([x,y],m)=>{
+      const count=4+(m+n)%3,lean=(rnd()-.4)*30;
+      for(let k=0;k<count;k++){
+        const u=k-(count-1)/2,deep=(k%2?46:-30)+(rnd()-.5)*46,q=right([cx+x+p.dx*deep/1.414,cy+y+p.dy*deep/1.414,top],u*66+(rnd()-.5)*22);
+        const h=(108-Math.abs(u)*15)*(.8+rnd()*.4),bend=lean+u*9;
+        if(within(q[0],q[1],60))blades.push([q,right(q,bend*.3,h*.55),right(q,bend,h)]);
+      }
+    });
+  }
+  blades.sort(([a],[b])=>a[0]*p.dx+a[1]*p.dy-b[0]*p.dx-b[1]*p.dy)
+    .forEach((line,i)=>p.line(line,i%6===4?'#d3e78f':'#478750',9));
+  for(const line of outer)p.line(line,'outerStroke',20);
 }
 
 // The flat floors of the courts and the playground. What stands on them comes
@@ -2548,8 +2804,6 @@ function swing(p){
 
 return {
   'vehicle.truck':truck,'vehicle.bicycle':bicycle,'vehicle.motorcycle':motorcycle,
-  'people.standing':p=>walkingPose(p,'stand'),'people.running':p=>walkingPose(p,'run'),
-  'people.sitting':p=>seated(p,false),'people.wheelchair':p=>seated(p,true),'people.stroller':stroller,
   'transit.bus_stop.display':stopDisplay,'transit.bus_stop.platform':platform,
   'transit.taxi_stand':taxiStand,'transit.subway_entrance':subway,
   'street_furniture.fence':fence,'street_furniture.bench':bench,'street_furniture.bin':bin,
@@ -2835,19 +3089,19 @@ function warning(p,count,y,z){
 
 // The inset metal grille lies behind the two nearest glazed wind screens.
 function vent(p){
-  const {sx,sy}=p
-  p.box(-3800,-1300,0,7600,2600,295,stone,17)
-  p.box(-3800,-1300,295,7600,2600,55,'sidewalkFill',12)
-  for(let i=-4;i<=4;i++)p.line([[i*760,sy*1300,0],[i*760,sy*1300,295]],joint,10)
-  for(const v of [-650,0,650])p.line([[sx*3800,v,0],[sx*3800,v,295]],joint,10)
-  p.box(-3500,-1040,350,7000,2080,0,ink,14)
-  for(let i=-34;i<=34;i++)p.line([[i*100,-1030,350],[i*100,1030,350]],'#9aafb2',11)
-  for(let i=-4;i<=4;i++)p.line([[-3500,i*208,350],[3500,i*208,350]],'#657c85',9)
-  for(let i=-3500;i<=3500;i+=1000)p.line([[i,-1040,350],[i,1040,350]],steel,32)
-  for(const y of [-1040,0,1040])p.line([[-3500,y,350],[3500,y,350]],steel,32)
+  const {sx,sy}=p,w=p.size.widthMm,h=w/2,joints=Math.round(w/760),bars=Math.round(h/100)-4
+  p.box(-h,-1300,0,w,2600,295,stone,17)
+  p.box(-h,-1300,295,w,2600,55,'sidewalkFill',12)
+  for(let i=1;i<joints;i++)p.line([[i*w/joints-h,sy*1300,0],[i*w/joints-h,sy*1300,295]],joint,10)
+  for(const v of [-650,0,650])p.line([[sx*h,v,0],[sx*h,v,295]],joint,10)
+  p.box(300-h,-1040,350,w-600,2080,0,ink,14)
+  for(let i=-bars;i<=bars;i++)p.line([[i*100,-1030,350],[i*100,1030,350]],'#9aafb2',11)
+  for(let i=-4;i<=4;i++)p.line([[300-h,i*208,350],[h-300,i*208,350]],'#657c85',9)
+  for(let i=300-h;i<=h-300;i+=1000)p.line([[i,-1040,350],[i,1040,350]],steel,32)
+  for(const y of [-1040,0,1040])p.line([[300-h,y,350],[h-300,y,350]],steel,32)
   function screen(axis,side){
-    const along=axis==='y',radius=along?3650:1160,span=along?730:1160
-    const f=plane(p,axis,(along?1160:3650)*side)
+    const along=axis==='y',radius=along?h-150:1160,span=along?2*radius/Math.round(radius/365):1160
+    const f=plane(p,axis,(along?1160:h-150)*side)
     for(let u=-radius;u<radius;u+=span)pane(f,u+20,440,span-40,793,.43)
     for(let u=along?-radius:-radius+span;u<=(along?radius:0);u+=span){
       const [x,y]=f.at(u,0)
@@ -2858,8 +3112,8 @@ function vent(p){
   }
   screen('y',-sy);screen('x',-sx)
   function plaque(){
-    p.box(3450,-215,350,350,430,1100,'#bbc0bd',13)
-    const f=plane(p,'x',3800)
+    p.box(h-350,-215,350,350,430,1100,'#bbc0bd',13)
+    const f=plane(p,'x',h)
     f.rect(-105,406,210,994,sign,9)
     for(const [i,c] of [...'지하철환기구'].entries())f.label(0,1296-i*157,c,124)
   }
@@ -3236,16 +3490,26 @@ function gate(p){
 
 // Render each storey from the far columns forward, then wrap the two
 // visible elevations with independent scaffolds and translucent mesh.
+// Columns stand about 4 m apart, a bay of the scaffold is 2.4 m wide.
 function frame(p){
+  const {widthMm:w,depthMm:d,heightMm:h}=p.size
+  const floors=Math.round((h-1600)/3100),top=300+3100*floors
   const concrete='#c5c9c5',shadow='#75818b',wood='#bc855a'
   const posts=[]
-  for(const x of [-6300,-2100,2100,6300])for(const y of [-3900,0,3900])
-    posts.push({x,y})
+  const row=(length,gap)=>{
+    const n=Math.max(1,Math.round(length/gap))
+    return Array.from({length:n+1},(_,i)=>length*i/n-length/2)
+  }
+  const xs=row(w-1800,4200),ys=row(d-1800,3900)
+  // Nobody sees the columns deep inside a large building.
+  const near=(i,n,s)=>s>0?n-1-i:i
+  for(const [i,x] of xs.entries())for(const [j,y] of ys.entries())
+    if((near(i,xs.length,p.sx)<4||near(j,ys.length,p.sy)<3)&&(Math.abs(x)>1750||Math.abs(y)>1570))posts.push({x,y})
   posts.push({x:0,y:0,core:true})
   posts.sort((a,b)=>(a.x-b.x)*p.dx+(a.y-b.y)*p.dy)
-  const slab=z=>p.box(-6700,-4300,z,13400,8600,300,'roofFill',28)
+  const slab=z=>p.box(500-w/2,500-d/2,z,w-1000,d-1000,300,'roofFill',28)
   slab(0)
-  for(let floor=0;floor<3;floor++){
+  for(let floor=0;floor<floors;floor++){
     const z=300+floor*3100
     for(const {x,y,core} of posts){
       if(core){
@@ -3255,36 +3519,36 @@ function frame(p){
     }
     slab(z+2800)
   }
-  const top=9600
   for(const {x,y,core} of posts){
     if(core){
-      for(const [a,b] of [[-3350,540],[1890,-2110]]){
+      for(const [a,b] of [[Math.max(-3350,700-w/2),540],[Math.min(1890,w/2-3000),-2110]]){
         for(let i=0;i<3;i++)p.box(a,b+260*i,top,2300,220,230,wood,14)
         for(const dx of [390,1910])p.box(a+dx,b,top+230,80,740,28,steel,5)
       }
       continue
     }
-    for(const dx of [-150,150])p.line([[x+dx,y,top],[x+dx,y,10900]],'#a25c3e',37)
-    for(const z of [10020,10580])p.line([[x-150,y,z],[x+150,y,z]],'#a25c3e',25)
+    for(const dx of [-150,150])p.line([[x+dx,y,top],[x+dx,y,top+1300]],'#a25c3e',37)
+    for(const z of [top+420,top+980])p.line([[x-150,y,z],[x+150,y,z]],'#a25c3e',25)
   }
   for(const front of [true,false]){
-    const at=front?(u,z)=>[u,p.sy*4740,z]:(u,z)=>[p.sx*7140,u,z]
-    const bays=front?6:4,start=-1200*bays
+    const at=front?(u,z)=>[u,p.sy*(d/2-60),z]:(u,z)=>[p.sx*(w/2-60),u,z]
+    const bays=(front?w:d)/2400,start=-1200*bays
     for(let i=0;i<bays;i++){
       const a=start+i*2400,b=a+2400
-      if(i%2)for(const z of [3400,6500])
+      if(i%2)for(let z=3400;z<top;z+=3100)
         p.line([at(a,z),at(b,z+3100)],steel,48)
-      if(i>0)p.poly([at(a,3400),at(b,3400),at(b,10400),at(a,10400)],'glassFill',10,1,.54)
+      if(i>0)p.poly([at(a,3400),at(b,3400),at(b,top+800),at(a,top+800)],'glassFill',10,1,.54)
     }
     for(let i=0;i<=bays;i++){
       const u=start+i*2400
-      p.line([at(u,0),at(u,10700)],steel,62)
+      p.line([at(u,0),at(u,top+1100)],steel,62)
     }
-    for(const z of [3400,4950,6500,8050,9600,10100,10600])
-      p.line([at(start,z),at(-start,z)],z>9600?amber:steel,54)
+    for(let z=3400;z<=top;z+=1550)p.line([at(start,z),at(-start,z)],steel,54)
+    for(const z of [top+500,top+1000])p.line([at(start,z),at(-start,z)],amber,54)
     if(front&&p.sy>0){
-      p.poly([at(-2600,6980),at(2600,6980),at(2600,7780),at(-2600,7780)],cream,19)
-      p.text(0,4741,7380,'안 전 제 일',570,teal)
+      const z=top-2620
+      p.poly([at(-2600,z),at(2600,z),at(2600,z+800),at(-2600,z+800)],cream,19)
+      p.text(0,d/2-59,z+400,'안 전 제 일',570,teal)
     }
   }
 }
@@ -3694,6 +3958,311 @@ return {
   'landmark.trade_tower':trade,'landmark.jongno_tower':jongno,'landmark.national_assembly':assembly,
   'landmark.sungnyemun':sungnyemun,'landmark.gwanghwamun':gwanghwamun,'landmark.ddp':ddp
 }
+})(),
+// art/people.js
+(()=>{
+'use strict'
+// Everyone on foot, in a wheelchair, behind a pram or with a dog. Lengths in mm.
+const {line,both,egg,cloth,limb,bar,figure}=anatomy
+const dark='#2f3a46',steel='#73929a'
+const looks={
+  pack:{hair:'short',top:'jacket',pack:true,colours:{top:'#e86b36',low:'#405878',sleeve:'#f68846'}},
+  long:{hair:'long',top:'coat',colours:{top:'#7f97d8',low:'#404965',hair:'#5b4037',shoes:'#e9a644'}},
+  suit:{hair:'short',top:'jacket',colours:{top:'#4d617b',low:'#3b4b60',shoes:'#5d4a42'}},
+  skirt:{hair:'bob',top:'jacket',low:'skirt',colours:{top:'#f0c064',low:'#b4574b',hair:'#3d3436',shoes:'#f4efe2'}},
+  senior:{hair:'grey',top:'jacket',colours:{top:'#8aa38c',low:'#6b6257',hair:'#c4c9cc',shoes:'#5d4a42'}},
+  kid:{hair:'cap',top:'hood',pack:true,colours:{top:'#f2b233',low:'#3f6f8f',cap:'#e45941',pack:'#5b7fc4'}},
+  running:{hair:'cap',top:'vest',low:'shorts',colours:{top:'#eb6549',low:'#354e62',cap:'#48918f'}},
+  read:{hair:'bob',top:'hood',colours:{top:'#aa86c4',low:'#3e5675',hair:'#3d3436'}},
+  wheelchair:{hair:'short',top:'jacket',colours:{top:'#f4a542',low:'#3e5675'}},
+  stroller:{hair:'bun',top:'coat',colours:{top:'#46a393',low:'#404965'}},
+  dog:{hair:'tail',top:'hood',colours:{top:'#e9b44c',low:'#4a5d73',hair:'#5b4037'}}
+}
+const step=(x,hip=870)=>({x,hip,legs:[{knee:[x+118,500],ankle:[x+262,112],pitch:-.3},{knee:[x+8,465],ankle:[x-238,176],pitch:.62}],
+  arms:[[[x-120,1145],[x-190,945]],[[x+62,1130],[x+205,975]]],lean:36})
+const still=x=>({x,legs:[{knee:[x+12,474],ankle:[x+4,96]},{knee:[x+32,478],ankle:[x+50,96]}],
+  arms:[[[x-14,1100],[x+36,890]],[[x-14,1100],[x+36,890]]]})
+// The same body made smaller, with lines as thick as on the others.
+function smaller(p,k){
+  const at=([x,y,z])=>[x*k,y*k,z*k]
+  return {...p,poly:(v,...rest)=>p.poly(v.map(at),...rest),line:(v,c,w)=>p.line(v.map(at),c,w>40?w*k:w),
+    box:(x,y,z,w,d,h,...rest)=>p.box(x*k,y*k,z*k,w*k,d*k,h*k,...rest)}
+}
+// Things in the hands. side: -1 the right hand, 1 the left one.
+const held=(p,side,draw)=>part=>{if(part===(p.sy*side>0?'near':'far'))draw()}
+const bag=(p,x,y,z,w,d,h,colour)=>{p.box(x-w/2,y-d/2,z,w,d,h,colour,10);p.line([[x-w*.24,y,z+h],[x-w*.1,y,z+h+72],[x+w*.1,y,z+h+72],[x+w*.24,y,z+h]],'#6d4a34',24)}
+const cane=(p,x,y,top)=>limb(p,[[x-34,y,top-6,13],[x+22,y,top+12,13],[x+36,y,top-40,13],[x+62,y,14,12]],'#8a5a3c',9)
+
+function walker(p){
+  const x=-6,name=p.size?.look||'pack',look=looks[name],pose=step(x)
+  if(name==='kid'){
+    const q=smaller(p,.66)
+    figure(q,{...pose,look,big:1.3,arms:[[[x-130,1140],[x-250,985]],[[x+80,1140],[x+250,1050]]]})
+    return
+  }
+  if(name==='long')pose.extra=held(p,-1,()=>bag(p,x-190,-206,618,250,96,240,'#f0c064'))
+  if(name==='suit')pose.extra=held(p,-1,()=>bag(p,x-190,-206,622,330,84,236,'#8a5a3c'))
+  if(name==='senior')Object.assign(pose,{lean:92,nod:16,legs:[{knee:[x+92,484],ankle:[x+168,108],pitch:-.2},{knee:[x+8,470],ankle:[x-150,138],pitch:.4}],
+    arms:[[[x-60,1130],[x-90,930]],[[x+70,1110],[x+250,960]]],extra:held(p,1,()=>cane(p,x+276,176,930))})
+  figure(p,{...pose,look})
+}
+function standing(p){
+  const x=-20,name=p.size?.look||'phone',pose=still(x)
+  if(name==='phone'){
+    const phone=held(p,-1,()=>p.box(x+250,-172,1218,16,68,136,dark,8)),shopping=held(p,1,()=>bag(p,x+30,178,540,230,104,250,'#f0c064'))
+    figure(p,{...pose,look:looks.long,nod:14,arms:[[[x+72,1110],[x+232,1215],-40],pose.arms[1]],extra(part){phone(part);shopping(part)}})
+  }else if(name==='kid')figure(smaller(p,.66),{...pose,look:looks.kid,big:1.3})
+  else if(name==='senior')figure(p,{...pose,look:looks.senior,lean:70,nod:14,arms:[pose.arms[0],[[x+70,1110],[x+232,960]]],extra:held(p,1,()=>cane(p,x+258,176,930))})
+  else figure(p,{...pose,look:looks[name]})
+}
+function running(p){
+  const x=-10
+  figure(p,{x,lean:120,look:looks.running,hip:880,
+    legs:[{knee:[x-70,512],ankle:[x-420,462],pitch:1.35},{knee:[x+250,682],ankle:[x+190,286],pitch:.05}],
+    arms:[[[x+150,1070],[x+330,1190],-10],[[x-120,1110],[x-80,910],10]]})
+}
+function sitter(p,look,seat,feet,more={}){
+  const x=-150
+  figure(p,{x,hip:seat+85,sit:true,look,
+    legs:both.map(()=>({hip:[x+20,seat+82],knee:[x+400,seat+78],ankle:[x+430,feet+96]})),
+    arms:[[[x+50,seat+330],[x+262,seat+186]],[[x+50,seat+330],[x+262,seat+186]]],...more})
+}
+// Alone, someone sits on a block. On a bench its seat, 500 mm high, takes that place.
+function sitting(p){
+  const {look='read',seat='block'}=p.size||{},high=seat==='block'?440:500
+  if(seat==='block')p.box(-330,-215,0,400,430,high,'#c9cfcf',line)
+  sitter(p,looks[look],high,0)
+}
+
+function ring(x,y,z,r,n=30){return Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),y,z+r*Math.sin(i*2*Math.PI/n)])}
+function wheel(p,x,y,r,w,spokes){
+  if(spokes){
+    for(let i=0;i<spokes;i++){const a=2*Math.PI*i/spokes;p.line([[x,y,r],[x+(r-w)*Math.cos(a),y,r+(r-w)*Math.sin(a)]],steel,9)}
+    bar(p,ring(x,y,r,r-w/2),dark,w,8)
+  }else{p.poly(ring(x,y,r,r-w/2,20),dark,w);p.poly(ring(x,y,r,r*.5,16),'#dae9e8',8)}
+}
+function wheelchair(p){
+  const near=p.sy,seat=470,front=p.sx>0
+  const side=s=>{
+    // Frame, armrest and handle of one side.
+    const y=s*262
+    bar(p,[[-330,y,seat+520],[-330,y,seat+20],[110,y,seat+20],[250,y,190]],steel,34)
+    bar(p,[[-330,y,seat+230],[90,y,seat+230],[90,y,seat+20]],dark,30)
+    bar(p,[[-330,y,seat+500],[-450,y,seat+500]],dark,40)
+  }
+  const wheels=s=>{
+    wheel(p,300,s*250,88,44)
+    wheel(p,-150,s*306,300,34,14)
+  }
+  wheels(-near);side(-near)
+  const back=()=>p.box(-352,-246,seat+60,40,492,400,'#2f7480',10)
+  if(front)back()
+  p.box(-330,-246,seat-40,440,492,62,'#38505f',10)
+  p.box(262,-170,96,190,340,26,steel,9)
+  sitter(p,looks.wheelchair,seat+14,112,{arms:[[[-110,seat+300],[92,seat+262],52],[[-110,seat+300],[92,seat+262],52]]})
+  if(!front)back()
+  side(near);wheels(near)
+}
+function pram(p){
+  const near=p.sy
+  const side=s=>{
+    const y=s*232
+    wheel(p,170,y,118,40);wheel(p,690,y,96,40)
+    bar(p,[[-160,y,1020],[-60,y,930],[690,y,150]],steel,32)
+    bar(p,[[170,y,130],[560,y,560]],steel,28)
+  }
+  side(-near)
+  bar(p,[[-160,-232,1020],[-160,232,1020]],dark,40)
+  const shell=()=>{
+    cloth(p,[[430,0,400,180,150],[440,0,470,300,196],[450,0,690,370,214]],'#d9764f')
+    cloth(p,[[450,0,690,370,214]],'#7a5b57')
+    cloth(p,[[560,0,650,230,190],[620,0,742,190,176],[700,0,760,90,150]],'#ffd9a0')
+  }
+  const hood=()=>{
+    const rib=[[84,690],[92,820],[150,935],[250,1000],[360,1006],[450,960]]
+    const wall=s=>p.poly([...rib.map(([x,z])=>[x,s*214,z]),[330,s*214,690]],'#f29056',line,.92)
+    const strips=rib.slice(1).map((b,i)=>[rib[i],b])
+    wall(-near)
+    for(const [i,[a,b]] of (p.sx>0?strips:strips.slice().reverse()).entries())
+      p.poly([[a[0],-214,a[1]],[b[0],-214,b[1]],[b[0],214,b[1]],[a[0],214,a[1]]],i%2?'#f29056':'#ffa96d',line)
+    wall(near)
+  }
+  if(p.sx>0){hood();shell()}else{shell();hood()}
+  side(near)
+}
+function stroller(p){
+  const hands=[[-520,1112],[-250,1026],40]
+  const parent=()=>figure(p,{...step(-560),look:looks.stroller,arms:[hands,hands]})
+  if(p.sx>0){parent();pram(p)}else{pram(p);parent()}
+}
+// Three dogs. jindo: pricked ears, a tail curled over its back, 480 mm at the
+// shoulder. small: a white lap dog of 260 mm. big: a retriever of 580 mm.
+const breeds={jindo:{k:1,coat:'#f3dcae'},small:{k:.56,coat:'#ffffff'},big:{k:1.2,coat:'#e3b26a'}}
+function dog(pen0,x,y,kind){
+  const {k,coat}=breeds[kind],p=smaller(pen0,k),near=p.sy,front=p.sx>0,fluff=kind==='small'?1.25:1,at=(u,v,z,r)=>[x/k+u,y/k+v,z,r]
+  const leg=(u,v,back)=>limb(p,[at(u,v,300,(back?52:46)*fluff),at(u+(back?-34:6),v,170,30*fluff),at(u+(back?-6:12),v,34,25*fluff),at(u+(back?26:44),v,26,24)],coat)
+  const tail=()=>limb(p,kind==='big'?[at(-238,0,450,36),at(-350,0,430,44),at(-450,0,470,24)]:kind==='small'?[at(-220,0,470,44),at(-250,0,590,64)]:
+    [at(-238,0,452,34),at(-268,0,560,42),at(-190,0,612,40),at(-140,0,548,24)],coat)
+  const ear=s=>kind==='jindo'?p.poly([at(300,s*28,690),at(290,s*82,668),at(300,s*66,776)].map(q=>q.slice(0,3)),coat,line,s===near?1:.92):
+    limb(p,[at(306,s*78,664,28),at(298,s*104,566,32)],coat,line,.92)
+  const head=()=>{
+    limb(p,[at(190,0,452,80),at(296,0,574,62)],coat)
+    if(!front)limb(p,[at(360,0,592,46),at(452,0,566,28)],coat)
+    ear(-near)
+    egg(p,at(330,0,612).slice(0,3),[92*fluff,84*fluff,86*fluff],coat)
+    ear(near)
+    if(front){
+      limb(p,[at(366,0,590,48),at(456,0,566,29)],'#fff3da')
+      egg(p,at(486,0,574).slice(0,3),[16,18,15],dark,6)
+    }
+  }
+  leg(-190,-near*62,true);leg(170,-near*58,false)
+  if(front)tail();else head()
+  limb(p,[at(-196,0,398,92*fluff),at(0,0,392,94*fluff),at(178,0,404,102*fluff)],coat)
+  if(!front)tail()
+  leg(-190,near*62,true);leg(170,near*58,false)
+  if(front)head()
+  return at(236,0,520).slice(0,3).map(n=>n*k)
+}
+function dogwalk(p){
+  const x=-520,kind=p.size?.dog||'jindo',look={jindo:looks.dog,small:looks.skirt,big:looks.pack}[kind]
+  const owner=()=>figure(p,{...step(x),look,arms:[[[x+80,1120],[x+265,1025],-20],[[x-110,1140],[x-170,935]]]})
+  const {k}=breeds[kind],neck=[340+236*k,-70,520*k]
+  const pet=()=>dog(p,340,-70,kind)
+  const hand=[x+300,-158,1020],lead=()=>p.line(Array.from({length:9},(_,i)=>hand.map((a,j)=>a+(neck[j]-a)*i/8-(j===2?4*170*(i/8)*(1-i/8):0))),'#c8503c',24)
+  if(p.sx>0){owner();pet();lead()}else{pet();lead();owner()}
+}
+return {'people.walking':walker,'people.standing':standing,'people.running':running,'people.sitting':sitting,
+  'people.wheelchair':wheelchair,'people.stroller':stroller,'people.dog_walker':dogwalk}
+})(),
+// art/mountain.js
+(()=>{
+// A wooded hill. app/mountains.js works out where its trees and rocks are, this
+// only draws them, the far ones first. Everything turns towards the viewer, so a
+// tree is a flat shape. The outer line runs around all of a mountain and not
+// around each piece of it.
+'use strict'
+const tau=Math.PI*2
+const leaves=['#6cb681','#62ab77','#7dbe80','#58a06f'],autumn=['#e2a04a','#d9793f','#c95f3f','#8db06a'],needles=['#4c9474','#43896b','#569d78','#3f8066']
+const bush='#4b9468',bushAutumn='#94834a',meadow='#a9cf86',stone=['#c9cdc6','#b9beb9','#d6d8d0','#c0c4c1']
+function chance(seed){
+  let n=Math.imul(seed+1,2654435761)>>>0
+  return ()=>{
+    n=(n+0x6d2b79f5)>>>0
+    let t=Math.imul(n^n>>>15,1|n)
+    t=t+Math.imul(t^t>>>7,61|t)^t
+    return ((t^t>>>14)>>>0)/4294967296
+  }
+}
+function mountain(p){
+  const {plate,hill,trees,near,ground,rim}=globalThis.AtlasMountains.look(p.joined,p.size)
+  const flat=([x,y,z=0])=>[(x*p.dy-y*p.dx)*.866,(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift]
+  // A step across the picture, to the right and up.
+  const push=(q,right,up)=>[q[0]+p.dy*right/1.732,q[1]-p.dx*right/1.732,q[2]+up/p.lift]
+  const depth=q=>q[0]*p.dx+q[1]*p.dy
+  // The outline of a tree or rock seen from here, and the bushes below it.
+  function shape([x,y,h,r,kind,tone,seed]){
+    const rnd=chance(seed*17+tone),turn=rnd()*tau,points=[],q=[x,y,h]
+    let middle,add
+    if(kind===1){
+      // A conifer in three tiers with drooping tips.
+      const tall=r*2.55,wide=r*.86,right=[],left=[]
+      middle=push(q,0,tall*.42)
+      add=(u,v)=>push(q,u*wide,v*tall)
+      for(const [u,v] of [[1,.04],[.52,.3],[.8,.34],[.38,.6],[.56,.65],[.2,.86]]){right.push(add(u,v));left.unshift(add(-u,v+.02))}
+      points.push(add(.42,-.03),add(.7,-.05),...right,add(0,1.04),...left,add(-.7,-.05),add(-.36,-.02),add(0,-.09))
+    }else if(kind===2){
+      // A block of granite with a flat shoulder.
+      const wide=r*1.02,tall=r*1.05
+      middle=push(q,0,tall*.4)
+      add=(u,v)=>push(q,u*wide,v*tall)
+      const a=rnd()*.22,b=rnd()*.2,mirror=rnd()<.5?-1:1
+      for(const [u,v] of [[-1,-.5],[-1.04,.15],[-.72,.62+b],[-.2,1+a],[.28,.92+a],[.6,.5+b],[1,.28],[1.05,-.5]])points.push(add(u*mirror,v))
+    }else{
+      // A round crown of leafy bows.
+      middle=push(q,0,r*.95)
+      add=(u,v)=>push(middle,u*r,v*r*.93)
+      const bows=7+seed%2,steps=5
+      for(let k=0;k<bows*steps;k++){
+        const a=turn+tau*k/(bows*steps),bow=.9+.13*Math.abs(Math.sin((a-turn)*bows/2)),lean=1+.05*Math.sin(3*a+seed)
+        points.push(add(Math.cos(a)*bow*lean,Math.sin(a)*bow*lean*(Math.sin(a)<0?.86:1)))
+      }
+    }
+    return {q,r,kind,tone,seed,points,add,rnd}
+  }
+  const all=trees.map(shape).sort((a,b)=>depth(a.q)-depth(b.q))
+  // Meadow at the foot, with the outer line where the mountain ends.
+  const [l,t,r,b]=plate
+  p.poly([[l,t,0],[r,t,0],[r,b,0],[l,b,0]],meadow,0)
+  for(const line of rim)p.line(line.map(q=>[...q,0]),'outerStroke',34)
+  // The hill itself, in flat faces that catch the light differently.
+  const n=Math.round(Math.sqrt(hill.length))-1,at=(i,j)=>[l+(r-l)*i/n,t+(b-t)*j/n,hill[j*(n+1)+i]],faces=[]
+  const dark=trees.some(q=>q[5]>3)?bushAutumn:bush
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const c=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)]
+    if(c.every(q=>q[2]<=0))continue
+    // Halved along the shorter way across, so that a ridge stays one line.
+    const split=Math.abs(c[0][2]-c[2][2])<=Math.abs(c[1][2]-c[3][2])?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]]
+    for(const [e,f,g] of split){
+      const [u,v,w]=[c[e],c[f],c[g]],m=[v.map((k,x)=>k-u[x]),w.map((k,x)=>k-u[x])]
+      const [nx,ny,nz]=[m[0][1]*m[1][2]-m[0][2]*m[1][1],m[0][2]*m[1][0]-m[0][0]*m[1][2],m[0][0]*m[1][1]-m[0][1]*m[1][0]]
+      // Only what looks towards the viewer, lighter on the left.
+      if(nx*p.dx+ny*p.dy+nz*1.1*Math.sign(nz)<=0)continue
+      const side=(nx*p.dy-ny*p.dx)*Math.sign(nz)/Math.hypot(nx,ny,nz)
+      faces.push({points:[u,v,w],far:depth(u)+depth(v)+depth(w),light:side<-.2?1.06:side>.2?.88:.97})
+    }
+  }
+  faces.sort((a,b)=>a.far-b.far)
+  for(const f of faces)p.poly(f.points,dark,0,f.light)
+  for(const s of all){
+    const fall=s.tone>3
+    if(s.kind===2){
+      const c=stone[s.tone%4]
+      p.poly(s.points,c,12)
+      const side=s.points[3]===undefined?1:flat(s.points[0])[0]<flat(s.points.at(-1))[0]?1:-1
+      p.poly([s.add(-.2*side,1),s.add(.28*side,.92),s.add(.6*side,.5),s.add(1*side,.28),s.add(1.02*side,-.45),s.add(.12*side,-.5),s.add(.02*side,.3)],c,0,.84)
+      p.line([s.add(-.2*side,.98),s.add(.02*side,.3),s.add(.12*side,-.5)],'innerStroke',9)
+      p.line([s.add(-.66*side,.4),s.add(-.5*side,.02),s.add(-.58*side,-.3)],'innerStroke',7)
+    }else if(s.kind===1){
+      const c=needles[s.tone%4]
+      p.poly(s.points,c,12)
+      p.poly([s.add(0,1.02),s.add(.2,.86),s.add(.5,.65),s.add(.34,.6),s.add(.74,.34),s.add(.48,.3),s.add(.92,.05),s.add(.4,-.02),s.add(.1,.3)],c,0,.86)
+      p.line([s.add(-.62,.33),s.add(-.3,.25),s.add(-.02,.3)],'#2f6b52',9)
+      p.line([s.add(-.4,.63),s.add(-.16,.57),s.add(.04,.61)],'#2f6b52',9)
+    }else{
+      const c=(fall?autumn:leaves)[s.tone%4]
+      p.poly(s.points,c,12)
+      const lean=(s.rnd()-.5)*.16
+      p.poly([s.add(-.78,.08),s.add(-.7,.42),s.add(-.42,.72),s.add(-.06,.84),s.add(.28,.74),s.add(.36,.52),s.add(.08,.5+lean),s.add(-.12,.3),s.add(-.36,.34+lean),s.add(-.5,.06)],c,0,1.12)
+      const line=fall?'#8a4f2c':'#3f8258'
+      p.line([s.add(-.1+lean,-.12),s.add(.06+lean,-.22),s.add(.2+lean,-.1),s.add(.36+lean,-.2)],line,10)
+      if(s.seed%3)p.line([s.add(.3,.3+lean),s.add(.44,.2+lean),s.add(.58,.28+lean)],line,9)
+    }
+  }
+  // What of these outlines no other tree of the mountain and none of its ground is behind.
+  const others=near.map(shape),polygons=[...ground.map(([l,t,r,b])=>[[l,t,0],[r,t,0],[r,b,0],[l,b,0]]),...faces.map(f=>f.points),...all.map(s=>s.points),...others.map(s=>s.points)].map(points=>{
+    const ring=points.map(flat),x=ring.map(q=>q[0]),y=ring.map(q=>q[1])
+    return {points,ring,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
+  })
+  const hidden=([x,y],own)=>polygons.some(({points,ring,box})=>{
+    if(points===own||x<box[0]||x>box[2]||y<box[1]||y>box[3])return false
+    let inside=false
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++)
+      if(ring[i][1]>y!==ring[j][1]>y&&x<(ring[j][0]-ring[i][0])*(y-ring[i][1])/(ring[j][1]-ring[i][1])+ring[i][0])inside=!inside
+    return inside
+  })
+  for(const {points} of all){
+    let run=null
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length],[u,v]=[flat(a),flat(b)]
+      if(hidden([(u[0]+v[0])/2,(u[1]+v[1])/2],points)){if(run)p.line(run,'outerStroke',34);run=null;continue}
+      if(!run)run=[a]
+      run.push(b)
+    }
+    if(run)p.line(run,'outerStroke',34)
+  }
+}
+return {'landscape.mountain':mountain}
 })())
 return (function catalogue(pen,models){
   // Many placements share an angle. Bound the cache during drag and rotation.
@@ -3704,13 +4273,14 @@ return (function catalogue(pen,models){
     view=(view%360+360)%360
     const rider=code==='vehicle.bicycle'&&options?.rider===true
     const camera=globalThis.AtlasBearing,sizes=globalThis.AtlasSizes
-    const key=code+'@'+view+'/'+scaleX+'/'+(camera?.g??1)+'/'+(camera?.h??1)+(rider?'/rider':'')+'/'+(sizes?.key(code,options)??'')
+    const key=code+'@'+view+'/'+scaleX+'/'+(camera?.g??1)+'/'+(camera?.h??1)+(rider?'/rider':'')+'/'+(sizes?.key(code,options)??'')+(options?.joined?'/'+options.joined.sides+'.'+options.joined.pattern:'')
     let result=cache.get(key)
     if(result)cache.delete(key)
     else{
       const marks={},p=pen(view,marks,scaleX)
       if(rider)p.rider=true
       p.size=sizes?.of(code,options)
+      p.joined=options?.joined
       models[code](p)
       const {body,bounds}=p.finish()
       const starts=Object.fromEntries(Object.entries(marks).map(([name,index])=>[index,name]))

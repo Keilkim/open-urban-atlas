@@ -136,6 +136,8 @@ function prepare(shapes){
   if(s.kind!=='road')continue
   const box=AtlasMapLayout.envelope(s.points)
   roads.push({road:s,box,cuts:joins.cuts.get(i)})
+  // Before the entrance of a building site the walk is as low as the street, see access.js.
+  for(const way of s.ways||[])corners.push(area(s,AtlasAccess.wayRing(s,way),0,'지도 차도',1))
   const ramps=[]
   for(const crossing of s.crossings||[])if(crossing.assembly&&s.walks){
    const f=AtlasMapZebra.frame(s,crossing)

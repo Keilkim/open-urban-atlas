@@ -131,6 +131,45 @@ def run(browser, entry):
                     const item = Recipes.create('one',code,0,0);
                     lib.symbol(state,item,angle,0,item,false);
                     const g = holder.lastElementChild, path = g.lastElementChild;
+                    // A mountain is many trees. Its thick lines leave no part of the outline open.
+                    if (code === 'landscape.mountain') {
+                        const pairs = text => (text.match(/-?\\d+(?:\\.\\d+)?/g) || []).map(Number).reduce((l, n, i, a) => i % 2 ? [...l, [a[i-1], n]] : l, []);
+                        const thick = [...g.querySelectorAll('polyline[data-stroke="outerStroke"]')].map(n => pairs(n.getAttribute('points')));
+                        const spans = thick.flatMap(l => l.slice(1).map((b, i) => [l[i], b]));
+                        const from = (p, [a, b]) => {
+                            const [u, v] = [b[0] - a[0], b[1] - a[1]], n = u * u + v * v;
+                            const t = n ? Math.max(0, Math.min(1, ((p[0] - a[0]) * u + (p[1] - a[1]) * v) / n)) : 0;
+                            return Math.hypot(p[0] - a[0] - t * u, p[1] - a[1] - t * v);
+                        };
+                        const gaps = pairs(OUTLINES[code][angle]).map(p => Math.min(...spans.map(s => from(p, s))));
+                        if (gaps.length < 100 || Math.max(...gaps) > 250 || gaps.filter(n => n > 40).length > gaps.length * .05 ||
+                            /NaN|undefined/.test(g.innerHTML)) throw Error(code + ' ' + angle + ' ' + Math.max(...gaps));
+                        continue;
+                    }
+                    // Hedges and lawns draw their outline themselves, to leave it open where they go on.
+                    // A single piece has one closed line, last of all, round exactly the listed outline.
+                    if (code === 'landscape.hedge' || code === 'landscape.grass') {
+                        const numbers = text => (text.match(/-?\\d+(?:\\.\\d+)?/g) || []).map(Number);
+                        const line = numbers(path.getAttribute('points') || ''), listed = numbers(OUTLINES[code][angle]);
+                        let length = 0;
+                        for (let i = 2; i < line.length; i += 2) length += Math.hypot(line[i] - line[i-2], line[i+1] - line[i-1]);
+                        if (!(length > 1000)) throw Error(code + ' ' + angle + ' length ' + length);
+                        const near = (a, b) => {
+                            for (let i = 0; i < a.length; i += 2) {
+                                let least = Infinity;
+                                for (let j = 0; j < b.length; j += 2) least = Math.min(least, Math.hypot(a[i] - b[j], a[i+1] - b[j+1]));
+                                if (least > 1) return false;
+                            }
+                            return a.length > 7;
+                        };
+                        if (!path.matches('polyline[data-stroke="outerStroke"]') ||
+                            g.querySelectorAll('[data-stroke="outerStroke"]').length !== 1 ||
+                            Math.hypot(line[0] - line.at(-2), line[1] - line.at(-1)) > 1 ||
+                            !near(line, listed) || !near(listed, line) || /NaN|undefined/.test(g.innerHTML)) {
+                            throw Error(code + ' ' + angle);
+                        }
+                        continue;
+                    }
                     if (!path.matches('path[data-stroke="outerStroke"]') ||
                         path.getAttribute('d') !== OUTLINES[code][angle] ||
                         !path.getTotalLength() || /NaN|undefined/.test(g.innerHTML)) {

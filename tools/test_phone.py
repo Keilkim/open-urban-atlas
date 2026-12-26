@@ -115,7 +115,7 @@ def check(browser, width, height):
         })""")
 
     try:
-        page.goto((ROOT / 'index.html').as_uri())
+        page.goto((ROOT / 'index.html').as_uri() + '?map')
         readable('example')
         page.tap('#blank')
         readable('empty')
@@ -255,7 +255,7 @@ def fingertip(browser, width, height):
         return page.evaluate("()=>[...document.querySelectorAll('#inspector :is(input[type=number],select)')].map(n=>n.value).join()")
 
     try:
-        page.goto((ROOT / 'index.html').as_uri())
+        page.goto((ROOT / 'index.html').as_uri() + '?map')
         page.tap('#blank')
         page.evaluate("pickAsset('building.villa')")
         box = page.locator('#canvas').bounding_box()

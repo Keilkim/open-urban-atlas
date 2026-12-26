@@ -59,20 +59,26 @@ def check(browser, source):
         choose('자전거 동선','road.lane.bike')
         drag(pt(-9600,-1800),pt(9600,-1800))
         press('Escape')
+        # One lane of five pieces, a single object.
         street,*path=placements()
-        assert len(path)==5 and all(o['code']=='road.lane.bike' and o['rotation']==180 for o in path),path
-        assert [o['position'][0] for o in path]==[-9600,-4800,0,4800,9600]
+        assert len(path)==1,path
+        lane,=path
+        assert (lane['code'],lane['rotation'],lane['position'],lane['options']['repeat'])==('road.lane.bike',180,[0,-1800,0],5),lane
+        spots=[-9600,-4800,0,4800,9600]
         def symbols():
             assert page.locator('#draw [data-ground="bike-lane"]').count()==5
             for role in ['bike-symbol','bike-arrow']:
-                ids=page.locator(f'#draw [data-stroke="{role}"]').evaluate_all(
-                    "nodes=>nodes.map(n=>n.closest('.unit').dataset.id)")
-                assert set(ids)=={path[0]['instanceId'],path[-1]['instanceId']},ids
+                marks=page.locator(f'#draw [data-stroke="{role}"]').evaluate_all(
+                    "nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return [n.closest('.unit').dataset.id,b.x+b.width/2,b.y+b.height/2]})")
+                assert {m[0] for m in marks}=={lane['instanceId']},marks
+                # On the first piece and then on every fourth.
+                near=lambda m:min(spots,key=lambda x:abs(pt(x,-1800)[0]-m[1])+abs(pt(x,-1800)[1]-m[2]))
+                assert {near(m) for m in marks}=={-9600,9600},marks
         symbols()
-        for o in path:
+        for x in spots:
             hit=page.evaluate('([x,y])=>document.elementFromPoint(x,y)?.closest("#draw .unit")?.dataset.id',
-                              pt(*o['position']))
-            assert hit==o['instanceId'],(hit,o)
+                              pt(x,-1800))
+            assert hit==lane['instanceId'],(hit,x)
         press('Control+z')
         assert placements()==[street]
         press('Control+y')
@@ -80,7 +86,7 @@ def check(browser, source):
         symbols()
         restore(save())
         symbols()
-        # The two edges of the open gate accept multi-panel fence strokes.
+        # An entrance takes the place of three panels in a fence, and stands nowhere else.
         click('#blank')
         page.fill('#query','공사장')
         fence='street_furniture.construction_fence'
@@ -88,10 +94,12 @@ def check(browser, source):
         frame='building.construction'
         assert set(page.locator('.tile').evaluate_all('(els)=>els.map(e=>e.dataset.code)'))=={fence,gate,frame}
         choose('공사장 입구',gate)
-        mouse.click(*pt(0,3000))
+        mouse.click(*pt(0,9000))
+        assert page.is_visible('#obstacle')
         choose('공사장 울타리',fence)
-        for sign in (1,-1):
-            drag(pt(sign*4840,3190),pt(sign*9560,3130))
+        drag(pt(-9600,3000),pt(9600,3130))
+        choose('공사장 입구',gate)
+        mouse.click(*pt(0,3000))
         choose('공사중인 건물',frame)
         mouse.click(*pt(0,-3000))
         choose('보행신호기','traffic_control.signal.assembly')
@@ -99,8 +107,9 @@ def check(browser, source):
         press('Escape')
         site=save()
         rows=site['objects']
-        assert [o['code'] for o in rows]==[gate,fence,fence,frame,'traffic_control.signal.assembly']
-        assert [(o['position'],o['options']['repeat']) for o in rows[1:3]]==[([7200,3000,0],3),([-7200,3000,0],3)]
+        assert [o['code'] for o in rows]==[fence,gate,frame,'traffic_control.signal.assembly']
+        assert rows[0]['position']==rows[1]['position']==[0,3000,0] and rows[0]['options']['repeat']==9,rows
+        assert rows[1]['options']['mount']=={'id':rows[0]['instanceId'],'x':0},rows
         restore(site)
         click('#blank')
         click('#gridBtn')
@@ -108,9 +117,8 @@ def check(browser, source):
         choose('펜스','street_furniture.fence')
         drag(pt(-4100,-9000),pt(-4100,9000))
         fences=placements()
-        assert len(fences)==6 and {o['rotation'] for o in fences}=={90},fences
-        assert len({o['position'][0] for o in fences})==1
-        assert [o['position'][1]-fences[0]['position'][1] for o in fences]==[i*3600 for i in range(6)]
+        assert len(fences)==1 and fences[0]['rotation']==90 and fences[0]['options']['repeat']==6,fences
+        assert abs(fences[0]['position'][0]+4100)<=100 and abs(fences[0]['position'][1])<=100,fences
         press('Control+z')
         assert not placements()
         press('Control+y')
@@ -138,7 +146,7 @@ def check(browser, source):
         click('#choiceList [data-value="1200"]')
         mouse.click(*pt(3600,175))
         fences=placements()
-        assert [o['position'] for o in fences]==[[-3600,0,0],[0,0,0],[3600,0,0]],fences
+        assert [(o['position'],o['options'].get('repeat',1)) for o in fences]==[([-1800,0,0],2),([3600,0,0],1)],fences
         drag(pt(3600,0),pt(-3600,0))
         assert placements()==fences
         click('#pointer')

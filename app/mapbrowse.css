@@ -6,7 +6,7 @@
 .finderGrid{display:grid;grid-template-columns:minmax(0,1fr) 306px;height:clamp(440px,68dvh,710px);border-top:1px solid var(--edge)}
 .finderView{position:relative;min-height:0;overflow:hidden;background-color:#edf1f4;background-image:linear-gradient(#dce3ea 1px,transparent 1px),linear-gradient(90deg,#dce3ea 1px,transparent 1px);background-size:32px 32px}
 #finderTiles,#finderCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#finderTiles{pointer-events:none;overflow:hidden}
+#finderTiles{pointer-events:none;overflow:hidden;isolation:isolate}
 #finderTiles img{position:absolute;left:0;top:0;max-width:none}
 #finderCanvas{cursor:crosshair;outline-offset:-3px}
 #finderCanvas[data-mode=move]{cursor:grab}
@@ -46,6 +46,10 @@
  .finderGrid{display:block;height:auto}
  .finderView{height:clamp(265px,44dvh,410px)}
  .finderPanel{border:0;padding:12px 14px}
+ /* The places found stand right below the field, not under the keyboard. */
+ .choosing .finderGrid{display:flex;flex-direction:column}
+ .choosing .finderPanel{order:-1}
+ .choosing .finderView{flex:none}
  .finderTop{padding:0 8px 10px;gap:4px}
  .finderTop input{font-size:16px;padding-inline:9px}
  #finderSearch{min-width:53px}

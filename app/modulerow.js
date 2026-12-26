@@ -14,6 +14,12 @@ function frame(item,rotation=item.rotation){
  const parallel=other=>Math.abs(u*other.v-v*other.u)<1e-9
  return {u,v,angle,local,world,parallel}
 }
+// The single pieces of a row that is stored as one object.
+const count=o=>Math.max(1,o.options?.repeat||1)
+function pieces(o,step=root.ATLAS.items[o.code].design.dimensions[0]){
+ const n=count(o),at=frame(o)
+ return Array.from({length:n},(_,i)=>n===1?o.position:at.world((i-(n-1)/2)*step))
+}
 // Derive paint in the direction of travel. Consecutive presses, backwards
 // drags, scene reloads and quarter turns give the same spacing. A real gap
 // or a change of direction starts a new sequence.
@@ -21,12 +27,12 @@ function bikeMarks(objects){
  const rows=new Map(),marks=new Set(),step=root.ATLAS.items[bike].design.dimensions[0]
  for(const o of objects){
   if(o.code!==bike)continue
-  const {angle,u,v}=frame(o),[x,y,z]=o.position
+  const {angle,u,v}=frame(o),[x,y,z]=o.position,many=count(o)>1
   // Round only the lookup key. Pairs of oblique placements can share a
   // centreline even when their dot products differ by machine precision.
   const key=[angle,Math.round((u*y-v*x)*1000),z].join('/')
   if(!rows.has(key))rows.set(key,[])
-  rows.get(key).push({id:o.instanceId,at:u*x+v*y})
+  pieces(o,step).forEach(([x,y],i)=>rows.get(key).push({id:many?o.instanceId+'/'+i:o.instanceId,at:u*x+v*y}))
  }
  for(const lane of rows.values()){
   let end=-Infinity,i=0
@@ -38,8 +44,76 @@ function bikeMarks(objects){
  }
  return marks
 }
+// The marks of one lane: yes or no, or one answer for each piece of a row.
+const markOf=(marks,o)=>count(o)>1?pieces(o).map((_,i)=>marks.has(o.instanceId+'/'+i)):marks.has(o.instanceId)
+// Pieces of a hedge or a lawn that touch are drawn as one: no end and no outer
+// line between them. This is worked out from the places alone for each picture.
+// The scene keeps every piece as it is, to be picked, moved and removed by itself.
+// They have to touch along the whole side: the same kind, level, direction and
+// colours, less than a millimetre away from the exact place. Sides are 1 +x, 2 +y,
+// 4 -x, 8 -y of the piece itself.
+// Panels of a fence share the post between them.
+const growing={'landscape.hedge':[[1,0],null,[-1,0],null],'street_furniture.fence':[[1,0],null,[-1,0],null],'landscape.grass':[[1,0],[0,1],[-1,0],[0,-1]]}
+function joints(objects){
+ const cells=new Map(),list=[],found=new Map()
+ const cell=(x,y)=>Math.floor(x/2000)+'/'+Math.floor(y/2000)
+ for(const o of objects){
+  if(!Object.hasOwn(growing,o.code)||o.options?.mount||(o.options?.size??1)!==1)continue
+  if(o.options?.widthMm||o.options?.depthMm)continue
+  const spots=pieces(o)
+  spots.forEach((position,i)=>{
+   const piece={o,i,of:spots.length,position,at:frame({...o,position}),near:[],look:o.code+JSON.stringify(o.ink??null)}
+   list.push(piece)
+   const key=cell(...position)
+   if(!cells.has(key))cells.set(key,[])
+   cells.get(key).push(piece)
+  })
+ }
+ if(list.length<2)return found
+ const close=([x,y,z],q)=>Math.hypot(x-q[0],y-q[1])<1&&Math.abs(z-q[2])<1
+ const around=(x,y)=>[-1,0,1].flatMap(i=>[-1,0,1].flatMap(j=>cells.get(cell(x+i*2000,y+j*2000))||[]))
+ for(const p of list){
+  const [w,d]=root.ATLAS.items[p.o.code].design.dimensions,sides=growing[p.o.code]
+  sides.forEach((side,i)=>{
+   if(!side)return
+   const spot=p.at.world(side[0]*w,side[1]*d)
+   // Two pieces on the same spot are a mistake that has to stay visible.
+   const there=around(...spot).filter(q=>q!==p&&q.look===p.look&&close(q.position,spot)&&
+    (p.at.parallel(q.at)||sides[1]&&Math.abs(p.at.u*q.at.u+p.at.v*q.at.v)<1e-9))
+   if(there.length===1)p.near[i]=there[0]
+  })
+ }
+ for(const p of list)p.near.forEach((q,i)=>{if(q&&!q.near.includes(p))p.near[i]=null})
+ for(const p of list){
+  const sides=p.near.reduce((n,q,i)=>n|(q?1<<i:0),0)
+  if(sides)p.sides=sides
+ }
+ // Count the pattern along a hedge from one end, and across a lawn by its rows,
+ // so that it does not change when the whole of it is moved.
+ const seen=new Set()
+ for(const p of list){
+  if(seen.has(p)||!p.sides)continue
+  const all=[p]
+  seen.add(p)
+  for(const q of all)for(const next of q.near)if(next&&!seen.has(next)){seen.add(next);all.push(next)}
+  const [w,d]=root.ATLAS.items[p.o.code].design.dimensions
+  // Which way to count depends on the direction alone, not on the piece that is stored first.
+  let {u:ux,v:vx}=p.at
+  for(let i=0;i<3&&!(growing[p.o.code][1]?ux>1e-9&&vx>-1e-9:ux>1e-9||Math.abs(ux)<=1e-9&&vx>0);i++)[ux,vx]=growing[p.o.code][1]?[-vx,ux]:[-ux,-vx]
+  const spots=all.map(q=>({q,at:[q.position[0]*ux+q.position[1]*vx,q.position[1]*ux-q.position[0]*vx]})),[a,b]=[0,1].map(i=>Math.min(...spots.map(s=>s.at[i])))
+  for(const {q,at:[u,v]} of spots){
+   const now={sides:q.sides,pattern:(Math.round((u-a)/w)+Math.round((v-b)/d)*2)%3}
+   if(q.of===1)found.set(q.o.instanceId,now)
+   else{
+    if(!found.has(q.o.instanceId))found.set(q.o.instanceId,[])
+    found.get(q.o.instanceId)[q.i]=now
+   }
+  }
+ }
+ return found
+}
 const codes=new Set(['street_furniture.fence','street_furniture.construction_fence','landscape.hedge','landscape.green_strip',
- 'road.lane.bike','drainage.trench','curb.straight.high','curb.straight.low'])
+ 'street_furniture.bike_rack','road.lane.bike','drainage.trench','drainage.gutter','drainage.grate','curb.straight.high','curb.straight.low'])
 const supports=code=>codes.has(code)
 const reject=(message,blockerId)=>({items:[],existing:null,issue:blockerId?{message,blockerId}:{message}})
 const limit=()=>reject('한 장면에는 물체 3,000개, 부품 10,000개까지 놓을 수 있어요.')
@@ -178,6 +252,6 @@ function plan(objects,seed,point=seed.position,layout,near,blocked=()=>null){
  if(!items.length&&left.length)return {items,issue:left[0],existing:null}
  return {items,issue:null,existing:items.length?null:existing,...(left.length?{left}:{})}
 }
-root.AtlasModuleRow={supports,plan,bike,bikeMarks,markEvery,frame}
+root.AtlasModuleRow={supports,plan,bike,bikeMarks,markOf,joints,markEvery,frame}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasModuleRow
 })(globalThis)

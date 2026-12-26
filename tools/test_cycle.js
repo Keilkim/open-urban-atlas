@@ -47,7 +47,7 @@ for(const angle of [0,90,180,270]){
  assert.equal(orient({...drain,rotation:(angle+90)%360},scene).rotation%180,angle%180)
  assert(AtlasAssembly.members([...scene,drain],road).has('drain'))
  const laid=AtlasModuleRow.plan(scene,path[4],path[6].position,AtlasGround.context(scene))
- assert.equal(laid.items.length,3)
+ assert.deepEqual(laid.items.map(o=>o.options.repeat),[3])
  assert(laid.items.every(o=>o.position[2]===150))
  const edge=AtlasPaving.roadEdge(strip[3],scene)
  assert.equal(edge.side,1)

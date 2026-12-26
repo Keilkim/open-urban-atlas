@@ -61,20 +61,25 @@ function quarter(p, radius, half, road, inside=false){
 }
 
 function alley(p){
-  p.box(-3000,-1800,-120,6000,3600,120,'roadFill',0)
+  const {widthMm:w,depthMm:d}=p.size,x0=-w/2,side=d/2-360
+  p.box(x0,-d/2,-120,w,d,120,'roadFill',0)
   for(const s of sides){
-    rect(p,-3000,s*1620-180,1,6000,360,'#939d9f')
-    for(let x=-3000;x<3000;x+=600)
-      line(p,[[x,s*1440],[x,s*1800]],2,'#727e88',12)
-    for(let x=-2860;x<3000;x+=1000)
-      rect(p,x,s*1320-37,3,630,74,'#f3c96b')
+    rect(p,x0,s*(d/2-180)-180,1,w,360,'#939d9f')
+    for(let x=x0;x<w/2;x+=600)
+      line(p,[[x,s*side],[x,s*d/2]],2,'#727e88',12)
+    for(let x=x0+140;x+630<=w/2;x+=1000)
+      rect(p,x,s*(d/2-480)-37,3,630,74,'#f3c96b')
   }
   // Faded red runner with cream diamond insets along one edge.
-  rect(p,-3000,-1200,1,6000,475,'#b56f61')
-  for(let x=-2700;x<3000;x+=600)
-    flat(p,[[x-155,-963],[x,-1110],[x+155,-963],[x,-816]],3,'#e6b38d')
-  for(const x of [-2060,840]) for(const offset of [0,290])
-    line(p,[[x+offset,30],[x+offset+255,360],[x+offset,690]],3,'#e9e2cd',76)
+  const runner=-d/2+600
+  if(d>=3000){
+    rect(p,x0,runner,1,w,475,'#b56f61')
+    for(let x=x0+300;x+155<=w/2;x+=600)
+      flat(p,[[x-155,runner+237],[x,runner+90],[x+155,runner+237],[x,runner+384]],3,'#e6b38d')
+  }
+  const middle=d>=3000?d/2-1440:0
+  for(let at=x0+940;at+545<=w/2;at+=2900)for(const offset of [0,290])
+    line(p,[[at+offset,middle-330],[at+offset+255,middle],[at+offset,middle+330]],3,'#e9e2cd',76)
 }
 
 function busLane(p){

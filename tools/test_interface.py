@@ -14,6 +14,7 @@ def check(browser, name):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto((ROOT / name).as_uri())
     click = page.click
+    logo = page.get_by_role('img', name='OUA · Open Urban Atlas')
     assert page.locator('#blank').evaluate("e=>getComputedStyle(e).animationName==='none'")
     page.keyboard.press('/')
     assert page.evaluate("document.activeElement.id") == 'query'
@@ -114,6 +115,8 @@ def check(browser, name):
         }''')
         assert (bounds[0] <= width and max(bounds[1:3]) <= 0 and bounds[3] <= width
                 and bounds[4] <= 0 and bounds[5] > 160), (width, bounds)
+        assert logo.is_visible() and logo.locator('svg').is_visible(), width
+        assert logo.locator('.letters').is_visible() == (width > 540), width
         assert page.evaluate("""()=>{
           const note=document.getElementById('exampleNote').getBoundingClientRect()
           const apart=(a,b)=>a.bottom<=b.top || b.bottom<=a.top || a.left>=b.right || a.right<=b.left
@@ -157,8 +160,8 @@ def check(browser, name):
     assert page.is_visible('#filters') and page.is_hidden('#choiceList')
     click('#motionFilterButton')
     click('#choiceList [data-value="dynamic"]')
-    assert cards.count() == 23 + approved
-    for code in ['road.island', 'street_furniture.construction_fence']:
+    assert cards.count() == 38 + approved
+    for code in ['road.island', 'street_furniture.construction_fence', 'building.construction']:
         assert page.locator(f'#tiles .tile[data-code="{code}"]').count() == 1
     assert cards.evaluate_all('els=>els.every(el=>AtlasPalette.dynamic(el.dataset.code))')
     click('#filterToggle')

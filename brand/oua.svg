@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 128" width="365" height="128">
+  <title>OUA — Open Urban Atlas</title>
+  <path fill="#003EEC" d="M31 19 61 36 38 49v30l26 15 26-15V49L67 36l30-17 23 13v64l-56 32L8 96V32Z"/>
+  <path fill="#F5B800" d="M64 0 93 16.5 64 33 35 16.5Z"/>
+  <path fill="#011047" d="M127 13h35v57c0 13 7 20 19 20s19-7 19-20V13h35v58c0 32-22 53-54 53s-54-21-54-53Z"/>
+  <path fill="#011047" fill-rule="evenodd" d="M224 121 270 13h41l46 108h-37l-8-20h-43l-8 20Zm53-45h27l-13.5-36Z"/>
+</svg>

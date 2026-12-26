@@ -104,7 +104,8 @@
     padding:0 11px;background:var(--paper);color:var(--ink);font:inherit;line-height:1.2;box-shadow:none}
   .ouam button {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;cursor:pointer;white-space:nowrap;font-weight:500;transition:none}
   .ouam button:hover:not(:disabled){background:var(--hover)}
-  .ouam :is(button,input,select,a):focus-visible{outline:2px solid var(--de);outline-offset:1px}
+  .ouam :is(button,input,select,a):focus-visible{outline:2px solid var(--de);outline-offset:-2px}
+  .ouam button.ouam-primary:focus-visible{outline-color:#fff;outline-offset:-4px}
   .ouam button:disabled{opacity:.47;cursor:default}
   .ouam button svg,.ouam .ouam-ico svg{display:block;flex:none;width:17px;height:17px}
   .ouam button.ouam-primary{background:var(--de);color:white;border-color:var(--de)}

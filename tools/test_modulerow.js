@@ -6,7 +6,7 @@ const R=globalThis.Recipes=require('../app/recipes')
 require('../app/catalog')
 require('../app/bearing')
 require('../app/constraints')
-const {supports,plan,bike,bikeMarks}=require('../app/modulerow')
+const {supports,plan,bike,bikeMarks,markOf}=require('../app/modulerow')
 for(const name of ['snapping','modulepath','modules'])require('../app/'+name)
 const fence='street_furniture.fence',hedge='landscape.hedge',strip='landscape.green_strip'
 const trench='drainage.trench',high='curb.straight.high',low='curb.straight.low'
@@ -14,9 +14,10 @@ const seed=(code,angle=0,options={})=>R.create('pending',code,170,-210,angle,150
 const at=(o,x,y=0)=>[o.position[0]+x,o.position[1]+y,o.position[2]]
 for(const code of ['road.straight','street_furniture.bench','__proto__'])assert(!supports(code))
 
-for(const [code,length,tile] of [[fence,3600,false],['street_furniture.construction_fence',2400,true],
- [hedge,2200,false],[strip,6000,true],['road.lane.bike',4800,false],
- [trench,1800,true],[high,1200,true],[low,1200,true]]){
+// Every one of these is one object that gets longer, up to twelve pieces each.
+for(const [code,length] of [[fence,3600],['street_furniture.construction_fence',2400],
+ [hedge,2200],[strip,6000],['road.lane.bike',4800],['street_furniture.bike_rack',2430],
+ ['drainage.gutter',1500],['drainage.grate',900],[trench,1800],[high,1200],[low,1200]]){
  assert(supports(code))
  for(const angle of [0,90,180,270]){
   const first=seed(code,angle,{walkHeightMm:100})
@@ -32,14 +33,13 @@ for(const [code,length,tile] of [[fence,3600,false],['street_furniture.construct
     const row=plan([],first,end)
     assert.deepEqual(row,plan([],first,end))
     assert.equal(row.issue,null)
-    assert.equal(row.items.length,tile?3:26)
-    if(tile)assert.deepEqual(row.items.map(o=>o.options.repeat),[12,12,2])
+    assert.equal(row.items.length,3)
+    assert.deepEqual(row.items.map(o=>o.options.repeat),[12,12,2])
     const cells=[]
     for(const item of row.items){
      assert.deepEqual(Object.keys(item).sort(),['code','options','position','rotation'])
      assert.equal(item.rotation,(angle+(turn?90:0))%360)
      assert.equal(item.options.walkHeightMm,100)
-     if(!tile)assert(!('repeat' in item.options))
      const n=item.options.repeat||1
      for(let i=0;i<n;i++){
       const d=sign*length*(i-(n-1)/2)
@@ -61,7 +61,7 @@ for(const [code,length,tile] of [[fence,3600,false],['street_furniture.construct
 }
 // A single coarse pointer event must not pack dozens of parallel fence panels.
 const first=seed(fence),end=at(first,-50,19500)
-assert.equal(plan([],first,end).items.length,6)
+assert.deepEqual(plan([],first,end).items.map(o=>o.options.repeat),[6])
 const existing=R.create('old',fence,...at(first,3600).slice(0,2),180,150)
 assert.equal(plan([existing],existing).existing,'old')
 assert.equal(plan([existing],first).items.length,1) // shared end
@@ -82,7 +82,10 @@ for(const reverse of [false,true]){
 const kerb=seed(high)
 assert.equal(plan([seed(low)],kerb).issue.blockerId,'pending')
 assert.equal(plan([R.create('house','building.commercial',170,-210)],kerb).issue.blockerId,'house')
-assert(plan([],first,at(first,3600*3000)).issue)
+// Three thousand panels are 250 objects now. The limit is on the pieces drawn, and on the objects of a scene.
+assert.equal(plan([],first,at(first,3600*2999)).items.length,250)
+assert(plan([],first,at(first,3600*10000)).issue)
+assert(plan(Array.from({length:3000},(_,i)=>R.create('n'+i,'street_furniture.bench',0,99000+i*3000)),first).issue)
 assert(plan([],planted,at(planted,6000*10000)).issue)
 const busy=Array.from({length:833},(_,i)=>R.create('p'+i,'sidewalk.paving',0,i*3000,0,0,{repeat:12}))
 // A fence running through the protected tree must fail even below the cap.
@@ -120,7 +123,7 @@ assert(plan(busy,first,at(first,3600)).issue)
 // Turning off from another row it starts at the side of that row. On the last
 // piece it closes the corner, further in it goes to the nearest joint.
 for(const code of [fence,hedge,'street_furniture.construction_fence']){
- const [step,depth]=ATLAS.items[code].design.dimensions,tile=code.endsWith('construction_fence')
+ const [step,depth]=ATLAS.items[code].design.dimensions
  const row=plan([],R.create('seed',code,0,0),[step*4,0,0]).items.map((o,i)=>({...o,instanceId:'row'+i})),far=step*4.5
  const from=(hand,to,extra)=>plan(row,{...R.create('seed',code,...hand)},[...to,0],null,{hand:[...hand,0],reach:900,...extra})
  const cells=({items})=>items.flatMap(o=>{
@@ -145,7 +148,7 @@ for(const code of [fence,hedge,'street_furniture.construction_fence']){
  assert.equal(Math.min(...on.map(b=>b[0])),far)
  assert(on.every(b=>b[1]===-depth/2))
  const back=from([far-200,0],[step,30])
- assert(!back.items.length||tile&&!back.issue,'drawing back lays '+back.items.length)
+ assert(!back.items.length,'drawing back lays '+back.items.length)
  // Released a little off its last piece, the next stroke still turns there.
  const corner=cells(from([far-step*.4,step*.7],[far-step*.4,step*3],{last:[far,0,0]}))
  assert(corner.every(b=>b[2]===far)&&Math.min(...corner.map(b=>b[1]))===depth/2)
@@ -184,9 +187,21 @@ for(const [rotation,mapAngleDeg] of [[0,22.12],[90,-45],[180,0],[270,-13.68],[0,
   assert.equal(snap.options.repeat,undefined)
   close(snap.position,pos(sign*6000*26))
   const lane=plan([],seed(bike,rotation,options),pos(sign*4800*9,323)).items
-  assert.equal(lane.length,10)
-  lane.forEach((o,i)=>{o.instanceId='bike'+i;close(o.position,pos(sign*4800*i))})
-  assert.deepEqual([...bikeMarks(lane)],sign>0?['bike0','bike4','bike8']:['bike9','bike5','bike1'])
+  assert.deepEqual(lane.map(o=>o.options.repeat),[10])
+  close(lane[0].position,pos(sign*4800*4.5))
+  lane[0].instanceId='lane'
+  assert.deepEqual([...bikeMarks(lane)],['lane/0','lane/4','lane/8'])
+  assert.deepEqual(markOf(bikeMarks(lane),lane[0]),Array.from({length:10},(_,i)=>i%4===0))
+  // Lanes of earlier scenes are ten pieces side by side. They keep their marks.
+  const old=Array.from({length:10},(_,i)=>({...seed(bike,rotation,options),instanceId:'bike'+i,position:pos(sign*4800*i)}))
+  assert.deepEqual([...bikeMarks(old)],sign>0?['bike0','bike4','bike8']:['bike9','bike5','bike1'])
+  assert.equal(markOf(bikeMarks(old),old[sign>0?4:5]),true)
+  assert.equal(markOf(bikeMarks(old),old[3]),false)
+  // A longer lane goes on with the count of the pieces before it.
+  const next={...lane[0],instanceId:'next',position:pos(sign*4800*(10+1)),options:{...lane[0].options,repeat:3}}
+  const both=bikeMarks([next,lane[0]])
+  assert.equal(both.size,4)
+  assert.equal(markOf(both,next).filter(Boolean).length+markOf(both,lane[0]).filter(Boolean).length,4)
  }
  const panel=seed(fence,rotation,options),width=ATLAS.items[fence].design.dimensions[1]
  const points=[]
@@ -228,4 +243,4 @@ for(const [rotation,mapAngleDeg] of [[0,22.12],[90,-45],[180,0],[270,-13.68],[0,
  // One piece alone is no row. It stands where the hand puts it.
  assert.equal(plan([],seed('street_furniture.fence'),undefined,undefined,undefined,edge(0)).items.length,1)
 }
-console.log('PASS · 8 module rows, 4 directions, map bearings, lock, joins, corners, gaps, repeat, bike marks, retracing, limits and the edge of a raised lot')
+console.log('PASS · 11 module rows, 4 directions, map bearings, lock, joins, corners, gaps, repeat, bike marks, retracing, limits and the edge of a raised lot')

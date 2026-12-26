@@ -823,8 +823,11 @@ function thumbs(o){
  }
 }
 function shining(o){
- const count=[o,...Object.values(o.faces||{})].reduce((n,f)=>n+f.details.filter(d=>d.lit).length,0),lamps=o.lights?.length||0
- $('Lit').textContent=(count?'불 켜진 곳 '+count+'군데':'불 켜진 곳이 없어요')+(lamps?' · 등 '+lamps+' / '+Facility.maxLights+'개':'')
+ // Count what is to be seen: a window of the original stands in every storey
+ // or bay that was added after it, and all of them are lit together.
+ const faces=['front',...Object.keys(o.faces||{})],own=[o,...Object.values(o.faces||{})].reduce((n,f)=>n+f.details.filter(d=>d.lit).length,0)
+ const count=faces.reduce((n,name)=>n+E.patches(o,name).filter(p=>p.lit).length,0),lamps=o.lights?.length||0
+ $('Lit').textContent=(count?'불 켜진 곳 '+count+'군데'+(count>own?' (늘어난 층과 칸의 같은 창은 함께 켜져요)':''):'불 켜진 곳이 없어요')+(lamps?' · 등 '+lamps+' / '+Facility.maxLights+'개':'')
 }
 // The view beside the stage and the measures follow every gesture.
 function live(o){

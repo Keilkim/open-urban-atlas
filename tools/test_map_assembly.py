@@ -97,7 +97,8 @@ def run(browser, url, screen=None):
     assert {**kept, 'at': 0} == {**crossing, 'at': 0} and abs(kept['at'] - crossing['at']) < 1e-5
     assert road['roadWidthMm'] == 9600
     assert road['mapPreset']['angleDeg'] != base[0]['options']['mapPreset']['angleDeg']
-    expect(p.locator(assembly + ' [data-ground="zebra"]')).to_have_count(12)
+    # Two rows of seven bars across 9.6 m.
+    expect(p.locator(assembly + ' [data-ground="zebra"]')).to_have_count(14)
     for angle in (135, 225, 315, 45):
         p.click('#chooseView')
         p.click(f'#paletteDirections [data-angle="{angle}"]')

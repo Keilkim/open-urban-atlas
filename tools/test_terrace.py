@@ -352,7 +352,7 @@ def brink(v):
             p.mouse.move(at[0] - 4, at[1])
             p.mouse.move(*at)
             p.wait_for_timeout(60)
-            assert reason in p.inner_text('#obstacle') and not p.locator('#ghost .unit').count(), (code, place, p.inner_text('#obstacle'))
+            assert reason in p.inner_text('#obstacle') and p.locator('#ghost.blocked .verdict').count() == 1, (code, place, p.inner_text('#obstacle'))
             v.press(at)
             assert v.rows() == before, (code, place)
     # Street in sight and the wall beside it still take one.
@@ -370,10 +370,13 @@ def brink(v):
         pick(code)
         v.drag(v.pixel(2500, 1000, 3000), v.pixel(22500, 1000, 3000))
         row = [o for k, o in v.rows().items() if k not in before]
-        assert len(row) > 2 and {round(o['position'][2]) for o in row} == {3000, 1000}, (code, [o['position'] for o in row])
-        for o in row:
+        # A fence and a hedge are one object on each side of the edge, however many pieces long.
+        many = [o['options'].get('repeat', 1) for o in row]
+        assert sum(many) > 2 and {round(o['position'][2]) for o in row} == {3000, 1000}, (code, [o['position'] for o in row])
+        assert code == 'vehicle.car' or len(row) == 2, (code, row)
+        for o, n in zip(row, many):
             x, _, z = o['position']
-            assert x + half <= 12001 if z == 3000 else x - half >= 11999, (code, o['position'])
+            assert x + half * n <= 12001 if z == 3000 else x - half * n >= 11999, (code, o['position'], n)
         assert '높은 대지 가장자리' in p.inner_text('#hint'), p.inner_text('#hint')
         p.click('#undo')
         assert v.rows() == before, code

@@ -666,6 +666,99 @@ function extend(state,point){
  return {changes}
 }
 
+// The ground between two facing walks at a point, less than one cell wide, as far as
+// both run on beside it and nothing else lies there. findGap() closes gaps of whole
+// 10 cm at once. Any other gap is only described here: the editor shows it first and
+// lays slabs of its own there. The point lies as high as the walks, since a narrow gap
+// is seen between their tops. `slack` is how far from a slit it may be.
+const EPS=1,MIN=100,SHORT=1800
+function between(objects,p,slack=0){
+ const rules=root.AtlasConstraints,walks=[],solids=[]
+ for(const o of objects){
+  if(o.options?.mount)continue
+  if(o.code===PAVING&&!isSite(o)&&!o.options.mapAngleDeg&&!o.position[2]){
+   walks.push({o,b:rules.bounds(o),h:o.options.walkHeightMm??150})
+   continue
+  }
+  if(!rules.isBuilding(o)&&!/^(road|sidewalk|curb|water)\./.test(o.code)&&
+   !(o.code.startsWith('crossing.')&&!root.AtlasOverpass?.supports(o)))continue
+  const list=o.code.startsWith('road.intersection.')&&o.code!==JUNCTION?rules.pieces(o):[rules.bounds(o)]
+  // The low end of a ramp reaches 300 mm past its drawn footprint.
+  const more=o.code==='curb.ramp'?310:0
+  for(const [l,t,r,b] of list)solids.push([l-more,t-more,r+more,b+more])
+ }
+ const levels={message:'양쪽 보도의 높이가 달라서 메울 수 없어요. 높이를 먼저 맞춰 주세요.'}
+ const inside=walks.some(({b})=>b[0]<=p[0]&&p[0]<=b[2]&&b[1]<=p[1]&&p[1]<=b[3])
+ if(!inside)for(const v of [1,0]){
+  const u=1-v,here=w=>w.b[u]<=p[u]&&p[u]<w.b[u+2]
+  let lo=-Infinity,hi=Infinity
+  for(const {b} of walks.filter(here)){
+   if(b[v+2]<=p[v])lo=Math.max(lo,b[v+2])
+   else hi=Math.min(hi,b[v])
+  }
+  if(!(hi-lo>=MIN&&hi-lo<STEP))continue
+  const sides=[walks.filter(w=>Math.abs(w.b[v+2]-lo)<=EPS),walks.filter(w=>Math.abs(w.b[v]-hi)<=EPS)]
+  const [a,b]=sides.map(rows=>rows.find(here))
+  if(a.h!==b.h)return levels
+  // How far one side goes on without a break or a step.
+  const reach=rows=>{
+   let from=p[u],to=p[u]
+   for(let more=true;more;){
+    more=false
+    for(const {b,h} of rows)if(h===a.h&&b[u]<=to+EPS&&b[u+2]>=from-EPS&&(b[u]<from||b[u+2]>to)){
+     from=Math.min(from,b[u]);to=Math.max(to,b[u+2]);more=true
+    }
+   }
+   return [from,to]
+  }
+  const runs=sides.map(reach)
+  let from=Math.max(runs[0][0],runs[1][0]),to=Math.min(runs[0][1],runs[1][1])
+  for(const b of solids.concat(walks.map(w=>w.b))){
+   if(b[v]>=hi-EPS||b[v+2]<=lo+EPS)continue
+   if(b[u]<=p[u]&&p[u]<=b[u+2])return null
+   if(b[u]>p[u])to=Math.min(to,b[u])
+   else from=Math.max(from,b[u+2])
+  }
+  if(Math.max(hi-lo,to-from)<SHORT)return {message:'틈이 너무 작아서 보도를 따로 깔 수 없어요. 옆 보도를 늘려 주세요.'}
+  return {box:v?[from,lo,to,hi]:[lo,from,hi,to],height:a.h,width:hi-lo,length:to-from}
+ }
+ return slit(objects,walks,solids,p,slack,levels)
+}
+// Less than 10 cm is no slab. There one cell beside the slit grows by that much.
+function slit(objects,walks,solids,p,slack,levels){
+ const far=slack+MIN,near=walks.filter(({b})=>b[0]-far<=p[0]&&p[0]<=b[2]+far&&b[1]-far<=p[1]&&p[1]<=b[3]+far)
+ let best=null
+ for(const v of [0,1])for(const a of near)for(const b of near){
+  const u=1-v,lo=a.b[v+2],hi=b.b[v],from=Math.max(a.b[u],b.b[u]),to=Math.min(a.b[u+2],b.b[u+2])
+  if(hi-lo<=EPS||hi-lo>=MIN||p[u]<from||p[u]>to)continue
+  const off=Math.max(lo-p[v],p[v]-hi,0)
+  if(off<=slack&&!(best?.off<=off))best={v,a,b,lo,hi,from,to,off}
+ }
+ if(!best)return null
+ const {v,a,b,lo,hi,from,to}=best
+ if(a.h!==b.h)return levels
+ const by=Math.floor(hi-lo+1e-6),grown=[[a.o,a.b,1],[b.o,b.b,-1]].map(([o,box,sign])=>{
+  const along=o.rotation%180?1:0,plain=along===v
+  if(o.options.repeat>1)return null
+  const lengthMm=Math.round(box[along+2]-box[along])+(plain?by:0),walkWidthMm=Math.round(box[3-along]-box[1-along])+(plain?0:by)
+  if(lengthMm>12000||walkWidthMm<widthLimits().min||walkWidthMm>widthLimits().max)return null
+  // The ground it takes has to be as free along the whole cell as at the press.
+  const strip=v?[box[0],lo,box[2],hi]:[lo,box[1],hi,box[3]]
+  if(solids.concat(walks.map(w=>w.b)).some(b=>Math.min(b[2],strip[2])-Math.max(b[0],strip[0])>EPS&&
+   Math.min(b[3],strip[3])-Math.max(b[1],strip[1])>EPS))return null
+  const {repeat:_,...options}=o.options,position=[...o.position],travel=sign*by/2
+  options.lengthMm=lengthMm
+  if(walkWidthMm===STEP)delete options.walkWidthMm
+  else options.walkWidthMm=walkWidthMm
+  position[v]+=travel
+  const changes=[{...o,position,options}]
+  for(const part of objects)if(part.options.mount?.id===o.instanceId)changes.push(keepStation(part,o,o.rotation,v,travel))
+  return root.AtlasMounts?.surfaceIssue(objects,changes)?null:{plain,changes}
+ }).filter(Boolean).sort((a,b)=>b.plain-a.plain)[0]
+ if(!grown)return {message:'틈이 10 cm보다 좁고 옆 보도를 늘릴 자리가 없어요.'}
+ return {box:v?[from,lo,to,hi]:[lo,from,hi,to],height:a.h,width:hi-lo,length:to-from,changes:grown.changes}
+}
+
 // A rectangular selection can be shortened a column at a time. Bent paths
 // and groups with holes keep the ordinary local grips, never their bounding box.
 function grid(group){
@@ -736,6 +829,6 @@ function copyGroup(group,objects,origin,entry){
  }
  return {changes}
 }
-root.AtlasPaving={start,extend,oriented,roadEdge,planWidth,grid,columns,copyGroup,block,fitBlock}
+root.AtlasPaving={start,extend,between,oriented,roadEdge,planWidth,grid,columns,copyGroup,block,fitBlock}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasPaving
 })(globalThis)

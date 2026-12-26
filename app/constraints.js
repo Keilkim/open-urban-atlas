@@ -7,7 +7,9 @@ const PAVING='sidewalk.paving',RAMP='curb.ramp',EPS=10
 const solids=new Set(['villa','office','apartment','commercial','house','school','industrial','construction','public'].map(s=>'building.'+s))
 // Landmarks, courts and playgrounds occupy their footprint like any building.
 const yard=code=>!!global.AtlasKits?.isYard(code)
-const building=o=>solids.has(o?.code)||yard(o?.code)||!!o?.code?.startsWith?.('landmark.')||o?.options?.drawingKind==='building'
+// Nothing goes on a mountain either. It is ground, so it never lies on a lot.
+const MOUNTAIN='landscape.mountain',hill=o=>o?.code===MOUNTAIN
+const building=o=>solids.has(o?.code)||hill(o)||yard(o?.code)||!!o?.code?.startsWith?.('landmark.')||o?.options?.drawingKind==='building'
 const street=o=>o.code.startsWith('road.')
 const crossing=o=>o.code===CROSS||o.code==='crossing.zebra'
 const ground=o=>o.options?.drawingKind==='space'||street(o)||crossing(o)||o.code.startsWith('curb.')||
@@ -26,7 +28,7 @@ const sameLevel=(a,b)=>near(a.position[2]||0,b.position[2]||0)
 const fail=(o,message)=>({message,blockerId:o.instanceId})
 // What a person would call it. The blocker itself is outlined on the drawing.
 const names={[ROAD]:'차도',[PAVING]:'보도',[CROSS]:'횡단보도','crossing.zebra':'횡단보도',[RAMP]:'턱낮춤'}
-const nameOf=o=>building(o)&&!yard(o.code)?'건물':o.code===PAVING&&o.options?.site?'대지':names[o.code]||meta(o)?.nameKo||'시설물'
+const nameOf=o=>hill(o)?'산':building(o)&&!yard(o.code)?'건물':o.code===PAVING&&o.options?.site?'대지':names[o.code]||meta(o)?.nameKo||'시설물'
 // The particle depends on whether the last syllable ends in a consonant.
 const josa=(word,open,closed)=>word+((word.charCodeAt(word.length-1)-0xac00)%28>0?closed:open)
 const collides=o=>josa(nameOf(o),'와','과')+' 겹쳐요. 조금 떨어뜨려 주세요.'
@@ -690,8 +692,50 @@ function roadsideIssue(objects,changes,{stroke=false}={}){
   }
   return null
 }
+// The way from a site entrance to its street stays free. `gateBlock` finds what
+// is in it. A change is refused only for what it does itself, so that an older
+// drawing can still be edited.
+const siteGate='street_furniture.construction_gate'
+function gateBlock(objects,gate,shapes){
+  const entry=global.AtlasAccess?.siteEntry(gate,objects)||global.AtlasAccess?.mapEntry(gate,shapes)
+  if(!entry)return null
+  if(entry.blocker)return entry.blocker
+  const {lane}=entry,host=gate.options.mount?.id,top=(gate.position[2]||0)+4800
+  return objects.find(o=>{
+    if(o===gate||o.instanceId===host||o.code===siteGate||o.options?.mount||traffic(o)||person(o)||!stands(o))return false
+    if(bridge(o))return global.AtlasOverpass.solids(o).some(p=>p.from<top&&overlapArea(gate,o,lane,p.box)>1)
+    return bodies(o).some(({box})=>overlapArea(gate,o,lane,box)>1)
+  })||null
+}
+function gateIssue(objects,changes,shapes){
+  if(!changes.some(o=>o.code===siteGate)&&!objects.some(o=>o.code===siteGate))return null
+  const updates=new Map(changes.map(o=>[o.instanceId,o])),known=new Set(objects.map(o=>o.instanceId))
+  const next=objects.map(o=>updates.get(o.instanceId)||o).concat(changes.filter(o=>!known.has(o.instanceId)))
+  // An entrance goes along with its fence.
+  if(changes.some(o=>o.code==='street_furniture.construction_fence'))global.AtlasMounts?.follow(next)
+  for(const gate of next)if(gate.code===siteGate){
+    const wall=gateBlock(next,gate,shapes)
+    if(!wall)continue
+    const own=updates.has(gate.instanceId)||updates.has(gate.options.mount?.id)
+    if(!own&&!updates.has(wall.instanceId))continue
+    const old=objects.find(o=>o.instanceId===gate.instanceId)
+    const was=old&&gateBlock(objects,old,shapes)
+    if(was&&was.instanceId===wall.instanceId)continue
+    // The corner of two streets of a map is no thing that could be moved.
+    if(!wall.instanceId&&wall.code===JUNCTION)return fail(gate,'교차로 모퉁이에는 입구를 낼 수 없어요. 조금 옆에 놓아 주세요.')
+    if(!own)return fail(gate,'공사장 입구 앞은 차가 드나들게 비워 둬야 해요. 조금 옆에 놓아 주세요.')
+    return fail(wall,josa(nameOf(wall),'가','이')+' 입구 앞을 막고 있어요. 다른 칸을 누르거나 먼저 옮겨 주세요.')
+  }
+  return null
+}
+const within=(peak,{position:[x,y]})=>{
+  const [l,t,r,b]=bounds(peak)
+  return x>l+1&&x<r-1&&y>t+1&&y<b-1
+}
 function check(objects,before,after,options){
   if(!after)return null
+  const shut=gateIssue(objects,[after])
+  if(shut)return shut
   if(before?.code===ROAD&&after.code===ROAD&&(after.options?.lengthMm!==before.options?.lengthMm||repeat(after)!==repeat(before))){
     const axis=along(before),from=bounds(before),to=bounds(after)
     if(to[axis]>from[axis]||to[axis+2]<from[axis+2]){
@@ -714,6 +758,10 @@ function check(objects,before,after,options){
     if(issue)return issue
   }
   if(roadside(after))return roadsideIssue(objects,[after])
+  if(!building(after)&&!ground(after)&&!after.options?.mount){
+    const peak=objects.find(o=>hill(o)&&within(o,after))
+    if(peak&&!(before&&within(peak,before)))return fail(peak,'산 위에는 놓을 수 없어요. 산 옆에 놓아 주세요.')
+  }
   if(!building(after)&&!ground(after))return null
   const movingBuilding=building(after)
   if(movingBuilding){
@@ -736,7 +784,17 @@ function check(objects,before,after,options){
       return fail(other,surface+'와 겹쳐요. 빈 공간으로 옮기거나 길이를 줄여 주세요.')
     }
   }
-  if(after.code===PAVING&&after.options?.site)return null
+  // Lots and mountains are both ground, so neither lies on the other.
+  const lot=o=>o.code===PAVING&&!!o.options?.site
+  if(hill(after)||lot(after))for(const other of objects){
+    if(other.instanceId===after.instanceId||!(hill(after)?lot(other):hill(other)))continue
+    const hit=o=>overlapArea(o,other)
+    if(hit(after)>.001&&hit(after)>(before?hit(before):0)+.001)
+      return fail(other,hill(after)?'대지 위에는 산을 놓을 수 없어요. 대지 옆에 놓아 주세요.':'산 위에는 대지를 깔 수 없어요. 산 옆에 그려 주세요.')
+  }
+  if(lot(after))return null
+  // Nobody stands inside a mountain, and it does not come down on anybody.
+  if(hill(after))for(const other of objects)if((person(other)||traffic(other))&&within(after,other)&&!(before&&within(before,other)))return fail(other,josa(meta(other)?.nameKo||'물건','와','과')+' 겹쳐요. 조금 옆에 놓아 주세요.')
   for(const other of objects){
     if(other.code===PAVING&&other.options?.site)continue
     if(other.instanceId===after.instanceId||!building(other)&&!(movingBuilding&&ground(other)))continue
@@ -763,8 +821,8 @@ function check(objects,before,after,options){
   return null
 }
 
-const movable=code=>code==='road.lane.bike'||!!global.AtlasKits?.items[code]&&!yard(code)||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
-  ['traffic_control.sign','signage.wayfinding','utility.pole','utility.cabinet','utility.hydrant','transit.taxi_stand'].includes(code)
+const movable=code=>code!==MOUNTAIN&&(code==='road.lane.bike'||!!global.AtlasKits?.items[code]&&!yard(code)||/^(people\.|street_furniture\.|landscape\.|sidewalk\.tactile\.|transit\.bus_stop\.|transit\.subway_|traffic_control\.signal\.|micro_detail\.|drainage\.)/.test(code)||
+  ['traffic_control.sign','signage.wayfinding','utility.pole','utility.cabinet','utility.hydrant','transit.taxi_stand'].includes(code))
 
 const contains=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]
 const fixture=o=>!o.options?.mount&&(movable(o.code)||o.code.startsWith('vehicle.')||o.code===RAMP)
@@ -1325,7 +1383,7 @@ function settleWidth(split,road,parts,mid,after,fresh,walks,hold=true){
   return {objects:next,selected:mid.instanceId,moved:plan.changes.filter(o=>o.instanceId!==mid.instanceId&&!plan.named?.has(o.instanceId))}
 }
 
-global.AtlasConstraints={check,nameOf,josa,pieces,loose,feet,inWay,stands,inBridge,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,crossingStrips,asphalt,inLine,roadsideIssue,pavingLoss,streamIssue,isBuilding:building,isFixture:movable,isStrip,
+global.AtlasConstraints={isMountain:hill,check,gateIssue,nameOf,josa,pieces,loose,feet,inWay,stands,inBridge,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,crossingStrips,asphalt,inLine,roadsideIssue,pavingLoss,streamIssue,isBuilding:building,isFixture:movable,isStrip,
   traffic,trafficOn,lostTraffic,trafficFit}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)

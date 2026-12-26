@@ -87,6 +87,9 @@ function source(code,angle,model){
  return list
 }
 const brick=new Set(['#ad604a','#ba705a','#914c3b','#e8966c','#f0ad7b','#be6045'])
+// Dark hair is filled with the line colour in line drawings, grey hair stays open.
+const plate=new Set(['#1b8076','#d3f3f2'])
+const hair=new Set(['#4a3a37','#5b4037','#3d3436'])
 const texture=new Set(['#ce8c71','#fcb68b','#dd9980','#ffcf9d'])
 function faceRole(code,p){
  if(p.face)return p.face
@@ -118,12 +121,14 @@ function landmarkFill(p,role,style,ink){
  const light=(r*.3+g*.59+b*.11)/255
  return '#'+[118,146,184].map(n=>Math.round(n+(255-n)*light).toString(16).padStart(2,'0')).join('')
 }
+// These draw their outer line themselves and leave it open where the next piece goes on.
+const selfLined=new Set(['landscape.hedge','landscape.grass','landscape.mountain'])
 function body(code,angle,vi,scene,ink,tiled,id,model){
  const {style}=scene,flat=ink.mode!=='original'||ink.fill
  const legacy=!scene.ink&&!ink.fill&&!ink.local
  const rawLines=legacy||(!flat&&ink.innerWidth===22&&ink.outerWidth===34&&
   ink.innerStroke===colors.innerStroke&&ink.outerStroke===colors.outerStroke)
- const palette=variantColors(code,vi),path=!model&&window.OUTLINES[code][angle]
+ const palette=variantColors(code,vi),lined=selfLined.has(code),path=!model&&!lined&&window.OUTLINES[code][angle]
  const person=code.startsWith('people.'),landmark=code.startsWith('landmark.'),building=landmark||code.startsWith('building.')
  const signal=code==='traffic_control.signal.head'||code==='traffic_control.signal.countdown'
  const facade=building||code.startsWith('vehicle.')
@@ -141,10 +146,12 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
  // Baked edge paths cannot be reused at another bearing. Underpaint
  // the silhouette in each depth layer, then cover its interior with
  // the actual faces. No SVG filter or bitmap is needed on export.
- const contours=model&&!rawLines&&outside&&!joined
+ const contours=model&&!rawLines&&outside&&!joined&&!lined
  let contour='',limbs='',start=0
+ // Faces cover the inner half of this line. It has to look as wide as the one on top of the saved views.
+ const rim=outside*(code==='street_furniture.fence'?1.3:1.9)
  function finishContour(){
-  if(contour||limbs)fragments[start]=(contour&&'<path d="'+contour+'" fill="none"'+stroke(outer,outside,'outerStroke')+'/>')+limbs
+  if(contour||limbs)fragments[start]=(contour&&'<path d="'+contour+'" fill="none"'+stroke(outer,rim,'outerStroke')+'/>')+limbs
   contour=limbs=''
  }
  if(contours&&!layers)fragments.push('')
@@ -175,16 +182,20 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    fragments.push('<polygon points="'+p.points+'" fill="'+(ink.mode==='mono'?inner:p.fill)+'"/>')
    continue
   }
-  const fill=flat?(landmark&&p.tag==='polygon'?landmarkFill(p,role,style,ink):ink.fill||style[role]||paper):
+  const fill=flat?(landmark&&p.tag==='polygon'?landmarkFill(p,role,style,ink):
+    p.tag==='polygon'&&hair.has(p.fill)&&(person||p.rider)?p.rider&&riderAccent||inner:ink.fill||style[role]||paper):
     (p.face?shade(style[p.face],p.shade):palette.get(p.fill)||p.fill)
   if(p.tag==='polyline'){
    let line
    if(rawLines)line=stroke(style[p.line]||p.stroke,p.width,p.line||'detail')
-   else if(p.width>=75&&!p.line){
+   else if(lined&&p.line==='outerStroke'){
+    if(!outside)continue
+    line=stroke(outer,outside,'outerStroke')
+   }else if(p.width>=75&&!p.line){
     // Thick painted parts, including limbs and tree branches, have their own silhouette.
     if(p.rider&&p.stroke==='#283d50')line=stroke(riderAccent||outer,p.width+outside*.7,'outerStroke')
     else line=stroke(flat?fill:p.stroke,p.width,'body')
-    if(contours&&!p.rider)limbs+='<polyline points="'+p.points+'" fill="none"'+stroke(outer,p.width+outside,'outerStroke')+'/>'
+    if(contours&&!p.rider)limbs+='<polyline points="'+p.points+'" fill="none"'+stroke(outer,p.width+rim,'outerStroke')+'/>'
    }else{
     if(!inside||flat&&building&&texture.has(p.stroke))continue
     line=p.line==='sharedSeam'?stroke(style.sharedSeam,p.width*inside/22,'sharedSeam'):
@@ -211,7 +222,8 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    if(flat&&code==='sidewalk.tactile.dot'&&p.fill==='#ffe57b')line=stroke(inner,inside*.25)
    if(flat&&code==='road.straight'&&role==='laneMarking')line=stroke(inner,inside*.55)
   }
-  if(contours&&!p.rider)contour+='M'+p.points+'Z'
+  // The plate inside a fence is no part of its outline.
+  if(contours&&!p.rider&&!(code==='street_furniture.fence'&&plate.has(p.fill)))contour+='M'+p.points+'Z'
   const material=building&&(role==='windowFill'||landmark&&gilt.has(p.fill))?'var(--room2,'+fill+')':
     code==='street_furniture.streetlight'&&p.fill==='#ffe8a3'?'var(--bulb,'+fill+')':fill
   fragments.push('<polygon points="'+p.points+'" fill="'+material+'"'+line+tint+'/>',detail)
@@ -274,10 +286,12 @@ function library(host){
   const rider=p.code==='vehicle.bicycle'&&p.options.rider===true
   // A changed size is drawn again. Scaling the picture would distort it.
   const sized=window.AtlasSizes.key(p.code,p.options)
+  // A piece of a hedge or a lawn that touches the next one, see AtlasModuleRow.joints.
+  const joined=!preview&&p.options.joined
   if(!variants[p.code]||ink.mode!=='original'||ink.fill)vi=0
   const override=local?[ink.fill||'multi',ink.innerStroke,ink.outerStroke,ink.innerWidth,ink.outerWidth].join('-').replaceAll('#',''):''
   const id=[rawPreview?'preview':'shape',p.code.replaceAll('.','-'),String(angle).replace('.','_'),vi,tile?'tile':'',kind,rider?'rider':'',
-   sized||(stretch||oblique&&p.options.widthMm?p.options.widthMm:''),override].filter(v=>v!=='').join('-')+pitchSuffix()
+   sized||(stretch||oblique&&p.options.widthMm?p.options.widthMm:''),joined?'on'+joined.sides+'-'+joined.pattern:'',override].filter(v=>v!=='').join('-')+pitchSuffix()
   let entry=cache.get(id)
   if(!entry){
    const node=document.createElementNS(ns,'g')
@@ -287,12 +301,12 @@ function library(host){
    node.setAttribute('stroke-linejoin','round')
    host.append(node)
    const ratio=!sized&&oblique&&p.options.widthMm?p.options.widthMm/window.ATLAS.items[p.code].design.dimensions[0]:1
-   const model=(oblique||rider||sized)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
+   const model=(oblique||rider||sized||joined)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
    const draw=()=>{
     node.innerHTML=kind?special(p.options,scene,ink,angle):body(p.code,angle,vi,scene,ink,tile,id,model)
     if(stretch&&!oblique)stretchGround(node,stretch)
    }
-   if(oblique||rider||sized||kind||!window.AtlasArtwork?.lazy)draw()
+   if(oblique||rider||sized||joined||kind||!window.AtlasArtwork?.lazy)draw()
    else{
     if(!window.VIEWS[p.code]){
      const [x,y,w,h]=window.ATLAS.items[p.code].views[angle].bounds
