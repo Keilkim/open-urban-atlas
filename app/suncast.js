@@ -12,7 +12,8 @@ function circle(n){
 // Offsets above the supporting pole, matching the generated signal assembly.
 const attachments={'traffic_control.signal.head':2920,'traffic_control.signal.countdown':2490,
  'traffic_control.signal.button':970,'traffic_control.signal.audible':1630}
-// Solid masses of the landmarks in art/landmark.js, in metres.
+// Solid masses of the landmarks in art/landmark.js, in metres, for the simple drawing
+// while the view turns. On the ground they throw the shadow of app/landmarks.js.
 // b: x, y, width, depth, top, base. r: base, top, width, width at the top.
 const masses={
  'landmark.lotte_world_tower':[['b',0,0,70,70,90],['r',85,300,68,59],['r',300,466,59,41],['r',466,555,41,24]],
@@ -226,6 +227,9 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
    else for(const b of boxes(g))if(Math.min(b.w,b.d)>700&&b.h>500)box(b.x,b.y,b.w,b.d,b.h,b.z)
   }else if(o.buildingType){
    for(const b of B.blocks(o))box(b.x,b.y,b.w,b.d,B.height(o,b))
+  }else if(!solids&&globalThis.AtlasCivic&&globalThis.AtlasLandmarks?.has(code)){
+   for(const s of AtlasLandmarks.solids(code,[1,1]))if(!cut||s.at.some(p=>p[2]>cut))
+    polygon(AtlasCivic.hull(s.at.map(([x,y,z])=>at(x,y,cut?Math.max(z,cut):z))))
   }else if(Object.hasOwn(masses,code)){
    for(const [kind,...q] of masses[code]){
     const [a,b,c,e,top,base=0]=q.map(n=>n*1000)
