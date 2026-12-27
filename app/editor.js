@@ -318,7 +318,7 @@ function patchDraw(list,light=lightOn(list),floorOnly=false){
    }else node.setAttribute('pointer-events','none')
    liveNodes.set(key,node)
   }
-  if(node._markup!==content){node.innerHTML=content;node._markup=content}
+  if(node._markup!==content){node.innerHTML=content;node._markup=content;node._shade=''}
   if(transform&&node._position!==transform){node.setAttribute('transform',transform);node._position=transform}
   if(node===next){next=next.nextElementSibling;return node}
   // Something that went further back in the drawing leaves its place, or everything
@@ -344,6 +344,13 @@ function patchDraw(list,light=lightOn(list),floorOnly=false){
   }
   // The same lot is flat ground one day and stands above it the next. The forecourt of a house stays with the house.
   else n.toggleAttribute('data-flat',p.ground<5&&!p.lifted&&!p.part)
+  // Shade on its walls and roof lies on the building itself, so that it goes along by hand and into every file.
+  const shade=!p.part&&light?.walls.get(p.instanceId)||''
+  if((n._shade||'')!==shade){
+   if(n._shade)n.lastElementChild.remove()
+   if(shade)n.insertAdjacentHTML('beforeend',shade)
+   n._shade=shade
+  }
   // See massing.js. Grass is as flat as the ground and turns with it.
   n.tall=!!(p.on||p.lifted||p.bed||p.pit||p.opening)||p.ground>=5&&p.code!=='landscape.grass'
   n.atlasPart=p.part||p.instanceId
@@ -7476,7 +7483,7 @@ async function saveImage(png,viewport=false){
   const id=references.get(node)
   if(!id)return node.outerHTML
   const copy=node.cloneNode(false)
-  copy.innerHTML='<use href="#'+id+'"/>'
+  copy.innerHTML='<use href="#'+id+'"/>'+(node._shade||'')
   return copy.outerHTML
  }).join(''):draw.innerHTML
  const background=lighting?'<rect x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" fill="'+lighting.c.sky+'"/>':''
