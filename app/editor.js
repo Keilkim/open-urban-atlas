@@ -112,7 +112,9 @@ function variant(p) {
   return hash%4
 }
 // A roundabout covers the ground below its round edge.
-const floors={'road.straight':0,'road.intersection.roundabout':1.4,'sidewalk.paving':1,'road.lane.bus':1,'road.lane.bike':1.5,'micro_detail.fastener':6,
+// Flat like the ground, on top of all other ground.
+const Terraces=window.AtlasTerraces,LAWN=Terraces.LAWN
+const floors={'landscape.grass':LAWN,'road.straight':0,'road.intersection.roundabout':1.4,'sidewalk.paving':1,'road.lane.bus':1,'road.lane.bike':1.5,'micro_detail.fastener':6,
  'traffic_control.marking.stop_line':2,'crossing.zebra':2,'crossing.raised_deck':2,
  'curb.ramp':3,'sidewalk.tactile.line':4,'sidewalk.tactile.dot':4,
  ...Object.fromEntries(Object.keys(Sizes.stand).filter(c=>!window.AtlasShelterParts[c]).map(c=>[c,3]))}
@@ -166,8 +168,8 @@ function location(p,view,root,preview){
    return {...p,x,y,angle,ground:options.kind==='space'?4:5,depth:y+p.position[2]*Bearing.h,html:shape.html,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  if(p.options.buildingType){
-   const {key,children,sitePlan,box:[a,b,w,h]}=symbols.building(scene,p,angle,preview)
-   return {...p,x,y,angle,ground:5,depth:y+p.position[2]*Bearing.h,key,children,sitePlan,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
+   const {key,children,sitePlan,paved,box:[a,b,w,h]}=symbols.building(scene,p,angle,preview)
+   return {...p,x,y,angle,ground:5,depth:y+p.position[2]*Bearing.h,key,children,sitePlan,paved,trans:'translate('+x+' '+y+')',box:[x+a,y+b,w,h]}
  }
  if(p.mesh||p.code===Rows.bike||p.code==='road.lane.bus'&&(preview||p.options.mount)){
    // The pieces of a long bicycle lane are drawn one by one: only some carry the mark.
@@ -340,26 +342,32 @@ function patchDraw(list,light=lightOn(list),floorOnly=false){
    n.dataset.code=p.code
    n.dataset.assetId=p.shape.assetId
   }
-  // The same lot is flat ground one day and stands above it the next.
-  else n.toggleAttribute('data-flat',p.ground<5&&!p.lifted)
+  // The same lot is flat ground one day and stands above it the next. The forecourt of a house stays with the house.
+  else n.toggleAttribute('data-flat',p.ground<5&&!p.lifted&&!p.part)
   // See massing.js. Grass is as flat as the ground and turns with it.
   n.tall=!!(p.on||p.lifted||p.bed||p.pit||p.opening)||p.ground>=5&&p.code!=='landscape.grass'
-  n.atlasPart=p.instanceId
+  n.atlasPart=p.part||p.instanceId
   n.canPeek=p.ground>=5&&!p.code.startsWith('people.')&&(p.options.heightMm||A.items[p.code]?.design?.dimensions?.[2]||0)>1750
  }
  const soft=!light&&Ink.current(scene).mode==='original'
  // Raised lots are drawn between the things that stand, see terraces.js.
+ // Forecourts and paved grounds are ground as well, and a lawn may lie on them.
+ let courts=0
+ const pave=()=>{
+  for(const p of list)if(p.paved&&!p.courtyard&&!p.lifted){
+   drawPart(Terraces.paving(p))
+   courts++
+  }
+ }
+ let lawns=false
  for(const p of list)if(p.ground<5&&!p.lifted&&!(floorOnly&&(p.bed||p.pit||p.opening))){
+  if(p.ground===LAWN&&!lawns){pave();lawns=true}
   drawPart(p)
   // Light and shade on the floor of an opening lie below whoever stands there.
   const below=light?light.wells.get(p.instanceId)||light.halos.get(p.instanceId):soft&&p.opening&&shadowLayer(list,p.instanceId)
   if(below)keepNode('/below/'+p.instanceId,below).tall=true
  }
- let courts=0
- for(const p of list)if(p.sitePlan&&!p.courtyard&&!p.lifted){
-  drawPart({...p,key:p.key+'-ground',instanceId:p.instanceId+'/ground',ground:4})
-  courts++
- }
+ if(!lawns)pave()
  lighting=light
  Daylight.apply(lighting,canvas,parent,$('lightDefs'))
  if(lighting)keepNode('/sunlight',lighting.floor)
@@ -379,7 +387,7 @@ function patchDraw(list,light=lightOn(list),floorOnly=false){
  if(!floorOnly)for(const p of ordered)if(p.ground>=5||p.lifted){
   if(p.raised||!p.lifted)shine()
   if(p.raised)ground=p.instanceId
-  drawPart(p.sitePlan&&!p.lifted?{...p,key:p.key+'-solids'}:p)
+  drawPart(p.paved&&!p.lifted?{...p,key:p.key+'-solids'}:p)
   const glow=lighting?.halos.get(p.instanceId)
   if(glow)keepNode('/lamp/'+p.instanceId,glow).tall=true
  }

@@ -28,7 +28,7 @@ def check(browser):
     # to the next of the four directions.
     units = page.locator('#draw .unit')
     count = units.count()
-    page.locator('#draw .unit[data-id="i-2"]').first.click(button='right')
+    page.locator('#draw .unit[data-id="i-2"]').last.click(button='right')
     expect(page.locator('#inspector[data-code="building.commercial"]')).to_be_visible()
     page.keyboard.press('Escape')
     angle = page.inner_text('#degrees')

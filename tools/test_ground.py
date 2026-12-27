@@ -122,8 +122,8 @@ def run(browser, entry):
         # A building can no longer be painted across the existing intersection.
         click('#blank')
         tile = '#tiles [data-code="building.commercial"]'
-        def shape(selector):
-            return page.locator(selector + ' use').first.evaluate("""el => {
+        def shape(selector, part=0):
+            return page.locator(selector + ' use').nth(part).evaluate("""el => {
                 const g = document.getElementById(el.getAttribute('href').slice(1));
                 if (!g.querySelector('[fill="#4a87de"]')) throw Error('Missing scene paint');
                 return g.id;
@@ -135,7 +135,9 @@ def run(browser, entry):
         assert shape('#ghost') == projected
         page.mouse.click(612, 570)
         click('#pointer')
-        assert shape('#draw [data-id="i-201"]') == projected
+        # The same drawing in two parts: the shadows lie between the forecourt and the house.
+        assert page.locator('#draw [data-id="i-201"] use').count() == 2
+        assert [shape('#draw [data-id="i-201"]', part) for part in (0, 1)] == [projected + '-ground', projected + '-solids']
         click('#more')
         click('#manage')
         assert page.locator('.ouam-thumb > svg').count() == len(kinds)

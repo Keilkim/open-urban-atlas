@@ -8,7 +8,7 @@ const PAVING='sidewalk.paving',CROSS='crossing.assembly',HUB='road.intersection.
 // not a plain rectangle this often.
 const EPS=1,BESIDE=20,BEND=500
 // What is at most this far below the top of a block stands on it.
-const LEVEL=50,KERB=200,RIM=300,HEADS=['traffic_control.signal.head','traffic_control.signal.countdown']
+const LEVEL=50,KERB=200,RIM=300,LAWN=4.5,HEADS=['traffic_control.signal.head','traffic_control.signal.countdown']
 const turn=o=>(o.rotation||0)+(o.options?.mapAngleDeg||0)
 const rot=(p,deg)=>(root.AtlasBearing||root.Recipes).rot(p,deg)
 const local=(o,[x,y])=>rot([x-o.position[0],y-o.position[1]],-turn(o))
@@ -22,6 +22,8 @@ const around=points=>{
 const touch=(a,b,gap=0)=>a[0]<=b[2]+gap&&b[0]<=a[2]+gap&&a[1]<=b[3]+gap&&b[1]<=a[3]+gap
 const same=(a,b)=>Math.abs(a-b)<=EPS
 
+// The ground that belongs to a house, as a part of its own. A press on it means the house.
+const paving=p=>({...p,key:p.key+'-ground',instanceId:p.instanceId+'/ground',ground:4,part:p.sitePlan?undefined:p.instanceId,sitePlan:undefined})
 // The fewest rectangles for the same ground, all in rows or all in columns.
 function rects(boxes){
  const bands=i=>{
@@ -412,7 +414,9 @@ function order(list,view,find){
   p.lifted=true
   for(const b of under)loads.get(b).push(item)
  }
- for(const p of list)if(!p.raised){
+ // A lawn is put on the ground of a house after that.
+ const last=list.filter(p=>p.ground===LAWN)
+ for(const p of last.length?list.filter(p=>p.ground!==LAWN).concat(last):list)if(!p.raised){
   if(p.ground<5){
    const high=(p.position?.[2]||0)>KERB&&p.options
    if(high)p.foot=foot(p,find)
@@ -423,12 +427,12 @@ function order(list,view,find){
   }
   p.foot=foot(p,find)
   units.push(p)
-  if(!p.sitePlan)continue
-  // The grounds of a compound lie on its lot, below everybody's shadow.
+  if(!p.paved)continue
+  // The grounds of a compound and a forecourt lie on their lot, below everybody's shadow.
   const under=blocks.filter(b=>overlaps(b.box,p.box)&&rests(p,b))
   if(under.length){
    p.courtyard=true
-   load({...p,key:p.key+'-ground',instanceId:p.instanceId+'/ground',ground:4,sitePlan:undefined},under)
+   load({...paving(p),paved:false},under)
   }
  }
  return flats.concat(weave(units,blocks,d,loads))
@@ -492,6 +496,6 @@ function weave(units,blocks,d,loads=new Map()){
  draw(false)
  return circle?draw(true):out
 }
-root.AtlasTerraces={plan,order,weave,foot,faces,clip,level,under,cliffs,rects}
+root.AtlasTerraces={LAWN,paving,plan,order,weave,foot,faces,clip,level,under,cliffs,rects}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasTerraces
 })(globalThis)

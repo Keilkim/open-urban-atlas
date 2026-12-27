@@ -346,6 +346,7 @@ function place(t,p,view,root=p,find){
   unit.html='<path data-foundation="" d="'+support.d+'" fill="#c3c3bb" stroke="#858786" stroke-width="30" transform="translate('+
    (-x)+' '+(z-y)+')"/><use href="#'+p.key+'"/>'
   unit.box[3]+=z-support.low*lift
+  unit.paved=false
  }
  const vehicle=code.startsWith('vehicle.')
  if(ground<5||vehicle||code==='landscape.grass'){
