@@ -269,6 +269,19 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
  // An even slope is one flat picture as well. Uneven ground is not, nor is the
  // level yard of an apartment complex on a slope.
  const fits=(terrain,list)=>!terrain||terrain.percent!=null&&!list.some(p=>p.sitePlan||p.raised)
+ // The shade on walls and roofs, as wallshade.js puts it on the finished drawing. It is worked out
+ // in the scene for each face when that is first seen, and holds for every camera.
+ function sunlight(scene,light){
+  const e=light&&scene.environment,dark=e?.shadow&&globalThis.AtlasWallShade?e.shadow*.0065*(1-e.windows*.007):0,sun=e?[e.sunX,e.sunY].join():''
+  if(dark&&state.sun!==sun){
+   state.sun=sun
+   state.fall=AtlasWallShade.plain(state.list,state.drawn.view,-e.sunX*.014,-e.sunY*.014,variant,scene.terrain,scene.drawings)
+   for(const s of state.solids){s.known=new Map();s.near=null}
+   for(const w of state.wells)w.known=new Map()
+  }
+  state.dark=dark
+  for(const s of state.solids)s.dim=null
+ }
  // The colours of everything, also when only the light has changed.
  function paint(scene,light){
   const lamps=light&&scene.environment.lamps
@@ -286,13 +299,14 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
    return {p,paint,line:lit(ink.innerStroke),outer:lit(ink.outerStroke),I:ink.innerWidth,O:ink.outerWidth}
   })
   state.plinth=['#c3c3bb','#858786'].map(lit)
+  sunlight(scene,light)
  }
  // `drawn` is the camera that the detailed drawing on the screen belongs to.
  function build({scene,list,light,drawn,floor}){
   if(facades.size>99)facades.clear()
   const {terrain}=scene,slope=slopeOf(terrain),solids=collect(list,variant,terrain,own),e=light&&scene.environment
   const hull=outline(solids,floor,terrain,e?.shadow?[-e.sunX*.014,-e.sunY*.014]:null)
-  state={solids,slope,hull,drawn,wells:list.filter(p=>p.opening).map(p=>({id:p.instanceId,opening:p.opening})),
+  state={list,solids,slope,hull,drawn,wells:list.filter(p=>p.opening).map(p=>({id:p.instanceId,opening:p.opening})),
    from:ground(drawn.view,drawn.g,drawn.h,slope),dim:canvas.classList.contains('mapRoadView'),blocks:list.some(p=>p.raised)&&units(solids)}
   paint(scene,light)
   const windows=solids.reduce((n,s)=>n+(s.paint.building?s.shapes.reduce((m,q)=>m+(q.h||0)*(s.reach||0)/4e6,0):0),0)
@@ -355,6 +369,7 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
  function show(view,g,h,scale,offset){
   const m=ground(view,g),{solids,slope,from,fine}=state
   if(!state.order)clear()
+  state.eye=[...m.slice(0,4),h]
   draw.setAttribute('transform','matrix('+carry(from,ground(view,g,h,slope)).join(' ')+')')
   const ratio=Math.min(2,window.devicePixelRatio||1),W=canvas.clientWidth,H=canvas.clientHeight
   if(sheet.width!==Math.round(W*ratio)||sheet.height!==Math.round(H*ratio)){sheet.width=Math.round(W*ratio);sheet.height=Math.round(H*ratio)}
@@ -413,7 +428,7 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
  }
  // An opening is no flat picture. Its walls and floors are painted here and, through
  // the opening, whoever stands down there.
- function well({beds},view,[a,b,c,d],h,stand){
+ function well({beds,id,known},view,[a,b,c,d],h,stand){
   const S=AtlasStreams,path=(p,ring)=>ring.forEach((q,i)=>{
    const [x,y,z=0]=p?S.world(p,q):q,X=a*x+c*y,Y=b*x+d*y-z*h
    i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)
@@ -428,18 +443,54 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
    ctx.beginPath();for(const l of f.lines)path(p,l)
    stroke(paint[f.line],I*(f.bold?.5:.4))
   }
+  const lit=({p},f)=>{
+   if(!state.dark||f.ring.length<3)return
+   const world=f.ring.map(q=>S.world(p,q)),n=normal(world,([x,y,z])=>x*b+y*d+z*.5)
+   if(n)shade(known,world,n,null,id,1)
+  }
   const within=(list,paint)=>{
    ctx.save();ctx.beginPath()
    for(const {p} of list)for(const ring of S.holes(p)){path(null,ring);ctx.closePath()}
    ctx.clip();paint();ctx.restore()
   }
   for(const bed of beds)for(const f of S.tops(bed.p.bed))face(bed,f)
-  for(const bed of beds)within([bed],()=>{for(const f of S.faces(bed.p,S.eyeOf(bed.p,view)))face(bed,f)})
+  for(const bed of beds)within([bed],()=>{for(const f of S.faces(bed.p,S.eyeOf(bed.p,view))){face(bed,f);lit(bed,f)}})
   within(beds,stand)
   for(const {p,outer,O} of beds){
    ctx.beginPath();for(const line of S.outline(p))path(p,line)
    stroke(outer,O)
   }
+ }
+ // How a flat face looks, of the two ways the one that is seen.
+ function normal([p,q,...rest],seen){
+  const r=rest.at(-1),u=q.map((v,i)=>v-p[i]),w=r.map((v,i)=>v-p[i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],long=Math.hypot(...n)
+  return long?n.map(v=>v/long*(seen(n)<0?-1:1)):null
+ }
+ function tint(k=1){
+  const alpha=ctx.globalAlpha
+  ctx.globalAlpha=alpha*state.dark*k;fill('#0b1731');ctx.globalAlpha=alpha
+ }
+ // The shade on one face, given by its corners in the scene. `away` is how dark a face is that
+ // looks away from the light.
+ function shade(known,world,n,self,pit,away=.42,within=null){
+  const key=world[0].join()+world[2].join()+n.map(v=>Math.round(v*9)).join()
+  let found=known.get(key)
+  if(!found)known.set(key,found=state.fall.turned(n)?[world]:Object.assign(state.fall.on(world,n,self,pit),{cast:true}))
+  if(!found.length||!found.cast&&!away)return
+  const [a,b,c,d,h]=state.eye
+  if(within){ctx.save();ctx.beginPath();within();ctx.clip()}
+  ctx.beginPath()
+  for(const ring of found){
+   ring.forEach(([x,y,z],i)=>{const X=a*x+c*y,Y=b*x+d*y-z*h;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)})
+   ctx.closePath()
+  }
+  tint(found.cast?1:away)
+  if(within)ctx.restore()
+ }
+ // The colours of something small that stands in the shade as a whole.
+ const dusk=(paint,k)=>{
+  const deep=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?blend(c,'#0b1731',k):Array.isArray(c)?c.map(deep):c
+  return Object.fromEntries(Object.entries(paint).map(([key,c])=>[key,deep(c)]))
  }
  // The wall below a level floor, down to the ground on the sides that are seen.
  function plinth(ring){
@@ -493,8 +544,33 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
  function bar(x,y,dx,dy,u,w,z,t,lift){ctx.beginPath();quad(x,y,dx,dy,u,w,z,t,lift)}
  // [ax,ay] and [bx,by] are the object's own two axes on the screen.
  function solid(s,X,Y,ax,ay,bx,by,lift,g,h,fine,scale){
-  const {paint}=s,type=s.p.options?.buildingType||s.p.shape?.style,civic=globalThis.AtlasCivic?.has(type)
+  const type=s.p.options?.buildingType||s.p.shape?.style,civic=globalThis.AtlasCivic?.has(type)
+  const id=s.p.instanceId,landmark=s.p.code.startsWith('landmark.'),hill=s.p.code==='landscape.mountain'
+  // Large things have shade on their faces. Of small ones each part is in the shade or not.
+  const large=state.dark&&s.p.mapIndex==null&&(type||landmark||hill||s.own||s.p.raised||s.p.art||/^building\.[a-z]+$/.test(s.p.code))
+  let paint=s.paint
   const px=(x,y)=>X+ax*x+bx*y,py=(x,y,z)=>Y+ay*x+by*y-z*lift
+  const inScene=([x,y,z])=>[s.x+s.c*x-s.s*y,s.y+s.s*x+s.c*y,s.z+z*s.k],seen=([x,y,z])=>x*ay+y*by+z*g*g*s.k/(2*h)
+  function lay(points,within){
+   if(!large)return
+   const n=normal(points,seen)
+   if(n)shade(s.known,points.map(inScene),[(s.c*n[0]-s.s*n[1])/s.k,(s.s*n[0]+s.c*n[1])/s.k,n[2]],landmark||hill||s.p.raised||s.p.art?id:null,s.p.pit,hill?0:.42,within)
+  }
+  const level=({x,y,w,d},z)=>lay([[x-w/2,y-d/2,z],[x+w/2,y-d/2,z],[x+w/2,y+d/2,z],[x-w/2,y+d/2,z]])
+  // A small thing, or a part of it, in its colour for the light or for the shade.
+  function tone(q,i){
+   if(!state.dark||large&&!(hill&&!q.w)||s.p.mapIndex!=null)return s.paint
+   const r=s.reach
+   s.near??=state.fall.any([[-r,-r],[r,-r],[r,r],[-r,r]].flatMap(([x,y])=>[[s.x+x,s.y+y,s.z],[s.x+x,s.y+y,s.z+s.top]]),id,s.p.pit)||s.p.options?.mount?.block!=null
+   if(!s.near)return s.paint
+   if(!s.known.has(i)){
+    const o=s.p.options||{},wall=o.mount?.block!=null&&o.mount.face!=null&&s.p.code!=='building.rooftop.railing'
+    const at=q.from?q.from.map((v,k)=>(v+q.to[k])/2):q.kind==='crown'?[q.x,q.y,q.z]:[q.x||0,q.y||0,((q.z||0)+q.h)/2]
+    s.known.set(i,wall&&state.fall.turned([-s.s/s.k,s.c/s.k,0])?.42:state.fall.dark(inScene(at),id,s.p.pit)?1:0)
+   }
+   const k=s.known.get(i)
+   return k?(s.dim||={})[k]||=dusk(s.paint,state.dark*k):s.paint
+  }
   // The lit floors of a tower are bands all around it.
   function floors(low,high,band){
    if(!paint.floors)return
@@ -625,7 +701,7 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
     fill(paint.plain)
    }
   }
-  function prism({x,y,w,d,h:t,z},face=paint,plan=null){
+  function prism({x,y,w,d,h:t,z},face=paint,plan=null,bare=false){
    const sx=ay>=0?1:-1,sy=by>=0?1:-1
    const x1=x+sx*w/2,x0=x-sx*w/2,y1=y+sy*d/2,y0=y-sy*d/2
    const A=px(x1,y0),B=px(x1,y1),C=px(x0,y1),D=px(x0,y0)
@@ -645,6 +721,11 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
    ctx.beginPath()
    ctx.moveTo(A,p-hi);ctx.lineTo(B,q-hi);ctx.lineTo(C,r-hi);ctx.moveTo(B,q-hi);ctx.lineTo(B,q-lo)
    stroke(paint.inner,paint.I*.78)
+   if(large){
+    lay([[x1,y0,z],[x1,y1,z],[x1,y1,t],[x1,y0,t]])
+    lay([[x0,y1,z],[x1,y1,z],[x1,y1,t],[x0,y1,t]])
+    if(!bare)level({x,y,w,d},t)
+   }
    trace(A,p-lo,B,q-lo,C,r-lo,C,r-hi,D,e-hi,A,p-hi)
    stroke(paint.line,paint.O)
   }
@@ -659,21 +740,13 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
     const strip=(u,colour)=>{ctx.beginPath();ring([[x-u,y+d/2,0],[x+u,y+d/2,0],[x+u,y+d/2+depth,0],[x-u,y+d/2+depth,0]]);fill(colour);stroke(paint.inner,paint.I*.75)}
     strip(w/2,paint.court[0])
     if(['drive','garage'].includes(way))strip(gate,paint.court[1])
+    level({x,y:y+(d+depth)/2,w,d:depth},0)
    }
    // The villa stands on columns over its parking, with the stairs among them.
    if(villa){
     ctx.beginPath();ring([[x-w/2,y-d/2,0],[x+w/2,y-d/2,0],[x+w/2,y+d/2,0],[x-w/2,y+d/2,0]]);fill(paint.floor);stroke(paint.inner,paint.I*.88)
-    const drive=['drive','garage'].includes(way)
-    const cd=Math.min(d*.43,3650),cw=Math.min(w*.34,3400,drive?w/2-gate-350:w)
-    const core={x:drive?x-w/2+cw/2+80:x,y:y+d/2-cd/2-490,w:cw,d:cd,stairs:true},posts=[core]
-    const nx=Math.max(2,Math.round(w/5150)+1),ny=Math.max(2,Math.round(d/5700)+1)
-    const run=w/2-gate-870,more=run<1050?0:Math.ceil(run/5150),across=[]
-    if(drive)for(const i of [-1,1])for(let j=0;j<=more;j++)across.push(x+i*(w/2-380-(more?run*j/more:0)))
-    else for(let i=0;i<nx;i++)across.push(x+(i/(nx-1)-.5)*(w-760))
-    for(const u of across)for(let j=0;j<ny;j++){
-     const v=y+(j/(ny-1)-.5)*(d-760)
-     if(Math.abs(u-core.x)>=core.w/2+250||Math.abs(v-core.y)>=core.d/2+250)posts.push({x:u,y:v,w:440,d:440})
-    }
+    level(q,0)
+    const {core,columns}=AtlasBuildings.pillars(q,s.p.options),posts=[{...core,stairs:true},...columns]
     for(const f of posts.sort(near)){
      prism({...f,h:bottom,z:0},f.stairs?{sides:paint.sides,top:paint.top}:{sides:paint.posts,top:paint.trim})
      if(!fine)continue
@@ -685,22 +758,23 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
      }
     }
    }
-   prism({x,y,w,d,h:t,z:bottom},spec?{...paint,top:paint.trim}:paint,spec&&{...spec,floors:Math.round((t-spec.base)/spec.step)+1})
+   prism({x,y,w,d,h:t,z:bottom},spec?{...paint,top:paint.trim}:paint,spec&&{...spec,floors:Math.round((t-spec.base)/spec.step)+1},!!spec)
    // The roof lies within a light rim, and so does the one of the stairs.
    const flat=({x,y,w,d},k,z)=>{
     ctx.beginPath();ring([[x-w/2+k,y-d/2+k,z],[x+w/2-k,y-d/2+k,z],[x+w/2-k,y+d/2-k,z],[x-w/2+k,y+d/2-k,z]])
     fill(paint.top);stroke(paint.inner,paint.I*.82)
    }
-   if(spec)flat(q,202,t)
+   if(spec){flat(q,202,t);level(q,t)}
    for(const f of AtlasBuildings.roofFeatures({x,y,w,d},type).sort(near)){
     const {x,y,w,d,vent}=f,top=t+f.h
-    prism({x,y,w,d,h:top,z:t},{sides:vent?paint.units:paint.sides,top:vent?paint.steel:spec?paint.trim:paint.top})
+    prism({x,y,w,d,h:top,z:t},{sides:vent?paint.units:paint.sides,top:vent?paint.steel:spec?paint.trim:paint.top},null,!!spec)
     if(!spec)continue
     if(vent)for(let i=0,n=w>=d*1.75?2:1;i<n;i++){
      ctx.beginPath();ring(Array.from({length:10},(_,k)=>[x+w*((i+.5)/n-.5)+d*.34*Math.cos(k*Math.PI/5),y+d*.34*Math.sin(k*Math.PI/5),top]))
      fill(paint.sign);stroke(paint.inner,paint.I*.7)
-    }else{
-     flat(f,135,top)
+    }else flat(f,135,top)
+    level(f,top)
+    if(!vent){
      if(!by)continue
      const e=elevation(f,true)
      e.rect(w*.15,t+300,w*.7,f.h*.46,paint.glass,.82);e.show()
@@ -729,8 +803,9 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
      if(risers){ctx.beginPath();ring([[x,back,z],[x,front,z],[x,front,z+t],[x,back,z+t]]);fill(paint.riser);stroke(paint.inner,paint.I*.55)}
      if(k<count){ctx.beginPath();ring([[x,back,z],[x,front,z],[u,front,z],[u,back,z]]);fill(paint.tread);stroke(paint.inner,paint.I*.55)}
     }
+    lay([[X(u0),back,z0],[X(u0),front,z0],[X(u1),front,z1],[X(u1),back,z1]])
    }
-   for(const [at,colour] of faces){ctx.beginPath();ring(at);fill(colour);stroke(paint.inner,paint.I)}
+   for(const [at,colour] of faces){ctx.beginPath();ring(at);fill(colour);lay(at);stroke(paint.inner,paint.I)}
   }
   function rail({art:{floor,hand,high=1100},ox,oy}){
    const at=floor.map(([x,y,z])=>[x-ox,y-oy,z]),up=k=>at.map(([x,y,z])=>[x,y,z+k]),alpha=ctx.globalAlpha
@@ -754,6 +829,9 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
   }
   // A round stage of a tower, narrower at the top, with one side in the shade.
   function tower({from,to,wide,tip}){
+   const middle=from.map((v,i)=>(v+to[i])/2),spot='tower'+middle[2]
+   if(state.dark&&!s.known.has(spot))s.known.set(spot,state.fall.dark(inScene(middle),id))
+   const shady=s.known?.get(spot)
    const x=px(from[0],from[1]),lo=py(...from),hi=py(...to),a=iso*Math.SQRT1_2*s.k,b=g*Math.SQRT1_2/2*s.k
    for(const side of [1,-1]){
     ctx.beginPath()
@@ -762,6 +840,11 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
     ctx.lineTo(x+side*tip*a,hi)
     ctx.closePath()
     fill(paint.sides[side>0?0:1])
+    if(!state.dark)continue
+    // One half of it looks away from the light, or all of it stands in the shade.
+    const [a1,b1,c1,d1]=state.eye,right=Math.hypot(a1,c1)*Math.SQRT2,near=Math.hypot(b1,d1)*Math.SQRT2
+    if(shady)tint()
+    else if(state.fall.turned([side*a1/right+b1/near,side*c1/right+d1/near,0]))tint(.42)
    }
    const [u,v,low]=from,at=z=>wide+(tip-wide)*(z-low)/(to[2]-low)
    floors(low,to[2],(z,t)=>{
@@ -803,6 +886,9 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
      const width=Math.min(line,thin*.15)
      if(single||width*scale>.2)stroke(paint.inner,width)
     }
+    const points=[]
+    for(let i=0;i<at.length;i+=3)points.push(at.slice(i,i+3))
+    lay(points,points.length>4?()=>ring(at):null)
    }
    function lines(at,edges){
     for(const outer of [true,false]){
@@ -837,13 +923,14 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
   // top, and the light and the shadows there. These were worked out for the view
   // that the page shows, so they are carried over at their height.
   function block({ring,walls,h:t}){
-   const hi=t*lift,seen=walls.map(({a,b,low})=>({x:px(...b),y:py(...b,low),u:px(...a),v:py(...a,low),up:hi-low*lift,n:Math.max(1,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/1000))}))
+   const hi=t*lift,seen=walls.map(({a,b,low})=>({x:px(...b),y:py(...b,low),u:px(...a),v:py(...a,low),up:hi-low*lift,face:[[...b,low],[...a,low],[...a,t],[...b,t]],n:Math.max(1,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/1000))}))
     .filter(w=>w.u-w.x>.1).sort((p,q)=>p.y+p.v-q.y-q.v)
-   for(const {x,y,u,v,up,n} of seen){
+   for(const {x,y,u,v,up,n,face} of seen){
     trace(x,y,u,v,u,v-up,x,y-up);fill(paint.wall)
     ctx.beginPath()
     for(let i=0;i<n;i++){const X=x+(u-x)*i/n,Y=y+(v-y)*i/n;ctx.moveTo(X,Y);ctx.lineTo(X,Y-up)}
     stroke(paint.inner,paint.I*.68)
+    lay(face)
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);stroke(paint.line,paint.O)
    }
    const top=ring.flatMap(([x,y])=>[px(x,y),py(x,y,t)])
@@ -910,7 +997,8 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
    return true
   }
   const shapes=civic?AtlasCivic.order(s.shapes,ay,by):paint.building&&s.shapes.length>1?s.shapes.slice().sort((p,q)=>(p.x-q.x)*ay+(p.y-q.y)*by):s.shapes
-  for(const q of shapes){
+  for(const [i,q] of shapes.entries()){
+   paint=tone(q,i)
    if(q.kind==='rod')rod(q)
    else if(q.kind==='tower')tower(q)
    else if(q.kind==='crown')crown(q)

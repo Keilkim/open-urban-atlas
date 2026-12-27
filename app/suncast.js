@@ -174,6 +174,12 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
    return [a+k*c*rx,b+k*(c*skew+s*ry)]
   }))
  }
+ // A round post or a tank. Of its two rims the one further along the light counts.
+ function drum(r,h,z=0){
+  if(solids){if(solids.drum)solids.drum(0,0,r,h,z);else solids.box(0,0,2*r,2*r,h,z);return}
+  if(cut){if(h<=cut)return;z=Math.max(z,cut)}
+  polygon(circle(24).map(([a,b])=>at(a*r,b*r,a*u+b*v>0?h:z)))
+ }
  function tree(code,w,d,h){
   const young=code==='landscape.sapling',radius=code==='landscape.ginkgo'? .315 : .27
   const trunk=young?112:w*.06
@@ -363,6 +369,39 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
     for(const u of [-210,210])rod([x+u,0,470],[x+u,0,2400],24)
     box(x,0,500,220,470,420)
    }
+  }else if(code==='building.rooftop.antenna'){
+   box(0,0,828,818,118)
+   drum(64,2480,118)
+   box(0,0,1980,80,2463,2383)
+   for(let i=0;i<7;i++)rod([i*300-900,i*65-725,2463],[i*300-900,725-i*65,2463],43)
+  }else if(code==='building.rooftop.tank'){
+   drum(1025,2064)
+   drum(485,h,2064)
+  }else if(code==='street_furniture.bollard'){
+   drum(142,72)
+   drum(106,h,72)
+  }else if(code==='utility.hydrant'){
+   drum(210,h)
+   box(0,0,w,188,627,440)
+  }else if(code==='transit.bus_stop.display'){
+   box(0,0,300,300,109)
+   drum(81,1342,109)
+   box(0,0,w,d,h,1342)
+  }else if(code==='street_furniture.bike_rack'){
+   for(const s of sides)box(0,s*320,2430,124,62)
+   for(const x of [-939,-815,-354,-230,230,354,815,939])for(const [p,q] of [[[-322,65],[-322,668]],[[-322,668],[-28,787]],[[-28,787],[323,65]]])
+    rod([x,...p],[x,...q],46)
+  }else if(code==='vehicle.motorcycle'){
+   for(const x of [-711,711]){
+    const wheel=circle(12).map(([a,b])=>[x+240*a,0,273+240*b])
+    wheel.forEach((p,i)=>rod(p,wheel[(i+1)%wheel.length],92))
+   }
+   box(-230,0,1080,374,800,270)
+   box(-354,0,824,422,842,660)
+   box(-554,0,437,368,1220,800)
+   box(462,0,324,402,993,542)
+   rod([714,0,270],[312,0,1027],76)
+   for(const s of sides)rod([370,0,959],[274,s*348,1060],60)
   }else box(0,0,w,d,h)
  }
  function whole(p,code,o,w,d,h){

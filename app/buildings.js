@@ -108,6 +108,20 @@
     const items=layout?layout.fixtures.map(p=>scaled(config,layout,p)):fixtures
     return {paths,plan:{widthMm:w,depthMm:d,blocks:list,gate,fixtures:items}}
   }
+  // What stands under the open ground floor of a villa: the stairs and the columns around them.
+  const apart=(p,core)=>Math.abs(p.x-core.x)>=core.w/2+250||Math.abs(p.y-core.y)>=core.d/2+250
+  function pillars({x,y,w,d},o,vehicle=['drive','garage'].includes(o.frontage)){
+    const gate=o.gateWidthMm===3600?1800:1500
+    const cd=Math.min(d*.43,3650),cw=Math.min(w*.34,3400,vehicle?w/2-gate-350:w)
+    const core={x:vehicle?x-w/2+cw/2+80:x,y:y+d/2-cd/2-490,w:cw,d:cd},across=[],columns=[]
+    const nx=Math.max(2,n(w/5150)+1),ny=Math.max(2,n(d/5700)+1)
+    if(vehicle){
+      const run=w/2-gate-870,count=run<1050?0:Math.ceil(run/5150)
+      for(const sign of [-1,1])for(let i=0;i<=count;i++)across.push(x+sign*(w/2-380-(count?run*i/count:0)))
+    }else for(let i=0;i<nx;i++)across.push(x+(i/(nx-1)-.5)*(w-760))
+    for(const px of across)for(let j=0;j<ny;j++)columns.push({x:px,y:y+(j/(ny-1)-.5)*(d-760),w:440,d:440})
+    return {core,columns}
+  }
   // Both drawing and host-aware placement use the same terrace equipment.
   function roofFeatures({x,y,w,d},type){
     // Those of a public building are part of its own solids, see civic.js.
@@ -481,7 +495,6 @@
     // are separate solids, then the first slab bridges the entire bay.
     function parking(b){
       const {x,y,w,d}=b,z=base-240
-      const nx=Math.max(2,n(w/5150)+1),ny=Math.max(2,n(d/5700)+1)
       path(plan?footprint(0):ring(x,y,w,d),paint('sidewalkFill'),.88,'parking')
       let marks=''
       const slots=Math.max(2,n((w-500)/2560))
@@ -496,25 +509,14 @@
         marks+='M'+project(u,y+d/2)+' '+project(u,y-d/2+250)
       }
       path(marks,'none',.62,'parking-line')
-      const cd=Math.min(d*.43,3650)
-      const cw=Math.min(w*.34,3400,vehicle?w/2-gate-350:w)
-      const target={x:vehicle?x-w/2+cw/2+80:x,y:y+d/2-cd/2-490,w:cw,d:cd}
-      const core=plan?plan.place(target,[]):target
+      const plain=pillars(b,item.options,vehicle),core=plan?plan.place(plain.core,[]):plain.core
       const solids=core?[core]:[]
-      const columns=[]
       if(plan&&!plan.rectangular)plan.supports(solids)
-      else if(vehicle){
-        const run=w/2-gate-870,count=run<1050?0:Math.ceil(run/5150)
-        for(const sign of [-1,1])for(let i=0;i<=count;i++)
-          columns.push(x+sign*(w/2-380-(count?run*i/count:0)))
-      }else for(let i=0;i<nx;i++)columns.push(x+(i/(nx-1)-.5)*(w-760))
-      for(const px of columns)for(let j=0;j<ny;j++){
-        const py=y+(j/(ny-1)-.5)*(d-760)
+      else for(const p of plain.columns){
         // A column entirely behind the soffit cannot appear in this projection.
-        if(plan?!plan.fits(px,py,440,440):
-          w/2-(px-x)*sx>2*Math.abs(bx)*z*runPerRise+220&&d/2-(py-y)*sy>2*Math.abs(by)*z*runPerRise+220)continue
-        if(core&&Math.abs(px-core.x)<core.w/2+250&&Math.abs(py-core.y)<core.d/2+250)continue
-        solids.push({x:px,y:py,w:440,d:440})
+        if(plan?!plan.fits(p.x,p.y,440,440):
+          w/2-(p.x-x)*sx>2*Math.abs(bx)*z*runPerRise+220&&d/2-(p.y-y)*sy>2*Math.abs(by)*z*runPerRise+220)continue
+        if(!core||apart(p,core))solids.push(p)
       }
       for(const p of solids.sort(order)){
         const stair=p===core
@@ -741,5 +743,6 @@
   const host=options=>Civic?.has(options.buildingType)?[Civic.body(spec(options))]:
     blocks(options).map(b=>({...b,top:height(options,b)}))
   const equipment=(options,block)=>Civic?.has(options.buildingType)?Civic.roof(spec(options)):roofFeatures(block,options.buildingType)
-  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures,courtyard,host,equipment}
+  root.AtlasBuildings={draw,blocks,height,spec,roofFeatures,
+    pillars:(b,o)=>{const {core,columns}=pillars(b,o);return {core,columns:columns.filter(p=>apart(p,core))}},courtyard,host,equipment}
 })(globalThis)

@@ -314,6 +314,8 @@ function library(host){
    const ratio=!sized&&oblique&&p.options.widthMm?p.options.widthMm/window.ATLAS.items[p.code].design.dimensions[0]:1
    const model=(oblique||rider||sized||joined)&&window.AtlasMapModels.draw(p.code,angle,ratio,p.options)
    const draw=()=>{
+    // The outline of a drawing that is used as it comes, see covers.js.
+    if(!model&&!kind&&!stretch)node._outline=window.OUTLINES[p.code]?.[angle]
     node.innerHTML=kind?special(p.options,scene,ink,angle):body(p.code,angle,vi,scene,ink,tile,id,model)
     if(stretch&&!oblique)stretchGround(node,stretch)
    }

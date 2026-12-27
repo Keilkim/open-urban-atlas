@@ -182,6 +182,23 @@ function paints(style,ink){
  for(const [k,v] of Object.entries(colors))own[k]=mono?k==='seam'||k==='joint'||k==='ripple'?ink.innerStroke:'#ffffff':wall&&['wall','side','mortar',...tones].includes(k)?wall:v
  return own
 }
+// The ground around the openings of a stream, as flat pieces in the scene: light comes past them only.
+function lids(beds){
+ const p=beds[0],far=12000
+ const pits=beds.flatMap(q=>q.bed.pits.map(([x0,y0,x1,y1])=>S.inward(p,[...S.world(q,[x0,y0]).slice(0,2),...S.world(q,[x1,y1]).slice(0,2)])))
+ for(const q of beds){
+  // Beyond an open end the stream goes on, and so does the light.
+  for(const [i,shut] of q.bed.closed.entries())if(!shut){
+   const [u,v]=S.local(p,S.world(q,[(i?1:-1)*q.bed.x,0]))
+   for(const r of pits)for(const k of [0,1,2,3]){
+    const at=k%2?v:u,other=k%2?u:v
+    if(Math.abs(r[k]-at)<1&&other>r[1-k%2]&&other<r[3-k%2]&&!pits.some(o=>Math.abs(o[(k+2)%4]-r[k])<1&&other>o[1-k%2]&&other<o[3-k%2]))r[k]+=(k<2?-1:1)*far
+   }
+  }
+ }
+ const l=Math.min(...pits.map(r=>r[0])),t=Math.min(...pits.map(r=>r[1])),r=Math.max(...pits.map(r=>r[2])),b=Math.max(...pits.map(r=>r[3]))
+ return root.AtlasPlots.carve([l-far*2,t-far*2,r+far*2,b+far*2],pits).map(([x0,y0,x1,y1])=>[[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]].map(q=>S.world(p,q)))
+}
 const eyeOf=(p,view)=>{
  const B=root.AtlasBearing,[dx,dy]=B.camera(B.normal(view+B.angle(p)))
  return [dx,dy,B.g/B.h]
@@ -206,5 +223,5 @@ function draw(p,view,style,ink){
  cache.set(key,result)
  return result
 }
-Object.assign(S,{sorted,faces,tops,holes,outline,shade,paints,eyeOf,draw})
+Object.assign(S,{sorted,faces,tops,holes,outline,shade,lids,paints,eyeOf,draw})
 })(globalThis)
