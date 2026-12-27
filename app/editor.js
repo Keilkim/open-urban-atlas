@@ -7562,7 +7562,7 @@ $('sceneFile').onchange=async e=>{
    window.AtlasScene.checkFile(f)
    const text=await f.text()
    if(/\.(osm|xml)$/i.test(f.name)){
-    mapImport.open(window.AtlasMapData.parseXML(text),f.name)
+    openMapFile(()=>window.AtlasMapData.parseXML(text),f.name)
     return
    }
    const input=JSON.parse(text)
@@ -7571,7 +7571,7 @@ $('sceneFile').onchange=async e=>{
     return
    }
    if(Array.isArray(input?.elements)||input?.type==='FeatureCollection'||input?.type==='Feature'||/\.geojson$/i.test(f.name)){
-    mapImport.open(window.AtlasMapData.parse(input),f.name)
+    openMapFile(()=>window.AtlasMapData.parse(input),f.name)
     return
    }
    const next=window.AtlasScene.decode(input)
@@ -8162,10 +8162,17 @@ $('openParks').onclick=$('parkShortcut').onclick=()=>{
   tip('공원·지형 계획을 적용했어요.'+(additions.length?' 추가한 물체는 하나씩 선택해 고칠 수 있어요.':''))
  })
 }
-// Drawings made from a map still open. The way to make new ones is closed for now,
-// except with ?map in the address, which the tests use.
+// Drawings made from a map still open. The ways to make new ones, the buttons and a
+// map file under 열기, are closed for now, except with ?map in the address, which the tests use.
 const mapsOpen=new URLSearchParams(window.location.search).has('map')
-if(mapsOpen)$('quickMap').hidden=$('openMap').hidden=false
+if(mapsOpen){
+ $('quickMap').hidden=$('openMap').hidden=false
+ $('sceneFile').accept+=',.geojson,.osm,.xml'
+}
+function openMapFile(read,name){
+ if(!mapsOpen)throw Error('지도 파일은 지금 열 수 없어요. 저장해 둔 장면이나 시설물 파일을 골라 주세요.')
+ mapImport.open(read(),name)
+}
 $('quickMap').onclick=$('openMap').onclick=()=>{if(!action)mapImport.open()}
 $('analyze').onclick=()=>{
  if(action)return
