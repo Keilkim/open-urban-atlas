@@ -16,7 +16,7 @@ Sizes and law of a thing: `python3 .claude/skills/korean-urban-assets/scripts/ru
 | a set with its own floor | 놀이터, 농구장, 풋살장 | `app/kits.js` `function yard(` |
 | a catalogue building with a height, resized by a table row | 공사 중인 건물 | `app/sizes.js`, `art/construction.js` |
 | a row that is one object with grips at its ends | 보호펜스, 생울타리, 자전거 통행로 | tile `stretchPolicy` in `art/*.json`, `app/modulerow.js` (`codes`, `joints`), one drawing per piece |
-| ground that joins with its neighbours and is drawn anew for each place | 산 | `app/mountains.js` (what is where), `art/mountain.js` (picture), `app/constraints.js` `hill(`, `app/editor.js` `hillAt` |
+| ground that joins with its neighbours and is drawn anew for each place | 산 | `app/mountains.js` (what is where), `art/mountain.js` (picture), `app/constraints.js` `hill(`, `app/editor.js` `hillAt`. In the white line style every colour without a role turns to paper white, so light and shade vanish: a shape that shows by shade alone needs its greys in `app/inks.js` `hillTone`. Judge a drawing in that style first, it is the one people see |
 | people | 보행자, 서 있는 사람, 개와 산책하는 사람 | `art/figure.js` (one body for all, also for cyclists), `art/people.js` (clothes, poses), `app/suncast.js` |
 | a look chosen from a menu, no new size | 돌담 of 하천, 보도블록 of 보도 | `app/streamart.js` `stones(`, `app/pavers.js` |
 | stands only in another thing and opens the sidewalk before it | 공사장 입구 in 공사장 울타리 | `app/mounts.js` `gateContact`, `app/access.js` `siteEntry`, `app/constraints.js` `gateIssue` |

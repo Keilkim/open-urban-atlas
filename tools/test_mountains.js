@@ -129,4 +129,32 @@ const refused=(before,after,objects)=>C.check(objects,before,after)?.message
  assert.equal(Math.round(hills.reduce((n,p)=>n+p.widthMm*p.depthMm,0)/1e6),216)
  assert.ok(parts.every(p=>p.code===M.code&&p.options.joined.sides==='hill'))
 }
+// The form of a mountain shows in the drawing in lines too: every colour it is painted
+// with has a grey there, with the ground and the shaded sides darker than the crowns.
+{
+ const {pen}=require('../art/pen'),draw=require('../art/mountain')[M.code],{hillTone}=AtlasInks,used=new Set()
+ const light=c=>parseInt(c.slice(1,3),16)
+ for(const wood of ['mixed','pine','autumn'])for(const wide of [6000,12000,36000]){
+  const one=hill(0,0,{widthMm:wide,depthMm:wide,wood})
+  for(const at of [45,135,225,315])for(const q of M.plan([one]).get(one.instanceId)){
+   const p=pen(at)
+   p.joined={pattern:q.key,sides:'hill'};p.size=q
+   draw(p)
+   for(const [,c] of p.finish().body.matchAll(/<polygon[^>]*? fill="(#[0-9a-f]{6})"/g))used.add(c)
+  }
+ }
+ assert.ok(used.size>40,used.size)
+ assert.deepEqual([...used].filter(c=>!hillTone.has(c)),[])
+ const tones=[...used].map(c=>light(hillTone.get(c)))
+ assert.ok(Math.max(...tones)===255&&Math.min(...tones)<200&&new Set(tones).size>8,[...new Set(tones)].join())
+}
+// Open rock is at the top of a high mountain only, and trees grow around it.
+{
+ const small=hill(0,0),large=hill(0,0,{widthMm:36000,depthMm:36000})
+ assert.ok(looks([small],small).every(l=>l.rock.every(n=>n===0)))
+ const pieces=looks([large],large),level=pieces.flatMap(l=>l.rock.map((n,k)=>({n,h:l.hill[Math.floor(k/4)*5+k%4]}))),mean=list=>list.reduce((n,q)=>n+q.h,0)/list.length
+ const [bare,wood]=[level.filter(q=>q.n),level.filter(q=>!q.n)]
+ assert.ok(bare.length>8&&bare.length<level.length/3,bare.length+' of '+level.length)
+ assert.ok(mean(bare)>mean(wood)*1.8)
+}
 console.log('ok mountains')
