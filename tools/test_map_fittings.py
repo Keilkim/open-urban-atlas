@@ -152,5 +152,5 @@ def run(browser,url,screen=None):
 if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(channel='chrome')
-        try:run(b,(ROOT/'index.html').as_uri())
+        try:run(b,(ROOT/'index.html').as_uri()+'?map')
         finally:b.close()
