@@ -56,6 +56,13 @@ function beside(shape,other){
  return pieces
 }
 const prism=(x,y,w,d,h,z=0)=>[z,h].flatMap(z=>[[x-w/2,y-d/2,z],[x+w/2,y-d/2,z],[x+w/2,y+d/2,z],[x-w/2,y+d/2,z]])
+// The part of a face where a value given at its corners is above zero.
+function above(at,values){
+ return at.flatMap((q,i)=>{
+  const j=(i+1)%at.length,a=values[i],b=values[j],m=a/(a-b)
+  return [...a>0?[q]:[],...a>0!==b>0?[q.map((v,k)=>v+(at[j][k]-v)*m)]:[]]
+ })
+}
 // The sides and the top of an upright box.
 function boxFaces([a,b,c,d,A,B,C,D]){
  return [{at:[a,b,B,A],n:[0,-1,0]},{at:[b,c,C,B],n:[1,0,0]},{at:[c,d,D,C],n:[0,1,0]},{at:[d,a,A,D],n:[-1,0,0]},{at:[A,B,C,D],n:[0,0,1]}]
@@ -124,6 +131,7 @@ const stills=/^building\.(house|school|industrial|construction|commercial|villa|
 // The solids of a building in its own coordinates, from far to near as they are drawn.
 function solids(p,toward,model=null){
  if(model)return drawn({...model,...p.options},toward)
+ if(globalThis.AtlasLandmarks?.has(p.code))return AtlasLandmarks.solids(p.code,toward)
  if(!p.options.buildingType)return still(p.code,p.options,toward)
  const B=globalThis.AtlasBuildings,Civic=globalThis.AtlasCivic,o=p.options,g=B.spec(o)
  if(!g)return []
@@ -174,7 +182,7 @@ function casters(list,variant,terrain,own){
   // The top of a high lot stands in the light before a house below it.
   if(p.top>1000)walls(p.outline,0,p.top).forEach(at=>out.push({id:p.instanceId,i:-1,at}))
  }else if(own.has(p.instanceId)){
-  for(const [i,s] of own.get(p.instanceId).solids.entries())out.push({id:p.instanceId,i,at:s.world})
+  for(const [i,s] of own.get(p.instanceId).solids.entries())out.push({id:p.instanceId,i,slope:s.slope,edges:s.edges,at:s.world})
  }else if(!p.pit)others.push(p)
  let id,place
  const add=at=>out.push({id,i:-1,at:at.map(place)})
@@ -221,10 +229,11 @@ function cast(list,view,dx,dy,variant=()=>0,terrain=null,drawings=null){
  const {AtlasBearing:{rot,angle,g=1,h=1}}=globalThis,result=new Map(),own=new Map()
  for(const p of list){
   const model=drawings?.[p.code]?.kind==='building'?drawings[p.code]:null
-  if(p.ground<5||p.pit||p.mapIndex!=null||!model&&!p.options?.buildingType&&!stills.test(p.code))continue
+  if(p.ground<5||p.pit||p.mapIndex!=null||!model&&!p.options?.buildingType&&!stills.test(p.code)&&!globalThis.AtlasLandmarks?.has(p.code))continue
   const turn=angle(p),at=[p.position[0],p.position[1],p.position[2]+(p.terrainZ||0)],set=placed(rot,at,turn),flat=placed(rot,[0,0,0],turn)
-  own.set(p.instanceId,{at,solids:kept(p,rot([1,1],45-view-turn),model).map(s=>({world:s.at.map(set),
-   faces:(s.faces||[]).map(f=>{const n=flat(f.n),long=Math.hypot(...n);return {n:n.map(v=>v/long),world:f.at.map(set)}})}))})
+  const way=q=>{const n=flat(q),long=Math.hypot(...n);return n.map(v=>v/long)},stood=f=>({n:way(f.n),world:f.at.map(set)})
+  own.set(p.instanceId,{at,solids:kept(p,rot([1,1],45-view-turn),model).map(s=>({world:s.at.map(set),slope:s.slope,edges:s.edges,
+   faces:(s.faces||[]).map(f=>({...stood(f),halves:f.halves?.map(stood),round:f.round?.map(way)}))}))})
  }
  const now=[view,g,h,dx,dy].join(),before=now===light?last:new Map()
  last=new Map();light=now
@@ -235,6 +244,11 @@ function cast(list,view,dx,dy,variant=()=>0,terrain=null,drawings=null){
   const flat=q.at.map(lit)
   return {...q,flat,box:extent(flat),high:q.at.reduce((m,p)=>Math.max(m,p[2]),-Infinity),shape:null,mark:q.id+mark(q.at)}
  })
+ // Whether a solid throws its shadow on the middle of a face.
+ const shades=(c,at)=>{
+  const [x,y,z]=[0,1,2].map(i=>at.reduce((sum,q)=>sum+q[i],0)/at.length),[u,v]=lit([x,y,z]),shape=c.shape||=hull(c.flat)
+  return c.high>z+1&&shape.length>2&&shape.every((q,i)=>cross(q,shape[(i+1)%shape.length],[u,v])>=0)
+ }
  for(const [id,{at,solids}] of own){
   const base=screen(at),box=extent(solids.flatMap(s=>s.world.map(lit)))
   const near=all.filter(q=>q.high>at[2]&&!apart(q.box,box)),parts={cast:[],turned:[]}
@@ -244,30 +258,34 @@ function cast(list,view,dx,dy,variant=()=>0,terrain=null,drawings=null){
    if(old.shade)result.set(id,old.shade)
    continue
   }
-  const outlines=solids.map(s=>hull(s.world.map(screen)))
-  for(const [i,s] of solids.entries())for(const {n,world} of s.faces){
-   if((a+b)*n[0]+(c+d)*n[1]+n[2]*g/h<1e-3)continue
-   const k=n[0]*dx+n[1]*dy-n[2],turned=k>-.02
+  const outlines=solids.map(s=>hull(s.world.map(screen))),covers=outlines.map(extent)
+  for(const [i,s] of solids.entries())for(const whole of s.faces){
+   if((a+b)*whole.n[0]+(c+d)*whole.n[1]+whole.n[2]*g/h<1e-3)continue
+   const lean=n=>n[0]*dx+n[1]*dy-n[2],turned=lean(whole.n)>-.02
+   // On a round body the edge of the shade runs through a face. What is left of one that
+   // looks away lies in the sun, unless something else stands before it.
+   const dark=whole.round&&hull(above(whole.world,whole.round.map(n=>lean(n)+.02)).map(screen))
    let found=[]
-   if(turned)found=[hull(world.map(screen))]
-   else{
+   if(turned)found=[dark&&!near.some(c=>c.slope!==s.slope&&shades(c,whole.world))?dark:hull(whole.world.map(screen))]
+   else for(const {n,world} of whole.halves?.every(q=>lean(q.n)<-.02)?whole.halves:[whole]){
+    const k=lean(n)
     const face=hull(world.map(lit)),room=extent(face),[q]=world,level=n[0]*q[0]+n[1]*q[1]+n[2]*q[2]
     const over=p=>n[0]*p[0]+n[1]*p[1]+n[2]*p[2]-level
     for(const c of near){
-     if(c.id===id&&c.i===i||apart(c.box,room))continue
+     if(c.id===id&&(c.i===i||s.slope&&c.slope===s.slope)||apart(c.box,room))continue
      const high=c.at.map(over)
      let shape=null
      if(high.every(v=>v>-1))shape=c.shape||=hull(c.flat)
      else if(high.some(v=>v>1)){
       // Where a solid passes through the plane its shadow begins.
       const front=c.flat.filter((_,j)=>high[j]>=0)
-      if(c.i>=0||c.at.length<9)c.flat.forEach((p,j)=>{
-       if(high[j]<0)c.flat.forEach((q,l)=>{
-        if(high[l]<=0)return
-        const m=high[l]/(high[l]-high[j])
-        front.push([q[0]+(p[0]-q[0])*m,q[1]+(p[1]-q[1])*m])
-       })
-      })
+      const begin=(j,l)=>{
+       const p=c.flat[j],q=c.flat[l],m=high[l]/(high[l]-high[j])
+       front.push([q[0]+(p[0]-q[0])*m,q[1]+(p[1]-q[1])*m])
+      }
+      if(c.edges){
+       for(const [j,l] of c.edges)if(high[j]<0&&high[l]>0)begin(j,l);else if(high[l]<0&&high[j]>0)begin(l,j)
+      }else if(c.i>=0||c.at.length<9)for(let j=0;j<high.length;j++)if(high[j]<0)for(let l=0;l<high.length;l++)if(high[l]>0)begin(j,l)
       shape=hull(front)
      }
      if(!shape||shape.length<3)continue
@@ -280,9 +298,17 @@ function cast(list,view,dx,dy,variant=()=>0,terrain=null,drawings=null){
     // A face that is seen from its other side by the light would run the other way round.
     found=found.map(s=>area(s)<0?s.reverse():s)
    }
-   found=found.filter(real)
-   for(let j=i+1;j<solids.length&&found.length;j++)found=found.flatMap(q=>beside(q,outlines[j]))
-   parts[turned?'turned':'cast'].push(...found)
+   const add=(kind,found)=>{
+    found=found.filter(real)
+    if(!found.length)return
+    const room=extent(found.flat())
+    for(let j=i+1;j<solids.length&&found.length;j++)
+     if(!apart(room,covers[j])&&(!s.slope||solids[j].slope!==s.slope))found=found.flatMap(q=>beside(q,outlines[j]))
+    parts[kind].push(...found)
+   }
+   if(turned)add('turned',found)
+   else if(dark?.length>2){add('turned',[dark]);add('cast',found.flatMap(q=>beside(q,dark)))}
+   else add('cast',found)
   }
   const path=list=>list.map(s=>'M'+s.map(([x,y])=>Math.round(x-base[0])+' '+Math.round(y-base[1])).join(' ')+'Z').join('')
   const shade=parts.cast.length||parts.turned.length?{cast:path(parts.cast),turned:path(parts.turned)}:null
