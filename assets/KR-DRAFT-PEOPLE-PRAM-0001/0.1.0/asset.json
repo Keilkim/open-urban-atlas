@@ -1,0 +1,113 @@
+{
+  "assetId": "KR-DRAFT-PEOPLE-PRAM-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "people.pram",
+  "nameKo": "유모차",
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-PEOPLE-PRAM-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      960,
+      550,
+      1080
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "equipment": {
+        "value": [
+          "stroller"
+        ],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -480,
+      -275
+    ],
+    [
+      480,
+      -275
+    ],
+    [
+      480,
+      275
+    ],
+    [
+      -480,
+      275
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/people.js",
+  "photoProtocol": "concept_only",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -691,
+        -1453,
+        1366,
+        1827
+      ],
+      "sha256": "1e83586dabe1d3b922db54cb9dcc68f651e05f3f5cf1fafae3fe42a36ba3627c"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -674,
+        -1453,
+        1366,
+        1827
+      ],
+      "sha256": "6c5ebc3e3316ea82b2516d30c54f19446f2264983b9988457b52ece0c27d1545"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -674,
+        -1217,
+        1366,
+        1477
+      ],
+      "sha256": "103989402f05265fed53bcb908d91f95448bfc53cc5e2db6d01b6582f204eaa0"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -691,
+        -1217,
+        1366,
+        1477
+      ],
+      "sha256": "19fffc6867cf0dfe974c9056f4eddd352ba5475c9565ed05637f438cc4e201f1"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

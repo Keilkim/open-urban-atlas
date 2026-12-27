@@ -28,16 +28,18 @@ function splitOutline(d,parts,layers){
   const segments=[],names=Object.keys(layers)
   for(const [i,name] of names.entries()){
     for(const part of parts.slice(layers[name],layers[names[i+1]])){
-      if(!part.startsWith('<polygon '))continue
-      const poly=part.match(/points="([^"]+)"/)[1].split(' ').map(s=>s.split(',').map(Number))
-      poly.forEach((a,j)=>segments.push({name,a,b:next(poly,j)}))
+      const line=part.startsWith('<polyline '),poly=part.match(/points="([^"]+)"/)?.[1].split(' ').map(s=>s.split(',').map(Number))
+      if(!poly||!line&&!part.startsWith('<polygon '))continue
+      // A thick line, such as the arm of a bench, reaches half its width to each side.
+      const half=line?Number(part.match(/stroke-width="([^"]+)"/)?.[1]||0)/2:0
+      poly.slice(line?1:0).forEach((b,j)=>segments.push(line?{name,a:poly[j],b,half}:{name,a:b,b:next(poly,j),half}))
     }
   }
   const owner=points.map((a,i)=>{
     const b=next(points,i),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]
     let best=Infinity,owner
     for(const segment of segments){
-      const dist=distance(mid,segment.a,segment.b)
+      const dist=Math.abs(distance(mid,segment.a,segment.b)-segment.half)
       if(dist<best){best=dist;owner=segment.name}
     }
     assert.ok(best<3.2,'Shelter outline is out of sync with the source artwork')
@@ -62,7 +64,7 @@ function splitOutline(d,parts,layers){
   return paths
 }
 const library={}
-for(const code of [shelter,'street_furniture.shade','landscape.tree_guard','transit.subway_elevator','transit.subway_stairs',...decks]){
+for(const code of [shelter,'street_furniture.bench','street_furniture.shade','landscape.tree_guard','transit.subway_elevator','transit.subway_stairs',...decks]){
   const views=library[code]={}
   for(const angle of [45,135,225,315]){
     const layers={},p=pen(angle,layers)

@@ -154,7 +154,7 @@ function survey(objects,entry,origin,closed=origin){
  const rules=root.AtlasConstraints,level=objects.filter(o=>Math.abs(height(o)-height(entry))<=10)
  const rows=level.filter(o=>o.code===ROAD).map(row)
  if(closed)close(rows,closed,level.filter(o=>o.instanceId!==closed.instanceId))
- return {rows,origin,lots:objects.filter(o=>rules.isBuilding(o)||root.AtlasStreams?.supports(o)),tiles:level.filter(walk),
+ return {rows,origin,lots:objects.filter(o=>rules.isBuilding(o)&&!(rules.isMountain(o)&&!o.options?.mapAngleDeg)||root.AtlasStreams?.supports(o)),tiles:level.filter(walk),
   sets:level.filter(o=>is(o.code)||o.code==='road.alley'||o.code==='road.curve').map(o=>({o,boxes:is(o.code)?boxes(o):[rules.bounds(o)]}))}
 }
 // The outer ends of the arms of another set, where this one can be joined on.
@@ -577,7 +577,7 @@ function arrange(objects,entry,{origin,ids,fresh,slack=EPS,shapes},closed){
  }
  const {issue,cuts,cover}=result
  if(issue)return {issue}
- const solid=o=>!o||rules.isBuilding(o)||root.AtlasStreams?.supports(o)||o.code.startsWith('road.')&&o.code!=='road.island'||o.code===PAVING
+ const solid=o=>!o||rules.isBuilding(o)&&!rules.isMountain(o)||root.AtlasStreams?.supports(o)||o.code.startsWith('road.')&&o.code!=='road.island'||o.code===PAVING
  const block=({blockerId,message})=>({o:objects.find(o=>o.instanceId===blockerId),message})
  const old=origin&&boxes(origin),swap=new Map(),streets=[],laid=[],removed=[]
  for(const {r,keep} of cuts){

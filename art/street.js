@@ -28,29 +28,6 @@ function grate(p,x,y,w,d){
   for(let i=44;i<w-30;i+=63)p.box(x+i,y+28,31,23,d-56,9,'#a7b8b9',3)
   for(let j=93;j<d-40;j+=110)p.line([[x+30,y+j,44],[x+w-30,y+j,44]],'#b6c7c9',14)
 }
-function trunk(p){
-  p.cyl(0,0,0,480,75,'#6d847a',15)
-  p.cyl(0,0,77,392,10,'#b79a74',8)
-  p.cyl(0,0,80,119,2640,'#996645',22)
-  for(const a of [1,-1]){
-    p.line([[0,0,1390],[a*400,a*100,2150],[a*560,0,3000]],'#795844',128)
-    p.line([[0,0,1280],[0,a*500,2040],[0,a*600,2660]],'#996645',110)
-  }
-  // A faceted broadleaf crown, composed in screen order for each direction.
-  const lobes=[[-530,-545,2860,960],[470,-580,2900,1040],[580,510,2680,840],[-600,480,2710,950],[40,0,3620,1180]]
-  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7/p.runPerRise
-  for(const [x,y,z,r] of lobes.sort((a,b)=>depth(a)-depth(b))){
-    const r0=p.ring(x,y,z,r,8),r1=p.ring(x,y,z+r*.64,r*.68,8)
-    for(let i=0;i<8;i++){
-      const j=(i+1)%8
-      if((r0[i][0]+r0[j][0]-2*x)*p.dx+(r0[i][1]+r0[j][1]-2*y)*p.dy<0) continue
-      p.poly([r0[i],r0[j],[x,y,z-r*.74]],'vegetationFill',0,.62+i*.028)
-      p.poly([r0[i],r0[j],r1[j],r1[i]],'vegetationFill',0,.8+(i%4)*.068)
-    }
-    p.poly(r1,'vegetationFill',0,1.1)
-    for(let i=0;i<8;i++)p.poly([r1[i],r1[(i+1)%8],[x-60,y,z+.92*r]],'vegetationFill',0,1.07+i*.025)
-  }
-}
 module.exports={
   'road.straight'(p){
     p.box(-3600,-3600,-160,7200,7200,160,'roadFill',0)
@@ -170,6 +147,5 @@ module.exports={
       for(const x of [-760,-405,405,760])p.cyl(x,0,z+110,66,176,'#a6c2c0',7)
     }
     if(p.sx>0)p.box(160,-205,3150,318,410,575,'#b4c5c2',18)
-  },
-  'landscape.tree': trunk
+  }
 }

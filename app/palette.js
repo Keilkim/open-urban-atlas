@@ -25,6 +25,10 @@
     return special.get(code) || (window.ATLAS.items[code]?.stretchPolicy?.mode === 'tile' ? '길이 조절' : '');
   }
 
+  // People change with the place they are put in, other things in size or not at all.
+  const shifts = code => window.AtlasMounts?.sits({code}) ? code === 'people.wheelchair' ? '벤치 옆에 나란히' : '벤치에 앉아요' : '';
+  const kind = code => shifts(code) ? 'shape' : adjustment(code) ? 'dynamic' : 'fixed';
+
   const bus = 'transit.bus_stop.assembly';
   // What people call things. An exact word comes first, and Enter takes it.
   const everyday = {
@@ -57,8 +61,13 @@
     'vehicle.truck': '트럭 화물차 짐차 용달차',
     'vehicle.motorcycle': '오토바이 스쿠터 바이크',
     'vehicle.bus': '버스 시내버스 마을버스',
-    'people.walking': '사람 행인 보행자 인물',
-    'people.accompanied_child': '아이 어린이 꼬마 엄마 아빠 가족',
+    'people.walking': '사람 행인 보행자 인물 앉은사람 서있는사람',
+    'people.accompanied_child': '아이 꼬마 엄마 아빠 보호자',
+    'people.children': '어린이 아이들 친구 초등학생',
+    'people.senior': '할머니 할아버지 어르신 노인',
+    'people.family3': '가족 세식구 3가족 삼인가족',
+    'people.family4': '네식구 4가족 사인가족',
+    'people.running': '달리기 조깅 러닝 뛰는사람',
     'people.wheelchair': '휠체어 장애인',
     'people.stroller': '유모차 아기',
     'people.dog_walker': '개 강아지 반려견 애견 산책 개산책 강아지산책',
@@ -107,7 +116,10 @@
     'building.house': '집 주택',
     'vehicle.truck': '트럭 용달차',
     'vehicle.motorcycle': '오토바이 스쿠터',
-    'people.accompanied_child': '아이 어린이 꼬마 엄마 아빠 가족',
+    'people.accompanied_child': '아이 어린이 꼬마 엄마 아빠 가족 동행',
+    'people.children': '아이 어린이 꼬마 학생',
+    'people.family3': '아이 어린이 엄마 아빠 부모',
+    'people.family4': '아이 어린이 엄마 아빠 부모 가족',
     'traffic_control.sign': '표지판 교통 표지판',
     'road.intersection.roundabout': '로터리 초소형 회전교차로 소형 회전교차로 1차로형 2차로형',
     'utility.pole': '전봇대 전신주',
@@ -116,7 +128,7 @@
     'street_furniture.bin': '휴지통',
     'landscape.sapling': '가로수 심기 나무 심기',
     'street_furniture.streetlight': '가로등 놓기',
-    'people.walking': '사람 놓기 걷는 사람 할머니 할아버지 어르신 노인 학생',
+    'people.walking': '사람 놓기 걷는 사람 앉은 사람 서 있는 사람 할머니 할아버지 어르신 노인 학생',
     [bus]: '버스 승강장 버스 쉘터 버스 쉼터 버스 정거장',
     'transit.bus_stop.shelter': '버스 쉘터 승강장 차양막 버스 쉼터',
     'street_furniture.shade': '차양막 파라솔 그늘 쉼터',
@@ -244,7 +256,7 @@
       const count = window.ATLAS.items[code].layout?.length || 4;
       return '<span class="paletteBadge">' + count + '개 · 분리 가능</span>';
     }
-    const label = adjustment(code);
+    const label = shifts(code) || adjustment(code);
     return '<span class="paletteBadge' + (label ? ' adjustable' : '') + '">' + (label || '고정형') + '</span>';
   }
 
@@ -283,5 +295,5 @@
     update(45);
   }
 
-  window.AtlasPalette = {init, update, badge, rank, lot, meant, components, dynamic: code => Boolean(adjustment(code))};
+  window.AtlasPalette = {init, update, badge, rank, lot, meant, components, dynamic: code => Boolean(adjustment(code)), kind};
 })();

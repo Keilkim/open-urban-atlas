@@ -1,0 +1,94 @@
+{
+  "recipeId": "RC-KR-DRAFT-PEOPLE-FAMILY3",
+  "version": "0.1.0",
+  "categoryCode": "people.family3",
+  "nameKo": "3인 가족",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "spacingMm": {
+        "value": 470,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "people.walking": "c9c8a0a48f89212de53875ac46636d326a496f715519a725c43efb5bcc845f5f"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "b79fc5a42c9fc4a69046d11edb31befd99fb95d9a2f1d90b2642527398aa0157",
+  "parts": [
+    {
+      "instanceId": "recipe10/adult",
+      "code": "people.walking",
+      "position": [
+        0,
+        -470,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "look": "long",
+        "hand": "left"
+      },
+      "owner": "recipe10"
+    },
+    {
+      "instanceId": "recipe10/child",
+      "code": "people.walking",
+      "position": [
+        30,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "look": "kid",
+        "hand": "both"
+      },
+      "owner": "recipe10"
+    },
+    {
+      "instanceId": "recipe10/other",
+      "code": "people.walking",
+      "position": [
+        0,
+        470,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "hand": "right"
+      },
+      "owner": "recipe10"
+    }
+  ],
+  "relations": [
+    {
+      "type": "accompanies",
+      "a": "recipe10/adult",
+      "b": "recipe10/child",
+      "basis": "generated"
+    },
+    {
+      "type": "accompanies",
+      "a": "recipe10/adult",
+      "b": "recipe10/other",
+      "basis": "generated"
+    }
+  ]
+}

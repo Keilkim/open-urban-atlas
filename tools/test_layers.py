@@ -105,13 +105,20 @@ def check(browser, source):
         codes.update(approved)
         basic={'road.straight','sidewalk.paving','road.intersection.four_way','building.commercial',
                'building.villa','landscape.sapling','people.walking'}|approved
+        # People are chosen by who they are. The place decides the pose, so poses have no card of their own.
+        poses={'people.'+name for name in ('standing','sitting','pram','dog')}
+        who={'people.'+name for name in ('walking','senior','children','accompanied_child','family3','family4',
+                                         'stroller','dog_walker','wheelchair','running')}
+        assert poses|who<=set(p.evaluate('ATLAS.taxonomy.map(row=>row.code)'))
+        codes=(codes-poses)|who
         dynamic_count=38+len(approved)
-        for value,n in [('dynamic',dynamic_count),('fixed',len(codes)-dynamic_count),('',len(basic))]:
+        for value,n in [('dynamic',dynamic_count),('shape',len(who)),
+                        ('fixed',len(codes)-dynamic_count-len(who)),('',len(basic))]:
             if p.is_hidden('#motionFilterButton'):
                 click('#filterToggle')
             click('#motionFilterButton')
             click(f'#choiceList [data-value="{value}"]')
-            assert p.locator('.tile .paletteBadge').count()==n
+            assert p.locator('.tile .paletteBadge').count()==n,(value,p.locator('.tile .paletteBadge').count(),n)
             visible=set(p.locator('#tiles .tile').evaluate_all('tiles=>tiles.map(tile=>tile.dataset.code)'))
             assert len(visible)==n
             if value=='dynamic':
@@ -119,8 +126,10 @@ def check(browser, source):
                 assert (trees|approved|{'road.island','street_furniture.construction_fence','street_furniture.fence',
                         'landscape.hedge','landscape.grass','landscape.mountain','road.lane.bike'})<=dynamic
                 assert not any(c.startswith('people.') for c in dynamic),dynamic
+            elif value=='shape':
+                assert visible==who,visible^who
             else:
-                assert visible==(codes-dynamic if value else basic)
+                assert visible==(codes-dynamic-who if value else basic),visible^(codes-dynamic-who if value else basic)
         click('#blank')
         place('sidewalk.paving',0,-5100,{'walkHeight':150,'repeat':3})
         place('sidewalk.paving',0,5100,{'walkHeight':0,'repeat':3})

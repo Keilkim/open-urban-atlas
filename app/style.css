@@ -108,8 +108,10 @@ dialog::backdrop{background:#14181c66}
 /* Building editing and the live plan constraint. */
 /* While the work of the last time is being read, no example in its place. */
 .opening :is(#world,#startHere,#nextSteps,#hint,#sceneTitle,#exampleNote){visibility:hidden}
-/* What the hand holds: dashed green where it fits, dashed red where not. */
+/* What the hand holds: dashed green where it fits, purple where it will belong to
+   another thing, dashed red where it does not fit. */
 #ghost{--fits:#0a8f3c}
+#ghost.bonded{--fits:#7c3aed}
 #ghost.blocked{--fits:#e03238}
 #ghost .body,#ghost>.unit{opacity:.6}
 #ghost .verdict{fill:var(--fits);fill-opacity:.1;stroke:var(--fits);stroke-width:var(--line);stroke-dasharray:var(--dash);stroke-linejoin:round}
@@ -117,6 +119,7 @@ dialog::backdrop{background:#14181c66}
 #ghost.blocked .cross{display:inline}
 /* The ground that will carry it. Nothing in the hand, no ground to show. */
 #carrier path{fill:#0a8f3c;fill-opacity:.07;stroke:#0a8f3c;stroke-width:var(--line);stroke-linejoin:round}
+#bond path,#carrier.bonded path{fill:#7c3aed;fill-opacity:.06;stroke:#7c3aed;stroke-width:var(--line);stroke-linejoin:round}
 #workspace:not(.manipulating) #world:has(>#ghost:empty)>#carrier{display:none}
 #ghost .cross>g{transform:scale(var(--one));fill:var(--fits);stroke:#fff;stroke-width:2;stroke-linecap:round}
 #canvas .extent{cursor:grab;touch-action:none}

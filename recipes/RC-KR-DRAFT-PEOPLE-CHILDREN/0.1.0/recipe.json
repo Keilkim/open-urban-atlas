@@ -1,0 +1,72 @@
+{
+  "recipeId": "RC-KR-DRAFT-PEOPLE-CHILDREN",
+  "version": "0.1.0",
+  "categoryCode": "people.children",
+  "nameKo": "어린이들",
+  "taxonomyVersion": "0.1.0",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "spacingMm": {
+        "value": 520,
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "evidenceIds": [],
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "inputs": {},
+  "widthChoicesMm": [],
+  "dependencies": {
+    "people.walking": "c9c8a0a48f89212de53875ac46636d326a496f715519a725c43efb5bcc845f5f"
+  },
+  "generator": "app/recipes.js",
+  "generatorSha256": "b79fc5a42c9fc4a69046d11edb31befd99fb95d9a2f1d90b2642527398aa0157",
+  "parts": [
+    {
+      "instanceId": "recipe9/one",
+      "code": "people.walking",
+      "position": [
+        -70,
+        -260,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "look": "kid"
+      },
+      "owner": "recipe9"
+    },
+    {
+      "instanceId": "recipe9/two",
+      "code": "people.walking",
+      "position": [
+        90,
+        260,
+        0
+      ],
+      "rotation": 0,
+      "options": {
+        "look": "girl"
+      },
+      "owner": "recipe9"
+    }
+  ],
+  "relations": [
+    {
+      "type": "accompanies",
+      "a": "recipe9/one",
+      "b": "recipe9/two",
+      "basis": "generated"
+    }
+  ]
+}

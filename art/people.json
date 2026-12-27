@@ -5,5 +5,8 @@
   "people.sitting": [[880, 540, 1360], ["pos_x", []]],
   "people.wheelchair": [[1180, 710, 1410], ["pos_x", ["wheelchair"]]],
   "people.stroller": [[2100, 750, 1700], ["pos_x", ["stroller"]]],
-  "people.dog_walker": [[1980, 560, 1700], ["pos_x", []]]
+  "people.dog_walker": [[1980, 560, 1700], ["pos_x", []]],
+  "people.pram": [[960, 550, 1080], ["pos_x", ["stroller"]]],
+  "people.dog": [[960, 330, 870], ["pos_x", []]],
+  "people.senior": [[840, 500, 1700], ["pos_x", []]]
 }

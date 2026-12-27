@@ -13,7 +13,8 @@ const first={
  landmark:['landmark.lotte_world_tower','landmark.n_seoul_tower','landmark.building_63','landmark.gwanghwamun','landmark.sungnyemun','landmark.ddp','landmark.national_assembly','landmark.trade_tower','landmark.jongno_tower'],
  nature:['landscape.mountain','landscape.sapling','landscape.zelkova','landscape.ginkgo','landscape.cherry','landscape.plane','landscape.tree','landscape.green_strip','landscape.hedge'],
  transit:['vehicle.bus','vehicle.car','vehicle.taxi','vehicle.bicycle','transit.bus_stop.assembly','transit.subway_entrance','transit.subway_elevator','transit.subway_vent'],
- people:['people.walking','people.standing','people.dog_walker','people.accompanied_child','people.sitting','people.wheelchair'],
+ // Who, never how: whether they stand or sit follows from where they are put.
+ people:['people.walking','people.senior','people.children','people.accompanied_child','people.family3','people.family4','people.stroller','people.dog_walker','people.wheelchair','people.running'],
  stuff:['street_furniture.streetlight','street_furniture.bench','street_furniture.shade','street_furniture.bin','street_furniture.fence','street_furniture.bollard'],
  kits:['road.intersection.four_way','crossing.assembly','kit.bus','kit.tree','kit.metro','kit.shade','kit.bike','kit.taxi','kit.playground','kit.basketball','kit.futsal']
 }
@@ -31,7 +32,10 @@ const details=[
  'drainage.curb_opening','drainage.inlet',
  'micro_detail.paving_crack','micro_detail.patch','micro_detail.stain','micro_detail.fastener'
 ]
+// The poses and companions of people are no cards of their own.
+const poses=['people.standing','people.sitting','people.pram','people.dog']
 function available(code,query=''){
+ if(poses.includes(code))return false
  // The floor of a court belongs to its set.
  if(automatic(code)||code.endsWith('_floor')||code==='landscape.tree_support'||code==='road.curve')return false
  return !!query.trim()||!details.includes(code)&&(code==='street_furniture.construction_gate'||!window.AtlasMounts.label(code))
@@ -59,7 +63,8 @@ function additions(host){
  return tools
 }
 // A set is put together from other drawings. A bridge is one thing.
-const isKit=code=>Object.keys(ATLAS.items[code]?.dependencies||{}).length>0
+// Several people who belong together are one card, not a set to take apart.
+const isKit=code=>!code.startsWith('people.')&&Object.keys(ATLAS.items[code]?.dependencies||{}).length>0
 function matches(shelf,code,group){
  if(shelf==='all')return true
  if(shelf==='kits')return isKit(code)

@@ -310,6 +310,8 @@ function fence(p){
 }
 function bench(p){
   const wood=['#d38b48','#df9f58','#d9934e'];
+  // Seen from behind, the back covers whoever sits there, and so does the nearer arm.
+  p.layer?.('rear');
   for(const x of across(p,[-770,770])){
     p.box(x-48,-257,0,96,557,59,ink,11);
     for(const y of [-192,201])p.box(x-33,y-33,59,66,66,342,'#335962',9);
@@ -325,8 +327,12 @@ function bench(p){
   const rest=()=>{
     for(const z of [568,743])p.box(-900,-307,z,1800,84,157,'#dd9953',11);
   };
-  if(p.sy>0){rest();seat();}else{seat();rest();}
-  for(const x of [-838,838])stroke(p,[[x,-229,661],[x,194,661],[x,194,435]],'#43596d',47);
+  const [far,near]=across(p,[-838,838]),arm=x=>stroke(p,[[x,-229,661],[x,194,661],[x,194,435]],'#43596d',47);
+  if(p.sy>0)rest();
+  seat();arm(far);
+  p.layer?.('front');
+  if(p.sy<=0)rest();
+  arm(near);
 }
 function bin(p){
   p.box(-483,-219,0,966,438,92,ink,12);

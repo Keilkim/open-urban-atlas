@@ -115,7 +115,7 @@
         "signals": true
       },
       "version": "0.1.0",
-      "sha256": "61c7d75b354d5cb683c288686546582f53dbdc6555b770f46f1a0e39d8f2bfa5"
+      "sha256": "f4c8d2e3cf6dddbb33dd55bda6f93672ce1df023aef11e27985ec0064d61b2aa"
     },
     {
       "instanceId": "vent",
@@ -234,7 +234,7 @@
         "heightMm": 3800
       },
       "version": "0.1.0",
-      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+      "sha256": "d42c588d220fc75e6e4a000dc1c5980afe79388ac499921f737285bb9cbdec85"
     },
     {
       "instanceId": "guarded",
@@ -250,7 +250,7 @@
         "heightMm": 4500
       },
       "version": "0.1.0",
-      "sha256": "98286e1ca5783031e1aa6a5c5519783dc0559bc5ac47de3c55b6fd3d490391e5"
+      "sha256": "9ae6eea28b9854ac75c20f9c3243ebdb6dea1fbac7bd9ca836a17881a392d822"
     },
     {
       "instanceId": "border",
@@ -304,7 +304,7 @@
       "rotation": 0,
       "options": {},
       "version": "0.1.0",
-      "sha256": "d040cf44eb1ea9073e2b548050ba923475e2d2040422ecc17d3864a3904e2512"
+      "sha256": "a9f932e2d7d3f24ebae3108f29ff8fef1523809d213d44d413886f4001681ee7"
     },
     {
       "instanceId": "passer-0",

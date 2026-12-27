@@ -220,7 +220,7 @@ def main():
     recipes = {c for c in tax if tax[c]["kind"] == "recipe"}
     concepts = {c for c in assets if tax[c]["photo_protocol"] == "concept_only"}
     view_count = len(assets) * len(VIEWS)
-    require(assets | recipes == set(tax) and (len(assets - concepts), len(concepts), len(recipes)) == (128, 7, 9),
+    require(assets | recipes == set(tax) and (len(assets - concepts), len(concepts), len(recipes)) == (128, 10, 12),
             "초안의 현장 확인 대상·창작 도안·조합 수 불일치")
     require(set(embedded) == assets, "앱 내장 그림 목록 불일치")
     require(len(p0) == 30 and p0 - assets == {CROSSING, JUNCTION}

@@ -38,7 +38,7 @@
     "transit.bus_stop.sign": "d8ba5188c1775bb7627626cfa74256a6512cc5244fe19a9324a897218ec6d8cc"
   },
   "generator": "app/recipes.js",
-  "generatorSha256": "d2c4ad171e2292388ba6b8fd57c3d4bd9417f0e7ea9770130d554dca7799ee66",
+  "generatorSha256": "b79fc5a42c9fc4a69046d11edb31befd99fb95d9a2f1d90b2642527398aa0157",
   "parts": [
     {
       "instanceId": "recipe7/platform",

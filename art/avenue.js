@@ -114,6 +114,20 @@ function crown(p,rows,kind){
  for(const row of ordered(p,indexed))cluster(p,row,kind,row[6])
 }
 
+// A round street tree on a clear trunk, without a species of its own.
+function broadleaf(p){
+ pit(p,1400,true)
+ const low=[[-860,-300,2820,740,610,.92],[180,-860,2740,720,590,.88],[860,-120,2880,740,620,.95],[560,740,2770,730,590,.9],[-560,750,2820,760,620,.96]]
+ for(const a of ordered(p,low)){
+  const [x,y]=a
+  wood(p,[[0,0,1380,120],[...shift(a,.42,1960),88],[...shift(a,.86,2420),58],[...a.slice(0,3),30]],bark,10)
+  wood(p,[[...shift(a,.5,2040),56],[x*.6-y*.3,y*.6+x*.3,2560,34],[x*.56-y*.38,y*.56+x*.38,2920,16]],bark,8)
+ }
+ wood(p,[[0,0,45,330],[-10,5,190,236],[22,-12,760,192],[-6,10,1420,168],[-30,20,2300,112],[-20,0,3600,44]],bark,12)
+ cluster(p,[0,0,3050,1060,860,.78],'elm',11)
+ crown(p,[...low,[-470,-420,3520,810,640,1.02],[520,-240,3600,780,630,1.05],[60,520,3530,820,640,1],[-40,-20,4090,780,590,1.12]],'elm')
+}
+
 // Forked vase-shaped zelkova with a wide tier of spreading scaffold limbs.
 function zelkova(p){
  pit(p,1800)
@@ -202,11 +216,12 @@ function sapling(p){
   p.poly([...band,...band.slice().reverse().map(([x,y,z])=>[x,y,z+49])],'#604431',11)
  }
  p.line(panel(p,[0,0,1360],[[-111,47],[-44,-68],[11,49],[88,-60]]),'#d6b679',20)
- const low=[[-580,-100,2790,556,522,.99],[382,-353,2630,493,490,1.05],[289,506,2920,540,561,.91]]
+ const low=[[-520,-170,2560,560,500,.93],[400,-400,2500,540,480,.9],[470,380,2580,560,500,.96],[-300,520,2520,550,480,.94]]
  for(const a of ordered(p,low)){
-  wood(p,[[0,0,1830,70],[...shift(a,.71,2280),52],[...a.slice(0,3),27]],bark,9)
+  wood(p,[[0,0,1760,72],[...shift(a,.62,2150),52],[...a.slice(0,3),27]],bark,9)
  }
- crown(p,[...low,[-290,260,3300,565,541,1.13],[100,-89,3640,626,560,1.08]],'young')
+ cluster(p,[0,0,2760,640,640,.8],'young',5)
+ crown(p,[...low,[-250,230,3080,600,540,1.02],[250,-160,3150,610,540,1.05],[20,40,3580,560,520,1.12]],'young')
 }
 
 function greenStrip(p){
@@ -233,5 +248,5 @@ function greenStrip(p){
   [80,-60,6120,1450,1180,1.11]],'elm')
 }
 
-module.exports={'landscape.zelkova':zelkova,'landscape.ginkgo':ginkgo,'landscape.plane':plane,
+module.exports={'landscape.tree':broadleaf,'landscape.zelkova':zelkova,'landscape.ginkgo':ginkgo,'landscape.plane':plane,
  'landscape.cherry':cherry,'landscape.sapling':sapling,'landscape.green_strip':greenStrip}

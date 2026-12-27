@@ -407,7 +407,7 @@ def words(e, browser):
         p.click('#more')
     p.click('#help')
     said = p.inner_text('#assetSummary')
-    assert '세트 18종' in said, said
+    assert '세트 17종' in said, said
     p.keyboard.press('Escape')
 
 

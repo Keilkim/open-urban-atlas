@@ -133,14 +133,15 @@ function show(result,project,view,scale){
   if(!result||!guide||!(scale>0)){clear();return}
   const ids=new Set(result.ids||[]),glowing=new Map()
   if(result.targetId!=null)ids.add(result.targetId)
-  // What the thing in the hand is fixed to glows as green as its own outline.
+  // The street under a crossing in the hand glows as green as its own outline, and
+  // the tree that a guard will belong to is purple.
   // Pink is for things that it only lines up with or faces. The ground below
   // it has a line of its own, so it does not glow as well.
   for(const id of result.except||[])ids.delete(id)
   if(ids.size)for(const node of root.document.querySelectorAll('#draw .unit[data-id]')){
     if(!ids.has(node.dataset.id)||result.partId&&node.atlasPart!==result.partId)continue
     const factor=Number(node.getAttribute('transform')?.match(/scale\(([\d.]+)/)?.[1])||1
-    const px=1/(scale*factor),[near,far]=result.host?['#0f9d58','#4fc98d']:['#ff187d','#ff4e9a']
+    const px=1/(scale*factor),[near,far]=result.bond?['#7c3aed','#a78bfa']:result.host?['#0f9d58','#4fc98d']:['#ff187d','#ff4e9a']
     glowing.set(node,'drop-shadow(0 0 '+1.6*px+'px '+near+') drop-shadow(0 0 '+3.5*px+'px '+far+')')
   }
   // What glows already is left alone, so that a hand that moves on over the

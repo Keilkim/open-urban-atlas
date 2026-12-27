@@ -61,51 +61,53 @@
   },
   "plannedProductionId": "A01",
   "productionId": "A02",
-  "sourceModule": "art/street.js",
+  "sourceModule": "art/avenue.js",
   "photoProtocol": "two_angles",
   "views": {
     "45": {
       "file": "views/045.svg",
       "bounds": [
-        -2179,
-        -5003,
-        4444,
-        5424
+        -1977,
+        -4782,
+        3703,
+        5564
       ],
-      "sha256": "4942cee5b6b9d4338cb098618cc1ee5bfdc86763a5d63823bc95fd17c31b43b1"
+      "sha256": "cdb059d0ad41c4501294287e1e4c900a876526ef25ff79ee46e5bc24c3576ecc"
     },
     "135": {
       "file": "views/135.svg",
       "bounds": [
-        -2053,
-        -5003,
-        4242,
-        5424
+        -1939,
+        -4783,
+        3754,
+        5565
       ],
-      "sha256": "b0af39f77afc32f79836cbbca489caab0582e1e61f807abf1ea332218b006e22"
+      "sha256": "9834635dbd4003120a86648e0d6766fcb48767dbc780303f7065e043de622193"
     },
     "225": {
       "file": "views/225.svg",
       "bounds": [
-        -2264,
-        -5043,
-        4444,
-        5464
+        -1741,
+        -4683,
+        3676,
+        5465
       ],
-      "sha256": "8457d1dcbc1e680e9d6d9b7877ee6959583e795ad71dcf9e4b35d6311d458e3e"
+      "sha256": "da8fa4444fb7e5b2822c55b5baf85ea84454f9c70b3215dd3a4977eaee090514"
     },
     "315": {
       "file": "views/315.svg",
       "bounds": [
-        -2187,
-        -5043,
-        4242,
-        5464
+        -1871,
+        -4777,
+        3767,
+        5559
       ],
-      "sha256": "27d9259c8ffd1b597a30de8488d1ae43ccb6e260d76d161eab2a62e6f3197939"
+      "sha256": "7a8ae20d1162d950e3d372f97c69f1ef7ed28c77c8b702b360cfc0fc2dd886ce"
     }
   },
   "semanticRoles": [
+    "curbFill",
+    "innerStroke",
     "outerStroke",
     "vegetationFill"
   ]

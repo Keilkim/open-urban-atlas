@@ -345,7 +345,7 @@
         "roadWidthMm": 13200
       },
       "version": "0.1.0",
-      "sha256": "3c87b62b231a8c6b16e9df27c0a9138983fd92438ff3ad46af62d4d1b4eb4743"
+      "sha256": "f4c8d2e3cf6dddbb33dd55bda6f93672ce1df023aef11e27985ec0064d61b2aa"
     },
     {
       "instanceId": "west-sapling",
@@ -358,7 +358,7 @@
       "rotation": 0,
       "options": {},
       "version": "0.1.0",
-      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+      "sha256": "d42c588d220fc75e6e4a000dc1c5980afe79388ac499921f737285bb9cbdec85"
     },
     {
       "instanceId": "west-tree",
@@ -446,7 +446,7 @@
         "roadWidthMm": 13200
       },
       "version": "0.1.0",
-      "sha256": "3c87b62b231a8c6b16e9df27c0a9138983fd92438ff3ad46af62d4d1b4eb4743"
+      "sha256": "f4c8d2e3cf6dddbb33dd55bda6f93672ce1df023aef11e27985ec0064d61b2aa"
     },
     {
       "instanceId": "east-sapling",
@@ -459,7 +459,7 @@
       "rotation": 0,
       "options": {},
       "version": "0.1.0",
-      "sha256": "f8888f7fdf518aed1b2fe11af0e336e9a6589d64ed1e434e79345f9849df0c79"
+      "sha256": "d42c588d220fc75e6e4a000dc1c5980afe79388ac499921f737285bb9cbdec85"
     },
     {
       "instanceId": "east-tree",
@@ -489,7 +489,7 @@
         "roadWidthMm": 19200
       },
       "version": "0.1.0",
-      "sha256": "3c87b62b231a8c6b16e9df27c0a9138983fd92438ff3ad46af62d4d1b4eb4743"
+      "sha256": "f4c8d2e3cf6dddbb33dd55bda6f93672ce1df023aef11e27985ec0064d61b2aa"
     }
   ],
   "publication": {

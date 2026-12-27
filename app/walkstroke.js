@@ -27,6 +27,8 @@ function start(objects,first,point,{snap=true,slack=0,step=100,area=false,corner
   room:LIMIT-objects.length,parts:PARTS-(site?rules.partCount(objects):0)}
  for(const o of objects){
   const b=rules.bounds(o),id=o.instanceId
+  // A walk goes through a mountain, a lot ends at it.
+  if(rules.isMountain(o)&&!site&&!o.options?.mapAngleDeg)continue
   if(rules.isBuilding(o)){
    // A house turned to a street of an imported map has no upright footprint.
    const test=o.options?.mapAngleDeg&&(box=>rules.overlapArea(o,{position:[0,0,0]},undefined,box)>EPS)

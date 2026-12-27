@@ -115,8 +115,8 @@ people.walking,보행자,asset,걷는 자세의 인물 도형,직업과 나이�
 people.running,달리는 사람,asset,달리는 자세의 인물 도형,걷기와 구분할 단서가 없으면 보류,direction|equipment,concept_only,P1
 people.sitting,앉은 사람,asset,의자나 벤치에 앉은 자세의 도형,휠체어 일체형 도형과 구별,direction|equipment,concept_only,P1
 people.wheelchair,휠체어 이용자,asset,휠체어와 사용자를 함께 그린 도형,일반 의자에 앉은 자세와 구별,direction|equipment,concept_only,P1
-people.stroller,유모차를 미는 사람,asset,유모차와 미는 사람을 함께 그린 도형,독립 보행자와 중복 집계하지 않음,direction|equipment,concept_only,P1
-people.accompanied_child,보호자와 동행하는 아동,recipe,창작 인물 두 명의 배치와 동행 관계 조합,실제 사진에서 연령이나 보호 관계를 추정하지 않음,direction|spacingMm,concept_only,P2
+people.stroller,유모차 미는 사람,asset,유모차와 미는 사람을 함께 그린 도형,독립 보행자와 중복 집계하지 않음,direction|equipment,concept_only,P1
+people.accompanied_child,보호자와 아이,recipe,창작 인물 두 명의 배치와 동행 관계 조합,실제 사진에서 연령이나 보호 관계를 추정하지 않음,direction|spacingMm,concept_only,P2
 signage.store,점포 간판,asset,점포 전면 또는 측면의 상호 표시판,브랜드 문안은 분리하고 교통 표지는 제외,mountType|shape,front_side,P1
 signage.wayfinding,보행 안내판,asset,보행자에게 방향이나 시설 위치를 안내하는 표지,교통 규제와 정류장 표지는 전용 코드,mountType|panelCount,front_side,P1
 signage.address,건물 번호판,asset,건물 입구 등에 붙이는 주소 표시판 외형,실제 주소 문구를 모델의 분류에 포함하지 않음,mountType|shape,single,P2
@@ -143,3 +143,9 @@ street_furniture.goal,풋살 골대,asset,폭 3 m 높이 2 m의 틀에 그물을
 street_furniture.slide,미끄럼틀,asset,지붕 있는 발판에서 32도로 내려오는 놀이 기구,그네와 놀이터 바닥은 별도,material|heightMm,two_angles,P2
 street_furniture.swing,그네,asset,두 사람이 나란히 타는 그네와 틀,미끄럼틀과 놀이터 바닥은 별도,material|heightMm,two_angles,P2
 people.dog_walker,개와 산책하는 사람,asset,개와 개를 줄로 잡고 걷는 사람을 함께 그린 도형,개만 따로 있는 그림은 별도,direction|equipment,concept_only,P1
+people.pram,유모차,asset,벤치 옆에 세워 둔 유모차 도형,미는 사람이 함께 있는 도형과 구별,direction|equipment,concept_only,P2
+people.dog,앉아 있는 개,asset,사람 곁에 줄을 매고 앉아 기다리는 개 도형,산책하는 사람과 함께 그린 개와 구별,direction|equipment,concept_only,P2
+people.children,어린이들,recipe,나란히 걷거나 벤치에 앉는 어린이 두 명의 배치,보호자와 함께 있는 배치와 구별,direction|spacingMm,concept_only,P1
+people.senior,어르신,asset,지팡이를 짚고 걷거나 벤치에서 쉬는 사람,다른 보행자와는 모습과 장비로 구별,direction|equipment,concept_only,P1
+people.family3,3인 가족,recipe,어른 둘과 어린이 한 명이 손을 잡은 배치,네 명인 배치와 구별,direction|spacingMm,concept_only,P1
+people.family4,4인 가족,recipe,어른 둘과 어린이 두 명이 손을 잡은 배치,세 명인 배치와 구별,direction|spacingMm,concept_only,P1

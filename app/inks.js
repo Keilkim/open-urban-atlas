@@ -56,6 +56,7 @@ function shade(c,f){
 }
 const variants={
  'people.walking':[['#e86b36','#f68846'],['#247985','#3e99ad'],['#dca11c','#e6b034'],['#9563aa','#b38fc6']],
+ 'people.sitting':[['#e86b36','#f68846'],['#247985','#3e99ad'],['#dca11c','#e6b034'],['#9563aa','#b38fc6']],
  'vehicle.car':[['#76c9ed','#ace4fa'],['#cacecd','#f5f6f0'],['#bbe0d0','#e3f5ec'],['#f6886b','#ffaf8e']]
 }
 function variantColors(code,n){
@@ -161,7 +162,7 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    const layer=layers.starts[index++]
    if(layer){
     if(index>1){finishContour();fragments.push('</g>')}
-    fragments.push('<g id="'+id+'-part-'+layer+'">')
+    fragments.push('<g class="cityShape" id="'+id+'-part-'+layer+'">')
     if(contours)start=fragments.push('')-1
    }
   }

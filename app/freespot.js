@@ -20,6 +20,7 @@ function taken(objects,item){
  const stood=root.AtlasOverpass?.among(objects)
  return objects.flatMap(o=>{
   if(o.instanceId===item.instanceId||o.options?.mount)return []
+  if(rules.isMountain(o)&&!house&&!lot&&root.AtlasMountains?.through(item)&&!o.options?.mapAngleDeg)return []
   if(rules.isBuilding(o))return lot&&!rules.isMountain(o)?[]:[rules.bounds(o)]
   if(root.AtlasOverpass?.supports(o))return house?root.AtlasOverpass.solids(stood(o)).map(p=>p.box):[]
   if(!house&&Math.abs((o.position[2]||0)-(item.position[2]||0))>10)return []

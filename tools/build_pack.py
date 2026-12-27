@@ -40,7 +40,7 @@ DESIGN={
     'vehicle.bus':([9600,2450,3150],['city_bus','pos_x']),
     'vehicle.taxi':([4500,1800,1600],['sedan','pos_x']),
 }
-MODULES={code:'city' if code.startswith('building.') else 'mobility' if code.startswith(('vehicle.','transit.')) else 'street' for code in DESIGN}
+MODULES={code:'city' if code.startswith('building.') else 'mobility' if code.startswith(('vehicle.','transit.')) else 'avenue' if code=='landscape.tree' else 'street' for code in DESIGN}
 for module in ('traffic','more-city','more-ground','more-mobility','avenue','metro','sidewalk','construction','landmark','people','mountain'):
     extra=json.loads((ROOT/'art'/(module+'.json')).read_text())
     assert not set(extra).intersection(DESIGN)
@@ -56,7 +56,10 @@ RECIPE_PARAMS={
     'crossing.refuge':{'approachTypes':['partial','partial'],'widthMm':1800},
     'traffic_control.signal.assembly':{'target':'pedestrian','armCount':1,'attachmentTypes':['head','button','audible','display']},
     'transit.bus_stop.assembly':{'serviceType':'bus','attachmentTypes':['sign','display','roof','bench']},
-    'people.accompanied_child':{'direction':'pos_x','spacingMm':580}
+    'people.accompanied_child':{'direction':'pos_x','spacingMm':470},
+    'people.children':{'direction':'pos_x','spacingMm':520},
+    'people.family3':{'direction':'pos_x','spacingMm':470},
+    'people.family4':{'direction':'pos_x','spacingMm':470}
 }
 REPEAT={'curb.straight.high','curb.straight.low','road.straight','sidewalk.paving',
         'drainage.trench','sidewalk.tactile.line','sidewalk.tactile.dot','landscape.green_strip',
