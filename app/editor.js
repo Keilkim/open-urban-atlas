@@ -344,8 +344,11 @@ function patchDraw(list,light=lightOn(list),floorOnly=false){
   }
   // The same lot is flat ground one day and stands above it the next. The forecourt of a house stays with the house.
   else n.toggleAttribute('data-flat',p.ground<5&&!p.lifted&&!p.part)
-  // Shade on its walls and roof lies on the building itself, so that it goes along by hand and into every file.
-  const shade=!p.part&&light?.walls.get(p.instanceId)||''
+  // The shade on a thing lies on the thing itself, so that it goes along by hand and into every file.
+  let shade=!p.part&&light?.walls.get(p.above?p.instanceId.slice(0,-6):p.instanceId)||''
+  // What is drawn once more above a street, or through an opening, is cut like its drawing.
+  if(shade&&p.above)shade='<g clip-path="url(#above-'+p.instanceId.slice(0,-6).replaceAll('/','.')+')">'+shade+'</g>'
+  else if(shade&&p.uncut)shade='<g clip-path="url(#'+p.pit+')"><g transform="'+p.uncut.trans+'">'+shade+'</g></g>'
   if((n._shade||'')!==shade){
    if(n._shade)n.lastElementChild.remove()
    if(shade)n.insertAdjacentHTML('beforeend',shade)
@@ -1739,6 +1742,14 @@ function illuminate(light){
  patchDraw(parts,light)
  currentBox=bounds(lighting?parts.concat(lighting.boxes.map(box=>({box}))):parts)
 }
+// A picture that came late has neither the colours of the hour nor the shade on it yet.
+let arriving=0
+function arrive(){
+ clearTimeout(arriving)
+ if(!scene.environment)return
+ arriving=setTimeout(()=>action||masses.shown?arrive():illuminate(),60)
+}
+window.AtlasArtwork?.onarrive(arrive)
 // Streets are drawn between the buildings. Look through them while the brush
 // is armed, and put the view back afterwards unless the button was used.
 let dimmed=false

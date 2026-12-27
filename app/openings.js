@@ -48,7 +48,7 @@ function sink(list,project){
   for(const p of low)taken.add(p)
   out.push({...group[0],bed:null,opening:{beds:group,path},instanceId:id,code:group[0].code,ground:LEVEL+.5,depth:-1,trans:'translate(0 0)',html:'<clipPath id="'+id+'"><path d="'+path+'"/></clipPath>'})
   const sorted=low.filter(p=>p.ground<5).concat(L.order(low.filter(p=>p.ground>=5).sort((a,b)=>a.depth-b.depth)))
-  sorted.forEach((p,i)=>out.push({...p,ground:LEVEL+.5,depth:i,pit:id,trans:'translate(0 0)',html:wrap(p,id)}))
+  sorted.forEach((p,i)=>out.push({...p,ground:LEVEL+.5,depth:i,pit:id,uncut:{ground:p.ground,html:p.html,trans:p.trans},trans:'translate(0 0)',html:wrap(p,id)}))
   for(const p of low){
    const over=!p.sunk&&p.ground>=5&&rises(p,z)
    if(over)out.push({...L.upper(p,over.up,over.oval),pit:id})

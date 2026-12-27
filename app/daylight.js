@@ -304,7 +304,7 @@ function lighting(scene,list,project,variant){
   cached.tops=near?blocks.map(b=>cast(near(b),()=>b.top)):[]
   cached.wells=new Map(openings.map(({instanceId:id,opening})=>[id,{...AtlasStreams.shade(opening.beds,flat,dx,dy),
    low:cast(list.filter(p=>p.pit===id&&!p.above&&!p.sunk).map(p=>({...p,ground:5}))).html}]))
-  cached.walls=globalThis.AtlasWallShade?.cast(list,scene.view,dx,dy,variant,scene.terrain,scene.drawings)
+  cached.walls=globalThis.AtlasWallShade?.cast(list,scene.view,dx,dy,variant,scene.terrain,scene.drawings,globalThis.AtlasCovers?.of)
   cached.terrain=scene.terrain
   cached.key=key
  }
@@ -450,13 +450,13 @@ function lighting(scene,list,project,variant){
    const {path,floors,depth,low:shadows}=cached.wells.get(id),at=q=>'translate('+flat(q).map(n=>n.toFixed(1)).join(' ')+')'
    const bottom=html=>'<g clip-path="url(#'+id+'-floor)">'+html+'</g>',street=(key,q)=>'<use href="#street-'+key+'" transform="'+at(q)+'"/>'
    wells.set(id,'<clipPath id="'+id+'-floor"><path d="'+floors+'"/></clipPath><g clip-path="url(#'+id+')">'+
-    (e.shadow?sunless+'<path d="'+path+'"/>'+bottom((cast.box?street('shade',[dx*depth,dy*depth,-depth]):'')+shadows)+'</g>':'')+
+    (e.shadow?sunless+'<path d="'+path+(cached.walls?.get(id)?.cast||'')+'"/>'+bottom((cast.box?street('shade',[dx*depth,dy*depth,-depth]):'')+shadows)+'</g>':'')+
     bottom(street('light',[0,0,-depth])+own.join(''))+'</g>')
   }
  }
- // The shade on a wall belongs to its building and moves with it. Lit windows shine through.
+ // The shade on a thing belongs to it and moves with it. Lit windows shine through.
  const walls=new Map(),dark=e.shadow*.0065*(1-e.windows*.007)
- if(e.shadow&&cached.walls)for(const [id,{cast,turned}] of cached.walls)walls.set(id,'<g class="wallshade" fill="#0b1731" pointer-events="none">'+
+ if(e.shadow&&cached.walls)for(const [id,{cast,turned}] of cached.walls)if(!cached.wells.has(id))walls.set(id,'<g class="wallshade" fill="#0b1731" pointer-events="none">'+
   (turned?'<path opacity="'+(dark*.42).toFixed(3)+'" d="'+turned+'"/>':'')+(cast?'<path opacity="'+dark.toFixed(3)+'" d="'+cast+'"/>':'')+'</g>')
  return {c,gradients,rules,vars,boxes,halos,wells,walls,bounce:e.windows*.0048,floor,
   tops:new Map([...tops].map(([b,html])=>[b.instanceId,html.length?AtlasTerraces.clip(b,scene.view,project,html.join('')):'']))}

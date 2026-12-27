@@ -5,6 +5,7 @@ window.AtlasArtwork=(()=>{
  const files=window.AtlasArtFiles
  const waiting=new Map(),failed=new Set(),urls=new Map()
  const notice=document.getElementById('artIssue')
+ let arrived=()=>{}
  function status(){
   notice.hidden=!failed.size
   document.documentElement.toggleAttribute('data-art-loading',waiting.size>failed.size)
@@ -46,6 +47,7 @@ window.AtlasArtwork=(()=>{
   waiting.delete(file)
   status()
   for(const [node,draw] of listeners)if(node.isConnected)draw()
+  arrived()
  }
  function bind(node,code,draw){
   if(!files?.[code]||window.VIEWS[code]){draw();return}
@@ -74,5 +76,6 @@ window.AtlasArtwork=(()=>{
   document.getElementById('retryArt').onclick=retry
   window.addEventListener('online',retry)
  }
- return {bind,original,retry,lazy:!!files}
+ // The light has to see a picture before it can colour and shade it.
+ return {bind,original,retry,lazy:!!files,onarrive(work){arrived=work}}
 })()
