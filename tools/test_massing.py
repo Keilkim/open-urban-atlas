@@ -287,6 +287,9 @@ def own_buildings(browser, url):
                     lamps.append([o['instanceId'] + own, *at((2 * u - 1) * w, d, h * (1 - q))])
             points, lamps = (p.evaluate("list=>list.filter(([id,x,y])=>document.elementFromPoint(x,y)?.closest('#canvas'))", some) for some in (points, lamps))
             held = pixels(p, [q[1:] for q in points + lamps])
+            # A lamp is a few pixels wide and the view may rest one pixel further: its brightest point counts.
+            around = pixels(p, [[x + i, y + j] for _, x, y in lamps for i in range(-2, 3) for j in range(-2, 3)])
+            glow = [max(map(sum, around[k * 25:k * 25 + 25])) for k in range(len(lamps))]
             p.mouse.up(button='right')
             v.settled()
             free = pixels(p, [q[1:] for q in points + lamps])
@@ -294,9 +297,9 @@ def own_buildings(browser, url):
                 pairs = [(a, b) for q, a, b in zip(points, held, free) if q[0] == o['instanceId']]
                 off = sum(max(abs(m - n) for m, n in zip(a, b)) > 40 for a, b in pairs)
                 assert off < len(pairs) * .04, (environment['time'], dx, o['instanceId'], off, len(pairs))
-            for q, a, b in zip(lamps, held[len(points):], free[len(points):]):
+            for q, a, b, light in zip(lamps, held[len(points):], free[len(points):], glow):
                 assert max(abs(m - n) for m, n in zip(a, b)) < 60, (environment['time'], dx, q, a, b)
-                shining += [q[0]] * (sum(a) > 650)
+                shining += [q[0]] * (light > 650)
         # A lamp is on at night, and only seen from the side that it hangs on.
         assert len(set(shining)) >= 4 and len(shining) == len(set(shining)) if environment['lamps'] else not shining, shining
         v.sound()
