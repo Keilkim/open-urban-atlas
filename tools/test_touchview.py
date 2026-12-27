@@ -215,7 +215,8 @@ def palms(browser, source):
         return [(o['code'], o['position'], o['rotation'], o['options']) for o in json.loads(event.value.path().read_text())['objects']]
 
     zoom = lambda: page.locator('#world').evaluate('node=>node.getScreenCTM().a')
-    count = lambda: page.locator('#draw .unit').count()
+    # Things, not drawings: the forecourt of a house is a drawing of its own, below the house.
+    count = lambda: page.locator('#draw .unit:not(:has(use[href$="-ground"]))').count()
 
     def blank(card=None):
         clock[0] = max(clock[0] + .5, time.time())
@@ -330,7 +331,7 @@ def palms(browser, source):
             blank('building.villa')
             page.touchscreen.tap(195, 330)
             page.tap('#finishPick')
-            b = page.locator('#draw .unit').bounding_box()
+            b = page.locator('#draw .unit').last.bounding_box()
             x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] * .6
             clock[0] = max(clock[0] + .5, time.time())
             press(0, (x, y))

@@ -21,6 +21,11 @@ LOCAL = dict(fill='#40da89', innerStroke='#7911f3', outerStroke='#fa4232',
 COLORS = ('fill', 'innerStroke', 'outerStroke')
 
 
+# What stands in the drawing. The forecourt of a house is a drawing of its own below the shadows and is not counted.
+THINGS = """[...document.querySelectorAll('#draw .unit')]
+    .filter(n => !n.querySelector('use')?.getAttribute('href').endsWith('-ground')).length"""
+
+
 def run(browser, entry):
     page = browser.new_page(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
     page.set_default_timeout(10000)
@@ -45,7 +50,7 @@ def run(browser, entry):
             'name': 'test-scene.json', 'mimeType': 'application/json', 'buffer': payload
         })
         page.wait_for_function(
-            "n => document.querySelectorAll('#draw .unit').length === n",
+            f"n => {THINGS} === n",
             arg=expected_units,
         )
         return scene()
@@ -118,7 +123,7 @@ def run(browser, entry):
     try:
         page.goto((ROOT / entry).as_uri())
         page.wait_for_selector('#draw .unit')
-        original_count = page.locator('#draw .unit').count()
+        original_count = page.evaluate(f'() => {THINGS}')
         assert scene()['ink']['mode'] == 'diagram'
         # Validate every projected silhouette, even if the demo never places that asset.
         views = page.evaluate("ATLAS.taxonomy.filter(row => row.kind === 'asset').length") * 4
@@ -188,7 +193,7 @@ def run(browser, entry):
             page.mouse.click(canvas['x'] + canvas['width'] * fraction,
                              canvas['y'] + canvas['height'] * .64)
         click('#pointer')
-        assert page.locator('#draw .unit').count() == 2
+        assert page.evaluate(f'() => {THINGS}') == 2
 
         click('#paint')
         for mode in ('original', 'diagram', 'mono'):

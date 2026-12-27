@@ -15,7 +15,8 @@ def run(browser, folder):
     page.on('console',lambda msg: errors.append(msg.text) if msg.type=='error' else None)
     page.goto((ROOT/'index.html').as_uri())
     click=page.click
-    count=lambda: page.locator('#draw .unit').count()
+    # Things, not drawings: the forecourt of a house is a drawing of its own.
+    count=lambda: page.locator('#draw .unit:not(:has(use[href$="-ground"]))').count()
 
     def export(kind):
         click('#save')
@@ -119,7 +120,7 @@ def run(browser, folder):
     assert saved['objects'][0]['position'][:2]!=[0,0]
     click('#blank')
     page.set_input_files('#sceneFile',item)
-    page.wait_for_function("document.querySelectorAll('#draw .unit').length===1")
+    page.wait_for_function('''document.querySelectorAll('#draw .unit:not(:has(use[href$="-ground"]))').length===1''')
     loaded=json.loads(export('json').read_text())
     assert loaded['objects']==saved['objects']
     saved['objects'][0]['sha256']='bad'

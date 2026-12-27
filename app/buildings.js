@@ -722,8 +722,9 @@
         else building(member)
       }
     }else if(Civic?.has(type)){
-      output.push('<g data-part="block">')
-      Civic.draw(g,{bx,by,rise:.5*groundScale/lift,project,path,poly,facade,tint,original,
+      // Its paved ground is painted before the shadows, everything else after them.
+      const from=output.push('<g data-part="block">'),paved=()=>{ground=output.splice(from).join('')}
+      Civic.draw(g,{paved,bx,by,rise:.5*groundScale/lift,project,path,poly,facade,tint,original,
         mono:!!ink.fill||ink.mode==='mono',colours:{wall,roof,pane,glass,steel,trim,white,slab:paint('sidewalkFill')}})
       output.push('</g>')
     }else building({x:0,y:0,w,d,number:1})
@@ -732,7 +733,7 @@
     const solids=output.join('')
     return {
       html:wrap(ground+solids),
-      ...(site?{sitePlan,ground:wrap(ground),solids:wrap(solids)}:{}),
+      ...(ground?{sitePlan,ground:wrap(ground),solids:wrap(solids)}:{}),
       box:[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2]
     }
   }

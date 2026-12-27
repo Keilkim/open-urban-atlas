@@ -356,18 +356,21 @@ function library(host){
     const [a,b,w,h]=shape.box,[c,d,u,v]=court.box
     const x=Math.min(a,c),y=Math.min(b,d)
     shape.box=[x,y,Math.max(a+w,c+u)-x,Math.max(b+h,d+v)-y]
-    apron=court.html+window.AtlasDaylight.apron(item,angle)
+    apron=court.html
    }
-   // Tile previews can use the whole drawing. In the scene, sunlight and
-   // shadows land on the paved court before towers and trees occlude them.
-   const html=shape.sitePlan?'<g class="cityShape" id="'+key+'-ground">'+apron+shape.ground+'</g>'+
-    '<g class="cityShape" id="'+key+'-solids">'+shape.solids+'</g>':apron+shape.html
+   // Tile previews can use the whole drawing. In the scene, sunlight and shadows land
+   // on the forecourt and the paved ground before walls, towers and trees occlude them.
+   // Drawn as a whole on a slope, the forecourt covers the light, so it has its own.
+   const paved=!!(apron||shape.ground)
+   const html=paved?'<g class="cityShape" id="'+key+'-ground">'+apron+(shape.ground||'')+'</g>'+
+    (court?window.AtlasDaylight.apron(item,angle):'')+
+    '<g class="cityShape" id="'+key+'-solids">'+(shape.solids||shape.html)+'</g>':shape.html
    const node=document.createElementNS(ns,'g')
    node.id=key;node.setAttribute('class','cityShape')
    node.innerHTML=html.replace(/fill="(none|#[a-f0-9]{6})"( data-part="[^"]+" data-room="([0-4])")/gi,
     (_,fill,part,room)=>'fill="var(--room'+room+','+fill+')"'+part)
    host.append(node)
-   entry={node,box:shape.box,key,lot:true,children,sitePlan:shape.sitePlan}
+   entry={node,box:shape.box,key,lot:true,children,sitePlan:shape.sitePlan,paved}
    cache.set(cacheKey,entry)
   }
   for(const ref of entry.children){

@@ -27,7 +27,10 @@ function attach(canvas,button,draw){
   for(const el of document.elementsFromPoint(e.clientX,e.clientY)){
    if(el===canvas)break
    const node=el.closest('.unit,.mapUnit')
-   if(node?.parentNode===draw&&!hits.includes(node))hits.push(node)
+   if(node?.parentNode!==draw||hits.includes(node))continue
+   // The forecourt behind a house belongs to the house and is nothing else to be reached.
+   if(!node.canPeek&&hits.some(n=>n.dataset.id===node.dataset.id))continue
+   hits.push(node)
   }
   return hits
  }

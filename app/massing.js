@@ -90,7 +90,7 @@ function collect(list,variant,terrain,own=()=>null){
   open(p,[x,y,z],0,1)
   add({kind:'block',ring:ring.map(from),walls:AtlasTerraces.faces(p).map(({a,b,low})=>({a:from(a),b:from(b),low})),h:p.top-z},0,
    Math.max(...ring.map(q=>Math.hypot(...from(q)))),p.top-z)
- }else if((p.on||p.lifted)&&(p.ground<5||p.code==='landscape.grass')){
+ }else if((p.on||p.lifted)&&!p.part&&p.ground<5){
   // An own space is in no catalogue. It is painted with its own faces.
   const [w,d,h]=ATLAS.items[p.code]?.design?.dimensions||[],o=p.options
   open(p,p.position,AtlasBearing.angle(p),1)
@@ -653,7 +653,8 @@ floor:lit(take('sidewalkFill','#e8e6e0')),
    const {x,y,w,d,h:t}=q,villa=type==='piloti',bottom=villa?2860:0,near=(m,n)=>(m.x-n.x)*ay+(m.y-n.y)*by
    const spec=fine&&['piloti','apartment','complex','retail'].includes(type)&&AtlasBuildings.spec({buildingType:type})
    const way=s.p.options?.frontage,gate=s.p.options?.gateWidthMm===3600?1800:1500
-   if(way&&s.shapes.length===1){
+   // On level ground it is in the picture below, with the shadows on it.
+   if(way&&s.shapes.length===1&&(!s.p.paved||s.p.on)){
     const depth=s.p.options.frontDepthMm??({alley:1200,parking:5400,drive:3000,garage:6000}[way]||0)
     const strip=(u,colour)=>{ctx.beginPath();ring([[x-u,y+d/2,0],[x+u,y+d/2,0],[x+u,y+d/2+depth,0],[x-u,y+d/2+depth,0]]);fill(colour);stroke(paint.inner,paint.I*.75)}
     strip(w/2,paint.court[0])

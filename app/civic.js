@@ -224,7 +224,9 @@ function hull(points){
  }
  return half(list).concat(half(list.reverse()))
 }
-const corners=g=>plan(g).solids.filter(s=>!s.bare).map(s=>faces(s).flatMap(q=>q.points))
+// A soft floor as thin as a mat is ground: it casts no shadow and is painted before the shadows.
+const mat=s=>!s.bare&&!s.round&&s.z0===0&&s.z1<=60
+const corners=g=>plan(g).solids.filter(s=>!s.bare&&!mat(s)).map(s=>faces(s).flatMap(q=>q.points))
 // Simple boxes for the view that turns. A roof or a dome is cut
 // into three layers.
 function boxes(g){
@@ -345,7 +347,9 @@ function draw(g,kit){
  }
  const {solids,paving}=plan(g)
  for(const points of paving)k.area(points,'slab',.6,'apron')
- for(const s of order(solids,bx,by))solid(s)
+ for(const s of solids)if(mat(s))solid(s)
+ kit.paved?.()
+ for(const s of order(solids.filter(s=>!mat(s)),bx,by))solid(s)
 }
 root.AtlasCivic={plans,has,order,boxes,corners,hull,body,roof,door,bareRoof,draw}
 })(globalThis)
