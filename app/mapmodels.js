@@ -4181,21 +4181,22 @@ return {'people.walking':walker,'people.standing':standing,'people.running':runn
 })(),
 // art/mountain.js
 (()=>{
-// A wooded hill. app/mountains.js works out where its trees and rocks are, this
-// only draws them, the far ones first. Everything turns towards the viewer, so a
-// tree is made of flat shapes: tufts of leaves on a trunk, the layers of a fir, or
-// the pads of a red pine. The outer line runs around all of a mountain and not
-// around each piece of it.
+// A wooded hill with granite at its top. app/mountains.js works out the ground, the
+// trees and the rocks, this only draws them, the far ones first. Everything turns
+// towards the viewer, so a tree is made of flat shapes: a cloud of leaves on a trunk,
+// the layers of a fir, or the pads of a red pine. Its form shows by light and shade,
+// which app/inks.js keeps as greys in the drawing in lines: a colour that is new here
+// has to be added there. The outer line runs around all of a mountain and not around
+// each piece of it.
 'use strict'
-const tau=Math.PI*2
+const tau=Math.PI*2,LINE=17,GAP=600
 const leaves=['#6cb681','#62ab77','#7dbe80','#58a06f'],autumn=['#e9a83f','#dd8240','#cf6444','#9ab566'],needles=['#4c9474','#43896b','#569d78','#3f8066']
-const grass='#8cc487',grassAutumn='#b9b471',meadow='#a9cf86',meadowAutumn='#c9c480',stone=['#c9cdc6','#b9beb9','#d6d8d0','#c0c4c1']
+const grass='#79b47c',grassAutumn='#a89f62',meadow='#a9cf86',meadowAutumn='#c9c480',stone=['#d3d6cf','#c9cdc6','#dcded7','#cdd1ca']
+const granite='#d5d8d1',step=f=>Math.round(Math.max(.7,Math.min(1.1,f))*20)/20
 const bark='#8d644c',redBark='#b8694a'
-// Tufts of a round crown, the far ones first: [right, up, half width, half height, light] in crown radii.
-const tufts=[[0,.02,.9,.76,.84],[-.56,-.2,.52,.42,.93],[.55,-.26,.53,.42,.89],[.1,.47,.62,.46,1.05],[-.12,-.02,.6,.43,1]]
-const shrub=[[.42,.3,.56,.4,.9],[-.4,.34,.6,.46,.97],[.05,.6,.6,.42,1.05]]
-const pads=[[.02,1.84,.74,.44,.84],[.56,1.5,.58,.34,.9],[-.6,1.62,.62,.36,.95],[.42,1.98,.62,.36,.99],[-.24,2.2,.62,.37,1.04],[.14,2.52,.46,.32,1.09]]
-const layers=[[.1,1,.98,.9],[.72,1.55,.8,.95],[1.28,2.08,.6,1.01],[1.78,2.64,.4,1.07]]
+// The pads of a red pine, the far ones first: [right, up, half width, half height] in crown radii.
+const pads=[[.5,1.28,.6,.34],[-.55,1.5,.62,.36],[.34,1.86,.6,.36],[-.12,2.2,.5,.34]]
+const layers=[[.32,1.34,.92],[.98,1.98,.7],[1.62,2.7,.46]]
 function chance(seed){
   let n=Math.imul(seed+1,2654435761)>>>0
   return ()=>{
@@ -4206,45 +4207,49 @@ function chance(seed){
   }
 }
 function mountain(p){
-  const {plate,hill,land=[],trees,near,ground,rim}=globalThis.AtlasMountains.look(p.joined,p.size)
+  const {plate,hill,rock=[],off=[],land=[],trees,near,ground,rim}=globalThis.AtlasMountains.look(p.joined,p.size)
   const flat=([x,y,z=0])=>[(x*p.dy-y*p.dx)*.866,(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift]
   // A step across the picture, to the right and up.
   const push=(q,right,up)=>[q[0]+p.dy*right/1.732,q[1]-p.dx*right/1.732,q[2]+up/p.lift]
   const depth=q=>q[0]*p.dx+q[1]*p.dy
+  // A cloud of leaves: how far it reaches to every side, as the edge of a few circles.
+  const cloud=(rnd,lobes,core)=>{
+    const turn=rnd()*tau,round=[[0,0,core],...Array.from({length:lobes},(_,k)=>{
+      const n=turn+tau*(k+(rnd()-.5)*.3)/lobes,d=.56+rnd()*.1
+      return [Math.cos(n)*d,Math.sin(n)*d,.35+rnd()*.09]
+    })]
+    return n=>{
+      const [c,s]=[Math.cos(n),Math.sin(n)]
+      return round.reduce((far,[x,y,r])=>{const b=x*c+y*s,q=b*b-x*x-y*y+r*r;return q<0?far:Math.max(far,b+Math.sqrt(q))},0)
+    }
+  }
   // The outlines a tree or rock is made of, seen from here.
   function shape([x,y,h,r,kind,tone,seed]){
     const rnd=chance(seed*17+tone),q=[x,y,h],side=rnd()<.5?-1:1,add=(u,v)=>push(q,u*r,v*r),parts=[]
-    // Leafy bows around a tuft, flat below when it is a pad.
-    const tuft=([u,v,w,t,light],bows,pad)=>{
-      const turn=rnd()*tau,a=u*side+(rnd()-.5)*.12,b=v+(rnd()-.5)*.1,points=[],at=(i,j)=>add(a+i*w,b+j*t),steps=[.86,.99,.95]
-      for(let k=0;k<bows*3;k++){
-        const n=tau*k/(bows*3),s=Math.sin(n),e=steps[k%3]*(1+.05*Math.sin(3*n+turn))
-        points.push(at(Math.cos(n)*e,s*e*(pad&&s<0?.55:1)))
-      }
-      parts.push({points,at,light,bows,pad})
+    const tuft=(a,b,w,t,lobes,count,core=.7)=>{
+      const reach=cloud(rnd,lobes,core),at=(i,j)=>add(a+i*w,b+j*t),on=(n,k=1,i=0,j=0)=>{const e=reach(n)*k;return at(Math.cos(n)*e+i,Math.sin(n)*e+j)}
+      parts.push({points:Array.from({length:count},(_,k)=>on(tau*k/count)),at,on,count})
     }
     if(kind===2){
-      // A block of granite with a flat shoulder.
-      const a=rnd()*.22,b=rnd()*.2,at=(u,v)=>add(u*side,v)
-      parts.push({at,light:1,points:[[-1,-.3],[-1.04,.2],[-.72,.66+b],[-.2,1.02+a],[.28,.94+a],[.6,.54+b],[1,.32],[1.05,-.3]].map(([u,v])=>at(u,v))})
-    }else if(kind===1&&seed%5<3&&r>1100){
-      for(const row of pads)tuft(row,8,true)
+      // A block of granite: a top that catches the light, a front and a dark side.
+      const a=rnd()*.2,b=rnd()*.16,at=(u,v)=>add(u*side,v)
+      parts.push({at,points:[[-1.05,-.2],[-.98,.34],[-.6,.72+b],[-.05,.98+a],[.5,.8+a],[.96,.4+b],[1.08,-.16],[.3,-.36]].map(([u,v])=>at(u,v)),
+        top:[[-.98,.34],[-.6,.72+b],[-.05,.98+a],[.5,.8+a],[.22,.44],[-.42,.3]].map(([u,v])=>at(u,v)),
+        dark:(side>0?[[.5,.8+a],[.96,.4+b],[1.08,-.16],[.3,-.36],[.22,.44]]:[[-1.05,-.2],[-.98,.34],[-.42,.3],[-.5,-.29]]).map(([u,v])=>at(u,v)),
+        cracks:[[[-.42,.3],[-.5,-.29]],[[.22,.44],[.3,-.36]]].map(l=>l.map(([u,v])=>at(u,v)))})
+    }else if(kind===1&&seed%5<2&&r>900){
+      for(const [u,v,w,t] of pads)tuft(u*side,v,w,t,6,18,.72)
     }else if(kind===1){
       // Layers of drooping boughs, the lowest first.
-      for(const [low,top,wide,light] of layers){
-        const points=[add(0,top),add(wide*.5,(low+top)/2+.02),add(wide,low+.03)],n=7
-        for(let k=1;k<n*2;k++)points.push(add(wide*(1-k/n),low+(k%2?.02:-.1)-.07*Math.cos((k/n-1)*Math.PI/2)))
-        points.push(add(-wide,low+.03),add(-wide*.5,(low+top)/2+.02))
-        parts.push({points,low,top,wide,light})
-      }
-    }else if(r<1150)for(const row of shrub)tuft(row,8)
-    else for(const row of tufts)tuft([row[0],row[1]+1.42,...row.slice(2)],row===tufts[0]?11:9)
+      for(const [low,top,wide] of layers)
+        parts.push({low,top,wide,points:[[0,top],[wide*.42,low+(top-low)*.46],[wide,low],[wide*.55,low-.13],[0,low-.19],[-wide*.55,low-.13],[-wide,low],[-wide*.42,low+(top-low)*.46]].map(([u,v])=>add(u,v))})
+    }else if(r<900)tuft(0,.5,.98,.74,7,22)
+    else tuft(0,1.3,1,.96+rnd()*.1,8,30)
     // The trunk as an outline as well: [right, up, half width] from the ground up.
-    const bend=side*.12,stem=kind===2?null:parts[0].pad?kind===1&&[[0,-.04,.13],[bend,.6,.105],[-bend*.3,1.3,.085],[bend*.8,2.1,.05]]:
-      kind===1?[[0,-.06,.09],[0,.3,.08]]:parts.length>3&&[[0,-.05,.155],[0,.3,.09],[0,1,.07]]
+    const bend=side*.14,pine=kind===1&&parts.length===pads.length
+    const stem=kind===2||r<900&&kind===0?null:pine?[[0,-.05,.1],[bend,.7,.08],[-bend*.3,1.4,.065],[bend*.6,2.1,.04]]:[[0,-.06,.1],[0,.5,.08]]
     const wood=stem&&[...stem.map(([u,v,w])=>add(u-w,v)),...stem.slice().reverse().map(([u,v,w])=>add(u+w,v))]
-    const dim=stem&&[...stem.map(([u,v,w])=>add(u+w*.15,v)),...wood.slice(stem.length)]
-    return {q,r,kind,tone,seed,add,side,parts,rnd,wood,dim,bend}
+    return {q,r,kind,tone,seed,add,side,parts,rnd,wood,pine}
   }
   const outline=points=>{
     const ring=points.map(flat),x=ring.map(q=>q[0]),y=ring.map(q=>q[1])
@@ -4257,7 +4262,7 @@ function mountain(p){
   p.poly([[l,t,0],[r,t,0],[r,b,0],[l,b,0]],fallen?meadowAutumn:meadow,0)
   for(const line of rim)p.line(line.map(q=>[...q,0]),'outerStroke',34)
   // The hill itself, in flat faces that catch the light differently.
-  const n=Math.round(Math.sqrt(hill.length))-1,at=(i,j)=>[l+(r-l)*i/n,t+(b-t)*j/n,hill[j*(n+1)+i]],faces=[]
+  const n=Math.round(Math.sqrt(hill.length))-1,at=(i,j)=>{const [u,v]=off[j*(n+1)+i]||[0,0];return [l+(r-l)*i/n+u,t+(b-t)*j/n+v,hill[j*(n+1)+i]]},faces=[]
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const c=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)]
     if(c.every(q=>q[2]<=0))continue
@@ -4269,11 +4274,12 @@ function mountain(p){
       // Only what looks towards the viewer, lighter on the left.
       if(nx*p.dx+ny*p.dy+nz*1.1*Math.sign(nz)<=0)continue
       const side=(nx*p.dy-ny*p.dx)*Math.sign(nz)/Math.hypot(nx,ny,nz)
-      faces.push({points:[u,v,w],far:depth(u)+depth(v)+depth(w),light:side<-.2?1.03:side>.2?.91:.97})
+      const up=Math.abs(nz)/Math.hypot(nx,ny,nz),bare=!!rock[j*n+i]
+      faces.push({points:[u,v,w],bare,far:depth(u)+depth(v)+depth(w),ends:[e,f,g].map(k=>[[i,j],[i+1,j],[i+1,j+1],[i,j+1]][k].join()),light:step(bare?.6+up*.44-side*.38:.9-side*.22)})
     }
   }
   faces.sort((a,b)=>a.far-b.far)
-  for(const f of faces)p.poly(f.points,fallen?grassAutumn:grass,0,f.light)
+  for(const f of faces)p.poly(f.points,f.bare?granite:fallen?grassAutumn:grass,0,f.light)
   // How high the ground is, on this piece and beside it.
   const [u,v]=[(r-l)/2,(b-t)/2],slope=(i,j,[a,c,d,e])=>(a*(1-i)+c*i)*(1-j)+(e*(1-i)+d*i)*j
   const top=(x,y)=>{
@@ -4282,57 +4288,58 @@ function mountain(p){
     const c=(x-l)/u-1,d=(y-t)/v-1,cell=land.find(q=>c>=q[0]&&c<=q[0]+1&&d>=q[1]&&d<=q[1]+1)
     return cell?slope(c-cell[0],d-cell[1],cell.slice(2)):0
   }
-  // Shade below every tree, then grass and fallen leaves between them.
-  for(const {kind,seed,tone,side,q,r} of all){
-    const wide=kind===1?.6:.74,edge=ground.find(b=>q[0]>=b[0]&&q[0]<=b[2]&&q[1]>=b[1]&&q[1]<=b[3])||plate
-    p.poly(Array.from({length:14},(_,k)=>[0,1].map(i=>Math.max(edge[i]+150,Math.min(edge[i+2]-150,q[i]+wide*r*[Math.cos,Math.sin][i](k*tau/14))))).map(([x,y])=>[x,y,top(x,y)]),fallen?grassAutumn:grass,0,.8)
-    // A place beside the tree on the ground, or none past the edge of the mountain.
-    const beside=(right,down)=>{
-      const [x,y]=[q[0]+(p.dy*right/1.732+p.dx*down/p.groundScale)*r,q[1]+(p.dy*down/p.groundScale-p.dx*right/1.732)*r]
-      return x>edge[0]+250&&x<edge[2]-250&&y>edge[1]+250&&y<edge[3]-250?[x,y,top(x,y)]:null
-    }
-    const tuft=kind!==2&&seed%2&&beside(side*(1.12+seed%7*.03),0)
-    if(tuft)p.line([[-190,20],[-110,-150],[0,130],[80,-150],[210,40]].map(([u,v])=>push(tuft,u,v)),fallen?'#8d8a4c':'#5c9a68',11)
-    if(tone>3&&kind===0)for(const k of [-1,1]){
-      const leaf=beside(k*(.55+seed%5*.09),.3)
-      if(leaf)p.poly([[-120,0],[0,80],[130,20],[0,-85]].map(([u,v])=>push(leaf,u,v)),autumn[(tone+k+4)%4],0)
-    }
+  // The open rock has a line where it breaks and where it ends, and a crack here and there.
+  const beside=new Map()
+  for(const f of faces)if(f.bare)f.ends.forEach((a,k)=>{
+    const b=f.ends[(k+1)%3],key=[a,b].sort().join('|')
+    beside.set(key,[...beside.get(key)||[],[f,k]])
+  })
+  for(const [[f,k],other] of beside.values()){
+    const line=[f.points[k],f.points[(k+1)%3]]
+    if(!other?faces.some(q=>q!==f&&q.ends.includes(f.ends[k])&&q.ends.includes(f.ends[(k+1)%3]))||f.ends[k].split(',').some((c,m)=>(+c===0||+c===n)&&f.ends[(k+1)%3].split(',')[m]===c)===false:Math.abs(f.light-other[0].light)>.09)p.line(line,'innerStroke',other?10:14)
+  }
+  for(const [k,f] of faces.entries())if(f.bare&&k%7===0){
+    const [a,b]=f.points.slice().sort((q,r)=>r[2]-q[2]),low=f.points.reduce((q,r)=>r[2]<q[2]?r:q),at=(t,w)=>a.map((c,i)=>(c+(b[i]-c)*w)*(1-t)+low[i]*t)
+    if(a[2]-low[2]>500)p.line([at(.08,.3),at(.45,.42),at(.8,.2)],'innerStroke',9)
+  }
+  // Which way the ground falls: trees on the side away from the light are darker.
+  const away=([x,y])=>top(x-p.dy*700,y+p.dx*700)-top(x+p.dy*700,y-p.dx*700)
+  const onRock=([x,y])=>!!rock[Math.min(n-1,Math.floor((y-t)/(b-t)*n))*n+Math.min(n-1,Math.floor((x-l)/(r-l)*n))]
+  // Shade below every tree.
+  for(const {kind,q,r} of all){
+    const wide=kind===1?.66:.8,edge=ground.find(b=>q[0]>=b[0]&&q[0]<=b[2]&&q[1]>=b[1]&&q[1]<=b[3])||plate
+    p.poly(Array.from({length:12},(_,k)=>[0,1].map(i=>Math.max(edge[i]+150,Math.min(edge[i+2]-150,q[i]+wide*r*[Math.cos,Math.sin][i](k*tau/12))))).map(([x,y])=>[x,y,top(x,y)]),onRock(q)?granite:fallen?grassAutumn:grass,0,.7)
   }
   for(const s of all){
-    const {add,parts,rnd,wood,dim,bend}=s,fall=s.tone>3
+    const {add,parts,rnd,wood,pine}=s,fall=s.tone>3
     if(s.kind===2){
-      const c=stone[s.tone%4],[{points,at}]=parts
-      p.poly(points,c,12)
-      p.poly([at(-.2,1.02),at(.28,.95),at(.6,.54),at(1,.32),at(1.03,-.28),at(.12,-.32),at(.02,.36)],c,0,.82)
-      p.poly([at(-1,-.26),at(-1,.2),at(-.7,.63),at(-.44,.3),at(-.52,-.28)],c,0,.93)
-      p.line([at(-.2,1),at(.02,.36),at(.12,-.3)],'innerStroke',9)
-      p.line([at(-.66,.44),at(-.5,.1),at(-.56,-.22)],'innerStroke',7)
-      p.line([at(.3,.62),at(.46,.38),at(.44,.12)],'innerStroke',7)
+      const c=stone[s.tone%4],[{points,top,dark,cracks}]=parts
+      p.poly(points,c,LINE,.9)
+      p.poly(top,c,0)
+      p.poly(dark,c,0,.78)
+      for(const l of cracks)p.line(l,'innerStroke',12)
       continue
     }
-    // A bough to every tuft or pad, then the trunk with its darker side.
-    if(s.kind===1&&parts[0].pad)for(const {at} of parts.slice(1))p.line([add(bend*.3,1.02),add(bend*.2,1.3),at(0,-.2)],redBark,.075*s.r)
-    else if(s.kind===0&&wood)for(const k of [-1,1])p.line([add(0,.42),add(k*.2,.78),add(k*.46,1.12)],bark,.09*s.r)
-    if(wood){
-      const c=s.kind===1&&parts[0].pad?redBark:bark
-      p.poly(wood,c,10)
-      p.poly(dim,c,0,.81)
-    }
-    const c=(s.kind===1?needles:fall?autumn:leaves)[s.tone%4],line=s.kind===1?'#2f6b52':fall?'#9c5a30':'#3f8258'
-    for(const [i,{points,at,light,bows,pad,low,top,wide}] of parts.entries()){
-      p.poly(points,c,10,light*.93)
+    if(wood)p.poly(wood,pine?redBark:bark,10)
+    const c=(s.kind===1?needles:fall?autumn:leaves)[s.tone%4],fell=away(s.q),f=fell>700?.9:fell>150?.95:1,dim=step(f-.2)
+    for(const {points,on,low,top,wide} of parts){
+      p.poly(points,c,LINE,f)
       if(low!==undefined){
-        // The side away from the light, and a bough or two.
-        p.poly([add(0,top),add(wide*.5,(low+top)/2+.02),add(wide,low+.03),add(wide*.72,low-.1),add(wide*.4,low-.02),add(wide*.16,low-.16),add(wide*.1,(low+top)/2)],c,0,light*.78)
-        p.poly([add(-.02,top-.05),add(-wide*.46,(low+top)/2),add(-wide*.86,low+.06),add(-wide*.5,low+.14),add(-wide*.3,(low+top)/2-.02),add(-wide*.12,(low+top)/2+.06)],c,0,light*1.08)
-        if(i<3)p.line([add(-wide*.5,low+.06),add(-wide*.34,low+.14),add(-wide*.2,low+.05),add(-wide*.05,low+.13)],line,8)
+        // The side away from the light.
+        p.poly([[0,top],[wide*.42,low+(top-low)*.46],[wide,low],[wide*.55,low-.13],[0,low-.19],[wide*.12,low+(top-low)*.4]].map(([u,v])=>add(u,v)),c,0,dim)
         continue
       }
-      // Light on the upper left of a tuft, with an edge of leaves of its own.
-      const m=bows*3,rim=Array.from({length:Math.floor(m*.46)},(_,k)=>points[Math.floor(m*.1)+k]),k=pad?.1:0
-      p.poly([...rim,at(-.72,.1+k),at(-.5,.24+k),at(-.3,.08+k),at(-.06,.28+k),at(.18,.14+k),at(.4,.34+k)],c,0,light*1.1)
-      if(i&&!pad)p.line([at(-.2,-.36),at(-.06,-.5),at(.1,-.34),at(.26,-.46),at(.42,-.28)],line,8)
-      if(i>1&&rnd()<.6)p.line([at(-.44,.5),at(-.3,.38),at(-.14,.54)],fall?'#f7d79a':s.kind===1?'#8cc7a0':'#c4e29e',9)
+      // Shade along the lower right, light at the upper left, a leafy bow or two between them.
+      const arc=(from,to,n,k,i,j)=>Array.from({length:n+1},(_,m)=>on(from+(to-from)*m/n,k,i,j))
+      p.poly([...arc(-2.5,.75,pine?7:12,1,0,0),...arc(.75,-2.5,pine?6:9,.74,-.13,.19)],c,0,dim)
+      if(pine)continue
+      p.poly([...arc(1.5,3.1,5,.88,0,0),...arc(3.1,1.5,4,.56,-.12,.12)],c,0,step(f+.1))
+      // The bows of the shaded leaves, and a short one in the light.
+      if(s.r>=900){
+        const from=-2.2+rnd()*.5
+        p.line(arc(from,from+1.25,7,.74,-.13,.19),'innerStroke',10)
+        p.line(arc(1.75+rnd()*.3,2.65,4,.56,-.12,.12),'innerStroke',9)
+      }
     }
   }
   // What of these outlines nothing else of the mountain and none of its ground is behind.
@@ -4356,7 +4363,12 @@ function mountain(p){
   for(const o of own){
     const over=polygons.filter(q=>q!==o&&meet(q.box,o.box)),count=o.points.length
     let run=null
-    const end=()=>{if(run)p.line(run,'outerStroke',34);run=null}
+    // None around a gap so small that there are leaves on every side of it.
+    const shut=line=>{
+      const [x,y]=flat(line[line.length>>1])
+      return Array.from({length:8},(_,k)=>[x+GAP*Math.cos(k*tau/8),y+GAP*Math.sin(k*tau/8)]).every(q=>polygons.some(c=>within(q,c)))
+    }
+    const end=()=>{if(run&&!shut(run))p.line(run,'outerStroke',34);run=null}
     for(let i=0;i<count;i++){
       // In short steps, so that a line ends where the next tree begins.
       const j=(i+1)%count,[a,b,u,v]=[o.points[i],o.points[j],o.ring[i],o.ring[j]],steps=Math.max(1,Math.ceil(Math.hypot(u[0]-v[0],u[1]-v[1])/130))

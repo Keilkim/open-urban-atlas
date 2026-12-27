@@ -7,14 +7,16 @@
 (function(root){
 'use strict'
 const code='landscape.mountain',supports=o=>(o?.code??o)===code
-// Trees stand 2.7 m apart, on a large tile a little further
-// and somewhat larger. A tile is drawn in pieces of two trees each way, so that a
+// Trees stand 1.75 m apart, on a large tile a little further
+// and somewhat larger. A tile is drawn in pieces of three trees each way, so that a
 // house beside it is hidden by those in front of it only. `REACH` is how far away a
 // tree can still lie behind the outline of another one.
-const STEP=2700,WIDE=3700,LARGE=30000,PIECE=6000,REACH=9000,TOUCH=10,MESH=4,HEM=600
+const STEP=1750,WIDE=2500,LARGE=30000,PIECE=6000,REACH=9000,TOUCH=10,MESH=4,HEM=600
 const LEAF=0,PINE=1,ROCK=2
 // How steep it is near the edge and further in, in height for each step inwards.
-const FOOT=8000,steep=.98,flat=.62
+const FOOT=8000,steep=1.02,flat=.62
+// A mountain higher than this is bare granite above this share of its height, with crags on it.
+const HIGH=6500,BARE=.74,CRAG=2600
 const kept=new Map(),looks=new Map(),MOST=4000
 function chance(a,b,c=0){
  let n=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul((c|0)+11,1274126177)
@@ -118,7 +120,16 @@ function grow(tiles){
  const boxes=tiles.flatMap(t=>t.parts),border=edges(boxes),trees=[],cut=tiles.some(t=>t.parts.length!==1||t.parts[0]!==t.box)
  const inside=p=>cut&&!boxes.some(b=>within(p,b))?0:border.reduce((n,e)=>Math.min(n,away(p,e)),Infinity)
  // The ground below the trees. A meadow runs around the foot of it.
- const height=(x,y,d=inside([x,y]))=>rise(Math.max(0,d-HEM))*(.72+.56*swell(x,y,13000,7))
+ const soft=(x,y,d=inside([x,y]))=>rise(Math.max(0,d-HEM))*(.76+.48*swell(x,y,13000,7))
+ let top=0
+ for(const {box:[l,t,r,b]} of tiles)for(let i=.5;i<12;i++)for(let j=.5;j<12;j++)top=Math.max(top,soft(l+(r-l)*i/12,t+(b-t)*j/12))
+ // From 0 where trees grow to 1 on open rock.
+ const rock=(x,y,h)=>top<HIGH?0:Math.max(0,Math.min(1,(h/top-BARE-.16*(swell(x,y,7000,53)-.5))/.1))
+ const height=(x,y,d)=>{
+  const h=soft(x,y,d),n=rock(x,y,h)
+  return n?h+n*Math.min(CRAG,top*.2)*(1.1-2.2*Math.abs(swell(x,y,8200,71)-.5)-.5*swell(x,y,4300,19)):h
+ }
+ const bare=(x,y)=>rock(x,y,soft(x,y))>.45
  for(const [n,{box:[l,t,r,b],parts,seed,wood}] of tiles.entries()){
   const large=Math.max(r-l,b-t)>LARGE,step=large?WIDE:STEP,across=Math.max(2,Math.round((r-l)/step)),down=Math.max(2,Math.round((b-t)/step)),[u,v]=[(r-l)/across,(b-t)/down]
   for(let i=0;i<across;i++)for(let j=0;j<down;j++){
@@ -127,27 +138,39 @@ function grow(tiles){
    const d=inside([x,y]),h=height(x,y,d),part=parts.findIndex(b=>within([x,y],b))
    // Beside a street the trees that would hang over it are gone.
    if(part<0||cut&&d<HEM)continue
+   // A pine here and there holds on to the rock.
+   if(bare(x,y)&&any(5)>.1)continue
    trees.push({n,part,x,y,d,h,wood,size:large?1.25:1,a:any(3),b:any(4),c:any(5),grove:swell(x,y,9000,31)})
    // Undergrowth in the gaps between the trees.
-   if(any(6)<(large?.3:.62)){
+   if(any(6)<(d<3000?.55:.12)){
     const p=[x+u*(.42+any(7)*.16),y+v*(.42+any(8)*.16)],e=inside(p),k=parts.findIndex(b=>within(p,b))
-    if(k>=0&&e>=HEM)trees.push({n,part:k,x:p[0],y:p[1],d:e,h:height(...p,e),wood,size:1,a:1,b:any(9),c:1,bush:true})
+    if(k>=0&&e>=HEM&&!bare(...p))trees.push({n,part:k,x:p[0],y:p[1],d:e,h:height(...p,e),wood,size:1,a:1,b:any(9),c:1,bush:true})
    }
   }
  }
- const top=trees.reduce((m,q)=>Math.max(m,q.h),0)
- // Bare granite shows near the top of a higher one, and a boulder here and there.
+ // A boulder lies here and there, and more of them below the open rock.
  for(const q of trees){
-  const bare=top>6500&&q.h>top*.84?.8:q.d>3500&&q.h>3000?.05:0
+  const open=bare(q.x,q.y),near=!open&&rock(q.x,q.y,soft(q.x,q.y))>0?.3:q.d>3500&&q.h>3000?.04:0
   const pine=q.wood==='pine'?.9:q.wood==='autumn'?.16:q.grove>.6?.72:.1
-  q.kind=q.c<bare?ROCK:q.a<pine?PINE:LEAF
-  q.r=Math.min(q.bush?620+q.b*420:q.size*(q.kind===PINE?1750+q.b*450:q.kind===ROCK?1500+q.b*600:1850+q.b*650),650+q.d*.95)
+  q.kind=open?PINE:q.c<near?ROCK:q.a<pine?PINE:LEAF
+  q.r=Math.min(q.bush?520+q.b*300:q.size*(q.kind===PINE?1080+q.b*320:q.kind===ROCK?950+q.b*500:1180+q.b*420),560+q.d*.8)
  }
- return {boxes,border,trees,height}
+ return {boxes,border,trees,height,bare}
 }
 // The heights of the ground at the corners of a grid over a piece, row by row.
-const grid=(u,v,at)=>Array.from({length:(MESH+1)**2},(_,k)=>Math.round(at([u*(k%(MESH+1)/MESH-.5),v*(Math.floor(k/(MESH+1))/MESH-.5)])))
+const grid=(u,v,at,off=[])=>Array.from({length:(MESH+1)**2},(_,k)=>Math.round(at([u*(k%(MESH+1)/MESH-.5)+(off[k]?.[0]||0),v*(Math.floor(k/(MESH+1))/MESH-.5)+(off[k]?.[1]||0)])))
 const whole=q=>[q.x,q.y,q.h,q.r].map(Math.round).concat(q.kind,Math.floor(q.a*97)%4+4*(q.wood==='autumn'?1:0),Math.round(q.b*99))
+// Which squares of that grid are open rock.
+const open=(u,v,at)=>Array.from({length:MESH**2},(_,k)=>+at([u*((k%MESH+.5)/MESH-.5),v*((Math.floor(k/MESH)+.5)/MESH-.5)]))
+// The corners of open rock lie anywhere but in rows, those on the border of a piece in line.
+const breaks=(u,v,at)=>{
+ const list=Array.from({length:(MESH+1)**2},(_,k)=>{
+  const i=k%(MESH+1),j=Math.floor(k/(MESH+1)),p=[u*(i/MESH-.5),v*(j/MESH-.5)],[x,y]=at(p).map(Math.round)
+  if(i%MESH===0||j%MESH===0||!at.bare(x,y))return [0,0]
+  return [(chance(x,y,83)-.5)*.86*u/MESH,(chance(x,y,97)-.5)*.86*v/MESH].map(Math.round)
+ })
+ return list.some(q=>q[0]||q[1])?list:[]
+}
 function remember(look){
  const key=digest(JSON.stringify(look))
  looks.delete(key)
@@ -166,7 +189,7 @@ function pieces(group,rows){
  })
  const key=JSON.stringify([free,tiles,group.map(({o})=>o.rotation||0)]),old=kept.get(key)
  if(old){kept.delete(key);kept.set(key,old);return old}
- const {boxes,border,trees,height}=grow(tiles),out=group.map(({o},n)=>{
+ const {boxes,border,trees,height,bare}=grow(tiles),out=group.map(({o},n)=>{
   const t=free?0:turnOf(o),[cx,cy]=free?[0,0]:[0,1].map(i=>o.position[i]-base[i])
   const local=([x,y])=>turned([x-cx,y-cy],-t),outer=p=>turned(p,t).map((c,i)=>c+[cx,cy][i]),list=[]
   // Every part that is left of the tile, in the frame of the tile.
@@ -190,7 +213,8 @@ function pieces(group,rows){
     const [a,z]=[Math.max(lo,-half[k]),Math.min(hi,half[k])].map(Math.round)
     return z-a>TOUCH?[[a,z].map(c=>k?[p[0],c]:[c,p[1]])]:[]
    })
-   const hill=grid(u,v,([x,y])=>height(...outer([x+at[0],y+at[1]])))
+   const spot=([x,y])=>outer([x+at[0],y+at[1]]),off=breaks(u,v,Object.assign(p=>spot(p),{bare}))
+   const hill=grid(u,v,p=>height(...spot(p)),off),rock=open(u,v,([x,y])=>bare(...outer([x+at[0],y+at[1]])))
    // The slopes around this piece, coarse. Only what stands out against the sky gets the outer line.
    const land=[],far=[Math.ceil(REACH/u*2),Math.ceil(REACH/v*2)],tops=new Map(),top=(i,j)=>{
     const k=i+' '+j
@@ -202,7 +226,7 @@ function pieces(group,rows){
     const mid=outer([at[0]+(i+.5)*u/2,at[1]+(j+.5)*v/2])
     if(boxes.some(b=>within(mid,b)))land.push([i,j,top(i,j),top(i+1,j),top(i+1,j+1),top(i,j+1)])
    }
-   list.push({at,widthMm:u,depthMm:v,key:remember({plate,hill,land,trees:[...here].map(mine),near,ground,rim})})
+   list.push({at,widthMm:u,depthMm:v,key:remember({plate,hill,rock,off,land,trees:[...here].map(mine),near,ground,rim})})
   }}
   return list
  })
@@ -223,8 +247,8 @@ function plan(objects){
 }
 // A tile by itself, for its card and the saved pictures.
 function alone(options){
- const {widthMm:w,depthMm:d,wood}=size({options}),box=[-w/2,-d/2,w/2,d/2],{border,trees,height}=grow([{box,parts:[box],seed:seedOf('card'),wood}])
- return {plate:box,hill:grid(w,d,p=>height(...p)),trees:trees.map(whole),near:[],ground:[box],rim:border}
+ const {widthMm:w,depthMm:d,wood}=size({options}),box=[-w/2,-d/2,w/2,d/2],{border,trees,height,bare}=grow([{box,parts:[box],seed:seedOf('card'),wood}])
+ return {plate:box,hill:grid(w,d,p=>height(...p)),rock:open(w,d,p=>bare(...p)),trees:trees.map(whole),near:[],ground:[box],rim:border}
 }
 const look=(joined,options)=>joined&&looks.get(joined.pattern)||alone(options)
 // Where a tile goes on from a mountain next to it: right against it, and in one line

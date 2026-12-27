@@ -122,6 +122,15 @@ function landmarkFill(p,role,style,ink){
  const light=(r*.3+g*.59+b*.11)/255
  return '#'+[118,146,184].map(n=>Math.round(n+(255-n)*light).toString(16).padStart(2,'0')).join('')
 }
+// A wooded hill has no edges that show its shape, so the drawing in lines keeps its light
+// and shade as greys: crowns and granite are paper, the ground between the trees is darker.
+const greys=[[['#6cb681','#62ab77','#7dbe80','#58a06f','#e9a83f','#dd8240','#cf6444','#9ab566'],'#ffffff','#d2dadf'],
+ [['#4c9474','#43896b','#569d78','#3f8066'],'#edf1f4','#cbd4da'],[['#d3d6cf','#c9cdc6','#dcded7','#cdd1ca','#d5d8d1'],'#ffffff','#c2cbd1'],
+ [['#79b47c','#a89f62'],'#e3e8eb','#bfc9cf'],[['#a9cf86','#c9c480'],'#eef1f2','#eef1f2'],[['#8d644c','#b8694a'],'#c3cacf','#c3cacf']]
+const steps=[1.1,1.05,1,.95,.9,.85,.8,.78,.75,.7],hillTone=new Map(greys.flatMap(([list,light,dark])=>list.flatMap(c=>steps.map(f=>{
+ const t=Math.min(1,Math.max(0,(1-f)/.3))
+ return [shade(c,f),'#'+[1,3,5].map(i=>Math.round(parseInt(light.slice(i,i+2),16)*(1-t)+parseInt(dark.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')]
+}))))
 // These draw their outer line themselves and leave it open where the next piece goes on.
 const selfLined=new Set(['landscape.hedge','landscape.grass','landscape.mountain'])
 function body(code,angle,vi,scene,ink,tiled,id,model){
@@ -184,7 +193,8 @@ function body(code,angle,vi,scene,ink,tiled,id,model){
    continue
   }
   const fill=flat?(landmark&&p.tag==='polygon'?landmarkFill(p,role,style,ink):
-    p.tag==='polygon'&&hair.has(p.fill)&&(person||p.rider)?p.rider&&riderAccent||inner:ink.fill||style[role]||paper):
+    p.tag==='polygon'&&hair.has(p.fill)&&(person||p.rider)?p.rider&&riderAccent||inner:
+    code==='landscape.mountain'&&ink.mode==='diagram'&&!ink.fill&&hillTone.get(p.fill)||ink.fill||style[role]||paper):
     (p.face?shade(style[p.face],p.shade):palette.get(p.fill)||p.fill)
   if(p.tag==='polyline'){
    let line
@@ -386,5 +396,5 @@ function library(host){
  }
  return {refresh,symbol,building,prune,bounds:key=>cache.get(key)?.bounds}
 }
-return {preset,current,effective,hex,readInk,strokeGain,library}
+return {preset,current,effective,hex,readInk,strokeGain,hillTone,library}
 })()
