@@ -304,6 +304,7 @@ function lighting(scene,list,project,variant){
   cached.tops=near?blocks.map(b=>cast(near(b),()=>b.top)):[]
   cached.wells=new Map(openings.map(({instanceId:id,opening})=>[id,{...AtlasStreams.shade(opening.beds,flat,dx,dy),
    low:cast(list.filter(p=>p.pit===id&&!p.above&&!p.sunk).map(p=>({...p,ground:5}))).html}]))
+  cached.walls=globalThis.AtlasWallShade?.cast(list,scene.view,dx,dy,variant,scene.terrain,scene.drawings)
   cached.terrain=scene.terrain
   cached.key=key
  }
@@ -453,7 +454,11 @@ function lighting(scene,list,project,variant){
     bottom(street('light',[0,0,-depth])+own.join(''))+'</g>')
   }
  }
- return {c,gradients,rules,vars,boxes,halos,wells,bounce:e.windows*.0048,floor,
+ // The shade on a wall belongs to its building and moves with it. Lit windows shine through.
+ const walls=new Map(),dark=e.shadow*.0065*(1-e.windows*.007)
+ if(e.shadow&&cached.walls)for(const [id,{cast,turned}] of cached.walls)walls.set(id,'<g class="wallshade" fill="#0b1731" pointer-events="none">'+
+  (turned?'<path opacity="'+(dark*.42).toFixed(3)+'" d="'+turned+'"/>':'')+(cast?'<path opacity="'+dark.toFixed(3)+'" d="'+cast+'"/>':'')+'</g>')
+ return {c,gradients,rules,vars,boxes,halos,wells,walls,bounce:e.windows*.0048,floor,
   tops:new Map([...tops].map(([b,html])=>[b.instanceId,html.length?AtlasTerraces.clip(b,scene.view,project,html.join('')):'']))}
 }
 function apply(fx,canvas,draw,defs){

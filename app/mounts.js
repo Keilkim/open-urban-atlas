@@ -827,5 +827,5 @@ function rebindRoads(objects,removed,roads){
   }
  }
 }
-return {sits,seated,sit,rise,posed,seatAt,seatPoint,freeRows,benches,sitter,bonded,gateSlot,gatePanels,gateDetour,riders,holdGates,siteGate,siteFence,label,instruction,accepts,contact,pose,surface,walk,fitTactile,surfaceIssue,read,follow,relations,rebindRoads,splitSupport,sizeIssue,rootId,wire,wireShape,wireSpans,wireSag,poles}
+return {shell,sits,seated,sit,rise,posed,seatAt,seatPoint,freeRows,benches,sitter,bonded,gateSlot,gatePanels,gateDetour,riders,holdGates,siteGate,siteFence,label,instruction,accepts,contact,pose,surface,walk,fitTactile,surfaceIssue,read,follow,relations,rebindRoads,splitSupport,sizeIssue,rootId,wire,wireShape,wireSpans,wireSag,poles}
 })()
