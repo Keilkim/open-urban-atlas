@@ -83,7 +83,9 @@ for(const [code,axes] of Object.entries(S.rows)){
  if(kinds.length)assert.deepEqual(kinds[0][1],{},code+': the first name is the default size')
  for(const key of keys)assert.ok(axes.some(a=>a.key===key),code+': no row for '+key)
  for(const a of axes){
-  assert.ok(a.label||keys.has(a.key),code+' '+a.key+': without a label some name must use it')
+  // The hand that holds another one is used by the sets of people instead.
+  const inSet=Object.values(Recipes.company).some(all=>all.some(([,looks])=>Object.hasOwn(looks,a.key)))&&code==='people.walking'
+  assert.ok(a.label||keys.has(a.key)||inSet,code+' '+a.key+': without a label some name or set must use it')
   assert.equal(S.controls(code,{}).includes('data-size="'+a.key+'"'),!!a.label)
  }
  const free=axes.find(a=>!keys.has(a.key)&&a.max)

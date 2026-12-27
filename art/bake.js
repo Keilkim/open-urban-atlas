@@ -17,7 +17,7 @@ for(const [code,generate] of Object.entries(draw)){
 }
 const recipes=require('../app/recipes')
 const defs=[recipes.crossing,recipes.junction,'road.intersection.three_way','road.intersection.roundabout','road.intersection.irregular',
-  'crossing.refuge','traffic_control.signal.assembly','transit.bus_stop.assembly','people.accompanied_child'].map((code,i)=>{
+  'crossing.refuge','traffic_control.signal.assembly','transit.bus_stop.assembly',...Object.keys(recipes.company)].map((code,i)=>{
   const root=recipes.create('recipe'+i,code,0,0,0,0,{widthMm:3000,signals:true})
   return {code,widthChoicesMm:recipes.widthsFor(code),...recipes.expand(root)}
 })

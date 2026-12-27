@@ -1,0 +1,13 @@
+{
+  "source": "original-procedural-drawing",
+  "contentLicense": null,
+  "rightsReview": "pending",
+  "privacyReview": "pending",
+  "aiUse": {
+    "training": "unknown",
+    "embedding": "unknown",
+    "rag": "unknown",
+    "generationReference": "unknown",
+    "redistribution": "unknown"
+  }
+}

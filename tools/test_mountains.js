@@ -57,9 +57,10 @@ const refused=(before,after,objects)=>C.check(objects,before,after)?.message
  assert.deepEqual(keys(moved,moved[1]),before)
  assert.notDeepEqual(keys([one],one),keys([one,two],one))
  assert.notDeepEqual(keys([one],one),keys([hill(0,0)],{...one,instanceId:'t-'+made}))
- const autumn={...one,options:{wood:'autumn'}},pines={...one,options:{wood:'pine'}},kinds=o=>looks([o],o).flatMap(l=>l.trees.map(q=>q[4]))
+ const autumn={...one,options:{wood:'autumn'}},pines={...one,options:{wood:'pine'}},kinds=o=>looks([o],o).flatMap(l=>l.trees.filter(q=>q[3]>=1150).map(q=>q[4]))
+ // Undergrowth has no needles, so only the trees count.
  const share=list=>list.filter(k=>k===M.PINE).length/list.length
- assert.ok(share(kinds(pines))>.7&&share(kinds(autumn))<.4)
+ assert.ok(share(kinds(pines))>.7&&share(kinds(autumn))<.4,[share(kinds(pines)),share(kinds(autumn))])
 }
 // A new tile goes right against the one that is there, in line with it.
 {
@@ -82,16 +83,43 @@ const refused=(before,after,objects)=>C.check(objects,before,after)?.message
  assert.equal(refused(null,hill(12000,0),[lot]),undefined)
  assert.equal(refused(null,{...lot,position:[-8000,0,0]},[peakTile]),undefined)
 }
-// Nothing else is put on it, and it does not come down on a street or a house.
+// Nothing stands on it, and it does not come down on a street or a house.
 {
  const one=hill(0,0)
- for(const [code,options] of [['road.straight',{lengthMm:6000}],[walk,{}],['building.commercial',{}],['landscape.tree',{}],['street_furniture.bench',{}],['people.walking',{}],['vehicle.car',{}]])
+ for(const [code,options] of [['building.commercial',{}],['landscape.tree',{}],['street_furniture.bench',{}],['people.walking',{}],['vehicle.car',{}]])
   assert.ok(refused(null,put(code,1000,1000,options),[one]),code)
- for(const [code,options] of [['road.straight',{lengthMm:6000}],[walk,{}],['building.commercial',{}],['people.walking',{}],['vehicle.car',{}]])
+ for(const [code,options] of [['road.straight',{lengthMm:20000}],['building.commercial',{}],['people.walking',{}],['vehicle.car',{}]])
   assert.ok(refused(null,one,[put(code,1000,1000,options)]),code)
  for(const code of ['people.walking','landscape.tree'])assert.equal(refused(null,put(code,9000,1000),[one]),undefined)
  assert.equal(refused(null,hill(12000,0),[one]),undefined)
  assert.ok(refused(null,hill(11000,0),[one]))
+}
+// A street, a sidewalk and a stream go through it. It stays on both sides of them,
+// nothing of it hangs over them, and it is whole again without them.
+{
+ const one=hill(0,0,{widthMm:24000,depthMm:24000}),whole=keys([one],one)
+ for(const [code,options,half] of [['road.straight',{lengthMm:40000},3600],[walk,{repeat:12,walkWidthMm:3000},1500]]){
+  const way=put(code,0,0,options)
+  assert.equal(refused(null,way,[one]),undefined,code)
+  const parts=M.left(one,[one,way])
+  assert.deepEqual(parts.map(b=>[b[1],b[3]]).sort((p,q)=>p[0]-q[0]),[[-12000,-half],[half,12000]],code)
+  assert.ok(Math.abs(M.share(one,[one,way])-(1-half/12000))<.001)
+  assert.deepEqual(M.parted([way],[one]),[one])
+  for(const p of M.plan([one,way]).get(one.instanceId))for(const [,y] of M.look({pattern:p.key}).trees)assert.ok(Math.abs(p.at[1]+y)>half+500,code)
+  assert.notDeepEqual(keys([one,way],one),whole)
+  // Somebody may be on the street there, but not on what is left of the mountain.
+  assert.equal(refused(null,put('people.walking',2000,0),[one,way]),undefined)
+  assert.ok(refused(null,put('people.walking',2000,6000),[one,way]))
+ }
+ assert.deepEqual(keys([one],one),whole)
+ // A street beside it leaves it alone, and one that covers it leaves nothing.
+ const beside=put('road.straight',0,15600,{lengthMm:40000}),small=hill(0,0,{widthMm:6000,depthMm:6000})
+ assert.deepEqual(M.parted([beside],[one]),[])
+ assert.equal(M.left(small,[small,put('road.straight',0,0,{lengthMm:40000})]).length,0)
+ // Two tiles that a street parts are still drawn together on each side of it.
+ const pair=[hill(0,0),hill(12000,0)],way=put('road.straight',6000,0,{lengthMm:40000})
+ const length=looks([...pair,way],pair[0]).concat(looks([...pair,way],pair[1])).reduce((n,l)=>n+l.rim.reduce((m,[p,q])=>m+Math.hypot(p[0]-q[0],p[1]-q[1]),0),0)
+ assert.ok(Math.abs(length-2*(2*24000+2*2400))<40,length)
 }
 // It is taken apart into pieces that cover the tile once, without anything left out.
 {

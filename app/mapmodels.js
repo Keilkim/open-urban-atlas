@@ -331,29 +331,6 @@ function grate(p,x,y,w,d){
   for(let i=44;i<w-30;i+=63)p.box(x+i,y+28,31,23,d-56,9,'#a7b8b9',3)
   for(let j=93;j<d-40;j+=110)p.line([[x+30,y+j,44],[x+w-30,y+j,44]],'#b6c7c9',14)
 }
-function trunk(p){
-  p.cyl(0,0,0,480,75,'#6d847a',15)
-  p.cyl(0,0,77,392,10,'#b79a74',8)
-  p.cyl(0,0,80,119,2640,'#996645',22)
-  for(const a of [1,-1]){
-    p.line([[0,0,1390],[a*400,a*100,2150],[a*560,0,3000]],'#795844',128)
-    p.line([[0,0,1280],[0,a*500,2040],[0,a*600,2660]],'#996645',110)
-  }
-  // A faceted broadleaf crown, composed in screen order for each direction.
-  const lobes=[[-530,-545,2860,960],[470,-580,2900,1040],[580,510,2680,840],[-600,480,2710,950],[40,0,3620,1180]]
-  const depth=([x,y,z])=>x*p.dx+y*p.dy+z*1.7/p.runPerRise
-  for(const [x,y,z,r] of lobes.sort((a,b)=>depth(a)-depth(b))){
-    const r0=p.ring(x,y,z,r,8),r1=p.ring(x,y,z+r*.64,r*.68,8)
-    for(let i=0;i<8;i++){
-      const j=(i+1)%8
-      if((r0[i][0]+r0[j][0]-2*x)*p.dx+(r0[i][1]+r0[j][1]-2*y)*p.dy<0) continue
-      p.poly([r0[i],r0[j],[x,y,z-r*.74]],'vegetationFill',0,.62+i*.028)
-      p.poly([r0[i],r0[j],r1[j],r1[i]],'vegetationFill',0,.8+(i%4)*.068)
-    }
-    p.poly(r1,'vegetationFill',0,1.1)
-    for(let i=0;i<8;i++)p.poly([r1[i],r1[(i+1)%8],[x-60,y,z+.92*r]],'vegetationFill',0,1.07+i*.025)
-  }
-}
 return {
   'road.straight'(p){
     p.box(-3600,-3600,-160,7200,7200,160,'roadFill',0)
@@ -473,8 +450,7 @@ return {
       for(const x of [-760,-405,405,760])p.cyl(x,0,z+110,66,176,'#a6c2c0',7)
     }
     if(p.sx>0)p.box(160,-205,3150,318,410,575,'#b4c5c2',18)
-  },
-  'landscape.tree': trunk
+  }
 }
 })(),
 // art/city.js
@@ -2396,6 +2372,8 @@ function fence(p){
 }
 function bench(p){
   const wood=['#d38b48','#df9f58','#d9934e'];
+  // Seen from behind, the back covers whoever sits there, and so does the nearer arm.
+  p.layer?.('rear');
   for(const x of across(p,[-770,770])){
     p.box(x-48,-257,0,96,557,59,ink,11);
     for(const y of [-192,201])p.box(x-33,y-33,59,66,66,342,'#335962',9);
@@ -2411,8 +2389,12 @@ function bench(p){
   const rest=()=>{
     for(const z of [568,743])p.box(-900,-307,z,1800,84,157,'#dd9953',11);
   };
-  if(p.sy>0){rest();seat();}else{seat();rest();}
-  for(const x of [-838,838])stroke(p,[[x,-229,661],[x,194,661],[x,194,435]],'#43596d',47);
+  const [far,near]=across(p,[-838,838]),arm=x=>stroke(p,[[x,-229,661],[x,194,661],[x,194,435]],'#43596d',47);
+  if(p.sy>0)rest();
+  seat();arm(far);
+  p.layer?.('front');
+  if(p.sy<=0)rest();
+  arm(near);
 }
 function bin(p){
   p.box(-483,-219,0,966,438,92,ink,12);
@@ -2933,6 +2915,20 @@ function crown(p,rows,kind){
  for(const row of ordered(p,indexed))cluster(p,row,kind,row[6])
 }
 
+// A round street tree on a clear trunk, without a species of its own.
+function broadleaf(p){
+ pit(p,1400,true)
+ const low=[[-860,-300,2820,740,610,.92],[180,-860,2740,720,590,.88],[860,-120,2880,740,620,.95],[560,740,2770,730,590,.9],[-560,750,2820,760,620,.96]]
+ for(const a of ordered(p,low)){
+  const [x,y]=a
+  wood(p,[[0,0,1380,120],[...shift(a,.42,1960),88],[...shift(a,.86,2420),58],[...a.slice(0,3),30]],bark,10)
+  wood(p,[[...shift(a,.5,2040),56],[x*.6-y*.3,y*.6+x*.3,2560,34],[x*.56-y*.38,y*.56+x*.38,2920,16]],bark,8)
+ }
+ wood(p,[[0,0,45,330],[-10,5,190,236],[22,-12,760,192],[-6,10,1420,168],[-30,20,2300,112],[-20,0,3600,44]],bark,12)
+ cluster(p,[0,0,3050,1060,860,.78],'elm',11)
+ crown(p,[...low,[-470,-420,3520,810,640,1.02],[520,-240,3600,780,630,1.05],[60,520,3530,820,640,1],[-40,-20,4090,780,590,1.12]],'elm')
+}
+
 // Forked vase-shaped zelkova with a wide tier of spreading scaffold limbs.
 function zelkova(p){
  pit(p,1800)
@@ -3021,11 +3017,12 @@ function sapling(p){
   p.poly([...band,...band.slice().reverse().map(([x,y,z])=>[x,y,z+49])],'#604431',11)
  }
  p.line(panel(p,[0,0,1360],[[-111,47],[-44,-68],[11,49],[88,-60]]),'#d6b679',20)
- const low=[[-580,-100,2790,556,522,.99],[382,-353,2630,493,490,1.05],[289,506,2920,540,561,.91]]
+ const low=[[-520,-170,2560,560,500,.93],[400,-400,2500,540,480,.9],[470,380,2580,560,500,.96],[-300,520,2520,550,480,.94]]
  for(const a of ordered(p,low)){
-  wood(p,[[0,0,1830,70],[...shift(a,.71,2280),52],[...a.slice(0,3),27]],bark,9)
+  wood(p,[[0,0,1760,72],[...shift(a,.62,2150),52],[...a.slice(0,3),27]],bark,9)
  }
- crown(p,[...low,[-290,260,3300,565,541,1.13],[100,-89,3640,626,560,1.08]],'young')
+ cluster(p,[0,0,2760,640,640,.8],'young',5)
+ crown(p,[...low,[-250,230,3080,600,540,1.02],[250,-160,3150,610,540,1.05],[20,40,3580,560,520,1.12]],'young')
 }
 
 function greenStrip(p){
@@ -3052,7 +3049,7 @@ function greenStrip(p){
   [80,-60,6120,1450,1180,1.11]],'elm')
 }
 
-return {'landscape.zelkova':zelkova,'landscape.ginkgo':ginkgo,'landscape.plane':plane,
+return {'landscape.tree':broadleaf,'landscape.zelkova':zelkova,'landscape.ginkgo':ginkgo,'landscape.plane':plane,
  'landscape.cherry':cherry,'landscape.sapling':sapling,'landscape.green_strip':greenStrip}
 })(),
 // art/metro.js
@@ -3972,6 +3969,7 @@ const looks={
   skirt:{hair:'bob',top:'jacket',low:'skirt',colours:{top:'#f0c064',low:'#b4574b',hair:'#3d3436',shoes:'#f4efe2'}},
   senior:{hair:'grey',top:'jacket',colours:{top:'#8aa38c',low:'#6b6257',hair:'#c4c9cc',shoes:'#5d4a42'}},
   kid:{hair:'cap',top:'hood',pack:true,colours:{top:'#f2b233',low:'#3f6f8f',cap:'#e45941',pack:'#5b7fc4'}},
+  girl:{hair:'tail',top:'hood',low:'skirt',pack:true,colours:{top:'#ef8f86',low:'#5a7fae',hair:'#5b4037',pack:'#e9b44c',socks:'#fbf6ea'}},
   running:{hair:'cap',top:'vest',low:'shorts',colours:{top:'#eb6549',low:'#354e62',cap:'#48918f'}},
   read:{hair:'bob',top:'hood',colours:{top:'#aa86c4',low:'#3e5675',hair:'#3d3436'}},
   wheelchair:{hair:'short',top:'jacket',colours:{top:'#f4a542',low:'#3e5675'}},
@@ -3988,6 +3986,10 @@ function smaller(p,k){
   return {...p,poly:(v,...rest)=>p.poly(v.map(at),...rest),line:(v,c,w)=>p.line(v.map(at),c,w>40?w*k:w),
     box:(x,y,z,w,d,h,...rest)=>p.box(x*k,y*k,z*k,w*k,d*k,h*k,...rest)}
 }
+const child=name=>name==='kid'||name==='girl'
+// Hand in hand: the arm of a grown-up hangs a little out, a child reaches up for it.
+const holds=(hand,side)=>hand==='both'||hand===(side<0?'right':'left')
+const clasp=(x,small)=>small?[[x+14,1196],[x+44,1218],166]:[[x+4,1080],[x+30,806],64]
 // Things in the hands. side: -1 the right hand, 1 the left one.
 const held=(p,side,draw)=>part=>{if(part===(p.sy*side>0?'near':'far'))draw()}
 const bag=(p,x,y,z,w,d,h,colour)=>{p.box(x-w/2,y-d/2,z,w,d,h,colour,10);p.line([[x-w*.24,y,z+h],[x-w*.1,y,z+h+72],[x+w*.1,y,z+h+72],[x+w*.24,y,z+h]],'#6d4a34',24)}
@@ -3995,13 +3997,15 @@ const cane=(p,x,y,top)=>limb(p,[[x-34,y,top-6,13],[x+22,y,top+12,13],[x+36,y,top
 
 function walker(p){
   const x=-6,name=p.size?.look||'pack',look=looks[name],pose=step(x)
-  if(name==='kid'){
+  const hand=p.size?.hand,hold=(arms,small)=>arms.map((arm,i)=>holds(hand,both[i])?clasp(x,small):arm)
+  if(child(name)){
     const q=smaller(p,.66)
-    figure(q,{...pose,look,big:1.3,arms:[[[x-130,1140],[x-250,985]],[[x+80,1140],[x+250,1050]]]})
+    figure(q,{...pose,look,big:1.3,arms:hold([[[x-130,1140],[x-250,985]],[[x+80,1140],[x+250,1050]]],true)})
     return
   }
-  if(name==='long')pose.extra=held(p,-1,()=>bag(p,x-190,-206,618,250,96,240,'#f0c064'))
-  if(name==='suit')pose.extra=held(p,-1,()=>bag(p,x-190,-206,622,330,84,236,'#8a5a3c'))
+  pose.arms=hold(pose.arms)
+  if(name==='long'&&!holds(hand,-1))pose.extra=held(p,-1,()=>bag(p,x-190,-206,618,250,96,240,'#f0c064'))
+  if(name==='suit'&&!holds(hand,-1))pose.extra=held(p,-1,()=>bag(p,x-190,-206,622,330,84,236,'#8a5a3c'))
   if(name==='senior')Object.assign(pose,{lean:92,nod:16,legs:[{knee:[x+92,484],ankle:[x+168,108],pitch:-.2},{knee:[x+8,470],ankle:[x-150,138],pitch:.4}],
     arms:[[[x-60,1130],[x-90,930]],[[x+70,1110],[x+250,960]]],extra:held(p,1,()=>cane(p,x+276,176,930))})
   figure(p,{...pose,look})
@@ -4011,7 +4015,7 @@ function standing(p){
   if(name==='phone'){
     const phone=held(p,-1,()=>p.box(x+250,-172,1218,16,68,136,dark,8)),shopping=held(p,1,()=>bag(p,x+30,178,540,230,104,250,'#f0c064'))
     figure(p,{...pose,look:looks.long,nod:14,arms:[[[x+72,1110],[x+232,1215],-40],pose.arms[1]],extra(part){phone(part);shopping(part)}})
-  }else if(name==='kid')figure(smaller(p,.66),{...pose,look:looks.kid,big:1.3})
+  }else if(child(name))figure(smaller(p,.66),{...pose,look:looks[name],big:1.3})
   else if(name==='senior')figure(p,{...pose,look:looks.senior,lean:70,nod:14,arms:[pose.arms[0],[[x+70,1110],[x+232,960]]],extra:held(p,1,()=>cane(p,x+258,176,930))})
   else figure(p,{...pose,look:looks[name]})
 }
@@ -4027,11 +4031,14 @@ function sitter(p,look,seat,feet,more={}){
     legs:both.map(()=>({hip:[x+20,seat+82],knee:[x+400,seat+78],ankle:[x+430,feet+96]})),
     arms:[[[x+50,seat+330],[x+262,seat+186]],[[x+50,seat+330],[x+262,seat+186]]],...more})
 }
-// Alone, someone sits on a block. On a bench its seat, 500 mm high, takes that place.
+// Alone, someone sits on a block. On a bench its seat, 480 mm high, takes that place
+// and the backpack comes off. The feet of a child do not reach the ground.
 function sitting(p){
-  const {look='read',seat='block'}=p.size||{},high=seat==='block'?440:500
+  const {look='read',seat='block'}=p.size||{},high=seat==='block'?440:480
   if(seat==='block')p.box(-330,-215,0,400,430,high,'#c9cfcf',line)
-  sitter(p,looks[look],high,0)
+  const own={...looks[look],...(seat==='block'?{}:{pack:false})},k=.66
+  if(child(look))sitter(smaller(p,k),own,high/k,high/k-420,{big:1.3})
+  else sitter(p,own,high,0)
 }
 
 function ring(x,y,z,r,n=30){return Array.from({length:n+1},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),y,z+r*Math.sin(i*2*Math.PI/n)])}
@@ -4090,6 +4097,11 @@ function pram(p){
   if(p.sx>0){hood();shell()}else{shell();hood()}
   side(near)
 }
+// The pram by itself, its middle in the origin.
+function parked(p){
+  const at=([x,y,z])=>[x-313,y,z]
+  pram({...p,poly:(v,...rest)=>p.poly(v.map(at),...rest),line:(v,...rest)=>p.line(v.map(at),...rest)})
+}
 function stroller(p){
   const hands=[[-520,1112],[-250,1026],40]
   const parent=()=>figure(p,{...step(-560),look:looks.stroller,arms:[hands,hands]})
@@ -4124,6 +4136,37 @@ function dog(pen0,x,y,kind){
   if(front)head()
   return at(236,0,520).slice(0,3).map(n=>n*k)
 }
+// The same dogs waiting at someone's feet. The lead goes up to the hand of whoever
+// sits behind them, 560 mm back and 300 mm to the left, see app/recipes.js.
+function dogsit(pen0){
+  const kind=pen0.size?.dog||'jindo',{k,coat}=breeds[kind],p=smaller(pen0,k),near=p.sy,front=p.sx>0,fluff=kind==='small'?1.25:1,q=(u,v,z,r)=>[u,v,z,r*fluff]
+  const foreleg=v=>limb(p,[q(150,v,330,44),q(166,v,170,30),q(166,v,32,25),q(200,v,25,24)],coat)
+  const haunch=s=>{egg(p,[-84,s*74,136],[122,58*fluff,120],coat);limb(p,[q(-40,s*96,40,30),q(60,s*98,26,26)],coat)}
+  const tail=()=>limb(p,kind==='jindo'?[q(-196,0,120,36),q(-268,0,230,42),q(-214,0,318,40),q(-160,0,280,22)]:[q(-190,0,60,38),q(-330,40,44,34),q(-420,96,40,22)],coat)
+  const ear=s=>kind==='jindo'?p.poly([[196,s*28,776],[186,s*82,754],[196,s*66,862]],coat,line,s===near?1:.92):limb(p,[[202,s*78,750,28],[194,s*104,652,32]],coat,line,.92)
+  const head=()=>{
+    if(!front)limb(p,[[256,0,678,46],[348,0,652,28]],coat)
+    ear(-near)
+    egg(p,[226,0,698],[92*fluff,84*fluff,86*fluff],coat)
+    ear(near)
+    if(front){
+      limb(p,[[262,0,676,48],[352,0,652,29]],'#fff3da')
+      egg(p,[382,0,660],[16,18,15],dark,6)
+    }
+  }
+  const body=()=>{
+    cloth(p,[[-104,0,60,120,108*fluff],[-66,0,240,120,104*fluff],[66,0,420,96,98*fluff],[130,0,560,78,78*fluff]],coat)
+    bar(p,Array.from({length:9},(_,i)=>[134+72*Math.cos(Math.PI*(front?-.5+i/8:.5+i/8)),72*fluff*Math.sin(Math.PI*(front?-.5+i/8:.5+i/8)),584-10*(front?1:-1)]),'#c8503c',20,10)
+  }
+  const neck=[134*k,-40*k,590*k],hand=[-448,-112,672],lead=()=>pen0.line(Array.from({length:9},(_,i)=>hand.map((a,j)=>a+(neck[j]-a)*i/8-(j===2?4*90*(i/8)*(1-i/8):0))),'#c8503c',24)
+  if(front)tail()
+  else{lead();head();foreleg(-near*56);foreleg(near*56)}
+  haunch(-near)
+  if(front)foreleg(-near*56)
+  body()
+  haunch(near)
+  if(front){foreleg(near*56);head();lead()}else tail()
+}
 function dogwalk(p){
   const x=-520,kind=p.size?.dog||'jindo',look={jindo:looks.dog,small:looks.skirt,big:looks.pack}[kind]
   const owner=()=>figure(p,{...step(x),look,arms:[[[x+80,1120],[x+265,1025],-20],[[x-110,1140],[x-170,935]]]})
@@ -4133,18 +4176,26 @@ function dogwalk(p){
   if(p.sx>0){owner();pet();lead()}else{pet();lead();owner()}
 }
 return {'people.walking':walker,'people.standing':standing,'people.running':running,'people.sitting':sitting,
-  'people.wheelchair':wheelchair,'people.stroller':stroller,'people.dog_walker':dogwalk}
+  'people.wheelchair':wheelchair,'people.stroller':stroller,'people.dog_walker':dogwalk,'people.pram':parked,'people.dog':dogsit,
+  'people.senior':p=>walker({...p,size:{look:'senior'}})}
 })(),
 // art/mountain.js
 (()=>{
 // A wooded hill. app/mountains.js works out where its trees and rocks are, this
 // only draws them, the far ones first. Everything turns towards the viewer, so a
-// tree is a flat shape. The outer line runs around all of a mountain and not
+// tree is made of flat shapes: tufts of leaves on a trunk, the layers of a fir, or
+// the pads of a red pine. The outer line runs around all of a mountain and not
 // around each piece of it.
 'use strict'
 const tau=Math.PI*2
-const leaves=['#6cb681','#62ab77','#7dbe80','#58a06f'],autumn=['#e2a04a','#d9793f','#c95f3f','#8db06a'],needles=['#4c9474','#43896b','#569d78','#3f8066']
-const bush='#4b9468',bushAutumn='#94834a',meadow='#a9cf86',stone=['#c9cdc6','#b9beb9','#d6d8d0','#c0c4c1']
+const leaves=['#6cb681','#62ab77','#7dbe80','#58a06f'],autumn=['#e9a83f','#dd8240','#cf6444','#9ab566'],needles=['#4c9474','#43896b','#569d78','#3f8066']
+const grass='#8cc487',grassAutumn='#b9b471',meadow='#a9cf86',meadowAutumn='#c9c480',stone=['#c9cdc6','#b9beb9','#d6d8d0','#c0c4c1']
+const bark='#8d644c',redBark='#b8694a'
+// Tufts of a round crown, the far ones first: [right, up, half width, half height, light] in crown radii.
+const tufts=[[0,.02,.9,.76,.84],[-.56,-.2,.52,.42,.93],[.55,-.26,.53,.42,.89],[.1,.47,.62,.46,1.05],[-.12,-.02,.6,.43,1]]
+const shrub=[[.42,.3,.56,.4,.9],[-.4,.34,.6,.46,.97],[.05,.6,.6,.42,1.05]]
+const pads=[[.02,1.84,.74,.44,.84],[.56,1.5,.58,.34,.9],[-.6,1.62,.62,.36,.95],[.42,1.98,.62,.36,.99],[-.24,2.2,.62,.37,1.04],[.14,2.52,.46,.32,1.09]]
+const layers=[[.1,1,.98,.9],[.72,1.55,.8,.95],[1.28,2.08,.6,1.01],[1.78,2.64,.4,1.07]]
 function chance(seed){
   let n=Math.imul(seed+1,2654435761)>>>0
   return ()=>{
@@ -4155,49 +4206,58 @@ function chance(seed){
   }
 }
 function mountain(p){
-  const {plate,hill,trees,near,ground,rim}=globalThis.AtlasMountains.look(p.joined,p.size)
+  const {plate,hill,land=[],trees,near,ground,rim}=globalThis.AtlasMountains.look(p.joined,p.size)
   const flat=([x,y,z=0])=>[(x*p.dy-y*p.dx)*.866,(x*p.dx+y*p.dy)*.5*p.groundScale-z*p.lift]
   // A step across the picture, to the right and up.
   const push=(q,right,up)=>[q[0]+p.dy*right/1.732,q[1]-p.dx*right/1.732,q[2]+up/p.lift]
   const depth=q=>q[0]*p.dx+q[1]*p.dy
-  // The outline of a tree or rock seen from here, and the bushes below it.
+  // The outlines a tree or rock is made of, seen from here.
   function shape([x,y,h,r,kind,tone,seed]){
-    const rnd=chance(seed*17+tone),turn=rnd()*tau,points=[],q=[x,y,h]
-    let middle,add
-    if(kind===1){
-      // A conifer in three tiers with drooping tips.
-      const tall=r*2.55,wide=r*.86,right=[],left=[]
-      middle=push(q,0,tall*.42)
-      add=(u,v)=>push(q,u*wide,v*tall)
-      for(const [u,v] of [[1,.04],[.52,.3],[.8,.34],[.38,.6],[.56,.65],[.2,.86]]){right.push(add(u,v));left.unshift(add(-u,v+.02))}
-      points.push(add(.42,-.03),add(.7,-.05),...right,add(0,1.04),...left,add(-.7,-.05),add(-.36,-.02),add(0,-.09))
-    }else if(kind===2){
-      // A block of granite with a flat shoulder.
-      const wide=r*1.02,tall=r*1.05
-      middle=push(q,0,tall*.4)
-      add=(u,v)=>push(q,u*wide,v*tall)
-      const a=rnd()*.22,b=rnd()*.2,mirror=rnd()<.5?-1:1
-      for(const [u,v] of [[-1,-.5],[-1.04,.15],[-.72,.62+b],[-.2,1+a],[.28,.92+a],[.6,.5+b],[1,.28],[1.05,-.5]])points.push(add(u*mirror,v))
-    }else{
-      // A round crown of leafy bows.
-      middle=push(q,0,r*.95)
-      add=(u,v)=>push(middle,u*r,v*r*.93)
-      const bows=7+seed%2,steps=5
-      for(let k=0;k<bows*steps;k++){
-        const a=turn+tau*k/(bows*steps),bow=.9+.13*Math.abs(Math.sin((a-turn)*bows/2)),lean=1+.05*Math.sin(3*a+seed)
-        points.push(add(Math.cos(a)*bow*lean,Math.sin(a)*bow*lean*(Math.sin(a)<0?.86:1)))
+    const rnd=chance(seed*17+tone),q=[x,y,h],side=rnd()<.5?-1:1,add=(u,v)=>push(q,u*r,v*r),parts=[]
+    // Leafy bows around a tuft, flat below when it is a pad.
+    const tuft=([u,v,w,t,light],bows,pad)=>{
+      const turn=rnd()*tau,a=u*side+(rnd()-.5)*.12,b=v+(rnd()-.5)*.1,points=[],at=(i,j)=>add(a+i*w,b+j*t),steps=[.86,.99,.95]
+      for(let k=0;k<bows*3;k++){
+        const n=tau*k/(bows*3),s=Math.sin(n),e=steps[k%3]*(1+.05*Math.sin(3*n+turn))
+        points.push(at(Math.cos(n)*e,s*e*(pad&&s<0?.55:1)))
       }
+      parts.push({points,at,light,bows,pad})
     }
-    return {q,r,kind,tone,seed,points,add,rnd}
+    if(kind===2){
+      // A block of granite with a flat shoulder.
+      const a=rnd()*.22,b=rnd()*.2,at=(u,v)=>add(u*side,v)
+      parts.push({at,light:1,points:[[-1,-.3],[-1.04,.2],[-.72,.66+b],[-.2,1.02+a],[.28,.94+a],[.6,.54+b],[1,.32],[1.05,-.3]].map(([u,v])=>at(u,v))})
+    }else if(kind===1&&seed%5<3&&r>1100){
+      for(const row of pads)tuft(row,8,true)
+    }else if(kind===1){
+      // Layers of drooping boughs, the lowest first.
+      for(const [low,top,wide,light] of layers){
+        const points=[add(0,top),add(wide*.5,(low+top)/2+.02),add(wide,low+.03)],n=7
+        for(let k=1;k<n*2;k++)points.push(add(wide*(1-k/n),low+(k%2?.02:-.1)-.07*Math.cos((k/n-1)*Math.PI/2)))
+        points.push(add(-wide,low+.03),add(-wide*.5,(low+top)/2+.02))
+        parts.push({points,low,top,wide,light})
+      }
+    }else if(r<1150)for(const row of shrub)tuft(row,8)
+    else for(const row of tufts)tuft([row[0],row[1]+1.42,...row.slice(2)],row===tufts[0]?11:9)
+    // The trunk as an outline as well: [right, up, half width] from the ground up.
+    const bend=side*.12,stem=kind===2?null:parts[0].pad?kind===1&&[[0,-.04,.13],[bend,.6,.105],[-bend*.3,1.3,.085],[bend*.8,2.1,.05]]:
+      kind===1?[[0,-.06,.09],[0,.3,.08]]:parts.length>3&&[[0,-.05,.155],[0,.3,.09],[0,1,.07]]
+    const wood=stem&&[...stem.map(([u,v,w])=>add(u-w,v)),...stem.slice().reverse().map(([u,v,w])=>add(u+w,v))]
+    const dim=stem&&[...stem.map(([u,v,w])=>add(u+w*.15,v)),...wood.slice(stem.length)]
+    return {q,r,kind,tone,seed,add,side,parts,rnd,wood,dim,bend}
   }
+  const outline=points=>{
+    const ring=points.map(flat),x=ring.map(q=>q[0]),y=ring.map(q=>q[1])
+    return {points,ring,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
+  }
+  const meet=(a,b)=>a[0]<=b[2]&&b[0]<=a[2]&&a[1]<=b[3]&&b[1]<=a[3]
   const all=trees.map(shape).sort((a,b)=>depth(a.q)-depth(b.q))
   // Meadow at the foot, with the outer line where the mountain ends.
-  const [l,t,r,b]=plate
-  p.poly([[l,t,0],[r,t,0],[r,b,0],[l,b,0]],meadow,0)
+  const [l,t,r,b]=plate,fallen=trees.some(q=>q[5]>3)
+  p.poly([[l,t,0],[r,t,0],[r,b,0],[l,b,0]],fallen?meadowAutumn:meadow,0)
   for(const line of rim)p.line(line.map(q=>[...q,0]),'outerStroke',34)
   // The hill itself, in flat faces that catch the light differently.
   const n=Math.round(Math.sqrt(hill.length))-1,at=(i,j)=>[l+(r-l)*i/n,t+(b-t)*j/n,hill[j*(n+1)+i]],faces=[]
-  const dark=trees.some(q=>q[5]>3)?bushAutumn:bush
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const c=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)]
     if(c.every(q=>q[2]<=0))continue
@@ -4209,57 +4269,110 @@ function mountain(p){
       // Only what looks towards the viewer, lighter on the left.
       if(nx*p.dx+ny*p.dy+nz*1.1*Math.sign(nz)<=0)continue
       const side=(nx*p.dy-ny*p.dx)*Math.sign(nz)/Math.hypot(nx,ny,nz)
-      faces.push({points:[u,v,w],far:depth(u)+depth(v)+depth(w),light:side<-.2?1.06:side>.2?.88:.97})
+      faces.push({points:[u,v,w],far:depth(u)+depth(v)+depth(w),light:side<-.2?1.03:side>.2?.91:.97})
     }
   }
   faces.sort((a,b)=>a.far-b.far)
-  for(const f of faces)p.poly(f.points,dark,0,f.light)
-  for(const s of all){
-    const fall=s.tone>3
-    if(s.kind===2){
-      const c=stone[s.tone%4]
-      p.poly(s.points,c,12)
-      const side=s.points[3]===undefined?1:flat(s.points[0])[0]<flat(s.points.at(-1))[0]?1:-1
-      p.poly([s.add(-.2*side,1),s.add(.28*side,.92),s.add(.6*side,.5),s.add(1*side,.28),s.add(1.02*side,-.45),s.add(.12*side,-.5),s.add(.02*side,.3)],c,0,.84)
-      p.line([s.add(-.2*side,.98),s.add(.02*side,.3),s.add(.12*side,-.5)],'innerStroke',9)
-      p.line([s.add(-.66*side,.4),s.add(-.5*side,.02),s.add(-.58*side,-.3)],'innerStroke',7)
-    }else if(s.kind===1){
-      const c=needles[s.tone%4]
-      p.poly(s.points,c,12)
-      p.poly([s.add(0,1.02),s.add(.2,.86),s.add(.5,.65),s.add(.34,.6),s.add(.74,.34),s.add(.48,.3),s.add(.92,.05),s.add(.4,-.02),s.add(.1,.3)],c,0,.86)
-      p.line([s.add(-.62,.33),s.add(-.3,.25),s.add(-.02,.3)],'#2f6b52',9)
-      p.line([s.add(-.4,.63),s.add(-.16,.57),s.add(.04,.61)],'#2f6b52',9)
-    }else{
-      const c=(fall?autumn:leaves)[s.tone%4]
-      p.poly(s.points,c,12)
-      const lean=(s.rnd()-.5)*.16
-      p.poly([s.add(-.78,.08),s.add(-.7,.42),s.add(-.42,.72),s.add(-.06,.84),s.add(.28,.74),s.add(.36,.52),s.add(.08,.5+lean),s.add(-.12,.3),s.add(-.36,.34+lean),s.add(-.5,.06)],c,0,1.12)
-      const line=fall?'#8a4f2c':'#3f8258'
-      p.line([s.add(-.1+lean,-.12),s.add(.06+lean,-.22),s.add(.2+lean,-.1),s.add(.36+lean,-.2)],line,10)
-      if(s.seed%3)p.line([s.add(.3,.3+lean),s.add(.44,.2+lean),s.add(.58,.28+lean)],line,9)
+  for(const f of faces)p.poly(f.points,fallen?grassAutumn:grass,0,f.light)
+  // How high the ground is, on this piece and beside it.
+  const [u,v]=[(r-l)/2,(b-t)/2],slope=(i,j,[a,c,d,e])=>(a*(1-i)+c*i)*(1-j)+(e*(1-i)+d*i)*j
+  const top=(x,y)=>{
+    const i=(x-l)/(r-l)*n,j=(y-t)/(b-t)*n,k=Math.min(n-1,Math.floor(i)),m=Math.min(n-1,Math.floor(j))
+    if(i>=0&&i<=n&&j>=0&&j<=n)return slope(i-k,j-m,[at(k,m),at(k+1,m),at(k+1,m+1),at(k,m+1)].map(q=>q[2]))
+    const c=(x-l)/u-1,d=(y-t)/v-1,cell=land.find(q=>c>=q[0]&&c<=q[0]+1&&d>=q[1]&&d<=q[1]+1)
+    return cell?slope(c-cell[0],d-cell[1],cell.slice(2)):0
+  }
+  // Shade below every tree, then grass and fallen leaves between them.
+  for(const {kind,seed,tone,side,q,r} of all){
+    const wide=kind===1?.6:.74,edge=ground.find(b=>q[0]>=b[0]&&q[0]<=b[2]&&q[1]>=b[1]&&q[1]<=b[3])||plate
+    p.poly(Array.from({length:14},(_,k)=>[0,1].map(i=>Math.max(edge[i]+150,Math.min(edge[i+2]-150,q[i]+wide*r*[Math.cos,Math.sin][i](k*tau/14))))).map(([x,y])=>[x,y,top(x,y)]),fallen?grassAutumn:grass,0,.8)
+    // A place beside the tree on the ground, or none past the edge of the mountain.
+    const beside=(right,down)=>{
+      const [x,y]=[q[0]+(p.dy*right/1.732+p.dx*down/p.groundScale)*r,q[1]+(p.dy*down/p.groundScale-p.dx*right/1.732)*r]
+      return x>edge[0]+250&&x<edge[2]-250&&y>edge[1]+250&&y<edge[3]-250?[x,y,top(x,y)]:null
+    }
+    const tuft=kind!==2&&seed%2&&beside(side*(1.12+seed%7*.03),0)
+    if(tuft)p.line([[-190,20],[-110,-150],[0,130],[80,-150],[210,40]].map(([u,v])=>push(tuft,u,v)),fallen?'#8d8a4c':'#5c9a68',11)
+    if(tone>3&&kind===0)for(const k of [-1,1]){
+      const leaf=beside(k*(.55+seed%5*.09),.3)
+      if(leaf)p.poly([[-120,0],[0,80],[130,20],[0,-85]].map(([u,v])=>push(leaf,u,v)),autumn[(tone+k+4)%4],0)
     }
   }
-  // What of these outlines no other tree of the mountain and none of its ground is behind.
-  const others=near.map(shape),polygons=[...ground.map(([l,t,r,b])=>[[l,t,0],[r,t,0],[r,b,0],[l,b,0]]),...faces.map(f=>f.points),...all.map(s=>s.points),...others.map(s=>s.points)].map(points=>{
-    const ring=points.map(flat),x=ring.map(q=>q[0]),y=ring.map(q=>q[1])
-    return {points,ring,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}
+  for(const s of all){
+    const {add,parts,rnd,wood,dim,bend}=s,fall=s.tone>3
+    if(s.kind===2){
+      const c=stone[s.tone%4],[{points,at}]=parts
+      p.poly(points,c,12)
+      p.poly([at(-.2,1.02),at(.28,.95),at(.6,.54),at(1,.32),at(1.03,-.28),at(.12,-.32),at(.02,.36)],c,0,.82)
+      p.poly([at(-1,-.26),at(-1,.2),at(-.7,.63),at(-.44,.3),at(-.52,-.28)],c,0,.93)
+      p.line([at(-.2,1),at(.02,.36),at(.12,-.3)],'innerStroke',9)
+      p.line([at(-.66,.44),at(-.5,.1),at(-.56,-.22)],'innerStroke',7)
+      p.line([at(.3,.62),at(.46,.38),at(.44,.12)],'innerStroke',7)
+      continue
+    }
+    // A bough to every tuft or pad, then the trunk with its darker side.
+    if(s.kind===1&&parts[0].pad)for(const {at} of parts.slice(1))p.line([add(bend*.3,1.02),add(bend*.2,1.3),at(0,-.2)],redBark,.075*s.r)
+    else if(s.kind===0&&wood)for(const k of [-1,1])p.line([add(0,.42),add(k*.2,.78),add(k*.46,1.12)],bark,.09*s.r)
+    if(wood){
+      const c=s.kind===1&&parts[0].pad?redBark:bark
+      p.poly(wood,c,10)
+      p.poly(dim,c,0,.81)
+    }
+    const c=(s.kind===1?needles:fall?autumn:leaves)[s.tone%4],line=s.kind===1?'#2f6b52':fall?'#9c5a30':'#3f8258'
+    for(const [i,{points,at,light,bows,pad,low,top,wide}] of parts.entries()){
+      p.poly(points,c,10,light*.93)
+      if(low!==undefined){
+        // The side away from the light, and a bough or two.
+        p.poly([add(0,top),add(wide*.5,(low+top)/2+.02),add(wide,low+.03),add(wide*.72,low-.1),add(wide*.4,low-.02),add(wide*.16,low-.16),add(wide*.1,(low+top)/2)],c,0,light*.78)
+        p.poly([add(-.02,top-.05),add(-wide*.46,(low+top)/2),add(-wide*.86,low+.06),add(-wide*.5,low+.14),add(-wide*.3,(low+top)/2-.02),add(-wide*.12,(low+top)/2+.06)],c,0,light*1.08)
+        if(i<3)p.line([add(-wide*.5,low+.06),add(-wide*.34,low+.14),add(-wide*.2,low+.05),add(-wide*.05,low+.13)],line,8)
+        continue
+      }
+      // Light on the upper left of a tuft, with an edge of leaves of its own.
+      const m=bows*3,rim=Array.from({length:Math.floor(m*.46)},(_,k)=>points[Math.floor(m*.1)+k]),k=pad?.1:0
+      p.poly([...rim,at(-.72,.1+k),at(-.5,.24+k),at(-.3,.08+k),at(-.06,.28+k),at(.18,.14+k),at(.4,.34+k)],c,0,light*1.1)
+      if(i&&!pad)p.line([at(-.2,-.36),at(-.06,-.5),at(.1,-.34),at(.26,-.46),at(.42,-.28)],line,8)
+      if(i>1&&rnd()<.6)p.line([at(-.44,.5),at(-.3,.38),at(-.14,.54)],fall?'#f7d79a':s.kind===1?'#8cc7a0':'#c4e29e',9)
+    }
+  }
+  // What of these outlines nothing else of the mountain and none of its ground is behind.
+  const lines=s=>[...s.wood?[s.wood]:[],...s.parts.map(c=>c.points)].map(outline)
+  const own=all.flatMap(lines)
+  if(!own.length)return
+  const seen=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...own.map(o=>o.box[i])))
+  const others=near.filter(([x,y,h,r])=>{const [u,v]=flat([x,y,h]);return meet([u-1.3*r,v-3*r,u+1.3*r,v+.5*r],seen)}).flatMap(q=>lines(shape(q)))
+  const slopes=land.flatMap(([i,j,a,c,d,e])=>{
+    const k=[[l+(i+1)*u,t+(j+1)*v,a],[l+(i+2)*u,t+(j+1)*v,c],[l+(i+2)*u,t+(j+2)*v,d],[l+(i+1)*u,t+(j+2)*v,e]]
+    return [[k[0],k[1],k[2]],[k[0],k[2],k[3]]].map(outline)
   })
-  const hidden=([x,y],own)=>polygons.some(({points,ring,box})=>{
-    if(points===own||x<box[0]||x>box[2]||y<box[1]||y>box[3])return false
+  const polygons=[...ground.map(([l,t,r,b])=>outline([[l,t,0],[r,t,0],[r,b,0],[l,b,0]])),...faces.map(f=>outline(f.points)),...slopes,...own,...others].filter(q=>meet(q.box,seen))
+  const within=([x,y],{ring,box})=>{
+    if(x<box[0]||x>box[2]||y<box[1]||y>box[3])return false
     let inside=false
     for(let i=0,j=ring.length-1;i<ring.length;j=i++)
       if(ring[i][1]>y!==ring[j][1]>y&&x<(ring[j][0]-ring[i][0])*(y-ring[i][1])/(ring[j][1]-ring[i][1])+ring[i][0])inside=!inside
     return inside
-  })
-  for(const {points} of all){
+  }
+  for(const o of own){
+    const over=polygons.filter(q=>q!==o&&meet(q.box,o.box)),count=o.points.length
     let run=null
-    for(let i=0;i<points.length;i++){
-      const a=points[i],b=points[(i+1)%points.length],[u,v]=[flat(a),flat(b)]
-      if(hidden([(u[0]+v[0])/2,(u[1]+v[1])/2],points)){if(run)p.line(run,'outerStroke',34);run=null;continue}
-      if(!run)run=[a]
-      run.push(b)
+    const end=()=>{if(run)p.line(run,'outerStroke',34);run=null}
+    for(let i=0;i<count;i++){
+      // In short steps, so that a line ends where the next tree begins.
+      const j=(i+1)%count,[a,b,u,v]=[o.points[i],o.points[j],o.ring[i],o.ring[j]],steps=Math.max(1,Math.ceil(Math.hypot(u[0]-v[0],u[1]-v[1])/130))
+      const on=k=>a.map((c,j)=>c+(b[j]-c)*k/steps)
+      for(let k=0;k<steps;k++){
+        const mid=u.map((c,j)=>c+(v[j]-c)*(k+.5)/steps)
+        if(over.some(q=>within(mid,q))){end();continue}
+        // One line for a straight side, not one for each step.
+        if(run&&k&&run.straight)run.pop()
+        if(!run)run=[on(k)]
+        run.push(on(k+1))
+        run.straight=true
+      }
+      if(run)run.straight=false
     }
-    if(run)p.line(run,'outerStroke',34)
+    end()
   }
 }
 return {'landscape.mountain':mountain}

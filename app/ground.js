@@ -304,6 +304,8 @@ function level(q,g){
  return profile(inset(x,y,g),Math.max(x,y),x-y,g)
 }
 function mounted(c){
+ // A mountain is ground itself. It keeps its level when a walk or a stream goes through.
+ if(c==='landscape.mountain')return false
  if(c.startsWith('drawing.')||global.AtlasKits?.items[c]||c==='road.lane.bike'||c==='drainage.trench')return true
  return /^(building|people|landscape|vehicle|street_furniture|utility|transit|signage|micro_detail)\./.test(c)||
   c.startsWith('sidewalk.tactile.')||c.startsWith('traffic_control.signal.')
@@ -845,6 +847,11 @@ function assemble(root){
   const part={...root,owner:root.instanceId}
   if(root.code===siteGate)return entrance(root,part)
   if(root.code===zebra)Object.assign(part,{mesh:true,checks:[],members:[zebra]})
+  // A family on a bench is still several people.
+  if(root.code.startsWith('people.')){
+   const plan=R.expand(root)
+   return {parts:plan.parts,relations:global.AtlasMounts.relations(root).concat(plan.relations)}
+  }
   return {parts:[part],relations:global.AtlasMounts.relations(root)}
  }
  if(global.AtlasKits?.items[root.code])return global.AtlasKits.expand(root)

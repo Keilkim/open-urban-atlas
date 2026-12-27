@@ -2,7 +2,7 @@
 // guard, without moving their anchors. All coordinates here are in mm.
 window.AtlasShelter=(()=>{
 'use strict'
-const shelter='transit.bus_stop.shelter'
+const shelter='transit.bus_stop.shelter',bench='street_furniture.bench'
 const A=window.AtlasAvenue
 function layers(code,angle,tilted=window.AtlasBearing?.tilted){
  const baked=window.AtlasShelterParts[code]
@@ -17,7 +17,7 @@ function faces(id,code,angle,stroke,parts=layers(code,angle)){
   const html=names.map(name=>'<use href="#'+id+'-part-'+name+'"/>').join('')
   const d=edges?names.map(name=>edges[name]).join(''):''
   const line=stroke?'<path d="'+d+'" fill="none"'+stroke+'/>':''
-  return '<g id="'+id+'-'+key+'" stroke-linejoin="round" stroke-linecap="round">'+html+line+'</g>'
+  return '<g class="cityShape" id="'+id+'-'+key+'" stroke-linejoin="round" stroke-linecap="round">'+html+line+'</g>'
  }
  let rear=['rear'],front=['front']
  if(code===shelter){
@@ -90,16 +90,28 @@ function passenger(stop,item){
  return {...item,html:clip+'<use href="#'+item.key+'" clip-path="url(#'+id+')"/>'}
 }
 function order(list){
- const stops=list.filter(p=>layers(p.code,p.angle))
- if(!stops.length)return list
- const groups=new Map(),moved=new Set()
+ // Whoever sits on a bench is drawn between its seat and what covers them, and goes
+ // with it wherever it is drawn. The bench in a bus shelter is a part of that.
+ const rows=new Map(),moved=new Set()
+ if(list.some(p=>p.code===bench))for(const p of list){
+  const host=p.code==='people.sitting'&&p.options?.mount&&list.find(o=>o.instanceId===p.options.mount.id)
+  if(host?.code!==bench||!layers(host.code,host.angle))continue
+  if(!rows.has(host))rows.set(host,[])
+  rows.get(host).push(p)
+  moved.add(p)
+ }
+ const whole=p=>rows.has(p)?[layer(p,'rear'),...rows.get(p),layer(p,'front')]:[p]
+ const stops=list.filter(p=>p.code!==bench&&layers(p.code,p.angle))
+ if(!stops.length&&!rows.size)return list
+ const groups=new Map()
  const floors=stops.some(stop=>stands(stop)!=null)
  for(const person of list){
-  if(!person.code.startsWith('people.')&&!A.isTree(person.code)&&(!floors||person.ground<5||stops.includes(person)))continue
+  if(moved.has(person))continue
+  if(!rows.has(person)&&!person.code.startsWith('people.')&&!A.isTree(person.code)&&(!floors||person.ground<5||stops.includes(person)))continue
   let match,slot
   for(const stop of stops){
    if(!overlaps(stop.box,person.box))continue
-   const where=bucket(stop,person)
+   const where=bucket(stop,rows.has(person)?{...person,code:'people.sitting'}:person)
    if(where==='inside'){match=stop;slot=where;break}
    if(where==='front'&&person.depth<=stop.depth||where==='behind'&&person.depth>=stop.depth){
     match=stop;slot=where
@@ -107,7 +119,7 @@ function order(list){
   }
   if(!match)continue
   if(!groups.has(match))groups.set(match,{behind:[],inside:[],front:[]})
-  groups.get(match)[slot].push(passenger(match,person))
+  groups.get(match)[slot].push(...rows.has(person)?whole(person):[passenger(match,person)])
   moved.add(person)
  }
  if(!moved.size)return list
@@ -115,7 +127,7 @@ function order(list){
  for(const p of list){
   if(moved.has(p))continue
   const group=groups.get(p)
-  if(!group){result.push(p);continue}
+  if(!group){result.push(...whole(p));continue}
   result.push(...group.behind)
   if(group.inside.length){
    result.push(layer(p,'rear'),...group.inside,layer(p,'front'))

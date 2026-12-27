@@ -81,6 +81,7 @@ Values in A2 follow the order of the keys. Keys and allowed values are in `data/
 |---|---|
 | everyday names (the Korean name already works) | `app/palette.js` `const everyday`: `'group.name': '파고라 그늘집',`. The exact word brings the card first and Enter takes it; a word may stand there only once. Words that should also find it: `app/palette.js` `const extras` |
 | people stand on it or under its roof | `app/sizes.js` `const stand`: `'group.name':450`, the height of the floor in mm, 0 for a roof on posts. With railings or a roof also draw it in two halves: `p.layer?.('rear')`, then the floor and the far sides; `p.layer?.('front')`, then the near sides and the roof. Sort whole sides with their posts: a side is near if its middle has `x*p.dx+y*p.dy>=0`. Both halves need something in every view. Not for a flat floor: that only needs the ground layer 3 in `app/editor.js` |
+| people sit on it | `app/mounts.js` `const benches`: `seats` along x, `y` of a straight back, `box` and `top` where a hand means it. In the drawing `p.layer?.('rear')`, then the seat; `p.layer?.('front')`, then what covers whoever sits there; add the code in `tools/build_shelterparts.js` and to `whole` in `app/shelter.js`. `tools/test_sitting.js` and `.py` show the rest |
 | dragging lays a row (else it follows the hand) | `app/modules.js` `const apart`: `'group.name':5000`, middle to middle |
 | a roof on posts (else the shadow is a solid block) | before `app/suncast.js` `}else box(0,0,w,d,h)`: `}else if(code==='group.name'){box(0,0,w,d,h,h-200);for(const x of sides)for(const y of sides)box(x*(w/2-150),y*(d/2-150),150,150,h-200)`. The last numbers of `box` are top and bottom. Posts and beams: `rod(from,to,width)`, as for hoop, goal, slide and swing there |
 | a new art file (small letters and hyphens) | its name in three lists: `art/models.js` `'landmark'`, `tools/build_pack.py` `for module in (`, `tools/check_pack.py` `"art/landmark.js"` |
@@ -208,6 +209,16 @@ What a new kind of junction needs, in the order in which it hurts when forgotten
 7. **Round edges against raised lots**: `rims(o)` gives the arcs, `app/plots.js` cuts lots higher than 200 along them, `app/terraces.js` builds the wall.
 8. Look at it in the coloured style and in a plain one: centre lines and kerb faces have other colours there. On the near side the asphalt leaves out the corner that the neighbour's raised kerb hides.
 Open [N]: it does not stand on streets imported from a map, and does not adapt by itself when a street is widened later.
+
+### People: who, never how
+
+The shelf lists who someone is. The place decides the pose (변형 에셋), so there is no card for 앉은 사람 or 서 있는 사람.
+
+- Several people are a list in `company` of `app/recipes.js`: name, clothes, where they walk, how far along a bench they sit. The clothes are `looks` in `art/people.js` and need a row in `AtlasSizes` for walking and for sitting.
+- How many places they take on a bench is `crew` in `app/mounts.js`. Place -1 and the place after the last seat are beside the bench, for a pram or a wheelchair. Which ends have room is `ends` in `benches`.
+- What comes along (pram, dog) is a drawing of its own for the time on the bench, hidden from the shelf by `poses` in `app/shelves.js`.
+- One person alone is `kind` asset, not recipe: `tools/check_pack.py` wants relations in every recipe, and counts both.
+- Tests: `tools/test_company.py`, `tools/test_sitting.py`, `tools/test_sitting.js`.
 
 ## 8. Enough tests [P]
 

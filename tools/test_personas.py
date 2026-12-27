@@ -50,15 +50,15 @@ def run(browser, source):
         p.goto(source if source.startswith('http') else (ROOT/source).as_uri(), timeout=40000)
         click('#blank')
         click('#kitFilter')
-        assert p.locator('#tiles .tile').count() == 18
+        assert p.locator('#tiles .tile').count() == 17
         assert 'landscape.zelkova' in search('나무')
         click('#kitFilter')
         assert p.input_value('#query') == ''
-        assert p.locator('#tiles .tile').count() == 18
+        assert p.locator('#tiles .tile').count() == 17
         assert p.locator('#tiles [data-code="street_furniture.bench"]').count() == 0
         assert 'street_furniture.bench' in search('벤치')
         for query in ('그룹', '세트', '묶음', '조합'):
-            assert len(search(query)) == 18
+            assert len(search(query)) == 17
         for query in ('점자블럭', '따릉이', '차양막', '도시철도', '보도 턱 낮춤', '버스 쉼터', '횡단보도 신호등'):
             assert search(query), query
         assert 'kit.tree' in search('나무 벤치')
@@ -186,9 +186,16 @@ def run(browser, source):
         slopes = p.locator('#draw [data-ground=slope]').evaluate_all(
             'nodes=>nodes.map(n=>n.closest(".unit").dataset.id)')
         assert sorted(slopes)==sorted([ramp['instanceId'],crossing['instanceId']])
+        # A bollard does not stand among the cars. In front of the crossing it is in the way, and the page says so.
         choose('볼라드')
         mouse.click(*point(0,0))
+        aside = save()['objects']
+        assert aside[-1]['code']=='street_furniture.bollard' and abs(aside[-1]['position'][1])>3600, aside[-1]
+        press('Control+z')
+        assert save()['objects']==aside[:-1] and p.is_hidden('#warning')
+        mouse.click(*point(0,4300))
         blocked = save()['objects']
+        assert len(blocked)==len(aside) and p.is_visible('#warning'), blocked[-1]
         view = camera()
         click('#warning')
         assert camera()!=view and p.is_visible('#highlight [data-conflict]')

@@ -49,13 +49,18 @@ const rows={
   {axis:2,key:'heightMm',label:'높이',length:7900,min:7900,max:14900,step:1000}
  ],
  // How people look, not a size. Grown-ups are 1.7 m tall, the child is 1.2 m.
- 'people.walking':[{axis:null,key:'look',label:'모습',length:'pack',values:['pack','long','suit','skirt','senior','kid'],names:['배낭','긴 머리와 코트','서류 가방','치마','지팡이 든 어르신','어린이']}],
- 'people.standing':[{axis:null,key:'look',label:'모습',length:'phone',values:['phone','pack','suit','skirt','senior','kid'],names:['휴대폰과 장바구니','배낭','정장','치마','지팡이 든 어르신','어린이']}],
+ // The hand that holds another one has no label: only the sets in recipes.js use it.
+ 'people.walking':[
+  {axis:null,key:'look',label:'모습',length:'pack',values:['pack','long','suit','skirt','senior','kid','girl'],names:['배낭','긴 머리와 코트','서류 가방','치마','지팡이 든 어르신','모자 쓴 어린이','머리 묶은 어린이']},
+  {axis:null,key:'hand',length:'free',values:['free','left','right','both']}
+ ],
+ 'people.standing':[{axis:null,key:'look',label:'모습',length:'phone',values:['phone','pack','suit','skirt','senior','kid','girl'],names:['휴대폰과 장바구니','배낭','정장','치마','지팡이 든 어르신','모자 쓴 어린이','머리 묶은 어린이']}],
  'people.sitting':[
-  {axis:null,key:'look',label:'모습',length:'read',values:['read','pack','suit','senior'],names:['모자 달린 옷','배낭','정장','어르신']},
+  {axis:null,key:'look',label:'모습',length:'read',values:['read','pack','long','suit','skirt','senior','kid','running','girl','stroller','dog'],names:['모자 달린 옷','배낭','긴 머리와 코트','정장','치마','어르신','모자 쓴 어린이','운동복','머리 묶은 어린이','올림머리와 코트','묶은 머리']},
   {axis:null,key:'seat',label:'앉은 곳',length:'block',values:['block','bench'],names:['네모 의자','벤치 (의자 없이)']}
  ],
  'people.dog_walker':[{axis:null,key:'dog',label:'개',length:'jindo',values:['jindo','small','big'],names:['진돗개','작은 개','큰 개']}],
+ 'people.dog':[{axis:null,key:'dog',label:'개',length:'jindo',values:['jindo','small','big'],names:['진돗개','작은 개','큰 개']}],
  // Drawn sizes, no law gives any. Bays of the scaffold are 2.4 m, storeys 3.1 m.
  'building.construction':[
   {axis:0,key:'widthMm',label:'폭',length:14400,min:7200,max:48000,step:2400},
@@ -119,7 +124,7 @@ function controls(code,options){
   '<option value="'+value+'"'+(on?' selected':'')+'>'+text+'</option>').join('')+'</select>'
  const items=list.map(([name,kind])=>[name,name,named(code).every(a=>now[a.key]===(kind[a.key]??a.length))])
  if(items.length&&!items.some(i=>i[2]))items.unshift(['','직접 고른 크기',true])
- return (items.length?'<label class="row">종류'+select('',items)+'</label>':'')+axes(code).filter(a=>a.label).map(a=>'<label class="row">'+a.label+(a.values?
+ return (items.length?'<label class="row">종류'+select('',items)+'</label>':'')+axes(code).filter(a=>a.label&&!(a.key==='seat'&&options?.mount)).map(a=>'<label class="row">'+a.label+(a.values?
   select(a.key,a.values.map((n,i)=>[n,[a.axis==null?'':metre(n),a.names?a.names[i]:a.axis==null?n:''].filter(Boolean).join(' · '),n===now[a.key]])):
   ' ('+(a.unit||'m')+')<input type="number" inputmode="decimal" class="lotNumber" data-size="'+a.key+'" min="'+a.min/scale(a)+'" max="'+a.max/scale(a)+'" step="'+a.step/scale(a)+'" value="'+now[a.key]/scale(a)+'">')+'</label>').join('')
 }

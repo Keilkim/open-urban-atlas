@@ -64,7 +64,7 @@
         <button id="newDrawing" data-icon="drawing" aria-label="사진으로 내 건물 만들기" aria-haspopup="dialog" title="사진으로 내 건물 만들기">내 건물<small class="trialBadge" hidden>오늘 무료 1회</small></button>
       </div>
       <div class="filters" id="filters" hidden>
-        <select id="motionFilter" aria-label="조절 가능 여부"><option value="">모든 유형</option><option value="dynamic">조절형</option><option value="fixed">고정형</option></select>
+        <select id="motionFilter" aria-label="조절 가능 여부"><option value="">모든 유형</option><option value="dynamic">조절형</option><option value="shape">변형형</option><option value="fixed">고정형</option></select>
         <button id="used" title="이미 놓은 물체만 보기" aria-pressed="false">사용 중</button>
         <button id="mine" aria-pressed="false">내가 만든 것</button>
         <button id="communityFilter" aria-pressed="false" hidden>공용 시설물</button>
@@ -83,7 +83,7 @@
     <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="도시 편집 영역. 방향키로 선택한 물체를 옮기거나 화면을 이동, +와 −로 확대·축소, 0으로 전체 보기" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 R Delete Escape Control+D Meta+D">
       <defs id="libraryArt"></defs><defs id="lightDefs"></defs>
       <defs><pattern id="grid" patternUnits="userSpaceOnUse" width="56" height="32"><path d="M0 16 28 0 56 16 28 32Z" fill="none" stroke="#d4e0da" stroke-width=".7"/></pattern></defs>
-      <g id="world"><g id="draw"></g><g id="highlight" pointer-events="none"></g><g id="carrier" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
+      <g id="world"><g id="draw"></g><g id="bond" pointer-events="none"></g><g id="highlight" pointer-events="none"></g><g id="carrier" pointer-events="none"></g><g id="ghost" pointer-events="none"></g><g id="snapGuide" pointer-events="none"></g><g id="alignmentGuide" pointer-events="none"></g><g id="blockedEdge" pointer-events="none"></g></g>
       <rect id="gridRect" width="100%" height="100%" fill="url(#grid)" opacity=".65" pointer-events="none"/>
       <rect id="grasp" width="100%" height="100%"/>
     </svg>
@@ -493,7 +493,8 @@
   <div class="helpBody">
   <section aria-labelledby="helpStart"><h3 id="helpStart">시작하기</h3>
   <p><b>처음 화면</b>　서울 사거리 예제가 열려요. 고쳐서 계속 쓰려면 ‘내 작업으로 저장’을, 빈 화면에서 시작하려면 ‘새 화면’을 누르세요.</p>
-  <p><b>놓기</b>　길, 건물, 나무 같은 종류를 고르고 그 아래 그림을 누르세요. 그다음 장면을 누르거나 끌면 놓여요. ‘완료’나 Esc를 누를 때까지 같은 그림을 이어서 놓을 수 있어요. 나무나 벤치는 끌면 일정한 간격으로 여러 개 놓여요. 펜스, 생울타리, 자전거 통행로는 끄는 만큼 한 줄로 이어지고, 놓은 뒤에는 양 끝의 손잡이로 늘리거나 줄여요.</p>
+  <p><b>놓기</b>　길, 건물, 나무 같은 종류를 고르고 그 아래 그림을 누르세요. 그다음 장면을 누르거나 끌면 놓여요. ‘완료’나 Esc를 누를 때까지 같은 그림을 이어서 놓을 수 있어요. 나무나 벤치는 끌면 일정한 간격으로 여러 개 놓여요. 사람을 벤치 위에 놓으면 앉아요. 벤치를 옮기면 함께 가고, 벤치 밖으로 끌면 일어나요. 보라색 선은 서로 딸린 것을 묶어 보여 줘요. 펜스, 생울타리, 자전거 통행로는 끄는 만큼 한 줄로 이어지고, 놓은 뒤에는 양 끝의 손잡이로 늘리거나 줄여요.</p>
+  <p><b>사람</b>　누구인지만 고르세요. 벤치에 놓으면 앉고, 유모차와 휠체어는 벤치 옆에, 개는 발치에 있어요. 버스 정류장에서는 서서 기다려요. 혼자 있는 사람의 자세는 ‘속성’에서 바꿀 수 있어요.</p>
   <p><b>세트</b>　‘세트’에 있는 그림은 여러 물체를 한꺼번에 놓아요. 놓은 뒤 ‘세트 풀기’를 누르면 하나씩 고칠 수 있어요.</p>
   <p><b>크기와 방향</b>　선택한 물체의 손잡이를 끌면 크기가 바뀌어요. 정확한 숫자는 ‘속성’에서 입력하세요. ‘회전’이나 R을 누르면 90°씩 돌아가요. 놓기 전에도 ‘속성’과 ‘회전’을 쓸 수 있어요.</p>
   <p><b>검색</b>　검색어를 입력하고 Enter를 누르면 첫 결과가 선택돼요. 한 글자를 틀리거나 한/영 키가 바뀐 채 적어도 찾아 줘요. 검색창 옆 필터에서 ‘조절형’을 고르면 크기를 바꿀 수 있는 그림만 보여요.</p>

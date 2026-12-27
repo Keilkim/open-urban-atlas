@@ -86,20 +86,66 @@ def check(browser, source, phone=False):
         assert (drawn['options']['widthMm'], drawn['options']['depthMm']) == (20000, 14000), drawn
         assert max(abs(a-b) for a, b in zip(drawn['position'], (1000, 1000))) <= 100, drawn
 
-        # A lot leaves it out, a street stops before it, people and cars keep off.
-        for words, card, start, end, says in (('대지', '[data-brush="site"]', (-16000, 2000), (16000, 10000), '산 자리는 비우고'),
-                                              ('보도', f'[data-code="{WALK}"]', (-16000, 2000), (16000, 2000), '산 자리는 비우고'),
-                                              ('차도', '[data-code="road.straight"]', (-18000, 0), (16000, 0), '산 앞에서')):
-            load([HILL, 0, 0, {}])
+        def stroke(words, card, start, end):
             choose(words, card)
             p.mouse.move(*at(*start))
             p.mouse.down()
             p.mouse.move(*at(*end), steps=10)
+            p.wait_for_timeout(100)
+            told = p.inner_text('#readout')
             p.mouse.up()
-            assert says in p.inner_text('#hint'), p.inner_text('#hint')
-            peak, *rest = objects()
-            assert rest and p.evaluate('([a,list])=>list.every(b=>!(AtlasConstraints.overlapArea(a,b)>1))', [peak, rest]), rest
+            said = p.inner_text('#hint')
             p.keyboard.press('Escape')
+            p.keyboard.press('Escape')
+            return told, said
+
+        # A lot leaves it out, and people and cars keep off.
+        load([HILL, 0, 0, {}])
+        _, said = stroke('대지', '[data-brush="site"]', (-16000, 2000), (16000, 10000))
+        assert '산 자리는 비우고' in said, said
+        peak, *rest = objects()
+        assert rest and p.evaluate('([a,list])=>list.every(b=>!(AtlasConstraints.overlapArea(a,b)>1))', [peak, rest]), rest
+        # It blocks nothing that goes on: a street, a sidewalk and a stream part it, and it
+        # closes again with one step back.
+        shown = lambda: p.locator('#draw .unit').evaluate_all('us=>us.map(u=>u.innerHTML).sort().join("")')
+        for words, card, half, says in (('차도', '[data-code="road.straight"]', 3600, '산을 갈라 길을 냈어요'),
+                                        ('보도', f'[data-code="{WALK}"]', 1500, '산을 갈라 보도를 냈어요'),
+                                        ('하천', '[data-code="water.stream"]', 5000, '산을 갈라 물길을 냈어요')):
+            load([HILL, 0, 0, dict(widthMm=30000, depthMm=30000)])
+            before, was = objects(), shown()
+            told, said = stroke(words, card, (-24000, 0), (24000, 0))
+            assert says in said, (words, told, said)
+            after = objects()
+            assert after[0] == before[0] and len(after) > 1, (words, after)
+            left = p.evaluate('list=>AtlasMountains.left(list[0],list)', after)
+            assert len(left) == 2 and all(b[2]-b[0] == 30000 and min(abs(b[1]), abs(b[3])) >= half for b in left), (words, left)
+            assert shown() != was
+            undo()
+            assert objects() == before and shown() == was, words
+        # A wider street takes more of it and does not push it away.
+        load([HILL, 0, 9700, {}], ['road.straight', 0, 0, dict(lengthMm=40000)])
+        p.mouse.click(*at(-17500, -900))
+        p.evaluate("""()=>{const n=document.querySelector('#roadWidth');n.value='13200';n.dispatchEvent(new Event('change',{bubbles:true}))}""")
+        hill, street = objects()
+        assert street['options']['roadWidthMm'] == 13200 and hill['position'][:2] == [0, 9700], (hill, street)
+        # One put in front of the end of a street says that the street can go on.
+        load(['road.straight', -16000, 0, dict(lengthMm=30000)])
+        choose('산', f'[data-code="{HILL}"]')
+        p.mouse.move(*at(4900, 0))
+        p.mouse.click(*at(5000, 0))
+        assert '산을 갈라 지나가요' in p.inner_text('#hint'), p.inner_text('#hint')
+        p.keyboard.press('Escape')
+        # A river takes its course over the end of a street, which then ends at the bank.
+        load(['road.straight', -12000, 0, dict(lengthMm=30000)], ['vehicle.car', -20000, 1700, {}])
+        before = objects()
+        told, said = stroke('하천', '[data-code="water.stream"]', (3000, -22000), (3000, 22000))
+        assert '물가에서' in told and '물가에서 끝냈어요' in said, (told, said)
+        street, car, river = objects()
+        bank = river['position'][0] - p.evaluate('o=>AtlasStreams.shape(o).half', river)
+        end = street['position'][0] + street['options']['lengthMm']/2
+        assert abs(end-bank) < 20 and river['options']['widthMm'] >= 43000 and car == before[1], (street, river)
+        undo()
+        assert objects() == before
         for words, code in (('보행자', 'people.walking'), ('승용차', 'vehicle.car')):
             load([HILL, 0, 0, {}])
             choose(words, f'[data-code="{code}"]')
@@ -169,4 +215,4 @@ if __name__ == '__main__':
         for source, phone in (('index.html', False), ('index.html', True), ('Open-Urban-Atlas.html', False)):
             check(browser, source, phone)
         browser.close()
-    print('PASS: mountains join, are drawn from corner to corner, keep off lots and streets, move, undo, save and export')
+    print('PASS: mountains join, are drawn from corner to corner, keep off lots, are parted by streets, sidewalks and rivers, move, undo, save and export')

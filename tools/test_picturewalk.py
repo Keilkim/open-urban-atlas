@@ -131,7 +131,7 @@ def check(browser, source, phone):
         assert 'people.walking' in shelf('people')
         card('people.walking')
         place(*point(2200, 5400))
-        assert len(shelf('kits')) == 18
+        assert len(shelf('kits')) == 17
         if phone:
             row = page.locator('#tiles').bounding_box()
             y = row['y'] + row['height'] / 2

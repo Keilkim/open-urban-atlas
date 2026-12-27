@@ -80,6 +80,22 @@ class View:
                                     arg=[o[0] for o in list_] + ['mapshape/%d' % i for i in range(len(shapes or []))])
         self.rests(45)
 
+    def lined(self, id, heights=()):
+        """The outer lines of one thing: limbs with a line of their own, and at each height (mm) whether
+        a line is met on the way to its middle from the left and from the right."""
+        return self.page.evaluate("""([id,heights])=>{
+          const use=draw.querySelector(`[data-id="${id}"] use`),part=document.getElementById(use.getAttribute('href').slice(1))
+          const lines=[...part.querySelectorAll('path[data-stroke="outerStroke"]')],q=canvas.createSVGPoint()
+          const met=(z,side)=>{
+            for(let x=450;x>=20;x-=4){
+              q.x=side*x;q.y=-z*AtlasBearing.h
+              if(lines.some(line=>line.isPointInStroke(q)))return true
+            }
+            return false
+          }
+          return {limbs:part.querySelectorAll('polyline[data-stroke="outerStroke"]').length,sides:heights.map(z=>[met(z,-1),met(z,1)])}
+        }""", [id, list(heights)])
+
     def sound(self):
         assert self.page.evaluate("""()=>!(/NaN|Infinity|undefined/.test(canvas.innerHTML))&&
           [...draw.querySelectorAll('use')].every(u=>document.getElementById(u.getAttribute('href').slice(1)))""")
@@ -133,13 +149,16 @@ def snapping(browser, url):
         assert dist(v.pixel(*spot), at) < 1, (heading, v.pixel(*spot), at)
         v.sound()
     # On a house the wall that was pressed stays, not the street behind it.
-    v.load(HOUSE, ['tree', 'landscape.tree', 0, -14000])
+    v.load(HOUSE, ['tree', 'landscape.tree', 0, -14000], ['swing', 'street_furniture.swing', 8000, -14000])
     start = save(p)
     at = v.pixel(-9000, 5000, 5000)
     behind = v.plan(at)
     v.turn(-100, at=at)
     v.rests(81)
-    assert p.locator('#canvas polyline[data-stroke="outerStroke"]').count(), 'branches are lined at any angle'
+    # Limbs drawn as thick lines get a wider line below them, limbs drawn as faces the line around the faces.
+    assert v.lined('swing')['limbs'] >= 8, 'thick lines are lined at any angle'
+    trunk = v.lined('tree', [1500, 1700, 1900])
+    assert trunk['sides'] == [[True, True]] * 3, ('a trunk is lined on both sides at any angle', trunk)
     assert dist(v.pixel(-9000, 5000, 5000), at) < 40 < dist(v.pixel(*behind), at), (v.pixel(-9000, 5000, 5000), v.pixel(*behind), at)
     v.turn(-100, 7)
     v.rests(117, ISO + 7 * .24)

@@ -1,0 +1,111 @@
+{
+  "assetId": "KR-DRAFT-PEOPLE-SENIOR-0001",
+  "version": "0.1.0",
+  "taxonomyVersion": "0.1.0",
+  "categoryCode": "people.senior",
+  "nameKo": "어르신",
+  "state": "draft",
+  "verification": "concept",
+  "published": false,
+  "evidenceIds": [],
+  "lineageGroupId": "LINEAGE-KR-DRAFT-PEOPLE-SENIOR-0001",
+  "rotationPolicy": "fourWay",
+  "design": {
+    "unit": "mm",
+    "basis": "designed",
+    "dimensions": [
+      840,
+      500,
+      1700
+    ],
+    "attributes": {
+      "direction": {
+        "value": "pos_x",
+        "status": "known",
+        "basis": "designed"
+      },
+      "equipment": {
+        "value": [],
+        "status": "known",
+        "basis": "designed"
+      }
+    }
+  },
+  "footprint": [
+    [
+      -420,
+      -250
+    ],
+    [
+      420,
+      -250
+    ],
+    [
+      420,
+      250
+    ],
+    [
+      -420,
+      250
+    ]
+  ],
+  "anchors": {
+    "origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  "stretchPolicy": {
+    "mode": "fixed"
+  },
+  "plannedProductionId": null,
+  "productionId": "A02",
+  "sourceModule": "art/people.js",
+  "photoProtocol": "concept_only",
+  "views": {
+    "45": {
+      "file": "views/045.svg",
+      "bounds": [
+        -400,
+        -1714,
+        860,
+        2049
+      ],
+      "sha256": "c48fbd69a5189b25a7a887fe4352ff711d5d1df663e3c5b85dfd70961f3f70d6"
+    },
+    "135": {
+      "file": "views/135.svg",
+      "bounds": [
+        -534,
+        -1714,
+        899,
+        1951
+      ],
+      "sha256": "e05cfefb8209674cb67ec72a626f5fc2ba44fe6002d3dbea535fc06907b271dd"
+    },
+    "225": {
+      "file": "views/225.svg",
+      "bounds": [
+        -458,
+        -1875,
+        860,
+        1953
+      ],
+      "sha256": "ddc186cb439cfcce19516696d5b367b2e7d77e0ecf9a3f606d7fe2eceb2adff2"
+    },
+    "315": {
+      "file": "views/315.svg",
+      "bounds": [
+        -364,
+        -1875,
+        899,
+        2037
+      ],
+      "sha256": "d400890ce25e21a64d70293f36abd7514d98fbc1a08762bb12a2acfd90392cb7"
+    }
+  },
+  "semanticRoles": [
+    "outerStroke"
+  ]
+}

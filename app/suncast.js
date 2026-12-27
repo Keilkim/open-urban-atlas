@@ -183,8 +183,15 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
  }
  // The joints of art/people.js, for a body of 1.7 m.
  function person(code,o){
+  if(code==='people.pram'){box(117,0,720,420,700,430);box(-43,0,380,420,1006,690);return}
+  if(code==='people.dog'){
+   const d=o?.dog==='small'?.56:o?.dog==='big'?1.2:1,p=(u,v,z)=>[u*d,v*d,z*d]
+   rod(p(-84,0,110),p(100,0,480),230*d,180*d);rod(p(130,0,560),p(226,0,698),170*d)
+   for(const v of [-56,56])rod(p(160,v,0),p(150,v,330),70*d)
+   return
+  }
   const run=code==='people.running',still=code==='people.standing',pram=code==='people.stroller',dog=code==='people.dog_walker'
-  const wheel=code==='people.wheelchair',sit=wheel||code==='people.sitting',kid=o?.look==='kid',k=kid?.66:1
+  const wheel=code==='people.wheelchair',sit=wheel||code==='people.sitting',kid=o?.look==='kid'||o?.look==='girl',k=kid?.66:1
   const x=pram?-560:dog?-520:sit?-150:run?-10:-6,seat=wheel?484:o?.seat==='bench'?500:440,hip=sit?seat+85:870
   const lean=run?120:still||sit?0:36,shoulder=hip+490,at=q=>q.map(n=>n*k),bone=(p,q,...r)=>rod(at(p),at(q),...r.map(n=>n*k))
   if(sit&&o?.seat!=='bench')box(-130,0,wheel?440:400,wheel?500:430,seat,wheel?seat-90:0)
@@ -235,8 +242,8 @@ function draw(list,view,dx,dy,variant=()=>0,terrain,solids=null,level){
    }
    for(const [x,y,z,r,kind] of trees){
     if(kind===AtlasMountains.ROCK)box(x,y,r*1.6,r*1.6,z+r,Math.max(0,z-r))
-    else if(kind===AtlasMountains.PINE)rod([x,y,z],[x,y,z+r*2.5],r*1.5,90)
-    else crown(x,y,z+r*.95,r*.92,r*.92,r*.86)
+    else if(kind===AtlasMountains.PINE)rod([x,y,z],[x,y,z+r*2.6],r*1.5,90)
+    else crown(x,y,z+r*(r<1150?.5:1.42),r*.94,r*.94,r*(r<1150?.6:.86))
    }
   }else if(A.isTree(code))tree(code,w,d,h)
   else if(code.startsWith('people.'))person(code,o)

@@ -1,14 +1,17 @@
 // 산. Ground of the same rank as a lot: tiles that touch are one mountain, the
-// higher the further its middle is from the edge. Nothing stands on it, so all that
+// higher the further its middle is from the edge. A street, a sidewalk, a junction or a
+// stream goes through it like through a lot: the mountain falls to both sides of it, and
+// closes again when it is gone. Nothing stands on it, so all that
 // is worked out here is where its trees and rocks are. That follows from the tiles
 // alone and is not saved.
 (function(root){
 'use strict'
 const code='landscape.mountain',supports=o=>(o?.code??o)===code
-// Trees stand 2.3 m apart, on a large tile a little further. A tile is drawn in pieces of two trees each way, so that a
+// Trees stand 2.7 m apart, on a large tile a little further
+// and somewhat larger. A tile is drawn in pieces of two trees each way, so that a
 // house beside it is hidden by those in front of it only. `REACH` is how far away a
 // tree can still lie behind the outline of another one.
-const STEP=2300,WIDE=2600,LARGE=30000,PIECE=6000,REACH=9000,TOUCH=10,MESH=4,HEM=600
+const STEP=2700,WIDE=3700,LARGE=30000,PIECE=6000,REACH=9000,TOUCH=10,MESH=4,HEM=600
 const LEAF=0,PINE=1,ROCK=2
 // How steep it is near the edge and further in, in height for each step inwards.
 const FOOT=8000,steep=.98,flat=.62
@@ -45,6 +48,40 @@ function boxOf(o){
  const {widthMm:w,depthMm:d}=size(o),[u,v]=(o.rotation||0)%180?[d,w]:[w,d],[x,y]=o.position
  return [x-u/2,y-v/2,x+u/2,y+v/2]
 }
+// What is left of a tile between everything that goes through the mountain.
+const level=o=>o.position?.[2]||0,LEAST=300
+const through=o=>!o.options?.mapAngleDeg&&!o.options?.mount&&!!root.AtlasPlots?.covers(o)
+function holes(objects){
+ const rows=objects.filter(through).flatMap(o=>root.AtlasPlots.takes(o).map(b=>({b,z:level(o)})))
+ // The slabs of a walk are one hole, or a mountain would be cut at every joint.
+ for(const u of [0,1]){
+  const v=1-u,runs=new Map()
+  for(const r of rows.splice(0).sort((p,q)=>p.b[u]-q.b[u])){
+   const key=[r.b[v],r.b[v+2],r.z].join(),list=runs.get(key)||[],last=list.at(-1)
+   if(last&&r.b[u]<=last.b[u+2]+TOUCH)last.b[u+2]=Math.max(last.b[u+2],r.b[u+2])
+   else list.push({...r,b:[...r.b]})
+   runs.set(key,list)
+  }
+  rows.push(...[...runs.values()].flat())
+ }
+ return rows
+}
+function remains(o,rows){
+ const box=boxOf(o)
+ if(o.options?.mapAngleDeg)return [box]
+ const cut=rows.filter(r=>Math.abs(r.z-level(o))<=TOUCH).map(r=>r.b)
+ return cut.length?root.AtlasPlots.carve(box,cut).filter(b=>b[2]-b[0]>=LEAST&&b[3]-b[1]>=LEAST):[box]
+}
+const left=(o,objects)=>remains(o,holes(objects))
+const area=boxes=>boxes.reduce((n,b)=>n+(b[2]-b[0])*(b[3]-b[1]),0)
+// How much of a tile is still to be seen, from 0 to 1.
+const share=(o,objects)=>area(left(o,objects))/area([boxOf(o)])
+// The mountains that these pieces go through.
+const parted=(items,objects)=>{
+ const rows=holes(items)
+ return rows.length?objects.filter(o=>supports(o)&&!o.options?.mapAngleDeg&&rows.some(r=>{const b=boxOf(o);return Math.abs(r.z-level(o))<=TOUCH&&[0,1].every(i=>Math.min(b[i+2],r.b[i+2])-Math.max(b[i],r.b[i])>TOUCH)})):[]
+}
+const stands=(o,[x,y],objects)=>left(o,objects).some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])
 // Tiles that share a stretch of their sides, at one height.
 const meets=(a,b)=>{
  const x=Math.min(a[2],b[2])-Math.max(a[0],b[0]),y=Math.min(a[3],b[3])-Math.max(a[1],b[1])
@@ -74,20 +111,28 @@ function edges(boxes){
 const away=([x,y],[[a,b],[c,d]])=>Math.hypot(x-Math.max(a,Math.min(c,x)),y-Math.max(b,Math.min(d,y)))
 const rise=d=>d<FOOT?d*steep:FOOT*steep+(d-FOOT)*flat
 
+const within=([x,y],b)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]
 // Everything on one mountain, in the frame of its first tile, which stays where it
 // is when others are added.
 function grow(tiles){
- const boxes=tiles.map(t=>t.box),border=edges(boxes),trees=[]
- const inside=p=>border.reduce((n,e)=>Math.min(n,away(p,e)),Infinity)
+ const boxes=tiles.flatMap(t=>t.parts),border=edges(boxes),trees=[],cut=tiles.some(t=>t.parts.length!==1||t.parts[0]!==t.box)
+ const inside=p=>cut&&!boxes.some(b=>within(p,b))?0:border.reduce((n,e)=>Math.min(n,away(p,e)),Infinity)
  // The ground below the trees. A meadow runs around the foot of it.
  const height=(x,y,d=inside([x,y]))=>rise(Math.max(0,d-HEM))*(.72+.56*swell(x,y,13000,7))
- for(const [n,{box:[l,t,r,b],seed,wood}] of tiles.entries()){
-  const step=Math.max(r-l,b-t)>LARGE?WIDE:STEP,across=Math.max(2,Math.round((r-l)/step)),down=Math.max(2,Math.round((b-t)/step)),[u,v]=[(r-l)/across,(b-t)/down]
+ for(const [n,{box:[l,t,r,b],parts,seed,wood}] of tiles.entries()){
+  const large=Math.max(r-l,b-t)>LARGE,step=large?WIDE:STEP,across=Math.max(2,Math.round((r-l)/step)),down=Math.max(2,Math.round((b-t)/step)),[u,v]=[(r-l)/across,(b-t)/down]
   for(let i=0;i<across;i++)for(let j=0;j<down;j++){
    const any=k=>chance(i*7+k,j*13+k*3,seed)
    const x=l+u*(i+.5+(any(1)-.5)*.5+(j%2?.12:-.12)),y=t+v*(j+.5+(any(2)-.5)*.5)
-   const d=inside([x,y]),h=height(x,y,d)
-   trees.push({n,x,y,d,h,wood,a:any(3),b:any(4),c:any(5),grove:swell(x,y,9000,31)})
+   const d=inside([x,y]),h=height(x,y,d),part=parts.findIndex(b=>within([x,y],b))
+   // Beside a street the trees that would hang over it are gone.
+   if(part<0||cut&&d<HEM)continue
+   trees.push({n,part,x,y,d,h,wood,size:large?1.25:1,a:any(3),b:any(4),c:any(5),grove:swell(x,y,9000,31)})
+   // Undergrowth in the gaps between the trees.
+   if(any(6)<(large?.3:.62)){
+    const p=[x+u*(.42+any(7)*.16),y+v*(.42+any(8)*.16)],e=inside(p),k=parts.findIndex(b=>within(p,b))
+    if(k>=0&&e>=HEM)trees.push({n,part:k,x:p[0],y:p[1],d:e,h:height(...p,e),wood,size:1,a:1,b:any(9),c:1,bush:true})
+   }
   }
  }
  const top=trees.reduce((m,q)=>Math.max(m,q.h),0)
@@ -96,7 +141,7 @@ function grow(tiles){
   const bare=top>6500&&q.h>top*.84?.8:q.d>3500&&q.h>3000?.05:0
   const pine=q.wood==='pine'?.9:q.wood==='autumn'?.16:q.grove>.6?.72:.1
   q.kind=q.c<bare?ROCK:q.a<pine?PINE:LEAF
-  q.r=Math.min(q.kind===PINE?1650+q.b*350:1750+q.b*600,650+q.d*.95)
+  q.r=Math.min(q.bush?620+q.b*420:q.size*(q.kind===PINE?1750+q.b*450:q.kind===ROCK?1500+q.b*600:1850+q.b*650),650+q.d*.95)
  }
  return {boxes,border,trees,height}
 }
@@ -111,22 +156,26 @@ function remember(look){
  return key
 }
 // The pieces of every tile: `at` in the tile itself, and the key of what is on it.
-function pieces(group){
+function pieces(group,rows){
  const base=group[0].o.position,free=group[0].free
  const tiles=group.map(({o,box})=>{
   const {widthMm:w,depthMm:d,wood}=size(o)
-  return {box:free?[-w/2,-d/2,w/2,d/2]:box.map((v,i)=>Math.round(v-base[i%2])),seed:seedOf(o.instanceId??'card'),wood}
+  const mine=free?[-w/2,-d/2,w/2,d/2]:box.map((v,i)=>Math.round(v-base[i%2])),rest=free?[box]:remains(o,rows)
+  const parts=rest.length===1&&rest[0].every((v,i)=>v===box?.[i])||free?[mine]:rest.map(b=>b.map((v,i)=>Math.round(v-base[i%2])))
+  return {box:mine,parts,seed:seedOf(o.instanceId??'card'),wood}
  })
  const key=JSON.stringify([free,tiles,group.map(({o})=>o.rotation||0)]),old=kept.get(key)
  if(old){kept.delete(key);kept.set(key,old);return old}
  const {boxes,border,trees,height}=grow(tiles),out=group.map(({o},n)=>{
-  const {widthMm:w,depthMm:d}=size(o),nx=Math.max(1,Math.round(w/PIECE)),ny=Math.max(1,Math.round(d/PIECE)),[u,v]=[w/nx,d/ny]
   const t=free?0:turnOf(o),[cx,cy]=free?[0,0]:[0,1].map(i=>o.position[i]-base[i])
-  const local=([x,y])=>turned([x-cx,y-cy],-t),outer=p=>turned(p,t).map((c,i)=>c+[cx,cy][i]),own=trees.filter(q=>q.n===n)
-  const placed=own.map(q=>{const [x,y]=local([q.x,q.y]);return {q,i:Math.min(nx-1,Math.max(0,Math.floor((x+w/2)/u))),j:Math.min(ny-1,Math.max(0,Math.floor((y+d/2)/v)))}})
-  const list=[]
+  const local=([x,y])=>turned([x-cx,y-cy],-t),outer=p=>turned(p,t).map((c,i)=>c+[cx,cy][i]),list=[]
+  // Every part that is left of the tile, in the frame of the tile.
+  for(const [k,part] of tiles[n].parts.entries()){
+  const ends=[local(part.slice(0,2)),local(part.slice(2))],[x0,y0]=[0,1].map(i=>Math.min(ends[0][i],ends[1][i])),[w,d]=[0,1].map(i=>Math.abs(ends[1][i]-ends[0][i]))
+  const nx=Math.max(1,Math.round(w/PIECE)),ny=Math.max(1,Math.round(d/PIECE)),[u,v]=[w/nx,d/ny],own=trees.filter(q=>q.n===n&&q.part===k)
+  const placed=own.map(q=>{const [x,y]=local([q.x,q.y]);return {q,i:Math.min(nx-1,Math.max(0,Math.floor((x-x0)/u))),j:Math.min(ny-1,Math.max(0,Math.floor((y-y0)/v)))}})
   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
-   const at=[-w/2+u*(i+.5),-d/2+v*(j+.5)],here=new Set(placed.filter(p=>p.i===i&&p.j===j).map(p=>p.q))
+   const at=[x0+u*(i+.5),y0+v*(j+.5)],here=new Set(placed.filter(p=>p.i===i&&p.j===j).map(p=>p.q))
    const mine=q=>{const [x,y]=local([q.x,q.y]);return whole({...q,x:x-at[0],y:y-at[1]})}
    const shift=p=>local(p).map((c,k)=>Math.round(c-at[k]))
    const close=(x,y)=>Math.max(Math.abs(x)-u/2,Math.abs(y)-v/2)<REACH
@@ -142,8 +191,19 @@ function pieces(group){
     return z-a>TOUCH?[[a,z].map(c=>k?[p[0],c]:[c,p[1]])]:[]
    })
    const hill=grid(u,v,([x,y])=>height(...outer([x+at[0],y+at[1]])))
-   list.push({at,widthMm:u,depthMm:v,key:remember({plate,hill,trees:[...here].map(mine),near,ground,rim})})
-  }
+   // The slopes around this piece, coarse. Only what stands out against the sky gets the outer line.
+   const land=[],far=[Math.ceil(REACH/u*2),Math.ceil(REACH/v*2)],tops=new Map(),top=(i,j)=>{
+    const k=i+' '+j
+    if(!tops.has(k))tops.set(k,Math.round(height(...outer([at[0]+i*u/2,at[1]+j*v/2]))))
+    return tops.get(k)
+   }
+   for(let i=-1-far[0];i<1+far[0];i++)for(let j=-1-far[1];j<1+far[1];j++){
+    if(i>=-1&&i<1&&j>=-1&&j<1)continue
+    const mid=outer([at[0]+(i+.5)*u/2,at[1]+(j+.5)*v/2])
+    if(boxes.some(b=>within(mid,b)))land.push([i,j,top(i,j),top(i+1,j),top(i+1,j+1),top(i,j+1)])
+   }
+   list.push({at,widthMm:u,depthMm:v,key:remember({plate,hill,land,trees:[...here].map(mine),near,ground,rim})})
+  }}
   return list
  })
  kept.set(key,out)
@@ -152,18 +212,18 @@ function pieces(group){
 }
 // For each tile what R.expand needs to take it apart, see recipes.js.
 function plan(objects){
- const found=new Map()
+ const found=new Map(),rows=objects.some(supports)?holes(objects):[]
  for(const group of groups(objects)){
-  let list=pieces(group)
+  let list=pieces(group,rows)
   // A picture of long ago may have pushed a piece out of the memory.
-  if(list.some(row=>row.some(p=>!looks.has(p.key)))){kept.clear();list=pieces(group)}
+  if(list.some(row=>row.some(p=>!looks.has(p.key)))){kept.clear();list=pieces(group,rows)}
   group.forEach(({o},n)=>found.set(o.instanceId,list[n]))
  }
  return found
 }
 // A tile by itself, for its card and the saved pictures.
 function alone(options){
- const {widthMm:w,depthMm:d,wood}=size({options}),box=[-w/2,-d/2,w/2,d/2],{border,trees,height}=grow([{box,seed:seedOf('card'),wood}])
+ const {widthMm:w,depthMm:d,wood}=size({options}),box=[-w/2,-d/2,w/2,d/2],{border,trees,height}=grow([{box,parts:[box],seed:seedOf('card'),wood}])
  return {plate:box,hill:grid(w,d,p=>height(...p)),trees:trees.map(whole),near:[],ground:[box],rim:border}
 }
 const look=(joined,options)=>joined&&looks.get(joined.pattern)||alone(options)
@@ -197,6 +257,6 @@ function corner([x,y,z=0],objects,pull=PULL/2){
  const at=[x,y].map((n,i)=>near[i].sort((a,b)=>Math.abs(a-n)-Math.abs(b-n))[0])
  return {position:[at[0]??Math.round(x/100)*100,at[1]??Math.round(y/100)*100,z],exact:at.map(n=>n!==undefined)}
 }
-root.AtlasMountains={code,supports,groups,plan,alone,look,edges,beside,corner,LEAF,PINE,ROCK}
+root.AtlasMountains={code,supports,through,left,share,stands,parted,groups,plan,alone,look,edges,beside,corner,LEAF,PINE,ROCK}
 if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasMountains
 })(globalThis)

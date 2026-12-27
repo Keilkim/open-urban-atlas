@@ -292,7 +292,7 @@ summary{cursor:pointer;font-weight:600}
 :is(#workspace.hand,#workspace.panning,#canvas.orbiting) #grasp{display:inline}
 :is(#workspace.panning,#canvas.orbiting) #grasp{cursor:grabbing}
 #workspace.hand :is(.floating,#warning,#mapCredit,#mapRoadView,#mapOverlap,#mapCheckAssets,#mapStreetView,#parkShortcut,#mapOverlayOpen,#keepExample){pointer-events:none!important}
-#canvas.orbiting :is(#highlight,#ghost,#snapGuide){visibility:hidden}
+#canvas.orbiting :is(#highlight,#bond,#ghost,#snapGuide){visibility:hidden}
 #workspace:has(>#canvas.orbiting) #objectTools{visibility:hidden}
 
 @media(max-width:1170px){

@@ -22,7 +22,7 @@ assert.equal(check([bus],null,at('street_furniture.bench')),null)
 assert.equal(check([bus],null,at('people.walking')),null)
 for(const code of [station,'transit.subway_stairs','transit.subway_elevator','transit.subway_vent',
   'transit.bus_stop.assembly','transit.bus_stop.platform','transit.bus_stop.shelter',
-  'traffic_control.signal.pole',signal,'street_furniture.bench','street_furniture.streetlight',
+  'traffic_control.signal.pole',signal,'street_furniture.bench','street_furniture.streetlight','street_furniture.bollard','landscape.grass',
   'landscape.zelkova','landscape.sapling','kit.bus','kit.metro']){
   const item=at(code)
   assert.equal(check([street],null,item)?.blockerId,street.instanceId,code)
@@ -31,7 +31,7 @@ for(const code of [station,'transit.subway_stairs','transit.subway_elevator','tr
   assert.equal(check([],null,item),null)
 }
 for(const code of ['vehicle.bus','people.walking','traffic_control.marking.arrow','crossing.zebra',
-  'street_furniture.bollard','drainage.inlet','drainage.trench',R.crossing])
+  'drainage.inlet','drainage.trench',R.crossing])
   assert.equal(check([street],null,at(code)),null,code)
 for(const angle of [0,90,180,270]){
   const turn=o=>rotate(o,angle)

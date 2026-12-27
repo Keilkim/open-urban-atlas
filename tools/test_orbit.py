@@ -139,6 +139,11 @@ def check(browser, name, touch=False):
     assert p.evaluate("localStorage.getItem('atlas.turnSnap')") == 'on'
     dial.dblclick(position={'x': 36, 'y': 22})
     expect(angle).to_have_text('45°')
+    # The text is rounded and there a moment before the view is.
+    for _ in range(20):
+        if dist(camera(), before) < .001:
+            break
+        p.wait_for_timeout(50)
     assert dist(camera(), before) < .001
 
     # Check the wrap, edge-on faces, changing depth and the four exact preset stops.

@@ -56,14 +56,27 @@ function misfits(stream,objects){
  }
  return [...bad]
 }
+// What is left of a street that reaches over one bank only: it ends at the water.
+// One that hardly shows then is no use, so it stays in the way.
+const SHORTEST=2000
+function blunt(stream,o){
+ if(o.code!==ROAD||o.options.mapAngleDeg||o.rotation%180===stream.rotation%180)return null
+ const i=stream.rotation%180?0:1,b=bounds(o),box=bounds(stream),before=box[i]-b[i],behind=b[i+2]-box[i+2]
+ const [lo,hi]=before>behind?[b[i],box[i]]:[box[i+2],b[i+2]]
+ if(Math.min(before,behind)>EPS||hi-lo<SHORTEST)return null
+ const end={...o,position:[...o.position],options:{...o.options,lengthMm:Math.round(hi-lo)}}
+ end.position[i]=(lo+hi)/2
+ delete end.options.repeat
+ return end
+}
 // What a stream has to pass, with the ground each of them takes.
 function walls(stream,objects){
  const rules=root.AtlasConstraints,box=bounds(stream),list=[]
  const near=objects.filter(o=>o.instanceId!==stream.instanceId&&!o.options.mount&&around(o,box,0))
- for(const o of near)if(rules.isBuilding(o)||S.supports(o)&&Math.abs(level(o)-level(stream))<=EPS)
+ for(const o of near)if(rules.isBuilding(o)&&!(rules.isMountain(o)&&!o.options.mapAngleDeg)||S.supports(o)&&Math.abs(level(o)-level(stream))<=EPS)
   if(o.options.mapAngleDeg?rules.overlapArea(stream,o)>1:rules.pieces(o).some(b=>meets(b,box)))list.push(o)
  const wrong=misfits(stream,near)
- list.push(...wrong.filter(o=>!walk(o)||o.options.mapAngleDeg))
+ list.push(...wrong.filter(o=>(!walk(o)||o.options.mapAngleDeg)&&!blunt(stream,o)))
  const bridges=objects.filter(o=>root.AtlasOverpass.supports(o)).map(o=>({o,legs:feetOf(o,objects)})).filter(r=>r.legs.some(b=>meets(b,box)))
  return bridges.length?list.concat(bridges.filter(r=>beneath(r.o,[stream,...near.filter(q=>!wrong.includes(q))],r.legs)).map(r=>r.o)):list
 }
@@ -83,7 +96,7 @@ function edges(entry,objects,i){
  return near.flatMap(row=>{
   const {o,b}=row,lot=root.AtlasPlots.isLot(o)
   if(Math.min(b[j+2],box[j+2])-Math.max(b[j],box[j])<-EPS)return []
-  if(!lot&&!rules.isBuilding(o)&&!S.supports(o)&&!walk(o)&&(o.code!==ROAD||(o.rotation%180?1:0)===i))return []
+  if(!lot&&(!rules.isBuilding(o)||rules.isMountain(o))&&!S.supports(o)&&!walk(o)&&(o.code!==ROAD||(o.rotation%180?1:0)===i))return []
   return [i,i+2].filter(k=>ends(row,near,k)).map(k=>({at:b[k],side:lot?k:(k+2)%4}))
  })
 }
@@ -246,12 +259,21 @@ function plan(objects,entry,{origin,fresh}={}){
  const [wall]=walls(entry,others)
  if(wall)return {issue:{o:wall}}
  let rest=others
- const cleared=[],shifted=[],removed=[],pieces=new Set()
+ const cleared=[],shifted=[],removed=[],ended=[],pieces=new Set()
  const drop=o=>{
   rest=rest.filter(q=>q!==o&&(!q.options.mount||M.rootId(q.options.mount.id)!==o.instanceId))
   cleared.push(others.find(q=>q.instanceId===o.instanceId))
  }
  for(let wrong;(wrong=misfits(entry,rest)).length;)for(const o of wrong){
+  const end=blunt(entry,o)
+  if(end){
+   const was=rest
+   ended.push(end)
+   rest=rest.map(q=>q===o?end:q)
+   M.rebindRoads(rest,[o],[end])
+   for(const q of rest.filter(q=>was.includes(q)&&q.options.mount&&M.rootId(q.options.mount.id)===o.instanceId))drop(q)
+   continue
+  }
   const parts=root.AtlasSetFit.trim(o,[box],fresh)
   for(const p of parts)pieces.add(p.instanceId)
   if(!removed.some(q=>q.instanceId===o.instanceId))removed.push(o)
@@ -294,8 +316,8 @@ function plan(objects,entry,{origin,fresh}={}){
  for(const o of rest)if(flat.test(o.code)&&!o.options.mount&&open(o.position))drop(o)
  const next=rest.map(o=>({...o,options:{...o.options},position:[...o.position]})),here=objects.findIndex(o=>o.instanceId===entry.instanceId)
  next.splice(here<0?next.length:next.findIndex(o=>objects.indexOf(others.find(q=>q.instanceId===o.instanceId))>here)>>>0,0,entry)
- root.AtlasGround.settleMany(next,[entry,...origin?[origin]:[],...removed,...next.filter(o=>pieces.has(o.instanceId)),...cleared,...shifted])
- return {objects:next,entry:next.find(o=>o.instanceId===entry.instanceId),riders,cleared,shifted,slabs:removed.length}
+ root.AtlasGround.settleMany(next,[entry,...origin?[origin]:[],...removed,...ended,...next.filter(o=>pieces.has(o.instanceId)),...cleared,...shifted])
+ return {objects:next,entry:next.find(o=>o.instanceId===entry.instanceId),riders,cleared,shifted,slabs:removed.length,ended:ended.length}
 }
 // Part of a bridge has gone. A street or a sidewalk that is left over the water
 // ends at the bank, and a footbridge with its stairs over the water goes too.
@@ -322,5 +344,5 @@ function retreat(before,objects,fresh){
  return rest
 }
 Object.assign(S,{guide:'누른 채 끌어 그리세요.',hint:'하천은 직접 그린 거리에서 쓸 수 있어요. 지도와 공원 위에는 아직 놓을 수 없어요.',
- covers,misfits,walls,beneath,snap,facing,stretch,plan,retreat,afloat,ashore})
+ covers,misfits,blunt,walls,beneath,snap,facing,stretch,plan,retreat,afloat,ashore})
 })(globalThis)

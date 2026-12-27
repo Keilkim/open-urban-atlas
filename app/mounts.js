@@ -32,7 +32,118 @@ const building=p=>!p?.options?.drawingKind&&p?.code!=='landscape.mountain'&&!p?.
 const pitches=['building.house','building.industrial']
 const pitched=host=>pitches.includes(host.code)||!!globalThis.AtlasCivic?.bareRoof(host.options?.buildingType)
 const rootId=id=>id.split('/')[0]
+// Whoever is put on a bench sits down there and belongs to it. Seats are places along
+// the bench, as drawn in art/more-mobility.js and art/mobility.js, `y` is where someone
+// with a straight back sits, and `box` and `top` are what a hand can point at. `ends`
+// tells past which ends (-1 left, 1 right) there is room for a pram or a wheelchair.
+// The left one is place -1 and the right one the place after the last seat.
+const sitter='people.sitting'
+const benches={
+ 'street_furniture.bench':{seats:[-605,0,605],y:45,box:[-900,-307,900,306],top:900,ends:[-1,1]},
+ 'transit.bus_stop.shelter':{seats:[-276,364,1004,1644],y:-174,box:[-591,-520,1959,-70],top:913,ends:[-1]}
+}
+const onFoot={'people.walking':'pack','people.standing':'phone','people.running':'running'}
+// Who takes how many places next to one another. A family of four moves up closer.
+const pram='people.stroller',chair='people.wheelchair'
+const crew={[pram]:2,[chair]:1,'people.dog_walker':1,'people.senior':1,'people.children':2,
+ 'people.accompanied_child':2,'people.family3':3,'people.family4':3}
+const sits=o=>o.code===sitter||Object.hasOwn(onFoot,o.code)||Object.hasOwn(crew,o.code)
+const seated=o=>sits(o)&&!!o.options?.mount
+const places=o=>Array.from({length:crew[o.code]||1},(_,i)=>o.options.mount.seat+i)
+// The first of the places someone can take on this bench, or none.
+function rows(code,host){
+ const {seats,ends}=benches[host.code],n=seats.length,left=ends.includes(-1),right=ends.includes(1)
+ if(code===chair)return [...left?[-1]:[],...right?[n]:[]]
+ if(code===pram)return [...left?[-1]:[],...right?[n-1]:[]]
+ return Array.from({length:Math.max(0,n-(crew[code]||1)+1)},(_,i)=>i)
+}
+// How far along the bench that is, and how far in front of its back.
+function seatPoint(code,host,seat){
+ const {seats,y,box}=benches[host.code],n=seats.length
+ const at=i=>i<0?seats[0]-605:i>=n?seats[n-1]+605:seats[i]
+ if(code===chair)return [seat<0?box[0]-415:box[2]+415,y+70]
+ const last=seat+(crew[code]||1)-1
+ return [(at(seat)+at(last))/2,y]
+}
+const kindOf=code=>{const {version,sha256}=globalThis.ATLAS.items[code];return {code,version,sha256}}
+const looks=code=>globalThis.AtlasSizes?.axes(code)?.find(a=>a.key==='look')
+function wear(options,code,look){
+ const axis=looks(code)
+ delete options.look
+ if(axis?.values.includes(look)&&look!==axis.length)options.look=look
+}
+// The same person sitting on that place of the bench. `was` is how they get up again.
+// Who comes with others, a pram, a dog or on wheels stays the thing it is, and
+// app/recipes.js draws it as it looks there.
+function sit(item,host,seat){
+ if(Object.hasOwn(crew,item.code)){
+  const options={...item.options},mount=options.mount={id:host.instanceId,seat}
+  for(const key of ['liftMm','mapRoadId','directionLocked'])delete options[key]
+  return {...item,options,...pose(item.code,mount,host,null,options)}
+ }
+ const was=item.code===sitter?item.options.mount?item.options.mount.was:undefined:item.code
+ const options={...item.options,seat:'bench'},look=item.options.look||onFoot[item.code]||looks(sitter)?.length
+ for(const key of ['liftMm','mapRoadId','directionLocked'])delete options[key]
+ wear(options,sitter,look==='phone'?'long':look)
+ const mount=options.mount={id:host.instanceId,seat,...(was?{was}:{})}
+ return {...item,...kindOf(sitter),options,...pose(sitter,mount,host,null,options)}
+}
+// The same clothes in another pose, on foot or on a block.
+function posed(item,code){
+ const options={...item.options},look=options.look||onFoot[item.code]||looks(item.code)?.length
+ for(const key of ['seat','hand'])delete options[key]
+ wear(options,code,code==='people.standing'?look==='long'?'phone':look:look==='phone'?'long':look)
+ return {...item,...kindOf(code),options}
+}
+function rise(item){
+ if(Object.hasOwn(crew,item.code)&&item.options.mount){
+  const options={...item.options}
+  for(const key of ['mount','mapAngleDeg'])delete options[key]
+  return {...item,options}
+ }
+ const mount=item.code===sitter&&item.options.mount
+ if(!mount)return item
+ const code=mount.was||sitter,options={...item.options},look=options.look||looks(sitter)?.length
+ for(const key of ['mount','seat','mapAngleDeg'])delete options[key]
+ wear(options,code,code==='people.standing'&&look==='long'?'phone':look)
+ return {...item,...kindOf(code),options}
+}
+// The bench in the hand's line of sight and the free place on it nearest to the hand.
+// `at` gives the point under the hand at a height. Nobody free: `full`. `open` may
+// refuse a place past the end of the bench, where something else stands.
+function seatAt(at,hosts,objects,self,slack=0,code=sitter,open=()=>true){
+ let best
+ for(const host of hosts){
+  const bench=benches[host.code]
+  if(!bench)continue
+  const z=host.position[2],a=local(host,[...at(z).slice(0,2),z]),b=local(host,[...at(z+bench.top).slice(0,2),z])
+  let [l,t,r,d]=bench.box
+  // Someone on wheels is led there from beside the bench as well.
+  if(code===chair){if(bench.ends.includes(-1))l-=850;if(bench.ends.includes(1))r+=850}
+  let from=0,to=1
+  for(const [i,lo,hi] of [[0,l-slack,r+slack],[1,t-slack,d+slack]]){
+   const step=b[i]-a[i]
+   if(Math.abs(step)<1e-6){if(a[i]<lo||a[i]>hi)to=-1;continue}
+   const [u,v]=[(lo-a[i])/step,(hi-a[i])/step].sort((p,q)=>p-q)
+   from=Math.max(from,u);to=Math.min(to,v)
+  }
+  if(from>to||best&&to<=best.to)continue
+  const k=480/bench.top,x=a[0]+(b[0]-a[0])*k
+  const free=freeRows(code,host,objects,self,open),far=i=>Math.abs(seatPoint(code,host,i)[0]-x)
+  free.sort((i,j)=>far(i)-far(j))
+  best={host,to,seat:free[0],full:!free.length}
+ }
+ return best
+}
+function freeRows(code,host,objects,self,open=()=>true){
+ const taken=new Set(objects.filter(o=>o.instanceId!==self&&seated(o)&&o.options.mount.id===host.instanceId).flatMap(places)),n=benches[host.code].seats.length
+ return rows(code,host).filter(first=>places({code,options:{mount:{seat:first}}}).every(i=>!taken.has(i)&&(i>=0&&i<n||open(host,i))))
+}
+// Things that belong to one another: a lamp to its post, a sign to its wall, whoever
+// sits to the bench. What lies on a street or a sidewalk only lies there.
+const bonded=o=>!!o?.options?.mount&&!(surface(o.code)&&o.code!==bolt)&&!o.code.startsWith(mark)
 function accepts(code,host){
+ if(sits({code}))return Object.hasOwn(benches,host?.code)
  if(!host||!label(code))return false
  const c=host.code
  if(surface(code))return surfaceAccepts(code,host)
@@ -396,7 +507,7 @@ function holdGates(objects,before,after){
  return {changes}
 }
 function contact(code,host,point,view,objects,rotation,self,shapes){
- if(!accepts(code,host))return
+ if(sits({code})||!accepts(code,host))return
  if(code===siteGate)return gateContact(host,point,view,objects,self,shapes)
  if(surface(code)){
   const m=surfaceContact(code,host,point,view,rotation)
@@ -431,6 +542,10 @@ function pose(code,m,host,end,options={}){
  }else if(code===siteGate){
   if(!Number.isFinite(m.x))return
   offset=[gateSlot(host,m.x),0,0]
+ }else if(sits({code})){
+  if(!rows(code,host).includes(m.seat))return
+  offset=[...seatPoint(code,host,m.seat),0]
+  turn=90
  }else if(sockets.has(code))offset=sockets.get(code)
  else if(code===treeDrain)offset=[0,0,0]
  else if(code===wire){
@@ -479,8 +594,14 @@ function pose(code,m,host,end,options={}){
 }
 function read(code,raw){
  const error=()=>{throw Error('부착 위치와 대상 정보를 확인하세요.')}
- if(!label(code)||!raw||typeof raw!=='object'||Array.isArray(raw)||typeof raw.id!=='string'||raw.id.length>160)error()
+ const place=code===sitter||Object.hasOwn(crew,code)
+ if(!label(code)&&!place||!raw||typeof raw!=='object'||Array.isArray(raw)||typeof raw.id!=='string'||raw.id.length>160)error()
  const m={id:raw.id}
+ if(place){
+  if(!Number.isInteger(raw.seat)||raw.seat<(code===sitter?0:-1)||raw.seat>4||code===sitter&&raw.was!==undefined&&!Object.hasOwn(onFoot,raw.was))error()
+  m.seat=raw.seat
+  if(code===sitter&&raw.was)m.was=raw.was
+ }
  if(code===wire){
   if(typeof raw.end!=='string'||raw.end.length>80)error()
   m.end=raw.end
@@ -541,6 +662,8 @@ function follow(objects,strict=false){
   const next=pose(o.code,m,host,index.get(m.end),options)
   if(!next||next.position.some(n=>!Number.isFinite(n)||Math.abs(n)>1e7)){
    if(strict)throw Error('부착할 대상을 찾을 수 없거나 설치할 공간이 부족해요.')
+   // The bench has become something else: whoever sat there gets up.
+   if(host&&sits(o)){objects[i]=rise(o);continue}
    // Deleting a support also removes its fittings on the same undo entry.
    objects.splice(i,1)
   }else if(next.rotation!==o.rotation||o.options.mapAngleDeg!==options.mapAngleDeg||o.position.some((n,j)=>n!==next.position[j])||
@@ -704,5 +827,5 @@ function rebindRoads(objects,removed,roads){
   }
  }
 }
-return {gateSlot,gatePanels,gateDetour,riders,holdGates,siteGate,siteFence,label,instruction,accepts,contact,pose,surface,walk,fitTactile,surfaceIssue,read,follow,relations,rebindRoads,splitSupport,sizeIssue,rootId,wire,wireShape,wireSpans,wireSag,poles}
+return {sits,seated,sit,rise,posed,seatAt,seatPoint,freeRows,benches,sitter,bonded,gateSlot,gatePanels,gateDetour,riders,holdGates,siteGate,siteFence,label,instruction,accepts,contact,pose,surface,walk,fitTactile,surfaceIssue,read,follow,relations,rebindRoads,splitSupport,sizeIssue,rootId,wire,wireShape,wireSpans,wireSag,poles}
 })()

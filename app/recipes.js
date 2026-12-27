@@ -10,6 +10,16 @@ function rot([x,y,z=0],r){
  return turns===0?[x,y,z]:turns===1?[-y,x,z]:turns===2?[-x,-y,z]:turns===3?[y,-x,z]:undefined
 }
 const create=(id,code,x,y,rotation=0,z=0,options={})=>({instanceId:id,code,position:[x,y,z],rotation,options})
+// Who comes together: a name, the clothes, where they walk (ahead, to the left) and
+// how far along a bench they sit. `hand` is the one a child is held by.
+const company={
+ 'people.accompanied_child':[['adult',{hand:'left'},0,-235,-302],['child',{look:'kid',hand:'right'},30,235,302]],
+ 'people.children':[['one',{look:'kid'},-70,-260,-302],['two',{look:'girl'},90,260,302]],
+ 'people.family3':[['adult',{look:'long',hand:'left'},0,-470,-605],['child',{look:'kid',hand:'both'},30,0,0],['other',{hand:'right'},0,470,605]],
+ 'people.family4':[['adult',{look:'long',hand:'left'},0,-705,-640],['child',{look:'kid',hand:'right'},30,-235,-190],
+  ['second',{look:'girl',hand:'left'},30,235,190],['other',{hand:'right'},0,705,640]]
+}
+const pram='people.stroller',dogs='people.dog_walker'
 const widths=[2400,3000,3600,4200]
 // Compact junction approaches have less room than an open stretch of road.
 const bandWidths=Array.from({length:17},(_,i)=>2400+i*600)
@@ -71,10 +81,23 @@ function expand(root) {
       }
       return
     }
-    if(code==='people.accompanied_child'){
-      const a=add('adult','people.walking',0,-290)
-      const b=add('child','people.walking',0,290,0,0,{look:'kid'})
-      link('accompanies',a,b)
+    // On a bench everyone looks away from its back. The pram stands past the end of
+    // the bench, on the side its place is on, and a dog waits at the feet.
+    const {mount}=options,seated=(sub,look,x,y)=>add(sub,'people.sitting',x,y,0,0,{...look&&{look},seat:'bench',mount})
+    if(Object.hasOwn(company,code)){
+      const all=company[code].map(([sub,looks,x,y,along])=>mount?seated(sub,looks.look||'pack',0,along):add(sub,'people.walking',x,y,0,0,looks))
+      for(const other of all.slice(1))link('accompanies',all[0],other)
+      return
+    }
+    if(mount&&code==='people.senior'){seated('one','senior',0,0);return}
+    if(mount&&code===pram){
+      const side=mount.seat<0?1:-1
+      link('accompanies',seated('one','stroller',0,-side*302),add('pram','people.pram',100,side*330,0,0,{mount}))
+      return
+    }
+    if(mount&&code===dogs){
+      const dog=options.dog||'jindo'
+      link('accompanies',seated('one',{jindo:'dog',small:'skirt',big:'pack'}[dog],0,0),add('dog',"people.dog",560,300,0,0,{...options.dog&&{dog},mount}))
       return
     }
     if(code===crossing){
@@ -185,7 +208,7 @@ function demo(){
   add('people.standing',12000,6050,90)
   return objects
 }
-const api={expand,rot,create,demo,widths,widthsFor,crossing,junction,signalReach}
+const api={company,expand,rot,create,demo,widths,widthsFor,crossing,junction,signalReach}
 if(typeof module!=='undefined'&&module.exports) module.exports=api
 else global.Recipes=api
 })(globalThis)

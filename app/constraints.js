@@ -9,9 +9,20 @@ const solids=new Set(['villa','office','apartment','commercial','house','school'
 const yard=code=>!!global.AtlasKits?.isYard(code)
 // Nothing goes on a mountain either. It is ground, so it never lies on a lot.
 const MOUNTAIN='landscape.mountain',hill=o=>o?.code===MOUNTAIN
+// A mountain stays where it is when a street gets wider, and is cut a little more.
+const opens=o=>hill(o)&&!o.options?.mapAngleDeg
 const building=o=>solids.has(o?.code)||hill(o)||yard(o?.code)||!!o?.code?.startsWith?.('landmark.')||o?.options?.drawingKind==='building'
 const street=o=>o.code.startsWith('road.')
 const crossing=o=>o.code===CROSS||o.code==='crossing.zebra'
+// What goes through a mountain like through a lot, and parts it: streets, sidewalks,
+// junctions and streams. Turned pieces of a map do not.
+const parts=(a,b)=>{
+  const [peak,way]=hill(a)?[a,b]:[b,a]
+  return hill(peak)&&!peak.options?.mapAngleDeg&&!!global.AtlasMountains?.through(way)
+}
+// The least of a new tile that has to be left beside a street.
+const PEAK=.45
+const onHill=(peak,o,objects)=>within(peak,o)&&(!global.AtlasMountains||!!peak.options?.mapAngleDeg||global.AtlasMountains.stands(peak,o.position,objects))
 const ground=o=>o.options?.drawingKind==='space'||street(o)||crossing(o)||o.code.startsWith('curb.')||
   [PAVING,'sidewalk.border','sidewalk.driveway','sidewalk.corner_cut','crossing.raised_deck','water.stream'].includes(o.code)
 const meta=o=>global.ATLAS?.items?.[o.code]
@@ -27,7 +38,7 @@ const near=(x,y)=>Math.abs(x-y)<=EPS
 const sameLevel=(a,b)=>near(a.position[2]||0,b.position[2]||0)
 const fail=(o,message)=>({message,blockerId:o.instanceId})
 // What a person would call it. The blocker itself is outlined on the drawing.
-const names={[ROAD]:'차도',[PAVING]:'보도',[CROSS]:'횡단보도','crossing.zebra':'횡단보도',[RAMP]:'턱낮춤'}
+const names={[ROAD]:'차도',[PAVING]:'보도',[CROSS]:'횡단보도','crossing.zebra':'횡단보도',[RAMP]:'턱낮춤','people.standing':'보행자','people.sitting':'보행자'}
 const nameOf=o=>hill(o)?'산':building(o)&&!yard(o.code)?'건물':o.code===PAVING&&o.options?.site?'대지':names[o.code]||meta(o)?.nameKo||'시설물'
 // The particle depends on whether the last syllable ends in a consonant.
 const josa=(word,open,closed)=>word+((word.charCodeAt(word.length-1)-0xac00)%28>0?closed:open)
@@ -120,6 +131,24 @@ function overlapArea(a,b,boxA=bounds(a),boxB=bounds(b)){
 // Infer ownership from the original plan. An independent move onto or off
 // the asphalt changes the next drag, without adding IDs to old scene files.
 const traffic=o=>o.code==='road.lane.bike'||o.code.startsWith('vehicle.')
+// A car stands on a street, a lot or bare ground, not on a sidewalk and not inside a
+// house. Below a house on columns there is room for it, and a driveway leads across the walk.
+const motor=o=>['vehicle.car','vehicle.taxi','vehicle.bus','vehicle.truck'].includes(o.code)&&!o.options?.mount&&!o.options?.mapAngleDeg
+const kerbed=(o,objects)=>o.code===PAVING&&!o.options?.site&&!o.options?.mapAngleDeg&&!global.AtlasGround?.context(objects).entries?.get(o.instanceId)
+const closed=o=>building(o)&&!hill(o)&&!yard(o.code)&&o.code!=='building.villa'&&o.options?.buildingType!=='villa'
+function parking(objects,before,after){
+  if(!motor(after))return null
+  const b=bounds(after),most=.05*(b[2]-b[0])*(b[3]-b[1])
+  for(const o of objects){
+    if(o.instanceId===after.instanceId||Math.abs((o.position[2]||0)-(after.position[2]||0))>600)continue
+    const house=closed(o)
+    if(!house&&!kerbed(o,objects))continue
+    const hit=q=>house?buildingBodies(o).reduce((n,box)=>n+overlapArea(o,q,box,bounds(q)),0):occupied(o,bounds(q)),now=hit(after)
+    if(now>most&&!(before&&now<=hit(before)+.001))
+      return fail(o,house?josa(nameOf(o),'와','과')+' 겹쳐요. 조금 떨어뜨려 주세요.':'보도 위에는 차를 세울 수 없어요. 차도나 대지 위에 놓아 주세요.')
+  }
+  return null
+}
 const trafficHost=o=>o.code===ROAD||hub(o)||o.code==='road.alley'
 const onDeck=(box,p)=>p[0]>=box[0]&&p[0]<box[2]&&p[1]>=box[1]&&p[1]<box[3]
 function trafficOn(objects,road){
@@ -258,7 +287,7 @@ const equipment=['basketball_hoop','goal','slide','swing'].map(s=>'street_furnit
 const roadsideCodes=new Set([...Object.keys(bases),...temporary,'traffic_control.sign','signage.wayfinding',
   'utility.cabinet','utility.hydrant','utility.vent','landscape.tree_guard','landscape.tree_grate',
   'landscape.hedge','landscape.green_strip','street_furniture.bench','street_furniture.fence',
-  'street_furniture.bike_rack','street_furniture.bin','street_furniture.planter','street_furniture.shade',...equipment])
+  'street_furniture.bike_rack','street_furniture.bin','street_furniture.bollard','landscape.grass','street_furniture.planter','street_furniture.shade',...equipment])
 const roadside=o=>!o.options?.mount&&!yard(o.code)&&(!!global.AtlasKits?.items[o.code]||
   o.code.startsWith('transit.')||roadsideCodes.has(o.code))
 const carriageway=o=>street(o)&&o.code!=='road.island'&&!o.options?.mount
@@ -304,6 +333,9 @@ function streetPlan(roads,beside=[]){
 }
 const isStream=o=>o.code==='water.stream'
 // Streams and houses make the corners of the streets beside them less round.
+// On a traffic island there is no traffic.
+const refuge=(objects,item)=>objects.some(o=>(o.code==='road.island'||o.code==='crossing.refuge')&&o.instanceId!==item.instanceId&&
+  contains(bounds(o),item.position)&&Math.abs((o.position[2]||0)-(item.position[2]||0))<600)
 const narrows=o=>!!global.AtlasRoadJoins?.holds(o)
 const asphalt=objects=>streetPlan(objects.filter(carriageway),objects.filter(narrows))
 // Whatever stands down beside a stream has a bridge over it.
@@ -482,7 +514,8 @@ function bridgeOverlap(objects,changes){
 function inWay(o,item){
   if(o.instanceId===item.instanceId||o.options?.mount)return []
   if(bridge(o))return bridgeWalls(o,item)
-  if(building(o))return traffic(item)?[]:buildingBodies(o).map(box=>({item:o,box}))
+  if(building(o))return traffic(item)&&!(motor(item)&&closed(o))?[]:buildingBodies(o).map(box=>({item:o,box}))
+  if(motor(item)&&kerbed(o,[o]))return pieces(o).map(box=>({item:o,box}))
   if(traffic(item)||traffic(o))return traffic(item)&&traffic(o)?feet(o):[]
   if(isKit(item)&&isKit(o)||canopy(item)&&canopy(o))return feet(o)
   if(carriageway(o)&&roadside(item)){
@@ -675,7 +708,7 @@ function roadsideIssue(objects,changes,{stroke=false}={}){
   const world=objects.filter(o=>!ids.has(o.instanceId)).concat(changes)
   const plan=streetPlan(roads.filter(o=>!ids.has(o.instanceId)).concat(changedRoads),world.filter(narrows))
   for(const item of fixtures){
-    const b=base(item),road=plan(b)
+    const b=base(item),road=!refuge(world,item)&&plan(b)
     // A bench on a footbridge has the street far below it, one beside a stream has it above.
     if(!road||beneath(item,road)||item.position[2]>road.position[2]+600&&global.AtlasLevels?.support(world,item))continue
     // Preserve an old overhang carried with a widening, provided it
@@ -754,13 +787,13 @@ function check(objects,before,after,options){
   const water=!building(after)&&(!ground(after)||traffic(after)||after.code==='road.island')&&global.AtlasStreams?.afloat(objects,after)
   if(water&&!(before&&global.AtlasStreams.afloat(objects,before)))return fail(water,'물 위에는 놓을 수 없어요. 산책로나 길 위에 놓아 주세요.')
   if(traffic(after)){
-    const issue=trafficCollision(objects,[after])
+    const issue=trafficCollision(objects,[after])||parking(objects,before,after)
     if(issue)return issue
   }
   if(roadside(after))return roadsideIssue(objects,[after])
   if(!building(after)&&!ground(after)&&!after.options?.mount){
-    const peak=objects.find(o=>hill(o)&&within(o,after))
-    if(peak&&!(before&&within(peak,before)))return fail(peak,'산 위에는 놓을 수 없어요. 산 옆에 놓아 주세요.')
+    const peak=objects.find(o=>hill(o)&&onHill(o,after,objects))
+    if(peak&&!(before&&onHill(peak,before,objects)))return fail(peak,'산 위에는 놓을 수 없어요. 산 옆에 놓아 주세요.')
   }
   if(!building(after)&&!ground(after))return null
   const movingBuilding=building(after)
@@ -794,10 +827,10 @@ function check(objects,before,after,options){
   }
   if(lot(after))return null
   // Nobody stands inside a mountain, and it does not come down on anybody.
-  if(hill(after))for(const other of objects)if((person(other)||traffic(other))&&within(after,other)&&!(before&&within(before,other)))return fail(other,josa(meta(other)?.nameKo||'물건','와','과')+' 겹쳐요. 조금 옆에 놓아 주세요.')
+  if(hill(after))for(const other of objects)if((person(other)||traffic(other))&&onHill(after,other,objects)&&!(before&&onHill(before,other,objects)))return fail(other,josa(meta(other)?.nameKo||'물건','와','과')+' 겹쳐요. 조금 옆에 놓아 주세요.')
   for(const other of objects){
     if(other.code===PAVING&&other.options?.site)continue
-    if(other.instanceId===after.instanceId||!building(other)&&!(movingBuilding&&ground(other)))continue
+    if(other.instanceId===after.instanceId||!building(other)&&!(movingBuilding&&ground(other))||parts(after,other))continue
     const intersection=o=>(o.options?.mapAngleDeg||other.options?.mapAngleDeg)&&
       (building(other)||other.options?.drawingKind==='space'||other.code===ROAD||other.code===PAVING)&&
       (building(o)||o.options?.drawingKind==='space'||o.code===ROAD||o.code===PAVING)?overlapArea(o,other):
@@ -808,6 +841,11 @@ function check(objects,before,after,options){
     const crossing=hub(other)?o=>strip(other,bounds(o)):hub(after)?o=>strip(o,bounds(other)):null
     if(grows(intersection)||crossing&&grows(crossing))
       return fail(other,collides(other))
+  }
+  if(hill(after)&&global.AtlasMountains&&!after.options?.mapAngleDeg){
+    const share=o=>global.AtlasMountains.share(o,objects),now=share(after)
+    const way=now<PEAK&&!(before&&now>=share(before)-.001)&&objects.find(o=>parts(after,o)&&occupied(o,bounds(after))>.001)
+    if(way)return fail(way,collides(way))
   }
   if(carriageway(after)&&(!before||after.options?.lengthMm!==before.options?.lengthMm||repeat(after)!==repeat(before))){
     // Standalone road templates and repeated lane pieces do not pass
@@ -839,7 +877,7 @@ function conflicts(objects,updates,edited){
       [next.position[0]-old.position[0],next.position[1]-old.position[1]].join('/')
     if(!groups.has(key))groups.set(key,[])
     groups.get(key).push({old,next})
-    if(building(old))houses.push({old,next,key})
+    if(building(old)&&!opens(old))houses.push({old,next,key})
   }
   for(const house of houses){
     const b=bounds(house.old),dest=bounds(house.next)
@@ -867,7 +905,7 @@ function conflicts(objects,updates,edited){
 function reflow(objects,changes,pushes,fixed,still=false){
   const updates=new Map(changes.map(o=>[o.instanceId,o]))
   const edited=new Set(updates.keys())
-  const bodies=objects.filter(o=>!updates.has(o.instanceId)&&!fixed?.has(o.instanceId)&&(building(o)||o.code===PAVING||border(o)))
+  const bodies=objects.filter(o=>!updates.has(o.instanceId)&&!fixed?.has(o.instanceId)&&(building(o)&&!opens(o)||o.code===PAVING||border(o)))
     .map(o=>({o,b:bounds(o),offset:[0,0]}))
   // A short frontage can push one end of a much longer neighbouring
   // stroke. Carry all of that stroke, including the far end's contacts.
@@ -1383,7 +1421,7 @@ function settleWidth(split,road,parts,mid,after,fresh,walks,hold=true){
   return {objects:next,selected:mid.instanceId,moved:plan.changes.filter(o=>o.instanceId!==mid.instanceId&&!plan.named?.has(o.instanceId))}
 }
 
-global.AtlasConstraints={isMountain:hill,check,gateIssue,nameOf,josa,pieces,loose,feet,inWay,stands,inBridge,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,crossingStrips,asphalt,inLine,roadsideIssue,pavingLoss,streamIssue,isBuilding:building,isFixture:movable,isStrip,
+global.AtlasConstraints={isMountain:hill,motor,check,gateIssue,nameOf,josa,pieces,loose,feet,inWay,stands,inBridge,base,footprint,overlapArea,roadside,buildingBodies,planWidth,splitWidth,partCount,reflow,bounds,occupied,crossingStrips,asphalt,inLine,roadsideIssue,pavingLoss,streamIssue,isBuilding:building,isFixture:movable,isStrip,
   traffic,trafficOn,lostTraffic,trafficFit}
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AtlasConstraints
 })(typeof window!=='undefined'?window:globalThis)
