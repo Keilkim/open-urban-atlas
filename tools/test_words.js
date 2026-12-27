@@ -56,6 +56,9 @@ assert.ok(names>40)
 // README: no chapter without text, and a path of buttons names them as they are on screen.
 const readme=read('README.md')
 for(const [,level,title,next] of readme.matchAll(/^(#+) (.+)\n+(?=(#+) )/gm))assert.ok(next.length>level.length,'nothing stands under '+title)
+// Making a scene from a map is closed for now (mapsOpen in editor.js), so nothing in front of a visitor offers it.
+assert.doesNotMatch(readme,/지도에서|지도 위|OSM 장소/,'README offers the map, which is closed')
+assert.doesNotMatch(read('index.html').match(/<button id="load"[^>]*>/)[0],/지도/,'the open button offers the map, which is closed')
 const labels=Object.entries(texts).filter(([file])=>file!=='app/traceevents.js').map(([,text])=>text).join('\n')
 // ⋯ is an icon, and ‘내 건물 고치기’ is put together in drawing.js.
 let paths=0
